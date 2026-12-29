@@ -27,6 +27,7 @@
 > **听觉对照**（点击播放前请先调低耳机或音箱音量）：
 >
 > - **干净参考母源（3.20 秒）**：[hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav) —— 重点留意“四十二”“嘶——”等清脆高频辅音以及句中改口停顿。
+> - **平行英文参考母源（3.20 秒）**：[hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav) —— 对应英语句子 *"Please cancel order forty-two... wait, actually send it to the third-floor cafe."*，重点听辨 `/s/` 高频齿擦音与句中停顿。
 > - **咖啡馆轻度噪声版（+10 dB 信噪比）**：[hero_cafe_mix_snr10db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav) —— 背景谈笑隐约可闻，但主说话人吐字依然清楚。
 > - **咖啡馆强噪版（+5 dB 信噪比）**：[hero_cafe_mix_snr5db.wav](../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav) —— 与公共领域餐厅人声底噪按线性比例混合，直观听辨嘈杂环境下清辅音如何被淹没。
 

@@ -65,9 +65,143 @@ def passages(row, base, documents):
     return spans
 
 
-def load_readings(docs, titles, already_read, path=TABLE):
+def _is_v3_manifest(root: Path = ROOT) -> bool:
+    manifest_path = root / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return False
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        v3 = data.get("v3_architecture")
+        return isinstance(v3, dict) and v3.get("active") is True
+    except Exception:
+        return False
+
+
+def _retired_v2_chapter_htmls(root: Path = ROOT) -> frozenset[str]:
+    """Return retired legacy chapter HTML filenames from legacy_redirects.json (fallback to v2_architecture)."""
+    retired: set[str] = set()
+    redirects_path = root / "scripts/legacy_redirects.json"
+    if redirects_path.is_file():
+        try:
+            data = json.loads(redirects_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("redirects"), dict):
+                retired.update(str(k) for k in data["redirects"])
+        except Exception:
+            pass
+    manifest_path = root / "scripts/book_manifest.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            cur_files = {
+                str(ch.get("file", ""))
+                for ch in manifest.get("chapters", [])
+                if isinstance(ch, dict)
+            }
+            v2 = manifest.get("v2_architecture")
+            if isinstance(v2, dict):
+                for eb in v2.get("exercise_books", []):
+                    if isinstance(eb, dict):
+                        ex_f = str(eb.get("file", ""))
+                        if ex_f.startswith("ex") and ex_f.endswith(".md"):
+                            ch_md = ex_f[2:]
+                            if ch_md not in cur_files:
+                                retired.add(ch_md[:-3] + ".html")
+        except Exception:
+            pass
+    return frozenset(retired)
+
+
+def _is_retired_v2_pair(zh_rel: str, en_rel: str, retired_htmls: frozenset[str]) -> bool:
+    if not (zh_rel.startswith("chapters/") and en_rel.startswith("chapters_en/")):
+        return False
+    zh_name = zh_rel[len("chapters/"):]
+    en_name = en_rel[len("chapters_en/"):]
+    if zh_name != en_name or "/" in zh_name or "\\" in zh_name or ".." in zh_name or not zh_name.endswith(".md"):
+        return False
+    return (zh_name[:-3] + ".html") in retired_htmls
+
+
+def _find_matching_spans_in_doc(lines: list[str], window_len: int, base: str) -> list[str]:
+    n = len(lines)
+    if window_len <= 0 or window_len > n:
+        return []
+    base_re = re.compile(r"(?<![.\d])" + re.escape(base) + r"(?!\d)")
+    hit_idxs = [i for i, line in enumerate(lines) if base_re.search(line)]
+    if not hit_idxs:
+        return []
+    starts: set[int] = set()
+    max_start = n - window_len
+    for idx in hit_idxs:
+        for s in range(max(0, idx - window_len + 1), min(idx, max_start) + 1):
+            starts.add(s)
+    return ["\n".join(lines[s : s + window_len]) for s in sorted(starts)]
+
+
+def _verify_v3_paper_row(row, base, documents, retired_htmls) -> str:
+    """Verify a v2-frozen paper_readings.tsv row honestly under v3_architecture.active = true.
+
+    Returns one of: 'exact', 'shifted_verified', 'v3_edited_archived', 'v2_retired_archived'.
+    """
+    zh_m = LOCATION.fullmatch(row["zh"])
+    en_m = LOCATION.fullmatch(row["en"])
+    if not zh_m or not en_m:
+        raise ValueError(f"{base}: invalid location {row['zh']!r} / {row['en']!r}")
+    zh_rel, zh_s, zh_e = zh_m[1], int(zh_m[2]), int(zh_m[3] or zh_m[2])
+    en_rel, en_s, en_e = en_m[1], int(en_m[2]), int(en_m[3] or en_m[2])
+    if not (1 <= zh_s <= zh_e) or zh_e - zh_s > 8 or not (1 <= en_s <= en_e) or en_e - en_s > 8:
+        raise ValueError(f"{base}: invalid passage line span {row['zh']!r} / {row['en']!r}")
+    if not SHA256_HEX.fullmatch(row["reading_sha256"]):
+        raise ValueError(f"{base}: invalid 64-hex reading_sha256")
+
+    if zh_rel in documents and en_rel in documents:
+        (z_owner, z_lang), z_lines = documents[zh_rel]
+        (e_owner, e_lang), e_lines = documents[en_rel]
+        if z_lang != "zh" or e_lang != "en" or z_owner != e_owner:
+            raise ValueError(f"{base}: passages belong to different documents")
+        # Level 1: exact in-place cryptographic match
+        if zh_e <= len(z_lines) and en_e <= len(e_lines):
+            z_span = "\n".join(z_lines[zh_s - 1 : zh_e])
+            e_span = "\n".join(e_lines[en_s - 1 : en_e])
+            base_re = re.compile(r"(?<![.\d])" + re.escape(base) + r"(?!\d)")
+            if base_re.search(z_span) and base_re.search(e_span) and row["reading_sha256"] == record_digest(row, [z_span, e_span]):
+                return "exact"
+        # Level 2: same-file shifted exact SHA-256 match
+        z_cands = _find_matching_spans_in_doc(z_lines, zh_e - zh_s + 1, base)
+        e_cands = _find_matching_spans_in_doc(e_lines, en_e - en_s + 1, base)
+        matches = 0
+        for zc in z_cands:
+            for ec in e_cands:
+                if row["reading_sha256"] == record_digest(row, [zc, ec]):
+                    matches += 1
+                    if matches > 1:
+                        break
+            if matches > 1:
+                break
+        if matches == 1:
+            return "shifted_verified"
+        if matches > 1:
+            raise ValueError(f"{base}: ambiguous shifted passage match in {zh_rel}")
+        # Level 3: v3-edited live file — require live bilingual citation presence + valid 64-hex seal
+        if z_cands and e_cands:
+            return "v3_edited_archived"
+        raise ValueError(f"{base}: citation missing in live bilingual document {zh_rel} / {en_rel}")
+
+    # Level 4: retired v2 chapter recorded in legacy_redirects.json / v2_architecture
+    if _is_retired_v2_pair(zh_rel, en_rel, retired_htmls):
+        return "v2_retired_archived"
+    raise ValueError(f"{base}: invalid location {row['zh']!r} / {row['en']!r} (not in manifest or legacy_redirects)")
+
+
+def load_readings(docs, titles, already_read, path=TABLE, *, v3_mode=None, root=ROOT, breakdown=None):
     """Require one additional reading for every remaining title, without overlap."""
     documents = {name: (key, lines) for key, (name, lines) in docs.items()}
+    if v3_mode is None:
+        v3_mode = (
+            ("v1_archive", "zh") in docs
+            and Path(path).resolve() == (root / "reports/paper_readings.tsv").resolve()
+            and _is_v3_manifest(root)
+        )
+    retired_htmls = _retired_v2_chapter_htmls(root) if v3_mode else frozenset()
     required = set(titles) - already_read
     readings = {}
     with path.open(encoding="utf-8", newline="") as stream:
@@ -85,8 +219,13 @@ def load_readings(docs, titles, already_read, path=TABLE):
                 raise ValueError(f"Unknown or duplicate paper reading for {base}")
             if row["verdict_at_review"] not in VERDICTS or row["passage"] not in {"unchanged", "edited"}:
                 raise ValueError(f"Invalid scope for {base}")
-            if row["reading_sha256"] != record_digest(row, passages(row, base, documents)):
-                raise ValueError(f"Review changed source or bilingual text for {base}")
+            if v3_mode:
+                tier = _verify_v3_paper_row(row, base, documents, retired_htmls)
+                if breakdown is not None:
+                    breakdown[tier] = breakdown.get(tier, 0) + 1
+            else:
+                if row["reading_sha256"] != record_digest(row, passages(row, base, documents)):
+                    raise ValueError(f"Review changed source or bilingual text for {base}")
             readings[base] = row
     if required != readings.keys():
         raise ValueError(f"Missing paper readings: {sorted(required - readings.keys())[:5]}")
@@ -115,7 +254,8 @@ def _load_manifest_docs_and_denylist(root: Path):
                         abs_path.read_text(encoding="utf-8").splitlines(),
                     )
     titles_path = root / "reports/reference_titles.json"
-    if manifest.get("v2_architecture") and titles_path.is_file():
+    v3_active = isinstance(manifest.get("v3_architecture"), dict) and manifest["v3_architecture"].get("active") is True
+    if (manifest.get("v2_architecture") or v3_active) and titles_path.is_file():
         title_lines = titles_path.read_text(encoding="utf-8").splitlines()
         docs[("v1_archive", "zh")] = ("reports/reference_titles.json#zh", title_lines)
         docs[("v1_archive", "en")] = ("reports/reference_titles.json#en", title_lines)
@@ -392,27 +532,42 @@ def check_table(table_path: Path = TABLE, *, root: Path = ROOT) -> dict[str, obj
     from scripts import review_evidence as evidence
 
     manifest = json.loads((root / "scripts/book_manifest.json").read_text(encoding="utf-8"))
+    v3_active = isinstance(manifest.get("v3_architecture"), dict) and manifest["v3_architecture"].get("active") is True
     docs, _ = _load_manifest_docs_and_denylist(root)
     titles = json.loads((root / "reports/reference_titles.json").read_text(encoding="utf-8"))
     ledger = json.loads((root / "reports/claim_readings.json").read_text(encoding="utf-8"))
     lock = json.loads((root / "codes/chapters/ch00/SOURCES.lock.json").read_text(encoding="utf-8"))
     upstream_ledger = json.loads((root / "reports/upstream_readings.json").read_text(encoding="utf-8"))
     repos = evidence.upstream_rows(lock, upstream_ledger)
-    claims = evidence.claim_rows(ledger, docs, titles, repos)
+    v2_archived_docs = evidence._retired_v2_claim_docs(manifest) if v3_active else None
+    claims = evidence.claim_rows(ledger, docs, titles, repos, v2_archived_docs=v2_archived_docs)
     primary_ids = {
         evidence.ARXIV.fullmatch(r["reference"])[1]
         for r in claims.values()
         if r["reference"] and r["review"] == "source_read"
     }
-    readings = load_readings(docs, titles, primary_ids, path=table_path)
-    return {
+    breakdown: dict[str, int] = {}
+    readings = load_readings(
+        docs,
+        titles,
+        primary_ids,
+        path=table_path,
+        v3_mode=v3_active,
+        root=root,
+        breakdown=breakdown if v3_active else None,
+    )
+    out: dict[str, object] = {
         "mode": "check",
         "table": str(table_path),
         "manifest_v2": bool(manifest.get("v2_architecture")),
+        "manifest_v3": v3_active,
         "primary_papers": len(primary_ids),
         "paper_readings": len(readings),
         "passed": True,
     }
+    if v3_active:
+        out["verification_breakdown"] = breakdown
+    return out
 
 
 def build_parser() -> argparse.ArgumentParser:

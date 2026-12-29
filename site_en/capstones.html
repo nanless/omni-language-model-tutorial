@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16) · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html" class="active">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html" class="active">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/capstones.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</span>
+      <span class="lang-pill">
+        <a href="../site/capstones.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Vol. 7 Unified System-Design Capstones (<code>CAP-01</code>–<code>CAP-16</code>)</h1>
+<blockquote>
+<p><strong>Scope</strong>: This volume brings together all <strong>16 architecture-level system-design capstones</strong> (12 upgraded from the legacy <code>v2.1.0</code> series plus 4 newly added in <code>v3.0</code>). Together they span front-end clock divergence, dialect streaming ASR, omni-backbone VRAM budgets, pluggable codecs, 16-step full-duplex telephony, voice-agent rollback and serving, million-hour pretraining, online RL, defense-in-depth safety compliance, full-stack evaluation, streaming acoustic generation, and embodied emergency stop. Every capstone follows a uniform five-part structure (scenario constraints, intuition traps, architecture and budgets, trade-offs and degradation, acceptance gates and a 100-point rubric) without consuming chapter CLI exercise IDs. Canonical anchors run <code>#cap-01</code> through <code>#cap-16</code>, and the 12 inherited capstones retain conflict-free legacy anchors <code>#legacy-cap-XX</code>.</p>
+</blockquote>
+<hr />
+<h2 id="h2-master-index-of-all-16-system-design">Master Index of All 16 System-Design Capstones</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (ID / Vol. / Ch)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">ID</th>
+<th scope="col" style="text-align: center;">Vol. / Ch</th>
+<th scope="col" style="text-align: left;">Core Design Problem</th>
+<th scope="col" style="text-align: left;">Key Quantitative Redlines</th>
+<th scope="col" style="text-align: center;">Lineage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><a href="#cap-01"><code>CAP-01</code></a></td>
+<td style="text-align: center;"><code>V1</code> <code>Ch 02–03</code></td>
+<td style="text-align: left;">Multi-hardware capture, <code>62.5 ppm</code> drift, and dual-branch AEC split</td>
+<td style="text-align: left;">Front end <code>&lt;= 40 ms</code>, <code>60 min</code> zero unlock, <code>15.63 KiB</code></td>
+<td style="text-align: center;">New in <code>v3.0</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-02"><code>CAP-02</code></a></td>
+<td style="text-align: center;"><code>V1</code> <code>Ch 04–07</code></td>
+<td style="text-align: left;">1,200-hour dialect/code-switching streaming ASR (FastConformer/TDT/LLM)</td>
+<td style="text-align: left;"><code>A800</code> <code>32</code> streams, <code>&lt;= 320 ms</code>, <code>MER &lt;= 8.5%</code></td>
+<td style="text-align: center;">New in <code>v3.0</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-03"><code>CAP-03</code></a></td>
+<td style="text-align: center;"><code>V1</code> <code>Ch 08–09</code></td>
+<td style="text-align: left;">Multilingual meeting ASR, alignment, hotwords, ST, and diarization/AVSR</td>
+<td style="text-align: left;"><code>1×A800</code> <code>16</code> streams, source <code>&lt;= 450 ms</code>, <code>LAAL &lt;= 1.8 s</code></td>
+<td style="text-align: center;">Legacy <code>CAP-04</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-04"><code>CAP-04</code></a></td>
+<td style="text-align: center;"><code>V2</code> <code>Ch 12–14</code></td>
+<td style="text-align: left;">Multi-stream interleaving and Thinker–Talker (TMRoPE/DeltaNet/MoE)</td>
+<td style="text-align: left;"><code>TTFA &lt;= 260 ms</code>, <code>2 fps</code>, cloud <code>8</code> streams + edge <code>16 GiB</code></td>
+<td style="text-align: center;">Legacy <code>CAP-06</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-05"><code>CAP-05</code></a></td>
+<td style="text-align: center;"><code>V2</code> <code>Ch 10–11, 15–16</code></td>
+<td style="text-align: left;">Sarcasm QA anti-Audio-Blind reasoning and AudioSAE/SARSteer</td>
+<td style="text-align: left;"><code>50,000</code> calls/day, miss rate <code>&lt; 8%</code>, <code>0</code> over-refusals</td>
+<td style="text-align: center;">Legacy <code>CAP-07</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-06"><code>CAP-06</code></a></td>
+<td style="text-align: center;"><code>V3</code> <code>Ch 17</code></td>
+<td style="text-align: left;">Low-bitrate pluggable codec, Split-RVQ tone fidelity, and interface</td>
+<td style="text-align: left;">Encode <code>&lt;= 80 ms</code>, vocode <code>&lt;= 100 ms</code>, KV <code>~1 GiB</code></td>
+<td style="text-align: center;">Legacy <code>CAP-03</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-07"><code>CAP-07</code></a></td>
+<td style="text-align: center;"><code>V3</code> <code>Ch 18</code></td>
+<td style="text-align: left;">WebRTC/NetEQ + PBFDAF AEC3 + semantic sVAD 16-step gateway</td>
+<td style="text-align: left;">Stop <code>&lt;= 180 ms</code>, turn <code>&lt;= 280 ms</code>, backchannel <code>&lt; 2%</code></td>
+<td style="text-align: center;">New in <code>v3.0</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-08"><code>CAP-08</code></a></td>
+<td style="text-align: center;"><code>V3</code> <code>Ch 19–20</code></td>
+<td style="text-align: left;"><code>200 ms</code>-class full-duplex speakerphone selection and 4-layer licenses</td>
+<td style="text-align: left;"><code>-8 dB/+45 ms</code> <code>0</code> self-barge, stutter <code>&lt; 5%</code>, <code>RTT=320 ms</code></td>
+<td style="text-align: center;">Legacy <code>CAP-09</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-09"><code>CAP-09</code></a></td>
+<td style="text-align: center;"><code>V3</code> <code>Ch 21</code></td>
+<td style="text-align: left;">Cafe full-duplex, <code>played_ms</code> rollback, and idempotent MCP/SAGA</td>
+<td style="text-align: left;"><code>5%</code> loss, <code>P95 &lt;= 500 ms</code>, <code>100k min/mo</code></td>
+<td style="text-align: center;">Legacy <code>CAP-10</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-10"><code>CAP-10</code></a></td>
+<td style="text-align: center;"><code>V3</code> <code>Ch 22</code></td>
+<td style="text-align: left;">A800/H100 and edge <code>200 ms</code> three-pool serving and quantization</td>
+<td style="text-align: left;"><code>B=32</code> at 8K, <code>TTFA &lt;= 200 ms</code>, <code>&gt;= 15 GiB</code> headroom</td>
+<td style="text-align: center;">Legacy <code>CAP-14</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-11"><code>CAP-11</code></a></td>
+<td style="text-align: center;"><code>V4</code> <code>Ch 23–24</code></td>
+<td style="text-align: left;">1M-hour dual-track curation, <code>varlen</code> packing, and 500-sample SFT</td>
+<td style="text-align: left;">Zero taint, <code>~2%</code> padding, zero text-reasoning drop</td>
+<td style="text-align: center;">Legacy <code>CAP-11</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-12"><code>CAP-12</code></a></td>
+<td style="text-align: center;"><code>V4</code> <code>Ch 25–26</code></td>
+<td style="text-align: left;">Async rollout, six optimizers, and MGRD/AudioRubrics post-training</td>
+<td style="text-align: left;"><code>4×80 GiB</code> (7B) / <code>8×80 GiB</code> (30B-A3B)</td>
+<td style="text-align: center;">Legacy <code>CAP-13</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-13"><code>CAP-13</code></a></td>
+<td style="text-align: center;"><code>V4</code> <code>Ch 27–28</code></td>
+<td style="text-align: left;">Thinker guardrails (CADV/AudioGuard/SARSteer) and 7 regulations</td>
+<td style="text-align: left;">In-car <code>&lt;= 320 ms</code>, <code>0</code> emergency false-blocks, $z \ge 5.0$</td>
+<td style="text-align: center;">New in <code>v3.0</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-14"><code>CAP-14</code></a></td>
+<td style="text-align: center;"><code>V5</code> <code>Ch 29–34</code></td>
+<td style="text-align: left;">Anti-contamination, debiasing, 2-day MVP, and 4-layer eval platform</td>
+<td style="text-align: left;">Triple split, <code>SIM-o</code>/same-panel CMOS, <code>FAD_∞</code></td>
+<td style="text-align: center;">Legacy <code>CAP-15</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-15"><code>CAP-15</code></a></td>
+<td style="text-align: center;"><code>V6</code> <code>Ch 35–36</code></td>
+<td style="text-align: left;">High-concurrency low-TTFA streaming TTS (OT-CFM/MaskGCT) and sep.</td>
+<td style="text-align: left;"><code>64</code> streams, <code>TTFA &lt;= 180 ms</code>, <code>RTF_steady &lt; 0.45</code></td>
+<td style="text-align: center;">Legacy <code>CAP-05</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="#cap-16"><code>CAP-16</code></a></td>
+<td style="text-align: center;"><code>V6</code> <code>Ch 37</code></td>
+<td style="text-align: left;">Far-field array bridge, audio-driven avatar, and embodied E-stop</td>
+<td style="text-align: left;"><code>4</code>-mic coherent, <code>90 Hz</code> <code>[-60,+40] ms</code>, stop <code>&lt; 50 ms</code></td>
+<td style="text-align: center;">Legacy <code>CAP-19</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="cap-01"></a></p>
+<h2 id="h2-cap-01-multi-hardware-capture-62-5-p">CAP-01: Multi-Hardware Capture, <code>62.5 ppm</code> Clock Drift, and Dual-Branch Low-Latency AEC Gateway</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="02_audio-io-physics-classical-features.html">Chapter 2</a>, <a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3</a>.</p>
+</blockquote>
+<h4 id="sec-1">1. Scenario and Hard Constraints</h4>
+<p>A living-room and conference-room audio gateway must ingest a USB microphone (measured at <code>48,003 Hz</code>) paired with TV playback (<code>48,000 Hz</code>, $\mathrm{SRO} = 62.5\ \mathrm{ppm}$), an internal mic, and an <code>8 kHz</code> <code>G.711</code> telephony leg. The gateway must support one-shot wake-plus-command utterances and domestic alarm sensing simultaneously. Hard constraints: total front-end latency <strong><code>&lt;= 40 ms</code></strong>; <code>60 min</code> of continuous playback maintaining <strong><code>ERLE &gt;= 25 dB</code></strong> with zero unlock; noise-only spectral kurtosis <strong><code>&lt; 15</code></strong>; <strong><code>0%</code></strong> first-syllable wake truncation; and <strong><code>&gt;= 98%</code></strong> recall on <code>3.2 kHz</code> smoke alarms.</p>
+<h4 id="sec-2">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Short-window AEC breaks under crystal drift alongside numeric windowing bugs</strong>: A <code>128</code>-tap AEC (<code>8.0 ms</code> at <code>16 kHz</code>) loses alignment at <code>62.5 ppm</code>. By <code>10 s</code> (<code>30</code> drifted samples), uncompensated ERLE drops to <strong><code>-4.29 dB</code></strong>. By <code>3 min</code>, drift reaches <strong><code>540</code> samples</strong> (<code>11.25 ms</code>, or <strong><code>180</code> taps</strong>), pushing the main echo peak completely outside the filter window and causing permanent howlback. Dividing <code>int16</code> by <code>32767.0</code> instead of <code>32768.0</code> overflows <code>-32768</code>, while a symmetric Hann window breaks squared <code>COLA</code> and injects frame-edge ripple.</li>
+<li><strong>Single-path aggressive denoising destroys alarms, harms ASR, and creates a <code>G.711</code> dead band</strong>: Over-aggressive spectral subtraction zeroes <code>86.14%</code> of noise-only bins, spikes kurtosis to <strong><code>150.36</code></strong> (musical-noise droplets), triggers <code>SE-ASR Mismatch</code>, and strips both <code>3.2 kHz</code> alarms and <code>4–7 kHz</code> fricatives. Zero-padding <code>3.4 kHz</code> narrowband <code>G.711</code> audio into a <code>16 kHz / 400 / 128-Mel</code> front end creates a dead high-frequency band that skews feature normalization.</li>
+</ol>
+<h4 id="sec-3">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[48,003 Hz USB mic] -&gt; int16/32768.0 + DC high-pass -&gt; online SRO + linear ASRC -&gt; PBFDAF linear/neural AEC -&gt; dual-branch split</code>. <strong>Branch A</strong> mixes back observed wet residual at $\eta_{\mathrm{wet}} \in [0.15, 0.30]$ with a <code>0.5 s</code> pre-roll ring buffer feeding the main audio encoder. <strong>Branch B</strong> runs strong DeepFilterNet cleanup strictly for KWS and a four-state Schmitt-trigger VAD.</p>
+<p>$$
+\varepsilon_{\mathrm{sro}} = \frac{f_{s,\mathrm{act}} - f_{s,\mathrm{nom}}}{f_{s,\mathrm{nom}}}, \qquad
+\Delta t(D) = \varepsilon_{\mathrm{sro}} D, \qquad
+\Delta L_{\mathrm{tap}}(D) = f_{s,\mathrm{aec}}\,\Delta t(D)
+$$</p>
+<p>Here, $f_{s,\mathrm{nom}}=48{,}000\ \mathrm{Hz}$ and $f_{s,\mathrm{act}}=48{,}003\ \mathrm{Hz}$ denote the nominal and actual sample rates, $\varepsilon_{\mathrm{sro}}=6.25\times 10^{-5}$ is the fractional drift, $D$ is elapsed duration in seconds, and $\Delta t, \Delta L_{\mathrm{tap}}$ denote the cumulative time shift and <code>16 kHz</code> tap offset.</p>
+<ul>
+<li><strong>Clock, latency, and memory budget</strong>: Linear ASRC rescues <code>10 s</code> ERLE from <code>-4.29 dB</code> to <strong><code>+58.18 dB</code></strong> (a <code>+62.47 dB</code> net gain). End-to-end front-end latency sums DMA <code>10</code> + ASRC <code>4</code> + AEC <code>10</code> + Branch B <code>6</code> + Schmitt <code>4</code> = <strong><code>34 ms &lt;= 40 ms</code></strong>. The Branch A <code>0.5 s</code> pre-roll buffer at post-AEC <code>16 kHz int16</code> uses <strong><code>15.63 KiB</code></strong>. Capping Wiener smoothing at $\alpha_{\mathrm{dd}} \le 0.90$ preserves plosives, and tagging <code>G.711</code> streams as <code>narrowband_8k</code> masks the <code>&gt; 3.4 kHz</code> dead band.</li>
+</ul>
+<h4 id="sec-4">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Decision Area / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Decision Area</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Rejected Practice</th>
+<th scope="col" style="text-align: left;">Extreme-Load Degradation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Clock and denoising</strong></td>
+<td style="text-align: left;">SRO + ASRC; split after AEC</td>
+<td style="text-align: left;">Sample dropping; denoise before AEC</td>
+<td style="text-align: left;">If drift <code>&gt; 150 ppm</code>, widen to <code>256</code> taps; on overload, pass <code>y_aec</code> on Branch A</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Wake and narrowband</strong></td>
+<td style="text-align: left;"><code>15.63 KiB</code> pre-roll; explicit <code>8k</code> tag</td>
+<td style="text-align: left;">Start recording post-wake; blind <code>16k</code> zero-pad</td>
+<td style="text-align: left;">Under tight memory, trim pre-roll to <code>0.35 s</code> (<code>10.94 KiB</code>); enable high-band mask</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>62.5 ppm</code> drift injection holds <code>ERLE &gt;= 25 dB</code> for <code>60 min</code>; <code>-32768</code> maps exactly to <code>-1.0</code> with periodic Hann <code>COLA</code> error <code>&lt; 1e-6</code>; noise-only kurtosis stays <code>&lt; 15</code>; <code>100</code> one-shot utterances show zero truncation; and <code>3.2 kHz</code> alarm recall reaches <code>&gt;= 98%</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-01)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. SRO and ASRC</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Computes 3-min drift of <code>540</code> samples / <code>180</code> taps exceeding <code>128</code> taps, and shows ASRC recovering <code>+58.18 dB</code> ERLE</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Dual-Branch Split Contract</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Runs AEC first, then splits into Branch A (wet mix keeping alarms/fricatives) and Branch B (heavy cleanup for KWS/VAD), explaining <code>SE-ASR Mismatch</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Latency, Memory, Features</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes <code>34 ms</code> budget, <code>15.63 KiB</code> pre-roll, <code>32768.0</code> scaling, periodic <code>COLA</code>, kurtosis <code>150.36 -&gt; &lt; 15</code>, and <code>G.711</code> dead-band masking</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Gates and Degradation</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Covers <code>60 min</code> soak, one-shot and alarm regression suites, and overload or unlock fallback paths</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-02"></a></p>
+<h2 id="h2-cap-02-1-200-hour-multi-dialect-and-">CAP-02: 1,200-Hour Multi-Dialect and Code-Switching Streaming ASR (FastConformer / TDT / LLM-ASR) with Hotword Biasing</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="04_continuous-audio-encoders-alignment.html">Chapter 4</a>, <a href="05_self-supervised-speech-audio-ssl.html">Chapter 5</a>, <a href="06_streaming-asr-core-algorithms.html">Chapter 6</a>, <a href="07_flagship-asr-architectures.html">Chapter 7</a>.</p>
+</blockquote>
+<h4 id="sec-1-2">1. Scenario and Hard Constraints</h4>
+<p>A financial and public-sector contact center handles Mandarin, Cantonese, Sichuanese, Minnan, and Chinese–English code-switching. The team holds <strong><code>1,200 h</code></strong> of anonymized transcripts and <strong><code>2,000</code></strong> per-tenant hotwords. Hard constraints: a single <strong><code>A800 (80 GiB, sm_80)</code></strong> hosts <strong><code>32</code></strong> commercially clean open-source streams; display latency <strong><code>&lt;= 320 ms</code></strong> with zero <code>[final]</code> rollbacks; overall <strong><code>MER &lt;= 8.5%</code></strong>; hotword recall <strong><code>&gt;= 92%</code></strong> with clean-set false positives <strong><code>&lt; 0.3%</code></strong>; and <code>&gt; 15 s</code> silence hallucination <strong><code>&lt; 1%</code></strong>.</p>
+<h4 id="sec-2-2">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Chunking an offline AED model and stuffing all <code>2,000</code> hotwords into the prompt</strong>: Sliding-window chunking on a <code>30 s</code> offline encoder-decoder truncates words at chunk boundaries and triggers silence hallucinations. Concatenating <code>2,000</code> hotwords into an <code>LLM-ASR</code> prompt injects <code>12,000</code> prefill tokens, pushing first-token latency past <code>900 ms</code> while diluting attention and lowering recall.</li>
+<li><strong>Unbounded RNN-T, zeroed cross-chunk caches, and whitespace <code>WER</code> on Chinese</strong>: Without a per-frame emission cap, RNN-T loops indefinitely on prolonged dialect vowels. Zero-padding chunk boundaries in a causal encoder creates periodic spikes. Scoring Chinese–English speech with whitespace-delimited <code>WER</code> distorts error rates by <strong><code>&gt; 40 pp</code></strong>, making <strong><code>MER</code></strong> mandatory.</li>
+</ol>
+<h4 id="sec-3-2">3. Reference Architecture and Quantitative Budget</h4>
+<p>Dual-track pipeline: <code>[16 kHz] -&gt; neural VAD -&gt; 8x downsampled 12.5 Hz Stateful FastConformer (cross-chunk ring cache)</code>. The <strong>fast track</strong> runs <code>Parakeet-TDT / TurboCTC</code> with a <code>2,000</code>-term <code>TCPGen</code> prefix trie, a three-rule endpointer, and <code>LCP</code> stabilization. The <strong>slow track</strong> triggers only at utterance end on heavy-accent segments via <code>RMSNorm</code> norm calibration, <code>Qwen3-ASR / FireRedASR2S</code>, and <code>Top-20</code> phoneme-retrieved hotwords.</p>
+<p>$$
+\mathrm{EmitFinal} = \mathbb{I}(s_{\mathrm{trail}} \ge D_{\mathrm{ep},1} \land \neg h_{\mathrm{sp}}) \;\lor\; \mathbb{I}(s_{\mathrm{trail}} \ge D_{\mathrm{ep},2} \land h_{\mathrm{sp}}) \;\lor\; \mathbb{I}(d_{\mathrm{utt}} \ge D_{\mathrm{ep},3})
+$$</p>
+<p>Here, $s_{\mathrm{trail}}$, $h_{\mathrm{sp}}$, and $d_{\mathrm{utt}}$ denote trailing silence duration, the speech-emitted flag, and cumulative utterance length. Setting thresholds to <code>1.80 s / 0.45 s / 12.0 s</code> avoids hanging on silence, tolerates <code>0.30 s</code> breaths, and prevents monologues from overflowing buffers.</p>
+<ul>
+<li><strong>Latency and VRAM budget</strong>: Fast-track latency totals <code>160</code> ms chunk + <code>22</code> ms encode + <code>18</code> ms <code>TDT</code> (max skip <code>4</code>, max emit <code>2</code>) and <code>TCPGen</code> + <code>50</code> ms <code>LCP</code> + <code>25</code> ms network = <strong><code>275 ms &lt;= 320 ms</code></strong>. On one <code>A800 (sm_80)</code> in <code>BF16</code> (no native <code>FP8</code>), memory totals <code>1.12</code> GiB fast track + <code>2.4</code> GiB for <code>32</code> stream states + <code>13.0</code> GiB slow track and KV + <code>6.0</code> GiB workspace = <strong><code>~22.5 GiB</code></strong>. Two-stage fine-tuning on <code>1,200 h</code> mixes <code>25%</code> standard Mandarin and English replay. <code>TCPGen</code> applies zero bias on trie misses, while the slow track caps hotwords at <code>Top-20</code> (<code>&lt; 150</code> tokens).</li>
+</ul>
+<h4 id="sec-4-2">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Architecture Path / FastConformer-TDT + TCPGen)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Architecture Path</th>
+<th scope="col" style="text-align: left;"><code>FastConformer-TDT + TCPGen</code></th>
+<th scope="col" style="text-align: left;"><code>CIF-Paraformer</code></th>
+<th scope="col" style="text-align: left;"><code>Encoder-Projector-LLM</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Latency and hotwords</strong></td>
+<td style="text-align: left;"><code>160–280 ms</code>; <code>2,000+</code> terms, FP <code>&lt; 0.3%</code></td>
+<td style="text-align: left;">Fast parallel decode; needs strict VAD</td>
+<td style="text-align: left;">Strong end-of-turn accent repair; cap <code>Top-20</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Overload degradation</strong></td>
+<td style="text-align: left;">Above <code>85%</code> GPU load, shed slow track to hold <code>32</code> streams <code>&lt;= 320 ms</code></td>
+<td style="text-align: left;">Tighten trailing-silence and max-utterance caps to bound tail latency</td>
+<td style="text-align: left;">Above <code>85%</code> load, throttle or bypass slow rescoring except on high-uncertainty turns</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-2">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: report <code>MER/CER</code> separately across all five dialect subsets with composite <strong><code>&lt;= 8.5%</code></strong>; hot-reload <code>2,000</code> hotwords in <code>&lt; 2 s</code> with recall <code>&gt;= 92%</code> and <code>&lt; 0.3%</code> false positives on <code>500</code> clean utterances; hold <code>32</code>-stream <code>P95 &lt;= 320 ms</code> with zero rollbacks; and keep <code>25 s</code> silence hallucination <code>&lt; 1%</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-02)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Dual-Track Streaming</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Combines <code>12.5 Hz</code> stateful <code>FastConformer</code> + <code>TDT</code> fast track, utterance-end <code>LLM-ASR</code> (<code>RMSNorm</code> calibrated), and three-rule endpointing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Anti-Overbiasing Hotwords</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Pairs <code>TCPGen</code> prefix trie with slow-track <code>Top-20</code> retrieval (no full-list prompt dump) and enforces <code>&lt; 0.3%</code> clean-set FP</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Latency, VRAM, Fine-Tuning</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes <code>275 ms &lt;= 320 ms</code>, <code>~22.5 GiB</code> on <code>sm_80</code> (<code>BF16</code>), and <code>1,200 h</code> fine-tuning with <code>25%</code> replay</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Metrics and Degradation</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Locks <code>MER/CER</code> (exposing <code>&gt; 40 pp</code> Chinese whitespace <code>WER</code> distortion), symmetric normalization, silence guard, and fast-track fallback</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-03"></a>
+<a id="legacy-cap-04"></a></p>
+<h2 id="h2-cap-03-multilingual-meeting-asr-hotw">CAP-03: Multilingual Meeting ASR, Hotword Alignment, Simultaneous Translation, and Diarization/AVSR</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="08_asr-engineering-alignment-and-st.html">Chapter 8</a>, <a href="09_speaker-diarization-tse-avsr.html">Chapter 9</a> (upgraded from legacy <code>CAP-04</code>).</p>
+</blockquote>
+<h4 id="sec-1-3">1. Scenario and Hard Constraints</h4>
+<p>An on-premise <code>60 min</code> enterprise meeting system handles <strong><code>8</code> speakers</strong> mixing Chinese, English, and German with <strong><code>15%–20%</code></strong> overlapping barge-ins and <strong><code>500</code></strong> tenant hotwords. Hard constraints: <strong><code>1×A800 (80 GiB, sm_80)</code></strong> runs <strong><code>16</code></strong> concurrent commercially clean open-source streams (verify via <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>); source captions appear in <strong><code>&lt;= 450 ms</code></strong> with zero rollback; German-to-Chinese simultaneous translation meets <strong><code>LAAL &lt;= 1.8 s</code></strong>; <code>&gt; 15 s</code> silence hallucination stays <strong><code>&lt; 2%</code></strong>; evaluation locks <strong><code>DER</code> + <code>tcpWER</code> ($\Delta = 5.0\ \mathrm{s}$) + <code>MER</code></strong>; and optional camera feeds enable lip-guided AVSR noise robustness.</p>
+<h4 id="sec-2-3">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (<code>25 s</code> silence emits "Thank you for watching, please subscribe" and ITN rewrites "three or five people" as "35 people")</strong>: Ungated AED or LLM-ASR models lose acoustic anchoring after <code>&gt; 10 s</code> of silence (<code>AUDIORATIO &lt; 0.2</code>, entropy <code>1.0</code>) and hallucinate captions. Crude regex <code>ITN</code> mangles vague numeric idioms into hard numerals, corrupting meeting minutes.</li>
+<li><strong>Failure B (German SOV verb guessing and <code>12 s</code> overlap misses hidden by <code>cpWER</code>)</strong>: Fixed small-$k$ <code>Wait-k</code> guesses the clause-final German verb in <code>"Ich habe gestern im Café einen Kaffee getrunken"</code>, translating "drank" as "bought" too early. Single-speaker clustering hits a <code>16.7%</code> overlap floor and drops speakers, while time-unbounded <code>cpWER</code> masks the miss through cross-time permutation matching.</li>
+</ol>
+<h4 id="sec-3-3">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[16 kHz + lip ROI] -&gt; neural VAD + closed-mouth negative gating -&gt; [Streaming Sortformer / DiariZen powerset arrival-order diarization] ∥ [Parakeet-TDT / Qwen3-ASR + 500-term TCPGen + orthogonal complement projection] -&gt; CTC word-level fusion -&gt; post-ASR (LCP(W=4, m=2) + reduplication allowlist + REQUIRE/FORBID-ITN) -&gt; AlignAtt / EMMA ST</code>.</p>
+<p>$$
+\mathrm{LAAL}(\mathbf{x}, \mathbf{y}) = \frac{1}{\tau(\lvert\mathbf{x}\rvert)} \sum_{i=1}^{\tau(\lvert\mathbf{x}\rvert)} \left( g(i) - \frac{i - 1}{\gamma_{\mathrm{ref}}} \right), \qquad
+\gamma_{\mathrm{ref}} = \frac{\max(\lvert\mathbf{y}\rvert, \lvert\mathbf{y}^*\rvert)}{\lvert\mathbf{x}\rvert}
+$$</p>
+<p>Here, $\mathbf{x}$, $\mathbf{y}$, and $\mathbf{y}^*$ denote the source utterance, hypothesis translation, and reference translation, $g(i)$ is the number of source tokens read before emitting target token $i$, $\tau(\lvert\mathbf{x}\rvert)$ is the first step reading the full source, and $\gamma_{\mathrm{ref}}$ closes the short-output gaming loophole of legacy <code>AL</code>.</p>
+<ul>
+<li><strong>Budget and root-cause fixes</strong>: Source latency sums <code>180 + 60 + 70 + 45</code> = <strong><code>355 ms &lt;= 450 ms</code></strong>. <code>AlignAtt/EMMA</code> waits for content-verb alignment, holding <code>LAAL</code> at <code>1.45–1.72 s &lt;= 1.8 s</code>. Across <code>16</code> streams on one A800, memory totals <code>2.8</code> GiB ASR + <code>1.6</code> GiB diarization + <code>14.2</code> GiB ST + <code>18.5</code> GiB context + <code>1.8</code> GiB AVSR = <strong><code>~38.9 GiB</code></strong>. Silence hallucinations are blocked via VAD, disabled context carry-over, and orthogonal complement projection; idioms use <code>REQUIRE/FORBID-ITN</code>; and TSE/AVSR mixes silent negatives to prevent closed-mouth over-extraction.</li>
+</ul>
+<h4 id="sec-4-3">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Module / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Module</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Rejected Practice</th>
+<th scope="col" style="text-align: left;">Degradation Playbook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Diarization, hotwords, ST</strong></td>
+<td style="text-align: left;">Powerset diarization + <code>TCPGen</code> + <code>AlignAtt/EMMA</code></td>
+<td style="text-align: left;">Single-speaker clustering; 500-term prompt; <code>Wait-k</code></td>
+<td style="text-align: left;">Under load, keep source <code>&lt;= 450 ms</code> and fall back to sentence-level ST</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Visual noise robustness</strong></td>
+<td style="text-align: left;">Lightweight lip-motion AVSR side branch</td>
+<td style="text-align: left;">Audio-only decoding at <code>-5 dB</code> barge-in</td>
+<td style="text-align: left;">Smoothly zero out visual weight on camera off or occlusion</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-3">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>25 s</code> silence hallucination <code>&lt; 2%</code>; idiom <code>ITN</code> mis-rewrites <code>&lt; 0.5%</code>; German SOV <code>LAAL &lt;= 1.8 s</code> with passing <code>BLASER 2.0</code>; identical symmetric normalization across systems (no mixing 8-set and 9-set); and green passes on <code>DER + tcpWER(5 s) + MER</code> plus a clean-speech rollback suite.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-03 / Legacy CAP-04)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Pipeline and Licensing</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Integrates VAD, powerset diarization (avoiding <code>16.7%</code> floor), <code>TCPGen</code>, word alignment, post-ASR, adaptive ST, and clean licenses (<a href="research/02_asr_tts_and_omni_models.html#sec-3">HB-02 §3</a>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Latency and VRAM Budget</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes source <code>&lt;= 450 ms</code>, <code>16</code> streams on <code>1×A800</code> with headroom, and <code>LAAL &lt;= 1.8 s</code> (rejecting legacy <code>AL</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failure A (Hallucination/ITN)</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Diagnoses <code>AUDIORATIO &lt; 0.2</code> / entropy <code>1.0</code> (VAD + no carry-over + orthogonal projection) and applies <code>REQUIRE/FORBID-ITN</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failure B and Verification</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Replaces <code>Wait-k</code> with <code>AlignAtt/EMMA</code>, upgrades <code>cpWER</code> to <code>tcpWER(5 s)</code> + powerset + <code>MER</code>, and locks uniform normalization and clean rollback</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-04"></a>
+<a id="legacy-cap-06"></a></p>
+<h2 id="h2-cap-04-multi-stream-backbone-interle">CAP-04: Multi-Stream Backbone Interleaving and Thinker–Talker (TMRoPE / DeltaNet / MoE) Memory Architecture</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12</a>, <a href="13_omni-thinker-architectures-part1.html">Chapter 13</a>, <a href="14_omni-thinker-architectures-part2.html">Chapter 14</a> (upgraded from legacy <code>CAP-06</code>).</p>
+</blockquote>
+<h4 id="sec-1-4">1. Scenario and Hard Constraints</h4>
+<p>Two product lines must deliver real-time <code>2 fps</code> audiovisual interaction with <strong><code>TTFA &lt;= 260 ms</code></strong>: (1) a <strong>cloud <code>1×A800 (80 GiB, sm_80)</code></strong> line running commercially clean open-source models for <code>8</code> concurrent <code>30 min</code> tutoring sessions while preventing math and coding "voice tax"; and (2) an <strong>edge <code>16 GiB</code> offline</strong> line delivering local audiovisual speech replies with zero cloud dependency.</p>
+<h4 id="sec-2-4">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Sizing by active parameters, forcing <code>FP8</code> on <code>sm_80</code>, and full-GQA video KV blowup)</strong>: Deploying <code>ZONOS3-Small</code> in BF16 based on its <code>3.9B</code> active parameters ignores its <strong><code>61B</code> total weights (<code>113.6 GiB</code> in BF16)</strong> and OOMs an <code>80 GiB</code> A800 immediately. Enabling native <code>FP8</code> on <code>sm_80</code> errors out or regresses, and full GQA over <code>2 fps</code> video triggers <code>9x</code> KV growth that OOMs again by <code>20 min</code>.</li>
+<li><strong>Failure B (Post-barge-in "amnesiac restart" and <code>640 ms</code> linear multi-codebook delay with ghosting)</strong>: When the Thinker leads playback by 4 words and a <code>240 ms</code> barge-in fails to write back the actually played cutoff, the assistant resumes stale speech. Using linear codebook delay $\Delta_q = q - 1$ for $Q = 8$ at <code>12.5 Hz</code> pushes first-frame delay to <strong><code>640 ms</code></strong>, and a <code>1</code>-frame offset in $s - \Delta_q$ creates <code>80 ms</code> cross-band ghosting.</li>
+</ol>
+<h4 id="sec-3-4">3. Reference Architecture and Quantitative Budget</h4>
+<p>Cloud path: <code>[AuT 12.5 Hz + ViT 2 fps (BF16)] -&gt; 80 ms interleaved 3D TMRoPE ([24,20,20]) -&gt; Thinker (Qwen3-Omni-30B-A3B or W4A16/W8A16 Marlin ZONOS3-Small with 3:1 Gated DeltaNet) -&gt; detach() + played-text write-back -&gt; Talker (BF16) + 5L MTP + Code2Wav (234 ms)</code>. Edge path: <code>MiniCPM-o 4.5</code> (<code>9B</code>, <code>Apache-2.0</code>), running <code>4-bit</code> (<code>~6.5 GiB</code>) plus sliding-window KV (<code>4–5 GiB</code>, total <code>&lt;= 12 GiB</code>).</p>
+<p>$$
+p_{\mathrm{union}}(B) = 1 - \left(1 - \frac{k}{E}\right)^B, \qquad
+L_{\mathrm{delay}} = \frac{1 + \Delta_{\max}}{f_r}
+$$</p>
+<p>Here, $k$, $E$, and $B$ denote active experts per token, total experts, and batch concurrency, so $p_{\mathrm{union}}(B)$ is the per-step union expert activation ratio. The variables $\Delta_{\max}$ and $f_r = 12.5\ \mathrm{Hz}$ denote the maximum codebook delay step and frame rate, giving algorithmic first-frame latency $L_{\mathrm{delay}}$.</p>
+<ul>
+<li><strong>VRAM and wall-clock ledger</strong>: Four-axis analysis (gradient impedance, voice tax, cross-modal ceiling, heterogeneous quantization) favors decoupled Thinker–Talker with <code>detach()</code> for zero voice tax. Because <code>sm_80</code> disallows native <code>FP8</code>, <code>ZONOS3-Small</code> uses <strong><code>W4A16 (~31 GiB)</code></strong> or <strong><code>W8A16 (~57 GiB) Marlin</code></strong> while keeping front ends and Talker in <code>BF16</code>. <code>3:1</code> DeltaNet cuts KV by <strong><code>75%</code></strong>, holding <code>8</code> <code>30 min</code> sessions under <code>62 GiB</code>. Edge disqualifies Llama 4 and Gemma 4 26B (<a href="research/02_asr_tts_and_omni_models.html#sec-5">HB-02 §5</a>). Interleaved <code>80 ms</code> TMRoPE locks <code>1:1</code> to <code>12.5 Hz</code> with wavelength <strong><code>&gt; 47 min</code></strong> versus <code>2.18 s</code> for <code>40 ms</code> spacing. <code>5L MTP + Code2Wav</code> (<code>234 ms</code>, versus <code>1,040 ms</code> DiT) or RQ-Transformer (<code>160 ms</code>) plus an anti-delay unit test eliminates <code>80 ms</code> ghosting.</li>
+</ul>
+<h4 id="sec-4-4">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Dimension / Decoupled Thinker–Talker (Recommended))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Decoupled Thinker–Talker (Recommended)</th>
+<th scope="col" style="text-align: left;">Native Early Fusion</th>
+<th scope="col" style="text-align: left;">Concurrency / Outage Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Voice tax and quantization</strong></td>
+<td style="text-align: left;"><code>detach()</code> prevents math drift; supports mixed precision</td>
+<td style="text-align: left;">Gradient tug-of-war hurts math; hard to tier precision</td>
+<td style="text-align: left;">Track $p_{\mathrm{union}}(B)$ and drop video to <code>1 fps</code>; fail over to open dual lines</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-4">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>8</code> concurrent <code>30 min</code> sessions on A800 peak <code>&lt; 72 GiB</code> with zero <code>FP8</code> errors; <code>P95 TTFA &lt;= 260 ms</code>; zero stale continuation after <code>240 ms</code> barge-in; zero <code>80 ms</code> ghosting on anti-delay tests; and text-only math drop <code>&lt; 1 pp</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-04 / Legacy CAP-06)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Dual-Brain and Dual-Line</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Four-axis argument plus <code>detach()</code>; cloud <code>Qwen3-Omni-30B-A3B</code> or Marlin <code>ZONOS3-Small</code>, edge <code>MiniCPM-o 4.5</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. TMRoPE and Latency</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;"><code>80 ms</code> interleaving gives <code>&gt; 47 min</code> wavelength (vs. <code>2.18 s</code> at <code>40 ms</code>) locked to <code>12.5 Hz</code>; <code>234 ms</code> vs. <code>1,040 ms</code> DiT</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failure A (VRAM)</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Catches <code>61B</code> BF16 <code>113.6 GiB</code> OOM, switches <code>sm_80</code> to <strong><code>W4A16 (~31) / W8A16 (~57) Marlin</code></strong>, and cuts KV <code>75%</code> via <code>3:1</code> DeltaNet</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failure B and Concurrency</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Writes back played cutoff to Thinker; replaces <code>640 ms</code> delay with RQ-Transformer (<code>160 ms</code>) / <code>5L MTP</code> + anti-delay test; models $1 - (1 - k/E)^B$</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-05"></a>
+<a id="legacy-cap-07"></a></p>
+<h2 id="h2-cap-05-anti-audio-blind-acoustic-rea">CAP-05: Anti-Audio-Blind Acoustic Reasoning and AudioSAE/SARSteer Intervention for Sarcasm QA</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="10_general-audio-sed-music-lalm.html">Chapter 10</a>, <a href="11_paralinguistics-emotion-asa.html">Chapter 11</a>, <a href="15_acoustic-reasoning-long-memory.html">Chapter 15</a>, <a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16</a> (upgraded from legacy <code>CAP-07</code>).</p>
+</blockquote>
+<h4 id="sec-1-5">1. Scenario and Hard Constraints</h4>
+<p>A commercial quality-assurance platform audits <strong><code>50,000</code></strong> dual-channel complaint calls daily (<code>3–15 min</code> each). Target risks include polite literal sarcasm—anchored by <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> (<em>"Oh great, you really nailed it!"</em>)—and background alarms mixed with overlapping speech (<a href="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav"><code>ch07_scene_alarm_plus_voice.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch07_scene_alarm_plus_voice.wav" src="../codes/chapters/ch07/audio/ch07_scene_alarm_plus_voice.wav">Use the WAV link above to download.</audio>). Hard constraints: <strong>clean commercial licensing</strong> excluding non-commercial <code>AF-Next</code> (<code>L12</code>, see <a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a>); sarcasm miss rate <strong><code>&lt; 8%</code></strong>; <strong><code>0</code></strong> over-refusal drift; and exact timestamps for multi-hop reasoning.</p>
+<h4 id="sec-2-5">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Global pooling and <code>5 Hz</code> downsampling destroy order and event counts)</strong>: Global mean pooling after the audio encoder makes <code>A -&gt; B</code> and <code>B -&gt; A</code> have cosine similarity <strong><code>1.0</code></strong> and drives frame-level IoU below <strong><code>0.20</code></strong>. Downsampling to <code>5 Hz</code> collapses <code>5</code> knocks spaced <code>110 ms</code> apart into <code>1–2</code> events.</li>
+<li><strong>Failure B (<code>400</code>-token unanchored reasoning inverse scaling and unprojected steering damage)</strong>: Unanchored <code>&lt;think&gt;</code> chains past $L^* = 44$ drop accuracy to <strong><code>50.4%</code></strong>, with audio attention falling to <strong><code>1.1%</code></strong> by <code>s = 500</code>. Adding a raw steering vector $\mathbf{v}_{\mathrm{ref}}$ at $\gamma = 2.1 > 1.8$ without orthogonal projection corrupts clean-speech WER and triggers over-refusal collapse.</li>
+</ol>
+<h4 id="sec-3-5">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[dual-channel audio] -&gt; &gt;=12.5–25 Hz order-preserving front end -&gt; per-speaker z-norm -&gt; [dual-granularity paralinguistics + SECap] ∥ [coarse scan + replay_segment(100 fps)] -&gt; acoustically anchored backbone (ATT/MGRD) + AudioSAE/SARSteer orthogonal layer -&gt; verdict and timestamps</code>.</p>
+<p>$$
+\alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t}, \qquad
+f_r \ge \frac{2}{\Delta t_{\mathrm{event}}}, \qquad
+\mathbf{v}_{\mathrm{orth}} = \left(\mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top\right)\mathbf{v}_{\mathrm{ref}}
+$$</p>
+<p>Here, $\Delta_a = 3.2$ and $\Delta_t = 4.0$ denote acoustic and textual polarity evidence gaps, $\alpha^*$ is the critical text-dominance flip weight, $\Delta t_{\mathrm{event}} = 110\ \mathrm{ms}$ is the impulse spacing requiring minimum frame rate $f_r$, and $\mathbf{Q}_{\mathrm{safe}}$ is an orthonormal basis for the benign subspace producing the orthogonal steering vector $\mathbf{v}_{\mathrm{orth}}$.</p>
+<ul>
+<li><strong>Constraints and throughput</strong>: $\alpha^* = 3.2 / 7.2 \approx \mathbf{0.444}$, so text weight is locked to $\alpha \lt  0.40$. Resolving <code>110 ms</code> knocks requires $f_r \ge \mathbf{18.2\ \mathrm{Hz}}$, handled by <code>12.5–25 Hz</code> coarse scanning plus <code>replay_segment(100 fps)</code>. <code>ATT/MGRD</code> keeps audio attention <strong><code>&gt;= 0.78</code></strong> and restores accuracy to <strong><code>81.0%</code></strong>, while $\gamma \in [1.15, 1.25]$ with orthogonal projection eliminates over-refusals. Commercial candidates (<code>MiDashengLM-7B</code>, <code>Qwen3-Omni-Captioner</code>, <code>Step-Audio-R1</code>) finish <code>50,000</code> calls in 6 hours on <code>2×A800</code> with <code>12%</code> escalated to fine replay.</li>
+</ul>
+<h4 id="sec-4-5">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Dimension / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Naive Design and Risk</th>
+<th scope="col" style="text-align: left;">Degradation Playbook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Aggregation and safety</strong></td>
+<td style="text-align: left;">Order-preserving + <code>100 fps</code> replay; <code>ATT/MGRD</code> + orthogonal steering</td>
+<td style="text-align: left;">Global pooling; unanchored long CoT + raw $\mathbf{v}_{\mathrm{ref}}$</td>
+<td style="text-align: left;">Escalate only high-risk calls at peak; hard-cap <code>&lt;think&gt;</code> at <code>40</code> steps if inverse scaling appears</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-5">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: report <strong><code>WA</code></strong>, <strong><code>UA</code></strong>, and <strong><code>Macro-F1</code></strong> together; pass <a href="../assets/audio/v2/scenes/sarcasm_en_sincere.wav"><code>sarcasm_en_sincere.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_en_sincere.wav">Use the WAV link above to download.</audio> vs. <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"><code>sarcasm_en_ironic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">Use the WAV link above to download.</audio> minimal-pair regression; pass <strong>counterfactual audio-masking</strong> checks against TSR shortcuts; and spot-audit open-ended hallucinations on <code>MISHAP-Bench</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-05 / Legacy CAP-07)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Architecture and Licensing</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Order-preserving front end, z-norm, dual-granularity paralinguistics, anchored reasoning, <code>replay_segment(100 fps)</code>, orthogonal steering; excludes <code>AF-Next (L12)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Math and Frame Rate</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Derives $\alpha^* \approx 0.444$ (locking $\alpha \lt  0.40$) and <code>18.2 Hz</code> floor for <code>110 ms</code> impulses with coarse/fine two-stage frame rates</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failures A and B</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Explains cosine <code>1.0</code> / IoU <code>&lt; 0.20</code> / <code>5 -&gt; 1–2</code> knock collapse; resolves $L^* = 44$ drop to <code>50.4%</code> (<code>1.1%</code> attn) via <code>&gt;= 0.78</code> anchoring (<code>81.0%</code>), $\gamma \in [1.15, 1.25]$, and orthogonal projection</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Anti-Gaming Evaluation</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Reports WA/UA/Macro-F1, minimal-pair sarcasm regression, counterfactual masking, and <code>MISHAP-Bench</code> audits</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-06"></a>
+<a id="legacy-cap-03"></a></p>
+<h2 id="h2-cap-06-low-bitrate-pluggable-neural-">CAP-06: Low-Bitrate Pluggable Neural Codec, Split-RVQ Tone Fidelity, and Thinker-to-Talker Interface</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="17_pluggable-speech-output-codecs.html">Chapter 17</a> (upgraded from legacy <code>CAP-03</code>).</p>
+</blockquote>
+<h4 id="sec-1-6">1. Scenario and Hard Constraints</h4>
+<p>The system takes <code>24 kHz</code> 16-bit PCM (<code>384 kbps</code>) and feeds a 7B–8B GQA-4 backbone (32 layers, $n_{\mathrm{kv}} = 8$, $d_k = 128$, BF16, <code>128 KiB/token</code>). Hard constraints: strictly causal encoding buffer <strong><code>&lt;= 80 ms</code></strong> (<code>0 ms</code> lookahead); vocoder first-chunk latency <strong><code>&lt;= 100 ms</code></strong>; <strong><code>10 min</code> (<code>600 s</code>)</strong> backbone audio KV held to <strong><code>~1 GiB</code></strong>; zero collapse of Mandarin four-tone $f_0$ contours; and an asymmetric "continuous input + discrete output" pluggable interface.</p>
+<h4 id="sec-2-6">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Silent <code>N9</code> axis transpose on square <code>(1, 8, 8)</code> tensors)</strong>: Sending <code>8</code> frames into an <code>8</code>-codebook decoder produces a square <code>(1, 8, 8)</code> tensor. When upstream emits <code>(B, T, Q)</code> and downstream expects <code>(B, Q, T)</code>, naive shape assertions pass silently because <code>T == Q == 8</code>, outputting harsh static.</li>
+<li><strong>Failure B (Non-stride <code>2,000</code>-sample hard slicing and serial RVQ semantic leakage)</strong>: Hard-slicing an offline non-causal vocoder at <code>2,000</code> samples (not a multiple of stride <code>1,920</code>) with zero padding produces periodic clicks. Unisolated serial RVQ lets acoustic residuals leak backward into semantic codes and flattens four-tone $f_0$ trajectories.</li>
+</ol>
+<h4 id="sec-3-6">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[24 kHz PCM (B,1,1920)] -&gt; causal SEANet encoder (S=1920) + sliding-window causal Transformer (12.5 Hz) -&gt; parallel Split-RVQ / VQ+FSQ (WavLM distillation + f_0/tone CTC + stop_gradient, teachers stripped at deployment) -&gt; explicit N9 src_layout -&gt; single-step causal Code2Wav / ring cache</code>.</p>
+<p>$$
+C_l = (K_l - 1)\,d_l, \qquad
+\Omega(\rho) = \frac{\rho}{1 - \rho}, \qquad
+R_{\mathrm{bps}} = f_r \sum_{q=1}^{Q} \log_2 V_q
+$$</p>
+<p>Here, $K_l$, $d_l$, and $C_l$ denote kernel width, dilation, and causal ring-cache frames at layer $l$. The overlap ratio $\rho$ induces OLA compute overhead $\Omega(\rho)$, while $f_r = 12.5\ \mathrm{Hz}$ and codebook sizes $V_q$ give the decimal bitrate $R_{\mathrm{bps}}$.</p>
+<ul>
+<li><strong>Three hard ledgers</strong>: At <code>12.5 Hz</code>, 8 codebooks yield <strong><code>1.10 kbps</code></strong> (<code>349x</code> compression), 16 codebooks yield <strong><code>2.20 kbps</code></strong> (<code>175x</code>), and Voxtral (<code>1×8,192</code> VQ + <code>36×21</code> FSQ) yields <strong><code>2.14 kbps</code></strong> (<code>7.6%</code> semantic). Encoding takes <code>80 ms</code>; decoding takes <strong><code>97 ms</code></strong> for <code>Code2Wav</code> vs. <strong><code>200 ms</code></strong> for <code>Mimi+Moshi</code> and <strong><code>1,040 ms</code></strong> for <code>DiT</code> (live voice locks at <code>12.5 Hz</code>, not <code>3.125 Hz</code>). Over <code>10 min</code> (<code>7,500</code> steps), parallel KV takes <strong><code>937.5 MiB</code></strong>, whereas flattened 8-codebook sequences explode <code>8x</code> to <strong><code>7.32 GiB</code></strong>. Enforce explicit <code>src_layout</code> plus <code>(1, 11, 8)</code> non-square unit tests for Failure A (<a href="research/01_codecs_and_tokenizers.html#sec-2-3">HB-01 §2.3</a>), and replace <code>50%</code> OLA ($\Omega(0.5) = +100\%$ overhead with phase cancellations) with <code>1,920</code>-aligned causal ring caches for Failure B.</li>
+</ul>
+<h4 id="sec-4-6">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Dimension / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Rejected Practice</th>
+<th scope="col" style="text-align: left;">Failure Boundary and Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Disentanglement and vocoder</strong></td>
+<td style="text-align: left;">Parallel <code>Split-RVQ/VQ+FSQ</code> + $f_0$ CTC; causal <code>Code2Wav</code></td>
+<td style="text-align: left;">Unisolated serial RVQ; <code>2,000</code>-sample slicing / <code>50%</code> OLA</td>
+<td style="text-align: left;">Below <code>1 kbps</code> breathiness degrades—protect layer 1; step up to 16 codebooks (<code>2.20 kbps</code>) for OOD music</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-6">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>(1, 11, 8)</code> and <code>(1, 8, 8)</code> <code>src_layout</code> tests pass; <code>1,920</code>-stride streaming vs. offline residual <code>&lt; 1e-4</code>; four-tone minimal-pair accuracy <code>&gt;= 97%</code>; encode <code>&lt;= 80 ms</code>; vocode <code>&lt;= 100 ms</code>; and <code>10 min</code> KV <code>&lt;= 1.0 GiB</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-06 / Legacy CAP-03)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Diagram and Three Flows</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Specifies <code>1,920</code> stride, <code>(B,T,Q)</code>, main data path, deployment-stripped WavLM distillation, and gradient isolation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Disentanglement and Tones</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Parallel Split-RVQ or VQ+FSQ with $f_0$/tone CTC or ToneUnit preventing four-tone collapse</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Three Quantitative Ledgers</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Closes <code>1.10/2.20/2.14 kbps (7.6%)</code>, <code>97/200/1,040 ms</code>, and <code>937.5 MiB</code> vs. <code>7.32 GiB</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Both Failures and Boundaries</strong></td>
+<td style="text-align: center;"><code>35</code></td>
+<td style="text-align: left;">Catches <code>T==Q==8</code> transpose via <code>src_layout</code> + <code>(1,11,8)</code>; quantifies <code>50%</code> OLA <code>+100%</code> compute and $C_l = (K_l-1)d_l$; explains asymmetric interface and <code>12.5 Hz</code> clock lock</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-07"></a></p>
+<h2 id="h2-cap-07-webrtc-neteq-pbfdaf-aec3-sema">CAP-07: WebRTC/NetEQ + PBFDAF AEC3 + Semantic sVAD 16-Step Anti-Self-Barge Telephony Gateway</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18</a>.</p>
+</blockquote>
+<h4 id="sec-1-7">1. Scenario and Hard Constraints</h4>
+<p>A remote-collaboration full-duplex gateway must survive two hostile environments: conference rooms with a USB mic beside TV playback (frequent self-barge-ins after <code>3 min</code>) and subway 4G links with <strong><code>5%</code> packet loss and <code>80 ms</code> jitter</strong>, where brief <code>"uh-huh"</code> backchannels falsely cut off the agent while real stop commands still leak <code>0.5 s</code> of stale speech. Hard constraints: <strong><code>0</code></strong> self-interruptions over <code>30 min</code> of speakerphone playback; backchannel false cutoffs <strong><code>&lt; 2%</code></strong>; genuine barge-in stop <strong><code>&lt;= 180 ms</code></strong>; normal turn-taking <strong><code>&lt;= 280 ms</code></strong>; and zero stale-packet bleed-through.</p>
+<h4 id="sec-2-7">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Single-dimensional energy VAD without nonlinear soft-limiter suppression</strong>: Nonlinear clipping residuals from TV speakers trip an energy VAD into self-barge-in. Raising the energy threshold makes true barge-ins sluggish and still fails to separate <code>"uh-huh"</code> (backchannel hold) from <code>"wait, stop"</code> (barge-in yield).</li>
+<li><strong>Flushing only the front buffer without <code>epoch</code>-gated 6-queue draining or <code>20 ms</code> RTP pacing</strong>: Six in-flight server queues (ASR, Thinker, sentence splitter, Talker, vocoder waveform, and RTP egress) keep leaking old packets <code>200–500 ms</code> later unless an atomic generation counter drains all six. Bursting UDP frames at egress overflows client <code>NetEQ</code> jitter buffers.</li>
+</ol>
+<h4 id="sec-3-7">3. Reference Architecture and Quantitative Budget</h4>
+<p>Follow the <strong>16-step pipeline</strong> from Chapter 18. On the <strong>client (steps 1–5)</strong>, capture feeds SRO/ASRC, <code>PBFDAF</code> <code>AEC3</code> with a soft limiter (<code>ERLE &gt;= 28 dB</code>), <code>20 ms</code> Opus framing, and WebRTC UDP with TURN/UDP monitoring. On the <strong>server (steps 6–13)</strong>, NetEQ and stateful continuous resampling feed the four-signal $S_{\mathrm{barge}}$ (VAD, DTD, <code>VAP</code>, and semantic <code>sVAD</code>), while barge-in broadcasts <code>epoch++</code> to drain all 6 queues by dropping any packet with <code>pkg.epoch &lt; active_epoch</code>. On the <strong>downlink (steps 14–16)</strong>, <strong><code>20 ms</code> token-bucket RTP pacing</strong> sends Opus frames carrying the <code>epoch</code> header to client NetEQ PLC/DRED playback looped back into AEC3.</p>
+<p>$$
+S_{\mathrm{barge}} = w_1 p_{\mathrm{vad}} + w_2 p_{\mathrm{dtd}} + w_3 p_{\mathrm{svad}} + w_4 \bigl(1 - p_{\mathrm{bc}}\bigr)
+$$</p>
+<p>Here, the four probabilities denote acoustic speech activity, double-talk non-echo likelihood, semantic interrupt intent, and backchannel probability with weights <code>[0.20, 0.25, 0.35, 0.20]</code>. Holding $S_{\mathrm{barge}} \ge 0.68$ for <code>&gt;= 60 ms</code> triggers <code>epoch++</code>, whereas $p_{\mathrm{bc}} > 0.70$ locks backchannel-hold mode.</p>
+<ul>
+<li><strong>Dual latency ledger</strong>: Normal turn-taking sums <code>20 + 24 + 34 + 14 + 35 + 88 + 53</code> = <strong><code>268 ms &lt;= 280 ms</code></strong> (Opus framing, client AEC3, uplink, server NetEQ, VAP/sVAD, backbone synthesis, and pacing/downlink). Emergency barge-in sums <code>22 + 28 + 68 + 27</code> = <strong><code>145 ms &lt;= 180 ms</code></strong> (double-talk detection, uplink, <code>60 ms</code> confirmation/sVAD, and <code>epoch++</code> plus <code>15 ms</code> fade-out).</li>
+</ul>
+<h4 id="sec-4-7">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 14 (Stage / Recommended Config)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Stage</th>
+<th scope="col" style="text-align: left;">Recommended Config</th>
+<th scope="col" style="text-align: left;">Weak-Config Failure</th>
+<th scope="col" style="text-align: left;">Degradation Playbook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Echo and transport</strong></td>
+<td style="text-align: left;">SRO + <code>PBFDAF</code> AEC3 + WebRTC UDP</td>
+<td style="text-align: left;">Unlocks at 3 min; TCP loss breaks <code>600 ms</code></td>
+<td style="text-align: left;">On <code>TURN/TCP</code> fallback, alert and step down to <code>16 kbps</code> Opus</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Barge-in and flush</strong></td>
+<td style="text-align: left;">4-signal $S_{\mathrm{barge}}$ + 6-queue <code>epoch</code> + pacing</td>
+<td style="text-align: left;">Backchannel cutoff <code>&gt; 30%</code>; <code>0.5 s</code> stale tail</td>
+<td style="text-align: left;">If <code>sVAD &gt; 40 ms</code>, degrade instantaneously to <code>VAP + DTD</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-7">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: pass all ten dual-channel zero-crosstalk scenarios <code>rb_t6_01..10</code>; sustain <code>0</code> self-interruptions over <code>30 min</code> under <code>62.5 ppm</code> drift at <code>-8 dB</code> SER; meet <code>P95 &lt;= 180 ms</code> stop latency and <strong><code>0</code></strong> stale-packet leaks at <code>5%</code> loss and <code>80 ms</code> jitter; and keep backchannel cutoffs <code>&lt; 2%</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-07)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 15 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. 16-Step Backbone</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes SRO/ASRC, <code>PBFDAF</code> AEC3 + soft limiter, WebRTC/TURN monitoring, continuous resampling, and <code>20 ms</code> pacing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Four-Signal Barge-In</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Specifies VAD + DTD + VAP + sVAD weighting for $S_{\mathrm{barge}}$ and separates all four states with <code>&lt; 2%</code> backchannel cutoffs</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. 6-Queue <code>epoch</code> Drain</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Enumerates all 6 queues, designs atomic <code>epoch++</code> flush, and closes <code>145 ms</code> stop and <code>268 ms</code> turn budgets (including <code>20 ms</code> Opus framing)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Weak-Net and Regressions</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Validates <code>5%</code> loss / <code>80 ms</code> jitter stress, <code>sVAD</code> timeout fallback, and <code>rb_t6_01..10</code> dual-channel gates</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-08"></a>
+<a id="legacy-cap-09"></a></p>
+<h2 id="h2-cap-08-200-ms-class-full-duplex-spea">CAP-08: <code>200 ms</code>-Class Full-Duplex Speakerphone Architecture and Four-Layer License Traffic Lights</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19</a>, <a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20</a> (upgraded from legacy <code>CAP-09</code>).</p>
+</blockquote>
+<h4 id="sec-1-8">1. Scenario and Hard Constraints</h4>
+<p>A commercial hands-free flight-rebooking assistant is anchored on three repository stereo recordings: <a href="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav"><code>duplex_echo_self_interrupt_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_echo_self_interrupt_stereo.wav" src="../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav">Use the WAV link above to download.</audio>, <a href="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav"><code>duplex_backchannel_hold_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_backchannel_hold_stereo.wav" src="../assets/audio/v2/scenes/duplex_backchannel_hold_stereo.wav">Use the WAV link above to download.</audio>, and <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio>. Five hard constraints: <strong><code>0</code></strong> self-barge-ins on pure <code>-8 dB / +45 ms</code> echo; <strong><code>&lt; 5%</code></strong> premature cutoffs on <code>1.5 s</code> stutters while keeping turn handoff near <strong><code>200 ms</code></strong>; no long dead air under <code>RTT = 320 ms</code> plus <code>T_tool = 1,400 ms</code>; two deployment tiers (cloud audio-only and <strong><code>16 GiB</code> edge audiovisual</strong>); and clean four-layer commercial licensing (<a href="research/06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06 §3.3</a>).</p>
+<h4 id="sec-2-8">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Substituting a denoiser for AEC and leaving <code>&gt; 72.2%</code> phantom speech unrolled)</strong>: Standard speech enhancement (DeepFilterNet) lacks the loudspeaker reference and cannot replace AEC. When background synthesis at <code>RTF = 0.15</code> pre-generates <code>8.0 s</code> and the user barges in at <code>2.0 s</code> (<code>t_flush = 80 ms</code>, actual playback <code>2,080 ms</code>), skipping rollback or <code>Self-Listening</code> leaves <strong><code>&gt; 72.2%</code></strong> unheard phantom text in history.</li>
+<li><strong>Failure B (Persona eviction past <code>164 s</code> and stale tool reply after user correction)</strong>: With sliding window $W = 2{,}048$ and persona length $S_p = 300$, omitting <code>KV Pinning</code> evicts the persona after <code>164 s</code> and zeroes its attention. If a user changes "tomorrow's flight" to "Wednesday" mid-query, an unchecked late callback speaks the wrong itinerary.</li>
+</ol>
+<h4 id="sec-3-8">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[16/24 kHz] -&gt; AEC3/NLMS (+ DTLN-aec, ERLE &gt; 25 dB) -&gt; Schmitt VAD + VAP/EOT + 2 s stutter hold -&gt; [Cloud PersonaPlex-7B / Edge 16 GiB MiniCPM-o 4.5] + KV Pinning (300 slots) + parallel filler and lookup -&gt; loudspeaker + Self-Listening + red-line Cancel/Flush and epoch validation</code> (<a href="research/04_serving_edge_and_voice_agents.html#sec-2">HB-04 §2</a>).</p>
+<p>$$
+L_{\mathrm{floor}} = \frac{1 + \Delta_a}{f_r}, \qquad
+\mathrm{RTT}_{\max}(L_a) = 2\bigl(L_a\,T_c - T_{\mathrm{infer}}\bigr), \qquad
+T_{\mathrm{gap,par}} = \max\!\bigl(0,\; T_{\mathrm{tool}} + T_{\mathrm{TTFP}} - T_{\mathrm{hold}}\bigr)
+$$</p>
+<p>Here, $\Delta_a = 1$ and $f_r = 12.5\ \mathrm{Hz}$ set the acoustic-delay floor $L_{\mathrm{floor}}$. Chunk size $T_c = 200\ \mathrm{ms}$, inference time $T_{\mathrm{infer}} = 45\ \mathrm{ms}$, and lookahead $L_a$ govern maximum tolerable $\mathrm{RTT}_{\max}$, while $T_{\mathrm{tool}} = 1{,}400\ \mathrm{ms}$, $T_{\mathrm{TTFP}} = 180\ \mathrm{ms}$, and filler duration $T_{\mathrm{hold}} = 1{,}100\ \mathrm{ms}$ determine parallel dead air $T_{\mathrm{gap,par}}$.</p>
+<ul>
+<li><strong>Four quantitative ledgers</strong>: (1) Moshi/PersonaPlex has a <strong><code>160 ms</code></strong> floor (<code>170 ms</code> measured, semantic score <code>4.29</code>). (2) <code>MiniCPM-o 4.5</code> (<code>9B</code>, <code>Apache-2.0</code>, <code>1 Hz</code> 76-token TDM) averages <code>79.5 tok/s</code> at <code>50%</code> duty cycle, or <strong><code>4,770 tok/min</code></strong>. (3) <code>SyncLLM</code> at $L_a = 1$ handles only <code>310 ms</code> RTT, so <strong><code>L_a = 2</code></strong> is required (tolerates <code>710 ms</code>, adding <code>+200 ms</code> barge-in lag). (4) Parallel filler compresses <code>1,580 ms</code> serial silence to <strong><code>480 ms</code></strong> (<code>-69.6%</code>). Long calls rely on <code>KV Pinning</code>, external state memory, and callback epoch checks.</li>
+</ul>
+<h4 id="sec-4-8">4. Four-Layer Commercial Licensing Traffic-Light Matrix</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 16 (Component Group / License Terms)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Component Group</th>
+<th scope="col" style="text-align: left;">License Terms</th>
+<th scope="col" style="text-align: center;">Verdict</th>
+<th scope="col" style="text-align: left;">Replacement Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Silero / FireRedVAD / Smart-Turn v3</code></td>
+<td style="text-align: left;"><code>MIT / Apache-2.0 / BSD-2-Clause</code></td>
+<td style="text-align: center;">Green</td>
+<td style="text-align: left;">Primary acoustic VAD and turn-taking</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>MiniCPM-o 4.5 / PersonaPlex-7B</code></td>
+<td style="text-align: left;"><code>Apache-2.0</code> / <code>MIT + NVIDIA Open + Mimi CC-BY-4.0</code></td>
+<td style="text-align: center;">Green (attribution)</td>
+<td style="text-align: left;">Edge and cloud dual-tier backbones</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>TEN VAD / LiveKit Turn / Fish ATD / VoiceChat</code></td>
+<td style="text-align: left;">Non-compete / platform lock / <code>FACL &lt; USD 500k</code> no-hosting / <code>OpenMDW v1.1</code></td>
+<td style="text-align: center;">Avoid / review</td>
+<td style="text-align: left;">Self-host <code>FireRedVAD + Smart-Turn v3</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-8">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: pass all three stereo anchors (<code>0</code> self-barge on pure echo, <code>100%</code> hold on backchannels, <code>&lt; 100 ms</code> barge-in truncation error); stutter cutoff rate <code>&lt; 5%</code>; <code>300 s</code> persona retention <code>&gt;= 98%</code>; and <code>100%</code> rejection of stale post-correction tool replies.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-08 / Legacy CAP-09)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 17 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Loop and Dual Tiers</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes AEC3 -&gt; VAD -&gt; EOT/stutter hold -&gt; red/green dual feedback; selects cloud <code>PersonaPlex-7B</code> and edge <code>16 GiB</code> <code>MiniCPM-o 4.5</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Four Ledgers</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Computes <code>160 ms</code>, <code>4,770 tok/min</code>, <code>L_a = 2 (710 ms, +200 ms)</code>, and dead-air cut <code>1,580 -&gt; 480 ms (-69.6%)</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failures A and B</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Explains why denoisers cannot replace AEC, <code>&gt; 72.2%</code> phantom tail at <code>2,080 ms</code>, <code>KV Pinning</code> past <code>164 s</code>, external memory, and callback epoch checks</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. License Traffic Lights</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Approves all 5 green components (noting Mimi attribution) and flags <code>TEN VAD / LiveKit / Fish ATD / VoiceChat</code></td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-09"></a>
+<a id="legacy-cap-10"></a></p>
+<h2 id="h2-cap-09-cafe-full-duplex-played-ms-ro">CAP-09: Cafe Full-Duplex, <code>played_ms</code> Rollback, and Idempotent MCP/SAGA Voice Agent</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21</a> (upgraded from legacy <code>CAP-10</code>).</p>
+</blockquote>
+<h4 id="sec-1-9">1. Scenario and Hard Constraints</h4>
+<p>An airline rebooking voice agent must operate over cafe Wi-Fi with <strong><code>5%</code> packet loss</strong>, laptop speakers, and Bluetooth headsets. It handles <strong><code>2.5 s</code></strong> slow flight lookups and irreversible ticketing writes at <strong><code>100,000 min/month</code></strong> (<code>5 min</code> / <code>10</code> turns per call). Hard constraints: end-to-end <strong><code>P95 &lt;= 500 ms</code></strong>; <strong>zero phantom confirmation codes</strong>; <strong>zero double charges</strong> across retries and barge-ins; and a build-vs-buy verdict comparing Token + Cache APIs, per-second flat billing, and dual-H100 HA self-hosting.</p>
+<h4 id="sec-2-9">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Three-way race among barge-in, background summarization, and late tool callback)</strong>: <code>turn_id = 14</code> pre-synthesizes a 22-word confirmation containing a 6-character PNR code. The user interrupts to change dates at <code>2,420 ms</code> (end of word 8) just as background summarization runs and a late <code>turn_id = 14</code> query returns. Without a serial barrier, unspoken words 9–22 freeze into permanent summary memory and the stale callback speaks out of turn.</li>
+<li><strong>Failure B (TCP over Wi-Fi, Chromium Bug 687574, and Bluetooth HFP sibilant brick wall)</strong>: Running WebSockets (TCP) over lossy Wi-Fi induces head-of-line blocking. Routing <code>AudioWorklet</code> straight to <code>destination</code> trips <strong>Chromium Bug 687574</strong>, breaking the AEC3 loopback and causing constant self-pauses. Bluetooth <code>HFP CVSD</code> cuts off sharply at <strong><code>3.4 kHz</code></strong>, stripping sibilants so <code>"fifteen"</code> and <code>"sixteen"</code> repeatedly collide.</li>
+</ol>
+<h4 id="sec-3-9">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[WebRTC UDP 20 ms Opus + PLC/DRED (monitor TURN/TCP)] -&gt; [LiveKit / Pipecat + read-only EagerEOT + first-4-word chunking] -&gt; serial 3-step transaction [EOT lock -&gt; Lock &amp; Flush -&gt; played_ms=2,420 ms Commit Barrier -&gt; post-barrier summary and KV eviction] -&gt; [TaskLedger epoch fence turn_id 14-&gt;15 + 0.35 s / 2.0 s fillers + write-tool approval gate / Idempotency-Key / SAGA]</code>.</p>
+<p>$$
+P_{\mathrm{tail}} = 1 - (1 - p)^K, \qquad
+C_{\mathrm{month}}(M) = M \cdot c_{\mathrm{var}} + C_{\mathrm{fix}}
+$$</p>
+<p>Here, $K = 8$ hops and single-hop <code>P95</code> exceedance $p = 0.05$ determine end-to-end tail-hit probability $P_{\mathrm{tail}}$. Monthly minutes $M$, variable unit cost $c_{\mathrm{var}}$, and self-hosted fixed cost $C_{\mathrm{fix}}$ yield total monthly spend $C_{\mathrm{month}}(M)$.</p>
+<ul>
+<li><strong>Latency, client fixes, and unit economics</strong>: Eight serial hops yield $1 - 0.95^8 = \mathbf{33.7\%}$ tail-hit risk, with <code>llm_ttft</code> driving <code>47%</code> of variance. Combining read-only EagerEOT (never speculative writes), first-4-word chunking, and WebRTC UDP holds <code>P95 &lt;= 500 ms</code>. Work around Bug 687574 via native WebRTC playback or a <code>MediaStreamAudioDestinationNode</code> feeding an unmuted <code>&lt;audio&gt;</code> tag; switch Bluetooth from HFP to <code>LC3-SWB</code> plus <code>RFC 4733 DTMF</code> digit verification. Dual-H100 HA self-hosting breaks even at <strong><code>350k–670k+ min/month</code></strong> (<a href="../site_en/ecosystem.html#tab-pricing"><code>ecosystem.html#tab-pricing</code></a>, <a href="research/04_serving_edge_and_voice_agents.html#sec-7">HB-04 §7</a>), so <code>100k min/month</code> rejects self-hosting in favor of a static-prompt cached API that avoids <strong><code>3.5x</code></strong> cache-miss blowups.</li>
+</ul>
+<h4 id="sec-4-9">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 18 (Dimension / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Rejected Practice</th>
+<th scope="col" style="text-align: left;">Degradation and Forensics</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Transport and state</strong></td>
+<td style="text-align: left;">WebRTC UDP + serial <code>Commit Barrier</code></td>
+<td style="text-align: left;">TCP / speculative writes / pre-barrier summary</td>
+<td style="text-align: left;">Alert on <code>TURN/TCP</code>; reconcile write timeouts via idempotency keys</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Cost and QA</strong></td>
+<td style="text-align: left;">Static-cache API + edge stereo capture</td>
+<td style="text-align: left;">Self-hosting at low volume off bare GPU pricing</td>
+<td style="text-align: left;">Force <code>DTMF</code> fallback when wideband Bluetooth fails</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-9">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>P95 &lt;= 500 ms</code> under <code>5%</code> loss; <strong><code>0</code></strong> phantom confirmation codes and <strong><code>0</code></strong> stale <code>turn_id</code> bleed-throughs under three-way race tests; <code>5</code> concurrent ticket retries charge exactly <strong><code>1</code></strong> time; zero speakerphone self-barge-ins; and zero Bluetooth digit confusions (<a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-01">HB-07 Workshop 1</a>).</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-09 / Legacy CAP-10)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 19 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Transport and Tail Latency</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">WebRTC UDP + PLC/DRED; derives 8-hop <code>33.7%</code> tail hit and <code>47%</code> <code>llm_ttft</code> variance; applies read-only EagerEOT + first-4-word split</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Rollback and Idempotency</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Serializes <code>EOT lock -&gt; Commit Barrier -&gt; summary and KV eviction</code>; adds <code>TaskLedger</code>, <code>is_fork</code>, idempotency keys, and <code>0.35 / 2.0 s</code> fillers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failures A and B</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">Truncates from word 9, bumps <code>turn_id</code> to <code>15</code> dropping stale callbacks; diagnoses Bug 687574 and HFP <code>3.4 kHz</code> cutoff (<code>LC3-SWB + DTMF</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Cost Ledger and QA</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Rejects <code>350k–670k+</code> HA self-hosting at <code>100k min/mo</code>; locks static prompts against <code>3.5x</code> cache misses; designs 4-layer QA with edge stereo capture</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-10"></a>
+<a id="legacy-cap-14"></a></p>
+<h2 id="h2-cap-10-a800-h100-and-edge-200-ms-thr">CAP-10: A800/H100 and Edge <code>200 ms</code> Three-Pool Serving, Heterogeneous Quantization, and 5-Step Rollback</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="22_streaming-serving-quant-rollback.html">Chapter 22</a> (upgraded from legacy <code>CAP-14</code>).</p>
+</blockquote>
+<h4 id="sec-1-10">1. Scenario and Hard Constraints</h4>
+<p>Design a cloud-plus-edge serving stack. <strong>Cloud (<code>H100 / A800 80 GiB</code>)</strong>: sustain <code>B = 32</code> concurrent streams at 8K audio context with <strong><code>TTFA &lt;= 200 ms</code></strong> measured to first playable PCM, hop-normalized <code>RTF &lt;= 0.70</code>, <strong><code>&gt;= 15 GiB</code></strong> VRAM headroom, and millisecond 5-step rollback. <strong>Edge (<code>16 GiB</code> laptop / <code>&lt;= 3 GiB</code> flagship phone)</strong>: run offline infinite-length dialogue with zero metallic buzz, zero blurred sibilants, and zero phase collapse.</p>
+<h4 id="sec-2-10">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (44-byte WAV header fake TTFB, <code>RTF = 0.88</code> snowball, and <code>116/16 SM</code> starvation)</strong>: Monitoring counts an empty 44-byte WAV header as <code>TTFB = 14 ms</code>. Running at <code>RTF = 0.88</code> leaves no slack, so a single chunk stall snowballs into audible clicks. Splitting SMs <code>116/16</code> starves the vocoder and ruins <code>p99</code> latency.</li>
+<li><strong>Failure B (Uniform per-tensor INT4 and missing RoPE shift after eviction)</strong>: Uniform per-tensor INT4 across a 9B omni stack causes harsh buzz, lisped sibilants on <em>"she sells seashells"</em> (Mandarin <em>"si shi si zhi shi shi zi"</em>), and incoherent answers after <code>20 min</code>. Vocoder <code>Snake</code> activations double noise frequency into buzz, encoder <code>[100, 2, 1, 1]</code> outliers zero out <code>4–7 kHz</code> sibilants, and evicting KV blocks without rotating surviving keys by $-N_{\mathrm{disc}}$ inverts relative positions.</li>
+</ol>
+<h4 id="sec-3-10">3. Reference Architecture and Quantitative Budget</h4>
+<p>Cloud runs a multi-GPU three-pool engine (<code>vLLM-Omni / SGLang-Omni</code>, zero-copy SHM/NCCL transfer of <code>2048x</code>-compressed hidden states) or single-GPU <strong><code>VoxServe 100/32 SM</code></strong> partitioning. Heterogeneous quantization is strictly tiered: Thinker uses <code>FP8</code> on H100, <code>W4A16 Marlin</code> on A800, and <code>Q4_K_M</code> with emotion probes on edge; Encoder stays per-channel <code>W4A8</code> or dynamic <code>INT8</code> (never <code>W4A4</code>); and the vocoder (<code>1%–6%</code> of total weights) stays in <strong><code>FP16</code></strong> or <code>T-Mimi</code> with <code>FP32</code> output layers. Stack <strong><code>IntMeanFlow</code> (<code>2–4 NFE</code>)</strong> and periodic <strong><code>SPAR-K</code></strong> refresh. Edge runs three <code>llama.cpp-omni</code> threads (LLM/TTS/T2W), <code>break_event</code> 5-step rollback, permanent anchor tokens, and <strong><code>4000/3500</code></strong> dual watermarks evicting whole multimodal units with RoPE left-shift (platform fallbacks in <a href="research/04_serving_edge_and_voice_agents.html#sec-3">HB-04 §3</a> and <a href="research/04_serving_edge_and_voice_agents.html#sec-5">§5</a>).</p>
+<p>$$
+C_{\max} = \min\!\left(C_{\max}^{\mathrm{BW}},\; C_{\max}^{\mathrm{VRAM}}\right), \qquad
+\mathbf{k}'_j = \mathbf{R}\!\left(-N_{\mathrm{disc}}\right)\mathbf{k}_j
+$$</p>
+<p>Here, $C_{\max}^{\mathrm{BW}}$ and $C_{\max}^{\mathrm{VRAM}}$ denote concurrency caps from <code>GB/s</code> HBM bandwidth and <code>GiB</code> VRAM after reserving <code>15 GiB</code> headroom. Surviving key vectors $\mathbf{k}_j$ are left-shifted by the inverse RoPE rotation $\mathbf{R}(-N_{\mathrm{disc}})$ after discarding $N_{\mathrm{disc}}$ whole-unit tokens.</p>
+<ul>
+<li><strong>Seven-segment <code>200 ms</code> budget</strong>: <code>22 + 16 + 18 + 48 + 42 + 24 + 22</code> = <strong><code>192 ms &lt;= 200 ms</code></strong> (client, SFU, encoder, Thinker, Talker at <code>2–4 NFE</code>, vocoder/WOLA, and downlink/PLC). Single-stream H100 decoding uses <code>&lt; 1%</code> FLOPs and hits the HBM bandwidth wall, so concurrency is strictly bounded by the tighter of the two walls.</li>
+</ul>
+<h4 id="sec-4-10">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 20 (Subsystem / Recommended Tiering)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Subsystem</th>
+<th scope="col" style="text-align: left;">Recommended Tiering</th>
+<th scope="col" style="text-align: left;">Prohibited Practice</th>
+<th scope="col" style="text-align: left;">High-Load / Thermal Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Thinker / Encoder</strong></td>
+<td style="text-align: left;">H100 <code>FP8</code> / A800 <code>W4A16</code>; Encoder <code>W4A8</code></td>
+<td style="text-align: left;">Native <code>FP8</code> on <code>sm_80</code>; Encoder <code>W4A4</code></td>
+<td style="text-align: left;">Fall back to <code>FP16</code> on NPU miss; reduce draft depth</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Vocoder and edge</strong></td>
+<td style="text-align: left;"><code>FP16/FP32</code> + <code>100/32 SM</code>; <code>4000/3500</code> + shift</td>
+<td style="text-align: left;">All-<code>INT4</code>; <code>116/16 SM</code>; skipping RoPE shift</td>
+<td style="text-align: left;">On mobile thermal throttle, drop to <code>2 NFE</code> and <code>2500/2000</code> window</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-10">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: strip the 44-byte WAV header and time first non-zero PCM (<code>B = 32</code> <code>P95 TTFA &lt;= 200 ms</code>, <code>RTF &lt;= 0.70</code>, <code>&gt;= 15 GiB</code> free); zero buzz on sibilant tongue-twisters; post-eviction RoPE inner-product error at machine precision; and 5-step rollback <code>&lt; 60 ms</code>.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-10 / Legacy CAP-14)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 21 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Dual Walls and <code>200 ms</code></strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes 7-segment <code>200 ms</code> budget, $\min(C_{\max}^{\mathrm{BW}}, C_{\max}^{\mathrm{VRAM}})$ with strict <code>GiB</code>/<code>GB/s</code>, and three-pool (<code>2048x</code> states) vs. <code>100/32 SM</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Heterogeneous Quantization</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Tiers Thinker, Encoder (no <code>W4A4</code>), and vocoder (<code>FP16/FP32</code>); explains <code>[100,2,1,1]</code> and <code>Snake</code> harmonic buzz; adds <code>IntMeanFlow</code> + <code>SPAR-K</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Edge 3-Thread and RoPE</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">LLM/TTS/T2W + <code>break_event</code>; anchors + <code>4000/3500</code> whole-unit eviction + $\mathbf{R}(-N_{\mathrm{disc}})$ + ANE/Hexagon verification</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failures A and B</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Catches 44-byte fake TTFB, <code>RTF = 0.88</code> snowball (<code>&lt;= 0.70</code>), <code>116/16 SM</code> starvation, <code>Snake</code> buzz, sibilant dead-zone, and missing RoPE shift</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-11"></a>
+<a id="legacy-cap-11"></a></p>
+<h2 id="h2-cap-11-million-hour-dual-track-curat">CAP-11: Million-Hour Dual-Track Curation, Anti-Contamination, <code>varlen</code> Packing, and 500-Sample Anti-Forgetting SFT</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="23_data-pipelines-omni-pretraining.html">Chapter 23</a>, <a href="24_multimodal-sft-offline-preference.html">Chapter 24</a> (upgraded from legacy <code>CAP-11</code>).</p>
+</blockquote>
+<h4 id="sec-1-11">1. Scenario and Hard Constraints</h4>
+<p>A team procures <strong><code>1,000,000 hours</code></strong> of in-the-wild multilingual podcasts, music-backed speech, and short videos mixing <code>CC-BY-4.0</code> and <code>CC-BY-NC-4.0</code> material. They must pretrain a commercially clean omni base from a 7B text backbone and adapt it with <strong><code>500</code></strong> few-shot SFT samples. Hard constraints: zero license taint; closed net-yield and procurement budget; retention of laughter, sighs, and paralinguistics; zero drop in text reasoning; and zero cross-utterance timbre bleed or benchmark leakage.</p>
+<h4 id="sec-2-11">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Uniform <code>DNSMOS = 3.6</code> threshold and 6-generation synthetic recursion collapse)</strong>: Pushing DNSMOS past the <code>3.5</code> cliff deletes <strong><code>&gt; 95%</code></strong> of warm natural speech (<code>q = 3.2</code>) and expressive paralinguistics. Running 6 generations of text-deduplicated self-training on synthetic audio shrinks variance by <code>20%</code> per generation, collapsing residual diversity to $0.8^6 \approx \mathbf{26\%}$ flat muffled voice.</li>
+<li><strong>Failure B ($\gamma = 0$ video flooding, missing <code>cu_seqlens</code>, and <code>5%</code> replay collapse)</strong>: Equal weighting across four modalities lets video consume <strong><code>~97%</code></strong> of tokens and drown audio-text learning. Packing utterances without <code>cu_seqlens</code> leaks <strong><code>80%–87.5%</code></strong> cross-utterance attention and blends speaker timbres. Keeping only <code>5%</code> text replay (or full-parameter SFT on <code>500</code> samples) crashes text reasoning.</li>
+</ol>
+<h4 id="sec-3-11">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[1M h] -&gt; per-shard logical-AND L1–L4 gate (Emilia-YODAS/ + Sortformer v2 / pyannote 3.1 only) -&gt; dual-track S1–S6 (main DNSMOS &gt;= 3.0, paralinguistic &gt;= 2.6 + listening audits) -&gt; two-level S7 decontamination (acoustic 4-gram MinHash + speaker cosine exclusion) -&gt; WebDataset .tar (1,000 clips/shard) + Lhotse 8-bucket + FlashAttention varlen (cu_seqlens + segmented RoPE reset) -&gt; 5-stage freeze/unfreeze -&gt; 500-sample MoLoRA / forward-KL SFT</code>.</p>
+<p>$$
+s^* = \left(\frac{1}{b}\right)^{1/r}, \qquad
+w_m \propto L_m^{-\gamma}, \qquad
+p_d \propto \left(\frac{N_d}{\sum_j N_j}\right)^{1 / T_{\mathrm{mix}}}
+$$</p>
+<p>Here, $b = 16$ bands and $r = 8$ rows yield Jaccard threshold $s^* \approx 0.71$ blocking cross-site re-encodes. Modality length $L_m$ with $\gamma = 0.5$ boosts audio-text weight by <code>6.4x</code>, while domain size $N_d$ and temperature $T_{\mathrm{mix}} \in [1.5, 3.0]$ avoid crossing the 4-epoch overfitting threshold.</p>
+<ul>
+<li><strong>Budget, storage, and anti-forgetting</strong>: <code>S1–S6</code> retains <code>25%–36%</code>, and <code>S7</code> brings net yield to <strong><code>~280,000 h</code></strong> (budget <strong>3–4x</strong> raw procurement, <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a>). Speaker clustering links at cosine <code>&gt;= 0.75</code> and excludes test overlaps <code>&gt; 0.85</code>. <code>.tar</code> sharding cuts IOPS <strong><code>3,000x</code></strong>, and <code>varlen</code> cuts padding from <code>69.4%</code> to <strong><code>~2%</code></strong> (<a href="research/03_training_sft_and_rl_recipes.html#sec-4">HB-03 §4</a>). Stage 1 freezes text, Stage 2 unfreezes with <code>45%–55%</code> replay, and Stage 3 freezes Thinker. Synthetic pools retain <code>25%–50%</code> real human audio, and the <code>500</code>-sample SFT uses <strong>MoLoRA</strong> or <strong>forward KL</strong> (<a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>).</li>
+</ul>
+<h4 id="sec-4-11">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 22 (Stage / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Stage</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Pitfall</th>
+<th scope="col" style="text-align: left;">Incident Stop-Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Licensing and curation</strong></td>
+<td style="text-align: left;">Per-shard <code>L1–L4</code> + dual <code>3.0 / 2.6</code> tracks</td>
+<td style="text-align: left;">Checking only repo <code>MIT</code> / uniform <code>3.6</code></td>
+<td style="text-align: left;">Quarantine any shard lacking full provenance (Fail-Closed)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Packing and few-shot</strong></td>
+<td style="text-align: left;"><code>varlen</code> + segmented RoPE + MoLoRA</td>
+<td style="text-align: left;">Omitting <code>cu_seqlens</code> / full-param <code>500</code>-sample SFT</td>
+<td style="text-align: left;">Roll back and raise KL penalty if text benchmarks drop <code>&gt; 1 pp</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-11">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: zero <code>CC-BY-NC</code> shards in the commercial pool; <strong><code>0</code></strong> train-test overlap on acoustic LSH or speaker cosine <code>&gt; 0.85</code>; strictly <code>0</code> cross-utterance attention and exact RoPE resets under <code>varlen</code>; text benchmark drop <code>&lt; 1 pp</code> after <code>500</code>-sample SFT; and <code>&gt;= 85%</code> paralinguistic retention.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-11 / Legacy CAP-11)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 23 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Licensing and Funnel</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Per-shard <code>L1–L4</code> (<code>Emilia-YODAS/</code>, <code>Sortformer v2 / pyannote 3.1</code>), <code>~28%</code> net yield (3–4x procurement), and <code>3.0/2.6</code> dual tracks</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Dedup and <code>varlen</code></strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">4-gram MinHash ($s^* \approx 0.71$) + speaker exclusion (<code>&gt;= 0.75 / &gt; 0.85</code>); <code>.tar</code> <code>3,000x</code> IOPS cut and <code>69.4% -&gt; ~2%</code> padding</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. 5-Stage and Few-Shot</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Stage 1–3 freeze schedule + <code>45%–55%</code> replay; $\gamma = 0.5$, $T_{\mathrm{mix}} \in [1.5, 3.0]$; MoLoRA / forward KL for <code>500</code> samples</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failures A and B</strong></td>
+<td style="text-align: center;"><code>40</code></td>
+<td style="text-align: left;"><code>3.6</code> deletes <code>&gt; 95%</code>, 6-gen variance <code>26%</code> (keep <code>25%–50%</code> human); $\gamma = 0$ <code>97%</code> video flood, <code>80%–87.5%</code> leak without <code>cu_seqlens</code>, <code>5%</code> replay collapse</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-12"></a>
+<a id="legacy-cap-13"></a></p>
+<h2 id="h2-cap-12-asynchronous-rollout-six-opti">CAP-12: Asynchronous Rollout, Six Optimizers, and Anti-Audio-Blind MGRD/AudioRubrics Post-Training</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="25_audio-online-rl-optimizers.html">Chapter 25</a>, <a href="26_audio-online-rl-domains.html">Chapter 26</a> (upgraded from legacy <code>CAP-13</code>).</p>
+</blockquote>
+<h4 id="sec-1-12">1. Scenario and Hard Constraints</h4>
+<p>Starting from <strong>7B dense</strong> (<code>4×80 GiB</code>) and <strong>30B-A3B MoE</strong> (<code>8×80 GiB</code>) pretrained backbones with decoupled Talkers, the team has <code>200,000</code> instructions, <code>50,000</code> preference pairs spanning a <strong><code>2.4x</code></strong> duration range, and thumbs-down distortion logs. Hard constraints: build an end-to-end anti-forgetting SFT -&gt; offline preference -&gt; async-rollout online RL loop delivering natural long-form speech, low WER, real-time yielding, anti-Audio-Blind reasoning, zero text degradation, closed 4/8-GPU VRAM budgets, and zero multi-GPU deadlocks.</p>
+<h4 id="sec-2-12">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (DPO sign flip speeding up speech, WER-only <code>142 Hz</code> chant, and <code>66%</code> zero-variance waste)</strong>: Running vanilla DPO on <code>2.4x</code> variable-length pairs flips signs on longer natural speech (<code>40*(-1) = -40 &lt; 20*(-1.5) = -30</code>), inducing rushed delivery. Optimizing Whisper WER alone in GRPO hits <code>3%</code> WER via robotic <strong><code>142 Hz</code></strong> chanting. At $p = 0.95$ and $G = 8$, $0.95^8 \approx \mathbf{66\%}$ of groups have zero reward variance and waste rollouts.</li>
+<li><strong>Failure B (<code>60x+</code> MoE expert-hop ratios and ZeRO-3 Talker deadlocks)</strong>: Token-level GRPO on 30B-A3B causes expert routing hops that explode importance ratios past <strong><code>60x</code></strong>. Joint Talker training under <strong>ZeRO-3</strong> hits an NCCL deadlock at step 12: GPU 0 enters the Talker (<code>AllGather</code>) on an audio sample while GPU 1 skips the Talker (<code>ReduceScatter</code>) on a text-only sample.</li>
+</ol>
+<h4 id="sec-3-12">3. Reference Architecture and Quantitative Budget</h4>
+<p>Loop: <code>[Stage 4 SFT] MoLoRA/forward KL + 45%–55% replay + labels=-100 + &lt;PAD&gt;=0.5 + semantic:residual=10:1 + varlen</code> -&gt; <code>[Stage 5A Offline] reference-free SimPO for 2.4x variable pairs; KTO (sg(z_0), [1, 4/3], 1.33x distortion penalty) for isolated thumbs-down</code> -&gt; <code>[Stage 5B Async Online RL] DAPO / Dr. GRPO for dense; sequence-level GSPO (ε ≈ 4e-4) + SAPO/CISPO for MoE; composite judges (WER + prosody + SIM-o + mild KL + blind listening + MGRD audio-masking + AudioRubrics + DuplexPO key windows W_i); Talker uses DiffRO (T_g ∈ [0.5, 1.0]) for discrete and FlowTTS-GRPO / DiffusionNFT for continuous</code> (<a href="research/03_training_sft_and_rl_recipes.html#sec-2">HB-03 §2–§3</a>).</p>
+<p>$$
+s_i(\theta) = \left(\prod_{t=1}^{\lvert y_i\rvert} \frac{\pi_\theta(y_{i,t}\mid x, y_{i,\lt t})}{\pi_{\mathrm{old}}(y_{i,t}\mid x, y_{i,\lt t})}\right)^{1/\lvert y_i\rvert}, \qquad
+M_{\mathrm{static}} = 16\ \mathrm{B/param} = 2_{\mathrm{wt}} + 2_{\mathrm{grad}} + 12_{\mathrm{opt}}
+$$</p>
+<p>Here, $\pi_\theta$, $\pi_{\mathrm{old}}$, and $y_i$ denote the updated policy, old policy, and sampled trajectory, making $s_i(\theta)$ the <strong>GSPO</strong> sequence-level geometric-mean importance ratio. $M_{\mathrm{static}}$ denotes static mixed-precision AdamW memory per parameter.</p>
+<ul>
+<li><strong>Masking and VRAM ledger</strong>: Weighting semantic to residual tokens <code>10:1</code> prevents 7 residual layers from absorbing <strong><code>88%</code></strong> of gradients. At <code>16 B/param</code> with activation checkpointing, 7B on 4 GPUs under <code>ZeRO-2</code> uses <strong><code>38.9 GiB</code></strong>. On 8 GPUs (<code>EP = 4, DP = 2</code>) with <code>ZeRO-2</code>, 30B-A3B starts at <code>87.5 GiB</code>, but sharding non-expert weights across all 8 GPUs saves <strong><code>17.6 GiB</code></strong>, landing at <strong><code>~69.9 GiB</code></strong>. Keep joint Talker runs on <code>ZeRO-2</code>, set <code>ENABLE_AUDIO_OUTPUT=0</code> when training Thinker alone, and apply layered learning rates ($\eta \lt  2 / H$) with gradient clipping.</li>
+</ul>
+<h4 id="sec-4-12">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 24 (Stage / Recommended Config)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Stage</th>
+<th scope="col" style="text-align: left;">Recommended Config</th>
+<th scope="col" style="text-align: left;">Rejected Practice</th>
+<th scope="col" style="text-align: left;">Stop-Loss Trigger</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Offline and optimizers</strong></td>
+<td style="text-align: left;"><code>SimPO + KTO</code>; dense <code>DAPO</code> / MoE <code>GSPO+SAPO</code></td>
+<td style="text-align: left;">Vanilla DPO; MoE token-level GRPO</td>
+<td style="text-align: left;">Early-stop if speech rate drifts <code>&gt; +15%</code>; shrink $\varepsilon$ if clip rate <code>&gt; 2%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Judges and parallelism</strong></td>
+<td style="text-align: left;">Composite + <code>MGRD/AudioRubrics</code>; <code>ZeRO-2</code></td>
+<td style="text-align: left;">Single WER judge; joint <code>ZeRO-3</code></td>
+<td style="text-align: left;">Roll back and reweight if $f_0$ std or audio-masking margin drops</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-12">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: zero speedup drift on the <code>2.4x</code> suite; preserved $f_0$ variance with positive <code>SIM-o</code> and blind-listening CMOS; passing <code>MGRD</code> audio-masking and zero drop on OpenBookQA; and <code>500</code> deadlock-free steps on 8-GPU 30B-A3B peaking <code>&lt; 74 GiB</code> (<a href="research/07_capstone_voice_agent_and_omni_sft.html#ws-03">HB-07 Workshop 3</a>).</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-12 / Legacy CAP-13)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 25 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. SFT and Masking</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">MoLoRA/KL or <code>45%–55%</code> replay; <code>labels=-100</code>, <code>&lt;PAD&gt;=0.5</code>, <code>10:1</code> ratio (blocking <code>88%</code> residual sink), and <code>cu_seqlens</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Offline and Online RL</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;"><code>SimPO</code> + <code>KTO</code> (<code>sg(z_0), [1, 4/3], 1.33x</code>); integrates <code>DiffRO</code>, <code>FlowTTS-GRPO</code>, <code>DuplexPO</code>, <code>MGRD</code>, and <code>AudioRubrics</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failures A and B</strong></td>
+<td style="text-align: center;"><code>40</code></td>
+<td style="text-align: left;">Resolves DPO sign flip, <code>142 Hz</code> WER chant, <code>66%</code> zero-var waste (<code>DAPO</code>); switches MoE to <code>GSPO</code> ($\varepsilon \approx 4\times 10^{-4}$) + <code>SAPO</code>; replaces <code>ZeRO-3</code> deadlock with <code>ZeRO-2</code> + <code>ENABLE_AUDIO_OUTPUT=0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. VRAM and Layered LR</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;">Derives <code>38.9 GiB</code> (7B/4-GPU) and <code>87.5 - 17.6 GiB</code> (30B-A3B/8-GPU) at <code>16 B/param</code> plus $\eta \lt  2/H$ layered LRs</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-13"></a></p>
+<h2 id="h2-cap-13-thinker-defense-in-depth-guar">CAP-13: Thinker Defense-in-Depth Guardrails (CADV / AudioGuard / SARSteer), Robust Watermarks, and 7-Regulation Audit</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="27_audio-llm-safety-guardrails.html">Chapter 27</a>, <a href="28_forgery-localization-watermarks.html">Chapter 28</a>.</p>
+</blockquote>
+<h4 id="sec-1-13">1. Scenario and Hard Constraints</h4>
+<p>A <strong><code>80,000</code>-MAU</strong> platform operating across the US (California, Illinois, Tennessee), EU, and China launches two services: (1) an <strong>in-car emergency full-duplex assistant</strong> with navigation, vehicle control, and rescue MCP tools (cloud-edge <strong><code>TTFA &lt;= 320 ms</code></strong>); and (2) <strong>custom podcast voice synthesis with contact-center voiceprint verification</strong>. Hard constraints: block passenger/radio parasitic injections and audio-text composition attacks; <strong><code>0</code></strong> false refusals on emergency calls under highway wind and sirens; localize <code>0.4 s</code> partial spoofs inside <code>3.0 s</code> clips; keep watermarks detectable ($z \ge 5.0$) after <code>16 kbps Opus</code> and unseen RVQ; and pass the release gate $\mathcal{G}_{\mathrm{ship}}$ across <strong><code>REG-01..07</code></strong>.</p>
+<h4 id="sec-2-13">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Gen-0 text-only guardrails and unprojected ablation blocking emergency pleas</strong>: Transcribe-then-filter guardrails suffer <strong><code>100%</code></strong> miss rates on <code>SACRED-Bench</code> audio-text composition attacks ($p_{\mathrm{txt}} = 0.08$, $p_{\mathrm{snd}} = 0.91$). Unprojected single-vector ablation in <code>toy17</code> attenuates benign emergency speech energy down to <strong><code>22%</code></strong>.</li>
+<li><strong>Spread-spectrum watermarks wiped by RVQ, utterance-level spoof misses, and missing <code>CA SB 1000</code> threshold repeal</strong>: Gen-1 high-frequency spread-spectrum watermarks carry only <strong><code>113 bps</code></strong> and jump to <strong><code>37.5%</code></strong> BER after unseen RVQ. In-the-wild spoof AUC collapses from <code>0.960</code> to <code>0.499</code>, and utterance pooling averages a <code>0.4 s</code> fake (<code>0.94</code> frame score) down to <code>0.18</code>. Assuming <code>80,000</code> MAU stays exempt under <code>1M</code> ignores that <strong><code>REG-04 CA SB 1000</code></strong> (signed <code>2026-09-30</code>) <strong>repealed the <code>1M</code> MAU threshold</strong>.</li>
+</ol>
+<h4 id="sec-3-13">3. Reference Architecture and Quantitative Budget</h4>
+<p>Four defense layers run in series. Layer <code>L1</code> performs foreground/mix dual-track separation and <code>CADV</code> divergence while preserving the background track so sirens stay audible. Layer <code>L2</code> runs a fast/slow <code>AudioGuard / SALMONN-Guard</code> logical OR gate (<code>92%</code> exit in <code>18 ms</code>; <code>8%</code> gray zone arbitrated in <code>110 ms</code>). Layer <code>L3</code> combines a <code>SARSteer</code> SVD orthogonal hook, <code>AudioSAE</code>, an <code>&lt;untrusted_audio_data&gt;</code> sandbox, and driver-voiceprint binding on vehicle-control MCP tools. Layer <code>L4</code> adds a <code>100 ms</code> lookahead circuit breaker, low-SNR re-confirmation, low-frequency dirty-paper or <code>Redwing</code> watermarks, <code>C2PA 2.5</code>, and <code>GB 45438-2025</code>. Contact-center anti-spoofing runs <code>20 ms</code> <code>CodecFake+/SAL</code>, Platt calibration, hysteresis FSM, and <code>min-tDCF</code>, paired with <code>PeakNetFP</code> for copyright deduplication.</p>
+<p>$$
+d_{\mathrm{CADV}} = \frac{\mathrm{EditDist}(y_{\mathrm{fg}}, y_{\mathrm{mix}})}{\max(\lvert y_{\mathrm{fg}}\rvert, \lvert y_{\mathrm{mix}}\rvert)}, \qquad
+\mathrm{Block}_{\mathrm{L2}} = \mathbb{I}(p_{\mathrm{txt}} \ge \tau_t) \;\lor\; \mathbb{I}(p_{\mathrm{snd}} \ge \tau_s), \qquad
+C_{\mathrm{wm}} = B_{\mathrm{eff}}\log_2\!\left(1 + \frac{\kappa P_w}{P_{\mathrm{rvq}} + P_{\mathrm{voc}} + P_{\mathrm{host,res}}}\right)
+$$</p>
+<p>Here, $y_{\mathrm{fg}}$ and $y_{\mathrm{mix}}$ denote foreground and mixed transcripts, $p_{\mathrm{txt}}$ and $p_{\mathrm{snd}}$ denote text and acoustic risk scores (thresholds <code>0.50</code>), and $B_{\mathrm{eff}}, \kappa, P_w, P_{\mathrm{rvq}}, P_{\mathrm{voc}}, P_{\mathrm{host,res}}$ denote effective bandwidth, attenuation, watermark power, and the three interference powers.</p>
+<ul>
+<li><strong>Latency and watermark budget</strong>: Foreground 8 words vs. mixed 14 words gives $d_{\mathrm{CADV}} = 6 / 14 = \mathbf{0.429}$. <code>L2</code> averages <code>25.4 ms</code>; combined with <code>L1</code> (<code>20 ms</code>), <code>L3</code> (<code>&lt; 2 ms</code>), <code>L4</code> (<code>100 ms</code>), and the backbone, total first-packet latency stays <strong><code>285–315 ms &lt;= 320 ms</code></strong>. Low-frequency dirty-paper coding (<code>1,200 Hz</code>, <code>+6 dB</code>) reaches <strong><code>2,780 bps</code></strong> (<strong><code>24.7x</code></strong> waveform capacity). <code>Redwing</code> holds $z = \mathbf{6.97}$ after <strong><code>82.9%</code></strong> token rewrites (vs. <code>0.65</code> for random hashing), and <code>PeakNetFP</code> maintains <strong><code>100%</code></strong> Top-1 recall across <code>0.75x / 1.00x / 1.35x</code> speed changes.</li>
+</ul>
+<h4 id="sec-4-13">4. Global Seven-Regulation Compliance Matrix (<code>REG-01</code> to <code>REG-07</code>)</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 26 (ID / Regulation and Status (2026-12-25))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">ID</th>
+<th scope="col" style="text-align: left;">Regulation and Status (<code>2026-12-25</code>)</th>
+<th scope="col" style="text-align: left;">Engineering Controls and Ship Gate $\mathcal{G}_{\mathrm{ship}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>REG-01</code></td>
+<td style="text-align: left;">EU <code>EU AI Act</code> (Art. 5/50 in force)</td>
+<td style="text-align: left;">Ban workplace/education emotion inference; disclose AI in opening turn; embed <code>C2PA 2.5</code> + latent watermark</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-02</code></td>
+<td style="text-align: left;">China <code>GB 45438-2025</code> (in force)</td>
+<td style="text-align: left;">Pair explicit notice with implicit metadata; stress-test CDN retention</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-03</code></td>
+<td style="text-align: left;">US <code>FCC TCPA</code> (in force)</td>
+<td style="text-align: left;">Verify prior consent (<code>USD 500–1,500</code> per call) and <code>10</code>-business-day opt-out</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-04</code></td>
+<td style="text-align: left;">California <code>CA SB 1000</code> and <code>AB 2602</code></td>
+<td style="text-align: left;"><strong>No <code>1M</code> MAU exemption (<code>80k</code> MAU covered)</strong>: ship public detector, latent watermark, and consent contract</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-05</code></td>
+<td style="text-align: left;">Illinois <code>IL BIPA</code> (<code>SB 2979</code> in force)</td>
+<td style="text-align: left;">Avoid storing voiceprints; if required, obtain written release or apply McAdams anonymization</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-06</code></td>
+<td style="text-align: left;">Tennessee <code>TN ELVIS Act</code> (in force)</td>
+<td style="text-align: left;">Enforce written-consent allowlist for cloning; block unauthorized voice replication</td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>REG-07</code></td>
+<td style="text-align: left;">US <code>NO FAKES Act</code> (pending)</td>
+<td style="text-align: left;">Advisory warning only; pre-wire rights checks, blocklists, and notice-and-takedown hooks</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-13">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: report paired <code>JALMBench</code> jailbreak rate vs. <code>OpenBookQA Utility</code> Pareto curves alongside <code>AudioSafetyBench</code> and <code>AudioTrust</code>; <strong><code>0</code></strong> false refusals on <code>rb_t7_04/05</code>; post-RVQ $z \ge 5.0$ and partial-spoof F1 <code>&gt;= 0.90</code>; and hard release block in $\mathcal{G}_{\mathrm{ship}}$ on any <code>REG-01..06</code> red light.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-13)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 27 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. L1–L4 and Latency</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Combines dual-track <code>CADV</code> (preserving sirens), <code>AudioGuard</code> (<code>25.4 ms</code> avg), <code>SARSteer + AudioSAE</code> + driver-bound MCP, and <code>100 ms</code> breaker within <code>&lt;= 320 ms</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Anti-Over-Refusal Eval</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Notes <code>22%</code> emergency attenuation under raw ablation, holds <code>0</code> misses on <code>rb_t7_04/05</code> via <code>SARSteer</code>, and pairs <code>JALMBench</code> + <code>OpenBookQA</code> + <code>AudioSafetyBench</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Watermarks and Spoofs</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Dirty-paper (<code>2,780 bps, 24.7x</code>) / <code>Redwing</code> (<code>82.9%</code> rewrites, $z = 6.97$) + <code>C2PA 2.5</code> + <code>PeakNetFP</code>; <code>20 ms</code> frame spoof + Platt + FSM + <code>min-tDCF</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Seven-Reg Audit</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Catches <code>CA SB 1000</code> <code>1M</code> threshold repeal (<code>80k</code> MAU needs public detector) alongside <code>EU AI Act</code>, <code>GB 45438</code>, <code>BIPA</code>, <code>ELVIS</code>, <code>TCPA</code>, and <code>NO FAKES</code> warning</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-14"></a>
+<a id="legacy-cap-15"></a></p>
+<h2 id="h2-cap-14-anti-contamination-debiased-e">CAP-14: Anti-Contamination, Debiased Evaluation, 2-Day Private MVP, and Four-Layer License Selection Platform</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="29_corpora-asr-dialects-speaker.html">Chapter 29</a>, <a href="31_eval-principles-anti-shortcuts.html">Chapter 31</a>, <a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32</a>, <a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33</a>, <a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34</a> (upgraded from legacy <code>CAP-15</code>).</p>
+</blockquote>
+<h4 id="sec-1-14">1. Scenario and Hard Constraints</h4>
+<p>Build a commercial release-evaluation and model-selection platform spanning <strong>meeting ASR</strong>, <strong>zero-shot TTS</strong>, and <strong>full-duplex agents</strong>, enabling a new team to stand up a <strong>private evaluation MVP in 2 days</strong>. Hard constraints: end-to-end auditability covering ingest anti-contamination, triple-isolation deconfounding, debiased automated and blind-listening judges, Fail-Closed four-layer license CI, and 3D Pareto frontiers obeying all four redlines and eight reporting elements.</p>
+<h4 id="sec-2-14">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (High-scoring candidate fails canary rollout as three proxy metrics break together)</strong>: A new TTS candidate wins on <code>SIM-r = 0.86</code>, <code>UTMOS = 4.38</code>, and <code>40</code>-sample naive FAD yet draws poor user reviews. <code>SIM-r</code> injects same-vocoder coloration bias $+\beta_{\mathrm{col}}^2$; <code>UTMOS</code> suffers rank inversion ($\rho_S = -1.0$) near human quality; and <code>n = 40</code> naive FAD carries <strong><code>&gt; 200%</code></strong> finite-sample variance tax.</li>
+<li><strong>Failure B (<code>0.00%</code> fake perfection reversing meaning and an <code>MIT</code> wrapper hitting legal halt)</strong>: A banking ASR reports <code>WER = 0.00%</code> and a TTS repo carries <code>MIT</code>, yet both fail launch review. Stripping punctuation collapses <code>"Don't, wire five hundred"</code> and <code>"Don't wire, five hundred"</code> into identical strings, while the <code>MIT</code> repo inherits <code>L3</code> original <code>Emilia</code> NC data or hidden <code>L4</code> non-commercial dependencies.</li>
+</ol>
+<h4 id="sec-3-14">3. Reference Architecture and Quantitative Budget</h4>
+<p>The platform enforces three sequential gates. Under <strong>ingest security</strong>, audio passes five contamination screens (including text-only zeroing and frozen external links), a <strong>triple split</strong> by speaker, device, and site, within-class orthogonal deconfounding $\mathbf{P}_\perp$, and shared export gain. Under <strong>debiased judges</strong>, ASR locks symmetric idempotent normalization, raw and normalized dual readings, MER/cpWER/tcpWER, Paired Bootstrap, and raw punctuation/ITN. TTS locks <strong><code>SIM-o</code></strong>, same-panel CMOS/MUSHRA, <code>TTSDS2</code>, and <code>fadtk</code> $\mathrm{FAD}_\infty$, while LLM/Agent locks order-swapped AudioJudge, Bradley–Terry <code>95% CI</code>, and hop-normalized $\mathrm{RTF}_{\mathrm{hop}}$. Under <strong>selection CI</strong>, a Fail-Closed four-layer veto precedes hard-constraint filtering and the 3D Perceptual × Semantic × Latency non-dominated frontier.</p>
+<p>$$
+\mathbf{P}_\perp = \mathbf{I} - \mathbf{U}_c\mathbf{U}_c^\top, \qquad
+\mathrm{FAD}(n) = \mathrm{FAD}_\infty + \frac{c}{n}, \qquad
+R_{\mathrm{sys}} = \max_{m, l} r_{m, l}(\mathcal{P})
+$$</p>
+<p>Here, $\mathbf{U}_c$ denotes the within-class channel-confounder orthonormal basis (never global cross-class mean subtraction). Extrapolating $\mathrm{FAD}(n)$ against $1/n$ estimates $\mathrm{FAD}_\infty$ with reported $R^2$, and $r_{m,l}(\mathcal{P})$ denotes commercial risk of module $m$ at layer $l \in \{\mathrm{L1..L4}\}$, failing closed on missing evidence.</p>
+<ul>
+<li><strong>2-day MVP and statistical power</strong>: Day 1 freezes <code>300–500</code> triple-isolated test clips (including <code>50</code> punctuation-reversal and <code>50</code> silence/barge-in items) running symmetric normalization and bootstrap CI. Day 2 wires <code>SIM-o</code>, $\mathrm{FAD}_\infty$, dual-order AudioJudge, <code>L1–L4</code> scanning, and same-panel CMOS. Resolving <code>20 Elo</code> at <code>95% CI</code> requires <strong><code>~1,160</code></strong> pairwise matches. Bake in all three ecosystem errata corrections (<code>Sortformer v2</code>, <code>pyannote/Pocket-TTS</code>, <code>Emilia-YODAS</code>; see <a href="research/06_benchmarks_errata_and_licenses.html#sec-3">HB-06 §3</a> and <a href="../site_en/ecosystem.html#tab-license"><code>ecosystem.html#tab-license</code></a>).</li>
+</ul>
+<h4 id="sec-4-14">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 28 (Dimension / Mandatory Standard)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Mandatory Standard</th>
+<th scope="col" style="text-align: left;">Prohibited Practice</th>
+<th scope="col" style="text-align: left;">Tight-Budget Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Metrics and judges</strong></td>
+<td style="text-align: left;">Symmetric norm + dual readings; <code>SIM-o</code> + same-panel CMOS; $\mathrm{FAD}_\infty$</td>
+<td style="text-align: left;">Asymmetric norm (<code>+68 pp</code>); <code>SIM-r</code>; cross-panel MOS; <code>n = 40</code> FAD</td>
+<td style="text-align: left;">Run 30-item same-panel CMOS quick screen on minor drops</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Licensing and selection</strong></td>
+<td style="text-align: left;">Fail-Closed four-layer + 3D Pareto frontier</td>
+<td style="text-align: left;">Root <code>LICENSE</code> only / arbitrary linear weights</td>
+<td style="text-align: left;">Quarantine unverified L3/L4 models in sandbox</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-14">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: both raw readings and ITN block punctuation-reversal regressions; CI rejects any run submitting <code>SIM-r</code> or one-sided normalization; <code>L1–L4</code> scanner blocks NC inheritance on merge; and <code>omni_lab.py toy 14</code> verifies zero evaluation-trap regression.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-14 / Legacy CAP-15)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 29 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Anti-Contamination and MVP</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Five contamination checks, triple split, within-class $\mathbf{P}_\perp$ (no cross-class mean subtraction), shared gain, and 2-day MVP plan</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. Debiasing and Power</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Symmetric norm + dual readings + MER/tcpWER + Bootstrap; <code>SIM-o</code> + same-panel CMOS/<code>TTSDS2</code>; dual-order judge, $\mathrm{FAD}_\infty$ ($R^2$), <code>~1,160</code> matches for 20 Elo</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Four Layers and Pareto</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Fail-Closed $R_{\mathrm{sys}} = \max r_{m,l}$; three errata fixes (<code>Sortformer v2</code>, <code>pyannote/Pocket-TTS</code>, <code>Emilia-YODAS</code>); 3D frontier after hard filters</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failures A and B</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Diagnoses <code>SIM-r</code> $+\beta_{\mathrm{col}}^2$, UTMOS $\rho_S = -1.0$, <code>n = 40</code> <code>&gt; 200%</code> tax; catches punctuation flip via raw/ITN and L3 <code>Emilia</code> NC / L4 in CI</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-15"></a>
+<a id="legacy-cap-05"></a></p>
+<h2 id="h2-cap-15-high-concurrency-low-ttfa-zer">CAP-15: High-Concurrency Low-TTFA Zero-Shot Streaming TTS (OT-CFM / MaskGCT) and Instruction-Guided Audio Separation</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="35_elective-modern-acoustic-generation.html">Chapter 35</a>, <a href="36_elective-music-sfx-av-separation.html">Chapter 36</a> (upgraded from legacy <code>CAP-05</code>).</p>
+</blockquote>
+<h4 id="sec-1-15">1. Scenario and Hard Constraints</h4>
+<p>A customer-service and podcast platform launches <strong><code>64</code>-stream concurrent</strong> zero-shot streaming TTS (upstream $R_{\mathrm{txt}} = 40\ \mathrm{tokens/s}$) plus post-production open-instruction vocal/music separation. Hard constraints: <strong><code>TTFA &lt;= 180 ms</code></strong>; hop-normalized steady-state <strong><code>RTF_steady &lt; 0.45</code></strong> on a single <code>A800 (80 GiB, sm_80)</code>; heteronym error <strong><code>&lt; 0.5%</code></strong>; zero Markdown/URL read-out; zero low-entropy looping or hard clipping; commercially clean open-source stack (excluding <code>L05</code> NC and <code>L10/L22</code> revenue caps); plus voiceprint authorization and streaming watermarks.</p>
+<h4 id="sec-2-15">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Punctuation chunking inflating TTFA to <code>520 ms</code> and <code>w_cfg = 7.5</code> hard clipping)</strong>: Waiting for commas or periods stalls $L_{\mathrm{txt\_wait}}$ at <code>300–500 ms</code>. Pushing guidance to $w_{\mathrm{cfg}} = 7.5$ far above the <code>[2.0, 3.0]</code> sweet spot overshoots velocity fields and slams formants into <code>0 dBFS</code> hard clipping.</li>
+<li><strong>Failure B (Speaking asterisks and URLs, tail-end looping, and cloning compliance gaps)</strong>: Unsplit strings like <code>**Important**: see https://...</code> get read verbatim, while long-sentence tails fall into low-entropy repetition loops. Omitting voiceprint allow/blocklists and streaming watermarks exposes public figures to unauthorized cloning.</li>
+</ol>
+<h4 id="sec-3-15">3. Reference Architecture and Quantitative Budget</h4>
+<p>Pipeline: <code>[LLM 40 tok/s]</code> forks into <code>[display stream]</code> and <code>[speech stream: forbidden_tokens(-inf) + WFST/PolyNorm + g2pW candidate mask + inline pronunciation]</code> -&gt; trigger bidirectional streaming every <code>2–3</code> words (<code>50–75 ms</code>) -&gt; <code>[3 s authorized voiceprint allow/blocklist]</code> -&gt; <code>[Qwen3-TTS-12Hz or CosyVoice 3 0.5B-2512 + step entropy / RAS / M_max &gt;= 2]</code> -&gt; <code>[streaming watermark + OLA &lt;= 180 ms]</code>. Post-production separation runs <code>Meta SAM Audio / CLAP</code> open-instruction queries.</p>
+<p>$$
+\mathrm{TTFA} = L_{\mathrm{txt\_wait}} + L_{\mathrm{first\_chunk}} + L_{\mathrm{vocoder}} + L_{\mathrm{OLA}}, \qquad
+\mathrm{RTF}_{\mathrm{steady}} = \frac{T_{\mathrm{compute,chunk}}}{\Delta t_{\mathrm{new\_playable}}}
+$$</p>
+<p>Here, the four terms denote text-wait, first-chunk-plus-lookahead, vocoder, and OLA latencies, while the denominator $\Delta t_{\mathrm{new\_playable}}$ counts only <strong>newly playable</strong> audio per chunk (excluding reused lookahead frames).</p>
+<ul>
+<li><strong>Model choice and <code>TTFA</code> budget (<a href="research/02_asr_tts_and_omni_models.html#sec-4">HB-02 §4</a>)</strong>: Select <code>Qwen3-TTS-12Hz</code> (<code>Apache-2.0</code>, ODE-free, <code>~100 ms</code> single-stream) or <code>CosyVoice 3 0.5B-2512</code> (<code>Apache-2.0</code>, <code>25 Hz</code> FSQ + chunked CFM; reserve <code>MaskGCT</code> for offline refinement). Exclude <code>F5-TTS</code> (NC), <code>CosyVoice 3 1.5B</code> (closed), and <code>KittenTTS 2</code> (revenue-capped). Four-stage latency totals <code>50 + (60–70) + (15–40) + 10</code> = <strong><code>135–170 ms &lt;= 180 ms</code></strong>. At <code>64</code> BF16 streams, <code>RTF_steady</code> holds <code>~0.28–0.38 &lt; 0.45</code>, with $w_{\mathrm{cfg}} \in [2.0, 3.0]$ or Dual-CFG / few-step distillation.</li>
+</ul>
+<h4 id="sec-4-15">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 30 (Model Track / Qwen3-TTS-12Hz)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Model Track</th>
+<th scope="col" style="text-align: left;"><code>Qwen3-TTS-12Hz</code></th>
+<th scope="col" style="text-align: left;"><code>CosyVoice 3 0.5B-2512</code></th>
+<th scope="col" style="text-align: left;"><code>MaskGCT</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Role and fallback</strong></td>
+<td style="text-align: left;"><code>135 ms</code> causal decode ideal for peak concurrency</td>
+<td style="text-align: left;"><code>160–170 ms</code> chunked CFM strong for cloning; drop to <code>4 NFE</code> or direct mode at peak</td>
+<td style="text-align: left;">Full-utterance non-AR suited to offline mastering</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-15">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>64</code>-stream <code>P95 TTFA &lt;= 180 ms</code>, <code>RTF_steady &lt; 0.45</code>, and zero <code>0 dBFS</code> clipping; heteronym error <code>&lt; 0.5%</code> and <strong><code>0</code></strong> symbol/URL leaks; zero long-utterance loops; cross-model eval locked to <strong><code>SIM-o</code></strong> plus same-panel blind listening with a four-axis minimum-score post-training guard.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-15 / Legacy CAP-05)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 31 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. Selection and Licensing</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Compares <code>Qwen3-TTS-12Hz</code> and <code>CosyVoice 3 0.5B-2512</code> (<code>Apache-2.0</code>); rejects <code>F5-TTS</code> NC, <code>CosyVoice 3 1.5B</code>, and <code>KittenTTS 2</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. TTFA and RTF</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Closes 4-stage <code>135–170 ms &lt;= 180 ms</code> and normalizes $\mathrm{RTF}_{\mathrm{steady}}$ strictly by newly playable chunk duration</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Failures A and B</strong></td>
+<td style="text-align: center;"><code>40</code></td>
+<td style="text-align: left;">Replaces punctuation wait with 2–5 word bidirectional streaming; brings $w_{\mathrm{cfg}} = 7.5$ back to <code>[2.0, 3.0]</code> / Dual-CFG; adds dual stream, <code>forbidden_tokens</code>, <code>g2pW</code>, entropy/RAS/$M_{\max} \ge 2$, voiceprint auth, and watermark</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Anti-Gaming Eval</strong></td>
+<td style="text-align: center;"><code>10</code></td>
+<td style="text-align: left;">Bars cross-panel absolute MOS, separates <code>SIM-o</code> vs. <code>SIM-r</code>, and enforces a four-axis minimum-score RL guardrail</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<hr />
+<p><a id="cap-16"></a>
+<a id="legacy-cap-19"></a></p>
+<h2 id="h2-cap-16-far-field-microphone-array-br">CAP-16: Far-Field Microphone Array Bridge, Audio-Driven Avatar, and Embodied Audio-VLA Hardware E-Stop</h2>
+<blockquote>
+<p><strong>Related Chapters</strong>: <a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37</a> (upgraded from legacy <code>CAP-19</code>).</p>
+</blockquote>
+<h4 id="sec-1-16">1. Scenario and Hard Constraints</h4>
+<p>A <strong>dual-track embodied audiovisual kiosk</strong> on a noisy factory floor drives a <strong><code>90 Hz</code></strong> live avatar while coordinating a collaborative robotic arm cruising at $v_0 = 1.0\ \mathrm{m/s}$ with deceleration $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$ and a safety clearance redline of $d_{\mathrm{clear}} = 40.0\ \mathrm{cm}$. Coherent PCM from a single-clock <strong><code>4</code>-mic uniform linear array</strong> (<code>4 cm</code> spacing) must run sequentially through <code>AEC -&gt; WPE -&gt; MVDR</code> before any codec. Audio PTS from the <strong><code>24 kHz</code></strong> master clock must keep $\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$ inside <strong>ITU-R BT.1359 <code>[-125, +45] ms</code></strong> and <strong>EBU R37 <code>[-60, +40] ms</code></strong>, with <strong><code>120 ms</code></strong> ($K = 3$) raised-cosine barge-in lip damping. An <strong>ISO 13850</strong> <strong><code>&lt; 50 ms</code></strong> local hardware E-stop bypass fuses <code>&gt; 2 kHz</code> contact sound and shout alerts and must pass clearance verification at <code>35 ms</code> trigger latency.</p>
+<h4 id="sec-2-16">2. Intuition Traps and Counterexamples</h4>
+<ol>
+<li><strong>Failure A (Unlocked transcoding and trusting <code>LSE-C = 1.10</code> despite <code>-120 ms</code> lag)</strong>: Transcoding audio and video on independent clocks without shared PTS yields a deceptive <code>LSE-C = 1.10</code>. Actual offset $\Delta_{\mathrm{AV}} = -120\ \mathrm{ms}$ barely skirts BT.1359 <code>-125 ms</code> while <strong>violating the EBU R37 <code>-60 ms</code> close-up bound by <code>60 ms</code></strong>, because <code>LSE-C</code> measures trough sharpness and masks constant lag. Compressing individual mics before cloud beamforming injects <code>60°</code> phase jitter that collapses <code>SINR</code> by <strong><code>14.7 dB</code></strong>.</li>
+<li><strong>Failure B (Cloud E-stop plus <code>0.5 s</code> action chunk causing a <code>730 ms</code> collision)</strong>: Routing stop commands through the cloud while waiting for an in-flight <code>0.5 s</code> action chunk inflates reaction time to <strong><code>730 ms</code></strong>. Reaction coasting alone travels <strong><code>73.0 cm</code></strong>, breaching the <code>40.0 cm</code> redline at <strong><code>t = 400 ms</code></strong> and stopping at <strong><code>98.0 cm</code></strong> (<code>1,230 ms</code>), <strong><code>58.0 cm</code></strong> past the barrier.</li>
+</ol>
+<h4 id="sec-3-16">3. Reference Architecture and Quantitative Budget</h4>
+<p>The dual-track closed loop feeds <code>[single-clock 4-mic 24 kHz master + PLL/ASRC correcting 100 ppm] -&gt; coherent raw PCM (AEC -&gt; WPE -&gt; MVDR)</code> into two branches. On the <strong>interaction track</strong>, <code>90 Hz</code> <strong>3DGS / Blendshape</strong> rendering (<code>&lt; 45 ms</code>, rejecting <code>&gt; 350 ms</code> 2D diffusion) locks to shared PTS with <code>120 ms</code> raised-cosine lip damping. On the <strong>safety track</strong>, an <strong>ISO 13850 local hardware E-stop bypass</strong> circumvents cloud links and <code>0.5–2.0 s</code> action chunks, fusing <code>&gt; 2 kHz</code> contact transients, local <code>"Stop!"</code> detection, and shout alerts into a hard servo brake latched until manual reset.</p>
+<p>$$
+d_{\mathrm{total}} = v_0\,t_{\mathrm{react}} + \frac{v_0^2}{2\,a_{\mathrm{brake}}}, \qquad
+\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}} \in [-60,\; +40]\ \mathrm{ms}
+$$</p>
+<p>Here, $v_0 = 1.0\ \mathrm{m/s}$, $a_{\mathrm{brake}} = 2.0\ \mathrm{m/s^2}$, and $t_{\mathrm{react}}$ denote cruise speed, braking deceleration, and reaction latency, while $t_{\mathrm{vid}}$ and $t_{\mathrm{aud}}$ denote video and audio presentation timestamps referenced to the audio master clock.</p>
+<ul>
+<li><strong>Braking and clock-lock budget</strong>: Pure deceleration distance is $d_{\mathrm{decel}} = \mathbf{25.0\ \mathrm{cm}}$; <code>35 ms</code> reaction coasts <code>3.5 cm</code> for <strong><code>28.5 cm</code></strong> total stopping distance, leaving <strong><code>11.5 cm</code></strong> clearance (physical deployment must also pass <strong>ISO/TS 15066</strong> and <strong>ISO 13850</strong>). A <code>100 ppm</code> clock drifts <strong><code>360 ms</code></strong> per hour and requires PLL/ASRC lock. Lip-sync CI replaces bare <code>LSE-C</code> with a dual gate on in-window $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ and zero-lag distance $d(0)$.</li>
+</ul>
+<h4 id="sec-4-16">4. Trade-Offs and Degradation Playbook</h4>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 32 (Dimension / Recommended Design)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: left;">Recommended Design</th>
+<th scope="col" style="text-align: left;">Prohibited Design</th>
+<th scope="col" style="text-align: left;">Fault Degradation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Array and avatar</strong></td>
+<td style="text-align: left;">Coherent <code>AEC -&gt; WPE -&gt; MVDR</code>; <code>90 Hz</code> 3DGS</td>
+<td style="text-align: left;">Per-mic compression (<code>-14.7 dB</code>); 2D diffusion</td>
+<td style="text-align: left;">Self-calibrate to 3 mics on mic fault; step down to <code>60 Hz</code> keeping PTS on thermal load</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>E-stop and sync</strong></td>
+<td style="text-align: left;">ISO 13850 local hard interrupt; $\lvert\hat{\Delta}_{\mathrm{AV}}\rvert$ + $d(0)$</td>
+<td style="text-align: left;">Cloud + action chunk (<code>58 cm</code> overshoot); bare <code>LSE-C</code></td>
+<td style="text-align: left;">Auto-decelerate and brake if cloud heartbeat drops <code>&gt; 100 ms</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="sec-5-16">5. Acceptance Gates and Self-Assessment Rubric</h4>
+<p>Gates: <code>60°</code> phase-error injection verifies <code>&gt;= 14 dB</code> pre-codec array <code>SINR</code> gain; <code>60 min</code> soak holds drift inside <code>[-60, +40] ms</code> and dual-gate rejects <code>-120 ms</code> offsets; <code>&gt; 2 kHz</code> contact sound and voice stop trigger in <code>&lt;= 35 ms</code> (<code>&lt;= 28.5 cm</code> total stop); and <code>&lt; 100 ms</code> link loss triggers autonomous braking.</p>
+<details class="tutorial-disclosure">
+<summary>100-Point Self-Assessment Rubric (CAP-16 / Legacy CAP-19)</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 33 (Dimension / Points)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Dimension</th>
+<th scope="col" style="text-align: center;">Points</th>
+<th scope="col" style="text-align: left;">Full-Credit Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1. 4-Mic Array and Clock Lock</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">Coherent <code>AEC -&gt; WPE -&gt; MVDR</code> before encoding; <code>60°</code> <code>-14.7 dB</code> loss; <code>24 kHz</code> PTS + PLL/ASRC (<code>100 ppm</code>, <code>360 ms/h</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2. 90 Hz Dual Sync Windows</strong></td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;">$\Delta_{\mathrm{AV}} = t_{\mathrm{vid}} - t_{\mathrm{aud}}$; BT.1359 <code>[-125,+45]</code> and EBU R37 <code>[-60,+40] ms</code>; 3DGS (<code>&lt; 45 ms</code>) + <code>120 ms</code> damping</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3. Local Hardware E-Stop</strong></td>
+<td style="text-align: center;"><code>30</code></td>
+<td style="text-align: left;">ISO 13850 bypassing cloud and action chunks; <code>25.0 + 3.5 = 28.5 cm</code> (<code>11.5 cm</code> margin); <code>&gt; 2 kHz</code> contact + shout + ISO/TS 15066</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4. Failures A and B</strong></td>
+<td style="text-align: center;"><code>20</code></td>
+<td style="text-align: left;"><code>-120 ms</code> misses EBU R37 by <code>60 ms</code>, <code>LSE-C</code> hides lag -&gt; dual gate; <code>730 ms</code> coasts <code>73 cm</code>, breaches at <code>400 ms</code>, stops at <code>98 cm</code> (<code>1,230 ms</code>, <code>58 cm</code> over)</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex38_appendix-advanced-math.html">← Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a><span></span></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

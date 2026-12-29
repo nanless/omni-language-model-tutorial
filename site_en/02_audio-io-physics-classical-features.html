@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html" class="active">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+<ul class="toc-sub">
+<li><a href="#sec-2-1">2.1 Digital Audio Containers, Codec Delays, and Resampling Engineering</a></li>
+<li><a href="#sec-2-1-1">2.1.1 Sampling Theorem, Nyquist Aliasing Foldback, and Gibbs Overshoot</a></li>
+<li><a href="#sec-2-1-2">2.1.2 Uniform PCM Quantization, the Asymmetric 32768.0 Divisor, and Two&#x27;s-Complement Wrap-Around</a></li>
+<li><a href="#sec-2-1-3">2.1.3 Container Parsing Pitfalls and the Audio Codec Delay Ledger</a></li>
+<li><a href="#sec-2-1-4">2.1.4 Resampling Library Selection and Pitfall Matrix</a></li>
+<li><a href="#sec-2-2">2.2 Five Physical Hardware Pathologies and Dual-Oscillator Clock Drift (G03)</a></li>
+<li><a href="#sec-2-2-1">2.2.1 First Four Pathologies: AGC Pumping, Hard-Clipping Odd Harmonics, DC High-Pass, and 4-Tap RIR Convolution</a></li>
+<li><a href="#sec-2-2-2">2.2.2 Pathology 5 (G03): Dual-Oscillator Clock Drift (SRO) and Linear ASRC Compensation</a></li>
+<li><a href="#sec-2-3">2.3 Short-Time Fourier Transform and Weighted Overlap-Add Squared COLA (G01)</a></li>
+<li><a href="#sec-2-3-1">2.3.1 Complex Phasors, 4-Point DFT Hand Check, and Gabor Uncertainty</a></li>
+<li><a href="#sec-2-3-2">2.3.2 Weighted Overlap-Add Squared COLA, Zero-Skip $\cos^2\theta$ Proof, and Symmetric-Window Counterexample</a></li>
+<li><a href="#sec-2-4">2.4 128-Mel Dead-Band Diagnostics and the G.711 Channel Black Hole (G02)</a></li>
+<li><a href="#sec-2-4-1">2.4.1 Dual Irreversibility and HTK versus Slaney Scale Definitions</a></li>
+<li><a href="#sec-2-4-2">2.4.2 45-Second Dead-Band Intuition and 16 kHz / 400 / 128-Mel Diagnostics</a></li>
+<li><a href="#sec-2-4-3">2.4.3 Applying G02: The G.711 Telephony Channel Black Hole Inside 16 kHz / 80-Mel</a></li>
+<li><a href="#sec-2-5">2.5 [Foundational Acoustics Elective] Source–Filter Cepstrum, LPC, Orthogonal MFCC (G05), and YIN Pitch Estimation (G04)</a></li>
+<li><a href="#sec-2-5-1">2.5.1 Source–Filter Model, Real Cepstrum, Levinson–Durbin LPC, and Orthogonal DCT-II MFCC (G05)</a></li>
+<li><a href="#sec-2-5-2">2.5.2 YIN Pitch ($f_0$) Estimation and the Cumulative Mean Normalized Difference Function (G04)</a></li>
+<li><a href="#sec-2-6">2.6 Bridging Classical Acoustic Front-Ends to Neural Networks: Numerical Stability and Causal Convolutions</a></li>
+<li><a href="#sec-2-6-1">2.6.1 Half-Precision Stable Softmax, Gibbs&#x27; Inequality, and Asymmetric KL Divergence</a></li>
+<li><a href="#sec-2-6-2">2.6.2 1D Causal Dilated Convolution Receptive Fields and the Mimi SEANet Ledger</a></li>
+<li><a href="#sec-2-7">2.7 Chapter Summary, Toolchain Map, and Core Exercises</a></li>
+<li><a href="#sec-2-7-1">2.7.1 Five Kernels, Micro-Toys, and Production Incident Map</a></li>
+<li><a href="#sec-2-7-2-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</a></li>
+<li><a href="#h2-references-and-further-reading">References and Further Reading</a></li>
+</ul>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/02_audio-io-physics-classical-features.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</span>
+      <span class="lang-pill">
+        <a href="../site/02_audio-io-physics-classical-features.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</h1>
+<blockquote>
+<p><strong>Reading Pace</strong>: 55 min close reading · 4 min listening · 20 min interactive micro-simulator and <code>G01–G05</code> kernel verification</p>
+<p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Already comfortable with Softmax, KL divergence, and 1D causal convolutions? Skim §2.6 and concentrate on <strong>the PCM <code>32768.0</code> divisor and container delays (§2.1), dual-oscillator <code>62.5 ppm</code> clock drift and ASRC (§2.2), the symmetric Hann window counterexample breaking squared COLA (§2.3), and the <code>16 kHz / 400 / 128-Mel</code> dead bands plus the <code>G.711</code> channel black hole (§2.4)</strong>. Twenty-five minutes is enough to eliminate the most common silent front-end failures in production voice pipelines.</p>
+</blockquote>
+<p>Nearly every engineer who ships a speech foundation model to production hits the same puzzling pattern: <em>"razor-sharp offline, sudden collapse online."</em> The exact same ASR or omni-modal model scores under <code>2%</code> word error rate on clean studio WAV benchmarks. Yet the moment it meets live telephony audio, a desktop USB conference mic, or a third-party audio stream, errors spike, echo cancellation collapses after three minutes, and crisp fricatives smear into bubbly mush. Almost always, the root cause does not sit inside the multi-billion-parameter Transformer—it hides upstream in <strong>digital packaging, hardware capture, and classical acoustic feature extraction</strong>.</p>
+<p>This chapter follows a sound wave chronologically from the microphone diaphragm into neural network tensors across five sequential stages. First, we audit digital sampling, <code>int16</code> PCM scaling, container delays, and resampling libraries. Second, we dissect five hardware capture pathologies culminating in dual-oscillator clock drift (<code>G03</code>). Third, we derive the Short-Time Fourier Transform (STFT) and weighted overlap-add squared COLA (<code>G01</code>), then diagnose <code>128-Mel</code> (HTK vs. Slaney) dead bands and the <code>G.711</code> narrowband black hole (<code>G02</code>). Fourth, an optional <code>[Foundational Acoustics Elective]</code> covers source–filter cepstrum, LPC, orthogonal DCT-II MFCC (<code>G05</code>), and YIN pitch estimation (<code>G04</code>). Finally, numerically stable Softmax, asymmetric KL divergence, and 1D causal dilated receptive fields bridge cleanly into neural encoders. All five core algorithms ship with offline pure-NumPy kernels under <a href="../codes/kernels/README.md"><code>codes/kernels/g01..g05_*.py</code></a>.</p>
+<hr />
+<h2 id="sec-2-1">2.1 Digital Audio Containers, Codec Delays, and Resampling Engineering</h2>
+<p>Before any neural network executes, sound passes through four front-end steps: time discretization (sampling), amplitude discretization (quantization), byte-stream packaging (containers and codecs), and sample-rate conversion (resampling). Tiny bugs at any step—such as dividing <code>int16</code> by the wrong constant, skipping a hardcoded 44-byte WAV header, ignoring MP3 encoder delay, or downsampling with array slicing—inject irreversible distortion into every downstream layer.</p>
+<h3 id="sec-2-1-1">2.1.1 Sampling Theorem, Nyquist Aliasing Foldback, and Gibbs Overshoot</h3>
+<p>A microphone diaphragm outputs a continuous voltage $x(t)$. An analog-to-digital converter (ADC) records instantaneous snapshots every sampling period $T_s = 1 / f_s$, producing the discrete sequence $x[n] = x(n T_s)$. Because sinusoids repeat every $2\pi$, any two frequencies separated by $f_s$ advance by an exact full turn between samples and yield identical numbers. Consequently, any frequency component above the folding (Nyquist) frequency $f_{\mathrm{nyq}} = f_s / 2$ folds irreversibly back into the low-frequency band as a phantom tone—a distortion called <strong>aliasing</strong>:</p>
+<p id="eq-2-1" class="equation-anchor">$$
+\begin{aligned}
+f_s &> 2 f_{\max}, \\
+f_{\mathrm{alias}}(f)
+&= \left\lvert f - f_s \cdot
+   \operatorname{round}\!\left(\frac{f}{f_s}\right) \right\rvert
+\end{aligned}
+\tag{2-1}
+$$</p>
+<p>Here $f_s$ is the sampling rate (<code>Hz</code>), $f_{\max}$ is the highest frequency present in the continuous signal, $f$ is the true frequency of a sinusoidal component, $\operatorname{round}(\cdot)$ rounds to the nearest integer, and $f_{\mathrm{alias}}(f) \in [0, f_s / 2]$ is the apparent aliased frequency. The inequality must be strict: a sine wave sitting exactly at $f = f_s / 2$ satisfies $\sin(\pi n) = 0$ and can vanish completely at the sample instants.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (Narrowband Telephony Foldback)</strong>: Suppose $f_s = 8\ \mathrm{kHz}$ (Nyquist limit <code>4 kHz</code>) and you sample a crisp <code>6.5 kHz</code> fricative component without an anti-aliasing low-pass filter. Computing $6.5 / 8 = 0.8125$ rounds to <code>1</code>, so <a class="eq-ref" href="#eq-2-1">Equation (2-1)</a> gives $f_{\mathrm{alias}} = \lvert 6.5 - 8 \times 1 \rvert = \mathbf{1.5\ \mathrm{kHz}}$. High-frequency sibilance folds permanently into a harsh <code>1.5 kHz</code> phantom tone that no downstream neural network can unwrap back to <code>6.5 kHz</code>.</p>
+</blockquote>
+<p>Downsampling must therefore always be preceded by an anti-aliasing low-pass filter removing energy above the new Nyquist limit. Yet that filter cannot cut off like an infinitely sharp vertical "brick wall" in frequency. A vertical frequency cutoff corresponds in time to convolving with a slowly decaying $\operatorname{sinc}$ kernel (we hand-compute discrete convolution in §2.2.1), which rings around sharp plosive edges (<code>/p/, /t/, /k/</code>) with a persistent <strong><code>8.95%</code></strong> overshoot—the <strong>Gibbs phenomenon</strong>, governed by $\operatorname{Si}(\pi)/\pi - 1/2 \approx 0.0895$. Practical resamplers leave a smooth transition band across $0.45 f_s \to 0.50 f_s$ to balance low ringing against strong stopband attenuation.</p>
+<figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures_en/fig01_ch00_sampling_aliasing.png" title="Open full-size figure"><img loading="lazy" alt="Figure 1: Nyquist undersampling time-domain aliasing foldback and uniform PCM bit-depth SQNR scaling" src="../figures_en/fig01_ch00_sampling_aliasing.png" /></a><figcaption>Figure 1: Nyquist undersampling time-domain aliasing foldback and uniform PCM bit-depth SQNR scaling</figcaption></figure>
+<p>The left panel of <a class="fig-ref" href="#fig-1">Figure 1</a> illustrates how a high-frequency wave and its lower-frequency alias intersect at every undersampled instant, while the right panel previews the <code>6 dB</code> per bit SQNR law derived next. Lower your volume and compare the clean <code>16 kHz</code> sweep <a href="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav">ch00_alias_clean_16k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_clean_16k.wav" src="../codes/chapters/ch00/audio/ch00_alias_clean_16k.wav">Use the WAV link above to download.</audio> (<code>400 → 3,600 Hz</code> steady rise) against the <code>4 kHz</code> undersampled foldback <a href="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">ch00_alias_folded_4k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_alias_folded_4k.wav" src="../codes/chapters/ch00/audio/ch00_alias_folded_4k.wav">Use the WAV link above to download.</audio> (reversing pitch downward at <code>1.0 s</code> after hitting the <code>2,000 Hz</code> folding wall), or run <code>.venv/bin/python scripts/omni_lab.py toy 01</code> to hear raw <code>4×</code> decimation artifacts on natural speech.</p>
+<h3 id="sec-2-1-2">2.1.2 Uniform PCM Quantization, the Asymmetric <code>32768.0</code> Divisor, and Two's-Complement Wrap-Around</h3>
+<p>After sampling in time, each continuous voltage in $[-A_{\max}, +A_{\max}]$ is rounded onto a uniform $B_{\mathrm{bit}}$-bit integer grid (PCM). When the signal avoids clipping and quantization error spreads uniformly over $[-\Delta_{\mathrm{pcm}}/2, +\Delta_{\mathrm{pcm}}/2]$ with step $\Delta_{\mathrm{pcm}} = 2 A_{\max} / 2^{B_{\mathrm{bit}}}$, error variance is $\sigma_e^2 = \Delta_{\mathrm{pcm}}^2 / 12$. For a full-scale sinusoid of power $P_s = A_{\max}^2 / 2$, the theoretical Signal-to-Quantization-Noise Ratio (SQNR) climbs by roughly <code>6 dB</code> for every added bit:</p>
+<p id="eq-2-2" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{SQNR}_{\mathrm{dB}}
+&= 10\log_{10}\!\left(\frac{P_s}{\sigma_e^2}\right)
+ = 10\log_{10}\!\left(\frac{3}{2}\right) + B_{\mathrm{bit}} \cdot 10\log_{10}(4) \\
+&\approx 6.02\,B_{\mathrm{bit}} + 1.76
+\end{aligned}
+\tag{2-2}
+$$</p>
+<p>Here $B_{\mathrm{bit}}$ is uniform PCM bit depth (<code>bit</code>), $P_s$ is full-scale sinusoidal power, $\sigma_e^2$ is quantization noise variance, and $\mathrm{SQNR}_{\mathrm{dB}}$ is the ratio in decibels. Because natural speech exhibits a high <strong>crest factor</strong> ($\mathrm{CF}_{\mathrm{dB}} = 20\log_{10}(A_{\mathrm{peak}} / A_{\mathrm{rms}})$) of <code>12–18 dB</code> compared to <code>3 dB</code> for a sine wave, real <code>16-bit</code> speech achieves <code>9–15 dB</code> less dynamic range than the <code>98.1 dB</code> theoretical ceiling. Compare <code>16-bit</code> speech at <code>85.0 dB</code> (<a href="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">ch00_pcm_16bit.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_pcm_16bit.wav" src="../codes/chapters/ch00/audio/ch00_pcm_16bit.wav">Use the WAV link above to download.</audio>) against heavily quantized <code>4-bit</code> speech at <code>13.7 dB</code> (<a href="../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav">ch00_pcm_4bit_quant.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch00_pcm_4bit_quant.wav" src="../codes/chapters/ch00/audio/ch00_pcm_4bit_quant.wav">Use the WAV link above to download.</audio>).</p>
+<p>Audio engineering also relies constantly on decibels. Since acoustic power scales with squared amplitude ($P \propto A^2$) and $\log_{10}(A^2) = 2\log_{10} A$, power ratios take a factor of <code>10</code> while amplitude ratios take <code>20</code>:</p>
+<p id="eq-2-3" class="equation-anchor">$$
+\mathrm{SNR}_{\mathrm{dB}}
+= 10\log_{10}\!\left(\frac{P_{\mathrm{signal}}}{P_{\mathrm{noise}}}\right)
+= 20\log_{10}\!\left(\frac{A_{\mathrm{rms,sig}}}{A_{\mathrm{rms,noise}}}\right)
+\tag{2-3}
+$$</p>
+<p>Here $P_{\mathrm{signal}}$ and $P_{\mathrm{noise}}$ are mean signal and noise powers, $A_{\mathrm{rms,sig}}$ and $A_{\mathrm{rms,noise}}$ are root-mean-square amplitudes, and $\mathrm{SNR}_{\mathrm{dB}}$ is signal-to-noise ratio in decibels. Keep three mental anchors handy: <code>2×</code> power is about <code>+3 dB</code>, <code>10×</code> is <code>+10 dB</code>, and <code>100×</code> is <code>+20 dB</code>. Always average SNR in the linear domain before converting back to decibels.</p>
+<p>When writing data loaders, converting <strong>signed 16-bit integers (<code>int16</code>) to floats</strong> hides two classic integer-arithmetic traps:</p>
+<ul>
+<li><strong>Asymmetric divisor <code>32768.0</code></strong>: Two's-complement <code>int16</code> spans the <strong>asymmetric range <code>[-32768, +32767]</code></strong> because zero occupies one non-negative slot. Standard normalization is <code>x_float = x_int16.astype(np.float32) / 32768.0</code>, which maps cleanly into <code>[-1.0, +0.99996948]</code> inside <code>[-1.0, +1.0]</code> while preserving exact zero. Dividing by <code>32767.0</code> turns <code>-32768</code> into <strong><code>-32768 / 32767 = -1.0000305</code></strong>, exceeding <code>[-1, 1]</code> and triggering silent clipping or writer errors downstream. Converting back to <code>int16</code> requires <code>np.clip(x, -1.0, 1.0)</code> followed by rounding and clamping into <code>[-32768, 32767]</code> rather than bare multiplication by <code>32768.0</code>.</li>
+<li><strong>Two's-complement wrap-around</strong>: Adding two <code>int16</code> tracks or applying even a tiny DC offset directly in integer arithmetic invites catastrophic overflow. At positive full scale <code>+32767</code> (<code>0111_1111_1111_1111</code>), adding just <code>1</code> without saturation flips the bit pattern to <code>1000_0000_0000_0000</code>—which is <strong><code>-32768</code></strong>! A smooth crest suffers an instant vertical jump of <strong><code>65,535</code></strong> (<code>2.0</code> full scale), blasting an earsplitting broadband crackle. Always mix, gain-scale, and filter in <code>float32</code>/<code>float64</code>, then explicitly clip only at final <code>int16</code> export.</li>
+</ul>
+<h3 id="sec-2-1-3">2.1.3 Container Parsing Pitfalls and the Audio Codec Delay Ledger</h3>
+<p>Audio on disk or over networks rarely arrives as bare PCM; it travels inside containers and compressed codecs. Knowing their byte layout and algorithmic delay prevents two recurring production bugs: reading file headers as loud static, and breaking word-level alignment or echo-reference sync by failing to subtract codec framing delay.</p>
+<ul>
+<li><strong>WAV <code>RIFF / LIST / JUNK</code> header trap</strong>: Standard WAV files consist of <code>RIFF</code> chunks, each prefixed by a <code>4</code>-byte tag (FourCC) and a <code>4</code>-byte little-endian length. Many quick scripts skip a hardcoded <code>44</code> bytes to read PCM, which works only on bare <code>RIFF + fmt  + data</code> files. Audio editors and FFmpeg routinely insert optional <strong><code>LIST</code> (<code>INFO</code> tags), <code>JUNK</code> (alignment padding), <code>bext</code>, or <code>fact</code></strong> chunks between <code>fmt</code> and <code>data</code>, pushing headers to <code>78</code>, <code>128</code>, or thousands of bytes. Skipping <code>44</code> bytes feeds ASCII metadata straight in as full-scale PCM noise and shifts every timestamp forward. Always parse chunk tags cleanly via <code>wave</code> or <code>soundfile</code> until locating the true <code>data</code> chunk.</li>
+<li><strong>FLAC lossless compression</strong>: Uses Linear Predictive Coding (LPC, §2.5.1) plus Rice entropy coding to shrink speech WAVs to <code>35%–55%</code> bit-exact, making it ideal for offline training archives. Its default block length (often <code>4,096</code> samples, or <code>256 ms</code> at <code>16 kHz</code>) makes it unsuitable for ultra-low-latency streaming.</li>
+<li><strong>Opus (RFC 6716)</strong>: The de facto real-time transport codec for WebRTC and Voice Agents, uniting speech coder SILK with general audio coder CELT. Supporting <code>2.5 / 5 / 10 / 20 / 40 / 60 ms</code> frames, standard calls use <code>20 ms</code> frames plus <code>2.5–6.5 ms</code> lookahead for <strong><code>22.5–26.5 ms</code></strong> total algorithmic delay and crisp wideband speech at <code>16–32 kbps</code>.</li>
+<li><strong>MP3 (MPEG-1 Layer III)</strong>: Uses a 32-band polyphase filterbank and MDCT, introducing <strong><code>25–50 ms</code></strong> of framing and encoder padding delay (typically <code>576–1,152</code> leading samples, or <code>13–26 ms</code> at <code>44.1 kHz</code>, plus decoder overlap-add). Mixing MP3 and WAV in forced-alignment or barge-in corpora without stripping <code>LAME/Xing</code> encoder delay shifts boundary labels systematically by <code>2–5</code> frames.</li>
+<li><strong>G.711 (ITU-T μ-law / A-law)</strong>: Legacy PSTN and call-center SIP encoding fixed at <strong><code>8 kHz</code>, <code>8-bit</code> companded log-PCM (<code>64 kbps</code>)</strong>, bandlimited by analog filters to <strong><code>300–3,400 Hz</code></strong>. Sample-by-sample coding keeps algorithmic delay at one sample (<strong><code>0.125 ms</code></strong>), but strips both sibilants above <code>3,400 Hz</code> and deep fundamentals below <code>300 Hz</code>—creating a massive channel black hole inside <code>16 kHz</code> Mel front-ends (§2.4).</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Audio Format / Compression Type)"><table>
+<thead>
+<tr>
+<th scope="col">Audio Format</th>
+<th scope="col">Compression Type</th>
+<th scope="col">Typical Rate and Bitrate</th>
+<th scope="col">Algorithmic Delay</th>
+<th scope="col">Live Streaming Fit</th>
+<th scope="col">Top Production Risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>WAV (PCM)</strong></td>
+<td>Uncompressed</td>
+<td>Any; <code>16 kHz / 16-bit = 256 kbps</code></td>
+<td><code>0 ms</code> (per sample)</td>
+<td>Local / LAN</td>
+<td>Hardcoded <code>44 B</code> skip reads <code>LIST/JUNK</code> as PCM</td>
+</tr>
+<tr>
+<td><strong>FLAC</strong></td>
+<td>Bit-exact lossless</td>
+<td>Any; <code>~90–140 kbps</code> (16k)</td>
+<td>Block-level (<code>100–256 ms</code>)</td>
+<td>Offline archive only</td>
+<td>Unsuitable for low-latency duplex streaming</td>
+</tr>
+<tr>
+<td><strong>Opus</strong></td>
+<td>Lossy (SILK + CELT)</td>
+<td><code>8–48 kHz</code>; <code>16–64 kbps</code></td>
+<td><strong><code>22.5–26.5 ms</code></strong> (<code>20 ms</code> frame)</td>
+<td><strong>WebRTC standard</strong></td>
+<td>Occasional metallic artifacts in noise at low bitrates</td>
+</tr>
+<tr>
+<td><strong>MP3</strong></td>
+<td>Lossy (MDCT)</td>
+<td><code>16–48 kHz</code>; <code>64–320 kbps</code></td>
+<td><strong><code>25–50 ms</code></strong> (with padding)</td>
+<td>Poor for live chat</td>
+<td>Leading padding shifts frame-level timestamps</td>
+</tr>
+<tr>
+<td><strong>G.711</strong></td>
+<td>Log-companded lossy</td>
+<td>Fixed <code>8 kHz</code>; <code>64 kbps</code></td>
+<td><strong><code>0.125 ms</code></strong> (1 sample)</td>
+<td>Legacy telephony / SIP</td>
+<td><code>300–3,400 Hz</code> band breaks 16k Mel front-ends</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-1-4">2.1.4 Resampling Library Selection and Pitfall Matrix</h3>
+<p>When capture hardware delivers <code>48 kHz</code> or SIP trunks deliver <code>8 kHz</code> while the model expects <code>16 kHz</code> or <code>24 kHz</code>, resampler filter quality directly sets both the aliasing noise floor and runtime speed:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Resampling Library and API / Core Algorithm and Default Quality)"><table>
+<thead>
+<tr>
+<th scope="col">Resampling Library and API</th>
+<th scope="col">Core Algorithm and Default Quality</th>
+<th scope="col">Phase and Anti-Aliasing</th>
+<th scope="col">Streaming State</th>
+<th scope="col">Engineering Pitfalls and Recommendations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>soxr</code> (<code>soxr.resample</code>)</strong></td>
+<td>SIMD polyphase low-pass (default <code>HQ</code>, optional <code>VHQ</code>)</td>
+<td>Linear phase, <code>&gt; 120 dB</code> stopband attenuation</td>
+<td>Supports stateful <code>ResampleStream</code></td>
+<td>Fastest C/SIMD precision; reuse <code>ResampleStream</code> across live chunks to avoid seam clicks</td>
+</tr>
+<tr>
+<td><strong><code>scipy.signal.resample_poly</code></strong></td>
+<td>Rational integer polyphase FIR (Kaiser <code>beta=5.0</code>)</td>
+<td>Linear phase, no periodic edge ringing</td>
+<td>Offline batch (stateless)</td>
+<td>Far safer than FFT-based <code>scipy.signal.resample</code> (which rings at edges); awkward ratios like <code>44.1 → 16 kHz</code> (<code>160/441</code>) need long filters</td>
+</tr>
+<tr>
+<td><strong><code>torchaudio.functional.resample</code></strong></td>
+<td>Native PyTorch <code>sinc</code> interpolation (<code>lowpass_filter_width=6</code>)</td>
+<td>Supports GPU batching and autograd</td>
+<td>No cross-chunk filter state</td>
+<td>Default <code>width=6</code> has a wide transition band; raise to <code>16–64</code> or use <code>soxr</code> for high-frequency data prep</td>
+</tr>
+<tr>
+<td><strong><code>librosa.resample</code> / <code>resampy</code></strong></td>
+<td>Modern <code>librosa</code> defaults to <code>soxr_hq</code>; legacy used <code>kaiser_best</code></td>
+<td>High-precision anti-aliasing</td>
+<td>Offline whole-utterance</td>
+<td>Legacy <code>kaiser_fast</code> runs several times slower than <code>soxr</code>; never replace resampling with <code>wav[::3]</code> slicing</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-2-2">2.2 Five Physical Hardware Pathologies and Dual-Oscillator Clock Drift (<code>G03</code>)</h2>
+<p>Clean container parsing and resampling solve only the software half of capture. Studio benchmarks are recorded on calibrated interfaces inside sound-treated booths, whereas real users speak into laptop mics, budget USB headsets, OS audio effects, and hard-walled rooms. Five physical hardware pathologies reshape the waveform before it ever reaches the model.</p>
+<figure id="fig-svg_v3_v1_01_hardware_pathologies" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_01_hardware_pathologies.svg" title="Open full-size figure"><img alt="Figure 2-1: Five physical hardware capture pathologies and dual-oscillator sampling-rate offset mechanism" src="../figures_en/svg/svg_v3_v1_01_hardware_pathologies.svg" /></a><figcaption>Figure 2-1: Five physical hardware capture pathologies and dual-oscillator sampling-rate offset mechanism</figcaption></figure>
+<p>Figure 2-1 links all five distortion sources across the capture-to-AEC chain. The first four—OS automatic gain pumping, ADC hard clipping, DC bias, and indoor multipath room reverberation—distort single-channel waveforms directly, while the fifth—independent playback and capture quartz crystals causing Sampling Rate Offset (SRO)—quietly slides the echo path right out of an adaptive filter's window within minutes.</p>
+<h3 id="sec-2-2-1">2.2.1 First Four Pathologies: AGC Pumping, Hard-Clipping Odd Harmonics, DC High-Pass, and 4-Tap RIR Convolution</h3>
+<p><strong>Pathology 1: OS Automatic Gain Control (AGC) Pumping</strong>. During silent pauses, default Windows, macOS, or browser WebRTC AGC assumes the user is whispering and cranks noise-floor gain up by <code>20–30 dB</code>, turning air-conditioning hum and typing into a roar. The instant the user speaks, AGC lags, clips the first syllable briefly, then slams gain downward. This rhythmic background swell—<strong>gain pumping</strong>—wrecks short-time energy statistics, triggers false wakes in energy VADs, and tricks emotion classifiers into misreading noise swells as tense breathing. Disable OS-level <code>autoGainControl</code> ahead of speech LLMs and use controlled slow loudness normalization instead.</p>
+<p><strong>Pathology 2: Preamp Hard Clipping and Odd-Harmonic Generation</strong>. When a close-talking plosive pushes voltage past ADC full scale $\pm 1.0$, waveform crests shear flat (right panel of <a class="fig-ref" href="#fig-svg_ch00_quant_clipping">Figure 168</a>). Clipping sounds harsh and pollutes high-frequency consonant bands because symmetric saturation is an <strong>odd nonlinear function</strong>, $g(-u) = -g(u)$, splitting a pure tone into infinite <strong>odd harmonics</strong> ($3f, 5f, 7f, \dots$). Applying a simple cubic soft clipper $g(u) = u - \frac{1}{3}u^3$ with the identity $\sin^3\theta = \frac{3}{4}\sin\theta - \frac{1}{4}\sin(3\theta)$ makes the distortion energy explicit:</p>
+<p id="eq-2-4" class="equation-anchor">$$
+\begin{aligned}
+g(A\sin\omega t)
+&= A\sin\omega t - \frac{A^3}{3}\left(\frac{3}{4}\sin\omega t - \frac{1}{4}\sin 3\omega t\right) \\
+&= \left(A - \frac{A^3}{4}\right)\sin\omega t + \frac{A^3}{12}\sin 3\omega t
+\end{aligned}
+\tag{2-4}
+$$</p>
+<p>Here $A$ is input sinusoid amplitude, $\omega = 2\pi f$ is angular frequency, and $g(\cdot)$ is the symmetric saturation curve. At $A = 1$, the fundamental shrinks to <code>0.75</code> while a spurious third harmonic appears at $3f$ with amplitude $1/12 \approx 0.0833$ (<code>-19.1 dB</code> below the fundamental). Pushing into square-wave hard clipping yields odd harmonics decaying slowly as $4 / [\pi (2k - 1)]$, spraying a clipped <code>300 Hz</code> male fundamental across <code>900, 1,500, 2,100, and 2,700 Hz</code> right over real vowel formants.</p>
+<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_quant_clipping.svg" title="Open full-size figure"><img alt="Figure 168: Uniform PCM quantization steps, sawtooth error bounds, and overload hard clipping" src="../figures_en/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>Figure 168: Uniform PCM quantization steps, sawtooth error bounds, and overload hard clipping</figcaption></figure>
+<p><a class="fig-ref" href="#fig-svg_ch00_quant_clipping">Figure 168</a> contrasts bounded quantization sawtooth error against hard-clipped plateaus: quantization noise stays uniform and predictable, whereas sharp clipping corners spawn chains of odd harmonics.</p>
+<p><strong>Pathology 3: DC Offset and First-Order High-Pass DC Blocker</strong>. Budget bias circuits or power-supply leakage add a nonzero constant offset $c$ (say <code>+0.08</code>) across the entire waveform. Inaudible to human ears, a DC offset plants a huge spike at STFT bin $k = 0$ that leaks through window mainlobes toward <code>100 Hz</code> while skewing zero-crossing rates. Production front-ends remove it before framing via a tiny first-order IIR DC-blocking filter:</p>
+<p id="eq-2-5" class="equation-anchor">$$
+y[n] = x[n] - x[n-1] + \alpha_{\mathrm{dc}}\, y[n-1]
+\tag{2-5}
+$$</p>
+<p>Here $x[n]$ is the biased input, $y[n]$ is the DC-removed output, and $\alpha_{\mathrm{dc}} \in [0.99, 0.999]$ is the pole decay factor. Checking the constant input $x[n] \equiv c$ gives $x[n] - x[n-1] = 0$, driving steady-state output exactly to $y[\infty] = 0$. Its <code>-3 dB</code> cutoff frequency is $f_c \approx \frac{(1 - \alpha_{\mathrm{dc}}) f_s}{2\pi}$, which at <code>16 kHz</code> with $\alpha_{\mathrm{dc}} = 0.995$ sits at just <strong><code>12.7 Hz</code></strong>—eliminating DC and infrasound without touching even a <code>60 Hz</code> bass fundamental.</p>
+<p><strong>Pathology 4: Room Impulse Response (RIR) and 4-Tap Convolution (Establishing "Taps")</strong>. Inside a room, sound reaches the microphone directly and via delayed reflections off desks, ceilings, and walls. The complete direct-plus-reflection sequence recorded from an ideal handclap is the <strong>Room Impulse Response (RIR)</strong> $h[m]$, and the reverberant microphone signal is the <strong>linear discrete convolution</strong> of dry speech $x[n]$ with $h[m]$:</p>
+<p id="eq-2-6" class="equation-anchor">$$
+y[n] = (x * h)[n] = \sum_{m=0}^{M-1} h[m]\, x[n - m]
+\tag{2-6}
+$$</p>
+<p>Here $x[n]$ is dry speech, $h[m]$ is the length-$M$ finite impulse response, and $y[n]$ is the reverberant observation. Each delayed, weighted coefficient $h[m]$ ($m = 0, \dots, M-1$) is called a <strong>tap</strong>—picture a pipe with $M$ spigots tapping older samples from $m$ ticks ago, scaling each by reflection weight $h[m]$, and summing them into the current output.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (Step-by-Step 4-Tap RIR Convolution)</strong>: Take a short dry pulse $x = [4, 1, 0, 0]$ and a 3-path room response padded to 4 taps, $h = [1,\; 0.5,\; 0.25]$ (equivalently $[1,\; 0.5,\; 0.25,\; 0]$: direct path $h[0] = 1$, 1-step desk reflection $h[1] = 0.5$, 2-step wall reflection $h[2] = 0.25$). Applying <a class="eq-ref" href="#eq-2-6">Equation (2-6)</a> with zero out-of-bounds values yields:</p>
+<ul>
+<li>$n = 0$: $y[0] = h[0]x[0] = 1 \times 4 = \mathbf{4.0}$;</li>
+<li>$n = 1$: $y[1] = h[0]x[1] + h[1]x[0] = 1 \times 1 + 0.5 \times 4 = \mathbf{3.0}$;</li>
+<li>$n = 2$: $y[2] = h[0]x[2] + h[1]x[1] + h[2]x[0] = 0 + 0.5 \times 1 + 0.25 \times 4 = \mathbf{1.5}$;</li>
+<li>$n = 3$: $y[3] = h[2]x[1] = 0.25 \times 1 = \mathbf{0.25}$;</li>
+<li>$n \ge 4$: $y[n] = \mathbf{0}$.</li>
+</ul>
+<p>The physics of reverberation jumps off the page: a crisp two-tick transient <code>[4, 1]</code> smears into <code>[4.0, 3.0, 1.5, 0.25]</code>, spilling early energy into subsequent syllables. Real conference rooms with <code>RT60</code> of <code>300–800 ms</code> span <code>4,800–12,800</code> taps at <code>16 kHz</code>.</p>
+</blockquote>
+<h3 id="sec-2-2-2">2.2.2 Pathology 5 (<code>G03</code>): Dual-Oscillator Clock Drift (SRO) and Linear ASRC Compensation</h3>
+<p>Once "taps" mean discrete time-delay slots, the stealthiest hardware bug in real-time voice systems becomes crystal clear: <strong>dual-oscillator Sampling Rate Offset (SRO)</strong>. On an ordinary laptop or smart speaker, loudspeaker playback (DAC) and an external USB microphone (ADC) often run on two separate quartz crystals. Even when both are rated at <code>48,000 Hz</code>, crystal tolerances and thermal drift routinely leave a <code>±20–100 ppm</code> mismatch.</p>
+<p>Even a tiny <code>3</code>-sample-per-second mismatch accumulates linearly into an enormous timing offset over a continuous call:</p>
+<p id="eq-2-7" class="equation-anchor">$$
+\begin{aligned}
+\varepsilon_{\mathrm{sro}} &= \frac{f_{s,\mathrm{act}} - f_{s,\mathrm{nom}}}{f_{s,\mathrm{nom}}},
+\qquad \mathrm{SRO}_{\mathrm{ppm}} = 10^6\,\varepsilon_{\mathrm{sro}}, \\
+\Delta N(D) &= (f_{s,\mathrm{act}} - f_{s,\mathrm{nom}})\,D,
+\qquad \Delta t(D) = \frac{\Delta N(D)}{f_{s,\mathrm{nom}}},
+\qquad \Delta L_{\mathrm{tap}}(D) = \Delta t(D)\cdot f_{s,\mathrm{aec}}
+\end{aligned}
+\tag{2-7}
+$$</p>
+<p>Here $f_{s,\mathrm{nom}}$ is the nominal reference rate (e.g., speaker <code>48,000 Hz</code>), $f_{s,\mathrm{act}}$ is the actual capture crystal rate, $\varepsilon_{\mathrm{sro}}$ is dimensionless fractional offset, $\mathrm{SRO}_{\mathrm{ppm}}$ is parts-per-million drift, $D$ is call duration (<code>s</code>), $\Delta N(D)$ and $\Delta t(D)$ are cumulative sample and time drift, $f_{s,\mathrm{aec}}$ is the downstream AEC rate, and $\Delta L_{\mathrm{tap}}(D)$ is the corresponding shift in AEC filter taps.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (3-Minute Collapse at <code>48,000 Hz</code> vs. <code>48,003 Hz</code>)</strong>: Suppose the speaker runs at <code>48,000 Hz</code> and a USB mic runs at <code>48,003 Hz</code>.</p>
+<ul>
+<li><strong>Relative drift</strong>: $\varepsilon_{\mathrm{sro}} = 3 / 48{,}000 = 6.25 \times 10^{-5}$, or <strong><code>62.5 ppm</code></strong> (well inside consumer crystal tolerances);</li>
+<li><strong>Drift after 3 minutes ($D = 180\ \mathrm{s}$)</strong>: $\Delta N = 3 \times 180 = \mathbf{540}$ samples, or $\Delta t = 540 / 48{,}000 = 0.01125\ \mathrm{s} = \mathbf{11.25\ \mathrm{ms}}$;</li>
+<li><strong>Tap shift after downsampling to <code>16 kHz</code></strong>: $\Delta L_{\mathrm{tap}} = 0.01125 \times 16{,}000 = \mathbf{180}$ taps!</li>
+</ul>
+<p>Many lightweight on-device acoustic echo cancellers (AEC) budget only <strong><code>128</code> taps</strong> (<code>8.0 ms</code> at <code>16 kHz</code>). During the first second, echo cancellation works cleanly; by minute three, the true echo peak has slid <code>180</code> taps—<strong>completely outside the <code>128</code>-tap adaptive window</strong>. No weight update can catch it, and a full-duplex voice agent suddenly hears its own voice and interrupts itself endlessly.</p>
+</blockquote>
+<p>The standard remedy is <strong>Asynchronous Sample Rate Conversion (ASRC)</strong>, resampling the drifted capture stream onto the nominal grid $t_n = n / f_{s,\mathrm{nom}}$ using the online drift estimate $\varepsilon_{\mathrm{sro}}$. The lightest real-time form is <strong>piecewise-linear ASRC</strong>:</p>
+<p id="eq-2-8" class="equation-anchor">$$
+\begin{aligned}
+u_n &= (1 + \varepsilon_{\mathrm{sro}})\, n + u_0, \qquad k_0 = \lfloor u_n \rfloor, \qquad \alpha_n = u_n - k_0, \\
+\hat{x}[n] &= (1 - \alpha_n)\, x_{\mathrm{drift}}[k_0] + \alpha_n\, x_{\mathrm{drift}}[k_0 + 1]
+\end{aligned}
+\tag{2-8}
+$$</p>
+<p>Here $u_0$ is the accumulated sample offset at block start, $u_n$ is the fractional sample coordinate in the drifted stream, $k_0$ and $\alpha_n \in [0, 1)$ are integer index and linear weight, and $\hat{x}[n]$ is the aligned output. Wideband music pipelines can substitute Lagrange or polyphase <code>sinc</code> interpolation to reduce high-frequency droop.</p>
+<p>Running <a href="../codes/kernels/g03_sro_clock_drift.py"><code>codes/kernels/g03_sro_clock_drift.py</code></a> (<code>simulate_sro_drift</code> and <code>linear_asrc_compensate</code>) verifies this exact ledger: at <code>48,000 vs. 48,003 Hz</code> (<code>62.5 ppm</code>), three minutes produces exactly <code>540.0</code> samples (<code>11.25 ms</code>, <code>180.0</code> taps at <code>16 kHz</code>). On a <code>2,048</code>-sample multi-tone echo probe taken at <code>10 s</code> (just <code>30</code> samples of drift), <strong>uncompensated Echo Return Loss Enhancement (ERLE) collapses to <code>-4.29 dB</code></strong> (worse than no cancellation), whereas <a class="eq-ref" href="#eq-2-8">Equation (2-8)</a> linear ASRC restores <strong>ERLE to <code>+58.18 dB</code></strong>—recovering <strong><code>+62.47 dB</code></strong> in one step.</p>
+<hr />
+<h2 id="sec-2-3">2.3 Short-Time Fourier Transform and Weighted Overlap-Add Squared COLA (<code>G01</code>)</h2>
+<p>Even after clean unpacking, resampling, and hardware cleanup, raw 1D waveforms remain poorly suited to language models: single voltage samples hide pitch, formants, and fricatives while stretching across hundreds of thousands of points. Turning 1D waveforms into a 2D time–frequency map showing <em>which frequencies carry how much energy and phase at each millisecond</em> is the job of the <strong>Short-Time Fourier Transform (STFT)</strong>.</p>
+<h3 id="sec-2-3-1">2.3.1 Complex Phasors, 4-Point DFT Hand Check, and Gabor Uncertainty</h3>
+<p>Why does Fourier analysis require complex numbers instead of a plain cosine ruler? Measure a pure sine wave with a cosine ruler alone and positive and negative halves cancel identically to <code>0</code>—shifting a wave by a quarter cycle would blind a single ruler. Think of a complex number $a + b\mathrm{j}$ as a 2D arrow (phasor): the real part $a$ comes from a cosine ruler, and the imaginary part $b$ comes from a negative-sine ruler. Euler's formula $e^{-\mathrm{j}\theta} = \cos\theta - \mathrm{j}\sin\theta$ deploys both orthogonal rulers at once, so shifting a wave in time leaves arrow length (magnitude) unchanged while rotating arrow angle (phase) cleanly.</p>
+<p>Because speech switches timbre every few tens of milliseconds, we multiply the waveform by a smooth window $w[m]$ of length $N_{\mathrm{win}}$ and slide it by hop size $H$, computing a DFT on each frame to form the <strong>STFT</strong>. Common practice zero-pads a <code>400</code>-sample (<code>25 ms</code> at <code>16 kHz</code>) window with <code>112</code> zeros to $N_{\mathrm{fft}} = 512$ ($2^9$) for fast radix-2 FFTs. Throughout this book, spectrograms use <code>(F, L)</code> axis order (frequency bins by frames), with $\ell$ reserved for STFT frame indices:</p>
+<p id="eq-2-9" class="equation-anchor">$$
+\begin{aligned}
+X[k, \ell]
+&= \sum_{m=0}^{N_{\mathrm{win}}-1}
+   x[\ell H + m]\, w[m]\,
+   e^{-\mathrm{j}\frac{2\pi}{N_{\mathrm{fft}}} k m}, \\
+k &= 0, 1, \dots, N_{\mathrm{fft}} - 1
+\end{aligned}
+\tag{2-9}
+$$</p>
+<p>Here $x[n]$ is the real waveform, $w[m]$ is the length-$N_{\mathrm{win}}$ window (typically periodic Hann), $H$ is hop stride, $N_{\mathrm{fft}} \ge N_{\mathrm{win}}$ is FFT size, $k$ is bin index (physical frequency $f_k = k f_s / N_{\mathrm{fft}}$), $\ell$ is frame index, $\mathrm{j} = \sqrt{-1}$, and $X[k, \ell]$ is the complex spectrum. Conjugate symmetry of real signals lets us store only $F = N_{\mathrm{fft}} / 2 + 1$ one-sided bins (<code>257</code> for $N_{\mathrm{fft}} = 512$).</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (4-Point Complex DFT and Shift Invariance)</strong>: Set $N_{\mathrm{fft}} = 4$ with base twiddle factor $W_4 = e^{-\mathrm{j}\pi/2} = -\mathrm{j}$ (powers cycle through <code>1, -j, -1, j</code>). Compare cosine $x = [1, 0, -1, 0]^\top$ against quarter-cycle shifted sine $x_{\mathrm{shift}} = [0, 1, 0, -1]^\top$:</p>
+<ul>
+<li>$k = 0$ (basis <code>[1, 1, 1, 1]</code>): both dot products equal <strong><code>0</code></strong>;</li>
+<li>$k = 1$ (basis <code>[1, -j, -1, j]</code>): $x$ gives $1 + 0 + 1 + 0 = \mathbf{2}$, while $x_{\mathrm{shift}}$ gives $0 - \mathrm{j} + 0 - \mathrm{j} = \mathbf{-2\mathrm{j}}$;</li>
+<li>$k = 2$ (basis <code>[1, -1, 1, -1]</code>): both equal <strong><code>0</code></strong>;</li>
+<li>$k = 3$ (basis <code>[1, j, -1, -j]</code>): yields <code>2</code> and <code>+2j</code>, exact complex conjugates of $k = 1$.</li>
+</ul>
+<p>Three properties appear immediately: time shift preserves magnitude ($\lvert 2 \rvert = \lvert -2\mathrm{j} \rvert = 2$), phase rotates by $-\pi/2$ to record the quarter-cycle shift, and $k = 3$ is redundant. Check standard frame counts too: for <code>10 s</code> at <code>16 kHz</code> (<code>160,000</code> samples), $N_{\mathrm{fft}} = 512$, and $H = 160$, unpadded <code>center=False</code> gives $\lfloor(160{,}000 - 512)/160\rfloor + 1 = \mathbf{997}$ frames, while half-window padded <code>center=True</code> gives $\lfloor 160{,}000 / 160 \rfloor + 1 = \mathbf{1{,}001}$ frames.</p>
+</blockquote>
+<p>Window duration $N_{\mathrm{win}}$ obeys the <strong>Gabor time–frequency uncertainty principle</strong> $\Delta t \cdot \Delta f \ge 1 / (4\pi)$: sharper time resolution inevitably blurs frequency resolution. A <code>5 ms</code> window pinpoints <code>/p/, /t/</code> bursts cleanly yet leaves a coarse <code>200 Hz</code> grid unable to resolve <code>120 Hz</code> vocal harmonics; a <code>64 ms</code> window sharpens frequency spacing to <code>15.6 Hz</code> yet smears rapid consonant transitions. ASR front-ends therefore settle on <code>25 ms</code> windows with <code>10 ms</code> hops (<code>100 Hz</code>), while neural vocoders combine short, medium, and long windows in multi-resolution STFT losses. Replacing a hard rectangular window with a smooth Hann taper also suppresses first-sidelobe spectral leakage from <code>-13.3 dB</code> down to <code>-31.5 dB</code>.</p>
+<figure id="fig-89" class="book-figure"><a class="figure-original" href="../figures_en/fig89_concept_stft_uncertainty.png" title="Open full-size figure"><img loading="lazy" alt="Figure 89: Gabor time-frequency uncertainty tiling across short, standard, and long windows" src="../figures_en/fig89_concept_stft_uncertainty.png" /></a><figcaption>Figure 89: Gabor time-frequency uncertainty tiling across short, standard, and long windows</figcaption></figure>
+<p><a class="fig-ref" href="#fig-89">Figure 89</a> illustrates this conservation law with equal-area time–frequency tiles: stretching resolution along one axis necessarily widens the other.</p>
+<h3 id="sec-2-3-2">2.3.2 Weighted Overlap-Add Squared COLA, Zero-Skip $\cos^2\theta$ Proof, and Symmetric-Window Counterexample</h3>
+<p>After modifying a complex spectrum $\hat{X}[k, \ell]$ during enhancement, separation, or vocoding, the Inverse STFT (ISTFT) rebuilds a time-domain waveform. Plain overlap-add (OLA) leaves audible clicks whenever spectral edits create discontinuities at frame edges. Modern libraries (<code>torch.istft</code>, Librosa) therefore use <strong>Weighted Overlap-Add (WOLA)</strong>: multiply by $w[m]$ on analysis, then multiply by a synthesis window $w[m]$ again after the inverse FFT to taper frame boundaries smoothly back to zero. The total weight accumulated at sample $n$ becomes the <strong>squared-window sum</strong> $W_2[n]$:</p>
+<p id="eq-2-10" class="equation-anchor">$$
+W_2[n] = \sum_{\ell} w^2[n - \ell H]
+\begin{cases}
+> 0, & \mathrm{NOLA}, \\
+= C\;(C > 0), & \mathrm{COLA}
+\end{cases}
+\tag{2-10}
+$$</p>
+<p>Here $w[\cdot]$ is the shared analysis/synthesis window, $H$ is hop stride, and $W_2[n]$ is the cumulative squared-window envelope. Whenever $W_2[n] > 0$ everywhere (<strong>Nonzero Overlap-Add, NOLA</strong>), dividing pointwise by $W_2[n]$ achieves exact machine-precision reconstruction; when $W_2[n]$ equals a strict constant $C$ (<strong>Squared Constant Overlap-Add, COLA</strong>), even normalization vanishes and noise gain stays perfectly uniform across frames.</p>
+<p>Let us prove with zero skipped steps that the <strong>periodic (DFT-even) Hann window</strong> satisfies strict squared COLA at 75% overlap ($H = N / 4$). Define $w[m] = \frac{1}{2}(1 - \cos\phi_m)$ with angle $\phi_m = \frac{2\pi m}{N}$ (notice the denominator is strictly <strong>$N$</strong>, not $N - 1$). Squaring and applying $\cos^2\theta = \frac{1 + \cos(2\theta)}{2}$ expands $w^2[m]$ into three exact harmonics:</p>
+<p id="eq-2-11" class="equation-anchor">$$
+\begin{aligned}
+w^2[m]
+&= \frac{1}{4}\left(1 - 2\cos\phi_m + \cos^2\phi_m\right) \\
+&= \frac{1}{4}\left(1 - 2\cos\phi_m + \frac{1 + \cos(2\phi_m)}{2}\right) \\
+&= \frac{3}{8} - \frac{1}{2}\cos\phi_m + \frac{1}{8}\cos(2\phi_m)
+\end{aligned}
+\tag{2-11}
+$$</p>
+<p>Here $\phi_m = 2\pi m / N$ is the circular phase of sample $m$ inside the periodic window. <a class="eq-ref" href="#eq-2-11">Equation (2-11)</a> splits the squared window into a DC term $3/8$, a fundamental cosine $-\frac{1}{2}\cos\phi_m$, and a second-harmonic cosine $+\frac{1}{8}\cos(2\phi_m)$.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic ($N = 4$ Periodic Hann: 50% NOLA vs. 75% Strict COLA)</strong>: At $N = 4$ ($\phi_m = 0, \pi/2, \pi, 3\pi/2$), the periodic Hann window is $w = [0,\; 0.5,\; 1,\; 0.5]$ and $w^2 = [0,\; 0.25,\; 1,\; 0.25]$.</p>
+<ul>
+<li><strong>50% overlap ($H = 2$, frames shifted by $\pi$)</strong>: The fundamental cosines cancel out of phase, but the second-harmonic cosines shift by $2\pi$ and double in phase! Summing adjacent columns yields <code>1.0 + 0 = 1.0</code> and <code>0.25 + 0.25 = 0.5</code>, oscillating as $W_2[n] = 0.75 + 0.25\cos(\pi n)$ between <strong><code>0.5</code> and <code>1.0</code></strong> (ripple <code>0.5</code>). This satisfies <strong>NOLA</strong> only, <strong>not squared COLA</strong> (only linear OLA with <code>power = 1</code> sums to <code>1.0</code> everywhere).</li>
+<li><strong>75% overlap ($H = 1$, four frames spaced by $\pi/2$)</strong>: The four fundamental phases span four orthogonal unit-circle points summing to <code>0</code>, and the four second-harmonic phases space by $\pi$ in opposing pairs summing to <code>0</code>. Every sample therefore sums to $4 \times \frac{3}{8} = \mathbf{1.5}$ (<code>0 + 0.25 + 1 + 0.25 = 1.5</code>)—strict, zero-ripple squared COLA.</li>
+</ul>
+</blockquote>
+<p><strong>Code-Verified Symmetric-Window Counterexample (<code>N = 16, H = 4</code>)</strong>: Several libraries (<code>numpy.hanning(N)</code>, <code>scipy.signal.windows.hann(N, sym=True)</code>) default to a <strong>symmetric</strong> window with denominator <strong><code>N - 1</code></strong>, placing zeros at both endpoints and breaking exact circular rotational symmetry.</p>
+<p>Running <code>run_demo()</code> in <a href="../codes/kernels/g01_stft_cola_ola.py"><code>codes/kernels/g01_stft_cola_ola.py</code></a> verifies this directly: at 75% overlap (<strong><code>N = 16, H = 4</code></strong>), the periodic window (<code>periodic=True</code>) holds steady-state $W_2[n]$ locked at <strong><code>1.500000</code></strong> (ripple $\lt  10^{-12}$, <code>2 ulp</code>). Switching to a symmetric window (<code>periodic=False</code>) causes steady-state $W_2[n]$ to oscillate between <strong><code>1.4026</code></strong> (exact <code>1.402627</code>) and <strong><code>1.4099</code></strong> (exact <code>1.409873</code>), leaving a nonzero ripple of <strong><code>0.007246</code></strong> that violates strict COLA (at <code>N = 4, H = 1</code>, the symmetric mean drops further to <code>1.125</code>). With the periodic window, <code>g01</code> WOLA round-trip reconstruction at both <code>N = 16, H = 4</code> and <code>N = 256, H = 64</code> keeps max absolute error at float64 machine precision ($\lt  10^{-12}$, <code>2 ulp</code>).</p>
+<p>Lower your volume first and compare the bundled <code>16 kHz</code> clean Mandarin female reference against its Hann-window STFT-to-iSTFT COLA reconstruction under shared export gain <code>0.6</code> to verify click-free round-trip transparency:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Bundled Audio Track (16 kHz WAV, Shared Gain 0.6) / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Bundled Audio Track (<code>16 kHz</code> WAV, Shared Gain <code>0.6</code>)</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col" style="text-align: right;">RMS / Peak (dBFS)</th>
+<th scope="col">Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch02/audio/ch02_vowel_clean.wav">ch02_vowel_clean.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_vowel_clean.wav" src="../codes/chapters/ch02/audio/ch02_vowel_clean.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>2.02 s</code></td>
+<td style="text-align: right;"><code>-22.71</code> / <code>-6.60</code></td>
+<td>Clean real Mandarin female speech anchor (<code>zh_female_clean.wav</code>)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch02/audio/ch02_stft_cola_recon.wav">ch02_stft_cola_recon.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_stft_cola_recon.wav" src="../codes/chapters/ch02/audio/ch02_stft_cola_recon.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>2.02 s</code></td>
+<td style="text-align: right;"><code>-22.71</code> / <code>-6.60</code></td>
+<td>Hann-window STFT-to-iSTFT reconstruction, bit-identical and click-free</td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure">
+<summary>Proof (T3 Poisson Summation): Necessary and Sufficient Frequency Condition for Squared COLA</summary>
+<p>Treat the squared window $g[m] = w^2[m]$ as a finite-support sequence on $\{0, \dots, N-1\}$ with $N$-point DFT $G[r] = \sum_{m=0}^{N-1} g[m]\,e^{-\mathrm{j}2\pi r m / N}$. When $H$ divides $N$ with overlap factor $K = N / H \in \mathbb{Z}_{>0}$, applying discrete Poisson summation to $W_2[n] = \sum_{\ell \in \mathbb{Z}} g[n - \ell H]$ yields:</p>
+<p>$$
+W_2[n] = \frac{1}{H} \sum_{p=0}^{H-1} G[p K]\, e^{\mathrm{j}\frac{2\pi}{H} p n}
+$$</p>
+<p>Thus $W_2[n]$ equals a nonzero constant $C = G[0] / H$ for all integers $n$ <strong>if and only if</strong> $G[p K] = 0$ for every $p \in \{1, \dots, H-1\}$. For a periodic Hann window, $w^2[m] = \frac{3}{8} - \frac{1}{2}\cos(2\pi m/N) + \frac{1}{8}\cos(4\pi m/N)$ has nonzero DFT bins strictly at $r \in \{0, \pm 1, \pm 2\} \pmod N$. At 50% overlap ($K = 2$), $p = 1$ lands directly on the nonzero bin $G[2] = N/16 \ne 0$, creating ripple. At 75% overlap ($K = 4$), every multiple $pK$ is divisible by <code>4</code> and misses $\{\pm 1, \pm 2\}$ cleanly, guaranteeing $W_2[n] \equiv \frac{3N / 8}{N / 4} = 1.5$.</p>
+</details>
+<hr />
+<h2 id="sec-2-4">2.4 128-Mel Dead-Band Diagnostics and the <code>G.711</code> Channel Black Hole (<code>G02</code>)</h2>
+<p>Human hearing is nonlinear in both frequency and loudness: we resolve <code>100 → 200 Hz</code> as a full octave yet barely separate <code>4,000 → 4,100 Hz</code>, and perceived loudness grows roughly logarithmically. A <strong>Log-Mel Spectrogram</strong> warps linear frequency onto the Mel scale, multiplies power spectra $\lvert X[k, \ell] \rvert^2$ by a triangular filterbank matrix $\mathbf{W}_{\mathrm{mel}} \in \mathbb{R}^{B_{\mathrm{mel}} \times F}$ (dense at low frequencies, wide at high frequencies), and applies a logarithm.</p>
+<h3 id="sec-2-4-1">2.4.1 Dual Irreversibility and HTK versus Slaney Scale Definitions</h3>
+<p>Remember one physical fact about Log-Mel features: they are a <strong>doubly irreversible one-way street</strong>. Squaring magnitude $\lvert X[k, \ell] \rvert^2$ discards all phase, and multiplying by a wide matrix $\mathbf{W}_{\mathrm{mel}}$ collapses hundreds of FFT bins into <code>80</code> or <code>128</code> channels—an underdetermined system. For a tiny $2 \times 5$ matrix $\mathbf{W}_{\mathrm{mel}} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$, a normal power slice $\mathbf{p} = [0, 3, 5, 5, 2]^\top$ and one corrupted by a loud <code>99</code> whistle $\mathbf{p}' = [0, 3, 2, 8, 99]^\top$ produce the exact same output <strong><code>[3, 10]</code></strong>. Recovering audio from Mel features therefore requires a neural vocoder (Vol.2 Ch.12 / Vol.3 Ch.17) to hallucinate plausible phase and fine spectrum. Also remember: Mel projection compresses frequency only, leaving frame rate $f_s / H$ untouched.</p>
+<p>Lower your volume first and compare two bundled Mel pseudo-inverse reconstructions exported at shared gain <code>0.6</code>: the 40-band HTK Mel pseudo-inverse with Griffin-Lim phase recovery (<a href="../codes/chapters/ch02/audio/ch02_mel_40bin_inv.wav">ch02_mel_40bin_inv.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_mel_40bin_inv.wav" src="../codes/chapters/ch02/audio/ch02_mel_40bin_inv.wav">Use the WAV link above to download.</audio>) preserves core vowel structure and intelligibility, whereas the coarse 8-band counterexample (<a href="../codes/chapters/ch02/audio/ch02_mel_8bin_coarse.wav">ch02_mel_8bin_coarse.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_mel_8bin_coarse.wav" src="../codes/chapters/ch02/audio/ch02_mel_8bin_coarse.wav">Use the WAV link above to download.</audio>) severely smears formants and harmonics across overly wide bands.</p>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img loading="lazy" alt="Figure 2: Periodic Hann squared NOLA vs. 75% COLA envelope, 40-channel HTK Mel filterbank, and log-Mel spectrogram" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: Periodic Hann squared NOLA vs. 75% COLA envelope, 40-channel HTK Mel filterbank, and log-Mel spectrogram</figcaption></figure>
+<p><a class="fig-ref" href="#fig-2">Figure 2</a> connects the squared-COLA envelope to triangular Mel filters, where low-frequency triangles are razor thin and high-frequency triangles grow broad. Audio toolkits diverge on two details—the frequency-to-Mel warp and triangle height normalization—splitting into two incompatible conventions: <strong>HTK</strong> and <strong>Slaney</strong> (Auditory Toolbox / Librosa / Whisper):</p>
+<p id="eq-2-12" class="equation-anchor">$$
+\begin{aligned}
+m_{\mathrm{htk}}(f) &= 2595\,\log_{10}\!\left(1 + \frac{f}{700}\right), \\
+m_{\mathrm{slaney}}(f) &=
+\begin{cases}
+\dfrac{3 f}{200}, & f \lt  1000\ \mathrm{Hz}, \\[6pt]
+15 + \dfrac{27}{\ln 6.4}\ln\!\left(\dfrac{f}{1000}\right), & f \ge 1000\ \mathrm{Hz}
+\end{cases}
+\end{aligned}
+\tag{2-12}
+$$</p>
+<p>Here $f \ge 0$ is physical frequency (<code>Hz</code>), $m_{\mathrm{htk}}(f)$ is the all-logarithmic HTK Mel scale, and $m_{\mathrm{slaney}}(f)$ is piecewise—strictly linear at <code>200/3 Hz/Mel</code> below <code>1,000 Hz</code> (<code>15.0 Mel</code>) and logarithmic with step $\ln(6.4)/27$ above <code>1,000 Hz</code>.</p>
+<p>Placing $B_{\mathrm{mel}} + 2$ equally spaced Mel knots and inverting them to physical frequencies $f_0 \lt  f_1 \lt  \dots \lt  f_{B_{\mathrm{mel}}+1}$ defines each triangle over $(f_m, f_{m+2})$, rising linearly to $f_{m+1}$ and falling back to zero. The two scales also normalize triangle peaks differently:</p>
+<p id="eq-2-13" class="equation-anchor">$$
+H_m(f) = \gamma_m \cdot \max\!\left(0,\; \min\!\left(\frac{f - f_m}{f_{m+1} - f_m},\; \frac{f_{m+2} - f}{f_{m+2} - f_{m+1}}\right)\right),
+\qquad
+\gamma_m =
+\begin{cases}
+1, & \mathrm{HTK}, \\[4pt]
+\dfrac{2}{f_{m+2} - f_m}, & \mathrm{Slaney}
+\end{cases}
+\tag{2-13}
+$$</p>
+<p>Here $f_m, f_{m+1}, f_{m+2}$ are the left edge, center, and right edge of filter $m$, $\gamma_m$ is the normalization gain, and $H_m(f)$ is the filter weight. Slaney's factor $\gamma_m = 2 / (f_{m+2} - f_m)$ cancels the triangle base width $(f_{m+2} - f_m)/2$, normalizing every filter's continuous area to <strong><code>1.0</code></strong>.</p>
+<h3 id="sec-2-4-2">2.4.2 45-Second Dead-Band Intuition and <code>16 kHz / 400 / 128-Mel</code> Diagnostics</h3>
+<p>Scaling front-ends up to <code>128</code> Mel channels (as in Whisper-large-v3 and Qwen-Audio) exposes a subtle trap called a <strong>dead band</strong>—an all-zero filterbank row that feeds a permanently constant dead channel into the neural network.</p>
+<blockquote>
+<p><strong>45-Second Mental Check (Why $\Delta f = 100\ \mathrm{Hz}$ Triggers a Dead Band)</strong>: Set $f_s = 1{,}600\ \mathrm{Hz}$ and $N_{\mathrm{fft}} = 16$, so FFT bins sit every $\Delta f = f_s / N_{\mathrm{fft}} = \mathbf{100\ \mathrm{Hz}}$ (<code>0, 100, 200, ... Hz</code>). Now place a narrow low-frequency triangle with left foot at <code>15 Hz</code>, peak at <code>50 Hz</code>, and right foot at <code>85 Hz</code> (total width <code>70 Hz &lt; 100 Hz</code>). Evaluating it on the discrete FFT grid gives <code>0</code> at <code>0 Hz</code>, <code>0</code> at <code>100 Hz</code>, and <code>0</code> everywhere else! Whenever a low Mel band becomes narrower than $\Delta f$ and slips between two adjacent FFT bins, that channel goes completely blind.</p>
+</blockquote>
+<p>Applying <a href="../codes/kernels/g02_mel_filterbank_diag.py"><code>codes/kernels/g02_mel_filterbank_diag.py</code></a> (<code>diagnose_mel_filterbank</code>) to the real production configuration <strong><code>16 kHz / N_fft = 400 / 128-Mel</code></strong> gives exact diagnostics:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Filterbank Setup (16 kHz, 128-Mel) / Bin Spacing)"><table>
+<thead>
+<tr>
+<th scope="col">Filterbank Setup (<code>16 kHz, 128-Mel</code>)</th>
+<th scope="col" style="text-align: right;">Bin Spacing $\Delta f$</th>
+<th scope="col" style="text-align: right;">Band-0 Full Width</th>
+<th scope="col">Dead-Band Count and Indices</th>
+<th scope="col" style="text-align: right;">Top/Bottom Octile Area Tilt</th>
+<th scope="col" style="text-align: right;">Measured White-Noise Quartile Tilt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HTK (<code>N_fft = 400</code>, unit peak)</strong></td>
+<td style="text-align: right;"><code>40.0 Hz</code></td>
+<td style="text-align: right;"><strong><code>27.89 Hz</code></strong></td>
+<td><strong><code>4</code>: <code>[0, 3, 6, 13]</code></strong></td>
+<td style="text-align: right;"><strong><code>+9.59 dB</code> (<code>9.09×</code>)</strong></td>
+<td style="text-align: right;"><code>+8.24 dB</code></td>
+</tr>
+<tr>
+<td><strong>Slaney (<code>N_fft = 400</code>, equal area)</strong></td>
+<td style="text-align: right;"><code>40.0 Hz</code></td>
+<td style="text-align: right;"><strong><code>46.77 Hz</code></strong></td>
+<td><strong><code>0</code> (<code>[]</code>)</strong></td>
+<td style="text-align: right;"><strong><code>0.00 dB</code> (<code>1.00×</code>)</strong></td>
+<td style="text-align: right;"><code>+0.05 dB</code></td>
+</tr>
+<tr>
+<td><strong>HTK (<code>N_fft = 1024</code>, zero-padded)</strong></td>
+<td style="text-align: right;"><code>15.625 Hz</code></td>
+<td style="text-align: right;"><code>27.89 Hz</code></td>
+<td><strong><code>0</code> (<code>[]</code>)</strong></td>
+<td style="text-align: right;"><code>+9.59 dB</code> (tilt persists)</td>
+<td style="text-align: right;"><code>+9.28 dB</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Two engineering lessons stand out immediately. First, at <code>N_fft = 400</code> ($\Delta f = 40\ \mathrm{Hz}$), HTK's logarithmic low end squeezes Band 0 down to <strong><code>27.89 Hz &lt; 40 Hz</code></strong>, knocking out <strong><code>4</code> dead bands at <code>[0, 3, 6, 13]</code></strong>; Slaney's linear low end widens Band 0 to <strong><code>46.77 Hz &gt; 40 Hz</code></strong>, achieving <strong><code>0</code> dead bands</strong>.</p>
+<p>Second, even zero-padding HTK to <code>N_fft = 1024</code> eliminates dead bands without fixing spectral tilt: unit-peak weights ($\gamma_m = 1$) ignore widening high-frequency bases, leaving a <strong><code>9.09×</code> (<code>+9.5868 dB</code>, about <code>+9.59 dB</code>)</strong> continuous area ratio between top and bottom octiles and imposing a <code>+8.24 dB</code> to <code>+9.28 dB</code> high-frequency tilt on flat white noise. Slaney equal-area normalization zeros out continuous tilt to <strong><code>0.00 dB</code></strong>, explaining why Whisper and modern pipelines lock both training and C++/ONNX inference strictly to Slaney Mel filters.</p>
+<figure id="fig-9" class="book-figure"><a class="figure-original" href="../figures_en/fig09_ch02_htk_vs_slaney_mel.png" title="Open full-size figure"><img loading="lazy" alt="Figure 9: HTK versus Slaney Mel frequency warp comparison and 40-band equal-peak versus equal-area white-noise gain tilt" src="../figures_en/fig09_ch02_htk_vs_slaney_mel.png" /></a><figcaption>Figure 9: HTK versus Slaney Mel frequency warp comparison and 40-band equal-peak versus equal-area white-noise gain tilt</figcaption></figure>
+<p><a class="fig-ref" href="#fig-9">Figure 9</a> quantifies both conventions on a 40-band Mel filterbank: the left panel marks Slaney's <code>1.0 kHz</code> linear-to-log breakpoint, while the right panel shows that mixing equal-peak HTK with equal-area Slaney injects a <code>10.76 dB</code> high-frequency white-noise gain tilt at Band 39 (<code>10.86 dB</code> vs. <code>0.10 dB</code>).</p>
+<h3 id="sec-2-4-3">2.4.3 Applying <code>G02</code>: The <code>G.711</code> Telephony Channel Black Hole Inside <code>16 kHz / 80-Mel</code></h3>
+<p>Using <code>g02</code>'s exact knot calculator, we can quantify the notorious call-center degradation bug: what happens when <code>8 kHz</code> narrowband <strong><code>G.711</code></strong> audio (<code>300–3,400 Hz</code> passband) is upsampled to <code>16 kHz</code> and fed into a wideband <code>80-Mel</code> model?</p>
+<ul>
+<li><strong>Slaney <code>80-Mel</code> black hole (<code>32.5%</code> minimum)</strong>: Under typical ASR high-pass cutoffs (<code>f_min = 50–80 Hz</code>), <strong><code>26 / 80</code> (<code>32.5%</code>)</strong> filters have zero overlap with <code>[300, 3400] Hz</code> (left edge $\ge 3{,}400\ \mathrm{Hz}$ or right edge $\le 300\ \mathrm{Hz}$). With <code>f_min = 0 Hz</code> over <code>0–8 kHz</code> at <code>N_fft = 400</code>, zero-energy channels rise to <code>28 / 80</code> (<code>35.0%</code>), and out-of-band center channels reach <code>30 / 80</code> (<code>37.5%</code>: <code>8</code> below <code>300 Hz</code> and <code>22</code> above <code>3,400 Hz</code>).</li>
+<li><strong>HTK <code>80-Mel</code> black hole (up to <code>43.8%</code>)</strong>: Because HTK packs low bands tighter and stretches high bands wider, <strong><code>35 / 80</code> (<code>43.75%</code>, roughly <code>43.8%</code>)</strong> channels have centers outside <code>[300, 3400] Hz</code> (<code>11</code> below <code>300 Hz</code> and <code>24</code> above <code>3,400 Hz</code>, with <code>34 / 80</code> strictly zero-energy at <code>N_fft = 400</code>).</li>
+</ul>
+<p>In short, an unadapted wideband <code>80-Mel</code> model receiving telephony audio loses <strong><code>32.5%</code> (Slaney <code>26/80</code>) to <code>43.8%</code> (HTK <code>35/80</code>)</strong> of its input rows to a flat noise-floor black hole! Conv kernels trigger false edge responses along the <code>3.4 kHz</code> cliff while sibilants <code>/s/, /f/, /θ/</code> vanish. Production systems handle this either by injecting <code>G.711</code> bandlimiting into <code>15%–25%</code> of training data or by deploying a dedicated <code>8 kHz</code> telephony front-end.</p>
+<p>Experiment interactively in <strong>Sim-01</strong> below to vary sample rate, STFT window length, and Mel scale while inspecting dead bands, bin spacing, and spectral tilt live:</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&amp;tab=mel_rf&amp;lang=en&lang=en" data-sim-title="Sim-01 Math and Acoustics Kernel Lab: Aliasing, STFT Windows, Mel Dead Bands, and Receptive Fields">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Sim-01 Acoustic Kernel Lab — Aliasing, STFT Windows, Mel Filterbanks, and Receptive Fields
+      <span class="sim-embed-sub">Load on demand · Vary sample rate, STFT window (4 ms to 64 ms), and Mel settings to verify Equations 2-1, 2-9, and 2-12 interactively</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?tab=mel_rf&amp;lang=en&lang=en" target="_blank" rel="noopener">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<hr />
+<h2 id="sec-2-5">2.5 <code>[Foundational Acoustics Elective]</code> Source–Filter Cepstrum, LPC, Orthogonal MFCC (<code>G05</code>), and YIN Pitch Estimation (<code>G04</code>)</h2>
+<p>Although modern end-to-end models typically ingest <code>80/128-Mel</code> spectrograms or raw waveforms, three classical speech-science tools—<strong>cepstrum and Linear Predictive Coding (LPC), orthogonal MFCCs, and YIN pitch ($f_0$) estimation</strong>—remain vital in edge VADs, neural vocoder excitation modeling (LPCNet, SPARC), low-bitrate tonal evaluation, and sarcasm prosody diagnostics. This elective section pairs directly with kernels <code>G05</code> and <code>G04</code>.</p>
+<h3 id="sec-2-5-1">2.5.1 Source–Filter Model, Real Cepstrum, Levinson–Durbin LPC, and Orthogonal DCT-II MFCC (<code>G05</code>)</h3>
+<p>Human vowel production follows the <strong>source–filter model</strong>: airflow drives the vocal folds at fundamental frequency $f_0$, producing a periodic pulse-train excitation $e[n]$ (pitch), which then passes through the vocal tract resonance filter $h_{\mathrm{vt}}[n]$ (vowel identity and timbre). Time-domain convolution becomes frequency-domain multiplication: $X(e^{\mathrm{j}\omega}) = E(e^{\mathrm{j}\omega}) \cdot H_{\mathrm{vt}}(e^{\mathrm{j}\omega})$.</p>
+<p><strong>Homomorphic Deconvolution via the Real Cepstrum</strong>: Taking log magnitude converts multiplication into addition, $\ln\lvert X \rvert = \ln\lvert E \rvert + \ln\lvert H_{\mathrm{vt}} \rvert$. Applying an inverse DFT moves into the time-like <strong>quefrency</strong> domain $q$:</p>
+<p id="eq-2-14" class="equation-anchor">$$
+c[q] = \frac{1}{N_{\mathrm{fft}}} \sum_{k=0}^{N_{\mathrm{fft}}-1}
+       \ln\!\left(\max\!\left(\lvert X[k] \rvert,\, \varepsilon\right)\right)
+       e^{\mathrm{j}\frac{2\pi}{N_{\mathrm{fft}}} k q}
+\tag{2-14}
+$$</p>
+<p>Here $\lvert X[k] \rvert$ is the frame magnitude spectrum, $\varepsilon > 0$ prevents log underflow, $q$ is quefrency sample index, and $c[q]$ is the real cepstrum. Smooth vocal-tract formants $\ln\lvert H_{\mathrm{vt}} \rvert$ cluster at low quefrency ($q \lt  20$), whereas dense harmonic combs $\ln\lvert E \rvert$ spike sharply at pitch period $q_0 = f_s / f_0$. Running <code>real_cepstrum</code> in <a href="../codes/kernels/g05_cepstrum_lpc_mfcc.py"><code>codes/kernels/g05_cepstrum_lpc_mfcc.py</code></a> on a <code>16 kHz / 160 Hz</code> vocal-tract-filtered pulse train locks the pitch peak cleanly at $q_0 = 16{,}000 / 160 = \mathbf{100}$ samples.</p>
+<p><strong>All-Pole Linear Prediction (LPC) and Levinson–Durbin Recursion</strong>: Predicting the current sample from $p$ past samples, $\hat{x}[n] = -\sum_{k=1}^{p} a_k x[n - k]$, to minimize residual energy models the vocal tract as an all-pole filter $H(z) = 1 / (1 + \sum_{k=1}^{p} a_k z^{-k})$. Zeroing the gradient produces the symmetric Toeplitz <strong>Yule–Walker equations</strong> in terms of short-time autocorrelation $r[m] = \sum_n x[n] x[n+m]$:</p>
+<p id="eq-2-15" class="equation-anchor">$$
+\sum_{k=1}^{p} a_k\, r\!\left[\lvert m - k \rvert\right] = -r[m], \qquad m = 1, 2, \dots, p
+\tag{2-15}
+$$</p>
+<p>Here $a_1, \dots, a_p$ are predictor coefficients ($a_0 = 1$) and $r[m]$ is lag-$m$ autocorrelation. Exploiting Toeplitz symmetry, <strong>Levinson–Durbin recursion</strong> avoids $O(p^3)$ matrix inversion and solves in $O(p^2)$ for reflection (PARCOR) coefficients $k_m$, filter weights, and monotonically shrinking residual energy $E_m = E_{m-1}(1 - k_m^2)$.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (First-Order AR Check)</strong>: Given autocorrelation $r = [4, 2]$ ($r[0] = 4, r[1] = 2$) at order $p = 1$, <a class="eq-ref" href="#eq-2-15">Equation (2-15)</a> yields $a_1 \cdot 4 = -2$, so $k_1 = a_1 = \mathbf{-0.5}$ and minimum residual energy $E_1 = r[0](1 - k_1^2) = 4 \times (1 - 0.25) = \mathbf{3.0}$. Calling <code>levinson_durbin([4.0, 2.0], order=1)</code> in <code>g05_cepstrum_lpc_mfcc.py</code> matches identically; positive-definite autocorrelation guarantees $\lvert k_m \rvert \lt  1$, keeping all filter poles safely inside the unit circle for stable synthesis.</p>
+</blockquote>
+<p><strong>Orthogonal DCT-II MFCC</strong>: Applying an <strong>orthogonal Type-II Discrete Cosine Transform (DCT-II)</strong> to an $M$-band log-Mel frame $M_{\mathrm{mel}}[b, \ell]$ and retaining the first <code>13</code> low-quefrency terms yields classical <strong>MFCCs</strong>. Always include the piecewise orthonormal scaling factor $\alpha_c$:</p>
+<p id="eq-2-16" class="equation-anchor">$$
+\mathrm{MFCC}[c, \ell] = \alpha_c \sum_{b=0}^{M-1} M_{\mathrm{mel}}[b, \ell]\,\cos\!\left(\frac{\pi c (2b + 1)}{2M}\right),
+\qquad
+\alpha_c =
+\begin{cases}
+\sqrt{\dfrac{1}{M}}, & c = 0, \\[8pt]
+\sqrt{\dfrac{2}{M}}, & c = 1, \dots, C - 1
+\end{cases}
+\tag{2-16}
+$$</p>
+<p>Here $M$ is Mel channel count (typically <code>40</code>), $C \le M$ is kept cepstral order (typically <code>13</code>), $b$ indexes Mel bands, $c$ indexes cepstral coefficients, and $\alpha_c$ enforces row orthonormality. Omitting the special $c = 0$ factor $\sqrt{1/M}$ or $\sqrt{2/M}$ breaks $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_C$ and skews total-energy scaling against higher dimensions. Calling <code>ortho_dct2_matrix(13, 40)</code> in <code>g05_cepstrum_lpc_mfcc.py</code> confirms $\max\lvert \mathbf{D}\mathbf{D}^\top - \mathbf{I}_{13} \rvert \lt  10^{-12}$ (float64 machine precision, <code>5 ulp</code>).</p>
+<p>This also explains why deep neural networks favor <code>80/128-Mel</code> over <code>13</code>-D MFCCs: DCT-II originally decorrelated features for diagonal-covariance GMMs, but mixing all bands into global cosines destroys local frequency translation equivariance needed by 2D convolutions and drops fine high-frequency cues—though orthogonal MFCCs remain crisp and efficient for ultra-lightweight edge models.</p>
+<h3 id="sec-2-5-2">2.5.2 YIN Pitch ($f_0$) Estimation and the Cumulative Mean Normalized Difference Function (<code>G04</code>)</h3>
+<p>Mandarin lexical tones (<em>mā, má, mǎ, mà</em>), Chapter 1's sarcasm contrast (<code>303 Hz</code> vs. <code>139 Hz</code>), and TTS prosody evaluation all rely on accurate fundamental frequency $f_0$. Across this book, continuous flow-matching time is reserved for $\tau \in [0, 1]$, so discrete sample lag in pitch search is denoted <strong>$k_{\mathrm{lag}}$</strong> to prevent symbol collision.</p>
+<p>Naive autocorrelation peak picking fails in two ways: zero lag is always maximal (letting small-lag ridges hide the true period), and harmonics or subharmonics trigger octave jumps (<code>150 Hz</code> misreported as <code>300 Hz</code> or <code>75 Hz</code>). The YIN algorithm (de Cheveigné and Kawahara, 2002) fixes both with two clean algebraic steps. First, replace autocorrelation with squared difference $d[k_{\mathrm{lag}}]$ (zero at any exact period $P$), then divide each $k_{\mathrm{lag}} \ge 1$ by its running mean to form the <strong>Cumulative Mean Normalized Difference Function (CMNDF)</strong> $d'[k_{\mathrm{lag}}]$:</p>
+<p id="eq-2-17" class="equation-anchor">$$
+\begin{aligned}
+d[k_{\mathrm{lag}}] &= \sum_{j=0}^{W-1} \left(x[j] - x[j + k_{\mathrm{lag}}]\right)^2, \\
+d'[k_{\mathrm{lag}}] &=
+\begin{cases}
+1, & k_{\mathrm{lag}} = 0, \\[6pt]
+\dfrac{d[k_{\mathrm{lag}}]}{\dfrac{1}{k_{\mathrm{lag}}} \sum_{u=1}^{k_{\mathrm{lag}}} d[u]}, & k_{\mathrm{lag}} \ge 1
+\end{cases}
+\end{aligned}
+\tag{2-17}
+$$</p>
+<p>Here $W$ is the integration window ($W + k_{\max} \le L$), $k_{\mathrm{lag}} \in \{0, 1, \dots, k_{\max}\}$ is discrete sample lag, $d[k_{\mathrm{lag}}]$ is difference energy, and $d'[k_{\mathrm{lag}}]$ is the dimensionless CMNDF. Defining $d'[0] = 1$ blocks the zero-lag dip permanently; before reaching the first true period $P$, $d'[k_{\mathrm{lag}}]$ hovers near <code>1</code>, then plunges into a deep trough right at $k_{\mathrm{lag}} = P$.</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (Period-<code>4</code> Square Wave)</strong>: Take period-$4$ square wave $x = [1, 1, -1, -1, 1, 1, -1, -1, \dots]$ with window $W = 4$:</p>
+<ul>
+<li>$k_{\mathrm{lag}} = 0$: $d[0] = 0$, so by definition $d'[0] = \mathbf{1.0}$;</li>
+<li>$k_{\mathrm{lag}} = 1$: <code>2</code> of <code>4</code> terms flip sign, so $d[1] = 0 + 4 + 0 + 4 = 8$, running mean <code>8</code>, giving $d'[1] = \mathbf{1.0}$;</li>
+<li>$k_{\mathrm{lag}} = 2$: half-period shift flips all <code>4</code> signs, so $d[2] = 16$, running mean <code>(8 + 16)/2 = 12</code>, giving $d'[2] = \mathbf{1.333}$;</li>
+<li>$k_{\mathrm{lag}} = 3$: symmetric to lag <code>1</code>, $d[3] = 8$, running mean <code>10.67</code>, giving $d'[3] = \mathbf{0.75}$;</li>
+<li>$k_{\mathrm{lag}} = 4$: exact period match gives $d[4] = \mathbf{0}$ and $d'[4] = \mathbf{0.0}$—exposing $P = 4$ cleanly!</li>
+</ul>
+</blockquote>
+<p>When searching in code for the first local minimum below an absolute threshold (commonly <code>0.10</code>), always guard the valley walk with a <strong>bounded loop <code>while k_lag + 1 &lt;= k_max and cmndf[k_lag + 1] &lt; cmndf[k_lag]</code></strong> so unvoiced frames or edge truncation never index out of bounds. To beat 1-sample pitch quantization (<code>2.5 Hz</code> per sample near <code>200 Hz</code> at <code>16 kHz</code>), fit a three-point parabola across $(y_{-1}, y_0, y_{+1}) = (d'[k_{\mathrm{lag}}-1], d'[k_{\mathrm{lag}}], d'[k_{\mathrm{lag}}+1])$ for sub-sample offset $\delta$:</p>
+<p id="eq-2-18" class="equation-anchor">$$
+\delta = \frac{1}{2}\cdot\frac{y_{-1} - y_{+1}}{y_{-1} - 2 y_0 + y_{+1}},
+\qquad
+\hat{f}_0 = \frac{f_s}{k_{\mathrm{lag}} + \delta}
+\tag{2-18}
+$$</p>
+<p>Here $\delta \in [-0.5, 0.5]$ is the sub-sample shift and $\hat{f}_0$ is estimated pitch (<code>Hz</code>). Running <a href="../codes/kernels/g04_pitch_yin_cmndf.py"><code>codes/kernels/g04_pitch_yin_cmndf.py</code></a> (<code>yin_cmndf</code> and <code>estimate_f0_yin</code>) confirms $d[4] = 0.0$ and $d'[4] = 0.0$ on the square wave, and recovers <strong><code>125.0047 Hz</code></strong> (<code>0.0047 Hz</code> error) and <strong><code>200.0130 Hz</code></strong> (<code>0.0130 Hz</code> error) on 4-harmonic voiced frames—two orders of magnitude tighter than a <code>0.5 Hz</code> threshold. Run <code>.venv/bin/python scripts/omni_lab.py toy 03</code> to hear how coarse pitch quantization flattens Mandarin four-tone contours.</p>
+<hr />
+<h2 id="sec-2-6">2.6 Bridging Classical Acoustic Front-Ends to Neural Networks: Numerical Stability and Causal Convolutions</h2>
+<p>By §2.5 we have purified raw sound into clean Mel or cepstral frames. As these tensors cross from classical signal processing into neural audio encoders, discrete codebooks, and omni-modal LLMs, two universal mathematical building blocks must be locked down on the spot: <strong>half-precision stable Softmax and asymmetric KL divergence</strong>, and <strong>1D causal dilated convolutional receptive fields</strong>.</p>
+<h3 id="sec-2-6-1">2.6.1 Half-Precision Stable Softmax, Gibbs' Inequality, and Asymmetric KL Divergence</h3>
+<p>Unnormalized output logits $\mathbf{z} \in \mathbb{R}^V$ can take arbitrary signs before temperature-scaled Softmax maps them to probabilities. In <code>float16</code>, the largest representable number is <code>65,504</code>, so $\ln 65{,}504 \approx \mathbf{11.09}$—a logit of just <code>12</code> overflows $e^{12} \approx 162{,}755$ to <code>Inf</code> and poisons the network with <code>NaN</code>. Subtracting the maximum logit $m = \max_j z_j$ leaves Softmax mathematically identical while capping the largest exponent at $e^0 = 1$:</p>
+<p id="eq-2-19" class="equation-anchor">$$
+\begin{aligned}
+p_i
+&= \frac{e^{(z_i - m) / T_{\mathrm{temp}}}}
+        {\sum_{j=1}^{V} e^{(z_j - m) / T_{\mathrm{temp}}}}, \\
+\operatorname{LSE}(\mathbf{z})
+&= m + \ln\!\left(\sum_{j=1}^{V} e^{z_j - m}\right),
+\qquad \ln p_i = z_i - \operatorname{LSE}(\mathbf{z})
+\end{aligned}
+\tag{2-19}
+$$</p>
+<p>Here $\mathbf{z} \in \mathbb{R}^V$ is the logit vector, $m = \max_j z_j$ is its maximum entry, $T_{\mathrm{temp}} > 0$ is sampling temperature (low sharpens, high flattens), $p_i \in (0, 1]$ is normalized probability, and $\operatorname{LSE}(\mathbf{z})$ is Log-Sum-Exp (written for $T_{\mathrm{temp}} = 1$) preventing both overflow and $\ln(0)$ underflow. Compare $\mathbf{z} = [2, 2, 0]^\top$ against shifted $\mathbf{z}' = [102, 102, 100]^\top$: naive $e^{102}$ overflows immediately in <code>float16</code> and <code>float32</code>, whereas max-shifted logits become $[0, 0, -2]^\top$ and yield <code>[0.47, 0.47, 0.06]</code> cleanly. Across <code>152,000</code>-token omni vocabularies, summing <code>152,000</code> terms near <code>1</code> can still overflow <code>float16</code> (<code>65,504</code>), so always upcast denominator reductions and cross-entropy to <code>float32</code>.</p>
+<p>To compare predicted distribution $\mathbf{q}$ against target distribution $\mathbf{p}$, we use <strong>KL divergence</strong> (rule of thumb: <strong>in $D_{\mathrm{KL}}(\mathbf{A} \parallel \mathbf{B})$, the left distribution sets the averaging weights</strong>):</p>
+<p id="eq-2-20" class="equation-anchor">$$
+D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q})
+= \sum_{i} p_i \ln\frac{p_i}{q_i}
+= H(\mathbf{p}, \mathbf{q}) - H(\mathbf{p}) \ge 0
+\tag{2-20}
+$$</p>
+<p>Here $H(\mathbf{p}) = -\sum_i p_i \ln p_i$ is entropy, $H(\mathbf{p}, \mathbf{q}) = -\sum_i p_i \ln q_i$ is cross-entropy, and non-negativity follows from Gibbs' inequality (zero iff $\mathbf{p} = \mathbf{q}$).</p>
+<p>Swapping left and right yields reverse KL $D_{\mathrm{KL}}(\mathbf{q} \parallel \mathbf{p})$ with opposite behavior. Suppose a phrase has two equally natural prosodic readings forming bimodal target $\mathbf{p} = [0.49, 0.02, 0.49]^\top$, and compare broad bridge $\mathbf{q}_{\mathrm{broad}} = [0.34, 0.32, 0.34]^\top$ against mode-seeking $\mathbf{q}_{\mathrm{mode}} = [0.96, 0.02, 0.02]^\top$. Under <strong>forward KL (supervised SFT)</strong>, $\mathbf{q}_{\mathrm{mode}}$ pays a steep penalty for missing the right peak (<code>1.24</code> vs. <code>0.30</code>), so SFT averages over modes and risks blurred prosody. Under <strong>reverse KL (RL regularization)</strong>, $\mathbf{q}_{\mathrm{broad}}$ pays heavily for placing <code>0.32</code> mass in the low-density valley (<code>0.64</code> vs. <code>0.58</code>), driving the model to commit crisply to one mode.</p>
+<details class="tutorial-disclosure details-proof">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Proof: Gibbs' Inequality D_KL(p ‖ q) ≥ 0 via Tangent-Line Bound</summary>
+<p>For any $u > 0$, concavity of $\ln u$ implies it lies strictly below its tangent line at $u = 1$, i.e., $\ln u \le u - 1$ (with equality iff $u = 1$). Let $S = \{i : p_i > 0\}$ and substitute $u_i = q_i / p_i$:</p>
+<p>$$
+-D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) = \sum_{i \in S} p_i \ln\frac{q_i}{p_i} \le \sum_{i \in S} p_i \left(\frac{q_i}{p_i} - 1\right) = \sum_{i \in S} q_i - \sum_{i \in S} p_i \le 1 - 1 = 0
+$$</p>
+<p>Multiplying by $-1$ proves $D_{\mathrm{KL}}(\mathbf{p} \parallel \mathbf{q}) \ge 0$, with equality iff $q_i = p_i$ for every $i \in S$.</p>
+</details>
+<figure id="fig-svg_ch00_softmax_kl" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_softmax_kl.svg" title="Open full-size figure"><img alt="Figure 169: Cosine scores to numerically stable Softmax and asymmetric forward versus reverse KL divergence" src="../figures_en/svg/svg_ch00_softmax_kl.svg" /></a><figcaption>Figure 169: Cosine scores to numerically stable Softmax and asymmetric forward versus reverse KL divergence</figcaption></figure>
+<p><a class="fig-ref" href="#fig-svg_ch00_softmax_kl">Figure 169</a> connects cosine scoring, temperature Softmax, and asymmetric KL on one visual guide, highlighting mode-covering forward KL versus mode-seeking reverse KL on the right.</p>
+<h3 id="sec-2-6-2">2.6.2 1D Causal Dilated Convolution Receptive Fields and the Mimi SEANet Ledger</h3>
+<p>Compressing <code>100 Hz</code> Mel spectrograms or <code>24 kHz</code> waveforms down to <code>12.5–50 Hz</code> tokens relies primarily on <strong>1D causal dilated convolutions</strong>. Because future audio has not arrived yet during streaming, layer $l$ (kernel width $k_l$, stride $s_l$, dilation $d_l$) pads <strong>$(k_l - 1) d_l$ zeros strictly on the left</strong> and <code>0</code> on the right. Adjacent inputs to layer $l$ already span cumulative stride $S_{l-1}$ raw samples, giving exact recursive receptive field $R_l$:</p>
+<p id="eq-2-21" class="equation-anchor">$$
+p_l^{\mathrm{left}} = (k_l - 1) d_l, \qquad
+S_l = S_{l-1}\, s_l, \qquad
+R_l = R_{l-1} + (k_l - 1) d_l\, S_{l-1} \qquad (S_0 = R_0 = 1)
+\tag{2-21}
+$$</p>
+<p>Here $l$ indexes layers, $p_l^{\mathrm{left}}$ is causal left padding (equivalently each layer's ring-buffer cache length during streaming), $S_l$ is cumulative downsampling stride (output rate $f_s / S_l$), and $R_l$ is historical receptive field in raw input samples (physical span $R_l / f_s$).</p>
+<blockquote>
+<p><strong>Quick Hand Arithmetic (3-Layer Dilated Stack, <code>wav2vec 2.0</code>, and <code>Mimi SEANet</code>)</strong>:</p>
+<ul>
+<li><strong>3-layer dilated stack ($k = 3, s = 1, d = [1, 2, 4]$)</strong>: With unit stride, <a class="eq-ref" href="#eq-2-21">Equation (2-21)</a> expands receptive field as $1 \to 3 \to 7 \to \mathbf{15}$ samples. Symmetric <code>padding="same"</code> peeks <code>+7</code> samples into the future and cracks chunk boundaries during live streaming; pure left padding <code>[2, 4, 8]</code> keeps the full <code>15</code>-sample span with zero future leakage.</li>
+<li><strong>wav2vec 2.0 7-layer front-end (<code>16 kHz</code>, $d = 1$, strides <code>5, 2, 2, 2, 2, 2, 2</code>, kernels <code>10, 3, 3, 3, 3, 2, 2</code>)</strong>: Total stride is $S_7 = 5 \times 2^6 = \mathbf{320}$ (<strong><code>50 Hz</code></strong>), and receptive field is $R_7 = 1 + 9 + 10 + 20 + 40 + 80 + 80 + 160 = \mathbf{400}$ samples (<strong><code>25 ms</code></strong>).</li>
+<li><strong>Mimi <code>24 kHz</code> SEANet encoder</strong>: The first 9 layers accumulate stride $S_9 = 4 \times 5 \times 6 \times 8 = 960$ (<code>25 Hz</code>, receptive field <code>2,360</code> samples). Layer 10's modest <code>(k = 3, s = 1)</code> tail conv multiplies by $S_9 = 960$ to add <code>1,920</code> samples (<code>80 ms</code>), expanding pure convolutional history to <strong><code>4,280</code> samples (<code>178.3 ms</code>)</strong> before Layer 11's final <code>2×</code> downsample brings total stride to $S_{\mathrm{tot}} = 1{,}920$ (<strong><code>12.5 Hz</code></strong>).</li>
+</ul>
+</blockquote>
+<figure id="fig-145" class="book-figure"><a class="figure-original" href="../figures_en/fig145_concept_conv1d_causal_padding.png" title="Open full-size figure"><img loading="lazy" alt="Figure 145: 3-layer dilated 1D convolution receptive field comparing symmetric same-padding leakage vs. causal left padding" src="../figures_en/fig145_concept_conv1d_causal_padding.png" /></a><figcaption>Figure 145: 3-layer dilated 1D convolution receptive field comparing symmetric same-padding leakage vs. causal left padding</figcaption></figure>
+<figure id="fig-3" class="book-figure"><a class="figure-original" href="../figures_en/fig03_ch00_conv_rf_scaling.png" title="Open full-size figure"><img loading="lazy" alt="Figure 3: Multi-stage convolutional receptive field and stride scaling across seven audio front-ends" src="../figures_en/fig03_ch00_conv_rf_scaling.png" /></a><figcaption>Figure 3: Multi-stage convolutional receptive field and stride scaling across seven audio front-ends</figcaption></figure>
+<p>Figures <a class="fig-ref" href="#fig-145">145</a> and <a class="fig-ref" href="#fig-3">3</a> highlight a crucial streaming distinction: <strong>historical receptive field is not streaming wait latency</strong>. Strictly causal convolutions look backward using tiny ring buffers, so Mimi's <code>178.3 ms</code> history adds zero future wait; minimum framing latency is governed solely by total stride: $1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$. Lower your volume first and compare the bundled shared-gain (<code>0.6</code>) temporal stride pair—<code>50 Hz</code> (<code>20 ms</code> hop) block-average reconstruction (<a href="../codes/chapters/ch02/audio/ch02_stride_50hz.wav">ch02_stride_50hz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_stride_50hz.wav" src="../codes/chapters/ch02/audio/ch02_stride_50hz.wav">Use the WAV link above to download.</audio>) versus the coarse <code>12.5 Hz</code> (<code>80 ms</code> hop) counterexample (<a href="../codes/chapters/ch02/audio/ch02_stride_12hz.wav">ch02_stride_12hz.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch02_stride_12hz.wav" src="../codes/chapters/ch02/audio/ch02_stride_12hz.wav">Use the WAV link above to download.</audio>)—to hear how wide temporal strides smear consonant onsets and transients. Downstream causal scaled dot-product attention, GQA reuse, and 1D/3D RoPE / TMRoPE are detailed in <a href="38_appendix-symbols-math.html">Appendix A</a> and Vol.2 Ch.12–13.</p>
+<figure id="fig-90" class="book-figure"><a class="figure-original" href="../figures_en/fig90_concept_causal_gqa.png" title="Open full-size figure"><img loading="lazy" alt="Figure 90: Causal self-attention masking, grouped-query attention (GQA), and incremental KV-cache reuse" src="../figures_en/fig90_concept_causal_gqa.png" /></a><figcaption>Figure 90: Causal self-attention masking, grouped-query attention (GQA), and incremental KV-cache reuse</figcaption></figure>
+<p><a class="fig-ref" href="#fig-90">Figure 90</a> previews the decoder primitives downstream of the causal convolutional stem: a lower-triangular causal mask blocks future frames on the left, grouped-query sharing compresses KV memory by <code>4×</code> (eight query heads sharing two KV groups) in the middle, and incremental KV-cache reuse cuts per-step decoding from $O(t^2)$ to $O(t)$ on the right.</p>
+<hr />
+<h2 id="sec-2-7">2.7 Chapter Summary, Toolchain Map, and Core Exercises</h2>
+<h3 id="sec-2-7-1">2.7.1 Five Kernels, Micro-Toys, and Production Incident Map</h3>
+<p>We have traced sound across its entire pre-neural journey: digital packaging, hardware pathologies, STFT squared COLA, Mel dead bands and telephony black holes, classical cepstrum/pitch, and causal convolutions. Use the map below to jump straight to the matching diagnostic tool during production triage:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Teaching Asset Path / Core Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">Teaching Asset Path</th>
+<th scope="col">Core Mechanism</th>
+<th scope="col">Reproducible Numeric Anchors</th>
+<th scope="col">Production Bug Diagnosed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/kernels/g01_stft_cola_ola.py"><code>g01_stft_cola_ola.py</code></a></td>
+<td>Periodic vs. symmetric Hann squared COLA and WOLA ISTFT</td>
+<td><code>N=16, H=4</code> periodic flat <code>1.5</code> vs. symmetric ripple <code>1.4026–1.4099</code>; reconstruction error $\lt  10^{-12}$ (<code>2 ulp</code>)</td>
+<td>Vocoder / enhancer periodic hum and frame gain ripple</td>
+</tr>
+<tr>
+<td><a href="../codes/kernels/g02_mel_filterbank_diag.py"><code>g02_mel_filterbank_diag.py</code></a></td>
+<td><code>128-Mel</code> HTK/Slaney dead bands and <code>G.711</code> black hole</td>
+<td><code>16k/400/128-Mel</code> HTK <code>4</code> dead bands <code>[0,3,6,13]</code> and <code>+9.59 dB</code> tilt; <code>G.711</code> loses <code>32.5%–43.8%</code></td>
+<td>Train/serve Mel mismatch and telephony ASR collapse</td>
+</tr>
+<tr>
+<td><a href="../codes/kernels/g03_sro_clock_drift.py"><code>g03_sro_clock_drift.py</code></a></td>
+<td>Dual-crystal <code>62.5 ppm</code> drift and linear ASRC</td>
+<td><code>48,000 vs 48,003 Hz</code> drifts <code>540</code> samples in 3 min (<code>11.25 ms</code> / <code>180</code> taps); ASRC restores <code>+62.47 dB</code> ERLE</td>
+<td>USB mic + speaker AEC losing lock after minutes</td>
+</tr>
+<tr>
+<td><a href="../codes/kernels/g04_pitch_yin_cmndf.py"><code>g04_pitch_yin_cmndf.py</code></a></td>
+<td>YIN pitch $f_0$ and bounded CMNDF trough search</td>
+<td><code>125 Hz</code> error <code>0.0047 Hz</code>, <code>200 Hz</code> error <code>0.0130 Hz</code> (lag denoted $k_{\mathrm{lag}}$)</td>
+<td>Tonal octave jumps and unvoiced loop overruns</td>
+</tr>
+<tr>
+<td><a href="../codes/kernels/g05_cepstrum_lpc_mfcc.py"><code>g05_cepstrum_lpc_mfcc.py</code></a></td>
+<td>Real cepstrum, Levinson–Durbin LPC, orthogonal MFCC</td>
+<td>AR(1) <code>r=[4,2]</code> gives <code>a1=-0.5, E1=3.0</code>; <code>13×40</code> DCT-II orthogonality error $\lt  10^{-12}$ (<code>5 ulp</code>)</td>
+<td>Classical feature scale drift and unstable all-pole filters</td>
+</tr>
+<tr>
+<td><code>omni_lab.py toy 01 / 03</code></td>
+<td>Aliasing foldback, window uncertainty, Mandarin tone flattening</td>
+<td><code>4×</code> raw decimation artifacts; flattened $f_0$ loses lexical tones</td>
+<td>Slicing-based downsampling and low-bitrate tonal collapse</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-88" class="book-figure"><a class="figure-original" href="../figures_en/fig88_concept_gate_roadmap.png" title="Open full-size figure"><img loading="lazy" alt="Figure 88: Nine-volume hardcover learning roadmap and Thinker-First main track" src="../figures_en/fig88_concept_gate_roadmap.png" /></a><figcaption>Figure 88: Nine-volume hardcover learning roadmap and Thinker-First main track</figcaption></figure>
+<p><a class="fig-ref" href="#fig-88">Figure 88</a> places this acoustic front-end chapter within the nine-volume layout and charts three reader tracks—foundational learners, algorithm researchers, and real-time voice engineers—into perception, the Thinker backbone, duplex systems, and hands-on workshops.</p>
+<p><a id="sec-2-7-2"></a></p>
+<h3 id="sec-2-7-2-2">2.7.2 Core Chapter Exercises (Quick Problem Overview)</h3>
+<p>Verify any kernel directly from the repository root via <code>.venv/bin/python -c "from codes.kernels import g01_stft_cola_ola as g; print(g.run_demo())"</code> (swapping <code>g01..g05</code>), and run the micro-toys via <code>.venv/bin/python scripts/omni_lab.py toy 01</code> and <code>toy 03</code>. Work through these six core exercises first (complete step-by-step solutions appear in the companion exercise workbook):</p>
+<p><a id="q-e02-01"></a></p>
+<ol>
+<li><strong>Core Problem 1 (PCM Asymmetric Divisor, Wrap-Around, and WAV Parsing)</strong>: Given <code>int16</code> samples <code>-32768</code> and <code>+32767</code>, compute the out-of-range float produced by dividing <code>-32768</code> by <code>32767.0</code>, quantify the two's-complement wrap-around jump when adding <code>1</code> to <code>+32767</code> without saturation, and explain why skipping a hardcoded <code>44</code> bytes on a WAV containing <code>LIST/JUNK</code> chunks produces leading noise.</li>
+</ol>
+<p><a id="q-e02-02"></a></p>
+<ol start="2">
+<li><strong>Core Problem 2 (4-Tap RIR Convolution and DC Blocker)</strong>: Compute the linear convolution of dry pulse $x = [4, 1, 0, 0]$ with room response $h = [1,\; 0.5,\; 0.25]$ step by step via <a class="eq-ref" href="#eq-2-6">Equation (2-6)</a>; then verify the steady-state DC response and <code>-3 dB</code> cutoff frequency of <a class="eq-ref" href="#eq-2-5">Equation (2-5)</a> at <code>16 kHz</code> with $\alpha_{\mathrm{dc}} = 0.995$.</li>
+</ol>
+<p><a id="q-e02-03"></a></p>
+<ol start="3">
+<li><strong>Core Problem 3 (<code>G03</code> Dual-Oscillator Clock Drift and ASRC)</strong>: A speaker runs at <code>48,000 Hz</code> and a mic runs at <code>48,003 Hz</code>. Use <a class="eq-ref" href="#eq-2-7">Equation (2-7)</a> to compute drift in <code>ppm</code>, cumulative samples and milliseconds after <code>3 min</code>, and equivalent taps at <code>16 kHz</code>; explain why a <code>128</code>-tap AEC loses lock and run <code>codes/kernels/g03_sro_clock_drift.py</code> to reproduce the ERLE recovery.</li>
+</ol>
+<p><a id="q-e02-04"></a></p>
+<ol start="4">
+<li><strong>Core Problem 4 (<code>G01</code> Squared COLA Proof and Symmetric Counterexample)</strong>: Using $\cos^2\theta = \frac{1 + \cos(2\theta)}{2}$, derive the squared-window sum for $N = 4$ periodic Hann at 50% ($H = 2$) and 75% ($H = 1$) overlap; then run <code>codes/kernels/g01_stft_cola_ola.py</code> at <code>N = 16, H = 4</code> to compare periodic versus symmetric ripple and WOLA round-trip error.</li>
+</ol>
+<p><a id="q-e02-05"></a></p>
+<ol start="5">
+<li><strong>Core Problem 5 (<code>G02</code> <code>128-Mel</code> Dead Bands and <code>G.711</code> Black Hole)</strong>: Using $\Delta f = f_s / N_{\mathrm{fft}}$, explain why <code>16 kHz / N_fft = 400 / 128-Mel</code> HTK creates four dead bands <code>[0, 3, 6, 13]</code> and <code>+9.59 dB</code> area tilt while Slaney has <code>0</code> dead bands; then run <code>codes/kernels/g02_mel_filterbank_diag.py</code> to verify the disabled channel fractions for <code>G.711</code> (<code>300–3,400 Hz</code>) entering <code>16 kHz / 80-Mel</code> (Slaney vs. HTK).</li>
+</ol>
+<p><a id="q-e02-06"></a></p>
+<ol start="6">
+<li><strong>Core Problem 6 (<code>G04</code>/<code>G05</code> Elective Synthesis and Causal Receptive Field)</strong>: Solve Levinson–Durbin by hand for $r = [4, 2]$ ($a_1, k_1, E_1$), write the orthonormal DCT-II factor $\alpha_c$ and check <code>13 × 40</code> orthonormality, hand-compute YIN $d[k_{\mathrm{lag}}]$ and CMNDF $d'[k_{\mathrm{lag}}]$ on a period-<code>4</code> square wave, and verify <code>wav2vec 2.0</code>'s stride <code>320</code> and <code>400</code>-sample receptive field via <a class="eq-ref" href="#eq-2-21">Equation (2-21)</a>.</li>
+</ol>
+<hr />
+<h2 id="h2-references-and-further-reading">References and Further Reading</h2>
+<ol>
+<li><strong>Cooley, J. W., &amp; Tukey, J. W.</strong> (1965). <em>An Algorithm for the Machine Calculation of Complex Fourier Series</em>. Mathematics of Computation, 19(90), 297–301.</li>
+<li><strong>Harris, F. J.</strong> (1978). <em>On the Use of Windows for Harmonic Analysis with the Discrete Fourier Transform</em>. Proceedings of the IEEE, 66(1), 51–83.</li>
+<li><strong>Griffin, D. W., &amp; Lim, J. S.</strong> (1984). <em>Signal Estimation from Modified Short-Time Fourier Transform</em>. IEEE Transactions on Acoustics, Speech, and Signal Processing, 32(2), 236–243.</li>
+<li><strong>Davis, S. B., &amp; Mermelstein, P.</strong> (1980). <em>Comparison of Parametric Representations for Monosyllabic Word Recognition in Continuously Spoken Sentences</em>. IEEE Transactions on ASSP, 28(4), 357–366.</li>
+<li><strong>Slaney, M.</strong> (1998). <em>Auditory Toolbox: A MATLAB Toolbox for Auditory Modeling Work</em> (Version 2). Interval Research Corporation Technical Report 1998-010.</li>
+<li><strong>de Cheveigné, A., &amp; Kawahara, H.</strong> (2002). <em>YIN, a fundamental frequency estimator for speech and music</em>. The Journal of the Acoustical Society of America, 111(4), 1917–1930.</li>
+<li><strong>Makhoul, J.</strong> (1975). <em>Linear Prediction: A Tutorial Review</em>. Proceedings of the IEEE, 63(4), 561–580.</li>
+<li><strong>ITU-T Recommendation G.711</strong> (1988). <em>Pulse Code Modulation (PCM) of Voice Frequencies</em>. International Telecommunication Union.</li>
+<li><strong>Valin, J.-M., Vos, K., &amp; Terriberry, T.</strong> (2012). <em>Definition of the Opus Audio Codec</em>. IETF RFC 6716.</li>
+<li><strong>Radford, A., Kim, J. W., Xu, T., et al.</strong> (2022). <em>Robust Speech Recognition via Large-Scale Weak Supervision</em> (Whisper). <code>arXiv:2212.04356</code>.</li>
+<li><strong>Baevski, A., Zhou, H., Mohamed, A., &amp; Auli, M.</strong> (2020). <em>wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations</em>. <code>arXiv:2006.11477</code>.</li>
+<li><strong>Défossez, A., Mazaré, L., Orsini, M., et al.</strong> (2024). <em>Moshi: a speech-text foundation model for real-time dialogue</em> (Mimi SEANet). <code>arXiv:2410.00037</code>.</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="01_problem-definition.html">← Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

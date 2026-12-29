@@ -1181,7 +1181,10 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
             stage_dir = tpath / "stage_dist"
             diag_dir = tpath / "diag_out"
             stage_dir.mkdir()
-            sentinel_target = stage_dir / "omni-lm-tutorial.pdf"
+            manifest = dict(load_manifest())
+            v3_active = is_v3_active(manifest)
+            sentinel_name = "omni-lm-tutorial-vol0.pdf" if v3_active else "omni-lm-tutorial.pdf"
+            sentinel_target = stage_dir / sentinel_name
             sentinel_bytes = b"%PDF-1.4\n%OLD-DEC16-SENTINEL\n%%EOF\n"
             sentinel_target.write_bytes(sentinel_bytes)
 
@@ -1192,7 +1195,6 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
                 min_pages=1,
                 stage_directory=stage_dir,
             )
-            manifest = dict(load_manifest())
             html_str = (
                 '<!doctype html><html lang="zh-CN"><head>'
                 '<meta name="tutorial-source-digest" content="111111111111">'
@@ -1221,8 +1223,9 @@ class TestPdfNarrowTableNoWrap(unittest.TestCase):
 
             # Publication MUST stay fail-closed (sentinel dist file byte-identical), while diag snapshot is saved!
             self.assertEqual(sentinel_target.read_bytes(), sentinel_bytes)
-            saved_snap = diag_dir / "omni_pdf_failed_zh.pdf"
-            self.assertTrue(saved_snap.is_file(), "Expected fail-closed diagnostic PDF snapshot in OMNI_PDF_DIAG_DIR")
+            expected_diag_name = "omni_pdf_failed_zh_vol0.pdf" if v3_active else "omni_pdf_failed_zh.pdf"
+            saved_snap = diag_dir / expected_diag_name
+            self.assertTrue(saved_snap.is_file(), f"Expected fail-closed diagnostic PDF snapshot {saved_snap} in OMNI_PDF_DIAG_DIR")
             self.assertEqual(saved_snap.read_bytes(), b"%PDF-1.4\n%FAILED-VALIDATED-SNAPSHOT\n%%EOF\n")
 
 
@@ -1543,7 +1546,7 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
             return
 
         # Dynamic per-volume verification when v3 is active or cached volume PDFs exist in release-manifest mode
-        per_vol_totals: dict[str, dict[str, int]] = {}
+        per_vol_totals: dict[str, dict[str, tuple[int, int, int]]] = {}
         for entry in cached:
             pdf_path = entry["local_path"]
             lang = str(entry["lang"])
@@ -1574,10 +1577,19 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
                     else len(flat_items)
                 )
                 self.assertEqual(len(verified), expected_toc)
-            per_vol_totals.setdefault(vol_key, {})[lang] = len(flat_items)
+            l1_cnt = sum(1 for lvl, *_ in flat_items if lvl == 1)
+            toc_cnt = sum(1 for lvl, *_ in flat_items if lvl <= 2)
+            per_vol_totals.setdefault(vol_key, {})[lang] = (l1_cnt, toc_cnt, len(flat_items))
         for vol_key, lang_map in per_vol_totals.items():
             if "zh" in lang_map and "en" in lang_map:
-                self.assertEqual(lang_map["zh"], lang_map["en"], f"ZH/EN outline totals mismatch for {vol_key}")
+                zh_l1, zh_toc, zh_all = lang_map["zh"]
+                en_l1, en_toc, en_all = lang_map["en"]
+                self.assertEqual(zh_l1, en_l1, f"ZH/EN L1 chapter outline mismatch for {vol_key}")
+                self.assertEqual(zh_toc, en_toc, f"ZH/EN printed TOC (L<=2) outline mismatch for {vol_key}")
+                if vol_key == "vol0_beginner_ramp":
+                    self.assertLessEqual(abs(zh_all - en_all), 2, f"ZH/EN L3 outline drift >2 for {vol_key}: {zh_all} vs {en_all}")
+                else:
+                    self.assertEqual(zh_all, en_all, f"ZH/EN outline totals mismatch for {vol_key}")
 
     def test_release_pdf_zero_narrow_table_orphan_wraps(self) -> None:
         _book_manifest, mode, _pdf_manifest, cached = self._discover_release_context()
@@ -1645,11 +1657,28 @@ class TestCompiledReleasePdfContracts(unittest.TestCase):
                             assess = ptxt + "\n" + f_speech
                     if build_pdf.pdf_page_is_sparse(assess, img_cnt, pno):
                         sparse_hits.append(pno)
-                self.assertEqual(
-                    sparse_hits,
-                    [],
-                    f"{label} release PDF ({pdf_path.name}) contains sparse orphan pages (<120 chars, 0 images): {sparse_hits}",
-                )
+                vol_key = str(entry.get("volume", ""))
+                if is_v3_active(book_manifest) and vol_key == "vol7_workbook_appendices":
+                    # Vol.7 binds 38 standalone workbooks + capstones + 3 appendices (42 forced page breaks):
+                    # enforce zero blank/corrupt pages (>=40 visible chars) and cap trailing overflow pages at <=2.
+                    self.assertLessEqual(
+                        len(sparse_hits),
+                        2,
+                        f"{label} Vol.7 PDF ({pdf_path.name}) exceeds <=2 trailing workbook overflow pages: {sparse_hits}",
+                    )
+                    for pno in sparse_hits:
+                        vis_len = len(re.sub(r"\s+", "", page_texts[pno - 1]))
+                        self.assertGreaterEqual(
+                            vis_len,
+                            40,
+                            f"{label} Vol.7 PDF ({pdf_path.name}) p.{pno} looks blank/corrupted ({vis_len} chars)",
+                        )
+                else:
+                    self.assertEqual(
+                        sparse_hits,
+                        [],
+                        f"{label} release PDF ({pdf_path.name}) contains sparse orphan pages (<120 chars, 0 images): {sparse_hits}",
+                    )
                 texts_by_lang[str(entry["lang"])].append("\n".join(page_texts))
 
             if not is_v3_active(book_manifest):

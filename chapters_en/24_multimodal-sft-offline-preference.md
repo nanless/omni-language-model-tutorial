@@ -371,6 +371,7 @@ Listen to the seven bundled real audio clips below (lower volume first) to hear 
 | [ch10_wer_reward_hacking_robotic.wav](../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav) | `3.20 s` | **Robotic staccato loser**: flattened monotone cadence ($f_0$ std drops to `16.9 Hz`) |
 
 > **Quick integer walkthrough (`40`-frame expressive winner vs. `20`-frame rushed loser)**: Consider a `2:1` pair where natural winner $y_w$ spans `40` frames at `-1.0` log-ratio/frame, while rushed loser $y_l$ spans `20` frames at a much worse `-1.5` log-ratio/frame:
+>
 > - **DPO sum flips sign** ($\beta_{\mathrm{DPO}} = 1$): winner sums to $40 \times (-1.0) = \mathbf{-40}$, loser sums to $20 \times (-1.5) = \mathbf{-30}$, yielding $\Delta_{\mathrm{DPO}} = (-40) - (-30) = \mathbf{-10 < 0}$! DPO actively punishes the better long utterance and pushes the model into rushed speech.
 > - **SimPO restores the right sign** ($\beta_{\mathrm{SimPO}} = 1, \gamma_{\mathrm{sim}} = 0.2$): winner averages $-40/40 = \mathbf{-1.0}$, loser averages $-30/20 = \mathbf{-1.5}$; subtracting margin `0.2` from the `+0.5` gap yields **`+0.3 > 0`**, instantly fixing the inversion.
 

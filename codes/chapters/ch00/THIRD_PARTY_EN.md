@@ -1,4 +1,4 @@
-# Third-Party Components, Public Data & License Boundaries (THIRD_PARTY_EN.md)
+# Third-Party Components, Public Data, and License Boundaries (THIRD_PARTY_EN.md)
 
 🌐 [简体中文](THIRD_PARTY.md) ｜ **English**
 
@@ -20,7 +20,7 @@ All bundled third-party components and any public short speech anchors introduce
 
 All 18 master recordings are standardized to 16 kHz mono 16-bit PCM WAV (**2,324,312 bytes** total, ~**2.22 MiB**). Every clip preserves its original copyright and license terms and is never relicensed; every SHA-256 digest below matches the on-disk WAV and both JSON provenance manifests byte-for-byte. Technical processing applied uniformly in this repository to all 18 master clips: **trimming, 16 kHz mono PCM16 resampling, RMS normalization, and 15 ms fade-in/out** (declared for `zh_four_tones.wav` per [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) without altering speech content).
 
-### 1. Ten Mandarin & English Human Speech Masters ([`speech_sources.json`](../../../assets/audio/real_voice/downloaded/speech_sources.json), 1,299,960 bytes / 1.24 MiB)
+### 1. Ten Mandarin and English Human Speech Masters ([`speech_sources.json`](../../../assets/audio/real_voice/downloaded/speech_sources.json), 1,299,960 bytes / 1.24 MiB)
 
 | Filename (Duration) | Upstream Source & Attribution | Original License | Source URL | SHA-256 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -35,7 +35,7 @@ All 18 master recordings are standardized to 16 kHz mono 16-bit PCM WAV (**2,324
 | `zh_speaker_c_clean.wav` (3.46 s) | LibriVox `truestoryahq_1612_librivox` (Lu Xun *The True Story of Ah Q* Ch. 01, read by Vivienne Wong, `trueQ_01_lu_128kb.mp3` @ 48.60 s) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | [archive.org source](https://archive.org/download/truestoryahq_1612_librivox/trueQ_01_lu_128kb.mp3) | `ae1354cb0837979d4d0ed7617d6a649ca2102451e4f6da4be14c8f35e0e08b30` |
 | `en_conversational_pause.wav` (4.64 s) | LibriVox `twainsspeechesv2_1704_librivox` (*Mark Twain's Speeches, Part 2* 002, read by John Greenman, 73.32 s) | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | [archive.org source](https://archive.org/download/twainsspeechesv2_1704_librivox/twainsspeechesv2_002_twain_128kb.mp3) | `9360b5674704cdc11c0f9e0342fbcd5c91933c5dadecaca21f5a4297678cc33b` |
 
-### 2. Eight Real-World Environment, Music, Birdsong & CWRU Bearing Masters ([`scene_sources.json`](../../../assets/audio/real_voice/downloaded/scene_sources.json), 1,024,352 bytes / 0.98 MiB)
+### 2. Eight Real-World Environment, Music, Birdsong, and CWRU Bearing Masters ([`scene_sources.json`](../../../assets/audio/real_voice/downloaded/scene_sources.json), 1,024,352 bytes / 0.98 MiB)
 
 | Filename (Duration) | Upstream Source & Attribution | Original License | Source URL | SHA-256 |
 | :--- | :--- | :--- | :--- | :--- |

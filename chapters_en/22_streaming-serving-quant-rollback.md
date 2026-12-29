@@ -151,15 +151,19 @@ $$
 
 Here, $B$ denotes concurrency, $f_r$ is frame rate, $d_{\mathrm{think}}$ is hidden dimension, $b_h$ is bytes per element, and $\mathrm{BW}_{\mathrm{hid}}$ and $\mathrm{BW}_{\mathrm{id}}$ represent continuous-hidden and 4-byte discrete-ID transfer bandwidths. At $d_{\mathrm{think}} = 4096$ in BF16/FP16 ($b_h = 2\ \mathrm{B}$), traffic inflates **`2,048×`**! Inter-stage data planes must therefore avoid HTTP/JSON serialization and run over **intra-node zero-copy shared memory (SHM), NVLink/NCCL, or inter-node RDMA (Mooncake / NIXL)**.
 
+![Figure 22-3: Omni-modal three-stage disaggregated serving against head-of-line blocking and VoxServe single-GPU H100 132-SM partitioning](../figures_en/fig125_concept_disaggregated_serving.png)
+
+*Figure 22-3 illustrates two physical isolation paths against head-of-line blocking: the top panel shows three-stage pool disaggregation connected over `SHM/NCCL`, while the bottom panel maps single-GPU H100 CUDA Green Contexts splitting 132 SMs into `100/32` lanes under a full-GPU urgent lane.*
+
 <a name="sec-22-2-2"></a>
 
 ### 22.2.2 Deep Dive into `vLLM-Omni`, `SGLang`, `vox-serve`, and Five-Lever `996 → 245 ms` Convergence
 
 Three flagship omni-modal serving engines tame `E → P → D` tail latency along complementary axes—**multi-stage worker pools**, **global radix prefix trees**, and **single-GPU SM spatial partitioning**:
 
-![Figure 22-3: Dual cloud serving paradigms — vLLM-Omni / SGLang-Omni three-pool disaggregation vs VoxServe single-GPU 132-SM three-lane partitioning](../figures_en/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg)
+![Figure 22-4: Dual cloud serving paradigms — vLLM-Omni / SGLang-Omni three-pool disaggregation vs VoxServe single-GPU 132-SM three-lane partitioning](../figures_en/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg)
 
-*Figure 22-3 contrasts cross-GPU three-pool disaggregation (Paradigm A) against single-GPU CUDA Green Contexts spatial partitioning (Paradigm B): multi-node 10B+ fleets decouple pools over SHM/NCCL, while single-card 1B–7B strict-SLO deployments carve hardware SM lanes.*
+*Figure 22-4 contrasts cross-GPU three-pool disaggregation (Paradigm A) against single-GPU CUDA Green Contexts spatial partitioning (Paradigm B): multi-node 10B+ fleets decouple pools over SHM/NCCL, while single-card 1B–7B strict-SLO deployments carve hardware SM lanes.*
 
 1. **`vLLM-Omni` (Multi-Stage `OmniStage` Disaggregation)**: Decouples `Stage 0 (Audio/Vision Encoder)`, `Stage 1 (Thinker P/D)`, and `Stage 2 (Talker/Code2Wav)` into independently scaled process pools wired by `OmniConnector` (SHM/NCCL). Pool `E` runs dynamic micro-batching while `P/D` pairs PagedAttention (`arXiv:2309.06180`) with asynchronous Chunked Prefill (`max_num_batched_tokens = 512`), slicing a `120 s` voice memo so the other 31 streams add only `+18 ms` per beat with zero stalls.
 2. **`SGLang` / `SGLang-Omni` (`RadixAttention` Prefix Tree + Control/Data Split)**: Indexes shared prefix KV globally in a RadixTree (`arXiv:2312.07104`), naturally reusing pinned system prompts, Top-5 tool schemas, zero-shot voice prompts, and async MCP return prefixes. Paired with `/v1/realtime` control separation and native `session_id` rollback, it achieves `RTF = 0.051` (`19.7×` real time) for single-stream flow matching on `1×H200`.
@@ -169,9 +173,9 @@ Three flagship omni-modal serving engines tame `E → P → D` tail latency alon
    $$
    Here, $S_{\mathrm{LM}}$ and $S_{\mathrm{cod}}$ denote SMs assigned to LM and vocoder (`H100` total $S_{\mathrm{tot}} = 132$), $R_{\mathrm{LM}}^0$ and $R_{\mathrm{cod}}^0$ are full-GPU baseline throughputs, and $\eta_{\mathrm{host}}$ and $\eta_{\mathrm{urg}}$ represent host async dispatch efficiency and urgent-preemption reserve factor.
 
-![Figure 22-4: VoxServe single-GPU 132-SM scissor-intersection optimum (100/32 SM) and 200 ms TTFA tail-latency throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
+![Figure 22-5: VoxServe single-GPU 132-SM scissor-intersection optimum (100/32 SM) and 200 ms TTFA tail-latency throughput comparison](../figures_en/fig60_ch12_voxserve_sm_partition.png)
 
-*Figure 22-4 (left) locates the optimal partition peak at `100/32 SM` (`44.5 req/s` at `99% SLO`, up `+47%` over unpartitioned `30.2 req/s`); (right) lifts strict `200 ms TTFA` zero-stall goodput from `10–12 req/s` on generic engines to `44 req/s`.*
+*Figure 22-5 (left) locates the optimal partition peak at `100/32 SM` (`44.5 req/s` at `99% SLO`, up `+47%` over unpartitioned `30.2 req/s`); (right) lifts strict `200 ms TTFA` zero-stall goodput from `10–12 req/s` on generic engines to `44 req/s`.*
 
 Linking `E → P → D` with Chapter 21's orchestrator drives 32-stream end-to-end `P99` down in four steps across **five levers**. Starting from the **`996 ms`** baseline, Levers 1–2 (`Local Agreement-2` stable prefixes plus `max_num_batched_tokens = 512` Chunked Prefill) cut latency to **`640 ms`**. Levers 3–4 add `Session Affinity` sticky routing (lifting prefix hits from `0%` to `94%+`), Top-5 dynamic tool pruning (shrinking cold prefixes from `6,000` to `800 tok`), and pinned `xgrammar` to reach **`410 ms`**. Finally, Lever 5 combines `EagerEOT` overlap, slack-time $T_{\mathrm{slack}} = T_{\mathrm{SLO}} - t_{\mathrm{elapsed}}$ preemption, and `E → P → D` / SM partitioning to converge at **`245 ms`**.
 
@@ -368,9 +372,13 @@ Here, $x$ denotes the scalar activation and $\alpha_{\mathrm{snk}} > 0$ represen
 
 Meta's **`T-Mimi`** (`arXiv:2601.20094`) layer-wise QAT pins down the sole safe edge recipe against a full-precision PESQ-WB reference of `3.21`. Blanket 4-bit (`19.5 MiB`) crashes PESQ to **`2.32`** (`15.8 dB` SI-SDR), and blanket 8-bit (`38.9 MiB`) reaches `2.74`. Quantizing the first 10 layers to 8-bit while **protecting the final two blocks and waveform head in FP32** (`65.5 MiB`, `-58%` size) recovers **`2.99`** (50k) / **`3.16`** (converged) PESQ and **`19.6 dB`** SI-SDR, executing an `80 ms` chunk in **`4.4 ms`** (`RTF = 0.055`) on a Galaxy S22.
 
-![Figure 22-5: Three-subsystem heterogeneous quantization ablations — LLM semantic blind spot, encoder W4A8 vs W4A4, and T-Mimi final-two-layer protection](../figures_en/fig61_ch12_hetero_quant_tmimi.png)
+![Figure 22-6: Shared-precision heterogeneous quantization safe zones across three omni-modal subsystems and measured degradation](../figures_en/fig126_concept_hetero_quant_3subsystems.png)
 
-*Figure 22-5 verifies all three laws side by side: guard LLM emotion sensitivity, hold encoders at 8-bit activations, and keep the tiny `1%–6%`-weight vocoder in FP16/FP32 or T-Mimi tail protection.*
+*Figure 22-6 aligns the safe quantization bounds of the Thinker trunk, audio encoder, and vocoder on a shared precision axis, pairing them on the right with T-Mimi final-two-layer FP32 PESQ recovery and the LLM 6-bit emotion blind spot (`-3.71 pp` on RAVDESS).*
+
+![Figure 22-7: Three-subsystem heterogeneous quantization ablations — LLM semantic blind spot, encoder W4A8 vs W4A4, and T-Mimi final-two-layer protection](../figures_en/fig61_ch12_hetero_quant_tmimi.png)
+
+*Figure 22-7 verifies all three laws side by side: guard LLM emotion sensitivity, hold encoders at 8-bit activations, and keep the tiny `1%–6%`-weight vocoder in FP16/FP32 or T-Mimi tail protection.*
 
 <a name="sec-22-4-2"></a>
 
@@ -400,6 +408,10 @@ Beyond quantization, two orthogonal levers accelerate generation and long-audio 
 
 A teacher-free alternative is Lagrangian Self-Distillation `LSD` (`arXiv:2505.18825`), powering 100M-parameter `Kyutai Pocket-TTS` (`arXiv:2509.06926`) at `6×` real time on two edge CPU cores. Audition Group C: [16-step reference](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) vs [2-step naive Euler collapse `-19.7 dB`](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) vs [2-step MeanFlow distilled `+18.9 dB`](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav).
 
+![Figure 22-8: Few-step flow-matching distillation quality curves across 1–32 NFE and streaming RTF budgets at an 80 ms hop](../figures_en/fig62_ch12_fewstep_distill_nfe.png)
+
+*Figure 22-8 (left) compares proxy UTMOS curves across standard OT-CFM and three few-step distillation routes from 1 to 32 NFE, highlighting the `2–4 NFE` sweet spot; (right) plots streaming RTF at `3.2 ms/NFE` on an `80 ms` hop, showing `32 NFE` (`RTF = 1.28`) crossing the real-time ceiling.*
+
 On the long-audio understanding side, dynamic pruning works along three axes. Temporal pre-pruning uses `Triage` (`arXiv:2609.38878`) and the consonant-transition selector `AudioTETRIS` (`arXiv:2610.13600`). Cache pruning via layered `AudioKV` (`arXiv:2604.06694`) retains `25%` across the first 12 layers and `60%` across the last 20 to save **`53.1%`** KV VRAM. Depth early-exit via **`SPAR-K`** (`arXiv:2603.09215`) defeats state drift through periodic full-depth refresh.
 
 `SPAR-K` executes a full-depth pass every $P$ frames—resetting accumulated drift by factor $\kappa_{\mathrm{ref}}$—while the intervening $P - 1$ early-exit frames accumulate step error $\delta_{\mathrm{sh}}$ at decay rate $\lambda_{\mathrm{kv}}$, yielding closed-form steady-state peak drift:
@@ -409,6 +421,10 @@ e_{\mathrm{peak}}^* = \frac{\delta_{\mathrm{sh}}\bigl(1 - \lambda_{\mathrm{kv}}^
 $$
 
 Here, $e_{\mathrm{peak}}^*$ denotes periodic steady-state peak drift, $P$ is the full-depth refresh period, $\lambda_{\mathrm{kv}}$ is per-step KV drift decay, $\delta_{\mathrm{sh}}$ is shallow-exit step error, and $\kappa_{\mathrm{ref}}$ represents the full-depth reset factor. At $\lambda_{\mathrm{kv}} = 0.94, \delta_{\mathrm{sh}} = 0.06, \kappa_{\mathrm{ref}} = 0.08$, skipping refreshes lets drift climb to `1.0`, whereas refreshing every $P = 4$ frames caps peak drift at `0.18` (**`5.5×`** lower) while saving **`37.5%`** of layer compute.
+
+![Figure 22-9: Temporal dynamic audio-token pruning curves and depth-axis SPAR-K periodic full-depth refresh against state drift](../figures_en/fig63_ch12_dynamic_token_pruning.png)
+
+*Figure 22-9 (left) contrasts temporal token pruning against uniform downsampling on a long-audio proxy, where `AudioTETRIS` and `Triage` lose only `1.7 pp` and `2.6 pp` at 75% pruning; (right) shows depth-axis `SPAR-K` ($P = 4$) cutting peak early-exit drift by `5.51×` while saving `37.5%` of layer compute.*
 
 <details data-pdf-mode="open-compact">
 <summary>[Math Deep Dive] Tier 3: Few-Step Flow-Matching Identities (IntMeanFlow / LSD) and AudioKV Layered Retention</summary>
@@ -467,9 +483,13 @@ $$
 
 Here, $\mathbf{q}$ and $\mathbf{k}$ denote query and key vectors, $m$ and $n$ are pre-eviction positions, $N_{\mathrm{disc}}$ is the evicted token count, and $\mathbf{R}(\cdot)$ represents the orthogonal RoPE rotation matrix. Shifting KV slots in memory without applying inverse rotation inverts relative distances and scrambles attention within tens of seconds.
 
-![Figure 22-6: Edge omni-modal RAM and latency landscape alongside llama.cpp-omni 4000/3500 dual-watermark sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
+![Figure 22-10: llama.cpp-omni three-thread asynchronous pipeline Gantt chart and 4000/3500 dual-watermark sliding KV with RoPE shift](../figures_en/fig127_concept_llamacpp_omni_sliding_kv.png)
 
-*Figure 22-6 (left) maps models against the `4 GiB` phone ceiling (`T-Mimi 65.5 MiB`, `Pocket-TTS 0.25 GiB`, `Gemma 3n/4 2.2–3.1 GiB`) and `16 GiB` desktop line (`~9.8–10.6 GiB` for 9B edge full-duplex); (right) contrasts runaway OOM against the bounded `4000 → 3500` sawtooth.*
+*Figure 22-10 (left) traces the three-thread `LLM / Talker / Token2Wav` asynchronous pipeline compressing steady-state beat latency from `490 ms` serial to `240 ms`; (right) illustrates high-watermark (`4,000`) eviction while pinning Sink anchors and applying inverse RoPE shifts via `llama_memory_seq_add`.*
+
+![Figure 22-11: Edge omni-modal RAM and latency landscape alongside llama.cpp-omni 4000/3500 dual-watermark sliding-window KV sawtooth](../figures_en/fig64_ch12_edge_llamacpp_ram_latency.png)
+
+*Figure 22-11 (left) maps models against the `4 GiB` phone ceiling (`T-Mimi 65.5 MiB`, `Pocket-TTS 0.25 GiB`, `Gemma 3n/4 2.2–3.1 GiB`) and `16 GiB` desktop line (`~9.8–10.6 GiB` for 9B edge full-duplex); (right) contrasts runaway OOM against the bounded `4000 → 3500` sawtooth.*
 
 <a name="sec-22-5-3"></a>
 

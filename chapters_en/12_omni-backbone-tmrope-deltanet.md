@@ -79,6 +79,12 @@ If 3D tensor shapes feel abstract, read **`(1, 50, 2048)`** in plain English: **
 | **Route 5 · Dual Continuous + Discrete Frame Sum**<br>`Kimi-Audio` (`arXiv:2504.18425`) | Continuous Whisper `4×` `(1, 50, D)` + discrete `GLM-4-Voice` VQ `(1, 50, D)` | Element-wise addition per frame, zero length growth | `(1, 50, 3584)` | `12.5 Hz` | `7,500` | Preserves continuous paralinguistic texture alongside discrete alignment; dual encoders add ~`1.4×` front-end cost |
 | **Route 6 · High-Ratio Patch Folding and AV Interleaving**<br>`MiMo-Audio` (`arXiv:2512.23808`) / `MMS-LLaMA` | `MiMo`: `25 Hz × 8-RVQ` (`200 tok/s`); `MMS-LLaMA`: rate-adaptive AV Q-Former | `MiMo`: 6-layer Patch Encoder folds 4 frames (32 codes) into 1 block | `MiMo`: `(1, 25, 4096)`; `MMS-LLaMA`: ~`(1, 14, D)` | `6.25 Hz` / `~3.5 Hz` | `3,750` / `~2,100` | Cuts backbone length drastically, but waiting for 4 frames in `MiMo` imposes a `160 ms` startup latency floor |
 
+![Figure 101: Four multi-codebook autoregressive scheduling patterns (Flatten, Parallel, Delay, and RQ-Transformer)](../figures_en/fig101_concept_four_ar_patterns.png)
+
+![Figure 20: Backbone step scaling across audio duration and attention FLOPs versus first-frame readiness latency](../figures_en/fig20_ch04_delay_pattern_steps.png)
+
+*Figure 101 contrasts visibility across a 4-codebook by 4-frame grid: flattening quadruples step count, parallel decoding drops cross-codebook conditioning, delay staggering trades `Q - 1` offset steps for layer causality, and RQ-Transformer holds four backbone steps while unrolling codebooks in a depth subnetwork. Figure 20 quantifies the `12.5 Hz`, `Q = 8` trade-off: flattening reaches `6,000` steps at `60 s` with `64×` attention FLOPs, whereas Moshi RQ and Qwen3 Talker+MTP stay at `1.0×` compute with `80–160 ms` algorithmic first-frame latency.*
+
 The compute reduction reported for `MiMo-Audio` in the bottom row is routinely misquoted when readers mix up the baseline. Lock down both numbers with one quick calculation. Fully flattening `25 Hz × 8` codebooks yields a `200 tok/s` 1D sequence, whereas a 6-layer Patch Encoder folds `4` consecutive frames (`32` discrete codes) into `1` macro-token (`200 / 32 = 6.25 Hz`). Because self-attention scales with sequence length squared, the reduction factor depends strictly on your baseline:
 
 $$
@@ -178,6 +184,10 @@ From a backpropagation standpoint, `masked_scatter` routes gradients with surgic
 ### 12.2.3 Three Generations of Sequence Packing, the `head_dim` Decoupling Trap, and Four-Stage Streaming KV-Cache Continuation
 
 Once audio, video, and text vectors merge via `masked_scatter`, sequence packing has evolved through three clear generations. First-generation systems (`Qwen2-Audio`) appended an entire offline recording after the system prompt, preventing mid-utterance understanding. Second-generation systems (`Qwen2.5-Omni`, `arXiv:2503.20215`) sliced long streams into fixed `2.0 s` interleaved chunks, locking in a `2.0 s` perceptual latency floor. Third-generation systems (`Qwen3-Omni`, `arXiv:2509.17765`; `MiniCPM-o 4.5`, `arXiv:2604.27393`) moved to frame-level dynamic interleaving or `1 Hz (1,000 ms)` time-division `<unit>` slices, cutting perceptual granularity below one second.
+
+![Figure 146: Single-stream speech-only autoregression versus GLM-4-Voice 13:26 text-speech interleaving and dynamic evolution](../figures_en/fig146_concept_interleaved_ar_strip.png)
+
+*Figure 146 compares speech-only autoregression against text-speech interleaving on a shared causal KV cache: anchoring `26` speech tokens (`2.08 s`) to `13` preceding text tokens preserves reasoning accuracy while enabling early time-to-first-audio, whereas dynamic interleaving adapts slice boundaries on semantic cues.*
 
 Crucially, the LLM backbone must keep a **strict lower-triangular causal mask** rather than the bidirectional Prefix-LM mask popular in early vision-language models. The reason is KV-cache invariance in live dialogue. If frames inside an input block attend bidirectionally, every newly arriving `500 ms` chunk alters the hidden states of earlier frames, invalidating cached KV pages and forcing full recomputation. Confining bidirectional context to local encoder windows while keeping the backbone strictly causal guarantees mathematical invariance across incremental prefixes.
 

@@ -100,9 +100,17 @@ def _manifest_figure_code_pkgs() -> dict[str, str]:
             for ch in manifest["chapters"]
             if ch.get("code_pkg")
         }
+        existing_report_pkg: dict[str, str] = {}
+        for rpath in sorted((ROOT / "codes" / "chapters").glob("*/reports/figure*.json")):
+            stem = rpath.stem
+            if stem.startswith("figure"):
+                existing_report_pkg["fig" + stem[len("figure"):] + ".png"] = rpath.parents[1].name
         mapping: dict[str, str] = {}
         for fig_entry in manifest["figures"]:
             fname = Path(fig_entry["file"]).name
+            if fname in existing_report_pkg:
+                mapping[fname] = existing_report_pkg[fname]
+                continue
             ch_file = fig_entry["chapter"]
             pkg = ch_pkg_by_file.get(ch_file)
             if pkg:
@@ -827,10 +835,10 @@ def make_fig49_ch09_fullduplex_bench_frontier() -> tuple[Path, dict[str, Any]]:
     b2 = ax_top.bar(x + w / 2, m_smooth, width=w, color=PALETTE["blue"], edgecolor="#222222", lw=0.6,
                     label="平滑接管 Smooth TOR")
     for bar, v in zip(b1, m_pause_synth):
-        ax_top.text(bar.get_x() + bar.get_width() / 2, v + 0.03, f"{v:.2f}", ha="center", va="bottom",
+        ax_top.text(bar.get_x() + bar.get_width() / 2 - 0.045, v + 0.03, f"{v:.2f}", ha="center", va="bottom",
                     fontsize=7.9, fontweight="bold", color="#7D530E")
     for bar, v in zip(b2, m_smooth):
-        ax_top.text(bar.get_x() + bar.get_width() / 2, v + 0.03, f"{v:.2f}", ha="center", va="bottom",
+        ax_top.text(bar.get_x() + bar.get_width() / 2 + 0.045, v + 0.03, f"{v:.2f}", ha="center", va="bottom",
                     fontsize=7.9, fontweight="bold", color=PALETTE["blue"])
     ax_top.set_ylim(0.0, 1.40)
     ax_top.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])

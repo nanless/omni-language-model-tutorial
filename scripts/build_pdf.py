@@ -98,6 +98,7 @@ from scripts.manifest_utils import (
     pdf_manifest_digest_bytes,
     pdf_volumes,
     quality_floors,
+    retired_lab_redirects,
     v3_architecture,
     volume_pdf_gates,
 )
@@ -517,9 +518,23 @@ def resolve_volume_documents(
             "meta": hb,
         }
 
+    n_chapter_ex_books = len([e for e in ex_docs if not str(e.get("file") or "").startswith("capstones")])
+
     def _exercise_doc(ex: dict) -> dict[str, Any]:
         eid = str(ex["id"])
         ex_path = exercise_doc_path(ex, english=english, root=base)
+        if is_v3_active(manifest):
+            ex_part = (
+                f"Standalone Chapter Exercise Solutions ({n_chapter_ex_books} Workbooks)"
+                if english
+                else f"分章习题全解（{n_chapter_ex_books} 册独立题解）"
+            )
+        else:
+            ex_part = (
+                "Standalone Chapter Exercise Workbooks (23 Books · 332 Chapter Problems; +6 in App. C)"
+                if english
+                else "独立配套习题与零 GPU 分层解析（23 册 · 332 题，另 6 题见附录 C）"
+            )
         return {
             "kind": "exercise",
             "id": eid,
@@ -527,13 +542,30 @@ def resolve_volume_documents(
             "file": ex_path.name,
             "path": ex_path,
             "title": str(ex[title_key]),
-            "part": (
-                "Standalone Chapter Exercise Workbooks (23 Books · 332 Chapter Problems; +6 in App. C)"
-                if english
-                else "独立配套习题与零 GPU 分层解析（23 册 · 332 题，另 6 题见附录 C）"
-            ),
+            "part": ex_part,
             "site_rel": f"{site_prefix}/{ex['html']}",
             "meta": ex,
+        }
+
+    def _capstone_doc(cap_path: Path) -> dict[str, Any]:
+        return {
+            "kind": "capstone",
+            "id": "capstones",
+            "anchor": "ex-capstones",
+            "file": cap_path.name,
+            "path": cap_path,
+            "title": (
+                "Vol. 7 Unified System-Design Capstones (CAP-01 – CAP-16)"
+                if english
+                else "Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）"
+            ),
+            "part": (
+                "System-Design Capstones (16 Architecture Problems)"
+                if english
+                else "系统设计大题全集（16 道架构级大题）"
+            ),
+            "site_rel": f"{site_prefix}/capstones.html",
+            "meta": {"id": "capstones", "file": cap_path.name, "html": "capstones.html"},
         }
 
     spec = _lookup_volume_spec(manifest, vol)
@@ -552,6 +584,14 @@ def resolve_volume_documents(
             ex_path = exercise_doc_path(ex, english=english, root=base)
             if ex_path.is_file():
                 docs.append(_exercise_doc(ex))
+    if spec.get("include_capstones"):
+        already_has_cap = any(
+            d.get("file") == "capstones.md" or d.get("id") in {"capstones", "ex_capstones"}
+            for d in docs
+        )
+        cap_path = base / ("exercises_en" if english else "exercises") / "capstones.md"
+        if not already_has_cap and cap_path.is_file():
+            docs.append(_capstone_doc(cap_path))
     if not docs:
         raise ValueError(f"PDF volume {vol!r} resolved to 0 documents")
     return docs
@@ -2496,6 +2536,9 @@ def _build_all_doc_site_map(manifest: dict, *, english: bool = False, root: Path
         for ex in authored_exercise_docs(manifest):
             ex_path = exercise_doc_path(ex, english=is_en, root=base).resolve()
             site_map[ex_path] = f"{PUBLISHED_PAGES_BASE}{site_dir}/{ex['html']}"
+        cap_path = (base / ("exercises_en" if is_en else "exercises") / "capstones.md").resolve()
+        if cap_path.is_file() and cap_path not in site_map:
+            site_map[cap_path] = f"{PUBLISHED_PAGES_BASE}{site_dir}/capstones.html"
     return site_map
 
 
@@ -4224,12 +4267,20 @@ def build_combined_html_for_edition(
     )
     cutoff = edition_cutoff_date(cfg)
     style_text = f"{PDF_CSS}\n{extra_css}" if extra_css else PDF_CSS
-    n_labs = len(authored_labs(cfg))
-    n_sims = len([s for s in cfg.get("micro_simulators", []) if s.get("authored")])
+    v3_on = is_v3_active(cfg)
+    retired_names = {Path(k).name for k in retired_lab_redirects(cfg).keys()} if v3_on else set()
+    n_labs = len([l for l in authored_labs(cfg) if Path(str(l.get("file") or "")).name not in retired_names])
+    n_sims = len(
+        [
+            s
+            for s in cfg.get("micro_simulators", [])
+            if s.get("authored") and Path(str(s.get("file") or "")).name not in retired_names
+        ]
+    )
     n_ch = sum(1 for d in docs if d["kind"] == "chapter")
     n_hb = sum(1 for d in docs if d["kind"] == "handbook")
     n_ex = sum(1 for d in docs if d["kind"] == "exercise")
-    v3_on = is_v3_active(cfg)
+    n_cap = sum(1 for d in docs if d["kind"] == "capstone")
     edition_label_en = "EDITION 3.0 · HARDCOVER A4 PRINT" if v3_on else "EDITION 2.0 · HARDCOVER A4 PRINT"
     edition_label_zh = "EDITION 3.0 · A4 精装出版级" if v3_on else "EDITION 2.0 · A4 精装出版级"
     cover_classes = f"cover cover--{vol} cover--{vol_slug}" if vol_slug != vol else f"cover cover--{vol}"
@@ -4242,6 +4293,8 @@ def build_combined_html_for_edition(
             scope_parts.append(f"{n_hb} source-code handbooks")
         if n_ex:
             scope_parts.append(f"{n_ex} exercise workbooks")
+        if n_cap:
+            scope_parts.append("system-design capstones (16 CAPs)")
         scope_desc = " + ".join(scope_parts)
         cover_html = (
             f'<section class="{cover_classes}">\n'
@@ -4272,6 +4325,8 @@ def build_combined_html_for_edition(
             scope_parts.append(f"{n_hb} 篇源码实战手册")
         if n_ex:
             scope_parts.append(f"{n_ex} 册独立习题解析")
+        if n_cap:
+            scope_parts.append("16 道系统设计大题全集")
         scope_desc = " + ".join(scope_parts)
         cover_html = (
             f'<section class="{cover_classes}">\n'
@@ -6187,8 +6242,14 @@ def validate_pdf_toc_page_numbers(
         p_idx: _extract_right_column_numbers(reader.pages[p_idx], right_x_min=right_x_min)
         for p_idx in toc_page_indices
     }
-    if 1 in toc_page_indices and len(tokens_by_page.get(1, [])) == 0:
-        raise AssertionError("Page 2 (index 1) has 0 stamped right-column TOC page numbers")
+    toc_pages_with_links = sorted(
+        {p_idx for links in grouped_links.values() for p_idx, *_ in links}
+    )
+    first_toc_page = toc_pages_with_links[0] if toc_pages_with_links else (1 if 1 in toc_page_indices else None)
+    if first_toc_page is not None and len(tokens_by_page.get(first_toc_page, [])) == 0:
+        raise AssertionError(
+            f"Page {first_toc_page + 1} (index {first_toc_page}) has 0 stamped right-column TOC page numbers"
+        )
 
     matched_tokens: dict[int, set[int]] = {p_idx: set() for p_idx in toc_page_indices}
     verified: dict[str, int] = {}
@@ -7606,13 +7667,20 @@ def update_pdf_manifest_entry(
         item for item in existing.get("volumes", []) if isinstance(item, dict)
     ]
 
+    mode_val = pdf_delivery_mode(manifest) if isinstance(manifest, dict) else "local"
+
     def _upsert(entry_id: str, target_path: Path, role: str) -> None:
+        existing_match = next(
+            (cur for cur in volumes_list if cur.get("id") == entry_id or cur.get("file") == target_path.name),
+            None,
+        )
         record = {
             "id": entry_id,
             "file": target_path.name,
             "path": f"dist/{target_path.name}",
             "lang": lang_code,
             "volume": vol,
+            "slug": vol_slug,
             "role": role,
             "title": full_title,
             "bytes": file_size,
@@ -7623,6 +7691,12 @@ def update_pdf_manifest_entry(
             "build_date": identity.build_date,
             "creator": creator_tool,
         }
+        if isinstance(existing_match, dict):
+            for url_key in ("release_url", "download_url", "url"):
+                if existing_match.get(url_key):
+                    record[url_key] = existing_match[url_key]
+        if mode_val == "release-manifest" and not any(record.get(k) for k in ("release_url", "download_url", "url")):
+            record["release_url"] = f"{REPO_HOME_URL}/releases/latest/download/{target_path.name}"
         for idx, cur in enumerate(volumes_list):
             if cur.get("id") == entry_id or cur.get("file") == target_path.name:
                 volumes_list[idx] = record
@@ -7633,7 +7707,6 @@ def update_pdf_manifest_entry(
     if sync_default_path is not None and sync_default_path.is_file():
         _upsert(f"{lang_code}-default", sync_default_path, "compat_default")
 
-    mode_val = pdf_delivery_mode(manifest) if isinstance(manifest, dict) else "local"
     edition_val = "3.0" if is_v3_active(manifest) else str(existing.get("edition") or "2.1.0-baseline")
     payload = {
         "schema_version": str(existing.get("schema_version") or "3.0"),

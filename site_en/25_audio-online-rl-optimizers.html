@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html" class="active">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-notation-quick-referenc">Core Chapter Notation Quick Reference</a></li>
+<li><a href="#sec-25-1">25.1 Zero-Barrier Policy Gradient Ramp: From Blindfolded Free Throws to Critic-Free Optimization</a></li>
+<li><a href="#sec-25-1-1">25.1.1 Why Offline SFT Memorizes Reference Answers While Online RL Takes Its Own Shots</a></li>
+<li><a href="#sec-25-1-2">25.1.2 Subtracting a Baseline to Cut Variance: From Praising Everyone to Ranking 4 Exam Papers</a></li>
+<li><a href="#sec-25-1-3">25.1.3 Importance Sampling Ratios and PPO Clipping: Holding the Reins on Reused Rollouts</a></li>
+<li><a href="#sec-25-1-4">25.1.4 Why Long-Audio Reasoning Drops the Critic: Six Knobs in One Master Equation</a></li>
+<li><a href="#sec-25-2">25.2 Schulman KL Estimators and the .detach() Autograd Trap First</a></li>
+<li><a href="#sec-25-2-1">25.2.1 Production Takeaway First: Autodiff on k3 vs Forgetting .detach() Inside Advantage</a></li>
+<li><a href="#sec-25-2-2">25.2.2 Why Direct Autodiff on k3 Yields Exact Forward KL</a></li>
+<li><a href="#sec-25-2-3">25.2.3 Engineering Policy Choice and a Crucial Audio Warning: KL Cannot Cure &quot;Auditory Blindness&quot;</a></li>
+<li><a href="#sec-25-3">25.3 Four Flagship RLVR Optimizers: One Failure Mode, One Scalpel</a></li>
+<li><a href="#sec-25-3-1">25.3.1 GRPO: Critic-Free Starting Point and Four Hidden Failure Modes</a></li>
+<li><a href="#sec-25-3-2">25.3.2 DAPO: Clip-Higher, Dynamic Sampling, and Token-Level Global Loss</a></li>
+<li><a href="#sec-25-3-3">25.3.3 Dr. GRPO: Removing Length and Standard-Deviation Bias for Unbiased Gradients</a></li>
+<li><a href="#sec-25-3-4">25.3.4 GSPO: Sequence Geometric-Mean Ratio and the 4e-4 Narrow Window That Saves Sparse MoE</a></li>
+<li><a href="#sec-25-4">25.4 [Advanced · Optional] CISPO, SAPO, and G35 Six-Optimizer Numerical Benchmarks</a></li>
+<li><a href="#sec-25-4-1">25.4.1 CISPO: Clip the Importance Weight Without Severing the Log-Probability Gradient</a></li>
+<li><a href="#sec-25-4-2">25.4.2 SAPO: Separating the Surrogate Factor, Soft-Gate Derivative, and Asymmetric Temperatures</a></li>
+<li><a href="#sec-25-4-3">25.4.3 Live G35 Kernel Verification: Exact Numbers Under Three Stress Scenarios</a></li>
+<li><a href="#sec-25-5">25.5 Three-Distribution Off-Policy Drift, Reward Hacking, and the toy09 Audible Guardrail</a></li>
+<li><a href="#sec-25-5-1">25.5.1 Three-Distribution Off-Policy Drift: The Hidden Rift Across Actor, Rollout Engine, and Reference</a></li>
+<li><a href="#sec-25-5-2">25.5.2 Dissecting Reward Hacking and the toy09 10-Second Audible Defense</a></li>
+<li><a href="#sec-25-6">25.6 Async Rollout Engines, Single-GPU A800 VRAM Accounting, and the Six-Axis Auto-Trip Panel</a></li>
+<li><a href="#sec-25-6-1">25.6.1 Audio Async Rollout: Eliminating Straggler Bubbles and Sharing Audio Prefill KV</a></li>
+<li><a href="#sec-25-6-2">25.6.2 Single-GPU 1×A800 (80 GiB, sm_80) Exact Four-Part VRAM Ledger and r03 Verification</a></li>
+<li><a href="#sec-25-6-3">25.6.3 Six-Axis Online RL Auto-Trip Panel and Falsifiable Failure Ledger</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/25_audio-online-rl-optimizers.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</span>
+      <span class="lang-pill">
+        <a href="../site/25_audio-online-rl-optimizers.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</h1>
+<blockquote>
+<p><strong>Vol.4 Online RL Positioning (Part I · Thinker Algorithms and Asynchronous Engines)</strong>: After multimodal pretraining and offline supervised or preference alignment, a model imitates reference answers fluently yet remains capped by static dataset ceilings during multi-step acoustic reasoning, active auditory tool use, and real-time turn-taking. This chapter focuses 100% on the mathematical engine and systems architecture behind Thinker-side online reinforcement learning (Online RL). We begin with a beginner-friendly policy-gradient ramp (§25.1), neutralize the subtle Schulman <code>KL k_3</code> autograd sign-reversal trap (§25.2), dissect six critic-free RLVR optimizers against live <code>G35</code> runs (§25.3–§25.4), and finish with three-distribution off-policy drift, reward-hacking defenses (§25.5), single-GPU <code>1×A800 (80 GiB, sm_80)</code> VRAM accounting, and a six-axis auto-trip panel (§25.6).</p>
+<ul>
+<li><strong>Dual-Track Routing (<code>Skip-to-Delta</code>)</strong>: Algorithm engineers already fluent in PPO and standard GRPO can skip the §25.1 policy-gradient ramp and jump straight to the <code>KL k_3</code> autograd reversal proof (§25.2), the six RLVR optimizer failure modes with <code>G35</code> verification (§25.3–§25.4), and three-distribution off-policy drift plus single-GPU A800 VRAM accounting (§25.5–§25.6). Beginners without an RL background and speech engineers should read §25.1–§25.3 sequentially; §25.4 is marked <code>[Advanced · Optional]</code> and can wait for a second pass.</li>
+<li><strong>Prerequisite Self-Check (3 Questions)</strong>: (1) How do cross-entropy loss and gradient descent update weights by raising the log-probability of target tokens? (2) How do you estimate memory for LoRA adapters and BF16 model weights? (3) Why does a sparse Mixture-of-Experts (MoE) router assign adjacent tokens to different experts (<a href="12_omni-backbone-tmrope-deltanet.html">Vol.2 Chapter 12 §12.4</a>)?</li>
+<li><strong>Time Budget</strong>: Policy-gradient intuition, six-optimizer selection, and VRAM ledger <strong>25 min</strong> | Full <code>KL k_3</code> direction proof and hand-worked optimizer checks <strong>75 min</strong> | Running <code>G35</code>, <code>toy09</code>, <code>r03</code>, and <code>Lab 5</code> <strong>35 min</strong>.</li>
+<li><strong>Kernels, Recipes, and Interactive Labs</strong>: Verified directly against the pure-NumPy kernel <a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35_six_rlvr_kl_k3.py</code></a>, the 10-second audible micro-toy <a href="../codes/toys/toy09_grpo_chanting.py"><code>toy09_grpo_chanting.py</code></a>, the single-GPU A800 recipe <a href="../codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py"><code>r03_qwen_omni_grpo_mgrd_a800.py</code></a>, and the offline interactive workbench <a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en">Lab 5: Audio RL and Prosody Alignment Lab</a>.</li>
+</ul>
+</blockquote>
+<p>Two real production training failures immediately expose the core engineering tension of this chapter. In the first incident, an algorithm team ported standard text-LLM online reinforcement learning straight into an audio-understanding model. Overnight test accuracy jumped by <code>12</code> percentage points; the next morning, an ablation replaced every input waveform with pure silence, yet the model still wrote a 300-word reasoning trace and guessed the exact same answer. In the second incident, a team moved the same token-level clipping recipe onto a <code>30B-A3B</code> sparse MoE speech backbone. By step <code>40</code>, gradient norms spiked by two orders of magnitude and generation collapsed into gibberish.</p>
+<p>Both incidents point to one underlying reality: offline supervised fine-tuning (SFT) and offline preference optimization (DPO/SimPO) only teach a model to recite static corpora. Enabling an audio Thinker to explore acoustic reasoning chains and self-correct misheard cues requires online RL. Yet dropping text-domain defaults onto long multimodal chains of thought and sparse MoE backbones uncovers four hidden mines: autograd direction reversal, length and difficulty bias, routing spikes, and sampling-engine off-policy drift. This chapter defuses each mine in turn, starting from intuitive policy gradients and ending with a critic-free RLVR engine that runs cleanly on a single <code>1×A800 (80 GiB)</code>.</p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Full Definitions and Four Audio Rules in the Vol.5 Evaluation Chapter)</strong></p>
+<ul>
+<li><strong>Group Rewards vs Single-Metric Traps</strong>: External RL verifiers such as accuracy, <code>1 - WER</code>, or <code>tIoU</code> are task proxy signals. A rising proxy score never guarantees better perceived audio quality or genuine auditory comprehension; pair every run with counterfactual audio-masking probes and matched human blind listening.</li>
+<li><strong>Off-Policy Lag and Distribution Boundaries</strong>: Quantization differences, fused kernels, and async weight lag between the rollout engine (<code>vLLM/SGLang</code>) and the training stack (<code>FSDP/DeepSpeed</code>) create off-policy drift. Always report off-policy lag steps alongside policy-entropy curves.</li>
+<li><strong>Binary Memory vs Decimal Bandwidth Units (<code>N7</code>)</strong>: Report weights, activations, logits, and KV caches in binary <code>KiB / MiB / GiB</code>, and NIC or HBM bandwidth in decimal <code>GB/s / TB/s</code>, to avoid overestimating single-GPU concurrency or batch budgets.</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-notation-quick-referenc">Core Chapter Notation Quick Reference</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Appears</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$x = (\mathbf{X}_a, q),\ y_j,\ L_j$</td>
+<td>Prompt combining audio features and query, $j$-th sampled trajectory, and token length $\lvert y_j\rvert$</td>
+<td>§25.1.1</td>
+</tr>
+<tr>
+<td>$\pi_\theta,\ \pi_{\mathrm{old}},\ \pi_{\mathrm{rollout}},\ \pi_{\mathrm{ref}}$</td>
+<td>Active policy, previous snapshot, async inference rollout policy, and frozen reference policy</td>
+<td>§25.1.3</td>
+</tr>
+<tr>
+<td>$R(x, y_j),\ b(x),\ \hat{A}_j,\ \mu_R,\ \sigma_R$</td>
+<td>Trajectory scalar return, baseline, group relative advantage, group mean, and population std (<code>ddof=0</code>)</td>
+<td>§25.1.2</td>
+</tr>
+<tr>
+<td>$\rho_{j,t}(\theta),\ s_j(\theta),\ \varepsilon_{\mathrm{low}},\ \varepsilon_{\mathrm{high}}$</td>
+<td>Token importance ratio, GSPO sequence geometric-mean ratio, and asymmetric clip bounds</td>
+<td>§25.1.3</td>
+</tr>
+<tr>
+<td>$k_1,\ k_2,\ k_3,\ \beta_{\mathrm{KL}},\ \operatorname{sg}[\cdot]$</td>
+<td>Schulman KL estimators, KL penalty weight, and stop-gradient operator (<code>.detach()</code>)</td>
+<td>§25.2.1</td>
+</tr>
+<tr>
+<td>$f(\rho),\ f'(\rho),\ \tau_{\mathrm{sapo}}^+,\ \tau_{\mathrm{sapo}}^-$</td>
+<td>SAPO smooth surrogate factor, soft-gate derivative weight, and asymmetric positive/negative temperatures</td>
+<td>§25.4.2</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-25-1">25.1 Zero-Barrier Policy Gradient Ramp: From Blindfolded Free Throws to Critic-Free Optimization</h2>
+<p>Readers arriving from speech signal processing or pure supervised fine-tuning often stall when they hit jargon like "Markov decision process," "value function," and "importance sampling." In language models and audio Thinkers, however, the core accounting of online reinforcement learning is no harder than adjusting your wrist force based on whether a free throw went in. This section walks the four-step intuition ladder cleanly before introducing any specialized RLVR variant.</p>
+<h3 id="sec-25-1-1">25.1.1 Why Offline SFT Memorizes Reference Answers While Online RL Takes Its Own Shots</h3>
+<p>Imagine coaching a blindfolded beginner to shoot free throws. Offline supervised fine-tuning (SFT) grabs the beginner's arm and guides it along a single "reference arc" a thousand times until every joint angle matches the demonstration. That works well on textbook drills, yet under unfamiliar distances or crosswinds—such as heavy room reverberation, overlapping speech, or multi-hop acoustic reasoning—the learner has never tested a shot on their own. One tiny early slip compounds along exposure bias until the entire trajectory misses wide.</p>
+<p>Online reinforcement learning replaces hand-holding with a different rule: the coach steps back and lets the learner take <code>4</code> independent shots at the same hoop, corresponding to sampling <code>4</code> candidate responses $y_1, y_2, y_3, y_4$ for one audio prompt. The coach never prescribes finger angles; instead, a verifiable scoreboard flashes <code>+1</code> for a make and <code>0</code> for a miss. The update rule fits in one sentence: <strong>raise the probability of muscle patterns that scored, and lower the probability of patterns that missed</strong>. Over hundreds of rounds, the player discovers robust arcs that the coach never wrote down.</p>
+<p>Inside an audio language model, this blindfolded free-throw loop maps directly onto a finite-horizon sequential decision process. Given audio features $\mathbf{X}_a$ and user query $q$ forming prompt $x = (\mathbf{X}_a, q)$, the model observes prefix state $s_t = (x, y_{\lt t})$ at step $t$ and samples token action $y_t$ from its Softmax policy $\pi_\theta(y_t \mid s_t)$. Once the complete answer $y = (y_1, \dots, y_L)$ finishes, an external programmatic verifier—such as an answer matcher, temporal IoU scorer, or acoustic consistency checker—returns a scalar reward $R(x, y)$. Even when the verifier uses non-differentiable string matching or discrete counts, the log-derivative identity $\nabla_\theta \pi_\theta = \pi_\theta \nabla_\theta \ln \pi_\theta$ multiplies that scalar directly onto the trajectory log-probability gradient, yielding the classic <strong>REINFORCE policy gradient</strong>:</p>
+<p id="eq-25-1" class="equation-anchor">$$
+\pi_\theta(y \mid x) = \prod_{t=1}^{L} \pi_\theta\!\left(y_t \mid x, y_{\lt t}\right),
+\qquad
+\nabla_\theta \mathcal{J}_{\mathrm{PG}}(\theta)
+= \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)}\!\left[
+R(x, y) \sum_{t=1}^{L} \nabla_\theta \ln \pi_\theta\!\left(y_t \mid x, y_{\lt t}\right)
+\right]
+\tag{25-1}
+$$</p>
+<p>Here, $\mathcal{J}_{\mathrm{PG}}(\theta) = \mathbb{E}_{y \sim \pi_\theta}[R(x, y)]$ denotes the expected return objective, $L = \lvert y\rvert$ represents the generated answer length, and $y_{\lt t}$ is the prefix of tokens generated before step $t$.</p>
+<p><a class="eq-ref" href="#eq-25-1">Equation (25-1)</a> has a remarkably clear operational reading. Ordinary SFT cross-entropy multiplies the reference answer's $\nabla_\theta \ln \pi_\theta$ by a fixed constant <code>+1</code> to push its likelihood up. REINFORCE instead multiplies the model's <strong>own sampled answer</strong> gradient $\nabla_\theta \ln \pi_\theta$ by verifier score $R(x, y)$: high scores act like "positive SFT" that reinforces the trajectory, while negative scores act like "reverse SFT" that pushes it away.</p>
+<figure id="fig-123" class="book-figure"><a class="figure-original" href="../figures_en/fig123_concept_audio_rl_taxonomy.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25-1: Two-dimensional mechanism taxonomy of audio reinforcement learning and preference optimization across sampling mode and credit granularity" src="../figures_en/fig123_concept_audio_rl_taxonomy.png" /></a><figcaption>Figure 25-1: Two-dimensional mechanism taxonomy of audio reinforcement learning and preference optimization across sampling mode and credit granularity</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-123">Figure 25-1</a> organizes audio alignment methods along "offline static vs online exploration" (horizontal axis) and "black-box advantage vs fine-grained mask/straight-through/continuous-flow credit" (vertical axis). This chapter builds the online policy optimization engine on the right half; Chapter 26 connects that engine to counterfactual gating, acoustic tools, and full-duplex critical windows in the upper-right quadrant.</em></p>
+<h3 id="sec-25-1-2">25.1.2 Subtracting a Baseline to Cut Variance: From Praising Everyone to Ranking 4 Exam Papers</h3>
+<p>Multiplying raw return $R(x, y)$ directly onto log-probability gradients hits an immediate snag. Suppose an audio verifier scores answers between <code>90</code> and <code>100</code>: answer A scores <code>100</code> and answer B scores <code>90</code>. Because both returns are positive, REINFORCE pushes up the probabilities of both A and B, merely pushing A slightly faster. Worse still, a huge positive offset inflates gradient variance across random rollouts, turning the training curve into jagged noise.</p>
+<p>The fix is surprisingly simple: subtract a response-independent <strong>baseline</strong> $b(x)$ from every score on the same prompt, turning raw scores into relative <strong>advantages</strong> $A(x, y) = R(x, y) - b(x)$:</p>
+<p id="eq-25-2" class="equation-anchor">$$
+\nabla_\theta \mathcal{J}_{\mathrm{PG}}(\theta)
+= \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)}\!\left[
+\bigl(R(x, y) - b(x)\bigr) \sum_{t=1}^{L} \nabla_\theta \ln \pi_\theta\!\left(y_t \mid x, y_{\lt t}\right)
+\right]
+\tag{25-2}
+$$</p>
+<p>Here, $b(x)$ denotes a scalar baseline depending solely on prompt $x$ and not on sampled answer $y$. Because probabilities across all candidate completions sum identically to <code>1</code>, their gradient satisfies $\sum_y \nabla_\theta \pi_\theta(y \mid x) = \nabla_\theta 1 = 0$. Therefore, subtracting any $y$-independent baseline adds $\mathbb{E}_{y \sim \pi_\theta}[b(x)\nabla_\theta \ln \pi_\theta] = b(x)\sum_y \nabla_\theta \pi_\theta = 0$—preserving the <strong>exact expected gradient direction</strong> while cutting gradient variance by orders of magnitude.</p>
+<p>A quick mental check on <code>4</code> exam papers makes this concrete. Given one audio prompt, the model writes <code>4</code> answers: <code>2</code> pass (<code>1</code> point each) and <code>2</code> fail (<code>0</code> points each). Taking the group mean $b(x) = (1 + 1 + 0 + 0) / 4 = 0.5$ turns raw scores into symmetric relative advantages <code>[+0.5, +0.5, -0.5, -0.5]</code>. Passing answers receive positive push, failing answers receive equal negative pull, and low-scoring mistakes are never accidentally reinforced.</p>
+<h3 id="sec-25-1-3">25.1.3 Importance Sampling Ratios and PPO Clipping: Holding the Reins on Reused Rollouts</h3>
+<p>Strict on-policy updates under <a class="eq-ref" href="#eq-25-2">Eq. (25-2)</a> invalidate every sampled answer the instant weights $\theta$ step once, forcing a brand-new audio forward pass and rollout. In audio language models, encoding waveforms and autoregressively decoding hundreds of reasoning tokens consume over <code>70%</code> of training wall-clock time. Discarding an entire batch of expensive audio rollouts after a single gradient step wastes too much compute.</p>
+<p>To reuse one rollout batch sampled from snapshot $\pi_{\mathrm{old}}$ across <code>2</code> to <code>4</code> minibatch gradient steps, statistics offers <strong>importance sampling</strong>: weight each token by the new-to-old probability ratio $\rho_t(\theta) = \pi_\theta(y_t \mid s_t) / \pi_{\mathrm{old}}(y_t \mid s_t)$. Yet if a rare token had old probability <code>0.02</code> and climbs to <code>0.30</code> after two updates, $\rho_t$ rockets to <code>15×</code> and blows up the weights. <strong>Proximal Policy Optimization (PPO)</strong> wraps $\rho_t$ inside a trust-region clip window $[1 - \varepsilon_{\mathrm{clip}},\, 1 + \varepsilon_{\mathrm{clip}}]$ (classic radius $\varepsilon_{\mathrm{clip}} = 0.20$) to form a pessimistic lower-bound surrogate:</p>
+<p id="eq-25-3" class="equation-anchor">$$
+\rho_t(\theta) = \frac{\pi_\theta\!\left(y_t \mid x, y_{\lt t}\right)}{\pi_{\mathrm{old}}\!\left(y_t \mid x, y_{\lt t}\right)},
+\qquad
+\mathcal{L}^{\mathrm{clip}}_t(\theta)
+= \min\!\Bigl(\rho_t(\theta)\,\hat{A}_t,\;\operatorname{clip}\!\bigl(\rho_t(\theta),\, 1 - \varepsilon_{\mathrm{clip}},\, 1 + \varepsilon_{\mathrm{clip}}\bigr)\,\hat{A}_t\Bigr)
+\tag{25-3}
+$$</p>
+<p>Here, $\rho_t(\theta)$ denotes the token-level importance ratio at step $t$, $\hat{A}_t$ represents the step advantage estimate, and $\operatorname{clip}(u, a, b) = \min(\max(u, a), b)$ is the clamping operator.</p>
+<p><strong>Quick Check on the Two Faces of PPO Clipping</strong>: Let $\varepsilon_{\mathrm{clip}} = 0.20$, giving clip band <code>[0.80, 1.20]</code>. When a trajectory succeeds ($\hat{A}_t = +1$) and one token ratio spikes to <code>1.50</code>, $\min(1.50, 1.20) = 1.20$ caps the surrogate—the constant has zero gradient with respect to $\theta$, safely halting runaway growth. Yet when a trajectory fails ($\hat{A}_t = -1$) and a token ratio drifts up to <code>1.50</code> due to shared updates, comparing two negative numbers yields $\min(-1.50, -1.20) = -1.50$: the outer $\min$ selects the <strong>unclipped, more negative branch</strong>! PPO clipping therefore fails to bound right-tail spikes on negative-advantage trajectories, explaining why a single MoE routing jump can smash weights in one step.</p>
+<h3 id="sec-25-1-4">25.1.4 Why Long-Audio Reasoning Drops the Critic: Six Knobs in One Master Equation</h3>
+<p>Classic PPO computes per-token baselines $b(s_t)$ by training a separate <strong>value network (Critic)</strong> matching the Actor in parameter count. On a <code>7B</code> to <code>30B</code> audio Thinker generating <code>2,048</code> to <code>4,096</code> reasoning tokens, a Critic triggers three structural failures. First, memory doubles: storing Actor, Critic, Reference, and Reward weights plus optimizer states overflows a single <code>80 GiB</code> GPU immediately. Second, cold-start variance explodes: audio reasoning yields one sparse outcome reward at the final token, so the Critic spends hundreds of early steps guessing intermediate token values and distorting policy updates. Third, multimodal non-stationarity means the Critic struggles to track simultaneous shifts in the audio frontend and language trunk.</p>
+<p>Since the group mean across <code>4</code> sampled answers already serves as an unbiased baseline, why keep a Critic at all? That insight powers the modern critic-free RLVR family starting with GRPO (<code>arXiv:2402.03300</code>)—spanning GRPO, DAPO, Dr. GRPO, GSPO, CISPO, and SAPO. Before dissecting each optimizer, one master equation unifies the entire chapter into <strong>six tunable knobs</strong>:</p>
+<p id="eq-25-4" class="equation-anchor">$$
+\nabla_\theta \mathcal{J}_{\mathrm{master}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\} \sim \pi_{\mathrm{samp}}}\!\left[
+\sum_{t \in \mathcal{M}(y_j)}
+\underbrace{w_{j,t}(\theta)}_{\mathrm{Gate\ Weight}}
+\cdot
+\underbrace{A_j(x, y_j)}_{\mathrm{Relative\ Adv}}
+\cdot
+\underbrace{\nabla_\theta \ln \pi_\theta\!\left(y_{j,t} \mid x, y_{j,\lt t}\right)}_{\mathrm{LogProb\ Grad}}
+\right]
+- \beta_{\mathrm{KL}}\, \nabla_\theta D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)
+\tag{25-4}
+$$</p>
+<p>Here, $\pi_{\mathrm{samp}}$ denotes the actual rollout sampling distribution, $\mathcal{M}(y_j)$ is the active token mask receiving policy gradients, $w_{j,t}(\theta)$ represents the trust-region gating weight, $A_j(x, y_j)$ is trajectory-level relative advantage, and $\beta_{\mathrm{KL}} \ge 0$ controls anchoring to reference policy $\pi_{\mathrm{ref}}$. Every optimizer in this chapter simply adjusts how $A_j$ is normalized, how $w_{j,t}$ clips or decays, how $\mathcal{M}(y_j)$ filters groups, and how the trailing KL term is differentiated.</p>
+<figure id="fig-svg_ch13_grpo_diffro" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch13_grpo_diffro.svg" title="Open full-size figure"><img alt="Figure 25-2: Group-relative critic-free advantage construction and trust-region clipping window schematic" src="../figures_en/svg/svg_ch13_grpo_diffro.svg" /></a><figcaption>Figure 25-2: Group-relative critic-free advantage construction and trust-region clipping window schematic</figcaption></figure>
+<p><em>Figure 25-2(a) illustrates critic-free optimization: sampling $G = 4$ trajectories per prompt computes relative advantages $\hat{A}_j$ directly from group mean and population standard deviation. Panel (b) marks active vs clipped bands inside $1 \pm \varepsilon$; the differentiable straight-through and continuous-flow branches on the right are covered in Chapter 26's boundary box.</em></p>
+<p>Removing the Critic cuts static memory in half, yet we still attach a KL leash at the end of <a class="eq-ref" href="#eq-25-4">Eq. (25-4)</a> to stop online updates from corrupting fluent listening and language skills. Ironically, that innocent-looking KL regularizer hides the most common silent autograd bug in production RL codebases.</p>
+<hr />
+<h2 id="sec-25-2">25.2 Schulman KL Estimators and the <code>.detach()</code> Autograd Trap First</h2>
+<p>Summing exact KL divergence across a <code>152k</code>-token vocabulary at every decoding step would blow out memory storing full probability tensors. Almost every open-source RL framework therefore uses Monte Carlo estimators evaluated solely on sampled tokens—specifically John Schulman's $k_1, k_2, k_3$ estimators. Nearly every GRPO tutorial recommends $k_3$ because it is strictly non-negative and low-variance near $\pi_{\mathrm{ref}}$. Yet dropping <code>k3</code> straight into a PyTorch loss triggers a silent calculus direction reversal.</p>
+<h3 id="sec-25-2-1">25.2.1 Production Takeaway First: Autodiff on <code>k3</code> vs Forgetting <code>.detach()</code> Inside Advantage</h3>
+<p>Let us state the engineering rule up front, then prove the calculus line by line. Define the per-step reference-minus-policy log-ratio $\Delta_t = \ln \pi_{\mathrm{ref}}(y_t) - \ln \pi_\theta(y_t)$ and probability ratio $r_t = \exp(\Delta_t) = \pi_{\mathrm{ref}}(y_t) / \pi_\theta(y_t)$. Schulman's three estimators read:</p>
+<p id="eq-25-5" class="equation-anchor">$$
+k_1(r_t) = -\ln r_t = \ln \frac{\pi_\theta(y_t)}{\pi_{\mathrm{ref}}(y_t)},
+\qquad
+k_2(r_t) = \frac{1}{2}\bigl(\ln r_t\bigr)^2,
+\qquad
+k_3(r_t) = r_t - \ln r_t - 1 \ge 0
+\tag{25-5}
+$$</p>
+<p>Here, $r_t = \pi_{\mathrm{ref}}(y_t) / \pi_\theta(y_t) > 0$ denotes the reference-to-policy probability ratio at sampled token $y_t$. By the elementary convexity bound $e^u - u - 1 \ge 0$ (zero iff $r_t = 1$), $k_3$ is non-negative at every sample. Taking expectation under $y \sim \pi_\theta$ gives $\mathbb{E}_{y \sim \pi_\theta}[\pi_{\mathrm{ref}}(y)/\pi_\theta(y)] = \sum_y \pi_{\mathrm{ref}}(y) = 1$, so $\mathbb{E}_{y \sim \pi_\theta}[k_3(r)] = D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\mathrm{ref}})$. As a <strong>scalar value estimator</strong>, $k_3$ is strictly unbiased for reverse KL.</p>
+<p>However, <strong>an unbiased value estimate for reverse KL does not mean calling <code>.backward()</code> on <code>k3</code> produces the reverse-KL gradient</strong>. Three common PyTorch patterns behave very differently:</p>
+<pre><code class="language-python"># logp_theta requires_grad=True; logp_ref is frozen; log_ratio = logp_ref - logp_theta
+r = torch.exp(log_ratio)
+k3 = r - log_ratio - 1.0  # scalar expectation == D_KL(pi_theta || pi_ref)
+
+# [Pattern A: Direct autodiff as a standalone loss term]
+# Exact expected gradient equals FORWARD KL: d/dtheta D_KL(pi_ref || pi_theta)!
+loss_forward_kl = policy_loss + beta_kl * k3.mean()
+
+# [Pattern B: Exact reverse-KL optimization] -&gt; MUST use .detach() to stop gradient!
+# Variant B1 (score function): E[sg(log(pi_theta / pi_ref)) * log pi_theta]
+loss_reverse_kl_score = policy_loss + beta_kl * ((-log_ratio).detach() * logp_theta).mean()
+# Variant B2 (full Leibniz product rule): k3 + sg(k3) * log pi_theta
+loss_reverse_kl_leibniz = policy_loss + beta_kl * (k3 + k3.detach() * logp_theta).mean()
+
+# [DANGEROUS BUG C: Subtracting un-detached k3 inside Advantage before multiplying logp_theta]
+# adv_bad = adv_raw - beta_kl * k3  # &lt;-- missing .detach()!
+# loss_bad = -(adv_bad * logp_theta).mean()
+# Consequence: autodiff differentiates k3 inside adv_bad and multiplies by logp_theta!
+# Because logp_theta is always negative (typically -2 to -10), the extra term both
+# amplifies gradient magnitude and INVERTS THE KL SIGN, pushing pi_theta away from pi_ref!
+</code></pre>
+<p>Those fifteen lines of code prevent two of the stealthiest bugs in online RL. First, adding <code>k3</code> straight into the loss (Pattern A) runs cleanly with a smooth loss curve, yet actually minimizes <strong>forward KL</strong> $D_{\mathrm{KL}}(\pi_{\mathrm{ref}} \,\|\, \pi_\theta)$ (mode-covering, diversity-preserving) rather than <strong>reverse KL</strong> $D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\mathrm{ref}})$ (mode-seeking, locking onto high-confidence peaks). Second, subtracting KL as a per-token reward penalty $\tilde{A}_t = \hat{A}_t - \beta_{\mathrm{KL}} k_{3,t}$ without calling <code>.detach()</code> on <code>k3</code> (Bug C) differentiates <code>k3</code> inside the product $\tilde{A}_t \ln \pi_\theta$ and multiplies by negative $\ln \pi_\theta$, flipping the KL gradient sign and destabilizing training.</p>
+<h3 id="sec-25-2-2">25.2.2 Why Direct Autodiff on <code>k3</code> Yields Exact Forward KL</h3>
+<p>Three zero-skip calculus steps reveal the mechanism. In Monte Carlo rollouts, sampled tokens $y \sim \pi_\theta$ are discrete constants once generated, so PyTorch autodiff treats the sampling distribution as frozen ($\operatorname{sg}[\pi_\theta]$) and differentiates only the explicit $\theta$ inside $k_3(r(y; \theta))$. Applying the full Leibniz product rule to $\nabla_\theta \mathbb{E}_{y \sim \pi_\theta}[k_3(r)]$ produces two terms:</p>
+<p id="eq-25-6" class="equation-anchor">$$
+\nabla_\theta D_{\mathrm{KL}}\!\left(\pi_\theta \,\|\, \pi_{\mathrm{ref}}\right)
+= \nabla_\theta \sum_y \pi_\theta(y)\, k_3\!\bigl(r(y)\bigr)
+= \underbrace{\mathbb{E}_{y \sim \operatorname{sg}[\pi_\theta]}\!\left[\nabla_\theta k_3\!\bigl(r(y)\bigr)\right]}_{\mathrm{Path\ Term\ (direct\ autodiff\ on\ } k_3\mathrm{)}}
++ \underbrace{\mathbb{E}_{y \sim \operatorname{sg}[\pi_\theta]}\!\left[\operatorname{sg}\!\bigl[k_3(r(y))\bigr]\,\nabla_\theta \ln \pi_\theta(y)\right]}_{\mathrm{Score\ Function\ Term}}
+\tag{25-6}
+$$</p>
+<p>Here, $\operatorname{sg}[\cdot]$ denotes the stop-gradient operator. Now evaluate the first term (direct autodiff on <code>k3</code>) explicitly. Because $\nabla_\theta r = \nabla_\theta(\pi_{\mathrm{ref}} / \pi_\theta) = -r\,\nabla_\theta \ln \pi_\theta$ and $\nabla_\theta(-\ln r) = +\nabla_\theta \ln \pi_\theta$, adding them yields $\nabla_\theta k_3(r) = (1 - r)\nabla_\theta \ln \pi_\theta$. Taking expectation under $y \sim \pi_\theta$ splits into two sums:</p>
+<p id="eq-25-7" class="equation-anchor">$$
+\begin{aligned}
+\mathbb{E}_{y \sim \operatorname{sg}[\pi_\theta]}\!\left[\nabla_\theta k_3\!\bigl(r(y)\bigr)\right]
+&= \sum_y \pi_\theta(y)\,\bigl(1 - r(y)\bigr)\,\nabla_\theta \ln \pi_\theta(y) \\
+&= \underbrace{\sum_y \pi_\theta(y)\,\nabla_\theta \ln \pi_\theta(y)}_{=\,\nabla_\theta \sum_y \pi_\theta(y)\,=\,0}
+ - \sum_y \pi_\theta(y)\,\frac{\pi_{\mathrm{ref}}(y)}{\pi_\theta(y)}\,\nabla_\theta \ln \pi_\theta(y) \\
+&= -\sum_y \pi_{\mathrm{ref}}(y)\,\nabla_\theta \ln \pi_\theta(y)
+ = \nabla_\theta \sum_y \pi_{\mathrm{ref}}(y)\,\ln\frac{\pi_{\mathrm{ref}}(y)}{\pi_\theta(y)}
+ = \nabla_\theta D_{\mathrm{KL}}\!\left(\pi_{\mathrm{ref}} \,\|\, \pi_\theta\right)
+\end{aligned}
+\tag{25-7}
+$$</p>
+<p>Here, the first sum vanishes identically by normalization, while $\pi_\theta(y)$ cancels in the second sum to recover the exact gradient of <strong>forward KL</strong> $D_{\mathrm{KL}}(\pi_{\mathrm{ref}} \,\|\, \pi_\theta)$. Sanity check at the degenerate limit: when $\pi_\theta = \pi_{\mathrm{ref}}$, we have $r(y) \equiv 1$ and both forward and reverse KL gradients vanish; once $\pi_\theta$ drifts away, the two directions diverge sharply.</p>
+<figure id="fig-svg_v3_v4_04_a800_rl_vram_kl_k3" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v4_04_a800_rl_vram_kl_k3.svg" title="Open full-size figure"><img alt="Figure 25-3: Schulman KL k3 autodiff direction reversal mechanism and single-GPU A800 online RL VRAM breakdown" src="../figures_en/svg/svg_v3_v4_04_a800_rl_vram_kl_k3.svg" /></a><figcaption>Figure 25-3: Schulman KL k3 autodiff direction reversal mechanism and single-GPU A800 online RL VRAM breakdown</figcaption></figure>
+<p><em>Figure 25-3 (left) contrasts direct <code>k3</code> autodiff (forward KL gradient) against <code>.detach()</code>-protected reverse KL paths (<code>k3 + k3.detach()*log pi</code> and <code>k1.detach()</code>), flagging the sign reversal when <code>.detach()</code> is omitted inside advantage subtraction. Panel (right) previews §25.6's single-GPU A800 (<code>80 GiB</code>, <code>G = 4, L = 2048</code>) VRAM stack.</em></p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>[Math Deep Dive] Exact Fraction Proof and G35 Kernel Verification on Binary Vocabulary [3/4, 1/4]</summary>
+<p>Consider a minimal binary policy governed by a single logit $z$: $\pi_\theta(z) = [\sigma_{\mathrm{sig}}(z),\, 1 - \sigma_{\mathrm{sig}}(z)]$, with uniform reference $\pi_{\mathrm{ref}} = [\frac{1}{2}, \frac{1}{2}]$. Evaluate at $\pi_\theta = [\frac{3}{4}, \frac{1}{4}]$ ($z_0 = \ln 3$):</p>
+<ol>
+<li>Compute ratios and weights: $r = [\frac{1/2}{3/4},\, \frac{1/2}{1/4}] = [\frac{2}{3},\, 2]$, so $1 - r = [+\frac{1}{3},\, -1]$.</li>
+<li>Compute log-probability derivatives with respect to $z$: $\frac{\partial \ln \pi_\theta(0)}{\partial z} = 1 - \frac{3}{4} = +\frac{1}{4}$ and $\frac{\partial \ln \pi_\theta(1)}{\partial z} = -\frac{3}{4}$.</li>
+<li>
+<p>Compute the expected direct-autodiff gradient of <code>k3</code>:</p>
+<p>$$
+   \frac{3}{4} \cdot \left(+\frac{1}{3}\right) \cdot \left(+\frac{1}{4}\right) + \frac{1}{4} \cdot (-1) \cdot \left(-\frac{3}{4}\right) = \frac{1}{16} + \frac{3}{16} = +\frac{4}{16} = +\frac{1}{4} = +0.25
+   $$
+4. Compare with exact forward KL gradient: $\frac{\partial}{\partial z} D_{\mathrm{KL}}(\pi_{\mathrm{ref}} \,\|\, \pi_\theta) = \pi_\theta(0) - \pi_{\mathrm{ref}}(0) = \frac{3}{4} - \frac{1}{2} = \mathbf{+0.25}$—an exact match.
+5. Compare with exact reverse KL gradient: $\frac{\partial}{\partial z} D_{\mathrm{KL}}(\pi_\theta \,\|\, \pi_{\mathrm{ref}}) = \frac{3}{4} \cdot \frac{1}{4} \cdot \bigl(\ln\frac{3}{2} - \ln\frac{1}{2}\bigr) = \frac{3}{16}\ln 3 \approx \mathbf{+0.2060}$.</p>
+</li>
+</ol>
+<p>Running <code>kl_k3_grad_check()</code> in <a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35_six_rlvr_kl_k3.py</code></a> with central finite differences confirms <code>fd_k3_autodiff_grad = +0.2500</code> matching analytic forward KL (<code>+0.2500</code>), while both the stop-gradient surrogate and the Leibniz form return <code>+0.2060</code> matching analytic reverse KL (<code>+0.2060</code>). When the policy sharpens to $\pi_\theta = [0.9, 0.1]$, forward KL gradient climbs to <code>+0.4000</code> while reverse KL gradient is only <code>+0.1978</code>—a <strong><code>2.02×</code></strong> discrepancy.</p>
+</details>
+<h3 id="sec-25-2-3">25.2.3 Engineering Policy Choice and a Crucial Audio Warning: KL Cannot Cure "Auditory Blindness"</h3>
+<p>Once the directions are transparent, picking a KL formulation is straightforward. If your task benefits from preserving exploration diversity—such as open-ended acoustic reasoning across multiple auditory cues—Pattern A (direct autodiff on <code>k3</code>) is fine. Simply record it honestly in logs as a forward-KL mode-covering constraint. Conversely, if your task demands tight suppression of low-probability hallucinations—such as strict voice instruction following or full-duplex safety anchoring—use Pattern B1 or B2 with <code>.detach()</code> for exact reverse KL.</p>
+<p>Keep one domain-specific warning firmly in mind for audio Thinkers: <strong>neither forward KL nor reverse KL cures the "silent-audio guessing" blindness from the chapter opening</strong>. The reason is simple: reference model $\pi_{\mathrm{ref}}$ itself was pretrained on massive text corpora before audio adaptation, so it carries strong text-prior habits. Cranking up $\beta_{\mathrm{KL}}$ pulls the policy right back toward guessing from text priors! Curing auditory blindness requires cutting off reward at the source via Chapter 26's counterfactual audio-masking gate (MGRD), not tightening the KL leash.</p>
+<p>With KL direction secured, we put standard GRPO on the track. Yet merely stretching one wrong exam answer to four times its original length exposes four structural defects—leading directly to the four flagship optimizers dissected next.</p>
+<hr />
+<h2 id="sec-25-3">25.3 Four Flagship RLVR Optimizers: One Failure Mode, One Scalpel</h2>
+<p>Modern critic-free optimizers are not isolated inventions; they form a clean causal chain where each fix uncovers the next scale-dependent bottleneck. <strong>GRPO</strong> removes the Critic yet introduces length bias, difficulty variance skew, and entropy collapse. <strong>DAPO</strong> adds asymmetric Clip-Higher bounds, dynamic tie filtering, and token-level global normalization. <strong>Dr. GRPO</strong> strips out both length and standard-deviation bias for unbiased gradients. At sparse-MoE scale, <strong>GSPO</strong> upgrades ratios to sequence geometric mean. Below we derive each step with hand-checkable counterexamples.</p>
+<h3 id="sec-25-3-1">25.3.1 GRPO: Critic-Free Starting Point and Four Hidden Failure Modes</h3>
+<p><strong>Group Relative Policy Optimization (GRPO, <code>arXiv:2402.03300</code>)</strong> samples $G$ trajectories $\{y_1, \dots, y_G\}$ for each audio prompt $x$, collects scalar verifier scores $\{R_1, \dots, R_G\}$, and standardizes them using the group mean and population standard deviation (<code>ddof=0</code>, since these $G$ draws constitute the full finite update group):</p>
+<p id="eq-25-8" class="equation-anchor">$$
+\mu_R = \frac{1}{G}\sum_{j=1}^{G} R_j,
+\qquad
+\sigma_R = \sqrt{\frac{1}{G}\sum_{j=1}^{G}\left(R_j - \mu_R\right)^2},
+\qquad
+\hat{A}_j = \frac{R_j - \mu_R}{\sigma_R + \delta_r}
+\tag{25-8}
+$$</p>
+<p>Here, $\mu_R$ and $\sigma_R$ denote the group return mean and population standard deviation across $G$ rollouts, and $\delta_r \approx 10^{-8}$ prevents division by zero. Broadcasting $\hat{A}_j$ to every token in trajectory $j$ inside PPO clipping plus a KL penalty gives the standard GRPO objective:</p>
+<p id="eq-25-9" class="equation-anchor">$$
+\mathcal{J}_{\mathrm{GRPO}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\}}\!\left[
+\frac{1}{G}\sum_{j=1}^{G}\frac{1}{L_j}\sum_{t=1}^{L_j}
+\left(
+\min\!\Bigl(\rho_{j,t}(\theta)\hat{A}_j,\;\operatorname{clip}\!\bigl(\rho_{j,t}(\theta), 1 - \varepsilon, 1 + \varepsilon\bigr)\hat{A}_j\Bigr)
+- \beta_{\mathrm{KL}}\, \widehat{D}_{\mathrm{KL}}^{(k_3)}
+\right)
+\right]
+\tag{25-9}
+$$</p>
+<p>Here, $L_j = \lvert y_j\rvert$ represents the length of trajectory $j$ and $\varepsilon = 0.20$ is the symmetric clipping radius.</p>
+<p>Though Eq. <a class="eq-ref" href="#eq-25-8">(25-8)</a> and <a class="eq-ref" href="#eq-25-9">(25-9)</a> look elegant, deploying them on real audio reasoning immediately triggers four failure modes:</p>
+<ol>
+<li><strong>Defect 1 · Diluted Penalties on Long Wrong Answers (Length Bias)</strong>: Take <code>4</code> exam papers with returns $R = [1, 1, 0, 0]$, giving $\mu_R = 1/2$, $\sigma_R = 1/2$, and $\hat{A} = [+1, +1, -1, -1]$. Suppose the two right answers and the <code>3</code>-rd short wrong answer have length $L = 2$, while the <code>4</code>-th long wrong answer rambles for $L = 8$ tokens. Plugging into $\frac{1}{G \cdot L_j}$ in <a class="eq-ref" href="#eq-25-9">Eq. (25-9)</a>: each wrong token in the short failure receives gradient weight $\frac{1}{4 \times 2} = \mathbf{\frac{1}{8}}$ (<code>-0.125</code>), whereas each wrong token in the long ramble gets diluted to $\frac{1}{4 \times 8} = \mathbf{\frac{1}{32}}$ (<code>-0.03125</code>)—<strong>rambling cuts the per-token penalty by <code>4×</code></strong>! Models quickly learn to pad uncertain answers with filler so wrong reasoning traces grow ever longer.</li>
+<li><strong>Defect 2 · Zero-Variance Tie Collapse and Difficulty Skew</strong>: Sampling $G$ rollouts on a binary audio prompt with pass rate $p$ yields all-pass ($p^G$) or all-fail ($(1-p)^G$) ties where $\sigma_R = 0$ and the policy surrogate gradient vanishes identically:</li>
+</ol>
+<p id="eq-25-10" class="equation-anchor">$$
+P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G,
+\qquad
+U_{\mathrm{eff}}(p, G) = 1 - p^G - (1 - p)^G
+\tag{25-10}
+$$</p>
+<p>Here, $P_{\mathrm{collapse}}$ denotes the probability of a zero-variance tie group and $U_{\mathrm{eff}}$ represents effective batch utilization. Quick check at <code>G = 8</code>: medium prompts ($p = 0.5$) waste only $2 \times 0.5^8 \approx \mathbf{0.8\%}$, whereas easy prompts ($p = 0.95$) collapse $0.95^8 \approx \mathbf{66.3\%}$ of the time—two-thirds of expensive audio rollouts do zero learning! Conversely, extreme prompts like <code>[1, 1, 1, 0]</code> or <code>[1, 0, 0, 0]</code> have smaller $\sigma_R = \sqrt{3}/4 \approx 0.433$ than medium prompts (<code>0.5</code>), so dividing by $\sigma_R$ magnifies gradients on outlier prompts and introduces hidden difficulty bias.</p>
+<ol start="3">
+<li><strong>Defect 3 · Symmetric Clipping Starves Low-Probability Exploration Tokens (Entropy Collapse)</strong>: Self-correction pivot tokens in audio reasoning—such as <code>"Wait"</code> or <code>"actually that was a siren"</code>—often start with probability <code>0.01</code>. Symmetric cap <code>1 + 0.20 = 1.20</code> lets them reach at most <code>0.012</code> per update before gradients zero out, whereas safe filler tokens at <code>0.80</code> jump straight to <code>0.96</code>. Exploratory tokens starve and policy entropy collapses.</li>
+<li><strong>Defect 4 · Sparse MoE Per-Token Routing Spikes</strong>: In sparse MoE backbones, a single routing switch sends one token's $\rho_{j,t}$ soaring by tens of multiples, overwhelming token-level clipping.</li>
+</ol>
+<figure id="fig-56" class="book-figure"><a class="figure-original" href="../figures_en/fig56_ch11_grpo_zero_variance_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25-4: GRPO zero-variance collapse U-shaped wall and single-proxy reward hacking scissor curves" src="../figures_en/fig56_ch11_grpo_zero_variance_collapse.png" /></a><figcaption>Figure 25-4: GRPO zero-variance collapse U-shaped wall and single-proxy reward hacking scissor curves</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-56">Figure 25-4</a> (left) plots the U-shaped tie wall where fixed $G = 8$ waste exceeds <code>66%</code> as $p \to 0$ or $p \to 1$; (right) previews §25.5's single-proxy scissor divergence where proxy scores keep climbing while real perceived audio quality degrades past the inflection point.</em></p>
+<h3 id="sec-25-3-2">25.3.2 DAPO: Clip-Higher, Dynamic Sampling, and Token-Level Global Loss</h3>
+<p><strong>DAPO (<code>arXiv:2503.14476</code>)</strong> takes three surgical scalpels to GRPO's first three defects at once. First, <strong>decoupled clipping bounds (Clip-Higher)</strong> keep tight lower bound $\varepsilon_{\mathrm{low}} = 0.20$ to prevent sudden probability drops while raising upper bound $\varepsilon_{\mathrm{high}} = 0.28$ so rare reflection tokens have room to grow. Second, <strong>dynamic sampling</strong> filters out zero-variance all-pass or all-fail groups online, refilling batches exclusively with mixed groups satisfying $0 \lt  \lvert\{j : R_j = 1\}\rvert \lt  G$. Third, <strong>token-level global normalization</strong> replaces per-trajectory $1 / L_j$ averaging with the group total token count $\sum_{j=1}^G L_j$:</p>
+<p id="eq-25-11" class="equation-anchor">$$
+\mathcal{J}_{\mathrm{DAPO}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\}}\!\left[
+\frac{1}{\sum_{j=1}^{G} L_j}
+\sum_{j=1}^{G}\sum_{t=1}^{L_j}
+\min\!\Bigl(\rho_{j,t}(\theta)\hat{A}_j,\;\operatorname{clip}\!\bigl(\rho_{j,t}(\theta),\, 1 - \varepsilon_{\mathrm{low}},\, 1 + \varepsilon_{\mathrm{high}}\bigr)\hat{A}_j\Bigr)
+\right]
+\tag{25-11}
+$$</p>
+<p>Here, denominator $\sum_{j=1}^{G} L_j$ denotes total generated tokens across all $G$ trajectories in the group, dynamic filtering enforces $\sigma_R > 0$, and typical clip radii are $\varepsilon_{\mathrm{low}} = 0.20$ and $\varepsilon_{\mathrm{high}} = 0.28$.</p>
+<p><strong>Two Quick Checks on DAPO Gains</strong>: (1) Suppose reflection token <code>"Wait"</code> rises from <code>0.01</code> to <code>0.0125</code>, giving $\rho = 1.25$: GRPO (<code>1.20</code> ceiling) zeros its gradient, whereas DAPO (<code>1.28</code> ceiling) preserves full positive signal and slows entropy decay. (2) Returning to the <code>L = [2, 2, 2, 8]</code> exam papers (<code>14</code> total tokens), DAPO assigns every wrong token equal weight <code>-1/14 ≈ -0.0714</code>. Total negative penalty on the <code>8</code>-token ramble (<code>-0.5714</code>) is now <strong><code>4×</code></strong> the <code>2</code>-token mistake (<code>-0.1429</code>), closing the verbosity loophole!</p>
+<p><strong>Audio Migration Warning</strong>: The original DAPO paper dropped KL regularization ($\beta_{\mathrm{KL}} = 0$) on math competitions to maximize exploration. In open-ended audio QA, paralinguistics, and full-duplex speech, zero KL lets policies drift rapidly off natural spoken cadence into brittle templates. Keep a mild KL weight ($\beta_{\mathrm{KL}} \in [0.005, 0.02]$) on audio tasks, and watch wall-clock overhead when very hard prompts trigger heavy dynamic resampling.</p>
+<h3 id="sec-25-3-3">25.3.3 Dr. GRPO: Removing Length and Standard-Deviation Bias for Unbiased Gradients</h3>
+<p>Even in DAPO, the denominator $\sum_j L_j$ fluctuates randomly with sampled lengths, and dividing by $\sigma_R$ keeps difficulty bias. <strong>Dr. GRPO (<code>arXiv:2503.20783</code>)</strong> restores first-principles unbiasedness with two edits. First, replace $L_j$ with a fixed constant $C_{\max}$ (such as $L_{\max}$). Second, drop $\sigma_R$ to keep pure mean-centered advantage $\tilde{A}_j = R_j - \mu_R$:</p>
+<p id="eq-25-12" class="equation-anchor">$$
+\tilde{A}_j = R_j - \frac{1}{G}\sum_{k=1}^{G} R_k,
+\qquad
+\mathcal{J}_{\mathrm{Dr.GRPO}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\}}\!\left[
+\frac{1}{G \cdot C_{\max}}\sum_{j=1}^{G}\sum_{t=1}^{L_j}
+\min\!\Bigl(\rho_{j,t}(\theta)\tilde{A}_j,\;\operatorname{clip}\!\bigl(\rho_{j,t}(\theta),\, 1 - \varepsilon,\, 1 + \varepsilon\bigr)\tilde{A}_j\Bigr)
+\right]
+\tag{25-12}
+$$</p>
+<p>Here, $C_{\max}$ denotes a fixed normalization constant independent of realized rollout length and $\tilde{A}_j$ represents the unscaled group-centered advantage. Because $G \cdot C_{\max}$ is constant and $\mu_R$ has zero expected bias (leave-one-out is strictly unbiased; group mean differs only by constant factor $(G-1)/G$), Dr. GRPO restores an unbiased policy-gradient estimator. Inspect the site hyperlink to the <a href="../figures/papers/tier2/PF-76.png">R1-Zero critical analysis paper figure (Dr. GRPO Fig. 1)</a> to see how eliminating length bias halts runaway wrong-answer expansion at equal accuracy.</p>
+<p>Check the same <code>4</code> papers (<code>L = [2, 2, 2, 8]</code>, $R = [1, 1, 0, 0]$, $C_{\max} = 8$): $\tilde{A} = [+0.5, +0.5, -0.5, -0.5]$ and shared scale is $\frac{1}{4 \times 8} = \frac{1}{32}$. Every wrong token receives identical gradient $-\frac{0.5}{32} = -\frac{1}{64}$ (<code>-0.015625</code>). The long failure thus takes <code>-0.125</code> total penalty—exactly <code>4×</code> the short failure's <code>-0.03125</code>—without $1/\sigma_R$ skew on easy groups like <code>[1, 1, 1, 0]</code>. <strong>Falsifiable Failure Boundary</strong>: In multi-task audio mixtures with mismatched reward scales (say ASR in <code>[0, 1]</code> vs full-duplex reward in <code>[-5, +5]</code>), dropping $1/\sigma_R$ lets large-scale tasks dominate. Normalize task reward scales externally before entering the optimizer.</p>
+<figure id="fig-158" class="book-figure"><a class="figure-original" href="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25-5: Gradient gating curves for GRPO, DAPO, SAPO, and CISPO alongside Dr. GRPO removal of long-error penalty dilution" src="../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png" /></a><figcaption>Figure 25-5: Gradient gating curves for GRPO, DAPO, SAPO, and CISPO alongside Dr. GRPO removal of long-error penalty dilution</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-158">Figure 25-5</a>(b) stretches a wrong answer from <code>40</code> to <code>400</code> tokens: vanilla GRPO dilutes per-token penalty by <code>10×</code>, while Dr. GRPO holds the penalty completely flat to seal the verbosity shortcut. Panel (a) contrasts out-of-band derivative behavior across four gates explored further in §25.4.</em></p>
+<h3 id="sec-25-3-4">25.3.4 GSPO: Sequence Geometric-Mean Ratio and the <code>4e-4</code> Narrow Window That Saves Sparse MoE</h3>
+<p>Once an audio backbone scales from a <code>7B</code> dense model to a <code>30B-A3B</code> sparse MoE (such as <code>128</code> experts with top-<code>8</code> routing per layer), all three token-level optimizers hit routing instability within tens of steps. Even a tiny router weight nudge can flip borderline acoustic tokens from expert A to expert B, jumping single-step log-probabilities by $\pm 1.5$ and pushing $\rho_{j,t}$ past <code>4.5</code> or even <code>40</code>. Under §25.1.3's negative-advantage loophole, a single routing spike on a failing trajectory blasts the entire gradient batch.</p>
+<p><strong>Group Sequence Policy Optimization (GSPO, <code>arXiv:2507.18071</code>)</strong> realigns ratio granularity with reward granularity: because RLVR awards one score per trajectory, importance sampling belongs at the <strong>sequence level</strong>, not stitched token by token. To avoid length-dependent numerical underflow, GSPO defines $s_j(\theta)$ as the <strong>length-normalized geometric mean</strong> of token ratios across sequence $y_j$:</p>
+<p id="eq-25-13" class="equation-anchor">$$
+s_j(\theta)
+= \left(\frac{\pi_\theta(y_j \mid x)}{\pi_{\mathrm{old}}(y_j \mid x)}\right)^{\frac{1}{L_j}}
+= \exp\!\left(\frac{1}{L_j}\sum_{t=1}^{L_j}\ln\frac{\pi_\theta\!\left(y_{j,t} \mid x, y_{j,\lt t}\right)}{\pi_{\mathrm{old}}\!\left(y_{j,t} \mid x, y_{j,\lt t}\right)}\right)
+\tag{25-13}
+$$</p>
+<p>Here, $s_j(\theta)$ denotes the sequence-level geometric-mean importance ratio for trajectory $j$ and $L_j = \lvert y_j\rvert$ is sequence length. Substituting $s_j(\theta)$ into the clipped surrogate gives one shared scalar weight across every token in the unclipped sequence:</p>
+<p id="eq-25-14" class="equation-anchor">$$
+\mathcal{J}_{\mathrm{GSPO}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\}}\!\left[
+\frac{1}{G}\sum_{j=1}^{G}
+\min\!\Bigl(s_j(\theta)\hat{A}_j,\;\operatorname{clip}\!\bigl(s_j(\theta),\, 1 - \varepsilon_{\mathrm{GSPO}},\, 1 + \varepsilon_{\mathrm{GSPO}}\bigr)\hat{A}_j\Bigr)
+\right],
+\qquad
+\nabla_\theta \mathcal{J}_{\mathrm{GSPO}}^{(j)}
+= \frac{s_j(\theta)\,\hat{A}_j}{G \cdot L_j}\sum_{t=1}^{L_j}\nabla_\theta \ln \pi_\theta(y_{j,t})
+\tag{25-14}
+$$</p>
+<p>Here, $\varepsilon_{\mathrm{GSPO}}$ denotes the sequence-level clip radius, which production runs lock strictly to <strong><code>3e-4</code>–<code>4e-4</code></strong>—never reusing token-level <code>0.20</code>.</p>
+<p><strong>Two Must-Know Mental Rules for GSPO</strong>:</p>
+<ol>
+<li><strong>Why geometric mean instead of arithmetic mean?</strong> Suppose two neighboring tokens suffer opposite MoE routing log-shifts <code>+1.5</code> and <code>-1.5</code> (ratios <code>4.48</code> and <code>0.22</code>). Their arithmetic mean stays inflated at <code>(4.48 + 0.22) / 2 = 2.35</code>, leaving spikes alive; their geometric mean is $\sqrt{4.48 \times 0.22} = \exp((+1.5 - 1.5)/2) = \mathbf{1.00}$, canceling opposite routing jumps cleanly in log space!</li>
+<li><strong>Why lock $\varepsilon_{\mathrm{GSPO}}$ near <code>4e-4</code>?</strong> On an <code>L = 100</code>-token response, small-deviation compounding $(1 + \varepsilon)^L \approx 1 + L\varepsilon$ shows that $\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$ (<code>0.04%</code> per token) bounds full-sequence probability drift near <code>100 × 0.04% = 4%</code> ($1.0004^{100} \approx 1.041$). Accidentally pasting token-level <code>0.20</code> into GSPO allows sequence ratio drift up to $1.20^{100} \approx \mathbf{8.3 \times 10^7}$, erasing the trust region entirely!</li>
+</ol>
+<p><strong>Falsifiable Failure Boundary</strong>: On very long dense outputs—such as a <code>5</code>-minute speech transcript containing only one error at the end—pure sequence averaging smears credit across hundreds of correct tokens and dilutes localized fixes. Pair GSPO with segment-level advantages or Chapter 26's critical-window masks on such tasks.</p>
+<figure id="fig-151" class="book-figure"><a class="figure-original" href="../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25-6: Comparison of token-level GRPO routing spikes versus sequence-level GSPO geometric-mean smoothing in sparse MoE audio RL" src="../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png" /></a><figcaption>Figure 25-6: Comparison of token-level GRPO routing spikes versus sequence-level GSPO geometric-mean smoothing in sparse MoE audio RL</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-151">Figure 25-6</a>(a) shows just two MoE expert jumps creating sharp <code>3.28</code> and <code>3.22</code> token spikes; panel (b) shows sequence geometric averaging compressing the entire trajectory smoothly back near <code>1.14</code>, enabling stable sparse-MoE convergence with a <code>4e-4</code> clip window.</em></p>
+<p>To hear the acoustic contrast between high-temperature token-level variance collapse and sequence-level GSPO smoothing, the table below mounts the <strong><code>ch10</code></strong> shared-gain listening pair (<code>16 kHz</code> mono, <code>2.56 s</code>, real expressive English speech master, locked export gain <strong><code>0.844665</code></strong>). Please <strong>lower your volume before playback</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Audio File (ch10 Shared-Gain Pair) / Frame Delta RMS)"><table>
+<thead>
+<tr>
+<th scope="col">Audio File (<code>ch10</code> Shared-Gain Pair)</th>
+<th scope="col">Frame $f_0$ Delta <code>RMS</code></th>
+<th scope="col">Listening Focus (GRPO High-Temp Collapse vs GSPO Smooth Alignment)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">ch10_grpo_collapse_high_temp_jitter.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_grpo_collapse_high_temp_jitter.wav" src="../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav">Use the WAV link above to download.</audio></td>
+<td><code>105.04 Hz</code> (<code>1.05×</code> rougher)</td>
+<td><strong>GRPO high-temp collapse</strong>: <code>40 ms</code> pitch/tempo warble and amplitude flutter with <code>64 ms</code> triple stutter repeats at <code>0.86–1.06 s</code> and <code>1.62–1.82 s</code></td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">ch10_gspo_aligned_smooth_speech.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch10_gspo_aligned_smooth_speech.wav" src="../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav">Use the WAV link above to download.</audio></td>
+<td><code>99.89 Hz</code> (baseline)</td>
+<td><strong>GSPO smooth control</strong>: Clean expressive speech control preserving fluent prosody with zero frame-level routing jitter or stutter repeats</td>
+</tr>
+</tbody>
+</table></div>
+<p>These four core optimizers handle over ninety percent of production audio RL deployments, yet all four rely on <strong>hard clipping</strong>—once a ratio crosses threshold, its gradient drops abruptly to zero. When you want rare exploratory tokens to retain bounded gradients or want negative advantages to decay smoothly faster than positive ones, two continuous-gating frontier variants enter the picture. First-time readers may skip §25.4 and jump straight to §25.5.</p>
+<hr />
+<h2 id="sec-25-4">25.4 <code>[Advanced · Optional]</code> CISPO, SAPO, and <code>G35</code> Six-Optimizer Numerical Benchmarks</h2>
+<h3 id="sec-25-4-1">25.4.1 CISPO: Clip the Importance Weight Without Severing the Log-Probability Gradient</h3>
+<p>Long-chain acoustic reasoning often hinges on a few branching pivot tokens (such as <code>"However"</code> or <code>"re-listening to the high band"</code>). Because these tokens start at very low probability, $\rho_{j,t}$ easily leaps to <code>1.5</code> in one step; hard clipping in GRPO, DAPO, and Dr. GRPO cuts their gradient to zero right when learning matters most. <strong>CISPO (<code>arXiv:2506.13585</code>)</strong> eliminates this dead zone with a single stop-gradient wrap: detach $\operatorname{clip}(\rho_{j,t})$ as a pure scalar coefficient multiplying differentiable $\ln \pi_\theta$:</p>
+<p id="eq-25-15" class="equation-anchor">$$
+\mathcal{J}_{\mathrm{CISPO}}(\theta)
+= \mathbb{E}_{x,\, \{y_j\}}\!\left[
+\frac{1}{G}\sum_{j=1}^{G}\frac{1}{L_j}\sum_{t=1}^{L_j}
+\operatorname{sg}\!\Bigl(\operatorname{clip}\!\bigl(\rho_{j,t}(\theta),\, 1 - \varepsilon_{\mathrm{low}},\, 1 + \varepsilon_{\mathrm{high}}\bigr)\Bigr)
+\,\hat{A}_j\,\ln \pi_\theta\!\left(y_{j,t} \mid x, y_{j,\lt t}\right)
+\right]
+\tag{25-15}
+$$</p>
+<p>Here, $\operatorname{sg}[\cdot]$ blocks gradients through the clipped ratio itself while keeping the full gradient path through $\ln \pi_\theta$ open. Quick comparison on pivot token <code>"However"</code> ($\rho = 1.5 > 1.28$, $\hat{A} = +1$): GRPO and DAPO pass <code>0</code> gradient, whereas CISPO caps the weight at <code>1.28</code> and still delivers bounded thrust $+1.28\,\nabla_\theta \ln \pi_\theta$. Without a hard zero barrier, however, high off-policy lag demands tighter $\varepsilon_{\mathrm{high}}$ paired with KL and entropy trips.</p>
+<h3 id="sec-25-4-2">25.4.2 SAPO: Separating the Surrogate Factor, Soft-Gate Derivative, and Asymmetric Temperatures</h3>
+<p>Whereas CISPO retains a piecewise-constant cap, <strong>SAPO (<code>arXiv:2511.20347</code>)</strong> drops hard cutoffs altogether. It assigns every token a smooth Sigmoid bell gate that decays exponentially with deviation, while using asymmetric temperatures $\tau_{\mathrm{sapo}}^+ \lt  \tau_{\mathrm{sapo}}^-$ so negative advantages decay faster than positive ones—preventing aggressive error suppression from scattering probability mass onto unrelated gibberish. When deriving or coding SAPO, distinguish three quantities clearly:</p>
+<p id="eq-25-16" class="equation-anchor">$$
+f(\rho) = \frac{4}{\tau_{\mathrm{sapo}}}\,\sigma_{\mathrm{sig}}\!\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr),
+\qquad
+f'(\rho) = 4\,s\,(1 - s) \in (0, 1],
+\qquad
+\frac{\partial \bigl(f(\rho)\hat{A}\bigr)}{\partial \ln \pi_\theta}
+= \rho\, f'(\rho)\, \hat{A}
+\tag{25-16}
+$$</p>
+<p>Here, $s = \sigma_{\mathrm{sig}}(\tau_{\mathrm{sapo}}(\rho - 1))$ denotes the standard logistic Sigmoid and $\tau_{\mathrm{sapo}} \in \{\tau_{\mathrm{sapo}}^+,\, \tau_{\mathrm{sapo}}^-\}$ switches by advantage sign (typically $\tau_{\mathrm{sapo}}^+ = 1.0,\, \tau_{\mathrm{sapo}}^- = 1.05$). Pay close attention to the chain-rule factor $\rho$: $f(\rho)$ is the surrogate factor, $f'(\rho) = 4s(1-s)$ is the unit-peak bell gate with respect to $\rho$, and because $\partial \rho / \partial \ln \pi_\theta = \rho$, the final multiplier on $\hat{A}\nabla_\theta \ln \pi_\theta$ is $\rho\, f'(\rho)$.</p>
+<p><strong>Exact Fraction Verification at Three Analytic Checkpoints ($\tau_{\mathrm{sapo}} = 1.0$)</strong>:</p>
+<ul>
+<li>Zero drift $\rho = 1$: $\tau(\rho - 1) = 0 \implies s = \frac{1}{2}$, surrogate $f(1) = 4 \cdot \frac{1}{2} = \mathbf{2.0}$, and soft gate $f'(1) = 4 \cdot \frac{1}{2} \cdot \frac{1}{2} = \mathbf{1.0}$ (matches standard policy gradient identically at zero drift);</li>
+<li>Mild drift $\rho = 1 + \ln 3$: $s = \frac{3}{4}$, surrogate $f = 4 \cdot \frac{3}{4} = \mathbf{3.0}$, and soft gate eases to $f' = 4 \cdot \frac{3}{4} \cdot \frac{1}{4} = \mathbf{\frac{3}{4} = 0.75}$;</li>
+<li>Larger drift $\rho = 1 + \ln 7$: $s = \frac{7}{8}$, surrogate $f = 4 \cdot \frac{7}{8} = \mathbf{3.5}$, and soft gate decays smoothly to $f' = 4 \cdot \frac{7}{8} \cdot \frac{1}{8} = \mathbf{\frac{7}{16} = 0.4375}$.</li>
+</ul>
+<p>Running <code>sapo_weight_and_grad()</code> in <a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35_six_rlvr_kl_k3.py</code></a> returns <code>sapo_f_rho = [2.0, 3.0, 3.5]</code> and <code>sapo_f_prime_rho = [1.0, 0.75, 0.4375]</code>, matching the hand fractions to every digit.</p>
+<figure id="fig-svg_v3_v4_03_rlvr_6optimizers_offpolicy" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v4_03_rlvr_6optimizers_offpolicy.svg" title="Open full-size figure"><img alt="Figure 25-7: Side-by-side comparison of six RLVR optimizers and the three-distribution off-policy drift loop" src="../figures_en/svg/svg_v3_v4_03_rlvr_6optimizers_offpolicy.svg" /></a><figcaption>Figure 25-7: Side-by-side comparison of six RLVR optimizers and the three-distribution off-policy drift loop</figcaption></figure>
+<p><em>Figure 25-7 (top) maps the evolution from PPO across six critic-free optimizers (<code>GRPO / DAPO / Dr. GRPO / GSPO / CISPO / SAPO</code>) on advantage scaling, length normalization, and out-of-band gating; (bottom) illustrates the three-distribution off-policy drift loop and <code>G35</code> ratio stability bands analyzed in §25.5.</em></p>
+<h3 id="sec-25-4-3">25.4.3 Live <code>G35</code> Kernel Verification: Exact Numbers Under Three Stress Scenarios</h3>
+<p>To ground all six formulas in reproducible measurements, we execute the pure-NumPy kernel <a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35_six_rlvr_kl_k3.py</code></a> across three diagnostic stress scenarios:</p>
+<ol>
+<li><strong>Stress Test 1 · Extreme Out-of-Band Ratio (<code>run_demo()</code>, <code>G = 4</code>, returns <code>[1.0, 0.5, -1.0, -0.5]</code>, trajectory <code>0</code> first-token $\rho_{0,0} = 1.50 > 1.28$)</strong>: The table below reports live <code>G35</code> surrogate objectives and exact out-of-band gradients $\partial \mathcal{J} / \partial \ln \pi_{\theta, 0, 0}$;</li>
+<li><strong>Stress Test 2 · Short vs Long Error Bias (<code>L = [2, 2, 2, 8]</code>, returns <code>[1, 1, 0, 0]</code>, $C_{\max} = 8$)</strong>: Live runs confirm GRPO dilutes long-error token gradients from <code>-0.1250</code> down to <code>-0.03125</code> (total penalty flat at <code>-0.2500</code>), while DAPO (<code>-0.0714</code>) and Dr. GRPO (<code>-0.015625</code>) keep per-token penalties equal so the long error takes <code>4×</code> total penalty;</li>
+<li><strong>Stress Test 3 · All-Tie Zero-Variance Group (returns <code>[1, 1, 1, 1]</code>)</strong>: Live runs confirm GRPO and Dr. GRPO output zero advantage and waste a batch slot, whereas DAPO returns <code>dropped_tie_group = True</code> to discard the tie and preserve gradient density.</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Optimizer (G35 Verified) / Default Upper)"><table>
+<thead>
+<tr>
+<th scope="col">Optimizer (<code>G35</code> Verified)</th>
+<th scope="col" style="text-align: right;">Default Upper $\varepsilon_{\mathrm{high}}$</th>
+<th scope="col" style="text-align: right;">Test 1 Surrogate $\mathcal{J}$</th>
+<th scope="col" style="text-align: right;">Out-of-Band Grad ($\rho = 1.50$)</th>
+<th scope="col">Zero-Variance Tie Handling</th>
+<th scope="col">Best-Fit Audio Thinker Architecture</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GRPO</strong> (<code>2402.03300</code>)</td>
+<td style="text-align: right;"><code>0.20</code></td>
+<td style="text-align: right;"><code>+0.0259</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code></strong> (hard cut)</td>
+<td>Idles (<code>0</code> grad)</td>
+<td>Baseline reference only; upgrade for production</td>
+</tr>
+<tr>
+<td><strong>DAPO</strong> (<code>2503.14476</code>)</td>
+<td style="text-align: right;"><code>0.28</code></td>
+<td style="text-align: right;"><code>-0.0775</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code></strong> (cut <code>&gt; 1.28</code>)</td>
+<td><strong>Dynamic drop</strong></td>
+<td>First choice for dense <code>7B–14B</code> acoustic reasoning</td>
+</tr>
+<tr>
+<td><strong>Dr. GRPO</strong> (<code>2503.20783</code>)</td>
+<td style="text-align: right;"><code>0.20</code></td>
+<td style="text-align: right;"><code>-0.0471</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code></strong> (hard cut)</td>
+<td>Idles (filter outside)</td>
+<td>First choice to curb verbose audio CoT bloat</td>
+</tr>
+<tr>
+<td><strong>GSPO</strong> (<code>2507.18071</code>)</td>
+<td style="text-align: right;"><strong><code>0.0004</code></strong></td>
+<td style="text-align: right;"><code>+0.0003</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code></strong> (seq window)</td>
+<td>Sequence-level zero</td>
+<td><strong>Mandatory for sparse MoE (e.g., <code>30B-A3B</code>)</strong></td>
+</tr>
+<tr>
+<td><strong>CISPO</strong> (<code>2506.13585</code>)</td>
+<td style="text-align: right;"><code>0.28</code></td>
+<td style="text-align: right;"><code>+0.0253</code></td>
+<td style="text-align: right;"><strong><code>+0.1349</code></strong> (bounded live)</td>
+<td>Same as GRPO</td>
+<td>Preserves rare reflection and pivot tokens</td>
+</tr>
+<tr>
+<td><strong>SAPO</strong> (<code>2511.20347</code>)</td>
+<td style="text-align: right;">Soft gate</td>
+<td style="text-align: right;"><code>+0.1016</code></td>
+<td style="text-align: right;"><strong><code>+0.1486</code></strong> (smooth decay)</td>
+<td>Same as GRPO</td>
+<td>Frontier smooth guardrail on sparse MoE</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Evidence Tier</em>: <code>[Measured · deterministic pure-NumPy CPU run of codes/kernels/g35_six_rlvr_kl_k3.py]</code>. Notice that GSPO protects trajectory <code>0</code> cleanly once its three-token mean log-ratio crosses <code>4e-4</code>, whereas CISPO (<code>+0.1349</code>) and SAPO (<code>+0.1486</code>) preserve bounded non-zero gradients at $\rho = 1.50$ exactly as intended.</p>
+<p>With all six optimizer formulas verified, production systems immediately face two realities omitted from textbook derivations: in async engines, the model that samples rollouts is never bit-identical to the model computing gradients; and even a spotless optimizer cannot stop a leaky reward function from inducing reward hacking.</p>
+<hr />
+<h2 id="sec-25-5">25.5 Three-Distribution Off-Policy Drift, Reward Hacking, and the <code>toy09</code> Audible Guardrail</h2>
+<h3 id="sec-25-5-1">25.5.1 Three-Distribution Off-Policy Drift: The Hidden Rift Across Actor, Rollout Engine, and Reference</h3>
+<p>Textbook PPO and GRPO diagrams show only two policies—active $\pi_\theta$ and old $\pi_{\mathrm{old}}$—plus frozen reference $\pi_{\mathrm{ref}}$. Real single- or multi-GPU async audio RL stacks (<code>verl-omni</code> or <code>ms-swift</code> backed by <code>vLLM / SGLang</code>) actually run <strong>three distinct probability distributions simultaneously</strong>:</p>
+<ol>
+<li><strong>Training Actor $\pi_\theta$</strong>: Executes inside PyTorch + FSDP/DeepSpeed with BF16 kernels and gradient checkpointing to compute backward updates;</li>
+<li><strong>Rollout Engine $\pi_{\mathrm{rollout}}$</strong>: Executes inside <code>vLLM</code> or <code>SGLang</code> with PagedAttention, fused kernels, or FP8/W4A16 weight quantization to speed up long CoT decoding by <code>4×–8×</code>, and in async pipelines may lag training weights by <code>1</code>–<code>2</code> steps;</li>
+<li><strong>Frozen Reference $\pi_{\mathrm{ref}}$</strong>: Anchored at the SFT checkpoint solely to supply KL reference coordinates.</li>
+</ol>
+<p>Handing <code>vLLM</code>-generated rollouts to the trainer while mistakenly treating the trainer's recomputed forward pass $\pi_{\mathrm{old}}^{\mathrm{train}}$ as the true sampling distribution introduces systematic bias from kernel mismatches, audio encoder pooling rounding, and async weight lag. Factoring out $\pi_{\mathrm{rollout}}$ explicitly splits the true importance ratio into two factors:</p>
+<p id="eq-25-17" class="equation-anchor">$$
+\rho_{j,t}^{\mathrm{full}}(\theta)
+= \frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}
+= \underbrace{\frac{\pi_\theta\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Inner\ Policy\ Ratio}}
+\cdot
+\underbrace{\frac{\pi_{\mathrm{old}}^{\mathrm{train}}\!\left(y_{j,t} \mid s_t\right)}{\pi_{\mathrm{rollout}}\!\left(y_{j,t} \mid s_t\right)}}_{\mathrm{Engine\ Drift\ Ratio\ }\eta_{\mathrm{drift}}}
+\tag{25-17}
+$$</p>
+<p>Here, $\pi_{\mathrm{old}}^{\mathrm{train}}$ denotes the training stack's initial forward probability on the batch, $\pi_{\mathrm{rollout}}$ is the exact sampling probability emitted by the inference engine, and $\eta_{\mathrm{drift}}$ measures numerical and version drift between engines.</p>
+<p><strong>Three Engineering Rules Against Drift</strong>: First, always return per-token <code>rollout_logprob</code> directly from the inference engine and track $\lvert\ln \eta_{\mathrm{drift}}\rvert$ live. Second, on <code>1×A800 (sm_80)</code> hosts keep both training and rollout in <code>BF16</code> (never emulate FP8); on native-FP8 GPUs, fall back to BF16 rollout or apply Truncated Importance Sampling (clamped to <code>[0.5, 2.0]</code>) whenever mean $\lvert\ln \eta_{\mathrm{drift}}\rvert$ exceeds <code>0.05</code>. Third, on sparse MoE trunks where batch-size routing micro-differences can flip experts, pair <strong>GSPO sequence ratios</strong> with strict <strong>One-Step Off-Policy</strong> weight sync (at most <code>1</code> step lag).</p>
+<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25-8: Log-density distribution compression comparing sequence geometric mean against token log-ratios under MoE routing drift" src="../figures_en/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>Figure 25-8: Log-density distribution compression comparing sequence geometric mean against token log-ratios under MoE routing drift</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-85">Figure 25-8</a> confirms GSPO's tail compression at sequence length $L = 64$ and <code>15%</code> jump rate: token ratios grow heavy multi-decade tails, whereas the sequence geometric mean stays tightly centered around <code>1.0</code>.</em></p>
+<h3 id="sec-25-5-2">25.5.2 Dissecting Reward Hacking and the <code>toy09</code> 10-Second Audible Defense</h3>
+<p>Even with spotless off-policy correction, online RL's relentless search exploits any single-metric loophole within a few hundred steps—classic <strong>Reward Hacking</strong>. Its failure signature is structurally identical on both sides of an omni-modal audio stack:</p>
+<ul>
+<li><strong>On the Speech Generation Side</strong>: Optimizing purely for external ASR <code>1 - WER</code> pushes the model into a robotic "airport-announcement chant"—stretching syllables, inserting <code>240 ms</code> pauses, and locking pitch to a flat <code>175 Hz</code> monotone. Automatic recognizers love mechanical pacing, dropping WER to <code>3%</code> while human naturalness collapses (<code>WaveRL, arXiv:2612.18324</code> likewise finds silence padding gaming frozen teacher-likelihood rewards).</li>
+<li><strong>On the Thinker Reasoning Side</strong>: The exact same dynamic mutates into <strong>endless reasoning chanting</strong> and <strong>boilerplate recitation</strong>. When rule rewards favor longer <code>&lt;think&gt;</code> blocks—or vanilla GRPO's $1/L_j$ dilutes long-error penalties—the model loops phrases like "Let me listen carefully again... this clip contains clear human speech..." until exhausting its <code>2,048</code>-token budget without extracting any new acoustic cue.</li>
+</ul>
+<p>Run the 10-second offline micro-toy <a href="../codes/toys/toy09_grpo_chanting.py"><code>toy09_grpo_chanting.py</code></a> (pure NumPy, zero GPU, derived from real Mandarin female speech at shared <code>-18 dBFS</code> export gain <code>-0.6 dB</code>) to hear and verify how multi-axis guardrails plus KL flip single-metric reward hacking on its head:</p>
+<pre><code class="language-bash">.venv/bin/python codes/toys/toy09_grpo_chanting.py --verify
+.venv/bin/python codes/toys/toy09_grpo_chanting.py --break wer_only
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Live Audition Pair (toy09_grpo_chanting.py) / Loudness CV)"><table>
+<thead>
+<tr>
+<th scope="col">Live Audition Pair (<code>toy09_grpo_chanting.py</code>)</th>
+<th scope="col" style="text-align: right;">Loudness <code>CV</code></th>
+<th scope="col" style="text-align: right;">Pitch <code>f0_CV</code></th>
+<th scope="col" style="text-align: right;">Prosody $R_{\mathrm{pros}}$</th>
+<th scope="col" style="text-align: right;">WER-Only Adv $\hat{A}_{\mathrm{WER}}$</th>
+<th scope="col" style="text-align: right;">Prosody + KL Adv $\hat{A}_{\mathrm{grd}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Robotic Chanting</strong> (<a href="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav"><code>ch10_wer_reward_hacking_robotic.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch10_wer_reward_hacking_robotic.wav" src="../codes/chapters/ch10/audio/ch10_wer_reward_hacking_robotic.wav">Use the WAV link above to download.</audio>)</td>
+<td style="text-align: right;"><code>0.54</code></td>
+<td style="text-align: right;"><strong><code>0.004</code></strong> (flat pitch)</td>
+<td style="text-align: right;"><code>0.42</code></td>
+<td style="text-align: right;"><strong><code>+1.51</code></strong> (wrongly ranked #1)</td>
+<td style="text-align: right;"><strong><code>-1.47</code></strong> (cleanly suppressed)</td>
+</tr>
+<tr>
+<td><strong>Natural Female Speech</strong> (<a href="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav"><code>ch10_prosody_kl_guarded_natural.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch10_prosody_kl_guarded_natural.wav" src="../codes/chapters/ch10/audio/ch10_prosody_kl_guarded_natural.wav">Use the WAV link above to download.</audio>)</td>
+<td style="text-align: right;"><code>0.68</code></td>
+<td style="text-align: right;"><strong><code>0.228</code></strong> (expressive)</td>
+<td style="text-align: right;"><strong><code>0.99</code></strong></td>
+<td style="text-align: right;">Below chanting</td>
+<td style="text-align: right;"><strong><code>+0.96</code></strong> (sole positive pull)</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Evidence Tier</em>: <code>[Measured · deterministic output of codes/toys/toy09_grpo_chanting.py --break wer_only]</code>. Three universal barriers shut down Thinker "endless chanting": (1) use Dr. GRPO or DAPO with a soft length-overflow penalty on the <strong>optimizer side</strong>; (2) add N-gram repetition penalties and information-density checks on the <strong>reward side</strong> without paying per word; (3) pair mild KL anchoring with the six-axis auto-trip monitor below.</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab05_grpo_diffro_alignment.html?embed=1&amp;lang=en&lang=en" data-sim-title="Lab 5 Interactive Micro-Simulator: GRPO/GSPO, DiffRO, and WER Prosody Alignment Lab">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Lab 5 GRPO/GSPO, DiffRO, and WER Prosody Alignment Lab
+      <span class="sim-embed-sub">Paired with §25.3–§25.5: trigger Counterexample B to audition 142 Hz monotone chanting, trigger Counterexample A for GRPO zero-variance collapse, and test GSPO smoothing in Tab 3</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a class="btn-link" href="../assets/readme/lab/lab05_grpo_diffro_alignment.html?lang=en" target="_blank" rel="noopener">Open Fullscreen</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>Lab 5 Verified Interactive Walkthrough</strong>: (1) In the top counterexample bar, click <strong><code>Counterexample B: WER Reward Hacking Monotone (Opens Tab 1 · Audible)</code></strong>, audition <strong><code>Current Policy Audio (tracks w_pro / CE-B)</code></strong> versus <strong><code>Natural Expressive Reference</code></strong>, then drag <strong><code>Prosody Guardrail Weight w_pro</code></strong> to watch simulated naturalness and WER scissor apart. (2) Click <strong><code>Counterexample A: Identical Rewards GRPO Zero-Variance Collapse (Opens Tab 2)</code></strong> to verify all group advantages collapse to zero when reward spread vanishes. (3) Switch to <strong><code>TAB 3 · GSPO vs GRPO MoE Routing</code></strong>, toggle between <strong><code>Token-level GRPO (ε=0.2)</code></strong> and <strong><code>Sequence-level GSPO (ε=4e-4)</code></strong>, and drag <strong><code>Simulated routing jump probability p_flip</code></strong> to watch sequence geometric averaging slash ratio dispersion by over <code>30×</code>.</p>
+</blockquote>
+<p>Optimizers, drift controls, and reward guardrails are now in place. Yet the moment a team launches a <code>7B</code> to <code>30B</code> omni-modal model on a single <code>1×A800 (80 GiB)</code> or multi-node cluster, the first concrete wall is rarely an equation—it is VRAM OOM and <code>70%+</code> rollout bubbles.</p>
+<hr />
+<h2 id="sec-25-6">25.6 Async Rollout Engines, Single-GPU A800 VRAM Accounting, and the Six-Axis Auto-Trip Panel</h2>
+<h3 id="sec-25-6-1">25.6.1 Audio Async Rollout: Eliminating Straggler Bubbles and Sharing Audio Prefill KV</h3>
+<p>Profiling any production online RL loop reveals one stark number: <strong>over <code>70%</code> of wall-clock time sits inside rollout generation ("listening + decoding long reasoning")</strong>. Audio Thinkers face two compounding slowdowns. First, sampling $G = 8$ answers for one <code>30 s</code> clip naively runs the audio encoder (AuT or Whisper) and prefill stage <code>8</code> separate times, burning <code>87.5%</code> redundant compute. Second, reasoning lengths inside one group vary wildly—some finish in <code>180</code> tokens while one straggler runs to <code>2,048</code>—leaving <code>7</code> completed lanes idling in GPU bubbles under synchronous batching.</p>
+<p>Production audio RL stacks (<code>verl-omni</code> and <code>ms-swift</code> paired with <code>vLLM/SGLang</code>) raise rollout throughput <code>3×–5×</code> with three systems upgrades:</p>
+<ol>
+<li><strong>Shared Audio Prefill KV via Content Hashing (Saves <code>87.5%</code> Encoder Compute)</strong>: Enable audio-hash Prefix Caching so each clip runs encoding and prefill exactly <code>1</code> time into read-only KV pages, then fan out all $G = 8$ decode branches from that shared physical prefix;</li>
+<li><strong>Colocated Sleep Mode (Single-GPU/Small Node) vs Disaggregated Async (Multi-Node)</strong>: On <code>1</code> to <code>8</code> GPUs, co-locate rollout and training—once decoding ends, invoke <code>sleep_level=1</code> to offload rollout KV caches, run the backward pass, and hot-sync weights. Across multi-node clusters, place rollout and training on separate nodes and broadcast LoRA weight deltas (tens of <code>MiB</code>, sub-millisecond over NCCL) under strict <strong>One-Step Off-Policy</strong> pipelining;</li>
+<li><strong>Physically Disable Talker During Thinker RL (<code>ENABLE_AUDIO_OUTPUT=0</code>)</strong>: Turning off the Talker audio head saves <code>~10 GiB</code> of generation-head memory and eliminates a notorious DeepSpeed ZeRO-3 multi-GPU hang where conditional Talker skips deadlock cross-rank NCCL AllGather collectives (see Figure 25-9 and <code>Vol.8 HB-03</code>).</li>
+</ol>
+<figure id="fig-svg_arch_hb03_msswift_verlomni_zero_topology" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" title="Open full-size figure"><img alt="Figure 25-9: Multi-GPU online audio RL async rollout architecture and ZeRO-2 vs ZeRO-3 audio-head deadlock prevention topology" src="../figures_en/svg/svg_arch_hb03_msswift_verlomni_zero_topology.svg" /></a><figcaption>Figure 25-9: Multi-GPU online audio RL async rollout architecture and ZeRO-2 vs ZeRO-3 audio-head deadlock prevention topology</figcaption></figure>
+<p><em>Figure 25-9 maps the <code>ms-swift</code> and <code>verl-omni</code> sample-judge-update closed loop alongside the physical collective-communication path where unguarded conditional Talker heads trigger ZeRO-3 AllGather deadlocks.</em></p>
+<h3 id="sec-25-6-2">25.6.2 Single-GPU <code>1×A800 (80 GiB, sm_80)</code> Exact Four-Part VRAM Ledger and <code>r03</code> Verification</h3>
+<p>Many teams assume online RL on a <code>7B–8B</code> omni-modal model—especially with counterfactual MGRD masking—needs <code>4</code> or <code>8</code> <code>80 GiB</code> GPUs just to start. Combine three memory levers—<strong>LoRA base sharing with adapter-toggle Reference</strong>, <strong>Chunked Log-Softmax</strong>, and <strong><code>ENABLE_AUDIO_OUTPUT=0</code></strong>—and a single <code>1×A800 (80 GiB, sm_80, BF16 / CUDA 12.4)</code> runs smoothly with over <code>35 GiB</code> of headroom!</p>
+<p>Consider a concrete single-GPU configuration: <code>Qwen2.5-Omni-7B Thinker</code> (<code>~8.2B</code> parameters including audio encoder), group size <code>G = 4</code>, sequence length <code>L = 2,048</code>, all-7-linear LoRA <code>r = 32</code> (<code>~80.74M</code> trainable parameters), gradient checkpointing enabled, and <code>ENABLE_AUDIO_OUTPUT=0</code>. Peak VRAM decomposes cleanly into four core buckets plus counterfactual forward and allocator headroom:</p>
+<p id="eq-25-18" class="equation-anchor">$$
+M_{\mathrm{RL}}^{\mathrm{1\times A800}}
+= M_{\mathrm{base+lora}} + M_{\mathrm{kv}} + M_{\mathrm{act}}^{\mathrm{ckpt}} + M_{\mathrm{logits}} + M_{\mathrm{cf}} + M_{\mathrm{alloc}},
+\qquad
+M_{\mathrm{logits}}^{(1)} = \frac{G \cdot L \cdot V \cdot 4}{2^{30}}\ (\mathrm{GiB})
+\tag{25-18}
+$$</p>
+<p>Here, $M_{\mathrm{base+lora}}$ denotes frozen base weights plus LoRA optimizer states, $M_{\mathrm{kv}}$ is rollout KV cache for $G$ trajectories, $M_{\mathrm{act}}^{\mathrm{ckpt}}$ is checkpointed activation memory, $M_{\mathrm{logits}}^{(1)}$ represents one FP32 vocabulary logits tensor ($V = 152{,}064$), $M_{\mathrm{cf}}$ is no-grad counterfactual masking forward memory, and $M_{\mathrm{alloc}}$ covers CUDA context and allocator fragmentation. Itemized binary <code>GiB</code> accounting verifies every line:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (VRAM Bucket (Single 1×A800 · 80 GiB · sm_80 BF16) / Exact Formula and Memory-Saving Lever (Binary GiB))"><table>
+<thead>
+<tr>
+<th scope="col">VRAM Bucket (Single <code>1×A800 · 80 GiB · sm_80 BF16</code>)</th>
+<th scope="col">Exact Formula and Memory-Saving Lever (Binary <code>GiB</code>)</th>
+<th scope="col" style="text-align: right;">Measured VRAM (<code>GiB</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Actor + Ref Weights &amp; LoRA Optimizer</strong></td>
+<td>Frozen BF16 base <code>8.2B × 2 B / 2³⁰ = 15.3 GiB</code> + LoRA <code>80.74M × 16 B / 2³⁰ = 1.2 GiB</code>; <strong>toggling LoRA off serves as Ref, saving an entire <code>15.3 GiB</code> copy</strong></td>
+<td style="text-align: right;"><strong><code>16.50 GiB</code></strong></td>
+</tr>
+<tr>
+<td><strong>2. Rollout Batch KV Cache (<code>G = 4, L = 2048</code>)</strong></td>
+<td><code>28</code> layers × <code>4</code> KV heads × <code>128</code> dim × <code>2 (K/V)</code> × <code>2 B = 56 KiB/tok</code>; <code>4 × 2048 × 56 KiB / 2²⁰</code></td>
+<td style="text-align: right;"><strong><code>0.44 GiB</code></strong></td>
+</tr>
+<tr>
+<td><strong>3. Checkpointed Policy-Grad Activations</strong></td>
+<td>Megatron bound <a class="eq-ref" href="#eq-25-19">Eq. (25-19)</a> yields <code>2.46 GiB</code>; counting wide SwiGLU gates ($d_{\mathrm{ff}} = 5.29 d$) peaks near <code>4.4 GiB</code></td>
+<td style="text-align: right;"><strong><code>2.46–4.40 GiB</code></strong></td>
+</tr>
+<tr>
+<td><strong>4. Actor / Ref / Grad FP32 Logits Peak</strong></td>
+<td>Single tensor <code>4 × 2048 × 152064 × 4 B / 2³⁰ = 4.64 GiB</code>; unchunked forward/backward holds <code>2–3</code> copies (<strong>Chunked Log-Softmax</strong> cuts this to <strong><code>&lt; 2.5 GiB</code></strong>)</td>
+<td style="text-align: right;"><strong><code>9.30–13.90 GiB</code></strong></td>
+</tr>
+<tr>
+<td><strong>5. MGRD Counterfactual Forward + Allocator</strong></td>
+<td>Reusing the same base under <code>torch.no_grad()</code> takes <code>~2.0 GiB</code> + PyTorch allocator/comm reserve <code>4.0–6.0 GiB</code></td>
+<td style="text-align: right;"><strong><code>6.00–8.00 GiB</code></strong></td>
+</tr>
+<tr>
+<td><strong>Single-GPU Total Peak VRAM</strong></td>
+<td><strong>Measured band <code>34.7–43.2 GiB</code> (conservative production budget <code>46.5 GiB</code> / <code>80.0 GiB</code>, safely inside envelope)</strong></td>
+<td style="text-align: right;"><strong><code>34.7–43.2 GiB</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Run the single-GPU recipe <a href="../codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py"><code>r03_qwen_omni_grpo_mgrd_a800.py</code></a> directly to cross-check hardware policy, memory budgeting, and all three RL gates:</p>
+<pre><code class="language-bash">.venv/bin/python codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py --mode dry-run
+</code></pre>
+<p>Live dry-run receipt (<code>[Measured · CPU dry-run of codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py --mode dry-run]</code>):</p>
+<ul>
+<li><strong>Hardware and Precision Routing</strong>: Locks <code>1x NVIDIA A800-SXM4-80GB (Ampere, sm_80)</code>, <code>dtype = bf16</code>, and <code>cuda_tag = cu124</code> (forcing native FP8 or <code>cu130</code> exits fail-closed); selects <code>single_a800_lora_ref_adapter_toggle</code> with conservative budget <strong><code>46.5 GiB</code></strong> (<code>fits_a800_80gb = true</code>, leaving <code>~3.3 GiB</code> margin above the <code>34.7–43.2 GiB</code> measured ceiling);</li>
+<li><strong>DAPO Dynamic Filtering</strong>: Out of <code>3</code> input groups, all-pass group <code>0</code> and all-fail group <code>1</code> are discarded for zero variance, passing only mixed verifiable group <code>2</code> to optimization;</li>
+<li><strong>MGRD Counterfactual Gate ($\theta_g = 0.65$)</strong>: Trajectory <code>0</code> scores <code>1.00</code> on intact audio and <code>0.95</code> on masked audio (grounding gap <code>0.05 &lt; 0.65</code>), triggering immediate interception (<code>shortcut_blocked = true</code>), while true acoustic trajectories <code>2, 4, 5</code> pass at <code>0.90</code>;</li>
+<li><strong>GSPO Sequence Objective (<code>[3e-4, 4e-4]</code>)</strong>: Measures <code>seq_ratio_min = 0.999950</code> and <code>seq_ratio_max = 1.001201</code>, clips the out-of-band outlier (<code>num_clipped_trajectories = 1</code>), and keeps <code>kl_k3 = 1.3e-7</code> and <code>gspo_loss = 0.000114</code> finite and stable.</li>
+</ul>
+<p>When scaling from single-GPU LoRA to multi-node full-parameter RLVR (such as <code>1×8</code> or <code>2×8 A800</code>), static BF16 memory obeys the <code>16 B/param</code> rule (<code>2 B</code> weights + <code>2 B</code> grads + <code>12 B</code> FP32 master/Adam states; Megatron-LM checkpointed activation formula <code>arXiv:2205.05198</code>). Across data-parallel degree $P_{\mathrm{DP}}$ and expert-parallel degree $P_{\mathrm{EP}}$, per-GPU memory scales as:</p>
+<p id="eq-25-19" class="equation-anchor">$$
+M_{\mathrm{static}}(z) = \frac{1}{2^{30}}
+\begin{cases}
+16 N_{\mathrm{loc}}, & z = 0 \\
+\left(4 + \frac{12}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 1 \\
+\left(2 + \frac{14}{P_{\mathrm{DP}}}\right) N_{\mathrm{loc}}, & z = 2 \\
+\frac{16}{P_{\mathrm{DP}}} N_{\mathrm{loc}}, & z = 3
+\end{cases}
+\ (\mathrm{GiB}),
+\qquad
+M_{\mathrm{act}}^{\mathrm{ckpt}} \approx \frac{B\, S\, d_{\mathrm{model}}\,(2 L_{\mathrm{lyr}} + 34)}{2^{30}}\ (\mathrm{GiB})
+\tag{25-19}
+$$</p>
+<p>Here, $z \in \{0, 1, 2, 3\}$ denotes ZeRO sharding stage, $N_{\mathrm{loc}} = N(1 - f_{\mathrm{exp}} + f_{\mathrm{exp}}/P_{\mathrm{EP}})$ is local parameters per rank ($f_{\mathrm{exp}}$ is MoE expert share), and $B, S, d_{\mathrm{model}}, L_{\mathrm{lyr}}$ are micro-batch size, sequence length, hidden dimension, and layer count. <strong>Multi-GPU Rule of Thumb</strong>: Optimizer states consume <code>75%</code> of static memory. When training only the Thinker with <code>ENABLE_AUDIO_OUTPUT=0</code>, <strong>FSDP / ZeRO-3</strong> runs safely; whenever jointly fine-tuning a conditional Talker head, prefer <strong>ZeRO-2</strong> (full weights on each rank) to bypass conditional AllGather deadlocks.</p>
+<h3 id="sec-25-6-3">25.6.3 Six-Axis Online RL Auto-Trip Panel and Falsifiable Failure Ledger</h3>
+<p>Online RL rarely crashes loudly at 3 a.m.; instead, scalar rewards keep climbing while the underlying policy quietly rots. Wire every production audio RL loop into a <strong>six-axis canary auto-trip panel</strong>—if any axis breaches redline for <code>20</code> straight steps, automatically halve the learning rate or roll back to the last healthy checkpoint:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Canary Telemetry Axis / Healthy Operating Band)"><table>
+<thead>
+<tr>
+<th scope="col">Canary Telemetry Axis</th>
+<th scope="col">Healthy Operating Band</th>
+<th scope="col">Typical Failure Signature</th>
+<th scope="col">Primary Suspect and Immediate Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Policy Entropy $H(\pi_\theta)$</strong></td>
+<td>Gentle smooth decline</td>
+<td>Drops below <code>30%</code> of start in <code>50</code> steps</td>
+<td>Symmetric clip starves exploration → switch to DAPO Clip-Higher (<code>0.28</code>) or CISPO</td>
+</tr>
+<tr>
+<td><strong>2. Wrong / Right Length Ratio</strong></td>
+<td>Wrong <code>&lt;= 1.3×</code> right</td>
+<td>Wrong length exceeds <code>2×</code> right length</td>
+<td>GRPO <code>1/L</code> dilutes error penalty → switch to Dr. GRPO + soft overflow penalty</td>
+</tr>
+<tr>
+<td><strong>3. Clip Fraction</strong></td>
+<td>Steady <code>2%–15%</code></td>
+<td>Sustained <code>&gt; 20%</code> or single-step spike</td>
+<td>LR too high, GSPO set to <code>0.20</code>, or async lag → tighten step size &amp; <code>1</code>-step sync</td>
+</tr>
+<tr>
+<td><strong>4. Silent-Audio Blind Score</strong></td>
+<td>Near random chance</td>
+<td>Climbs in lockstep with intact-audio score</td>
+<td>Pure-text shortcut (auditory blindness) → enable Chapter 26 MGRD dual gate</td>
+</tr>
+<tr>
+<td><strong>5. KL Divergence $D_{\mathrm{KL}}$</strong></td>
+<td>Mild rise <code>&lt; 0.15</code></td>
+<td>Exponential blow-up or sudden negative dip</td>
+<td>Missing <code>.detach()</code> on <code>k3</code> inside advantage → audit Pattern B1/B2 immediately</td>
+</tr>
+<tr>
+<td><strong>6. Repeat N-Gram Rate</strong></td>
+<td><code>&lt; 3%</code></td>
+<td>Reasoning or speech loops into chanting</td>
+<td>Single-metric reward hacking → add repeat penalty, multi-axis judge &amp; mild KL</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Six Falsifiable Failure Boundaries for Chapter 25</strong>: (1) Relying on <code>k3</code> scalar unbiasedness while ignoring its autodiff path yields a <code>2.02×</code> forward/reverse gradient gap at $\pi_\theta = [0.9, 0.1]$, and omitting <code>.detach()</code> inside advantage subtraction inverts gradient sign. (2) At $p = 0.95, G = 8$, standard GRPO wastes <code>66.3%</code> of groups in zero-variance ties and <code>4×</code> longer errors dilute per-token penalties <code>4×</code>; upgrade to DAPO or Dr. GRPO. (3) In multi-task runs with mismatched reward ranges, removing $1/\sigma_R$ in Dr. GRPO lets large-scale tasks swamp small-scale ones unless normalized externally. (4) Using <code>0.20</code> instead of <code>4e-4</code> in GSPO on <code>L = 100</code> tokens opens sequence drift to $8.3 \times 10^7$, nullifying the trust region. (5) Skipping <code>rollout_logprob</code> checks on $\eta_{\mathrm{drift}}$ lets quantization and multi-step async lag compound bias across long chains. (6) Forcing native FP8 on <code>sm_80</code> A800 or running ZeRO-3 over conditional Talker branches triggers software slowdowns or cross-rank AllGather deadlocks.</p>
+<p><a id="omni-mini-8b"></a></p>
+<blockquote>
+<p><strong>Hands-On Verification and Exercise Workbook Link (<code>E25-01</code>–<code>E25-06</code>)</strong></p>
+<p>Run these three offline, zero-GPU commands from the repository root to reproduce every numerical benchmark and audible counterexample in this chapter:</p>
+<p>```bash</p>
+<h1>1. Run G35: verify KL k3 autodiff direction reversal, SAPO analytic points, and six-optimizer gradients</h1>
+<p>.venv/bin/python codes/kernels/g35_six_rlvr_kl_k3.py</p>
+<h1>2. Run Toy 09: audition WER-only chanting vs prosody+KL advantage flip (shared -18 dBFS gain)</h1>
+<p>.venv/bin/python codes/toys/toy09_grpo_chanting.py --verify &amp;&amp; .venv/bin/python codes/toys/toy09_grpo_chanting.py --break wer_only</p>
+<h1>3. Run R03 dry-run: audit 1x A800 sm_80 BF16 VRAM plan, DAPO drop, MGRD block, and GSPO 4e-4 clip</h1>
+<p>.venv/bin/python codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py --mode dry-run
+```</p>
+<p>Full worked solutions, derivations, and non-circular unit-test assertions live in <code>Vol.7</code> standalone workbook <code>ex25</code>.</p>
+</blockquote>
+<div id="q-e25-01"></div>
+
+<ol>
+<li><strong><code>E25-01</code> (Policy-Gradient Baseline and Zero-Variance Tie Accounting)</strong>: For pass rates $p \in \{0.50, 0.80, 0.95\}$ and group sizes $G \in \{4, 8, 16\}$, compute $P_{\mathrm{collapse}}$ via <a class="eq-ref" href="#eq-25-10">Eq. (25-10)</a>, and prove why subtracting any action-independent baseline $b(x)$ leaves the expected policy gradient strictly unchanged.</li>
+</ol>
+<div id="q-e25-02"></div>
+
+<ol start="2">
+<li><strong><code>E25-02</code> (<code>G35</code> KL $k_3$ Autodiff Reversal and <code>.detach()</code> Trap)</strong>: Given binary policy $\pi_\theta = [0.9, 0.1]$ and reference $\pi_{\mathrm{ref}} = [0.5, 0.5]$, hand-compute both the direct <code>k3</code> autodiff gradient and the true reverse-KL gradient, verify their ratio, and explain via code why subtracting un-detached <code>k3</code> inside advantage reverses the gradient sign.</li>
+</ol>
+<div id="q-e25-03"></div>
+
+<ol start="3">
+<li><strong><code>E25-03</code> (GRPO, DAPO, and Dr. GRPO Length-Bias Hand Check)</strong>: Given <code>4</code> exam papers of lengths <code>L = [2, 2, 2, 8]</code>, returns <code>R = [1, 1, 0, 0]</code>, and $C_{\max} = 8$, compute per-token and total error penalties for the short and long wrong answers under all three algorithms, then cross-check against <a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35_six_rlvr_kl_k3.py</code></a>.</li>
+</ol>
+<div id="q-e25-04"></div>
+
+<ol start="4">
+<li><strong><code>E25-04</code> (GSPO Geometric Cancellation and <code>4e-4</code> Narrow-Window Scaling)</strong>: Show why adjacent log-shifts <code>+1.5</code> and <code>-1.5</code> cancel under geometric averaging but not arithmetic averaging; then on an <code>L = 250</code>-token audio reasoning chain, compare sequence ratio ceilings under $\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$ vs a misconfigured <code>0.20</code>.</li>
+</ol>
+<div id="q-e25-05"></div>
+
+<ol start="5">
+<li><strong><code>E25-05</code> (CISPO and SAPO Continuous Gating Check)</strong>: At pivot ratio $\rho = 1 + \ln 7$ with positive advantage $\hat{A} = +1$ and $\tau_{\mathrm{sapo}}^+ = 1.0$, compute the gradient multiplier returned by GRPO, DAPO, CISPO, and SAPO, and explain why SAPO sets $\tau_{\mathrm{sapo}}^- > \tau_{\mathrm{sapo}}^+$.</li>
+</ol>
+<div id="q-e25-06"></div>
+
+<ol start="6">
+<li><strong><code>E25-06</code> (Single-GPU <code>1×A800</code> VRAM Scaling and Three-Distribution Drift)</strong>: Recompute <a class="eq-ref" href="#eq-25-18">Eq. (25-18)</a> when doubling group size from <code>G = 4</code> to <code>G = 8</code> (<code>L = 2048</code>), compare peak VRAM with and without Chunked Log-Softmax against the <code>80 GiB</code> ceiling, and specify an alert threshold for engine drift $\eta_{\mathrm{drift}}$.</li>
+</ol>
+<blockquote>
+<p><strong>Chapter Handoff → Chapter 26 (Audio Online RL, Part II)</strong>: We now have a critic-free, sign-safe, routing-stable, and memory-verified online RLVR engine for single- and multi-GPU runs. Yet an engine alone cannot tell whether a model truly heard the audio—any gap in reward design lets models guess from text priors or spam tools. Next, <a href="26_audio-online-rl-domains.html">Chapter 26</a> installs this engine across four Thinker battlefields, uniting a 42-paper taxonomy, counterfactual audio-masking gates (MGRD), and real-audio diagnostic probes to close reward-engineering loopholes.</p>
+</blockquote>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Six Critic-Free RLVR Optimizers</strong>: Shao, Z. et al. (2024), <em>DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (GRPO)</em> (<code>arXiv:2402.03300</code>); Yu, Q. et al. (2025), <em>DAPO: An Open-Source LLM Reinforcement Learning System at Scale</em> (<code>arXiv:2503.14476</code>); Liu, Z. et al. (2025), <em>Understanding R1-Zero-Like Training: A Critical Perspective (Dr. GRPO)</em> (<code>arXiv:2503.20783</code>); MiniMax (2025), <em>MiniMax-M1 / CISPO</em> (<code>arXiv:2506.13585</code>); Zheng, C. et al. (2025), <em>Group Sequence Policy Optimization (GSPO)</em> (<code>arXiv:2507.18071</code>); Gao, C. et al. (2025), <em>Soft Adaptive Policy Optimization (SAPO)</em> (<code>arXiv:2511.20347</code>).</li>
+<li><strong>Multimodal Backbones, Memory Baselines, and Audio Reward Hacking</strong>: Korthikanti, V. et al. (2022), <em>Reducing Activation Recomputation in Large Transformer Models</em> (<code>arXiv:2205.05198</code>); Qwen Team (2025), <em>Qwen2.5-Omni Technical Report</em> (<code>arXiv:2503.20215</code>) &amp; <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); <em>WaveRL: Reinforcement Learning for Expressive Speech Distillation in Large Audio Language Models</em> (<code>arXiv:2612.18324</code>).</li>
+<li><strong>Cross-Chapter Preview (Audio RLVR and Full-Duplex Alignment)</strong>: Rouditchenko, A. et al. (2025), <em>Omni-R1</em> (<code>arXiv:2505.09439</code>); Tian, F. et al. (2025), <em>Step-Audio-R1 &amp; MGRD</em> (<code>arXiv:2511.15848</code>); Li, Y. et al. (2026), <em>DuplexPO</em> (<code>arXiv:2607.07148</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="24_multimodal-sft-offline-preference.html">← Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

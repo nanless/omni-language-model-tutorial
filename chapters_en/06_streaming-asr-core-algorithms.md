@@ -333,6 +333,7 @@ $$
 > **Symbol Glossary and Quick `[4, 3, 1]` Check (Kernel `G12`)**: Here, $w_{\mathrm{dur}}(d \mid t, u) > 0$ are unnormalized positive duration weights ($\exp(\text{logit}_d)$), termination lands at virtual node $\alpha_{\mathrm{TDT}}(T + 1, U)$, and fixing $D_{\max} = 1$ with $d = 0$ for non-blank and $d = 1$ for blank recovers standard RNN-T identically.
 >
 > Check `codes/kernels/g12_pruned_rnnt_tdt.py::tdt_duration_distribution` for $D_{\max} = 2$ and raw weights **`[4, 3, 1]`** (sum `8`):
+>
 > - **Non-blank token**: keeps $d = 0$, normalizing to **`[4/8, 3/8, 1/8] = [0.500, 0.375, 0.125]`** (argmax picks $d = 0$, staying to emit again).
 > - **`<blank>` token**: zeros out $d = 0$ to `[0, 3, 1]` (sum `4`), renormalizing to **`[0, 3/4, 1/4] = [0.00, 0.75, 0.25]`** (argmax automatically shifts to **`d = 1`**, advancing time and blocking infinite loops).
 

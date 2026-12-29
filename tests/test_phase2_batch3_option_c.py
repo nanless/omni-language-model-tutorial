@@ -21,6 +21,7 @@ from scripts import verify_phase2_conservation as vpc
 from scripts.check_exercise_catalog import suites
 
 ROOT = Path(__file__).resolve().parents[1]
+IS_V3_ACTIVE = mu.is_v3_active()
 
 FROZEN_2996BE9_SHA256 = "139a89c2e8f121a6fa9c6a6a5391cece1640d7192c8d1a1fa18cfd3007b20cb7"
 
@@ -36,6 +37,35 @@ class TestPhase2Batch3OptionCStructure(unittest.TestCase):
         cls.by_file = {c["file"]: c for c in cls.chapters}
 
     def test_26_bilingual_chapters_monotonic_numbering_and_code_pkg_decoupling(self) -> None:
+        if IS_V3_ACTIVE:
+            self.assertEqual(len(self.chapters), 44)
+            self.assertEqual(self.manifest["quality_floors"]["min_chapters"], 44)
+            topic_nos = [int(c["topic_no"]) for c in self.chapters]
+            self.assertEqual(topic_nos, list(range(-3, 41)))
+            self.assertEqual(
+                [c["id"] for c in self.chapters[:4]],
+                ["overview", "quickstart", "ch00b", "ch00c"],
+            )
+            self.assertEqual(
+                [c["id"] for c in self.chapters[4:41]],
+                [f"ch{i:02d}" for i in range(1, 38)],
+            )
+            self.assertEqual(
+                [(c["id"], c["file"]) for c in self.chapters[41:]],
+                [
+                    ("appendix_a", "38_appendix-symbols-math.md"),
+                    ("appendix_b", "39_appendix-triage-and-review.md"),
+                    ("appendix_c", "40_appendix-advanced-math.md"),
+                ],
+            )
+            for c in self.chapters:
+                mu.validate_chapter_code_pkg(c, root=ROOT)
+            for folder in ("chapters", "chapters_en"):
+                disk_files = sorted(p.name for p in (ROOT / folder).glob("*.md"))
+                self.assertEqual(len(disk_files), 44, folder)
+                self.assertEqual(disk_files, sorted(c["file"] for c in self.chapters))
+            return
+
         self.assertEqual(len(self.chapters), 26)
         self.assertEqual(self.manifest["quality_floors"]["min_chapters"], 26)
 
@@ -79,6 +109,33 @@ class TestPhase2Batch3OptionCStructure(unittest.TestCase):
             self.assertEqual(disk_files, sorted(c["file"] for c in self.chapters))
 
     def test_ch00_sec_0_2_6_relocated_to_ch13_sec_13_1_and_old_ch10_split_cleanly(self) -> None:
+        if IS_V3_ACTIVE:
+            for folder, ex_folder in (("chapters", "exercises"), ("chapters_en", "exercises_en")):
+                ch00b = (ROOT / folder / "00b_sound-io-and-spectrograms.md").read_text(encoding="utf-8")
+                ch00c = (ROOT / folder / "00c_audio-llm-interfaces-metrics.md").read_text(encoding="utf-8")
+                self.assertNotIn('name="sec-0-2-6"', ch00b)
+                self.assertNotIn('id="sec-0-2-6"', ch00b)
+                self.assertNotIn('name="sec-0-2-6"', ch00c)
+                self.assertNotIn('id="sec-0-2-6"', ch00c)
+
+                for ch_fn, ex_fn, ns, min_tags, exp_ex_cnt in (
+                    ("24_multimodal-sft-offline-preference.md", "ex24_multimodal-sft-offline-preference.md", "24", 10, 11),
+                    ("25_audio-online-rl-optimizers.md", "ex25_audio-online-rl-optimizers.md", "25", 15, 12),
+                    ("26_audio-online-rl-domains.md", "ex26_audio-online-rl-domains.md", "26", 10, 11),
+                ):
+                    ch_txt = (ROOT / folder / ch_fn).read_text(encoding="utf-8")
+                    ex_txt = (ROOT / ex_folder / ex_fn).read_text(encoding="utf-8")
+                    tags = re.findall(r"\\tag\{([^}]+)\}", ch_txt)
+                    self.assertGreaterEqual(len(tags), min_tags, f"{folder}/{ch_fn}")
+                    self.assertTrue(all(t.startswith(f"{ns}-") for t in tags), f"Namespace leak in {folder}/{ch_fn}: {tags}")
+                    eids = sorted(set(re.findall(rf'id="(e{ns}-\d{{2}})"', ch_txt + "\n" + ex_txt)))
+                    self.assertEqual(
+                        eids,
+                        [f"e{ns}-{i:02d}" for i in range(1, exp_ex_cnt + 1)],
+                        f"Exercise anchor mismatch in {folder}/{ch_fn} + {ex_folder}/{ex_fn}",
+                    )
+            return
+
         for folder, ex_folder in (("chapters", "exercises"), ("chapters_en", "exercises_en")):
             ch00 = (ROOT / folder / "00_math-foundations.md").read_text(encoding="utf-8")
             ch12 = (ROOT / folder / "12_multimodal-sft-and-preference.md").read_text(encoding="utf-8")
@@ -113,37 +170,50 @@ class TestPhase2Batch3OptionCStructure(unittest.TestCase):
         spec = lr.load_redirect_spec()
         active = spec["active_redirects"]
         in_page = spec["in_page_fragment_redirects"]
-        self.assertEqual(len(active), 28)
+        if IS_V3_ACTIVE:
+            self.assertEqual(len(active), 73)
+            # No live v3 canonical chapter HTML may be overwritten by a legacy redirect
+            canonical_htmls = {c["html"] for c in self.chapters}
+            self.assertEqual(canonical_htmls & set(active.keys()), set())
+            # Zero 2-hop chains across all 73 active redirects
+            for old_html, entry in active.items():
+                self.assertNotIn(entry["default"], active, f"2-hop chain on {old_html} -> {entry['default']}")
+            self.assertEqual(active["10_sft-preference-and-audio-rl.html"]["default"], "24_multimodal-sft-offline-preference.html")
+            self.assertEqual(active["11_sft-preference-and-audio-rl.html"]["default"], "24_multimodal-sft-offline-preference.html")
+            self.assertEqual(active["13_audio-reinforcement-learning.html"]["default"], "25_audio-online-rl-optimizers.html")
+            self.assertEqual(active["00_math-foundations.html"]["default"], "00b_sound-io-and-spectrograms.html")
+        else:
+            self.assertEqual(len(active), 28)
 
-        # Restored canonical filenames MUST NOT be overwritten by legacy redirects
-        for restored in (
-            "09_full-duplex-dialogue.html",
-            "10_voice-agent-engineering.html",
-            "16_safety-watermarking-privacy.html",
-        ):
-            self.assertNotIn(restored, active)
+            # Restored canonical filenames MUST NOT be overwritten by legacy redirects
+            for restored in (
+                "09_full-duplex-dialogue.html",
+                "10_voice-agent-engineering.html",
+                "16_safety-watermarking-privacy.html",
+            ):
+                self.assertNotIn(restored, active)
 
-        # Cross-split fragment routes from old 10_sft-preference-and-audio-rl.html -> 12_*/ex12_* and 13_*/ex13_*
-        ch10_old = active["10_sft-preference-and-audio-rl.html"]
-        self.assertEqual(ch10_old["default"], "12_multimodal-sft-and-preference.html")
-        self.assertIn(
-            ch10_old["parsed_fragments"]["e10-10"],
-            {("12_multimodal-sft-and-preference.html", "e12-10"), ("ex12_multimodal-sft-and-preference.html", "e12-10")},
-        )
-        self.assertIn(
-            ch10_old["parsed_fragments"]["e10-11"],
-            {("13_audio-reinforcement-learning.html", "e13-01"), ("ex13_audio-reinforcement-learning.html", "e13-01")},
-        )
-        self.assertIn(
-            ch10_old["parsed_fragments"]["e10-18"],
-            {("13_audio-reinforcement-learning.html", "e13-08"), ("ex13_audio-reinforcement-learning.html", "e13-08")},
-        )
+            # Cross-split fragment routes from old 10_sft-preference-and-audio-rl.html -> 12_*/ex12_* and 13_*/ex13_*
+            ch10_old = active["10_sft-preference-and-audio-rl.html"]
+            self.assertEqual(ch10_old["default"], "12_multimodal-sft-and-preference.html")
+            self.assertIn(
+                ch10_old["parsed_fragments"]["e10-10"],
+                {("12_multimodal-sft-and-preference.html", "e12-10"), ("ex12_multimodal-sft-and-preference.html", "e12-10")},
+            )
+            self.assertIn(
+                ch10_old["parsed_fragments"]["e10-11"],
+                {("13_audio-reinforcement-learning.html", "e13-01"), ("ex13_audio-reinforcement-learning.html", "e13-01")},
+            )
+            self.assertIn(
+                ch10_old["parsed_fragments"]["e10-18"],
+                {("13_audio-reinforcement-learning.html", "e13-08"), ("ex13_audio-reinforcement-learning.html", "e13-08")},
+            )
 
-        # In-page fragment redirect for relocated Ch00 §0.2.6 & Eq. 0-13..15
-        ch00_inpage = in_page["00_math-foundations.html"]
-        self.assertEqual(ch00_inpage["sec-0-2-6"], ("13_audio-reinforcement-learning.html", "sec-13-1"))
-        self.assertEqual(ch00_inpage["eq-0-13"], ("13_audio-reinforcement-learning.html", "eq-13-1"))
-        self.assertEqual(ch00_inpage["eq-0-15"], ("13_audio-reinforcement-learning.html", "eq-13-3"))
+            # In-page fragment redirect for relocated Ch00 §0.2.6 & Eq. 0-13..15
+            ch00_inpage = in_page["00_math-foundations.html"]
+            self.assertEqual(ch00_inpage["sec-0-2-6"], ("13_audio-reinforcement-learning.html", "sec-13-1"))
+            self.assertEqual(ch00_inpage["eq-0-13"], ("13_audio-reinforcement-learning.html", "eq-13-1"))
+            self.assertEqual(ch00_inpage["eq-0-15"], ("13_audio-reinforcement-learning.html", "eq-13-3"))
 
         # CLI bidirectional aliases across split ch10 and moved packages
         regs = {cli.chapter_id: cli for _, cli in suites()}
@@ -277,35 +347,52 @@ class TestPhase2Batch3ConservationAndCatalogLocks(unittest.TestCase):
 
     def test_wave4_red_team_track1_track2_track3_regressions(self) -> None:
         """Regression coverage for Wave 4 independent 3-track Red-Team findings."""
-        # Track 1: Ch00 §0.3 consumer links & Ch09 linear EN handoff
-        ch00_zh = (ROOT / "chapters/00_math-foundations.md").read_text(encoding="utf-8")
-        ch00_en = (ROOT / "chapters_en/00_math-foundations.md").read_text(encoding="utf-8")
-        self.assertIn("13_audio-reinforcement-learning.md", ch00_zh)
-        self.assertIn("13_audio-reinforcement-learning.md", ch00_en)
+        # Track 1: linear EN handoff & RL canonical links
+        if IS_V3_ACTIVE:
+            ch20_en = (ROOT / "chapters_en/20_full-duplex-bypass-ssm-frontiers.md").read_text(encoding="utf-8")
+            self.assertNotIn("Next-Step Reading Guide (`Ch11 → Ch09 → Ch12–13 → Ch10`)", ch20_en)
+            self.assertIn("21_voice-agents-frameworks-edge-cases.md", ch20_en[-10000:])
+            ch25_zh = (ROOT / "chapters/25_audio-online-rl-optimizers.md").read_text(encoding="utf-8")
+            ch25_en = (ROOT / "chapters_en/25_audio-online-rl-optimizers.md").read_text(encoding="utf-8")
+            self.assertIn("26_audio-online-rl-domains.md", ch25_zh)
+            self.assertIn("26_audio-online-rl-domains.md", ch25_en)
+        else:
+            ch00_zh = (ROOT / "chapters/00_math-foundations.md").read_text(encoding="utf-8")
+            ch00_en = (ROOT / "chapters_en/00_math-foundations.md").read_text(encoding="utf-8")
+            self.assertIn("13_audio-reinforcement-learning.md", ch00_zh)
+            self.assertIn("13_audio-reinforcement-learning.md", ch00_en)
 
-        ch09_en = (ROOT / "chapters_en/09_full-duplex-dialogue.md").read_text(encoding="utf-8")
-        self.assertNotIn("Next-Step Reading Guide (`Ch11 → Ch09 → Ch12–13 → Ch10`)", ch09_en)
-        self.assertIn("10_voice-agent-engineering.md", ch09_en[-10000:])
+            ch09_en = (ROOT / "chapters_en/09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+            self.assertNotIn("Next-Step Reading Guide (`Ch11 → Ch09 → Ch12–13 → Ch10`)", ch09_en)
+            self.assertIn("10_voice-agent-engineering.md", ch09_en[-10000:])
 
-        # Track 2: Glossary zero multi-digit §new.old corruptions, v2.0 EN course_home 3-track & 6-stage cards
+        # Track 2: Glossary zero multi-digit §new.old corruptions, EN course_home 3-track cards
         gl_txt = (ROOT / "docs/glossary.md").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"§\d+\.\d{2,}", gl_txt), [])
 
         en_home = (ROOT / "scripts/course_home_en/index.html").read_text(encoding="utf-8")
         for track_id in ("weekend", "agent", "research"):
             self.assertIn(f'data-track-card="{track_id}"', en_home)
-        self.assertIn('href="17_continuous-and-diffusion-audio-lm.html"', en_home)
+        if IS_V3_ACTIVE:
+            self.assertIn('href="01_problem-definition.html"', en_home)
+        else:
+            self.assertIn('href="17_continuous-and-diffusion-audio-lm.html"', en_home)
 
-        # Track 3: 11_sft-preference-and-audio-rl.html 2-gen deep-link eq/e split & fail-closed conservation checks
-        lr = json.loads((ROOT / "scripts/legacy_redirects.json").read_text(encoding="utf-8"))
-        f11 = lr["redirects"]["11_sft-preference-and-audio-rl.html"]["fragments"]
-        self.assertEqual(f11["eq-11-1"], "eq-12-1")
-        self.assertEqual(f11["eq-11-13"], "13_audio-reinforcement-learning.html#eq-13-4")
-        self.assertIn(f11["e11-01"], {"e12-01", "ex12_multimodal-sft-and-preference.html#e12-01"})
-        self.assertIn(
-            f11["e11-11"],
-            {"13_audio-reinforcement-learning.html#e13-01", "ex13_audio-reinforcement-learning.html#e13-01"},
-        )
+        # Track 3: 11_sft-preference-and-audio-rl.html 2-gen deep-link & fail-closed conservation checks
+        lr_json = json.loads((ROOT / "scripts/legacy_redirects.json").read_text(encoding="utf-8"))
+        if IS_V3_ACTIVE:
+            r11 = lr_json["redirects"]["11_sft-preference-and-audio-rl.html"]
+            self.assertEqual(r11["default"], "24_multimodal-sft-offline-preference.html")
+            self.assertGreater(len(r11.get("fragments", {})), 0)
+        else:
+            f11 = lr_json["redirects"]["11_sft-preference-and-audio-rl.html"]["fragments"]
+            self.assertEqual(f11["eq-11-1"], "eq-12-1")
+            self.assertEqual(f11["eq-11-13"], "13_audio-reinforcement-learning.html#eq-13-4")
+            self.assertIn(f11["e11-01"], {"e12-01", "ex12_multimodal-sft-and-preference.html#e12-01"})
+            self.assertIn(
+                f11["e11-11"],
+                {"13_audio-reinforcement-learning.html#e13-01", "ex13_audio-reinforcement-learning.html#e13-01"},
+            )
 
         # Track 3 negative tamper 1: non-empty exercises/claims/paper_readings without matching *_locks must fail closed
         for list_k, lock_k in [("exercises", "exercise_locks"), ("claims", "claim_locks"), ("paper_readings", "paper_locks")]:

@@ -154,9 +154,13 @@ $$
 
 Here, $\mathbb{I}[\cdot] \in \{0, 1\}$ denotes the indicator function (`1` admits event $e$ into the Cerebellum playout queue; `0` drops it silently), $\sigma_j$ is task status, $g_j$ and $r$ are the active and event generations, and $b_{\mathrm{fork}}$ marks read-only side queries. In the Tuesday-to-Wednesday scenario, the late Tuesday response fails $r = 1 \neq g_j = 2$ and vanishes cleanly, the baggage fork passes via $b_{\mathrm{fork}} = 1$, and a global "cancel everything" sets $\sigma_j = \mathrm{cancelled}$ to block all lanes.
 
-![Figure 21-6: Gander (Omni-Interaction-Agent) dual-brain data synthesis and joint training pipeline (Omni-Interaction-Gander Team, Apache-2.0)](../figures/papers/tier1/PF-121.png)
+![Figure 21-6: Gander Cerebellum-Brain dual-system asynchronous architecture and TaskLedger generation fence](../figures_en/fig119_concept_gander_dual_brain.png)
 
-*Figure 21-6 (`PF-121`, Apache-2.0 license) details the synthetic data pipeline that trains Brain-Cerebellum coordination, injecting multi-turn barge-ins, async tool delays, and mid-flight corrections so the Cerebellum naturally bridges tool waits and emits `task_send` accurately.*
+*Figure 21-6 summarizes the asynchronous split between the fast Cerebellum (`1 s` live audiovisual loop and immediate fillers) and the slow Brain (multi-step tool execution), with the `TaskLedger` generation fence blocking stale callbacks while admitting read-only forks.*
+
+![Figure 21-7: Gander (Omni-Interaction-Agent) dual-brain data synthesis and joint training pipeline (Omni-Interaction-Gander Team, Apache-2.0)](../figures/papers/tier1/PF-121.png)
+
+*Figure 21-7 (`PF-121`, Apache-2.0 license) details the synthetic data pipeline that trains Brain-Cerebellum coordination, injecting multi-turn barge-ins, async tool delays, and mid-flight corrections so the Cerebellum naturally bridges tool waits and emits `task_send` accurately.*
 
 <a name="sec-21-1-5"></a>
 
@@ -269,9 +273,9 @@ Return to our opening airline refund crisis. Hearing "200-yuan fee," the travele
 
 How sharply do these safeguards matter on live enterprise workflows? $\tau$-Voice (`arXiv:2603.13686`) stress-tested full-duplex agents across 278 airline, retail, and customer-support tickets featuring background noise, spoken self-corrections (`"K-7-M—uh no sorry, K-7-N-4-2-P"`), sudden interruptions, and mid-call constraint changes under strict company policies.
 
-![Figure 21-7: Failure attribution and architecture comparison on real-world full-duplex voice tickets in τ-Voice (Ray et al., arXiv:2603.13686, Fig. 3, CC BY 4.0)](../figures/papers/tier1/PF-83.png)
+![Figure 21-8: Failure attribution and architecture comparison on real-world full-duplex voice tickets in τ-Voice (Ray et al., arXiv:2603.13686, Fig. 3, CC BY 4.0)](../figures/papers/tier1/PF-83.png)
 
-*Figure 21-7 (`PF-83`, `arXiv:2603.13686` Fig. 3, CC BY 4.0 license) documents the stark gap between text and live voice execution. Rather than acoustic recognition errors, failures concentrate overwhelmingly in unverified tool arguments, skipped confirmation gates after barge-in, and policy state drift.*
+*Figure 21-8 (`PF-83`, `arXiv:2603.13686` Fig. 3, CC BY 4.0 license) documents the stark gap between text and live voice execution. Rather than acoustic recognition errors, failures concentrate overwhelmingly in unverified tool arguments, skipped confirmation gates after barge-in, and policy state drift.*
 
 Synthesizing findings from `VoiceAgentBench` (`arXiv:2510.07978`) and `Audio2Tool` (`arXiv:2604.22821`) reveals three root layers behind voice tool degradation. First is **spoken self-correction slot poisoning**, where abandoned characters leak into `booking_id`. Second is **post-barge-in policy amnesia**, where an interruption causes the agent to skip mandatory identity verification or fee disclosures. Third is **missing risk-aware abstention**: under noisy or side-talk ambiguity, agents blindly fire write calls instead of asking a cheap clarification question—confirming why the four-piece write defense and `xgrammar` masking are non-negotiable.
 
@@ -397,13 +401,21 @@ The table below distills **10 production edge-case failures** into an actionable
 | **Edge 09 · Irreversible Write Regret** | Caller yells "Wait, stop!" yet refund still commits | Missing confirmation state, idempotency key, grace window, and compensation | `DRAFT → VOICE_CONFIRM → COMMIT` + idempotency key + `500 ms` grace buffer + SAGA rollback |
 | **Edge 10 · Long-Call Context Overflow** | Latency doubles and cost jumps `3.5×–8×` past 20 turns | Dynamic timestamps at prompt head break prefix cache, exposing $O(K^2)$ audio re-billing | Pin static prefix + `Session Affinity` routing + three-tier frozen-slot sliding compaction |
 
+To hear **Edge 06** and Figure 21-SVG-3 directly, the table below mounts the **`ch12`** shared-gain HFP/PSTN narrowband degradation bench (`16 kHz` mono, `2.56 s`, locked export gain **`0.883139`**). Please **lower your volume before playback**, anchor your ear on the `16 kHz` wideband reference in row 1, and switch to the narrowband tracks to hear `> 3.4 kHz` fricatives vanish:
+
+| Audio File (`ch12` Shared-Gain Suite) | Bandwidth and Metric (`ch12/audio/MANIFEST.json`) | Narrowband Degradation Listening Focus |
+|---|---|---|
+| [ch12_clean_16k_wideband.wav](../codes/chapters/ch12/audio/ch12_clean_16k_wideband.wav) | `16 kHz` wideband ref / `4.4–6.8 kHz` fricative share `15.63%` | **Wideband baseline**: Real Mandarin female speech (`RMS = -20.74 dBFS`) with crisp high-band sibilants |
+| [ch12_bluetooth_hfp_cvsd_8k.wav](../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav) | HFP 1.5 CVSD (`300–3,400 Hz`) / `0.0%` fricative survival | **Bluetooth hands-free loss**: `SNR = 5.12 dB`; brick-wall cutoff strips sibilants and adds gritty CVSD slope-overload noise |
+| [ch12_pstn_g711_mulaw_3k4.wav](../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav) | PSTN G.711 $\mu$-law (`300–3,400 Hz`) / `0.0%` fricative survival | **PSTN narrowband loss**: `SNR = 4.93 dB`; cleaner quiet segments than CVSD, yet `> 3.4 kHz` fricatives still vanish completely |
+
 ---
 
 <a name="sec-21-4"></a>
 
 ## 21.4 Six Cloud Voice-Gateway Primitives and a Permanent Algebraic TCO Model
 
-Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section **avoids hard-coding transient vendor pricing or short-lived API model strings**. Instead, it distills the **six durable protocol primitives** shared by all cloud bidirectional voice gateways and establishes a **permanent algebraic TCO model** into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md), while live pricing, GPU rentals, and `10 / 100 / 1,000`-stream spreadsheets live in Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) and [`ecosystem/sunset-calendar.md`](../ecosystem/sunset-calendar.md).
+Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section **avoids hard-coding transient vendor pricing or short-lived API model strings**. Instead, it distills the **six durable protocol primitives** shared by all cloud bidirectional voice gateways and establishes a **permanent algebraic TCO model** into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 [HB-04](../codes/chapters/ch00/research_en/04_serving_edge_and_voice_agents.md#sec-1-4), while live pricing, GPU rentals, and `10 / 100 / 1,000`-stream spreadsheets live in Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) and [`ecosystem/sunset-calendar.md`](../ecosystem/sunset-calendar.md).
 
 <a name="sec-21-4-1"></a>
 
@@ -457,9 +469,9 @@ Equation `(21-13)` exposes four timeless economic laws:
    $$
    Here, $c_{\mathrm{trans}}$ denotes transport and TURN relay cost per minute, and $M^*$ represents the monthly call volume where self-hosting breaks even with cloud APIs. Whenever $c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$—such as an unquantized FP16 full-duplex model holding only `4–5` calls per GPU—the denominator turns non-positive ($M^* = +\infty$), creating a **structural loss floor** where scaling volume only deepens losses. Only heterogeneous pool separation (light GPUs for ASR/TTS plus quantized large-VRAM GPUs for Thinker) lifts $K_{\max}(\mathrm{SLA})$ by an order of magnitude so volume beyond $M^*$ unlocks real savings.
 
-![Figure 21-8: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing](../figures_en/fig52_ch10_quadratic_billing_curves.png)
+![Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing](../figures_en/fig52_ch10_quadratic_billing_curves.png)
 
-*Figure 21-8 visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) or Lab 4 below to compute live `10 / 100 / 1,000`-stream budgets.*
+*Figure 21-9 visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md) or Lab 4 below to compute live `10 / 100 / 1,000`-stream budgets.*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;lang=en" data-sim-title="Lab 4 Interactive Micro-Simulator: Voice Agent Three-Track TCO Calculator and Dual-GPU HA Breakeven">
   <div class="sim-embed-bar">
@@ -483,9 +495,9 @@ Equation `(21-13)` exposes four timeless economic laws:
 
 Once single-call orchestration and unit economics are sound, two engineering pillars sustain enterprise retention: **sub-100 ms persistent cross-session memory** and **four-tier automated voice QA that eliminates server-side blind spots**. Empirical findings in *Mind the Gap!* (`arXiv:2502.15919`) confirm that static text evaluations fail to predict live call experience; release gates must combine noisy packet-loss simulation with stereo physical recordings.
 
-![Figure 21-9: Four-tier automated Voice Agent QA pyramid and stereo forensic regression loop](../figures_en/fig121_concept_voice_agent_4tier_qa.png)
+![Figure 21-10: Four-tier automated Voice Agent QA pyramid and stereo forensic regression loop](../figures_en/fig121_concept_voice_agent_4tier_qa.png)
 
-*Figure 21-9 organizes voice QA into four tiers: zero-API-cost text and synthetic-audio CI on every commit at the base, adversarial noise and packet-loss simulation in the middle, and edge stereo-clocked physical forensics feeding regression fixtures at the apex.*
+*Figure 21-10 organizes voice QA into four tiers: zero-API-cost text and synthetic-audio CI on every commit at the base, adversarial noise and packet-loss simulation in the middle, and edge stereo-clocked physical forensics feeding regression fixtures at the apex.*
 
 For cross-session recall—whether backed by vector stores (Mem0), temporal knowledge graphs (Zep/Graphiti, `arXiv:2501.13956`), or paged hierarchical memory (Letta, `arXiv:2310.08560`)—never wait until the caller finishes speaking to launch a `150+ ms` blocking database lookup. A standard `< 100 ms` pipeline chains four techniques. First, **ringing-time pre-warming** loads caller profiles and open tickets by caller ID before pickup. Second, **edge KV preference slots** fetch speaking rate, language, and preferred greeting in `< 5 ms`. Third, **asynchronous post-turn extraction** mines structured facts after hang-up or between turns off the hot path. Fourth, **partial-ASR speculative prefetch** fires concurrent lookups `450 ms` early on stable partial transcripts so hot-path reads hit local memory in `~1 ms`, shrinking mean memory wait from `155 ms` to **`24 ms`** at `85%` prefetch hit rate.
 
@@ -517,9 +529,9 @@ To ground architectural trade-offs in concrete engineering numbers rather than s
 
 > **Where Hosted Realtime APIs Fit (Managed Variant of Option 4)**: Early teams under `< 20` peak concurrent calls validating an MVP in days can connect to a hosted bidirectional Realtime API over WebRTC (`320–550 ms` first audio, zero dual-GPU HA floor). Keep four limits explicit: (1) no private rare-entity hotword tree injection; (2) the `500 ms` grace period and SAGA compensation must still live in your own backend webhooks; (3) WebSocket integrations must explicitly emit `cancel + truncate(played_ms)`; (4) once volume crosses $M^*$ or finance/healthcare residency rules apply, migrate via Eq. `(21-16)` to private Options 1, 2, or 4.
 
-![Figure 21-10: Self-hosted GPU disaggregated batching breakeven curve across monthly call volume and per-GPU concurrency gains](../figures_en/fig53_ch10_selfhost_breakeven_scale.png)
+![Figure 21-11: Self-hosted GPU disaggregated batching breakeven curve across monthly call volume and per-GPU concurrency gains](../figures_en/fig53_ch10_selfhost_breakeven_scale.png)
 
-*Figure 21-10 contrasts the unquantized full-duplex structural loss floor against disaggregated batching crossing breakeven $M^*$, providing a quantitative roadmap from hosted APIs to private GPU fleets.*
+*Figure 21-11 contrasts the unquantized full-duplex structural loss floor against disaggregated batching crossing breakeven $M^*$, providing a quantitative roadmap from hosted APIs to private GPU fleets.*
 
 ---
 

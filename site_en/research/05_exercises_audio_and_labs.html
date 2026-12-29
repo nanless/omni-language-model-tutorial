@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cd6dbbd14765">
+<meta name="tutorial-source-digest" content="98449d552c81">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -33,120 +33,236 @@ window.MathJax = {
 <div class="layout">
   <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="sidebar-track-slot" data-sidebar-track-slot>
   <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
     <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
   </div>
   <div class="sidebar-progress" data-sidebar-progress>
     <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
     <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
   </div>
 </div>
-<details class="nav-group" data-group="g1" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
 <ul class="nav-list">
-<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="../00_overview.html">Overview &amp; Navigation</a>
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="../00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
 </li>
-<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="../00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
 </li>
-<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="../00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="../00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
 </li>
-<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="../00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g2" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
 </li>
-<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="../02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="../03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="../04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="../05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="../07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="../08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g3" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="../04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="../10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
 </li>
-<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="../05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="../11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
 </li>
-<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="../06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="../12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
 </li>
-<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="../13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
 </li>
-<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="../14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="../15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="../16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g4" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="../17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
 </li>
-<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="../18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="../19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="../20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="../21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="../22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g5" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="../23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
 </li>
-<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="../24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
 </li>
-<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="../25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
 </li>
-<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="../26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
 </li>
-<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="../27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
 </li>
-<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="../28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g6" data-vol="vol2">
-<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="../29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
 </li>
-<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="../30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
 </li>
-<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="../31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
 </li>
-<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="../32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
 </li>
-<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="../33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
 </li>
-<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="../34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
 </li>
-<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="../35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="../36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="../37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="../38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="../39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="../40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="../ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="../ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="../ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="../ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="../ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="../ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="../ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="../ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="../ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="../ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="../ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="../ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="../ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="../ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="../ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="../ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="../ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="../ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="../ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="../ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="../ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="../ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="../ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="../ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="../ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="../ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="../ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="../ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="../ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="../ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="../ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="../ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="../ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="../ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="../ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="../ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="../ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="../ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="../capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+<ul class="toc-sub">
+<li><a href="#sec-1">1. Learner Onboarding: 30-Minute Route and Unified CLI Card ([A-Source Verified])</a></li>
+<li><a href="#sec-1-1">1.1 Only 30 Minutes? Four-Step Starter Route</a></li>
+<li><a href="#sec-1-2">1.2 Unified Zero-GPU Runner CLI Card (omni-lab)</a></li>
+<li><a href="#sec-1-3">1.3 Eighteen Karpathy-Style Audible-Collapse Micro-Toys (codes/toys/)</a></li>
+<li><a href="#sec-1-4">1.4 Five Zero-GPU-Compatible Engineering Workshops (workshops/01..05/, 28 Smoke Tests: 6+5+5+6+6)</a></li>
+<li><a href="#sec-1-5">1.5 Six-Station Stateful Omni-Mini Pipeline (codes/omni_mini/s01..s06, [A-Source Verified])</a></li>
+<li><a href="#sec-2">2. Canonical v3.0 Map: All 38 Standalone Workbooks (420 Exercises), 16 Capstones and Pure-NumPy Kernels ([A-Source Verified])</a></li>
+<li><a href="#sec-2-1">2.1 Vol. 0 Ramp and Vol. 1 Perception and ASR (ex01–ex09: 9 Workbooks, 104 Exercises)</a></li>
+<li><a href="#sec-2-2">2.2 Vol. 2 Thinker and Understanding, and Vol. 3 Duplex and Serving (ex10–ex22: 13 Workbooks, 148 Exercises)</a></li>
+<li><a href="#sec-2-3">2.3 Vol. 4 Training and Safety, and Vol. 5 Corpora and Benchmarks (ex23–ex34: 12 Workbooks, 128 Exercises)</a></li>
+<li><a href="#sec-2-4">2.4 Vol. 6 Electives, Vol. 7 Appendices and 16 Capstones (ex35–ex38: 40 Exercises + capstones.md: 16 Capstones)</a></li>
+<li><a href="#sec-2-5">2.5 v3.0 Dual-Namespace Registry: 420 Active CLI Exercises, 38 Workbooks, 6 Fast Extension Suites and G01–G40 Kernels ([A-Source Verified])</a></li>
+<li><a href="#sec-3">3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) and --guide Audition ([A-Source Verified])</a></li>
+<li><a href="#sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss and Reverb/Array)</a></li>
+<li><a href="#sec-4">4. Bundled Audio Library: 162 WAVs (Audio Pack v2, Masters, Excerpts, Suites) and 120 Shared-Gain Opus Clips ([A-Source Verified])</a></li>
+<li><a href="#sec-5">5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-5-1">5.1 Complete Matrix of 6 Browser Labs and Critical Counterexamples</a></li>
+<li><a href="#sec-5-2">5.2 Automated Verification Contract and Node.js ↔ Python Parity ([A-Source Verified])</a></li>
+<li><a href="#sec-5-3">5.3 Twelve Real-Kernel Chapter Micro-Simulators (Including Sim-21, 18 Browser Tools Total, [A-Source Verified])</a></li>
+<li><a href="#sec-6">6. Maintainer Reference: io_contracts.py Safety Contracts and Repo-Wide CI ([A-Source Verified])</a></li>
+<li><a href="#sec-6-1">6.1 Shared Export Gain, Real-Source Loader and Five Iron Laws of io_contracts.py</a></li>
+<li><a href="#sec-6-2">6.2 Non-Circular Unit Tests and Portable CI Gate Commands</a></li>
+<li><a href="#h2-further-navigation">Further Navigation</a></li>
+</ul>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
 </ul></details>
 <div class="sidebar-shortcuts" aria-label="Quick resources">
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
 <li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
-<li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
+<li><a href="../ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
 </ul>
-<details class="nav-group nav-group--compact" open>
-<summary class="nav-group-summary"><span class="nav-group-title">Source Handbooks</span></summary>
-<ul class="nav-list">
-<li><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
-<li><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
-<li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
-<li><a href="03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
-<li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html" class="active">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
-<li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
-</ul></details>
 </div></nav></details>
   </aside>
   <div class="page-col">
@@ -156,49 +272,50 @@ window.MathJax = {
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</span>
       <span class="lang-pill">
         <a href="../../site/research/05_exercises_audio_and_labs.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
-        <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../../dist/PDF_MANIFEST.json">PDF Manifest</a>
       </span>
     </nav>
     <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
-      <h1>Handbook 05: Zero-GPU Hands-On Guide: 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops (HB-05)</h1>
+      <h1>Handbook 05: Zero-GPU Hands-On Guide: 18 Micro-Toys, 420 Exercises, G01–G40 Kernels, 18 Interactive Tools and 5 Workshops (HB-05)</h1>
 <blockquote>
 <p><strong>Beginner Four-Question Orientation Card</strong></p>
 <ul>
-<li><strong>When to read</strong>: Read this when you only have an everyday laptop (no GPU) and want to hear acoustic failure modes, verify textbook formulas, finish student fill-ins, run 4 workshops, or launch interactive labs.</li>
-<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / run / audio / labs</code>) to invoke all 14 micro-toys, 338 exercises, Audio Pack v2 (37 clips), 18 suites of 112 WAVs, 17 browser tools, and <code>workshops/01..04/</code>.</li>
+<li><strong>When to read</strong>: Read this when you only have an everyday laptop (no GPU) and want to hear acoustic failure modes, verify textbook formulas, finish student fill-ins, run the 6-station <code>Omni-Mini</code> pipeline and 5 workshops, or launch interactive labs.</li>
+<li><strong>What you gain</strong>: Master <code>scripts/omni_lab.py</code> (<code>doctor / toy / check / workshop / list / labs / run / audio</code>) to invoke all 18 micro-toys (<code>toy01..18</code>), 420 active CLI exercises (paired with 38 standalone exercise workbooks and 16 <code>CAP</code> capstones), 40 standalone <code>G01–G40</code> pure-NumPy kernels, 6 isolated fast extension suites (<code>~179 ms</code>), 6-station <code>Omni-Mini</code>, 162 bundled WAVs (including Audio Pack v2) plus 120 shared-gain Opus real-speech clips, 18 browser tools (including <code>sim21</code>), and <code>workshops/01..05/</code> (28 smoke tests).</li>
 <li><strong>10-minute minimal path</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code>, play <code>omni_lab.py toy 02</code> to hear RVQ metallic artifacts, then open <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a> or run <code>omni_lab.py workshop smoke</code>.</li>
 <li><strong>What to skip first</strong>: If you are running multi-GPU fine-tuning or cloud serving, skip §6 maintainer contracts and return whenever you need a specific exercise ID, toy, or listening probe.</li>
 </ul>
-<p><strong>Handbook Scope (Information cutoff: 2026-12-25)</strong>: Master entry to the zero-GPU ecosystem—covering <strong>14 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>), <strong>338 exercises &amp; 36 pure-NumPy kernels</strong> (23 runners), <strong>Audio Pack v2</strong> (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, 37 16 kHz clips) plus <strong>18 real masters / 9 LibriVox clips / 18 suites of 112 WAVs</strong>, <strong>17 offline interactive tools</strong>, and <strong>4 zero-GPU-compatible workshops</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..04/</code></a>).</p>
-<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Every path, command, exercise ID, and manifest is verified directly against the repository tree.</p>
+<p><strong>Handbook Scope (Information cutoff: 2026-12-25, v3.0 Master Guide)</strong>: This handbook serves as the master entry to the zero-GPU ecosystem. It covers <strong>18 single-file audible-failure micro-toys</strong> (<a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a>, <code>toy01..18</code>), <strong>420 active CLI exercises plus 82 archived physical specs = 502 registered specs</strong> across 38 standalone workbooks, 16 unified <code>CAP-01..16</code> capstones, 23 legacy packages, 6 isolated fast v3 packages (<code>~179 ms</code>), 36 chapter kernels, and <strong><code>G01–G40</code> 40 standalone pure-NumPy kernels</strong>. It also tracks the <strong>6-station stateful <code>Omni-Mini</code> skeleton</strong> (<code>codes/omni_mini/s01..s06</code>), <strong>162 bundled WAVs</strong> (Audio Pack v2 <a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a> + 18 real masters + 9 LibriVox clips + 112 suite WAVs), <strong>120 shared-gain Opus real-speech clips</strong> (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>MANIFEST_REAL.json</code></a>), <strong>18 offline browser tools (6 full labs + 12 micro-simulators incl. <code>sim21</code>)</strong>, and <strong>5 zero-GPU workshops (28 smoke tests: <code>6+5+5+6+6</code>)</strong> (<a href="../../workshops/README_EN.md"><code>workshops/01..05/</code></a>).</p>
+<p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong> and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Every path, command, exercise ID, and manifest is verified directly against the repository tree, <code>schema/counts_ssot.json</code>, and <code>schema/exercise_registry_v3.json</code>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. Learner Onboarding: 30-Minute Route &amp; Unified CLI Card (<code>[A-Source Verified]</code>)</h2>
-<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Installing the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop runs all <strong>14 micro-toys</strong>, <strong>338 exercises</strong>, and <strong>4 workshop <code>cpu-offline</code> loops</strong>, auditions <strong>Audio Pack v2 + 112 WAVs</strong>, and opens all <strong>17 offline browser tools</strong>.</p>
+<h2 id="sec-1">1. Learner Onboarding: 30-Minute Route and Unified CLI Card (<code>[A-Source Verified]</code>)</h2>
+<p>Layer 1 enforces a strict <strong>"zero GPU, zero network, deterministic pure NumPy"</strong> commitment. Install the base packages pinned in root <a href="../../requirements.txt"><code>requirements.txt</code></a> on any macOS, Linux, or Windows laptop to run all <strong>18 micro-toys</strong>, <strong>420 active CLI exercises</strong> (with 6 isolated fast suites and <code>G01–G40</code> kernels), the <strong>6-station <code>Omni-Mini</code> pipeline</strong>, and <strong>5 workshop <code>cpu-offline</code> loops (28 smoke tests)</strong>. You can also audition <strong>162 bundled WAVs plus 120 shared-gain Opus clips</strong> and open all <strong>18 offline browser tools</strong>.</p>
 <h3 id="sec-1-1">1.1 Only 30 Minutes? Four-Step Starter Route</h3>
 <ol>
-<li><strong>Minutes 0–5 (10 s check + first micro-toy)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code> to verify Python/NumPy and audio masters, then run <code>.venv/bin/python scripts/omni_lab.py toy 02</code> to compare metallic <code>Q=1</code> RVQ against clean <code>Q=4</code>.</li>
-<li><strong>Minutes 5–15 (Two zero-install browser labs)</strong>: Double-click <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, sweep <code>Q=1→8</code>, and toggle the Mandarin four-tone counterexample. Next open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> and toggle cafe-noise backchanneling.</li>
+<li><strong>Minutes 0–5 (10 s check + first micro-toy)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py doctor</code> to verify Python/NumPy and audio masters, then run <code>.venv/bin/python scripts/omni_lab.py toy 02</code> to compare metallic <code>Q=1</code> RVQ against clean <code>Q=4</code> (or run <code>toy 15</code>–<code>toy 18</code> to explore Audio-Zoom, TMRoPE scaling, and SARSteer orthogonal steering).</li>
+<li><strong>Minutes 5–15 (Two zero-install browser labs)</strong>: Double-click <a href="../../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Lab 1</a>, sweep <code>Q=1→8</code>, and toggle the Mandarin four-tone counterexample. Next open <a href="../../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4</a> and toggle cafe-noise backchanneling (or inspect varlen packing and <code>labels=-100</code> masks in <a href="../../assets/readme/lab/sim21_token_packing_mask_formats.html?lang=en"><code>Sim-21</code></a>).</li>
 <li><strong>Minutes 15–25 (Student fill-ins + <code>--trace</code>)</strong>: Run <code>omni_lab.py toy 06 --student</code> to locate <code>stubs.py</code> exercises, fill them in, and verify with <code>omni_lab.py check E06-02</code> and <code>omni_lab.py run E11-01 --trace --lang en</code>.</li>
-<li><strong>Minutes 25–30 (End-to-end workshop smoke test)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py workshop smoke</code> to pass all 20 engineering smoke tests in <code>workshops/01..04/</code> in under 5 seconds.</li>
+<li><strong>Minutes 25–30 (End-to-end workshop smoke test + <code>Omni-Mini</code> gate)</strong>: Run <code>.venv/bin/python scripts/omni_lab.py workshop smoke</code> to pass all <strong>28 engineering smoke tests (<code>6+5+5+6+6</code>)</strong> in <code>workshops/01..05/</code>, then run <code>codes/omni_mini/s06_eval_graduation_gate.py</code> to chain all six stateful stations.</li>
 </ol>
 <h3 id="sec-1-2">1.2 Unified Zero-GPU Runner CLI Card (<code>omni-lab</code>)</h3>
-<p>Use the unified semantic CLI <strong><code>.venv/bin/python scripts/omni_lab.py</code></strong> (shortened to <code>omni-lab</code> after <code>pip install -e . --no-deps</code>). Driven by <code>scripts/book_manifest.json</code>, it exposes eight core subcommands:</p>
+<p>Use the unified semantic CLI <strong><code>.venv/bin/python scripts/omni_lab.py</code></strong> (shortened to <code>omni-lab</code> after <code>pip install -e . --no-deps</code>). Driven by <code>scripts/book_manifest.json</code> and <code>schema/exercise_registry_v3.json</code>, it exposes eight core subcommands:</p>
 <pre><code class="language-bash"># 0. Create and activate the zero-GPU base environment at the repository root
 python3 -m venv .venv &amp;&amp; source .venv/bin/activate
 pip install -r requirements.txt
 
-# 1. Four flagship hands-on subcommands (health check / 14 toys / student grader / 4 workshops)
-.venv/bin/python scripts/omni_lab.py doctor                       # 10 s check of Python/NumPy, player, masters &amp; 14 toys
-.venv/bin/python scripts/omni_lab.py toy list                     # List 14 audible-collapse toys (toy 02 / --in WAV / --student)
-.venv/bin/python scripts/omni_lab.py check --progress             # Track student TODO completion (or check E06-02 / check ch03)
-.venv/bin/python scripts/omni_lab.py workshop list                # List 4 workshops (workshop smoke / workshop run 01)
+# 1. Four flagship hands-on subcommands (health check / 18 toys / 48 student tasks / 5 workshops, 28 smoke tests)
+.venv/bin/python scripts/omni_lab.py doctor                       # 10 s check of Python/NumPy, player, masters &amp; 18 toys
+.venv/bin/python scripts/omni_lab.py toy list                     # List 18 audible-collapse toys (toy 02 / toy 15..18 / --in WAV / --student)
+.venv/bin/python scripts/omni_lab.py check --progress             # Track 48 student TODO fill-ins (or check E06-02 / check ch03)
+.venv/bin/python scripts/omni_lab.py workshop list                # List 5 workshops (workshop smoke runs 28 tests / workshop run 01..05)
 
-# 2. Chapter exercises, blind-listening guides &amp; 17 interactive browser tools
-.venv/bin/python scripts/omni_lab.py list --lang en               # List all 26 core documents &amp; compat packages (`labs` lists 17 tools)
+# 2. Chapter exercises, blind-listening guides &amp; 18 interactive browser tools
+.venv/bin/python scripts/omni_lab.py list --lang en               # List chapter &lt;-&gt; compat package mappings (`labs` lists 18 tools incl. sim21)
 .venv/bin/python scripts/omni_lab.py run E04-01 --trace --lang en # Run one exercise with step-by-step trace (or run ch04 --list)
-.venv/bin/python scripts/omni_lab.py audio ch09 --lang en         # Print Ch. 9 full-duplex listening guide (--check / all)
+.venv/bin/python scripts/omni_lab.py audio ch09 --lang en         # Print full-duplex listening guide (--check / all)
 </code></pre>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Subcommand / Flag / Scope &amp; Arguments)"><table>
 <thead>
@@ -211,27 +328,27 @@ pip install -r requirements.txt
 <tbody>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py doctor</code></strong></td>
-<td style="text-align: left;">10 s check of Python, NumPy, audio player, real WAV masters, and 14 micro-toys (<code>--json</code>)</td>
+<td style="text-align: left;">10 s check of Python, NumPy, audio player, real WAV masters, and 18 micro-toys (<code>--json</code>)</td>
 <td style="text-align: left;"><code>omni_lab.py doctor</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py toy &lt;target&gt;</code></strong></td>
-<td style="text-align: left;">Run 14 single-file micro-toys in <code>codes/toys/</code>: <code>list \| all \| 01..14</code> (<code>--in WAV</code>, <code>--out DIR</code>, <code>--student</code>)</td>
-<td style="text-align: left;"><code>omni_lab.py toy 02 --in voice.wav</code></td>
+<td style="text-align: left;">Run 18 single-file micro-toys in <code>codes/toys/</code>: <code>list \| all \| 01..18</code> (<code>--in WAV</code>, <code>--out DIR</code>, <code>--student</code>)</td>
+<td style="text-align: left;"><code>omni_lab.py toy 15</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py check [&lt;target&gt;]</code></strong></td>
-<td style="text-align: left;">Grade <code>codes/chapters/&lt;pkg&gt;/student/stubs.py</code> fill-ins: <code>E??-??</code>, <code>chXX</code>, <code>all</code>, or <code>--progress</code></td>
+<td style="text-align: left;">Grade 48 <code>codes/chapters/&lt;pkg&gt;/student/stubs.py</code> fill-ins: <code>E??-??</code>, <code>chXX</code>, <code>all</code>, or <code>--progress</code></td>
 <td style="text-align: left;"><code>omni_lab.py check --progress</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py workshop [cmd]</code></strong></td>
-<td style="text-align: left;">List, smoke-test, or run top-level <code>workshops/01..04/</code>: <code>list \| smoke \| run &lt;01..04&gt;</code></td>
+<td style="text-align: left;">List, smoke-test (28 tests), or run top-level <code>workshops/01..05/</code>: <code>list \| smoke \| run &lt;01..05&gt;</code></td>
 <td style="text-align: left;"><code>omni_lab.py workshop smoke</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py run &lt;target&gt;</code></strong></td>
-<td style="text-align: left;">Run by chapter (<code>ch00..ch20</code>, <code>appendix_a..c</code>), exercise (<code>E??-??</code>), or triage card (<code>C01..C08</code>) with <code>--list</code>/<code>--tier</code>/<code>--trace</code>/<code>--json</code>/<code>--mode student</code>/<code>--param KEY=VAL</code></td>
+<td style="text-align: left;">Run by chapter, exercise (<code>E??-??</code>), or triage card (<code>C01..C08</code>) with <code>--list</code>/<code>--tier</code>/<code>--trace</code>/<code>--json</code>/<code>--mode student</code>/<code>--param KEY=VAL</code></td>
 <td style="text-align: left;"><code>omni_lab.py run E11-01 --trace --lang en</code></td>
 </tr>
 <tr>
@@ -241,13 +358,13 @@ pip install -r requirements.txt
 </tr>
 <tr>
 <td style="text-align: left;"><strong><code>omni_lab.py list</code> / <code>labs</code></strong></td>
-<td style="text-align: left;">Print all 26 chapter mappings or local URLs for all 17 offline browser tools</td>
+<td style="text-align: left;">Print chapter package mappings or local URLs for all 18 offline browser tools</td>
 <td style="text-align: left;"><code>omni_lab.py labs --lang en</code></td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-1-3">1.3 Fourteen Karpathy-Style Audible-Collapse Micro-Toys (<code>codes/toys/</code>)</h3>
-<p><a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships <strong>14 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
+<h3 id="sec-1-3">1.3 Eighteen Karpathy-Style Audible-Collapse Micro-Toys (<code>codes/toys/</code>)</h3>
+<p><a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships <strong>18 pure-stdlib + NumPy, <code>&lt;= 120</code>-line single-file scripts</strong> (14 baseline toys plus <code>v3.0</code> additions <code>toy15</code>–<code>toy18</code>) that even run standalone outside the repo. Every A/B pair shares <code>-18 dBFS</code> export gain with 15 ms fades, accepts your own voice via <code>--in &lt;wav&gt;</code>, and connects to <code>stubs.py</code> fill-ins via <code>--student</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (ID / Standalone Script (codes/toys/))"><table>
 <thead>
 <tr>
@@ -255,390 +372,653 @@ pip install -r requirements.txt
 <th scope="col" style="text-align: left;">Standalone Script (<code>codes/toys/</code>)</th>
 <th scope="col" style="text-align: center;">Chapter</th>
 <th scope="col" style="text-align: left;">Audible-Failure A/B Contrast</th>
-<th scope="col" style="text-align: center;"><code>--student</code> Exercise</th>
+<th scope="col" style="text-align: center;"><code>--student</code> / Kernel</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: center;"><code>01</code></td>
 <td style="text-align: left;"><code>toy01_aliasing_stft.py</code></td>
-<td style="text-align: center;">Ch. 0</td>
+<td style="text-align: center;">Ch. 0 / <code>V1 Ch02</code></td>
 <td style="text-align: left;">Nyquist aliasing fold + 4 ms vs. 128 ms STFT uncertainty smear</td>
 <td style="text-align: center;"><code>E00-04</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>02</code></td>
 <td style="text-align: left;"><code>toy02_rvq_metal.py</code></td>
-<td style="text-align: center;">Ch. 3</td>
+<td style="text-align: center;">Ch. 3 / <code>V3 Ch17</code></td>
 <td style="text-align: left;">Metallic <code>Q=1</code> RVQ vs. clean <code>Q=4</code> + 160 ms hard-cut seam clicks</td>
 <td style="text-align: center;"><code>E03-08</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>03</code></td>
 <td style="text-align: left;"><code>toy03_tonal_collapse.py</code></td>
-<td style="text-align: center;">Ch. 3</td>
+<td style="text-align: center;">Ch. 3 / <code>V3 Ch17</code></td>
 <td style="text-align: left;">Coarse semantic quantization flattening Mandarin 4-tone $f_0$</td>
 <td style="text-align: center;"><code>E03-03</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>04</code></td>
 <td style="text-align: left;"><code>toy04_ctc_collapse.py</code></td>
-<td style="text-align: center;">Ch. 4</td>
+<td style="text-align: center;">Ch. 4 / <code>V1 Ch06</code></td>
 <td style="text-align: left;">Greedy CTC collapse vs. forward DP marginal + silence hallucination</td>
 <td style="text-align: center;"><code>E04-02</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>05</code></td>
 <td style="text-align: left;"><code>toy05_cfg_overshoot.py</code></td>
-<td style="text-align: center;">Ch. 5/8</td>
+<td style="text-align: center;">Ch. 5/8 / <code>V6 Ch35</code></td>
 <td style="text-align: left;">OT-CFM CFG muffled <code>w=1</code> vs. balanced <code>w=3</code> vs. clipped <code>w=8</code></td>
 <td style="text-align: center;"><code>E08-05</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>06</code></td>
 <td style="text-align: left;"><code>toy06_delay_desync.py</code></td>
-<td style="text-align: center;">Ch. 6</td>
+<td style="text-align: center;">Ch. 6 / <code>V2 Ch12</code></td>
 <td style="text-align: left;">Misaligned multi-stream Delay Pattern ghosting vs. aligned stagger</td>
 <td style="text-align: center;"><code>E06-02</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>07</code></td>
 <td style="text-align: left;"><code>toy07_duplex_collision.py</code></td>
-<td style="text-align: center;">Ch. 9</td>
+<td style="text-align: center;">Ch. 9 / <code>V3 Ch18–19</code></td>
 <td style="text-align: left;">Stereo duplex: backchannel cutoff + echo self-barge-in vs. clean AEC</td>
 <td style="text-align: center;"><code>E09-06</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>08</code></td>
 <td style="text-align: left;"><code>toy08_data_collapse.py</code></td>
-<td style="text-align: center;">Ch. 11</td>
+<td style="text-align: center;">Ch. 11 / <code>V4 Ch23</code></td>
 <td style="text-align: left;">8-gen recursive synthetic collapse vs. 50% real-speech anchor</td>
 <td style="text-align: center;"><code>E11-06</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>09</code></td>
 <td style="text-align: left;"><code>toy09_grpo_chanting.py</code></td>
-<td style="text-align: center;">Ch. 13</td>
+<td style="text-align: center;">Ch. 13 / <code>V4 Ch25</code></td>
 <td style="text-align: left;">WER-only GRPO robotic chanting vs. prosody + KL guardrails</td>
 <td style="text-align: center;"><code>E13-01</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>10</code></td>
 <td style="text-align: left;"><code>toy10_int4_vocoder_buzz.py</code></td>
-<td style="text-align: center;">Ch. 14</td>
+<td style="text-align: center;">Ch. 14 / <code>V3 Ch22</code></td>
 <td style="text-align: left;">INT4 vocoder tail metallic buzz vs. mixed-precision crisp fricatives</td>
 <td style="text-align: center;"><code>E14-07</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>11</code></td>
 <td style="text-align: left;"><code>toy11_spatial_comb_se.py</code></td>
-<td style="text-align: center;">Ch. 18</td>
+<td style="text-align: center;">Ch. 18 / <code>V6 Ch37</code></td>
 <td style="text-align: left;">Aggressive SE hollowing + 2 ms dual-mic comb-filter metallic ring</td>
 <td style="text-align: center;"><code>E18-12</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>12</code></td>
 <td style="text-align: left;"><code>toy12_watermark_wash.py</code></td>
-<td style="text-align: center;">Ch. 16/19</td>
+<td style="text-align: center;">Ch. 16/19 / <code>V4 Ch28</code></td>
 <td style="text-align: left;">Spread-spectrum watermark RVQ washout vs. latent survival + 120 ms AV skew</td>
 <td style="text-align: center;"><code>E16-02</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>13</code></td>
 <td style="text-align: left;"><code>toy13_sarcasm_audio_blind.py</code></td>
-<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: center;">Ch. 7 / <code>V2 Ch11</code></td>
 <td style="text-align: left;">Paralinguistic sarcasm vs. audio-blind text failure ($f_0$, pause, and breathy inversion)</td>
 <td style="text-align: center;"><code>E07-01</code></td>
 </tr>
 <tr>
 <td style="text-align: center;"><code>14</code></td>
 <td style="text-align: left;"><code>toy14_eval_trap_norm_simr.py</code></td>
-<td style="text-align: center;">Ch. 15</td>
+<td style="text-align: center;">Ch. 15 / <code>V5 Ch31</code></td>
 <td style="text-align: left;">Three eval traps: one-sided normalizer phantom WER, silence &gt;100% insertion, <code>SIM-r</code> bias</td>
 <td style="text-align: center;"><code>E15-01</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>15</code></td>
+<td style="text-align: left;"><code>toy15_audio_zoom_and_mgrd_rl.py</code></td>
+<td style="text-align: center;"><code>V2 Ch15</code> / <code>V4 Ch26</code></td>
+<td style="text-align: left;">Audio-Zoom 12.5 Hz transient miss vs. 100 Hz re-listen + MGRD counterfactual mute gate</td>
+<td style="text-align: center;"><code>G22</code> / <code>G36</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>16</code></td>
+<td style="text-align: left;"><code>toy16_tmrope_ruler_scale.py</code></td>
+<td style="text-align: center;"><code>V2 Ch12</code></td>
+<td style="text-align: left;">3D TMRoPE 6.4 s millimeter ruler vs. 112.52 h kilometer ruler scale collapse and turn collision</td>
+<td style="text-align: center;"><code>G19</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>17</code></td>
+<td style="text-align: left;"><code>toy17_audiosae_sarsteer_defense.py</code></td>
+<td style="text-align: center;"><code>V2 Ch16</code> / <code>V4 Ch27</code></td>
+<td style="text-align: left;">AudioSAE residual-preserving suppression and SARSteer SVD null-space orthogonal safety steering</td>
+<td style="text-align: center;"><code>G23</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>18</code></td>
+<td style="text-align: left;"><code>toy18_deltanet_rollback_and_transport.py</code></td>
+<td style="text-align: center;"><code>V2 Ch12</code> / <code>V3 Ch18,22</code></td>
+<td style="text-align: left;">Gated DeltaNet 8-snapshot rollback (96 MiB/stream) and WebRTC vs. TCP 600 ms RTO blackhole</td>
+<td style="text-align: center;"><code>G21</code></td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Micro-Toys &amp; System-Design Capstone Note</strong>: <a href="../../codes/toys/README_EN.md"><code>codes/toys/</code></a> ships 14 single-file micro-toys (<code>01</code>–<code>14</code>), including <code>toy13</code> (paralinguistic sarcasm, Ch. 7) and <code>toy14</code> (evaluation traps, Ch. 15). Twelve core system chapters in Volume III also include standalone <code>[T5]</code> system design capstones targeting end-to-end architecture trade-offs, full-duplex latency budgets, and capacity sizing—<a href="../ex03_neural-codecs-tokenizers.html#cap-03"><code>CAP-03</code></a>, <a href="../ex04_asr-translation-speaker.html#cap-04"><code>CAP-04</code></a>, <a href="../ex05_tts-speech-generation.html#cap-05"><code>CAP-05</code></a>, <a href="../ex06_multistream-omni-architectures.html#cap-06"><code>CAP-06</code></a>, <a href="../ex07_audio-understanding-reasoning.html#cap-07"><code>CAP-07</code></a>, <a href="../ex09_full-duplex-dialogue.html#cap-09"><code>CAP-09</code></a>, <a href="../ex10_voice-agent-engineering.html#cap-10"><code>CAP-10</code></a>, <a href="../ex11_data-engineering-and-multimodal-pretraining.html#cap-11"><code>CAP-11</code></a>, <a href="../ex13_audio-reinforcement-learning.html#cap-13"><code>CAP-13</code></a>, <a href="../ex14_streaming-serving-edge.html#cap-14"><code>CAP-14</code></a>, <a href="../ex15_evaluation-benchmarks-selection.html#cap-15"><code>CAP-15</code></a>, and <a href="../ex19_embodied-av-avatars-gui-agents.html#cap-19"><code>CAP-19</code></a>—counted separately from the 338 chapter exercises in §2 below.</p>
+<p><strong>Unified System-Design Capstones (<code>CAP-01</code>–<code>CAP-16</code>, 16 Capstones)</strong>: Separately from the 420 active CLI exercises in §2, the unified Vol. 7 capstone anthology (<a href="../capstones.html"><code>exercises_en/capstones.md</code></a>) provides <strong>16 architecture-level <code>[T5]</code> system design capstones</strong> with 100-point rubrics. Twelve capstones upgrade legacy v2.1 design problems, and four (<code>CAP-01</code>, <code>CAP-02</code>, <code>CAP-07</code>, <code>CAP-13</code>) are new in v3.0. They span front-end clock drift, dialect ASR, Thinker–Talker VRAM, 16-step full-duplex gateways, rollback serving, million-hour curation, online RL, defense-in-depth compliance, evaluation platforms, and E-stop clearance (see the full index in <a href="07_capstone_voice_agent_and_omni_sft.html#sec-4-3">HB-07 §4.3</a>).</p>
 </blockquote>
-<h3 id="sec-1-4">1.4 Four Zero-GPU-Compatible Engineering Workshops (<code>workshops/01..04/</code>)</h3>
-<p><a href="../../workshops/README_EN.md"><code>workshops/</code></a> provides four importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Workshop Directory / Core Engineering Loop)"><table>
+<h3 id="sec-1-4">1.4 Five Zero-GPU-Compatible Engineering Workshops (<code>workshops/01..05/</code>, 28 Smoke Tests: <code>6+5+5+6+6</code>)</h3>
+<p><a href="../../workshops/README_EN.md"><code>workshops/</code></a> provides five importable, unit-tested repositories supporting pure CPU offline loops (<code>--mode cpu-offline</code>), totaling <strong>28 non-circular smoke tests (<code>6 + 5 + 5 + 6 + 6</code>)</strong>, documented in <strong><a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">HB-07</a></strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Workshop Directory / Smoke Tests)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Workshop Directory</th>
+<th scope="col" style="text-align: center;">Smoke Tests</th>
 <th scope="col" style="text-align: left;">Core Engineering Loop</th>
 <th scope="col" style="text-align: left;">Zero-GPU Runner</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/01_voice_agent_duplex/README.md"><code>workshops/01_voice_agent_duplex/</code></a></td>
+<td style="text-align: center;"><code>6</code></td>
 <td style="text-align: left;">Sub-400 ms dual-processor duplex (<code>BargeInFenceProcessor</code> + <code>AssistantTurnAssembler</code>), loopback MCP &amp; stereo ERLE forensics</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 01</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/02_codec_eval_and_redlines/README.md"><code>workshops/02_codec_eval_and_redlines/</code></a></td>
+<td style="text-align: center;"><code>5</code></td>
 <td style="text-align: left;">Real WAV 4-tone $f_0$ / fricatives / SI-SDR probes, pinned bilingual MER &amp; file-driven Four Red Lines + Gate 5 CI</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 02</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/03_omni_sft_data_and_lora/README.md"><code>workshops/03_omni_sft_data_and_lora/</code></a></td>
+<td style="text-align: center;"><code>5</code></td>
 <td style="text-align: left;">PCM16 clipping / MinHash LSH curation, 0% vs. 50% text-replay CPU backprop &amp; Talker shard stitching</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 03</code></td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../../workshops/README_EN.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: left;"><a href="../../workshops/04_streaming_edge_and_safety/README.md"><code>workshops/04_streaming_edge_and_safety/</code></a></td>
+<td style="text-align: center;"><code>6</code></td>
 <td style="text-align: left;">Hop <code>RTF_hop</code> / FP8 VRAM ledger, RVQ watermark washout, PartialSpoof/McAdams privacy &amp; factory E-stop clearance</td>
 <td style="text-align: left;"><code>omni_lab.py workshop run 04</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../workshops/05_thinker_rl_and_safety/README.md"><code>workshops/05_thinker_rl_and_safety/</code></a></td>
+<td style="text-align: center;"><code>6</code></td>
+<td style="text-align: left;"><code>cu_seqlens</code> packing &amp; <code>labels=-100</code>, six RLVR optimizers + KL $k_3$, MGRD counterfactual unblinding, DuplexPO window &amp; SARSteer / <code>AR-01..08</code> red-teaming</td>
+<td style="text-align: left;"><code>omni_lab.py workshop run 05</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-1-5">1.5 Six-Station Stateful <code>Omni-Mini</code> Pipeline (<code>codes/omni_mini/s01..s06</code>, <code>[A-Source Verified]</code>)</h3>
+<p>To chain standalone chapter kernels into one stateful end-to-end skeleton that writes real JSON ledgers and WAV outputs across stages, v3.0 adds <strong>six pure-NumPy stations</strong> under <code>codes/omni_mini/</code>. Each station runs standalone on CPU, and Station 6 (<code>s06</code>) aggregates all upstream ledgers into a fail-closed graduation gate:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Station / Script Path (codes/omni_mini/))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">Station</th>
+<th scope="col" style="text-align: left;">Script Path (<code>codes/omni_mini/</code>)</th>
+<th scope="col" style="text-align: left;">Core Stateful Pipeline &amp; Checks</th>
+<th scope="col" style="text-align: center;">Linked v3.0 Chapters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><code>S01</code></td>
+<td style="text-align: left;"><code>s01_listen_clear.py</code></td>
+<td style="text-align: left;">Clean front end: <code>62.5 ppm</code> sampling-rate offset (SRO) linear ASRC compensation + WOLA Wiener denoising</td>
+<td style="text-align: center;"><code>V1 Ch02–03</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>S02</code></td>
+<td style="text-align: left;"><code>s02_understand_and_zoom.py</code></td>
+<td style="text-align: left;">Understand and zoom: CTC word forced alignment + 3D TMRoPE scale + 12.5-to-100 Hz Audio-Zoom re-listening</td>
+<td style="text-align: center;"><code>V1 Ch08</code> / <code>V2 Ch12,15</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>S03</code></td>
+<td style="text-align: left;"><code>s03_duplex_and_rollback.py</code></td>
+<td style="text-align: left;">Full-duplex barge-in (<code>900 ms</code>): NLMS AEC, VAP turn projection, <code>played_ms</code> truncation, and DeltaNet rollback</td>
+<td style="text-align: center;"><code>V3 Ch18–22</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>S04</code></td>
+<td style="text-align: left;"><code>s04_train_without_blindness.py</code></td>
+<td style="text-align: left;">Anti-blindness post-training: <code>cu_seqlens</code> packing, <code>labels=-100</code> isolation, KL $k_3$, and MGRD unblinding</td>
+<td style="text-align: center;"><code>V4 Ch23–26</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>S05</code></td>
+<td style="text-align: left;"><code>s05_safety_guardrails.py</code></td>
+<td style="text-align: left;">Safety guardrails: SARSteer SVD null-space orthogonal steering, QIM latent watermark, and <code>min-tDCF</code> spoofing audit</td>
+<td style="text-align: center;"><code>V2 Ch16</code> / <code>V4 Ch27–28</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><code>S06</code></td>
+<td style="text-align: left;"><code>s06_eval_graduation_gate.py</code></td>
+<td style="text-align: left;">Fail-closed graduation gate: aggregates <code>S01</code>–<code>S05</code> ledgers and WAVs and blocks release on any gate failure</td>
+<td style="text-align: center;"><code>V5 Ch31–34</code> / <code>WS 05</code></td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Direct Module Access &amp; Difficulty / Epistemic Badges</strong>: For single-file debugging, you can still invoke <code>.venv/bin/python -m codes.chapters.&lt;code_pkg&gt;.*</code> (e.g., <code>codes.chapters.ch00.quickstart_demo</code>). <code>--list --lang en</code> labels four tiers (<code>T1 Warmup</code>, <code>T2 Derivation</code>, <code>T3 Code Lab</code>, <code>T4 System</code>) and three epistemic layers (<code>Exact Algorithm</code>, <code>Mechanistic Toy</code>, <code>Stylized Model</code>).</p>
+<p><strong>Direct Module Access and Difficulty / Epistemic Badges</strong>: For single-file debugging, you can still invoke <code>.venv/bin/python -m codes.chapters.&lt;code_pkg&gt;.*</code> (e.g., <code>codes.chapters.ch00.quickstart_demo</code>). <code>--list --lang en</code> labels four tiers (<code>T1 Warmup</code>, <code>T2 Derivation</code>, <code>T3 Code Lab</code>, <code>T4 System</code>) and three epistemic layers (<code>Exact Algorithm</code>, <code>Mechanistic Toy</code>, <code>Stylized Model</code>).</p>
 </blockquote>
 <hr />
-<h2 id="sec-2">2. Canonical Map of 26 Core Documents, 338 Exercises &amp; 36 Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
-<p>The table counts <strong>current 26-chapter textbook IDs</strong> while listing each underlying compatibility package (<code>code_pkg</code> in <code>scripts/book_manifest.json</code>; prefer <code>.venv/bin/python scripts/omni_lab.py run &lt;EID&gt; --lang en</code> to avoid memorizing offsets). Chapter 11 has eight numbered exercises and four CLI-only extensions <code>E11-09</code> through <code>E11-12</code> (in <code>ch09</code>). Appendix B (Document 22) separates its 12 textbook exercises (<code>--exercise E22-01..E22-12</code>) from 8 on-call triage cards (<code>--triage-card C01..C08</code>), each runnable standalone.</p>
-<p>For the Appendix B rollback exercise <code>E22-09</code>, run <code>.venv/bin/python scripts/omni_lab.py run E22-09 --lang en</code> (or directly <code>.venv/bin/python -m codes.chapters.appendix_b.verify_appendix_b --exercise E22-09 --lang en</code>; its matching triage card is <code>--triage-card C05</code> or <code>scripts/omni_lab.py run C05 --lang en</code>). Appendix C (Document 23) maps <code>E23-01</code> through <code>E23-06</code> to <code>23.1</code> through <code>23.6</code>. Verify both editions with <code>.venv/bin/python scripts/check_exercise_catalog.py</code>.</p>
-<p>The complete workbench spans <strong>1 foundational script + 19 chapter runners + 3 appendix verifiers</strong> (<strong>23 suites total</strong>), backed by <strong>36 unique pure-NumPy logical kernels</strong> imported across chapters without duplication. The 6 facade modules in compatibility packages <code>ch14</code>–<code>ch19</code> (Chapters 15–20) are factored into 20 focused <code>&lt;= 570</code>-line sub-modules.</p>
-<h3 id="sec-2-1">2.1 Overview, Math Foundations &amp; Core Architectures (Chapters 0–3: 56 Exercises)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
+<h2 id="sec-2">2. Canonical v3.0 Map: All 38 Standalone Workbooks (420 Exercises), 16 Capstones and Pure-NumPy Kernels (<code>[A-Source Verified]</code>)</h2>
+<p>The four tables below follow <a href="../../schema/exercise_registry_v3.json"><code>schema/exercise_registry_v3.json</code></a> and the v3.0 <code>Vol.0–Vol.7</code> chapter catalog. They index all <strong>38 standalone exercise workbooks (<a href="../ex01_problem-definition.html"><code>exercises_en/ex01</code>–<code>ex38</code></a>, exactly 420 active CLI exercises)</strong> plus the <strong>16 unified system design capstones (<a href="../capstones.html"><code>exercises_en/capstones.md</code></a>)</strong> with direct file links, ID ranges, and backing pure-NumPy packages. Use <code>.venv/bin/python scripts/omni_lab.py run &lt;EID&gt; --lang en</code> in daily study so you never need to memorize offsets across the 23 legacy compatibility packages (<code>ch00</code>–<code>ch19</code>, <code>appendix_a..c</code>) or the 6 fast extension packages (<code>vol1_v3_exercises</code>–<code>vol6_v3_exercises</code>).</p>
+<p>Appendix B (<a href="../39_appendix-triage-and-review.html"><code>39_appendix-triage-and-review.md</code></a>) provides 8 on-call triage cards (<code>--triage-card C01..C08</code> or <code>scripts/omni_lab.py run C05 --lang en</code>). Appendix A (<a href="../38_appendix-symbols-math.html"><code>38_appendix-symbols-math.md</code></a>) tracks 15 cross-repo numerical trap checks (<code>codes.chapters.appendix_a.verify_appendix_a</code>). Appendix C (<a href="../40_appendix-advanced-math.html"><code>40_appendix-advanced-math.md</code></a>) pairs <code>E38-01</code>–<code>E38-06</code> with <a href="../ex38_appendix-advanced-math.html"><code>ex38_appendix-advanced-math.md</code></a> and <code>codes.chapters.appendix_c.verify_gate3</code> (legacy keys <code>23.1</code>–<code>23.6</code>). Run <code>.venv/bin/python scripts/check_exercise_catalog.py</code> from the repository root to verify bilingual alignment.</p>
+<p>The zero-GPU execution base combines <strong>23 legacy compatibility packages plus 6 isolated fast extension packages</strong>, backed by <strong>36 existing chapter kernels</strong> and <strong>40 standalone <code>G01–G40</code> pure-NumPy kernels</strong> with zero duplicated logic and zero heavy dependencies.</p>
+<h3 id="sec-2-1">2.1 Vol. 0 Ramp and Vol. 1 Perception and ASR (<code>ex01</code>–<code>ex09</code>: 9 Workbooks, 104 Exercises)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (v3.0 Chapter File &amp; Topic / Standalone Workbook (exercises_en/))"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Chapter File &amp; Topic</th>
-<th scope="col" style="text-align: center;">Exercise IDs &amp; Count</th>
-<th scope="col" style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
-<th scope="col" style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th scope="col" style="text-align: left;">v3.0 Chapter File &amp; Topic</th>
+<th scope="col" style="text-align: left;">Standalone Workbook (<code>exercises_en/</code>)</th>
+<th scope="col" style="text-align: center;">Active IDs &amp; Count</th>
+<th scope="col" style="text-align: left;">Backing Package(s)</th>
 <th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a><br>15-Minute Quickstart</td>
+<td style="text-align: left;"><a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a><br>Vol. 0: 15-Minute Quickstart</td>
+<td style="text-align: left;">Demo script (see <a href="../ex01_problem-definition.html"><code>exercises_en/README.md</code></a>)</td>
 <td style="text-align: center;">Demo script</td>
-<td style="text-align: left;"><code>codes.chapters.ch00.quickstart_demo</code></td>
-<td style="text-align: left;">Reuses <code>ch00/core/math_foundations.py</code></td>
+<td style="text-align: left;"><code>ch00.quickstart_demo</code></td>
 <td style="text-align: left;">4-step chain: waveform → Mel → RVQ → V2V latency intuition (overview in <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../00_math-foundations.html"><code>00_math-foundations.md</code></a><br>Ch. 0: Math &amp; DL Foundations</td>
-<td style="text-align: center;"><code>E00-01</code>–<code>E00-08</code><br><strong>8 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch00.chapter00_exercises</code></td>
-<td style="text-align: left;"><code>ch00/core/math_foundations.py</code></td>
-<td style="text-align: left;">PCM SQNR, softmax, KL, STFT/WOLA, Log-Mel, DAC, Mimi, RoPE</td>
-</tr>
-<tr>
 <td style="text-align: left;"><a href="../01_problem-definition.html"><code>01_problem-definition.md</code></a><br>Ch. 1: Problem &amp; Six Paradigms</td>
-<td style="text-align: center;"><code>E01-01</code>–<code>E01-12</code><br><strong>12 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch01.chapter01_experiments</code></td>
-<td style="text-align: left;"><code>ch01/core/rate_mismatch.py</code></td>
-<td style="text-align: left;">Sample-to-token rate ladder, $O(T^2)$ compute blowup, six-paradigm budgets, speech tax</td>
+<td style="text-align: left;"><a href="../ex01_problem-definition.html"><code>ex01_problem-definition.md</code></a></td>
+<td style="text-align: center;"><code>E01-01</code>–<code>E01-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch01</code></td>
+<td style="text-align: left;">Five-system boundaries, sample-to-token rate ladder, $O(T^2)$ compute blowup, six-paradigm budgets, speech tax</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../02_acoustic-frontends-ssl.html"><code>02_acoustic-frontends-ssl.md</code></a><br>Ch. 2: Front-Ends, SSL &amp; Projectors</td>
-<td style="text-align: center;"><code>E02-01</code>–<code>E02-16</code><br><strong>16 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch02.chapter02_experiments</code></td>
-<td style="text-align: left;"><code>ch02/core/stft_mel.py</code><br><code>ch02/core/receptive_field.py</code><br><code>ch02/core/ssl_kmeans_projector.py</code></td>
-<td style="text-align: left;">COLA perfect reconstruction, HTK vs. Slaney Mel, causal conv receptive fields, k-means units, 5 projector types</td>
+<td style="text-align: left;"><a href="../02_audio-io-physics-classical-features.html"><code>02_audio-io-physics-classical-features.md</code></a><br>Ch. 2: Audio I/O &amp; Classical Features</td>
+<td style="text-align: left;"><a href="../ex02_audio-io-physics-classical-features.html"><code>ex02_audio-io-physics-classical-features.md</code></a></td>
+<td style="text-align: center;"><code>E02-01</code>–<code>E02-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch00</code>, <code>ch02</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">PCM SQNR, SRO clock drift (<code>G03</code>), STFT COLA (<code>G01</code>), HTK vs. Slaney Mel (<code>G02</code>), YIN/LPC (<code>G04/G05</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../03_neural-codecs-tokenizers.html"><code>03_neural-codecs-tokenizers.md</code></a><br>Ch. 3: Neural Codecs &amp; Vocoders</td>
-<td style="text-align: center;"><code>E03-01</code>–<code>E03-20</code><br><strong>20 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch03.chapter03_experiments</code></td>
-<td style="text-align: left;"><code>ch03/core/vq_rvq_fsq.py</code><br><code>ch03/core/vocoder_gan_flow.py</code><br><code>ch03/core/tonal_pitch_collapse.py</code></td>
-<td style="text-align: left;">STE finite-diff gradients, EMA dead-code revival, RVQ residual decay, <strong><code>E03-09</code> full FSQ utilization &amp; NeuCodec 8D <code>[4]*8</code> (800 bps @ 50 Hz, <code>2509.09550</code>)</strong>, tonal pitch collapse, checkerboard artifacts, OLA de-clicking</td>
+<td style="text-align: left;"><a href="../03_front-end-enhancement-aec-kws-vad.html"><code>03_front-end-enhancement-aec-kws-vad.md</code></a><br>Ch. 3: Front-End SE, AEC, KWS &amp; VAD</td>
+<td style="text-align: left;"><a href="../ex03_front-end-enhancement-aec-kws-vad.html"><code>ex03_front-end-enhancement-aec-kws-vad.md</code></a></td>
+<td style="text-align: center;"><code>E03-01</code>–<code>E03-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch02</code>, <code>ch19</code>, <code>appendix_b</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">WOLA Wiener denoising (<code>G06</code>), post-AEC dual-path bifurcation, 0.5 s pre-roll KWS, 4-state Schmitt VAD (<code>G07</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../04_continuous-audio-encoders-alignment.html"><code>04_continuous-audio-encoders-alignment.md</code></a><br>Ch. 4: Continuous Encoders &amp; Alignment</td>
+<td style="text-align: left;"><a href="../ex04_continuous-audio-encoders-alignment.html"><code>ex04_continuous-audio-encoders-alignment.md</code></a></td>
+<td style="text-align: center;"><code>E04-01</code>–<code>E04-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch02</code>, <code>appendix_a</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">2D strided receptive fields, FastConformer dual ring-cache parity (<code>G08</code>), Zipformer, AuT dynamic windows, 5 adapters</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../05_self-supervised-speech-audio-ssl.html"><code>05_self-supervised-speech-audio-ssl.md</code></a><br>Ch. 5: Eight Families of Audio SSL</td>
+<td style="text-align: left;"><a href="../ex05_self-supervised-speech-audio-ssl.html"><code>ex05_self-supervised-speech-audio-ssl.md</code></a></td>
+<td style="text-align: center;"><code>E05-01</code>–<code>E05-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch00</code>, <code>ch02</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">wav2vec 2.0/HuBERT/WavLM clustering, BEST-RQ/w2v-BERT 2.0 random projection, BEATs/EAT soundscapes, layer dynamics</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../06_streaming-asr-core-algorithms.html"><code>06_streaming-asr-core-algorithms.md</code></a><br>Ch. 6: Streaming ASR Core Algorithms</td>
+<td style="text-align: left;"><a href="../ex06_streaming-asr-core-algorithms.html"><code>ex06_streaming-asr-core-algorithms.md</code></a></td>
+<td style="text-align: center;"><code>E06-01</code>–<code>E06-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch05</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">Log-domain CTC forward-backward (<code>G09</code>), prefix beam search (<code>G10</code>), LM shallow fusion/ILME (<code>G11</code>), TDT skip (<code>G12</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../07_flagship-asr-architectures.html"><code>07_flagship-asr-architectures.md</code></a><br>Ch. 7: Flagship ASR Architectures</td>
+<td style="text-align: left;"><a href="../ex07_flagship-asr-architectures.html"><code>ex07_flagship-asr-architectures.md</code></a></td>
+<td style="text-align: center;"><code>E07-01</code>–<code>E07-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch05</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">Whisper 30 s seek FSM (<code>G13</code>), Parakeet-TDT, SenseVoice, Granite TurboCTC, Qwen3-ASR, causal LLM-ASR</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../08_asr-engineering-alignment-and-st.html"><code>08_asr-engineering-alignment-and-st.md</code></a><br>Ch. 8: ASR Engineering, Alignment &amp; ST</td>
+<td style="text-align: left;"><a href="../ex08_asr-engineering-alignment-and-st.html"><code>ex08_asr-engineering-alignment-and-st.md</code></a></td>
+<td style="text-align: center;"><code>E08-01</code>–<code>E08-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch00</code>, <code>ch05</code>, <code>appendix_a</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">CTC Viterbi forced alignment (<code>G15</code>), TCPGen hotword biasing (<code>G14</code>), LCP anti-flicker, code-switch LAL, Wait-$k$ LAAL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../09_speaker-diarization-tse-avsr.html"><code>09_speaker-diarization-tse-avsr.md</code></a><br>Ch. 9: Speaker, Separation &amp; AVSR</td>
+<td style="text-align: left;"><a href="../ex09_speaker-diarization-tse-avsr.html"><code>ex09_speaker-diarization-tse-avsr.md</code></a></td>
+<td style="text-align: center;"><code>E09-01</code>–<code>E09-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch05</code>, <code>ch19</code>, <code>appendix_a</code>, <code>vol1_v3</code></td>
+<td style="text-align: left;">AAM-Softmax speaker gates, Powerset/Sortformer diarization, DER/cpWER (<code>G16/G17</code>), PSE/AV-TSE, lip-reading fusion</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-2-2">2.2 Core Speech &amp; Auditory Tasks (Chapters 4–8: 88 Exercises)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
+<h3 id="sec-2-2">2.2 Vol. 2 Thinker and Understanding, and Vol. 3 Duplex and Serving (<code>ex10</code>–<code>ex22</code>: 13 Workbooks, 148 Exercises)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (v3.0 Chapter File &amp; Topic / Standalone Workbook (exercises_en/))"><table>
 <thead>
 <tr>
-<th scope="col" style="text-align: left;">Chapter File &amp; Topic</th>
-<th scope="col" style="text-align: center;">Exercise IDs &amp; Count</th>
-<th scope="col" style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
-<th scope="col" style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
+<th scope="col" style="text-align: left;">v3.0 Chapter File &amp; Topic</th>
+<th scope="col" style="text-align: left;">Standalone Workbook (<code>exercises_en/</code>)</th>
+<th scope="col" style="text-align: center;">Active IDs &amp; Count</th>
+<th scope="col" style="text-align: left;">Backing Package(s)</th>
 <th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;"><a href="../04_asr-translation-speaker.html"><code>04_asr-translation-speaker.md</code></a><br>Ch. 4: ASR, Translation &amp; Speaker</td>
-<td style="text-align: center;"><code>E04-01</code>–<code>E04-20</code><br><strong>20 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch05.chapter05_experiments</code></td>
-<td style="text-align: left;"><code>ch05/core/ctc_rnnt_beam.py</code><br><code>ch05/core/s2st_waitk_diarize.py</code><br><code>ch05/core/codeswitch_lal.py</code></td>
-<td style="text-align: left;">Log-domain CTC/RNN-T forward-backward gradients, prefix beam counterexample, LCP anti-flicker, code-switch LAL, Wait-$k$ LAAL, DER/cpWER</td>
+<td style="text-align: left;"><a href="../10_general-audio-sed-music-lalm.html"><code>10_general-audio-sed-music-lalm.md</code></a><br>Ch. 10: Soundscapes, SED &amp; LALMs</td>
+<td style="text-align: left;"><a href="../ex10_general-audio-sed-music-lalm.html"><code>ex10_general-audio-sed-music-lalm.md</code></a></td>
+<td style="text-align: center;"><code>E10-01</code>–<code>E10-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch07</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">Symmetric InfoNCE gradients, PSDS1/PSDS2 frame-level SED, CLAP pooling blind spots, Qwen2-Audio specimen anatomy</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../05_tts-speech-generation.html"><code>05_tts-speech-generation.md</code></a><br>Ch. 5: TTS &amp; Conversational Speech</td>
-<td style="text-align: center;"><code>E05-01</code>–<code>E05-18</code><br><strong>18 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch06.chapter06_experiments</code></td>
-<td style="text-align: left;"><code>ch06/core/tts_align_prosody.py</code><br><code>ch06/core/tts_flow_g2p.py</code></td>
-<td style="text-align: left;">AR loop/skip entropy alarm, monotonic duration expansion, chunk-aware flow matching, pre-TTS hygiene, G2P, alignment-free CTC-GOP</td>
+<td style="text-align: left;"><a href="../11_paralinguistics-emotion-asa.html"><code>11_paralinguistics-emotion-asa.md</code></a><br>Ch. 11: Paralinguistics, Emotion &amp; ASA</td>
+<td style="text-align: left;"><a href="../ex11_paralinguistics-emotion-asa.html"><code>ex11_paralinguistics-emotion-asa.md</code></a></td>
+<td style="text-align: center;"><code>E11-01</code>–<code>E11-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch01</code>, <code>ch07</code>, <code>ch19</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">DPI text-funnel loss, four-axis paralinguistic fingerprints, speaker debiasing, sarcasm thresholds, 4-track ASA</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../06_multistream-omni-architectures.html"><code>06_multistream-omni-architectures.md</code></a><br>Ch. 6: Multi-Stream &amp; Omni Backbones</td>
-<td style="text-align: center;"><code>E06-01</code>–<code>E06-18</code><br><strong>18 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch04.chapter04_experiments</code></td>
-<td style="text-align: left;"><code>ch04/core/delay_pattern.py</code><br><code>ch04/core/rope_tmrope.py</code><br><code>ch04/core/attention_kv_cache.py</code></td>
-<td style="text-align: left;">Pack/unpack &amp; causal cones for 5 schedules, 3D TMRoPE 40 ms clock, incremental GQA KV-cache equivalence</td>
+<td style="text-align: left;"><a href="../12_omni-backbone-tmrope-deltanet.html"><code>12_omni-backbone-tmrope-deltanet.md</code></a><br>Ch. 12: Omni Backbone Internals</td>
+<td style="text-align: left;"><a href="../ex12_omni-backbone-tmrope-deltanet.html"><code>ex12_omni-backbone-tmrope-deltanet.md</code></a></td>
+<td style="text-align: center;"><code>E12-01</code>–<code>E12-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch04</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">BBPE vocab offsets (<code>G18</code>), Delay Pattern causal cones, 3D interleaved TMRoPE (<code>G19</code>), MoE balance (<code>G20</code>), Gated DeltaNet (<code>G21</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../07_audio-understanding-reasoning.html"><code>07_audio-understanding-reasoning.md</code></a><br>Ch. 7: Understanding, SER &amp; Reasoning</td>
-<td style="text-align: center;"><code>E07-01</code>–<code>E07-16</code><br><strong>16 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch07.chapter07_experiments</code></td>
-<td style="text-align: left;"><code>ch07/core/clap_infonce_ser.py</code><br><code>ch07/core/interp_probing_patching.py</code></td>
-<td style="text-align: left;">Symmetric InfoNCE gradients, acoustic-prosodic SER, inverted scaling toy, layer probing, causal activation patching, sparse autoencoder</td>
+<td style="text-align: left;"><a href="../13_omni-thinker-architectures-part1.html"><code>13_omni-thinker-architectures-part1.md</code></a><br>Ch. 13: Omni Thinkers (Part 1)</td>
+<td style="text-align: left;"><a href="../ex13_omni-thinker-architectures-part1.html"><code>ex13_omni-thinker-architectures-part1.md</code></a></td>
+<td style="text-align: center;"><code>E13-01</code>–<code>E13-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch04</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">Seven golden <code>config.json</code> fields, Qwen2.5→3.8-Omni, Audio Flamingo 3, Step-Audio 2, MiMo 32:1 fold, Kimi dual-head</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../08_music-sfx-av-generation.html"><code>08_music-sfx-av-generation.md</code></a><br>Ch. 8: Music, SFX, Native AV &amp; Separation</td>
-<td style="text-align: center;"><code>E08-01</code>–<code>E08-16</code><br><strong>16 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch08.chapter08_experiments</code></td>
-<td style="text-align: left;"><code>ch08/core/flow_matching_dit.py</code><br><code>ch08/core/av_sync_sam_audio.py</code></td>
-<td style="text-align: left;">OT-CFM straightness vs. VP-SDE curvature, dual-condition CFG overshoot, AV cross-correlation offset, SAM Audio dual-track separation</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-2-3">2.3 Full-Duplex, Voice Agents, Pretraining, SFT, Online Audio RL, Serving, Evaluation &amp; Safety (Chapters 9–16, 110 Exercises)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Chapter File &amp; Topic</th>
-<th scope="col" style="text-align: center;">Exercise IDs &amp; Count</th>
-<th scope="col" style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
-<th scope="col" style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
-<th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><a href="../09_full-duplex-dialogue.html"><code>09_full-duplex-dialogue.md</code></a><br>Ch. 9: Full-Duplex Dialogue &amp; Barge-In</td>
-<td style="text-align: center;"><code>E09-01</code>–<code>E09-18</code><br><strong>18 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch11.chapter11_experiments</code></td>
-<td style="text-align: left;"><code>ch11/core/duplex_state_machine.py</code><br><code>ch11/core/vad_eot_hangover.py</code></td>
-<td style="text-align: left;">Five-state duplex trajectories, backchannel vs. true barge-in discrimination, VAD hangover ROC, 440 Hz prefill anchoring</td>
+<td style="text-align: left;"><a href="../14_omni-thinker-architectures-part2.html"><code>14_omni-thinker-architectures-part2.md</code></a><br>Ch. 14: Omni Thinkers (Part 2)</td>
+<td style="text-align: left;"><a href="../ex14_omni-thinker-architectures-part2.html"><code>ex14_omni-thinker-architectures-part2.md</code></a></td>
+<td style="text-align: center;"><code>E14-01</code>–<code>E14-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch04</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">MiniCPM-o 4.5, Phi-4-Multimodal MoLoRA, Gemma 3n/4 MatFormer, LLaMA-Omni 1/2, VITA-1.5, Voxtral</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../10_voice-agent-engineering.html"><code>10_voice-agent-engineering.md</code></a><br>Ch. 10: Voice Agent Systems &amp; Economics</td>
-<td style="text-align: center;"><code>E10-01</code>–<code>E10-18</code><br><strong>18 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch12.chapter12_experiments</code></td>
-<td style="text-align: left;"><code>ch12/core/latency_simulator.py</code><br><code>ch12/core/turn_rollback_memory.py</code></td>
-<td style="text-align: left;">Monte Carlo 5-stage $p95/p99$ latency, ms-aligned playback truncation, generation fencing, $O(K^2)$ cache-miss billing, breakeven</td>
+<td style="text-align: left;"><a href="../15_acoustic-reasoning-long-memory.html"><code>15_acoustic-reasoning-long-memory.md</code></a><br>Ch. 15: Acoustic Reasoning &amp; Memory</td>
+<td style="text-align: left;"><a href="../ex15_acoustic-reasoning-long-memory.html"><code>ex15_acoustic-reasoning-long-memory.md</code></a></td>
+<td style="text-align: center;"><code>E15-01</code>–<code>E15-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch07</code>, <code>appendix_a</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">SAKURA multi-hop cliff, inverted scaling dynamics, symmetric RoPE reinjection &amp; 100 Hz Audio-Zoom (<code>G22</code>), hour-long memory</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../11_data-engineering-and-multimodal-pretraining.html"><code>11_data-engineering-and-multimodal-pretraining.md</code></a><br>Ch. 11: Audio Data &amp; Multimodal Pretraining</td>
-<td style="text-align: center;"><strong><code>E11-01</code>–<code>E11-08</code></strong><br><strong>8 items</strong> (incl. 3 worked examples)</td>
-<td style="text-align: left;"><code>codes.chapters.ch09.chapter09_experiments</code></td>
-<td style="text-align: left;"><code>ch09/core/data_pretraining.py</code></td>
-<td style="text-align: left;">SALAD scaling laws &amp; forward KL, 10-clip Emilia <code>S1–S6</code> cleaning funnel, 4-gram MinHash LSH, 6-source 4-layer licensing &amp; contamination audit, Synchformer 5-lag AV sync, Gen 0→10 model collapse, 4-modal loss reweighting, ARIA/WebDataset throughput (full unified CLI)</td>
+<td style="text-align: left;"><a href="../16_mechanistic-interp-audiosae-steer.html"><code>16_mechanistic-interp-audiosae-steer.md</code></a><br>Ch. 16: Mechanistic Interp &amp; Steering</td>
+<td style="text-align: left;"><a href="../ex16_mechanistic-interp-audiosae-steer.html"><code>ex16_mechanistic-interp-audiosae-steer.md</code></a></td>
+<td style="text-align: center;"><code>E16-01</code>–<code>E16-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch07</code>, <code>appendix_a</code>, <code>vol2_v3</code></td>
+<td style="text-align: left;">U-shaped encoder probing, LogitLens, causal activation patching, AudioSAE (<code>G23</code>), SARSteer SVD orthogonal safety steering</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../12_multimodal-sft-and-preference.html"><code>12_multimodal-sft-and-preference.md</code></a><br>Ch. 12 · Multimodal SFT, Anti-Forgetting &amp; Offline Preference</td>
-<td style="text-align: center;"><code>E12-01</code>–<code>E12-10</code><br><strong>10 ex.</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
-<td style="text-align: left;"><code>ch10/core/data_curriculum_mixer.py</code>, <code>grpo_dpo_diffro_toy.py</code></td>
-<td style="text-align: left;">Temperature mixing, text-replay Pareto anti-forgetting, submodular selection, masked packing, and DPO / SimPO / KTO finite-difference gradients (aliases <code>E10-01..10</code>)</td>
+<td style="text-align: left;"><a href="../17_pluggable-speech-output-codecs.html"><code>17_pluggable-speech-output-codecs.md</code></a><br>Ch. 17: Pluggable Output &amp; Codecs</td>
+<td style="text-align: left;"><a href="../ex17_pluggable-speech-output-codecs.html"><code>ex17_pluggable-speech-output-codecs.md</code></a></td>
+<td style="text-align: center;"><code>E17-01</code>–<code>E17-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch03</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">STE gradients, EMA revival, RVQ &amp; FSQ (<code>G24</code>, incl. NeuCodec 8D <code>[4]*8</code> 800 bps @ 50 Hz, <code>2509.09550</code>), vocoder phase (<code>G25</code>), OLA</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../13_audio-reinforcement-learning.html"><code>13_audio-reinforcement-learning.md</code></a><br>Ch. 13 · Online Audio RL, Flow-RL &amp; Full-Duplex Alignment</td>
-<td style="text-align: center;"><code>E13-01</code>–<code>E13-08</code><br><strong>8 ex.</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch10.chapter10_experiments</code></td>
-<td style="text-align: left;"><code>ch10/core/grpo_dpo_diffro_toy.py</code></td>
-<td style="text-align: left;">GRPO zero-variance collapse, WER reward hacking, GSPO MoE routing variance, DiffRO ST temperature, MGRD, hybrid Audio RLHF, DuplexPO critical windows &amp; ZeRO-2/3 VRAM (aliases <code>E10-11..18</code>)</td>
+<td style="text-align: left;"><a href="../18_full-duplex-16step-webrtc-svad.html"><code>18_full-duplex-16step-webrtc-svad.md</code></a><br>Ch. 18: 16-Step Duplex, WebRTC &amp; sVAD</td>
+<td style="text-align: left;"><a href="../ex18_full-duplex-16step-webrtc-svad.html"><code>ex18_full-duplex-16step-webrtc-svad.md</code></a></td>
+<td style="text-align: center;"><code>E18-01</code>–<code>E18-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch11</code>, <code>appendix_b</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">16-step mic-to-ear chain, PBFDAF AEC3 &amp; Geigel freeze (<code>G26</code>), WebRTC vs. TCP RTO blackhole, 256-state VAP (<code>G27</code>)</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../14_streaming-serving-edge.html"><code>14_streaming-serving-edge.md</code></a><br>Ch. 14: Serving, Distillation &amp; Edge</td>
-<td style="text-align: center;"><code>E14-01</code>–<code>E14-18</code><br><strong>18 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch13.chapter13_experiments</code></td>
-<td style="text-align: left;"><code>ch13/core/kv_cache_vram.py</code><br><code>ch13/core/hetero_quantization.py</code><br><code>ch13/core/consistency_pruning_toy.py</code></td>
-<td style="text-align: left;">Multi-stream KV VRAM &amp; Roofline model, frame-hop RTF, three-subsystem heterogeneous quantization SQNR, few-step MeanFlow &amp; pruning</td>
+<td style="text-align: left;"><a href="../19_full-duplex-parallel-tdm-continuous.html"><code>19_full-duplex-parallel-tdm-continuous.md</code></a><br>Ch. 19: Full-Duplex Architectures (Part 1)</td>
+<td style="text-align: left;"><a href="../ex19_full-duplex-parallel-tdm-continuous.html"><code>ex19_full-duplex-parallel-tdm-continuous.md</code></a></td>
+<td style="text-align: center;"><code>E19-01</code>–<code>E19-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch11</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">Moshi 17-stream lockstep (<code>G28</code>), PersonaPlex-7B, MiniCPM-o 4.5 1 Hz TDM, OmniFlatten, SyncLLM, SALMONN-omni</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../15_evaluation-benchmarks-selection.html"><code>15_evaluation-benchmarks-selection.md</code></a><br>Ch. 15: Benchmarks, Red Lines &amp; Selection</td>
-<td style="text-align: center;"><code>E15-01</code>–<code>E15-16</code><br><strong>16 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch14.chapter14_experiments</code></td>
-<td style="text-align: left;"><code>ch14/core/wer_normalizer_traps.py</code></td>
-<td style="text-align: left;">Edit distance &amp; &gt;100% insertion WER, 4 pp normalizer phantom shift, cpWER min-permutation, judge bias, constraint-tree selection</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="../16_safety-watermarking-privacy.html"><code>16_safety-watermarking-privacy.md</code></a><br>Ch. 16: Safety, Spoof, Watermarks &amp; Law</td>
-<td style="text-align: center;"><code>E16-01</code>–<code>E16-14</code><br><strong>14 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch17.chapter17_experiments</code></td>
-<td style="text-align: left;"><code>ch17/core/{adversarial_pgd, spoof_tdcf_hysteresis, latent_watermarks, privacy_fingerprint}.py</code></td>
-<td style="text-align: left;">Waveform vs. latent watermark survival through RVQ re-encoding, PartialSpoof localization, min-tDCF/EER, McAdams anonymization &amp; <code>SB 942 / AB 853</code> audit</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-2-4">2.4 Frontier Extensions &amp; Appendices (Chapters 17–23, 84 Exercises)</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Chapter File &amp; Topic / Exercise IDs &amp; Count)"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: left;">Chapter File &amp; Topic</th>
-<th scope="col" style="text-align: center;">Exercise IDs &amp; Count</th>
-<th scope="col" style="text-align: left;">Zero-GPU Command (<code>-m</code> Module Path)</th>
-<th scope="col" style="text-align: left;">Underlying Pure-NumPy Kernel (<code>codes/chapters/...</code>)</th>
-<th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: left;"><a href="../17_continuous-and-diffusion-audio-lm.html"><code>17_continuous-and-diffusion-audio-lm.md</code></a><br>Ch. 17: Continuous &amp; Diffusion Audio LMs</td>
-<td style="text-align: center;"><code>E17-01</code>–<code>E17-14</code><br><strong>14 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch16.chapter16_experiments</code></td>
-<td style="text-align: left;"><code>ch16/core/discrete_diffusion_toy.py</code></td>
-<td style="text-align: left;">$\sigma$-VAE drift suppression, absorbing-mask forward transitions, continuous-time ELBO weights, parallel unmasking, VRPO variance reduction</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="../18_spatial-array-enhancement-bridge.html"><code>18_spatial-array-enhancement-bridge.md</code></a><br>Ch. 18: Spatial Audio &amp; Array Bridge</td>
-<td style="text-align: center;"><code>E18-01</code>–<code>E18-14</code><br><strong>14 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch15.chapter15_experiments</code></td>
-<td style="text-align: left;"><code>ch15/core/spatial_foa_bridge.py</code></td>
-<td style="text-align: left;">AmbiX FOA active-intensity DOA &amp; diffuseness, mono RVQ spatial collapse, OPD observation addition, &lt;5 ms hearing-aid comb wall</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="../19_embodied-av-avatars-gui-agents.html"><code>19_embodied-av-avatars-gui-agents.md</code></a><br>Ch. 19: Avatars, GUI &amp; Audio-VLA</td>
-<td style="text-align: center;"><code>E19-01</code>–<code>E19-12</code><br><strong>12 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch18.chapter18_experiments</code></td>
-<td style="text-align: left;"><code>ch18/core/{multiclock_sync, avatar_rendering, gui_and_audiovla}.py</code></td>
-<td style="text-align: left;">24 kHz audio master clock × 25–30 fps motion × 10 Hz robot sync, EBU R37 <code>[-60,+40] ms</code> / ITU-R BT.1359-1 lip-sync windows, VoiceGuard stop latency. In 20 prototype trials the median from command end to last joint motion was 210 ms. E19-10 assumes 65 ms to braking onset</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="../20_clinical-neuro-and-scientific-acoustics.html"><code>20_clinical-neuro-and-scientific-acoustics.md</code></a><br>Ch. 20: Clinical, Neural, Bio &amp; Industrial</td>
+<td style="text-align: left;"><a href="../20_full-duplex-bypass-ssm-frontiers.html"><code>20_full-duplex-bypass-ssm-frontiers.md</code></a><br>Ch. 20: Full-Duplex Architectures (Part 2)</td>
+<td style="text-align: left;"><a href="../ex20_full-duplex-bypass-ssm-architectures.html"><code>ex20_full-duplex-bypass-ssm-architectures.md</code></a></td>
 <td style="text-align: center;"><code>E20-01</code>–<code>E20-11</code><br><strong>11 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.ch19.chapter19_experiments</code></td>
-<td style="text-align: left;"><code>ch19/core/tonal_clinical_bio_toy.py</code></td>
-<td style="text-align: left;">Stuttering truncation, clinical confounders, 80 ms ECoG, bearing BPFO fault spectra</td>
+<td style="text-align: left;"><code>ch11</code>, <code>ch12</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">Freeze-Omni/VITA-1.5/FlexDuo bypass sidecars, dual-rate DRSR, 440 Hz prefill anchoring, MoshiVis audiovisual duplex</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../21_appendix-symbols-math.html"><code>21_appendix-symbols-math.md</code></a><br>App. A (Reference): Notation, Axes &amp; Traps</td>
-<td style="text-align: center;"><code>E21-01</code>–<code>E21-15</code><br><strong>15 lookup cards</strong></td>
-<td style="text-align: left;"><code>codes.chapters.appendix_a.verify_appendix_a</code></td>
-<td style="text-align: left;"><code>appendix_a/core/numerical_traps.py</code></td>
-<td style="text-align: left;">15 verified cross-repo numerical traps (Softmax overflow, Log-Mel floor underflow, HTK/Slaney mismatch, even-FSQ pre-shift, <code>(B,Q,T)</code> axis swap, hop RTF, CTC blank collapse, Whisper WER normalizer)</td>
+<td style="text-align: left;"><a href="../21_voice-agents-frameworks-edge-cases.html"><code>21_voice-agents-frameworks-edge-cases.md</code></a><br>Ch. 21: Voice Agents &amp; Edge Cases</td>
+<td style="text-align: left;"><a href="../ex21_voice-agents-frameworks-edge-cases.html"><code>ex21_voice-agents-frameworks-edge-cases.md</code></a></td>
+<td style="text-align: center;"><code>E21-01</code>–<code>E21-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch12</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">LiveKit/Pipecat/TEN cancellation propagation, xgrammar FSM (<code>G29</code>), 6-queue <code>epoch</code> flush, $p95/p99$ latency, TCO model</td>
 </tr>
 <tr>
-<td style="text-align: left;"><a href="../22_appendix-guide.html"><code>22_appendix-guide.md</code></a><br>App. B (Reference): Triage &amp; Capstones</td>
-<td style="text-align: center;"><code>E22-01</code>–<code>E22-12</code><br><strong>12 triage cards</strong></td>
-<td style="text-align: left;"><code>codes.chapters.appendix_b.verify_appendix_b</code></td>
-<td style="text-align: left;"><code>appendix_b/core/cascade_triage.py</code></td>
-<td style="text-align: left;">Six-level Voice Agent fault triage tree (L1–L6 upstream-physics-first), end-to-end acceptance scoring, quantitative root-cause localization</td>
-</tr>
-<tr>
-<td style="text-align: left;"><a href="../23_appendix-advanced-math.html"><code>23_appendix-advanced-math.md</code></a><br>App. C (Proofs): Gate 3 Math Toolbox</td>
-<td style="text-align: center;"><code>E23-01</code>–<code>E23-06</code><br><strong>6 items</strong></td>
-<td style="text-align: left;"><code>codes.chapters.appendix_c.verify_gate3</code></td>
-<td style="text-align: left;"><code>appendix_c/verify_gate3.py</code> (scaling-and-squaring Taylor <code>expm</code> &amp; PSD-safe Bures FAD)</td>
-<td style="text-align: left;">DPO partition cancellation, CTMC anti-idempotent semigroup, InfoNCE &amp; rank-deficient PSD FAD, FOA $\mathrm{SO}(3)$ Wigner-D, Kingman G/G/1, full-$2^B$ KKT bit allocation</td>
+<td style="text-align: left;"><a href="../22_streaming-serving-quant-rollback.html"><code>22_streaming-serving-quant-rollback.md</code></a><br>Ch. 22: Serving, Quant &amp; Rollback</td>
+<td style="text-align: left;"><a href="../ex22_streaming-serving-quant-rollback.html"><code>ex22_streaming-serving-quant-rollback.md</code></a></td>
+<td style="text-align: center;"><code>E22-01</code>–<code>E22-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch13</code>, <code>vol3_v3</code></td>
+<td style="text-align: left;">Roofline intensity, <code>E→P→D</code> pools, Online Softmax/Paged Prefix/MTP (<code>G30–G32</code>), hop RTF, three-subsystem mixed quant</td>
 </tr>
 </tbody>
 </table></div>
+<h3 id="sec-2-3">2.3 Vol. 4 Training and Safety, and Vol. 5 Corpora and Benchmarks (<code>ex23</code>–<code>ex34</code>: 12 Workbooks, 128 Exercises)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (v3.0 Chapter File &amp; Topic / Standalone Workbook (exercises_en/))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">v3.0 Chapter File &amp; Topic</th>
+<th scope="col" style="text-align: left;">Standalone Workbook (<code>exercises_en/</code>)</th>
+<th scope="col" style="text-align: center;">Active IDs &amp; Count</th>
+<th scope="col" style="text-align: left;">Backing Package(s)</th>
+<th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../23_data-pipelines-omni-pretraining.html"><code>23_data-pipelines-omni-pretraining.md</code></a><br>Ch. 23: Data Curation &amp; Pretraining</td>
+<td style="text-align: left;"><a href="../ex23_data-pipelines-omni-pretraining.html"><code>ex23_data-pipelines-omni-pretraining.md</code></a></td>
+<td style="text-align: center;"><code>E23-01</code>–<code>E23-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch09</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">SALAD scaling, Emilia <code>S1–S6</code> funnel, MinHash LSH, <code>JIT-17</code> audit, Gen 0→10 recursive collapse, <code>cu_seqlens</code> packing (<code>G33</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../24_multimodal-sft-offline-preference.html"><code>24_multimodal-sft-offline-preference.md</code></a><br>Ch. 24: Multimodal SFT &amp; Preference</td>
+<td style="text-align: left;"><a href="../ex24_multimodal-sft-offline-preference.html"><code>ex24_multimodal-sft-offline-preference.md</code></a></td>
+<td style="text-align: center;"><code>E24-01</code>–<code>E24-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch10</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">Text-replay Pareto anti-forgetting, LoRA/MoLoRA &amp; <code>labels=-100</code> (<code>G34</code>), single-A800 VRAM ledger, DPO/ORPO/SimPO/KTO</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../25_audio-online-rl-optimizers.html"><code>25_audio-online-rl-optimizers.md</code></a><br>Ch. 25: Online Audio RL (Part 1)</td>
+<td style="text-align: left;"><a href="../ex25_audio-online-rl-optimizers.html"><code>ex25_audio-online-rl-optimizers.md</code></a></td>
+<td style="text-align: center;"><code>E25-01</code>–<code>E25-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch10</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">Policy gradient, Schulman KL $k_3$ &amp; <code>.detach()</code>, GRPO/DAPO/Dr. GRPO/GSPO/CISPO/SAPO (<code>G35</code>), three-distribution drift</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../26_audio-online-rl-domains.html"><code>26_audio-online-rl-domains.md</code></a><br>Ch. 26: Online Audio RL (Part 2)</td>
+<td style="text-align: left;"><a href="../ex26_audio-online-rl-domains.html"><code>ex26_audio-online-rl-domains.md</code></a></td>
+<td style="text-align: center;"><code>E26-01</code>–<code>E26-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch10</code>, <code>appendix_b</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">Thinker's four battlegrounds, MGRD counterfactual unblinding (<code>G36</code>), ASSET/SONATINE, DuplexPO windows, DiffRO rewards</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../27_audio-llm-safety-guardrails.html"><code>27_audio-llm-safety-guardrails.md</code></a><br>Ch. 27: Safety Attacks &amp; Guardrails</td>
+<td style="text-align: left;"><a href="../ex27_audio-llm-safety-guardrails.html"><code>ex27_audio-llm-safety-guardrails.md</code></a></td>
+<td style="text-align: center;"><code>E27-01</code>–<code>E27-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch17</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">Six audio jailbreak surfaces, acoustic purification &amp; <code>L1–L4</code> guardrails, emergency false-refusal red line, safety eval</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../28_forgery-localization-watermarks.html"><code>28_forgery-localization-watermarks.md</code></a><br>Ch. 28: Forgery, Watermarks &amp; Law</td>
+<td style="text-align: left;"><a href="../ex28_forgery-localization-watermarks.html"><code>ex28_forgery-localization-watermarks.md</code></a></td>
+<td style="text-align: center;"><code>E28-01</code>–<code>E28-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch17</code>, <code>vol4_v3</code></td>
+<td style="text-align: left;">PartialSpoof ms localization, 3-gen watermarks vs. RVQ, min-tDCF/EER, McAdams anonymization (<code>G37</code>), 7 global regulations</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../29_corpora-asr-dialects-speaker.html"><code>29_corpora-asr-dialects-speaker.md</code></a><br>Ch. 29: ASR, Dialect &amp; Speaker Corpora</td>
+<td style="text-align: left;"><a href="../ex29_corpora-asr-dialects-speaker.html"><code>ex29_corpora-asr-dialects-speaker.md</code></a></td>
+<td style="text-align: center;"><code>E29-01</code>–<code>E29-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch19</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">Nominal-hour decay ledger, multilingual/dialect/code-switch corpora, multi-mic/speaker/AVSR corpora, 9 annotation formats</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../30_corpora-understanding-annotations.html"><code>30_corpora-understanding-annotations.md</code></a><br>Ch. 30: Soundscape &amp; Duplex Corpora</td>
+<td style="text-align: left;"><a href="../ex30_corpora-understanding-annotations.html"><code>ex30_corpora-understanding-annotations.md</code></a></td>
+<td style="text-align: center;"><code>E30-01</code>–<code>E30-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>appendix_a</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">Soundscape, multitrack music, emotion/duplex, Audio-CoT &amp; red-team corpora, 12 industrial formats, 144-corpus compliance</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../31_eval-principles-anti-shortcuts.html"><code>31_eval-principles-anti-shortcuts.md</code></a><br>Ch. 31: Eval Principles &amp; Anti-Shortcuts</td>
+<td style="text-align: left;"><a href="../ex31_eval-principles-anti-shortcuts.html"><code>ex31_eval-principles-anti-shortcuts.md</code></a></td>
+<td style="text-align: center;"><code>E31-01</code>–<code>E31-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch14</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">Four Red Lines, SI-SDR/STOI/LUFS &amp; <code>SIM-r</code> trap (<code>G38</code>), 4 pp normalizer shift, <code>AR-01</code>–<code>AR-08</code> anti-shortcut rules</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../32_benchmarks-tracks-1-2-cases.html"><code>32_benchmarks-tracks-1-2-cases.md</code></a><br>Ch. 32: Tracks 1–2 &amp; 20 Cases</td>
+<td style="text-align: left;"><a href="../ex32_benchmarks-tracks-1-2-cases.html"><code>ex32_benchmarks-tracks-1-2-cases.md</code></a></td>
+<td style="text-align: center;"><code>E32-01</code>–<code>E32-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch14</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">21 ASR/dialect/diarization/AVSR &amp; soundscape/music benchmarks, cpWER min-permutation, <code>Q-01</code>–<code>Q-20</code> diagnostic cases</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../33_benchmarks-tracks-3-5-cases.html"><code>33_benchmarks-tracks-3-5-cases.md</code></a><br>Ch. 33: Tracks 3–5 &amp; 24 Cases</td>
+<td style="text-align: left;"><a href="../ex33_benchmarks-tracks-3-5-cases.html"><code>ex33_benchmarks-tracks-3-5-cases.md</code></a></td>
+<td style="text-align: center;"><code>E33-01</code>–<code>E33-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch14</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">24 multi-hop reasoning, long-context, spoken tool-calling, and full-duplex turn benchmarks with <code>Q-21</code>–<code>Q-44</code> diagnostics</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../34_benchmarks-tracks-6-7-hardcases.html"><code>34_benchmarks-tracks-6-7-hardcases.md</code></a><br>Ch. 34: Tracks 6–7 &amp; Hard Cases</td>
+<td style="text-align: left;"><a href="../ex34_benchmarks-tracks-6-7-hardcases.html"><code>ex34_benchmarks-tracks-6-7-hardcases.md</code></a></td>
+<td style="text-align: center;"><code>E34-01</code>–<code>E34-10</code><br><strong>10 items</strong></td>
+<td style="text-align: left;"><code>ch14</code>, <code>vol5_v3</code></td>
+<td style="text-align: left;">20 safety/spoof &amp; TTS/Codec/SE benchmarks, <code>HC-01</code>–<code>HC-05</code> zero-fabrication protocol, <code>Case-07</code> 7-step selection loop</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-4">2.4 Vol. 6 Electives, Vol. 7 Appendices and 16 Capstones (<code>ex35</code>–<code>ex38</code>: 40 Exercises + <code>capstones.md</code>: 16 Capstones)</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (v3.0 Chapter File &amp; Topic / Standalone Workbook (exercises_en/))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">v3.0 Chapter File &amp; Topic</th>
+<th scope="col" style="text-align: left;">Standalone Workbook (<code>exercises_en/</code>)</th>
+<th scope="col" style="text-align: center;">Active IDs &amp; Count</th>
+<th scope="col" style="text-align: left;">Backing Package(s)</th>
+<th scope="col" style="text-align: left;">Core Numerical &amp; Mechanistic Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../35_elective-modern-acoustic-generation.html"><code>35_elective-modern-acoustic-generation.md</code></a><br>Ch. 35: Modern Acoustic Generation</td>
+<td style="text-align: left;"><a href="../ex35_elective-modern-acoustic-generation.html"><code>ex35_elective-modern-acoustic-generation.md</code></a></td>
+<td style="text-align: center;"><code>E35-01</code>–<code>E35-12</code><br><strong>12 items</strong></td>
+<td style="text-align: left;"><code>ch06</code>, <code>ch16</code>, <code>vol6_v3</code></td>
+<td style="text-align: left;">Hybrid streaming TTS, OT-CFM solvers &amp; Sway/Dual-CFG (<code>G39</code>), $\sigma$-VAE continuous latents, masked diffusion, VRPO</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../36_elective-music-sfx-av-separation.html"><code>36_elective-music-sfx-av-separation.md</code></a><br>Ch. 36: Music, SFX, AV &amp; Separation</td>
+<td style="text-align: left;"><a href="../ex36_elective-music-sfx-av-separation.html"><code>ex36_elective-music-sfx-av-separation.md</code></a></td>
+<td style="text-align: center;"><code>E36-01</code>–<code>E36-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch08</code></td>
+<td style="text-align: left;">AdaLN-Zero &amp; $v$-prediction, beat drift variance, V2A cross-correlation lag, JAVG joint diffusion, SAM Audio 464d separation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../37_elective-spatial-arrays-avatars-embodied.html"><code>37_elective-spatial-arrays-avatars-embodied.md</code></a><br>Ch. 37: Spatial Arrays, Avatars &amp; E-Stop</td>
+<td style="text-align: left;"><a href="../ex37_elective-spatial-arrays-avatars-embodied.html"><code>ex37_elective-spatial-arrays-avatars-embodied.md</code></a></td>
+<td style="text-align: center;"><code>E37-01</code>–<code>E37-11</code><br><strong>11 items</strong></td>
+<td style="text-align: left;"><code>ch15</code>, <code>ch18</code>, <code>vol6_v3</code></td>
+<td style="text-align: left;">GCC-PHAT/MVDR/FOA $\mathrm{SO}(3)$ (<code>G40</code>), <code>&lt; 5 ms</code> hearing-aid comb wall, 24 kHz×30 fps lip-sync, VoiceGuard E-stop (210 ms median in 20 prototype trials)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../38_appendix-symbols-math.html"><code>38_appendix-symbols-math.md</code></a><br>App. A (Reference): Notation &amp; Axes</td>
+<td style="text-align: left;">15 numerical trap checks (inside App. A)</td>
+<td style="text-align: center;">Reference cards<br>(compat <code>appendix_a</code>)</td>
+<td style="text-align: left;"><code>appendix_a</code></td>
+<td style="text-align: left;">15 verified cross-repo numerical traps: Softmax overflow, Log-Mel floor, HTK/Slaney, even-FSQ pre-shift, <code>(B,Q,T)</code> swap, hop RTF</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../39_appendix-triage-and-review.html"><code>39_appendix-triage-and-review.md</code></a><br>App. B (Reference): Triage &amp; Review</td>
+<td style="text-align: left;">8 on-call triage cards (<code>C01</code>–<code>C08</code>)</td>
+<td style="text-align: center;">Triage <code>C01</code>–<code>C08</code><br>(<code>omni_lab.py run C05</code>)</td>
+<td style="text-align: left;"><code>appendix_b</code></td>
+<td style="text-align: left;">Six-level Voice Agent fault triage tree (L1–L6 upstream-physics-first), 8 failure cheat sheets, 4-step protocol, 30-item review</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../40_appendix-advanced-math.html"><code>40_appendix-advanced-math.md</code></a><br>App. C (Proofs): Gate-3 Math Toolbox</td>
+<td style="text-align: left;"><a href="../ex38_appendix-advanced-math.html"><code>ex38_appendix-advanced-math.md</code></a></td>
+<td style="text-align: center;"><code>E38-01</code>–<code>E38-06</code><br><strong>6 items</strong></td>
+<td style="text-align: left;"><code>appendix_c</code></td>
+<td style="text-align: left;">DPO partition cancellation, CTMC semigroup, InfoNCE &amp; PSD-safe Bures FAD, FOA Wigner-D, Kingman G/G/1, KKT bit allocation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cross-Volume System Design Capstones<br>Vol. 7 Standalone Anthology (<code>[T5]</code>)</td>
+<td style="text-align: left;"><a href="../capstones.html"><code>capstones.md</code></a></td>
+<td style="text-align: center;"><code>CAP-01</code>–<code>CAP-16</code><br><strong>16 capstones</strong></td>
+<td style="text-align: left;">Standalone <code>100</code>-pt Rubric<br>(separate from 420 CLI)</td>
+<td style="text-align: left;">Clock drift, dialect ASR, Thinker–Talker VRAM, 16-step duplex, rollback serving, curation/RL, safety compliance, embodied E-stop</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-2-5">2.5 v3.0 Dual-Namespace Registry: 420 Active CLI Exercises, 38 Workbooks, 6 Fast Extension Suites and <code>G01–G40</code> Kernels (<code>[A-Source Verified]</code>)</h3>
+<p>Without breaking any of the 23 legacy packages or 36 chapter kernels above, v3.0 introduces a three-layer decoupled dual-namespace ledger in <a href="../../schema/exercise_registry_v3.json"><code>schema/exercise_registry_v3.json</code></a>. Across <strong>38 standalone exercise workbooks</strong> (<code>ex01</code>–<code>ex38</code>), the active textbook canon contains <strong>420 CLI exercises</strong> (<code>256</code> mapped legacy specs plus <code>164</code> new <code>v3.0</code> specs), while <code>82</code> retired specs (<code>78</code> archived textbook items plus <code>4</code> CLI-only extensions) remain runnable in read-only archival compatibility mode under exact spec conservation:</p>
+<p id="eq-H5-1" class="equation-anchor">$$
+N_{\mathrm{spec}} = N_{\mathrm{active}} + N_{\mathrm{arch}} = (N_{\mathrm{leg}} + N_{\mathrm{ext}}) + N_{\mathrm{arch}} = (256 + 164) + 82 = 502 \tag{H5-1}
+$$</p>
+<p>In this identity, $N_{\mathrm{spec}} = 502$ denotes total registered physical CLI specifications, $N_{\mathrm{active}} = 420$ denotes active v3.0 textbook exercises, $N_{\mathrm{leg}} = 256$ denotes active legacy package specifications, $N_{\mathrm{ext}} = 164$ denotes new specifications across the six isolated extension suites, and $N_{\mathrm{arch}} = 82$ denotes preserved archived physical specifications. All <strong>164 new <code>v3.0</code> exercises</strong> live in six isolated fast packages whose full CPU verification finishes in roughly <strong><code>179 ms</code></strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Isolated Extension Suite (codes/kernels/exercises/) / Linked v3.0 Volume and Workbooks)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Isolated Extension Suite (<code>codes/kernels/exercises/</code>)</th>
+<th scope="col" style="text-align: left;">Linked v3.0 Volume and Workbooks</th>
+<th scope="col" style="text-align: center;">New Specs</th>
+<th scope="col" style="text-align: left;">Linked Standalone Pure-NumPy Kernels (<code>codes/kernels/g01..g40</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>vol1_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 1 <code>Ch01–09</code> (<code>ex01</code>–<code>ex09</code>)</td>
+<td style="text-align: center;"><code>41</code></td>
+<td style="text-align: left;"><code>G01–G17</code> (STFT COLA, Mel, SRO, YIN, LPC, Wiener, VAD, FastConformer, CTC/RNN-T/TDT, Whisper Seek, TCPGen, alignment, diarization)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol2_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 2 <code>Ch10–16</code> (<code>ex10</code>–<code>ex16</code>)</td>
+<td style="text-align: center;"><code>38</code></td>
+<td style="text-align: left;"><code>G18–G23</code> (BBPE offset, 3D TMRoPE, MoE modality balance, Gated DeltaNet WY, RoPE decay reinjection and Audio-Zoom, AudioSAE/SARSteer SVD)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol3_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 3 <code>Ch17–22</code> (<code>ex17</code>–<code>ex22</code>)</td>
+<td style="text-align: center;"><code>14</code></td>
+<td style="text-align: left;"><code>G24–G32</code> (VQ/FSQ, Griffin-Lim, PBFDAF AEC3, 256-state VAP, Moshi 17-stream, xgrammar FSM, Online Softmax, Paged Prefix, MTP)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol4_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 4 <code>Ch23–28</code> (<code>ex23</code>–<code>ex28</code>)</td>
+<td style="text-align: center;"><code>25</code></td>
+<td style="text-align: left;"><code>G33–G37</code> (<code>cu_seqlens</code> varlen packing, LoRA/MoLoRA and <code>labels=-100</code>, six RLVR optimizers + KL $k_3$, MGRD/DuplexPO, <code>min-tDCF</code>/watermark/McAdams)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol5_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 5 <code>Ch29–34</code> (<code>ex29</code>–<code>ex34</code>)</td>
+<td style="text-align: center;"><code>42</code></td>
+<td style="text-align: left;"><code>G38</code> (SI-SDR, short-time STOI, ITU-R BS.1770 gated LUFS, anti-deafness probes) plus corpus/benchmark contamination checks</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vol6_v3_exercises.py</code></td>
+<td style="text-align: left;">Vol. 6 <code>Ch35–37</code> (<code>ex35</code>–<code>ex37</code>)</td>
+<td style="text-align: center;"><code>4</code></td>
+<td style="text-align: left;"><code>G39–G40</code> (bimodal OT-CFM Euler/Heun and Sway Sampling, GCC-PHAT sign convention, 2-mic MVDR, FOA $\mathrm{SO}(3)$ rotation)</td>
+</tr>
+</tbody>
+</table></div>
+<p>All <strong>40 standalone pure-NumPy kernels</strong> (<code>codes/kernels/g01_stft_cola_ola.py</code> through <code>codes/kernels/g40_gcc_phat_mvdr_foa.py</code>) adhere to zero-GPU determinism and non-circular analytic checks, serving the six fast extension suites, the six <code>codes/omni_mini/</code> stations, and <code>workshops/05_thinker_rl_and_safety/</code>.</p>
 <hr />
-<h2 id="sec-3">3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) &amp; <code>--guide</code> Audition (<code>[A-Source Verified]</code>)</h2>
+<h2 id="sec-3">3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) and <code>--guide</code> Audition (<code>[A-Source Verified]</code>)</h2>
 <p>The 18 suites list 112 controlled contrastive WAVs (Chapters 1 and 15, Overview/Quickstart, and Appendices A–C have no separate suite). Every generator follows a <strong>real-source master + deterministic DSP</strong> architecture. Specifically, <strong>108 clips</strong> start from the 18 real recordings and CWRU vibration masters in <code>assets/audio/real_voice/downloaded/</code> and apply reproducible quantization, resampling, misalignment, noise, packet loss, or spatial transforms. The remaining <strong>4 clips</strong> are pure physical mechanism probes (2 Nyquist sweeps in Chapter 0 and 2 synthetic cough/wheeze clips in Chapter 20). Compare clips at a low fixed volume and use the signal descriptions when audio is unavailable.</p>
 <p>The table below maps all <strong>18 suites / 112 WAVs</strong> by <strong>current chapter</strong>, compatibility directory, script path, and controlled auditory contrast; every single one of the <strong>18/18</strong> generators supports zero-write <strong><code>--check</code></strong> verification and 3-step <strong><code>--guide</code></strong> blind-audition cards (also routable via <code>.venv/bin/python scripts/omni_lab.py audio &lt;chID&gt; --lang en</code>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Current Chapter (Compat Audio Dir) / Clips)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Current Chapter (Compat Audio Dir) / Clips)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Current Chapter (Compat Audio Dir)</th>
@@ -761,9 +1141,9 @@ pip install -r requirements.txt
 <blockquote>
 <p><strong>Listening Safety &amp; Blind-Audition Tip</strong>: Lower device volume and disable OS loudness normalization before auditioning clips. Wear headphones for stereo or binaural suites (Ch. 9 <code>ch11</code>, Ch. 18 <code>ch15</code>); every file within a comparison group shares one explicit export gain so loudness shifts reflect physical mechanisms rather than player auto-gain.</p>
 </blockquote>
-<h3 id="sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss &amp; Reverb/Array)</h3>
+<h3 id="sec-3-1">3.1 Parameterized Tweak-and-Listen Workbench (Bitrate, Quantization, Noise, Loss and Reverb/Array)</h3>
 <p>All <strong>18/18</strong> audio generators now support <strong><code>--guide --lang {zh,en}</code></strong> bilingual walkthroughs (<code>--lang en</code> strictly emits <strong>0 CJK characters</strong>). In addition, six core generators expose <strong><code>--custom-*</code></strong> tweak-and-listen flags that export shared-gain baseline/tweaked A/B 16 kHz PCM16 WAVs, a verified <code>MANIFEST.json</code> (<code>sha256</code> and <code>bytes</code>, <strong>zero fabricated <code>mos</code> keys</strong>), and an offline zero-CDN <code>index.html</code> player (no <code>autoplay</code>, visible <code>.vol-warn</code> banner) to <code>/tmp/omni_custom_audio/&lt;ch&gt;</code> <strong>without touching the 112 canonical WAVs</strong>:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Current Chapter (Compat Dir) / Generator --custom-* Flags)"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (Current Chapter (Compat Dir) / Generator --custom-* Flags)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">Current Chapter (Compat Dir)</th>
@@ -806,13 +1186,14 @@ pip install -r requirements.txt
 </table></div>
 <p>Out-of-range values or pointing <code>--custom-out</code> at a canonical <code>audio/</code> directory are refused with exit code <code>2</code>, leaving canonical manifests untouched.</p>
 <hr />
-<h2 id="sec-4">4. Bundled Audio Library &amp; Audio Pack v2 (37 Modern Clips + 18 Real Masters + 9 Excerpts) (<code>[A-Source Verified]</code>)</h2>
+<h2 id="sec-4">4. Bundled Audio Library: 162 WAVs (Audio Pack v2, Masters, Excerpts, Suites) and 120 Shared-Gain Opus Clips (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
-<p><strong>Inventory Boundary</strong>: The repository manages three independently verified audio tiers without cross-overwrites (see <a href="../../docs/audio-listening.md#english">listening protocol</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>):</p>
+<p><strong>Inventory Boundary</strong>: The repository manages four independently verified audio tiers totaling <strong>162 bundled WAVs plus 120 shared-gain Opus real-speech clips</strong> without cross-overwrites (see <a href="../../docs/audio-listening.md#english">listening protocol</a> and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>):</p>
 <ol>
 <li><strong>Audio Pack v2 (<a href="../../assets/audio/v2/README_EN.md"><code>assets/audio/v2/</code></a>, <a href="../../assets/audio/v2/MANIFEST_V2.json"><code>MANIFEST_V2.json</code></a>, 37 indexed 16 kHz PCM16 WAVs)</strong>: Combines <strong>23 newly generated WAVs</strong> with <strong>14 read-only reused real public masters</strong>. New files cover 5 strictly <code>3.200 s</code> Hero Clip dual-track assets (<code>hero/</code>) and 18 scene clips (<code>scenes/</code>: bilingual sarcasm, 4-emotion contrasts, stereo duplex turns, dense fricatives, factory E-stop, 120 BPM drums, and <code>0/+120 ms</code> AV sync). All entries carry three-tier provenance (<code>14</code> <code>real_public_archive</code>, <code>4</code> <code>real_derived_dsp</code>, <code>19</code> <code>controlled_tts_demo</code> explicitly marked synthetic), <code>-18.0 ± 1.5 dBFS</code> shared gain, and permissive licenses. Verify offline via <code>.venv/bin/python scripts/build_audio_pack_v2.py --check</code> and <code>.venv/bin/python scripts/audit_audio_v2.py</code>.</li>
 <li><strong>18 Bundled Real-Audio Master Clips (<code>assets/audio/real_voice/downloaded/</code>, 2,324,312 bytes / 2.22 MiB)</strong>: Uniform 16 kHz mono 16-bit PCM WAV. <strong>10 Mandarin &amp; English speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, 1.24 MiB) include 9 LibriVox Public Domain Mark 1.0 clips and 1 Wikimedia Commons CC BY 3.0 Mandarin four-tone clip. <strong>8 real non-speech masters</strong> (<a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, 0.98 MiB) cover ESC-50/Freesound CC0 rain and siren, restaurant ambience, Bach piano, djembe, wild nightingale, and 3:1 downsampled CWRU bearing vibrations. Full provenance and SHA-256 digests live in <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
-<li><strong>9 Standalone LibriVox Excerpts (<code>assets/audio/real_voice/</code>, 693,690 bytes / 0.66 MiB)</strong>: <a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> indexes 9 Public Domain Mark 1.0 2.4 s clips from <code>sestinas_1808_librivox</code>, verified separately from the 112 chapter WAVs, 18 masters, and Audio Pack v2.</li>
+<li><strong>9 Standalone LibriVox Excerpts (<code>assets/audio/real_voice/</code>, 693,690 bytes / 0.66 MiB)</strong>: <a href="../../assets/audio/real_voice/MANIFEST.json"><code>MANIFEST.json</code></a> indexes 9 Public Domain Mark 1.0 2.4 s clips from <code>sestinas_1808_librivox</code>, verified separately from the 112 chapter WAVs, 18 masters, and Audio Pack v2 (112 + 18 + 9 + 23 = <strong>162 bundled WAVs</strong>).</li>
+<li><strong>v3.0 Addition — 120 Shared-Gain Opus Real-Speech Clips (<a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>assets/audio/real_bench/MANIFEST_REAL.json</code></a>, 2,327,089 bytes / 2.22 MiB)</strong>: Built for real-audio benchmarking, hard-case dissection, and web listening rooms, this library organizes <strong>120 <code>48 kHz</code> <code>ogg/opus</code> clips across 20 groups</strong> (<code>24–64 kbps</code>: 61 at <code>24 kbps</code>, 44 at <code>32 kbps</code>, 4 at <code>48 kbps</code>, and 11 at <code>64 kbps</code>). Its contract enforces <code>target_rms_dbfs = -18.0</code>, <code>max_peak_linear = 0.85</code>, and <code>shared_export_gain_per_group = true</code>, preventing per-clip peak matching. Every clip records 12 provenance fields and a SHA-256 hash sourced from Public Domain LibriVox, CC0, CC-BY, and CWRU public academic masters with deterministic DSP variants and zero NC taint.</li>
 </ol>
 </blockquote>
 <p>Beyond these 18 bundled master clips and 9 standalone excerpts, any future expansion of the planned 16 real short speech anchors specified in Chapter 15 (<code>§15.1.2</code>, excluded from current asset totals) must satisfy six hard admission gates before merge. Each 2–4 s anchor targets clean read speech, Mandarin tones, code-switching, noise, backchannels, or mild reverb:</p>
@@ -825,11 +1206,11 @@ pip install -r requirements.txt
 <li><strong>Read-only integrity checks</strong>: Once locked into <code>MANIFEST.json</code>, quality gates check disk bytes against recorded hashes to block accidental overwrites or re-encoding drift.</li>
 </ol>
 <hr />
-<h2 id="sec-5">5. 17 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 11 Micro-Simulators) &amp; Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p><code>assets/readme/lab/</code> ships <strong>17</strong> zero-build, zero-CDN bilingual offline interactive browser tools sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory. The suite includes <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>11 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>, <code>sim17</code>, <code>sim18</code>, <code>sim19</code>)</strong> listed in §5.3.</p>
-<p>All 17 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live <code>?lang=zh|en</code> and in-page language switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices across all 6 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sim-16), and at least one single-click <strong>"Critical Counterexample"</strong> toggle. Among the 6 full labs, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong> to prevent cognitive overload.</p>
-<h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs &amp; Critical Counterexamples</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
+<h2 id="sec-5">5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p><code>assets/readme/lab/</code> ships <strong>18</strong> zero-build, zero-CDN bilingual offline interactive browser tools sharing <code>lab_core.css</code> and <code>lab_core.js</code> in the same directory. The suite includes <strong>6 full browser labs (<code>lab01</code>–<code>lab06</code>, §5.1)</strong>—1 WebAudio <code>AudioContext</code> lab, 4 PCM16 WAV-Blob labs, and 1 visual Canvas lab (<code>lab02</code>)—plus <strong>12 real-kernel chapter micro-simulators (<code>sim01</code>, <code>sim02</code>, <code>sim04</code>, <code>sim09</code>, <code>sim12</code>, <code>sim13</code>, <code>sim14</code>, <code>sim16</code>, <code>sim17</code>, <code>sim18</code>, <code>sim19</code>, and v3.0 addition <code>sim21</code>)</strong> listed in §5.3.</p>
+<p>All 18 interactive tools share four engineering guarantees: accessible high-contrast light/dark styling, live <code>?lang=zh|en</code> and in-page language switching over <code>file://</code>, autoplay disabled with locked shared export gain and volume notices across all 9 audio-enabled tools (Labs 1, 3, 4, 5, 6 and Sims 01, 02, 13, 16), and at least one single-click <strong>"Critical Counterexample"</strong> toggle. Among the 6 full labs, <strong>Lab 5</strong> organizes the four audio-RL algorithms into <strong>4 focused tabs</strong>, and <strong>Lab 6</strong> splits Chapter 14 heterogeneous quantization VRAM (<code>6A</code>) from Chapter 18 FOA spatial acoustics (<code>6B</code>) across <strong>2 focused tabs</strong> to prevent cognitive overload.</p>
+<h3 id="sec-5-1">5.1 Complete Matrix of 6 Browser Labs and Critical Counterexamples</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (ID &amp; File Path / Level &amp; Tab Layout)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">ID &amp; File Path</th>
@@ -891,19 +1272,19 @@ pip install -r requirements.txt
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-5-2">5.2 Automated Verification Contract &amp; Node.js ↔ Python Parity (<code>[A-Source Verified]</code>)</h3>
+<h3 id="sec-5-2">5.2 Automated Verification Contract and Node.js ↔ Python Parity (<code>[A-Source Verified]</code>)</h3>
 <p>All <strong>6 browser labs (<code>lab01</code>–<code>lab06</code>)</strong> isolate pure math and DSP inside a <code>&lt;script id="lab-model"&gt;</code> block exporting <strong><code>Lab1</code>–<code>Lab6</code></strong>. The zero-dependency Node.js verifier <a href="../../assets/readme/lab/export-labs.mjs"><code>assets/readme/lab/export-labs.mjs</code></a> executes every model inside a <code>vm.Context</code> sandbox to enforce three gates:</p>
 <ol>
 <li><strong>Offline &amp; audio-safety policy</strong>: Asserts zero external CDN links, zero autoplay or init-time audio calls, and visible volume-safety notices with fixed shared export gain across all five audio labs;</li>
 <li><strong>Numerical and acoustic checks.</strong> The script checks preset SNR, delay schedules, KV memory, estimated CFG clipping, interruption states, tied GRPO rewards and GSPO variance. It also verifies simulated naturalness, local masked derivatives, T-Mimi Table 2 metrics at 50k steps and FOA mono downmixing.</li>
 <li><strong>Zero-CJK <code>?lang=en</code> bilingual check</strong>: Traverses every mode and counterexample under <code>?lang=en</code>, asserting <strong>0 stray CJK characters</strong> across <code>document.title</code>, <code>aria-label</code>s, DOM text/HTML, and every Canvas <code>fillText</code>/<code>strokeText</code> call.</li>
 </ol>
-<pre><code class="language-bash"># 1. Node VM contract verifier (offline/switcher/?lang=en 0-CJK across all 17 tools + deterministic math/WAV invariants on 6 labs)
+<pre><code class="language-bash"># 1. Node VM contract verifier (offline/switcher/?lang=en 0-CJK across all 18 tools + deterministic math/WAV invariants on 6 labs)
 node assets/readme/lab/export-labs.mjs --check --verbose
-# 2. Headless Chrome/Chromium CDP integration check (390/1366 live rendering &amp; interactions across all 17 tools, zero npm deps)
+# 2. Headless Chrome/Chromium CDP integration check (390/1366 live rendering &amp; interactions across all 18 tools, zero npm deps)
 node assets/readme/lab/check-labs-browser.mjs
 </code></pre>
-<p>The two scripts have complementary scopes. <code>export-labs.mjs</code> checks offline/no-CDN policy, the 17-tool switcher, and <code>?lang=en</code> zero-CJK across <strong>all 17 interactive tools</strong>, plus deterministic math and WAV invariants for the <strong>6 full labs (<code>lab01</code>–<code>lab06</code>)</strong>. <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips inside headless Chrome/Chromium.</p>
+<p>The two scripts have complementary scopes. <code>export-labs.mjs</code> checks offline/no-CDN policy, the tool switcher, and <code>?lang=en</code> zero-CJK across <strong>all 18 interactive tools</strong>, plus deterministic math and WAV invariants for the <strong>6 full labs (<code>lab01</code>–<code>lab06</code>)</strong>. <a href="../../assets/readme/lab/check-labs-browser.mjs"><code>assets/readme/lab/check-labs-browser.mjs</code></a> verifies live Canvas/SVG rendering, zero horizontal overflow at 390/1366 px, audio safety notices, and interactive round trips inside headless Chrome/Chromium.</p>
 <p>To run a standalone Node.js ↔ Python cross-check on one pure math kernel, extract <code>Lab2</code> from <code>&lt;script id="lab-model"&gt;</code> and assert exact parity against <code>generalized_delay_schedule</code> in <code>ch04/core/delay_pattern.py</code>:</p>
 <pre><code class="language-bash"># Extract Lab2 metrics in Node.js and verify exact parity in .venv/bin/python
 node --input-type=module -e '
@@ -933,9 +1314,9 @@ assert js[&quot;grid&quot;] == grid.tolist()
 print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quot;, grid.shape)
 '
 </code></pre>
-<h3 id="sec-5-3">5.3 Eleven Real-Kernel Chapter Micro-Simulators (17 Interactive Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
-<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>11 lightweight real-kernel chapter micro-simulators</strong> (making <strong>17 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (ID &amp; File Path / Linked Chapters)"><table>
+<h3 id="sec-5-3">5.3 Twelve Real-Kernel Chapter Micro-Simulators (Including <code>Sim-21</code>, 18 Browser Tools Total, <code>[A-Source Verified]</code>)</h3>
+<p>Complementing the 6 full browser labs above, <code>assets/readme/lab/</code> ships <strong>12 lightweight real-kernel chapter micro-simulators</strong> (making <strong>18 interactive browser tools</strong> in total). Each micro-simulator runs completely offline in pure HTML/Canvas/JavaScript with zero external CDN dependencies and exposes live bilingual <code>?lang=en</code> switching:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (ID &amp; File Path / Linked Chapters)"><table>
 <thead>
 <tr>
 <th scope="col" style="text-align: left;">ID &amp; File Path</th>
@@ -946,67 +1327,72 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Sim-01</strong><br><a href="../../assets/readme/lab/sim01_math_sampling_stft_rope.html?lang=en"><code>sim01_math_sampling_stft_rope.html</code></a></td>
-<td style="text-align: center;">Ch. 0</td>
+<td style="text-align: center;">Ch. 0 / <code>V1 Ch02</code></td>
 <td style="text-align: left;">Real-FFT Nyquist aliasing fold, STFT window-length time-frequency trade-off, and 2D complex-plane RoPE rotation</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-02</strong><br><a href="../../assets/readme/lab/sim02_frontend_mel_rf.html?lang=en"><code>sim02_frontend_mel_rf.html</code></a></td>
-<td style="text-align: center;">Ch. 2</td>
+<td style="text-align: center;">Ch. 2 / <code>V1 Ch02,04</code></td>
 <td style="text-align: left;">HTK vs. Slaney Mel filterbank gain tilt and causal dilated 1D convolution receptive-field growth</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-04</strong><br><a href="../../assets/readme/lab/sim04_ctc_rnnt_lattice.html?lang=en"><code>sim04_ctc_rnnt_lattice.html</code></a></td>
-<td style="text-align: center;">Ch. 4</td>
+<td style="text-align: center;">Ch. 4 / <code>V1 Ch06</code></td>
 <td style="text-align: left;">CTC blank-path collapse and 2D RNN-T / TDT lattice dynamic programming transitions</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-09</strong><br><a href="../../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><code>sim09_data_mix_replay.html</code></a></td>
-<td style="text-align: center;">Ch. 11–12</td>
+<td style="text-align: center;">Ch. 11–12 / <code>V4 Ch23–24</code></td>
 <td style="text-align: left;">Multi-domain temperature mixing, text-replay anti-forgetting ODE, and long-utterance DPO vs. SimPO sign flip</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-12</strong><br><a href="../../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><code>sim12_wer_cer_mer_diff.html</code></a></td>
-<td style="text-align: center;">Ch. 15</td>
+<td style="text-align: center;">Ch. 15 / <code>V5 Ch31</code></td>
 <td style="text-align: left;">True Levenshtein edit-distance diff exposing code-switched Mandarin-English WER/CER/MER normalizer traps</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-13</strong><br><a href="../../assets/readme/lab/sim13_watermark_privacy.html?lang=en"><code>sim13_watermark_privacy.html</code></a></td>
-<td style="text-align: center;">Ch. 16</td>
+<td style="text-align: center;">Ch. 16 / <code>V4 Ch28</code></td>
 <td style="text-align: left;">Three-generation audio watermark BER under codec attacks, McAdams pole-angle warping, and <code>2026-12-25</code> global compliance checklist</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-14</strong><br><a href="../../assets/readme/lab/sim14_masked_diffusion_lm.html?lang=en"><code>sim14_masked_diffusion_lm.html</code></a></td>
-<td style="text-align: center;">Ch. 17</td>
+<td style="text-align: center;">Ch. 17 / <code>V6 Ch35</code></td>
 <td style="text-align: left;">Absorbing-mask parallel unmasking, $1/\tau$ logit flattening, and $\sigma$-VAE dual-level Shannon band check</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-16</strong><br><a href="../../assets/readme/lab/sim16_av_lipsync_estop.html?lang=en"><code>sim16_av_lipsync_estop.html</code></a></td>
-<td style="text-align: center;">Ch. 19</td>
+<td style="text-align: center;">Ch. 19 / <code>V6 Ch37</code></td>
 <td style="text-align: left;">ITU-R BT.1359 lip-sync perceptor and embodied robot voice emergency-stop braking clearance calculator</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-17</strong><br><a href="../../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en"><code>sim17_audio_reasoning_sarcasm.html</code></a></td>
-<td style="text-align: center;">Ch. 7</td>
+<td style="text-align: center;">Ch. 7 / <code>V2 Ch11,15</code></td>
 <td style="text-align: left;">Paralinguistic sarcasm reasoning tuning $f_0$ contour, pause ratio, and breathiness to contrast Audio-Blind text shortcuts, Audio-CoT inverted scaling, and SARSteer steering</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-18</strong><br><a href="../../assets/readme/lab/sim18_duplex_timeline_microscope.html?lang=en"><code>sim18_duplex_timeline_microscope.html</code></a></td>
-<td style="text-align: center;">Ch. 9</td>
+<td style="text-align: center;">Ch. 9 / <code>V3 Ch18–19</code></td>
 <td style="text-align: left;">Millisecond-resolution 5-architecture full-duplex timeline microscope comparing cascade VAD, Moshi 12.5 Hz lockstep, MiniCPM-o 4.5 1 Hz TDM, Freeze-Omni/FlexDuo, and PersonaPlex under barge-in and backchannels</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Sim-19</strong><br><a href="../../assets/readme/lab/sim19_serving_rl_step_sandbox.html?lang=en"><code>sim19_serving_rl_step_sandbox.html</code></a></td>
-<td style="text-align: center;">Ch. 13–14</td>
+<td style="text-align: center;">Ch. 13–14 / <code>V3 Ch22</code> / <code>V4 Ch25</code></td>
 <td style="text-align: left;">End-to-end 200 ms streaming latency budget, outlier-channel INT4/W4A16 quantization collapse vs. mixed-precision protection, and GRPO composite judge sandbox</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sim-21</strong><br><a href="../../assets/readme/lab/sim21_token_packing_mask_formats.html?lang=en"><code>sim21_token_packing_mask_formats.html</code></a></td>
+<td style="text-align: center;"><code>V4 Ch23–24</code> (<code>v3.0</code> new)</td>
+<td style="text-align: left;"><code>cu_seqlens</code> varlen packing block-diagonal mask, <code>labels=-100</code> gradient isolation, chat templates, and multimodal audio tensor ledger</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-6">6. Maintainer Reference: <code>io_contracts.py</code> Safety Contracts &amp; Repo-Wide CI (<code>[A-Source Verified]</code>)</h2>
+<h2 id="sec-6">6. Maintainer Reference: <code>io_contracts.py</code> Safety Contracts and Repo-Wide CI (<code>[A-Source Verified]</code>)</h2>
 <blockquote>
-<p><strong>For Contributors &amp; Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.</p>
+<p><strong>For Contributors and Reviewers</strong>: Regular learners get every exercise, audio contrast, and browser lab in §1–§5. Run the full verification gates below only when modifying core kernels, regenerating the 169 figures, or adding WAV assets.</p>
 </blockquote>
-<h3 id="sec-6-1">6.1 Shared Export Gain, Real-Source Loader &amp; Five Iron Laws of <code>io_contracts.py</code></h3>
+<h3 id="sec-6-1">6.1 Shared Export Gain, Real-Source Loader and Five Iron Laws of <code>io_contracts.py</code></h3>
 <p>Chapter 0 and compatibility packages <code>ch02</code>–<code>ch06</code> load real master WAVs under <code>assets/audio/real_voice/downloaded/</code> through <a href="../../codes/chapters/ch00/real_audio_loader.py"><code>real_audio_loader.py</code></a> and record each master path and SHA-256 inside <code>generator_inputs</code> of every chapter <code>MANIFEST.json</code> via <code>merge_generator_inputs</code>. The remaining 12 suites deterministically read the same master directory with Python stdlib <code>wave</code> + pure NumPy while <a href="../../codes/chapters/audio_inputs.py">audio_inputs.py</a> tracks local module dependencies. Byte and SHA-256 integrity of all 18 master WAVs is locked in <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>, <a href="../../assets/audio/real_voice/downloaded/scene_sources.json"><code>scene_sources.json</code></a>, and <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>, while <a href="../../codes/chapters/ch00/io_contracts.py">io_contracts.py</a> provides filesystem safety checks.</p>
 <ol>
 <li><strong>Group gain.</strong> WAVs in a group share an export multiplier. Both Chapter 7 scene mixes use 0.55. Generators apply 20 ms squared-sine fades where needed to limit endpoint jumps.</li>
@@ -1015,20 +1401,23 @@ print(&quot;Node Lab2 &lt;-&gt; Python generalized_delay_schedule parity OK:&quo
 <li><strong>Six filesystem &amp; JSON contracts in <code>io_contracts.py</code></strong>: <code>validate_parent_chain</code> blocks path traversal and symlinks; <code>validate_asset_directory</code> enforces exact directory membership; <code>strict_json_loads</code> rejects duplicate keys and <code>NaN</code>/<code>Infinity</code>; <code>same_metadata</code> verifies recursive type/value equality; <code>validate_report_destination</code> and <code>write_json_report</code> publish atomically via same-directory temp files plus <code>os.replace</code>.</li>
 <li><strong>Read-only checks.</strong> All 18 generators support <code>--check</code> to reproduce WAVs in memory and compare manifests and on-disk bytes. Each manifest records SHA-256 digests in <code>generator_inputs</code>. Review input changes and update the affected manifest even when the WAV bytes remain identical.</li>
 </ol>
-<h3 id="sec-6-2">6.2 Non-Circular Unit Tests &amp; Portable CI Gate Commands</h3>
+<h3 id="sec-6-2">6.2 Non-Circular Unit Tests and Portable CI Gate Commands</h3>
 <p>Unit tests enforce <strong>non-circular verification</strong>: every numerical assertion comes from closed-form analytic formulas (Nyquist folds, theoretical SQNR, 6-path CTC sums), central finite-difference gradient checks (STE, CTC, DPO, SimPO, GRPO, DiffRO relative error <code>&lt; 1e-6</code>), or physical conservation laws (Parseval energy, CTMC probability conservation, $\mathrm{SO}(3)$ equivariance)—never from comparing a function to itself.</p>
-<pre><code class="language-bash"># 1. Run all unit tests (covering Chapters 0–20 compatibility packages ch00-ch19, 3 appendices, and adversarial gates)
+<pre><code class="language-bash"># 1. Run all unit tests, all 5 workshops (28 smoke tests), and the Omni-Mini graduation gate
 .venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/omni_lab.py workshop smoke
+.venv/bin/python codes/omni_mini/s06_eval_graduation_gate.py
 
-# 2. Run audio, 99 per-figure JSON reports (729 numeric schema paths + 54 domain oracles across 169 bilingual figures), 17 browser labs &amp; micro-simulators, layout/evidence audits, and bilingual CI gates
+# 2. Run audio, 99 per-figure JSON reports (across 169 bilingual figures), 18 browser tools, arXiv allowlist, and bilingual CI gates
 .venv/bin/python -m codes.chapters.ch00.examples.generate_ch00_audio --check
 .venv/bin/python scripts/portable_figure_report_checks.py
 node assets/readme/lab/export-labs.mjs --check
 # Optional headless Chrome/Chromium CDP smoke test
 node assets/readme/lab/check-labs-browser.mjs
+.venv/bin/python scripts/verify_arxiv_ids.py --check
 .venv/bin/python scripts/language_bars.py --check
-.venv/bin/python scripts/style_lint.py --strict
-.venv/bin/python scripts/style_lint.py --strict --en
+.venv/bin/python scripts/style_lint.py --strict --v3-checks
+.venv/bin/python scripts/style_lint.py --strict --en --v3-checks
 .venv/bin/python scripts/audit_figure_layout.py --lang both --fail-on-error
 .venv/bin/python scripts/figure_evidence.py
 .venv/bin/python scripts/quality_check.py
@@ -1039,16 +1428,16 @@ node assets/readme/lab/check-labs-browser.mjs
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
 <li>15-minute quickstart pipeline and zero-GPU lab roadmap: see <a href="../00a_quickstart.html"><code>00a_quickstart.md</code></a> and <a href="../../figures_en/fig165_concept_quickstart_lab_pipeline.png"><code>fig165</code></a>.</li>
-<li>Advance from zero-GPU exercises to end-to-end production capstones across all four runnable workshops (<code>workshops/01..04/</code>): see <a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">Handbook 07: End-to-End Voice Agent &amp; Omni SFT Capstone</a>.</li>
-<li>Single-source manifest for all 26 chapters, 8 handbooks, 169 bilingual figures, and 99 quantitative reports: see <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a> and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>; companion maintainer docs live in <code>docs/figure-evidence.md</code> and <code>docs/README.md</code>, with workspace skills at <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>, <code>.agents/skills/omni-figure-pipeline/SKILL.md</code>, and <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>.</li>
-<li>Third-party components and real short speech anchor licenses: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a>.</li>
-<li>Evaluation red lines, six-track selector, single-source leaderboards, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html#sec-0">Handbook 06: Evaluation Methodology, Single-Source Leaderboards &amp; Four-Layer License Ledger</a>.</li>
+<li>Advance from zero-GPU exercises to end-to-end production capstones across all five runnable workshops (<code>workshops/01..05/</code>, 28 smoke tests): see <a href="07_capstone_voice_agent_and_omni_sft.html#sec-1">Handbook 07: End-to-End Voice Agent, Omni SFT and Thinker Safety Capstone</a>.</li>
+<li>Single-source v3.0 registries for counts, exercises, and manifests: see <a href="../../schema/counts_ssot.json"><code>schema/counts_ssot.json</code></a>, <a href="../../schema/exercise_registry_v3.json"><code>schema/exercise_registry_v3.json</code></a>, <a href="../../scripts/book_manifest.json"><code>scripts/book_manifest.json</code></a>, and <a href="../../codes/chapters/ch00/COVERAGE_EN.md"><code>COVERAGE_EN.md</code></a>; companion maintainer docs live in <code>docs/figure-evidence.md</code> and <code>docs/README.md</code>, with workspace skills at <code>.agents/skills/omni-audio-lab-authoring/SKILL.md</code>, <code>.agents/skills/omni-figure-pipeline/SKILL.md</code>, and <code>.agents/skills/omni-exercises-and-kernels/SKILL.md</code>.</li>
+<li>Third-party components and 162 WAV + 120 Opus audio provenance: see <a href="../../codes/chapters/ch00/THIRD_PARTY_EN.md"><code>THIRD_PARTY_EN.md</code></a> and <a href="../../assets/audio/real_bench/MANIFEST_REAL.json"><code>assets/audio/real_bench/MANIFEST_REAL.json</code></a>.</li>
+<li>Evaluation red lines, 269 active corpora and benchmarks, 15 flagship benchmark CLI recipes, and four-layer license audit: see <a href="06_benchmarks_errata_and_licenses.html#sec-0">Handbook 06: Evaluation Methodology, Single-Source Leaderboards and Four-Layer License Ledger</a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>cd6dbbd14765</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
     </footer>
   </main>
   </div>

@@ -17,6 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.manifest_utils import (
+    is_v3_active,
     load_manifest,
     valid_figure_host_dirs,
     workflow_stage,
@@ -226,15 +227,105 @@ def sources(path):
 
 
 @lru_cache
+def _manifest_figure_chapters() -> dict[str, str]:
+    """Map figure filename -> canonical chapter/host path registered in scripts/book_manifest.json."""
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return {}
+    data = load_manifest(ROOT)
+    mapping: dict[str, str] = {}
+    for entry in data.get("figures", []):
+        if not isinstance(entry, dict):
+            continue
+        raw_file = str(entry.get("file") or "").strip()
+        chapter = str(entry.get("chapter") or "").strip()
+        if raw_file and chapter:
+            mapping[Path(raw_file).name] = chapter
+    return mapping
+
+
+def _is_v3_manifest() -> bool:
+    manifest_path = ROOT / "scripts/book_manifest.json"
+    if not manifest_path.is_file():
+        return False
+    try:
+        return is_v3_active(load_manifest(ROOT))
+    except Exception:
+        return False
+
+
+def _matches_manifest_chapter(rel_path: str, manifest_chapter: str) -> bool:
+    """Return True if a scanned host Markdown path matches the manifest's canonical chapter."""
+    norm_manifest = manifest_chapter.replace("\\", "/").lstrip("./")
+    norm_rel = rel_path.replace("\\", "/").lstrip("./")
+    if norm_rel == norm_manifest:
+        return True
+    if "/" not in norm_manifest:
+        if norm_rel in (f"chapters/{norm_manifest}", f"chapters_en/{norm_manifest}"):
+            return True
+    return _normalize_bilingual_basename(norm_rel) == _normalize_bilingual_basename(norm_manifest)
+
+
+def _resolve_manifest_fallback_path(folder: str, manifest_chapter: str) -> str | None:
+    """Resolve a manifest figure chapter entry to an existing ZH or EN repo-relative path."""
+    norm = manifest_chapter.replace("\\", "/").lstrip("./")
+    is_en = folder == "chapters_en"
+    if "/" not in norm:
+        prefix = "chapters_en" if is_en else "chapters"
+        cand = ROOT / prefix / norm
+        return f"{prefix}/{norm}" if cand.is_file() else None
+    if is_en:
+        if norm.startswith("chapters/"):
+            rel = "chapters_en/" + norm[len("chapters/"):]
+            return rel if (ROOT / rel).is_file() else None
+        if norm.startswith("exercises/"):
+            rel = "exercises_en/" + norm[len("exercises/"):]
+            return rel if (ROOT / rel).is_file() else None
+        if norm.endswith(".md") and not norm.endswith("_EN.md"):
+            en_rel = norm[:-3] + "_EN.md"
+            if (ROOT / en_rel).is_file():
+                return en_rel
+    return norm if (ROOT / norm).is_file() else None
+
+
+@lru_cache
 def captions(folder):
-    found = {}
+    occurrences: dict[str, list[dict[str, object]]] = defaultdict(list)
     image = re.compile(r"!\[(.*?)\]\((?:\.\./)+figures(?:_en)?/(fig\w+\.png)\)")
     for path in _host_markdown_files(folder):
+        rel = path.relative_to(ROOT).as_posix()
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             for text, filename in image.findall(line):
-                if filename in found or not text.strip():
+                if not text.strip():
                     raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
-                found[filename] = {"chapter": path.relative_to(ROOT).as_posix(), "line": lineno, "title": text}
+                occurrences[filename].append({"chapter": rel, "line": lineno, "title": text})
+
+    manifest_chapters = _manifest_figure_chapters()
+    found: dict[str, dict[str, object]] = {}
+    for filename, items in occurrences.items():
+        if len(items) == 1:
+            found[filename] = items[0]
+            continue
+        canonical = manifest_chapters.get(filename)
+        if canonical:
+            primary = [it for it in items if _matches_manifest_chapter(str(it["chapter"]), canonical)]
+            if len(primary) == 1:
+                found[filename] = primary[0]
+                continue
+        raise ValueError(f"Missing or ambiguous caption: {folder}/{filename}")
+
+    if folder in ("chapters", "chapters_en") and _is_v3_manifest():
+        for filename, canonical in manifest_chapters.items():
+            if filename in found:
+                continue
+            resolved = _resolve_manifest_fallback_path(folder, canonical)
+            if resolved is not None:
+                found[filename] = {
+                    "chapter": resolved,
+                    "line": None,
+                    "title": None,
+                    "manifest_fallback": True,
+                }
     return found
 
 

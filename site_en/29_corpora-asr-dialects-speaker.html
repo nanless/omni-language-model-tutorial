@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html" class="active">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-symbols">Core Chapter Symbols</a></li>
+<li><a href="#sec-29-1">29.1 Audio Data Engineering Methodology, Yield Attrition, and Dual-Track Curation</a></li>
+<li><a href="#sec-29-1-1">29.1.1 Seven-Axis Audit Framework, Nominal-to-Effective Yield Ledger, and Five-Tier Onboarding Ladder</a></li>
+<li><a href="#sec-29-1-2">29.1.2 Six-Axis Curation Split Between Track-T (Understanding) and Track-S (Speech Generation)</a></li>
+<li><a href="#sec-29-2">29.2 English, Multilingual Large-Scale ASR, and Speech Translation Corpora (9 Corpora + 4 Annotation Formats)</a></li>
+<li><a href="#sec-29-2-1">29.2.1 LibriSpeech (D08) and Specimen #01: Classic Kaldi Four-File Layout</a></li>
+<li><a href="#sec-29-2-2">29.2.2 LibriHeavy (D07) and Specimen #02: Lhotse CutSet and On-the-Fly Mixing</a></li>
+<li><a href="#sec-29-2-3">29.2.3 WenetSpeech (D14) and Specimen #05: NIST STM Reference and CTM Confidence</a></li>
+<li><a href="#sec-29-2-4">29.2.4 CoVoST 2 (D18) and Specimen #08: Streaming Simultaneous Translation WebVTT</a></li>
+<li><a href="#sec-29-2-5">29.2.5 Five Additional Large-Scale English and Multilingual ASR Corpora</a></li>
+<li><a href="#sec-29-3">29.3 Chinese Dialects, Code-Switching, and Child/Elderly/Whispered Speech Corpora (12 Corpora + Specimen #17)</a></li>
+<li><a href="#sec-29-3-1">29.3.1 Five Core Chinese Dialect Corpora: Mandarin Sub-Dialects, Yue, Wu, Chuan, and Min Nan (5 Corpora)</a></li>
+<li><a href="#sec-29-3-2">29.3.2 Spontaneous Conversation and Code-Switching Corpora (4 Corpora)</a></li>
+<li><a href="#sec-29-3-3">29.3.3 Child and Elderly Speech Corpora: Short Vocal Tracts and Aging Prosody (3 Corpora)</a></li>
+<li><a href="#sec-29-3-4">29.3.4 Specimen #17: Hotword Biasing CTM Diff, Over-Trigger Counterexample, and Punctuation Flip</a></li>
+<li><a href="#sec-29-4">29.4 Acoustic Front-End, Multi-Mic Meetings, Speaker Verification, and AVSR Corpora (13 Corpora + 4 Annotation Formats)</a></li>
+<li><a href="#sec-29-4-1">29.4.1 AMI Meeting Corpus (D94) and Specimens #03, #04: TextGrid and RTTM</a></li>
+<li><a href="#sec-29-4-2">29.4.2 NOTSOFAR-1 (D98), AISHELL-4/5, and Specimen #18: SOT &lt;sc&gt; vs. RTTM</a></li>
+<li><a href="#sec-29-4-3">29.4.3 AVA-Speech (D104), Acoustic Front-End Foundations, and Specimen #06: Four-Class Dense VAD</a></li>
+<li><a href="#sec-29-4-4">29.4.4 Speaker Foundation VoxCeleb2 (D92) and AVSR Lip-Reading LRS3-TED (D123), AISHELL-6-Whisper (D143)</a></li>
+<li><a href="#sec-29-5">29.5 Master Ledger of All 34 Core Corpora and 9 Industrial Annotation Formats</a></li>
+<li><a href="#h2-core-chapter-exercises-and-system-de">Core Chapter Exercises and System Design</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/29_corpora-asr-dialects-speaker.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</span>
+      <span class="lang-pill">
+        <a href="../site/29_corpora-asr-dialects-speaker.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</h1>
+<blockquote>
+<p><strong>Vol.5 Opening Chapter Scope</strong>: Launching <em>Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</em>, this chapter follows the encoders, speaker separation modules, omni-modal backbones, and post-training algorithms of Volumes 1–4 back to the physical source that sets a model's performance floor: <strong>audio corpus engineering and industrial annotation specimens</strong>. It dissects the <strong>34 core corpora</strong> assigned here in <code>schema/datasets_benchmarks_ssot.json</code>—covering English/multilingual ASR, Mandarin and Wu/Yue/Chuan/Min dialects, code-switching, child/elderly/whispered speech, front-end enhancement, far-field meetings, speaker verification, and audiovisual speech recognition (AVSR)—alongside field-by-field walkthroughs of <strong>9 industrial annotation specimens</strong> (<code>SPEC-01</code> through <code>SPEC-06</code>, <code>SPEC-08</code>, <code>SPEC-17</code>, and <code>SPEC-18</code>).</p>
+<ul>
+<li><strong>Dual-Track Reading Path (<code>Skip-to-Delta</code>)</strong>: Engineers experienced in Kaldi or standard ASR data preparation can skim the entry hardware ladder in §29.1 and jump straight to <strong>§29.1.2 (six-axis curation split between Track-T and Track-S)</strong>, <strong>§29.3 (major Chinese dialects, dual-denominator code-switching, and child/elderly/whispered corpora)</strong>, and <strong>§29.4 (complementary boundaries of <code>SOT &lt;sc&gt;</code> vs. <code>RTTM</code> in far-field meetings)</strong>. Readers setting up their first speech pipeline should follow the <code>Level 0</code>–<code>Level 4</code> ladder in §29.1.1, starting from <code>AISHELL-1</code>, <code>LibriSpeech</code>, and <code>ASCEND</code> while inspecting the bundled annotation specimens side by side.</li>
+<li><strong>Estimated Reading Budget</strong>: High-level scan of data-audit methodology and the 34-corpus map <code>25 min</code> | Deep read of 9 industrial annotation formats and worked formulas <code>70 min</code> | Hands-on inspection in <code>Sim-21</code> and local specimen files <code>35 min</code>.</li>
+<li><strong>Cross-Chapter Handoff</strong>: Front-end enhancement and omni-modal backbones define a system's capability ceiling, whereas acoustic distributions, label fidelity, and license boundaries set its production floor. This chapter covers 34 core corpora and 9 classic annotation formats for speech recognition, dialects, special populations, and multi-speaker audio; <a href="30_corpora-understanding-annotations.html">Chapter 30</a> completes the remaining 26 core corpora and 12 modern annotation formats spanning soundscapes, music, paralinguistics, full-duplex dialogue, preference alignment, and safety—closing all 60 core corpora, 144 active catalog corpora, and 21 annotation specimens.</li>
+<li><strong>Companion Zero-GPU Assets</strong>: Machine-readable SSOT for all 144 corpora and 125 active benchmarks <a href="../schema/datasets_benchmarks_ssot.json"><code>schema/datasets_benchmarks_ssot.json</code></a>, complete 21-specimen manifest <a href="../assets/annotations/specimens/SPECIMENS_MANIFEST.json"><code>assets/annotations/specimens/SPECIMENS_MANIFEST.json</code></a>, and offline interactive tools <a href="../assets/readme/lab/sim21_token_packing_mask_formats.html?lang=en"><strong>Sim-21: Token Packing, Loss Masking, and 21 Annotation Format Inspector</strong></a>, <a href="../assets/readme/lab/sim09_data_mix_replay.html?lang=en"><strong>Sim-09: Multi-Stage Data Mix and Anti-Forgetting Simulator</strong></a>, and <a href="../assets/readme/lab/sim12_wer_cer_mer_diff.html?lang=en"><strong>Sim-12: WER / CER / MER Text Normalization Differ</strong></a>.</li>
+</ul>
+</blockquote>
+<p>In production audio-LLM engineering, the costliest mistakes rarely stem from a misplaced neural layer. More often, weeks of GPU compute go to waste because nobody opened the raw annotation files before training. Two concrete contrasts make this tangible immediately. First, take a multi-microphone meeting room in <code>AMI</code>: the same sentence <em>"So we should keep the budget under fifty thousand"</em> sounds crisp with sharp sibilants on the close-talk headset (<code>IHM</code>), yet drowns in early reverberation and overlapping interruptions on a tabletop array two meters away. If a data loader mistakes column 5 of an <code>RTTM</code> file—the <strong>duration</strong> <code>2.380</code>—for an <strong>end timestamp</strong>, the slicer sees an end time earlier than the start time <code>354.750</code> and silently yields empty audio.</p>
+<p>A second shock arrives during dataset sizing. A public corpus homepage may advertise <code>1,000</code> nominal hours. Yet after downloading links, dropping dead videos, filtering low-confidence forced alignments, removing overlapping speech, and deduplicating across sources, the usable audio that actually updates model gradients frequently shrinks to roughly <code>100</code> hours—a full order of magnitude below the headline figure.</p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Aligned with Book-Wide Evaluation and <code>datasets_benchmarks_ssot.json</code>)</strong></p>
+<ul>
+<li><strong>Effective Trainable Yield ($\eta_{\mathrm{eff}} \uparrow$)</strong>: Ratio of post-curation usable hours $H_{\mathrm{eff}}$ to nominal published hours $H_{\mathrm{nom}}$. Any multi-subset or weakly scraped corpus must report both nominal and effective durations side by side.</li>
+<li><strong>Word / Character / Mixed Error Rate ($\mathrm{WER} / \mathrm{CER} / \mathrm{MER} \downarrow$)</strong>: Space-delimited languages such as English use <code>WER</code>, unspaced scripts such as Chinese or Thai use <code>CER</code>, and Chinese–English code-switching uses <code>MER</code> (counting Chinese characters and English words in a shared denominator). Production reports must include both normalized and case/punctuation-preserving orthographic scores.</li>
+<li><strong>Diarization Error Rate ($\mathrm{DER} \downarrow$)</strong>: Sum of missed speech, false-alarm speech, and speaker-confusion durations divided by total reference speech duration. Cross-system comparisons must specify the scoring collar (such as <code>0.0 s</code> vs. <code>0.25 s</code>) and whether overlapping speech is scored.</li>
+<li><strong>Four-Layer Plain-Text License Tiers</strong>: Every corpus is audited across four independent layers—code, weights, raw audio, and annotation terms—and tagged as <code>[Commercial Green]</code> (Apache-2.0, MIT, CC0, or CC BY 4.0), <code>[Conditional Yellow]</code> (CC BY-SA share-alike or per-clip source verification), or <code>[Non-Commercial Red]</code> (CC BY-NC, gated LDC commercial fees, or academic-only licenses).</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-symbols">Core Chapter Symbols</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$H_{\mathrm{nom}}, H_{\mathrm{eff}}, \eta_{\mathrm{eff}}$</td>
+<td>Nominal published hours, effective trainable hours, and net yield ratio</td>
+<td>§29.1.1</td>
+</tr>
+<tr>
+<td>$\eta_{\mathrm{alive}}, \eta_{\mathrm{align}}, \eta_{\mathrm{clean}}, \eta_{\mathrm{dedup}}$</td>
+<td>Link-survival, alignment-pass, acoustic-cleanliness, and deduplication retention rates</td>
+<td>§29.1.1</td>
+</tr>
+<tr>
+<td>$\mathrm{MER}, N_S, N_D, N_I$</td>
+<td>Code-switching Mixed Error Rate and substitution, deletion, insertion counts</td>
+<td>§29.3.2</td>
+</tr>
+<tr>
+<td>$\Delta_{\mathrm{bias}}, \mathrm{FBR}$</td>
+<td>Entity WER reduction from hotword biasing and false-biasing rate on normal words</td>
+<td>§29.3.4</td>
+</tr>
+<tr>
+<td>$T_{\mathrm{miss}}, T_{\mathrm{fa}}, T_{\mathrm{conf}}, T_{\mathrm{ref}}$</td>
+<td>Diarization miss, false-alarm, confusion, and reference speech durations</td>
+<td>§29.4.1</td>
+</tr>
+<tr>
+<td>$f_{\mathrm{start}}, f_{\mathrm{end}}, h_{\mathrm{ms}}$</td>
+<td>Frame-level VAD start/end frame indices and frame hop duration (typically <code>20 ms</code>)</td>
+<td>§29.4.3</td>
+</tr>
+<tr>
+<td>$f_s, f_{\mathrm{vid}}, N_{\mathrm{samp}}, \Delta t_{\mathrm{av}}$</td>
+<td>Audio sample rate, video frame rate, samples per video frame, and AV time offset</td>
+<td>§29.4.4</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-29-1">29.1 Audio Data Engineering Methodology, Yield Attrition, and Dual-Track Curation</h2>
+<p>Before streaming tens of thousands of hours onto a GPU cluster, experienced speech teams run a ten-minute seven-axis data audit. That upfront check keeps sample-rate mismatches, shifted time columns, split leakage, and license contamination out of the training pipeline.</p>
+<h3 id="sec-29-1-1">29.1.1 Seven-Axis Audit Framework, Nominal-to-Effective Yield Ledger, and Five-Tier Onboarding Ladder</h3>
+<p>Whenever a new corpus arrives, inspect seven fixed properties before writing training code. (1) <strong>Primary provenance and version pinning</strong>: verify the official paper, OpenSLR ID, or LDC catalog number alongside the snapshot date and split version. (2) <strong>Dual-denominator scale and acoustic specs</strong>: check sampling rate (<code>8 kHz</code> narrowband telephony, <code>16 kHz</code> wideband speech, or <code>24/48 kHz</code> full-band), channel count, lossy codec artifacts, and speech-active ratio. (3) <strong>Capture process and alignment pipeline</strong>: separate studio reading, spontaneous conversation, crowdsourced mobile clips, and OCR-scraped video subtitles.</p>
+<p>Continue with the remaining four operational checks before ingestion. (4) <strong>Annotation granularity</strong>: identify weak clip tags, uppercase unpunctuated transcripts, punctuated orthography, forced alignments, or frame-level overlapping diarization. (5) <strong>Raw field decoding</strong>: read 20 metadata lines by hand to confirm whether time columns encode <code>(start, end)</code> or <code>(start, duration)</code>. (6) <strong>Leakage and artifact screening</strong>: audit cross-split speaker overlap, duplicate IDs, and background music. (7) <strong>Four-layer license audit</strong>: verify scripts, pretrained weights, raw audio, and annotations separately so one restricted layer never blocks a commercial release.</p>
+<figure id="fig-svg_v3_v5_01_corpora_dialects_9annos" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v5_01_corpora_dialects_9annos.svg" title="Open full-size figure"><img alt="Figure 29-1 (29-SVG-1): Panorama of 34 core speech recognition, Chinese dialect, multi-speaker, and audiovisual corpora with 9 industrial annotation formats" src="../figures_en/svg/svg_v3_v5_01_corpora_dialects_9annos.svg" /></a><figcaption>Figure 29-1 (29-SVG-1): Panorama of 34 core speech recognition, Chinese dialect, multi-speaker, and audiovisual corpora with 9 industrial annotation formats</figcaption></figure>
+<p><em>Figure 29-1 (29-SVG-1) surveys all 34 core corpora and 9 annotation specimens in two panels. Left panel A plots four-axis profiles for multilingual ASR, dialect/special-population speech, and meeting/speaker/AVSR corpora alongside the <code>T1=21 / T2=13</code> split and <code>14 Green / 7 Yellow / 13 Red</code> license totals. Right panel B maps specimens <code>01/02/03/04/05/06/08/17/18</code> in a 3×3 grid and summarizes three recurring timestamp traps: collar/overlap drops, sample-rate rounding drift, and reversed ordering or unlogged latency.</em></p>
+<p>Newcomers often read "tens of thousands of hours" on a dataset page and size disk quotas or training schedules from that headline figure. In large-scale audio pipelines, effective trainable duration $H_{\mathrm{eff}}$ shrinks from nominal duration $H_{\mathrm{nom}}$ across four multiplicative attrition gates:</p>
+<p id="eq-29-1" class="equation-anchor">$$
+\eta_{\mathrm{eff}} = \frac{H_{\mathrm{eff}}}{H_{\mathrm{nom}}} = \eta_{\mathrm{alive}} \cdot \eta_{\mathrm{align}} \cdot \eta_{\mathrm{clean}} \cdot \eta_{\mathrm{dedup}}
+\tag{29-1}
+$$</p>
+<p>Here, $H_{\mathrm{nom}}$ denotes nominal published hours, $H_{\mathrm{eff}}$ denotes final trainable speech hours, $\eta_{\mathrm{alive}} \in (0, 1]$ represents external link survival rate, $\eta_{\mathrm{align}} \in (0, 1]$ represents forced-alignment confidence pass rate, $\eta_{\mathrm{clean}} \in (0, 1]$ denotes retention after removing silence, heavy music, or overlapping voices, and $\eta_{\mathrm{dedup}} \in (0, 1]$ represents unique retention after acoustic and textual cross-corpus deduplication.</p>
+<p>Consider a quick mental check. Suppose a web-video corpus advertises $H_{\mathrm{nom}} = 1{,}000\ \mathrm{h}$. Three years later, link survival drops to $\eta_{\mathrm{alive}} = 0.8$ (<code>800 h</code>), alignment filtering passes $\eta_{\mathrm{align}} = 0.5$ (<code>400 h</code>), Track-S music and overlap removal keeps $\eta_{\mathrm{clean}} = 0.5$ (<code>200 h</code>), and cross-source deduplication retains $\eta_{\mathrm{dedup}} = 0.5$. The net yield is $\eta_{\mathrm{eff}} = 0.8 \times 0.5 \times 0.5 \times 0.5 = 0.10$, leaving only <strong><code>100 h</code></strong> of trainable speech. At the limiting boundaries, a self-hosted lossless studio corpus with human proofreading and no cross-source duplicates approaches $\eta_{\mathrm{eff}} \to 1.0$; conversely, if any single gate collapses—such as dead external links driving $\eta_{\mathrm{alive}} \to 0$—usable duration drops straight to zero.</p>
+<p>To keep beginners from getting overwhelmed by multi-terabyte pretraining pools, the table below organizes this chapter's corpora into a five-tier hardware ladder (<code>Level 0</code> to <code>Level 4</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Onboarding Tier / Hardware &amp; Storage Budget)"><table>
+<thead>
+<tr>
+<th scope="col">Onboarding Tier</th>
+<th scope="col">Hardware &amp; Storage Budget</th>
+<th scope="col">Recommended Starter Corpora</th>
+<th scope="col">Typical Training / Eval Goal</th>
+<th scope="col">Practical Scope &amp; Guardrail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Level 0</strong></td>
+<td>CPU laptop / <code>&lt; 500 MiB</code></td>
+<td><code>ASCEND</code> (<code>10.62 h</code>), single <code>AMI</code> session</td>
+<td>Verify data loaders, <code>MER</code> scoring, and <code>RTTM</code> parsing</td>
+<td>Never train a general model from scratch on a 10-hour micro-corpus</td>
+</tr>
+<tr>
+<td><strong>Level 1</strong></td>
+<td>Single consumer GPU / <code>1–20 GiB</code></td>
+<td><code>AISHELL-1</code>, <code>LibriSpeech-100</code>, <code>ChildMandarin</code>, <code>SeniorTalk</code></td>
+<td>Run end-to-end ASR fine-tuning and dialect/age probes</td>
+<td>Clean studio metrics saturate early; never extrapolate to noisy field audio</td>
+</tr>
+<tr>
+<td><strong>Level 2</strong></td>
+<td>Single <code>1×A800-80GB</code> / <code>20–300 GiB</code></td>
+<td><code>MUSAN</code> + <code>RIRS_NOISES</code> + full <code>AMI</code> + <code>AISHELL-4/5</code> + <code>LibriMix</code></td>
+<td>Multi-mic separation, far-field ASR, wake-words, and AVSR</td>
+<td>One A800 handles most academic reproductions and domain LoRA runs</td>
+</tr>
+<tr>
+<td><strong>Level 3</strong></td>
+<td>8-GPU team node / <code>300 GiB–5 TiB</code></td>
+<td><code>LibriHeavy</code>, <code>WenetSpeech</code>, <code>GigaSpeech v1</code>, <code>VoxCeleb2</code>, <code>KeSpeech</code></td>
+<td>Large multilingual/dialect ASR and speaker foundation models</td>
+<td>Use <code>Lhotse</code> or sharded sequential reads to avoid small-file I/O stalls</td>
+</tr>
+<tr>
+<td><strong>Level 4</strong></td>
+<td>Multi-node cluster / <code>&gt; 5 TiB</code></td>
+<td><code>YODAS v3</code>, <code>VoxPopuli</code>, <code>WenetSpeech-Yue/Wu/Chuan</code> pool</td>
+<td>Million-hour self-supervised or omni-modal pretraining</td>
+<td>Automate cross-corpus deduplication and four-layer license isolation upfront</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-29-1-2">29.1.2 Six-Axis Curation Split Between Track-T (Understanding) and Track-S (Speech Generation)</h3>
+<p>One of the most frequent structural errors in omni-modal speech engineering is applying one uniform cleaning pipeline to feed both the <strong>Track-T</strong> understanding branch (Thinker, ASR, diarization) and the <strong>Track-S</strong> generation branch (Talker, TTS, neural codecs). Across six physical axes, those two tracks require opposite curation policies:</p>
+<figure id="fig-svg_ch11_data_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch11_data_funnel.svg" title="Open full-size figure"><img alt="Figure 29-2 (Original SVG-11): Dual-track Track-T understanding vs. Track-S speech-generation curation funnel and quality gating" src="../figures_en/svg/svg_ch11_data_funnel.svg" /></a><figcaption>Figure 29-2 (Original SVG-11): Dual-track Track-T understanding vs. Track-S speech-generation curation funnel and quality gating</figcaption></figure>
+<p><em>Figure 29-2 (Original SVG-11) shows how raw wild audio forks at ingestion: the upper Track-T branch retains moderate reverberation, ambient noise, and natural overlapping turns for robust comprehension, whereas the lower Track-S branch applies vocal separation, overlap excision, and strict <code>DNSMOS</code> gating to yield pure single-speaker speech free of metallic noise or ghost voices.</em></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Comparison Axis / Track-T (ASR / Understanding / Diarization))"><table>
+<thead>
+<tr>
+<th scope="col">Comparison Axis</th>
+<th scope="col">Track-T (ASR / Understanding / Diarization)</th>
+<th scope="col">Track-S (Talker / TTS / Codec Generation)</th>
+<th scope="col">Typical Cross-Track Failure Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Minimum Bandwidth</strong></td>
+<td><code>16 kHz</code> covers core speech cues (<code>8 kHz</code> telephony serves narrowband robustness)</td>
+<td>At least <code>24 kHz</code>; hi-fi music and vocoders require <code>44.1 / 48 kHz</code></td>
+<td>Mixing <code>8 kHz</code> telephone audio into a <code>24 kHz</code> Talker produces muffled narrowband timbre</td>
+</tr>
+<tr>
+<td><strong>Noise &amp; Reverb</strong></td>
+<td>Valuable asset; actively retained and augmented via <code>MUSAN</code> / <code>RIRS</code></td>
+<td>Zero-tolerance contaminant; requires vocal demixing and dereverberation</td>
+<td>Studio-only ASR collapses in live meetings; music-heavy <code>WenetSpeech</code> injects BGM artifacts into TTS</td>
+</tr>
+<tr>
+<td><strong>Overlapping Speech</strong></td>
+<td>Core target for meeting transcription and <code>SOT &lt;sc&gt;</code> separation</td>
+<td>Must be excised completely so every clip has strictly one speaker</td>
+<td>Even <code>5%</code> residual overlaps make zero-shot voice cloning emit phantom second voices during pauses</td>
+</tr>
+<tr>
+<td><strong>Segment Boundaries</strong></td>
+<td>Dynamically concatenated to <code>30 s–10 min</code> for long-context training</td>
+<td>Strictly <code>3–30 s</code> complete breath units preserving onset/offset margins</td>
+<td>Hard-cutting mid-syllable clips for TTS induces onset clicks and clipped breathing</td>
+</tr>
+<tr>
+<td><strong>Transcript Fidelity</strong></td>
+<td>Faithful verbatim fillers, stutters, and dialectal colloquialisms</td>
+<td><code>&lt; 3%</code> error ceiling with punctuation aligned tightly to prosodic pauses</td>
+<td>Training Talkers on verbatim disfluencies causes erratic hesitations and misplaced pauses</td>
+</tr>
+<tr>
+<td><strong>Speaker Clustering</strong></td>
+<td>Required for diarization/voiceprints; optional for generic ASR</td>
+<td>Mandatory for zero-shot cloning and multi-speaker timbre control</td>
+<td>Missing speaker IDs cause cross-speaker voice drift when stitching reference prompts</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-54" class="book-figure"><a class="figure-original" href="../figures_en/fig54_ch11_emilia_data_funnel.png" title="Open full-size figure"><img loading="lazy" alt="Figure 29-3 (Original Figure 54): Empirical per-stage survival curve across a six-stage industrial Track-S wild-audio curation funnel" src="../figures_en/fig54_ch11_emilia_data_funnel.png" /></a><figcaption>Figure 29-3 (Original Figure 54): Empirical per-stage survival curve across a six-stage industrial Track-S wild-audio curation funnel</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-54">Figure 29-3</a> (Original <a class="fig-ref" href="#fig-54">Figure 54</a>) tracks a real industrial Track-S pipeline through standardization, vocal separation, overlap removal, VAD chunking, forced alignment, and acoustic quality scoring, empirically confirming the <code>20%–35%</code> net yield captured by <a class="eq-ref" href="#eq-29-1">Eq. (29-1)</a>.</em></p>
+<p>To support this dual-track split without duplicating terabytes of WAV files, modern speech pipelines have shifted from raw directory trees to declarative data layers—exemplified by the <a href="../figures/papers/tier2/PF-95.png">Lhotse data representation architecture figure</a> (Zelasko et al., Apache-2.0, local companion diagram). Its <code>RecordingSet</code>, <code>SupervisionSet</code>, and <code>CutSet</code> abstractions keep source waveforms read-only while expressing logical slices and on-the-fly noise mixing inside compact JSONL manifests decoded lazily in the DataLoader. We examine those fields directly in <code>SPEC-02</code> below.</p>
+<hr />
+<h2 id="sec-29-2">29.2 English, Multilingual Large-Scale ASR, and Speech Translation Corpora (9 Corpora + 4 Annotation Formats)</h2>
+<p>This section covers the <strong>9 English, multilingual ASR, and speech-translation corpora</strong> assigned to this chapter in <code>schema/datasets_benchmarks_ssot.json</code>, paired directly with four foundational recognition and subtitle specimens (<code>SPEC-01</code>, <code>SPEC-02</code>, <code>SPEC-05</code>, and <code>SPEC-08</code>).</p>
+<h3 id="sec-29-2-1">29.2.1 <code>LibriSpeech</code> (<code>D08</code>) and Specimen #01: Classic Kaldi Four-File Layout</h3>
+<p><strong><code>LibriSpeech</code> (<code>D08</code>, OpenSLR <code>SLR12</code>)</strong> is almost every speech engineer's first standard English corpus. Derived from LibriVox public-domain audiobooks, it provides three training splits—<code>train-clean-100</code>, <code>train-clean-360</code>, and <code>train-other-500</code> (roughly <code>960</code> training hours, plus validation and test sets totaling around <code>1,000</code> hours of <code>16 kHz</code> mono FLAC). Its pipeline aligns full audiobook chapters against e-book text via Smith-Waterman alignment, segments utterances at pauses, and partitions recordings into <code>clean</code> and <code>other</code> tiers using a baseline acoustic model.</p>
+<p>Two built-in limitations matter right away. First, every recording is careful read speech devoid of overlapping interruptions, laughter, stutters, or far-field room reverb. Second, original transcripts are <strong>all-uppercase with punctuation stripped</strong>, so models trained on raw <code>LibriSpeech</code> cannot output casing or commas. (The punctuation-restored derivative <code>LibriSpeech-PC</code> retains <code>449.10 + 333.13 + 91.61 = 873.84</code> hours across the three training splits.) Even so, its <code>Level 1</code> footprint, <code>Track-T</code> role, and <code>[Commercial Green · CC BY 4.0]</code> license make it the universal smoke-test baseline for verifying that a new ASR codebase converges cleanly.</p>
+<p>The classic directory schema popularized by <code>LibriSpeech</code> and <code>AMI</code> is the <strong>Kaldi four-file layout</strong>. Below is a verbatim excerpt of <a href="../assets/annotations/specimens/01_kaldi_utt2spk_text.txt"><code>01_kaldi_utt2spk_text.txt</code></a>, lines 7–27 (<code>wav.scp</code>, <code>segments</code>, and <code>utt2spk</code>; lines 29–48 of the full specimen add <code>spk2utt</code>, uppercase unpunctuated <code>text</code>, and <code>utt2dur</code>):</p>
+<pre><code class="language-text">=== wav.scp (recording_id &lt;space&gt; extended_filename_or_pipe) ===
+AMI_EN2002a_IHM_A sox -t wav /data/ami/EN2002a/audio/EN2002a.Headset-0.wav -r 16000 -c 1 -b 16 -t wav - |
+AMI_EN2002a_IHM_B sox -t wav /data/ami/EN2002a/audio/EN2002a.Headset-1.wav -r 16000 -c 1 -b 16 -t wav - |
+AMI_EN2002a_SDM01 ffmpeg -nostdin -loglevel error -i /data/ami/EN2002a/audio/EN2002a.Array1-01.wav -ar 16000 -ac 1 -f wav - |
+LS_1089_134686_0000 /data/librispeech/test-clean/1089/134686/1089-134686-0000.flac
+
+=== segments (utt_id recording_id start_sec end_sec) ===
+AMI_EN2002a_SPKA-035475-035713 AMI_EN2002a_IHM_A 354.75 357.13
+AMI_EN2002a_SPKA-035740-036085 AMI_EN2002a_IHM_A 357.40 360.85
+AMI_EN2002a_SPKA-036110-036390 AMI_EN2002a_SDM01 361.10 363.90
+AMI_EN2002a_SPKB-035680-035945 AMI_EN2002a_IHM_B 356.80 359.45
+AMI_EN2002a_SPKB-036090-036320 AMI_EN2002a_IHM_B 360.90 363.20
+LS_1089-134686-0000 LS_1089_134686_0000 0.00 10.43
+
+=== utt2spk (utt_id spk_id; strictly LC_ALL=C sorted, spk_id prefix matches utt_id) ===
+AMI_EN2002a_SPKA-035475-035713 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKA-035740-036085 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKA-036110-036390 AMI_EN2002a_SPKA
+AMI_EN2002a_SPKB-035680-035945 AMI_EN2002a_SPKB
+AMI_EN2002a_SPKB-036090-036320 AMI_EN2002a_SPKB
+LS_1089-134686-0000 LS_1089
+</code></pre>
+<p>Three recurring implementation details stand out in this specimen. First, the trailing pipe <code>|</code> in <code>wav.scp</code> streams resampled <code>16 kHz</code> mono 16-bit PCM directly from <code>sox</code> or <code>ffmpeg</code> into memory, avoiding duplicate WAV copies on disk. Second, columns 3 and 4 of <code>segments</code> specify <strong>logical start and end seconds <code>(start_sec, end_sec)</code></strong>, eliminating the need to slice multi-hour meetings into thousands of tiny files. Third, <code>utt2spk</code> requires every <code>utt_id</code> to begin with its <code>spk_id</code> prefix and every file in the directory to be sorted under <code>LC_ALL=C</code> byte order; locale-dependent UTF-8 sorting breaks Kaldi sharding and fails <code>utils/validate_data_dir.sh</code>. Always derive <code>spk2utt</code> automatically from <code>utt2spk</code> rather than editing both by hand.</p>
+<h3 id="sec-29-2-2">29.2.2 <code>LibriHeavy</code> (<code>D07</code>) and Specimen #02: Lhotse <code>CutSet</code> and On-the-Fly Mixing</h3>
+<p>Once training scales to larger models or long-context recognition, <code>LibriSpeech</code>'s sub-1,000-hour ceiling and stripped punctuation become clear bottlenecks. <strong><code>LibriHeavy</code> (<code>D07</code>, <code>arXiv:2309.08105</code>)</strong> expands the same public-domain audiobook domain to <strong><code>50,000</code> hours</strong> of English speech with three major upgrades: preserved casing and punctuation, preceding context text (<code>pre_texts</code>) for contextual ASR, and native <code>Lhotse</code> JSONL manifests. Watch one strict arithmetic boundary: the official <code>small (500 h)</code>, <code>medium (5k h)</code>, and <code>large (50k h)</code> tiers are <strong>mutually exclusive size tiers</strong>, never summed into <code>55.5k</code> hours. Its profile is <code>Level 2–3</code>, <code>Track-T</code>, and <code>[Commercial Green · Apache-2.0 manifests + public-domain audio]</code>.</p>
+<p>Alongside the <a href="../figures/papers/tier2/PF-95.png">Lhotse data representation architecture figure</a>, below are verbatim lines 1 (<code>MonoCut</code> with relative offset note) and 3 (zero-disk-overhead <code>MixedCut</code> noise augmentation) of <a href="../assets/annotations/specimens/02_lhotse_cutset.jsonl"><code>02_lhotse_cutset.jsonl</code></a>; the full 4-line specimen also includes overlapping turns and a <code>LibriHeavy</code> long-context cut:</p>
+<pre><code class="language-json">{&quot;id&quot;:&quot;ami-EN2002a-SPKA-035475&quot;,&quot;start&quot;:354.75,&quot;duration&quot;:2.38,&quot;channel&quot;:0,&quot;supervisions&quot;:[{&quot;id&quot;:&quot;sup-EN2002a-SPKA-035475&quot;,&quot;recording_id&quot;:&quot;AMI_EN2002a_IHM_A&quot;,&quot;start&quot;:0.0,&quot;duration&quot;:2.38,&quot;channel&quot;:0,&quot;text&quot;:&quot;So we should keep the budget under fifty thousand.&quot;,&quot;language&quot;:&quot;English&quot;,&quot;speaker&quot;:&quot;EN2002a_SPKA&quot;,&quot;custom&quot;:{&quot;pre_texts&quot;:[&quot;We reviewed Q3 hardware expenditure earlier.&quot;],&quot;pitfall_note&quot;:&quot;supervisions[0].start=0.0 is relative to Cut.start (354.75s), NOT absolute recording time.&quot;}}],&quot;recording&quot;:{&quot;id&quot;:&quot;AMI_EN2002a_IHM_A&quot;,&quot;sources&quot;:[{&quot;type&quot;:&quot;file&quot;,&quot;channels&quot;:[0],&quot;source&quot;:&quot;data/ami/EN2002a/audio/EN2002a.Headset-0.wav&quot;}],&quot;sampling_rate&quot;:16000,&quot;num_samples&quot;:34240000,&quot;duration&quot;:2140.0,&quot;channel_ids&quot;:[0]},&quot;type&quot;:&quot;MonoCut&quot;}
+</code></pre>
+<pre><code class="language-json">{&quot;id&quot;:&quot;ami-EN2002a-mixed-musan-snr12&quot;,&quot;tracks&quot;:[{&quot;cut&quot;:{&quot;id&quot;:&quot;ami-EN2002a-SPKA-035475&quot;,&quot;start&quot;:354.75,&quot;duration&quot;:2.38,&quot;channel&quot;:0,&quot;supervisions&quot;:[{&quot;id&quot;:&quot;sup-EN2002a-SPKA-035475&quot;,&quot;recording_id&quot;:&quot;AMI_EN2002a_IHM_A&quot;,&quot;start&quot;:0.0,&quot;duration&quot;:2.38,&quot;channel&quot;:0,&quot;text&quot;:&quot;So we should keep the budget under fifty thousand.&quot;,&quot;language&quot;:&quot;English&quot;,&quot;speaker&quot;:&quot;EN2002a_SPKA&quot;}],&quot;recording&quot;:{&quot;id&quot;:&quot;AMI_EN2002a_IHM_A&quot;,&quot;sources&quot;:[{&quot;type&quot;:&quot;file&quot;,&quot;channels&quot;:[0],&quot;source&quot;:&quot;data/ami/EN2002a/audio/EN2002a.Headset-0.wav&quot;}],&quot;sampling_rate&quot;:16000,&quot;num_samples&quot;:34240000,&quot;duration&quot;:2140.0,&quot;channel_ids&quot;:[0]},&quot;type&quot;:&quot;MonoCut&quot;},&quot;offset&quot;:0.0,&quot;snr&quot;:null,&quot;type&quot;:&quot;MixTrack&quot;},{&quot;cut&quot;:{&quot;id&quot;:&quot;musan-noise-free-sound-0042&quot;,&quot;start&quot;:1.2,&quot;duration&quot;:2.38,&quot;channel&quot;:0,&quot;supervisions&quot;:[],&quot;recording&quot;:{&quot;id&quot;:&quot;musan-noise-free-sound-0042&quot;,&quot;sources&quot;:[{&quot;type&quot;:&quot;file&quot;,&quot;channels&quot;:[0],&quot;source&quot;:&quot;data/musan/noise/free-sound/noise-free-sound-0042.wav&quot;}],&quot;sampling_rate&quot;:16000,&quot;num_samples&quot;:480000,&quot;duration&quot;:30.0,&quot;channel_ids&quot;:[0]},&quot;type&quot;:&quot;MonoCut&quot;},&quot;offset&quot;:0.0,&quot;snr&quot;:12.0,&quot;type&quot;:&quot;MixTrack&quot;}],&quot;custom&quot;:{&quot;on_the_fly_mixing&quot;:true,&quot;disk_overhead_bytes&quot;:0,&quot;note&quot;:&quot;MixedCut mixes MUSAN noise at +12 dB SNR lazily during DataLoader iteration with zero duplicated WAV storage.&quot;},&quot;type&quot;:&quot;MixedCut&quot;}
+</code></pre>
+<p>The subtlest coordinate bug hides inside line 1: the outer <code>Cut</code> begins at absolute recording time <code>354.75 s</code>, whereas the nested <code>supervisions[0].start</code> reads <code>0.0</code>—a <strong>local offset relative to <code>Cut.start</code></strong>, not the start of the recording! Custom parsers that feed <code>supervisions[0].start</code> directly into the source WAV slice silence from the opening seconds of the meeting. Line 3 illustrates why teams favor <code>MixedCut</code>: declaring a speech track plus a <code>MUSAN</code> noise track at <code>snr: 12.0</code> injects calibrated noise lazily during iteration with zero duplicated WAV storage.</p>
+<figure id="fig-svg_arch_ch11_lhotse_varlen_5stage_pretrain" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch11_lhotse_varlen_5stage_pretrain.svg" title="Open full-size figure"><img alt="Figure 29-4 (Original 29-ARCH): Lhotse declarative data pipeline, variable-length dynamic bucketing, and multi-stage omni-modal pretraining flow" src="../figures_en/svg/svg_arch_ch11_lhotse_varlen_5stage_pretrain.svg" /></a><figcaption>Figure 29-4 (Original 29-ARCH): Lhotse declarative data pipeline, variable-length dynamic bucketing, and multi-stage omni-modal pretraining flow</figcaption></figure>
+<p><em>Figure 29-4 (Original 29-ARCH) connects <code>SPEC-02</code>'s <code>CutSet</code> and <code>MixedCut</code> abstractions to dynamic duration bucketing and multi-stage pretraining streams, preventing fixed-length zero padding from wasting compute.</em></p>
+<h3 id="sec-29-2-3">29.2.3 <code>WenetSpeech</code> (<code>D14</code>) and Specimen #05: NIST <code>STM</code> Reference and <code>CTM</code> Confidence</h3>
+<p><strong><code>WenetSpeech</code> (<code>D14</code>)</strong> is a widely used large-scale Mandarin multi-domain ASR corpus drawn from YouTube and podcasts across drama, news, interviews, audiobooks, and variety shows. Its curation pipeline runs OCR on embedded video subtitles and filters candidates via multi-round acoustic confidence, explicitly splitting the corpus into <strong>strong-label, weak-label, and unlabeled</strong> tiers (roughly <code>10,005</code> strong-label hours—less than half the nominal volume, directly illustrating <a class="eq-ref" href="#eq-29-1">Eq. (29-1)</a>). Two operational boundaries are non-negotiable. First, television and variety clips carry loud background music and sound effects; they strengthen Track-T noise-robust ASR, but <strong>must never feed Track-S speech generation without vocal separation</strong>. Second, although its page references CC BY 4.0, it appends non-commercial download restrictions and disclaims underlying audio ownership; under our four-layer audit it sits firmly in <code>Level 3</code>, <code>Track-T</code>, <code>[Non-Commercial Red]</code>.</p>
+<p>For multi-speaker meetings and long-form ASR scoring, industry pipelines pair NIST <strong><code>STM</code> (reference ground truth)</strong> with <strong><code>CTM</code> (word-level hypotheses and confidences)</strong> to compute time-constrained minimum-permutation WER (<code>tcpWER</code>) in <code>MeetEval</code>. Below is a verbatim excerpt of <a href="../assets/annotations/specimens/05_stm_ctm_eval.txt"><code>05_stm_ctm_eval.txt</code></a>, lines 7–24 (omitting the 6-line header comment and 6 trailing words):</p>
+<pre><code class="language-text">;; === SECTION 1: NIST STM REFERENCE (file channel speaker begin_time end_time &lt;labels&gt; transcript) ===
+AMI_EN2002a 1 SPK_A 354.750 357.130 &lt;o,f0,male&gt; so we should keep the budget under fifty thousand
+AMI_EN2002a 1 SPK_B 356.800 359.450 &lt;o,f0,female&gt; yeah thirty thousand makes more sense for q four
+AMI_EN2002a 1 SPK_A 357.400 360.850 &lt;o,f0,male&gt; actually wait let us revise that to thirty thousand
+
+;; === SECTION 2: NIST CTM HYPOTHESIS (file channel begin_time duration word confidence) ===
+AMI_EN2002a 1 354.780 0.160 so 0.98
+AMI_EN2002a 1 354.960 0.140 we 0.99
+AMI_EN2002a 1 355.120 0.220 should 0.97
+AMI_EN2002a 1 355.360 0.240 keep 0.98
+AMI_EN2002a 1 355.620 0.120 the 0.99
+AMI_EN2002a 1 355.760 0.340 budget 0.96
+AMI_EN2002a 1 356.120 0.280 under 0.95
+AMI_EN2002a 1 356.420 0.340 fifty 0.91
+AMI_EN2002a 1 356.810 0.310 thousand 0.38
+AMI_EN2002a 1 356.860 0.240 yeah 0.41
+AMI_EN2002a 1 357.150 0.320 thirty 0.89
+AMI_EN2002a 1 357.490 0.360 thousand 0.93
+</code></pre>
+<p>Watch the opposite column semantics between the two formats: <code>STM</code> columns 4 and 5 encode <strong><code>(begin_time, end_time)</code></strong> (<code>354.750</code> to <code>357.130</code>), whereas <code>CTM</code> columns 3 and 4 encode <strong><code>(begin_time, duration)</code></strong> (the word <code>so</code> begins at <code>354.780</code>, lasts <code>0.160 s</code>, and ends at <code>354.940</code>). Feeding <code>CTM</code> column 4 as an end timestamp corrupts every word window in <code>MeetEval</code>. Also inspect the overlap zone at <code>356.80–357.13 s</code>: word confidences for <code>thousand</code> and <code>yeah</code> plunge from steady <code>0.97</code> down to <code>0.38</code> and <code>0.41</code>. In live serving, that local confidence cliff is the cleanest trigger for second-pass LLM rescoring.</p>
+<h3 id="sec-29-2-4">29.2.4 <code>CoVoST 2</code> (<code>D18</code>) and Specimen #08: Streaming Simultaneous Translation WebVTT</h3>
+<p><strong><code>CoVoST 2</code> (<code>D18</code>, <code>arXiv:2007.10310</code>)</strong> builds a massively multilingual speech-to-text translation corpus atop <code>Common Voice</code>, spanning <strong><code>21</code> source languages into English</strong> plus <strong>English into <code>15</code> target languages</strong> (<code>36</code> translation directions total—always report direction count separately from unique language count). Its main engineering challenge is extreme resource skew: major languages like French, German, and Spanish span hundreds of hours, while tail languages contain only a few hours, requiring temperature-based resampling so low-resource pairs are not drowned out. Its tier is <code>Level 2</code>, <code>Track-T</code>, <code>[Commercial Green · CC0 / CC BY 4.0]</code>.</p>
+<p>To evaluate streaming simultaneous speech translation (SimulST), subtitle files must record not only cue end times but also each target phrase's emission timestamp <code>emit_ms</code> and the source-word index <code>read_src_idx</code> consumed before emission. Below is an English/romanized view of <a href="../assets/annotations/specimens/08_simul_st_subtitles.vtt"><code>08_simul_st_subtitles.vtt</code></a>, lines 23–37, covering Japanese SOV, German verb-final clauses, Mandarin–English code-switching, and tokenizer metadata. Open the bundled UTF-8 specimen file for original Japanese/Chinese scripts and lines 1–22:</p>
+<pre><code class="language-text">00:00:06.450 --&gt; 00:00:08.340 align:start position:10%
+[SRC | ja-&gt;en SOV_reordering, read_idx=21..26] Kare wa ashita Tokyo e shuppatsu suru yotei desu.
+[TGT | emit_ms=7920, lag_ms=1470] He plans to depart for Tokyo tomorrow.
+
+00:00:08.600 --&gt; 00:00:11.420 align:start position:10%
+[SRC | de-&gt;en verb_final, read_idx=27..35] Weil der Konferenzraum stark nachhallt, muessen wir das Richtmikrofon einschalten.
+[TGT | emit_ms=10890, lag_ms=2290] Because the conference room reverberates strongly, we must switch on the directional microphone.
+
+00:00:11.800 --&gt; 00:00:14.250 align:start position:10%
+[SRC | zh-en code_switching, read_idx=36..42] Wo ganggang kaishi record zhe duan benchmark ceshi, qing queren yixia sample rate.
+[TGT | emit_ms=13580, lag_ms=1780] I just started recording this benchmark test; please verify the sample rate.
+
+00:00:14.600 --&gt; 00:00:17.150 align:start position:10%
+[SRC | read_idx=43..50] Report SacreBLEU with explicit zh/ja-mecab tokenizers alongside BLASER 2.0.
+[TGT | emit_ms=16420, lag_ms=1820] Report SacreBLEU with explicit zh/ja-mecab tokenizers alongside BLASER 2.0 (see UTF-8 specimen for zh TGT).
+</code></pre>
+<p>Guard against three common SimulST pitfalls when parsing <code>WebVTT</code>. First, separator syntax differs from SubRip <code>.srt</code>: <code>WebVTT</code> separates seconds and milliseconds with a <strong>period <code>.</code></strong> (<code>00:00:01.280</code>) and omits numeric cue indices, whereas <code>.srt</code> uses a <strong>comma <code>,</code></strong> (<code>00:00:01,280</code>). Second, lagging metrics such as <code>AL</code> and <code>LAAL</code> must integrate per-word <code>emit_ms</code> against <code>read_src_idx</code>, never whole-cue end times. Third, notice the <code>ja-&gt;en</code> and <code>de-&gt;en</code> cues: both Japanese clauses and German subordinate clauses place the main verb at the end, so an aggressive short fixed <code>Wait-k</code> policy guesses before hearing the verb and hallucinates inverted actions.</p>
+<h3 id="sec-29-2-5">29.2.5 Five Additional Large-Scale English and Multilingual ASR Corpora</h3>
+<p>Five companion corpora round out the large-scale English and multilingual ASR stack, each occupying a distinct engineering niche:</p>
+<ol>
+<li><strong><code>YODAS v3</code> (<code>D01</code>, <code>arXiv:2609.29448</code>)</strong>: Scales openly licensed web video beyond <strong><code>1.1M</code> hours across <code>147</code> languages at <code>48 kHz</code></strong> multi-channel (keep strictly separate from <code>YODAS v1/v2</code>—never sum across versions). Its top trap is misreading the <code>manual</code> directory tag: it only means the uploader supplied captions manually, not human verbatim proofreading, so forced alignment and download-snapshot logging remain mandatory. Tier: <code>Level 4</code>, <code>Track-T</code>, <code>[Commercial Green · CC BY 3.0 with source snapshot]</code>.</li>
+<li><strong><code>VoxPopuli</code> (<code>D04</code>)</strong>: European Parliament recordings comprising <strong><code>400k</code> hours of unlabeled multilingual speech</strong> and <strong><code>17.3k</code> hours of speech-to-speech interpretation</strong> (keep modules separate; do not sum). It is the textbook example of a <strong>four-layer license split</strong>: raw audio carries <code>[Commercial Green · CC0]</code>, whereas the official repo code and pretrained weights carry <code>CC BY-NC</code>. Commercial teams may train from scratch on the CC0 raw audio but must not deploy the official pretrained weights. Tier: <code>Level 3–4</code>, <code>Track-T</code>, <code>[Commercial Green · CC0 audio / audit weights separately]</code>.</li>
+<li><strong><code>Mozilla Common Voice</code> (<code>D11</code>)</strong>: The largest crowdsourced read-speech corpus, holding <strong><code>41,792</code> total hours (<code>28,377</code> validated hours) across <code>290</code> languages</strong> in <code>Scripted Speech Corpus 25.0</code> (never mix statistics across releases). Avoid two traps: training directly on <code>validated.tsv</code> leaks <code>dev/test</code> speakers into training (always use the mutually exclusive official <code>train.tsv</code>), and lossy browser-AGC MP3 files serve Track-T accent robustness well yet degrade Track-S high-band breathiness. Tier: <code>Level 2–3</code>, <code>Track-T</code>, <code>[Commercial Green · CC0 1.0]</code>.</li>
+<li><strong><code>GigaSpeech v1</code> (<code>D12</code>, <code>arXiv:2106.06909</code>)</strong>: Aggregates audiobooks, podcasts, and YouTube English across <code>40,000</code> raw transcribed hours, yielding <strong><code>10,000</code> high-confidence supervised hours</strong> after alignment filtering (note that the remaining <code>30,000</code> hours still carry weak transcripts and are not purely unlabeled). Map special punctuation tokens such as <code>&lt;COMMA&gt;</code> and <code>&lt;PERIOD&gt;</code> before mixing with natural-punctuation corpora. Tier: <code>Level 3</code>, <code>Track-T</code>, <code>[Non-Commercial Red · academic non-commercial terms]</code>.</li>
+<li><strong><code>AISHELL-1</code> (<code>D15</code>, OpenSLR <code>SLR33</code>)</strong>: <strong><code>178</code> hours</strong> of clean indoor Mandarin read speech from <code>400</code> speakers at <code>16 kHz</code> mono WAV. Compact and regular, it is the default starter baseline for Mandarin ASR tutorials and pipeline smoke tests; however, because studio acoustics and news-style sentences saturate modern models at very low CER, never present <code>AISHELL-1</code> scores as evidence of real-world dialect, noise, or conversational performance. Tier: <code>Level 1</code>, <code>Track-T</code>, <code>[Commercial Green · Apache-2.0]</code>.</li>
+</ol>
+<figure id="fig-svg_arch_hb06_eval_license_4layer_gate" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" title="Open full-size figure"><img alt="Figure 29-5 (Original 29-LIC): Four-layer license isolation (code, weights, raw audio, annotation terms) and compliance intake gate" src="../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg" /></a><figcaption>Figure 29-5 (Original 29-LIC): Four-layer license isolation (code, weights, raw audio, annotation terms) and compliance intake gate</figcaption></figure>
+<p><em>Figure 29-5 (Original 29-LIC) contrasts <code>VoxPopuli</code> and <code>WenetSpeech</code> to illustrate why corpus intake must audit code, weights, raw audio, and human annotations independently, blocking non-commercial or share-alike contamination before data enters a commercial training pool.</em></p>
+<hr />
+<h2 id="sec-29-3">29.3 Chinese Dialects, Code-Switching, and Child/Elderly/Whispered Speech Corpora (12 Corpora + Specimen #17)</h2>
+<p>Quiet read Mandarin is largely solved in industry. What separates production speech products today is handling <strong>non-Mandarin Sinitic dialects, rapid intra-sentential code-switching, high-pitch short-vocal-tract young children, slow-pausing elderly speakers with vocal tremor, and contextual hotword biasing</strong>. This section analyzes the <strong>12 Chinese dialect, code-switching, and special-population corpora</strong> assigned here alongside hotword-biasing specimen <code>SPEC-17</code>.</p>
+<h3 id="sec-29-3-1">29.3.1 Five Core Chinese Dialect Corpora: Mandarin Sub-Dialects, Yue, Wu, Chuan, and Min Nan (5 Corpora)</h3>
+<p>Chinese dialects are not merely "Mandarin with an accent." They feature distinct tone inventories, checked stop codas, unique lexicons, and competing colloquial vs. literary orthographies. Five corpora form the backbone of Chinese dialect modeling:</p>
+<ol>
+<li><strong><code>KeSpeech</code> (<code>D110</code>)</strong>: <strong><code>1,542</code> hours</strong> from <strong><code>27,237</code> speakers</strong> across <code>34</code> Chinese cities, spanning standard Mandarin and <strong>eight Mandarin sub-dialects</strong> (Northeastern, Beijing, Ji-Lu, Jiao-Liao, Zhongyuan, Lan-Yin, Jiang-Huai, and Southwestern). Its joint transcripts, speaker IDs, and sub-dialect tags natively support multi-task ASR, dialect ID, and speaker verification. Tier: <code>Level 3</code>, <code>Track-T</code>, <code>[Non-Commercial Red · academic non-commercial agreement]</code>.</li>
+<li><strong><code>WenetSpeech-Yue</code> (<code>D136</code>, <code>arXiv:2509.03959</code>)</strong>: A massive <strong><code>21,800</code>-hour</strong> Cantonese (<code>Yue</code>) corpus across <code>10</code> domains with multi-dimensional labels. Cantonese preserves six lexical tones (nine traditional contour/entering categories), <code>-p/-t/-k</code> checked codas, and wide divergence between colloquial Cantonese characters and standard written Chinese; mixing unstandardized colloquial and literary forms inflates CER by <code>8–15</code> percentage points. Tier: <code>Level 4</code>, <code>Track-T</code>, <code>[Non-Commercial Red · CC BY-NC 4.0]</code>.</li>
+<li><strong><code>WenetSpeech-Wu</code> (<code>D137</code>, <code>arXiv:2601.11027</code>)</strong>: Roughly <strong><code>8,000</code> hours</strong> of <code>Wu</code> speech spanning <strong><code>8</code> sub-dialects</strong> (Shanghai, Suzhou, Hangzhou, Ningbo, Wenzhou, and peers) across <strong><code>11</code> real-world domains</strong>. Wu preserves voiced obstruent initials and complex tone sandhi where Mandarin models fail zero-shot. Crucially, it ships under <strong><code>[Commercial Green · Apache-2.0]</code></strong>, making it a rare commercial-safe foundation for East China non-Mandarin understanding and synthesis (<code>Level 3–4</code>, <code>Track-T / cleaned Track-S</code>).</li>
+<li><strong><code>WenetSpeech-Chuan</code> (<code>D138</code>, <code>arXiv:2509.18004</code>)</strong>: <strong><code>10,000</code> hours</strong> of Sichuan–Chongqing Southwestern Mandarin enriched with emotion and scene labels, capturing retroflex-alveolar mergers, nasal mergers, and frequent discourse particles. Note its dual-tier license boundary: <strong>the training pool carries <code>[Non-Commercial Red · CC BY-NC-SA 4.0]</code>, whereas the companion <code>WSC-Eval</code> benchmark is released separately under <code>Apache-2.0</code></strong>, letting commercial teams adopt <code>WSC-Eval</code> for regression gates while isolating the training set (<code>Level 3–4</code>, <code>Track-T</code>).</li>
+<li><strong><code>TAT / TAT-MOE</code> (<code>D139</code>)</strong>: Roughly <strong><code>146</code> hours</strong> of human-verified Taiwanese Hokkien (<code>Min Nan</code>) training speech. Its core engineering challenge is orthographic standardization across <strong>Han-Roman mixed script, Pe̍h-ōe-jī, and Tâi-lô romanization</strong>, compounded by frequent tri-lingual Min Nan–Mandarin–English switching; locking a single canonical orthography at tokenization prevents CTC loss oscillation. Tier: <code>Level 1–2</code>, <code>Track-T</code>, <code>[Non-Commercial Red · research license]</code>.</li>
+</ol>
+<h3 id="sec-29-3-2">29.3.2 Spontaneous Conversation and Code-Switching Corpora (4 Corpora)</h3>
+<p>Speakers in live meetings and support calls rarely speak textbook prose; they insert English technical terms mid-clause, interrupt each other, and reduce unstressed syllables. Evaluating Chinese–English mixed speech requires a single unified <strong>Mixed Error Rate (<code>MER</code>)</strong> rather than isolated <code>WER</code> and <code>CER</code> scores:</p>
+<p id="eq-29-2" class="equation-anchor">$$
+\mathrm{MER} = \frac{N_S + N_D + N_I}{N_{\mathrm{ref,zh}} + N_{\mathrm{ref,en}}}
+\tag{29-2}
+$$</p>
+<p>Here, $N_S$, $N_D$, and $N_I$ denote substitution, deletion, and insertion counts computed over a hybrid token sequence (Chinese split by character, English split by space-delimited word), $N_{\mathrm{ref,zh}}$ represents the count of reference Chinese characters, and $N_{\mathrm{ref,en}}$ represents the count of reference English words. Take an <code>11</code>-unit mixed utterance containing <code>9</code> Chinese characters plus <code>2</code> English words (<code>record</code> and <code>benchmark</code>), as in <em>"Wo ganggang kaishi record zhe duan benchmark ceshi"</em>. If the recognizer transcribes <code>record</code> into a three-character Chinese phonetic transliteration (<em>"rui-ke-de"</em>), that single switch error triggers <code>1</code> substitution plus <code>2</code> insertions, pushing sentence <code>MER</code> to <code>3 / 11 ≈ 27.3%</code>. Test custom mixed sentences directly inside <code>Micro-Simulator: Sim-12 (WER/CER/MER Text Normalization Differ)</code>.</p>
+<ol>
+<li><strong><code>MagicData-RAMC</code> (<code>D111</code>, <code>arXiv:2203.16844</code>, OpenSLR <code>SLR123</code>)</strong>: <strong><code>180</code> hours across <code>351</code> sessions and <code>663</code> speakers</strong> of spontaneous mobile-phone Mandarin two-party chats with precise speaker turns and overlap timestamps, exposing fast articulation, syllable reduction, and brief backchannels absent from <code>AISHELL-1</code>. Tier: <code>Level 2</code>, <code>Track-T</code>, <code>[Non-Commercial Red · CC BY-NC-ND 4.0]</code>.</li>
+<li><strong><code>ASCEND</code> (<code>D112</code>, <code>arXiv:2112.06223</code>)</strong>: <strong><code>10.62</code> hours</strong> (roughly <code>12,300</code> utterances) of spontaneous Mandarin–English code-switching from <code>23</code> Hong Kong bilingual speakers, tagged per utterance as <code>zh</code>, <code>en</code>, or <code>mixed</code> and downloadable without gating on Hugging Face. It is the ideal <code>Level 0</code> starter set for testing <code>MER</code> pipelines and code-switch regressions (<code>Track-T</code>, <code>[Conditional Yellow · CC BY-SA 4.0]</code>).</li>
+<li><strong><code>SEAME</code> (<code>D113</code>, <code>LDC2015S04</code>)</strong>: The academic benchmark for dense <strong>intra-sentential</strong> Mandarin–English switching from Singaporean and Malaysian bilinguals. Always enforce <strong>dual-denominator reporting</strong>: raw LDC recordings total roughly <strong><code>192</code> hours</strong>, whereas silence-trimmed literature splits span <strong><code>99–115</code> hours</strong>; verify exact <code>dev_man</code> and <code>dev_sge</code> split parity across papers. Tier: <code>Level 2</code>, <code>Track-T</code>, <code>[Non-Commercial Red · paid LDC license]</code>.</li>
+<li><strong><code>CALLHOME</code> and <code>Buckeye Speech Corpus</code> (<code>D117</code>)</strong>: Together, these classics reveal the physical reality of spontaneous English. <code>CALLHOME</code> supplies physically separated dual-channel <code>8 kHz</code> international phone calls (<code>500</code> multilingual diarization sessions, LDC license). <code>Buckeye</code> provides <strong>hand-corrected phonetic transcriptions</strong> of conversational Ohio English and also requires <strong>dual-denominator reporting</strong> (<code>~38</code> total recording hours vs. <strong><code>~21.8</code> hours</strong> of phonetically labeled interviewee speech, roughly <code>297k</code> words). Listening to <code>Buckeye</code> shows words like <em>"probably"</em> routinely collapsing to two syllables (<em>"prah-ly"</em>), exposing the gap between canonical dictionary pronunciations and live articulation. Tier: <code>Level 1–2</code>, <code>Track-T</code>, <code>[Non-Commercial Red · research / LDC license]</code>.</li>
+</ol>
+<h3 id="sec-29-3-3">29.3.3 Child and Elderly Speech Corpora: Short Vocal Tracts and Aging Prosody (3 Corpora)</h3>
+<p>Adult-trained speech models routinely double their error rate when deployed on early-education robots or elder-care assistants. The acoustic causes sit at opposite physiological poles. Preschool children have vocal tracts roughly <code>60%</code> of adult length, shifting formants sharply upward and pushing fundamental frequency $f_0$ past <code>300–400 Hz</code> into coarser upper Mel bins while articulation is still developing. Conversely, speakers aged <code>75+</code> exhibit glottal tremor, breathiness, reduced vocal intensity, and long mid-sentence cognitive pauses that fixed <code>500 ms</code> silence VAD thresholds prematurely chop apart.</p>
+<ol>
+<li><strong><code>MyST</code> (<code>My Science Tutor</code>, <code>D140</code>, <code>LDC2021S05</code>)</strong>: Roughly <strong><code>393–400</code> hours</strong> of spontaneous English science-tutoring dialogues with US grades 3–5 students—the largest public conversational child-speech corpus, rich in thinking pauses, self-repairs, and non-standard syntax. Tier: <code>Level 2–3</code>, <code>Track-T</code>, <code>[Non-Commercial Red · LDC2021S05 / CC BY-NC-SA 4.0]</code>.</li>
+<li><strong><code>ChildMandarin</code> (<code>D141</code>, <code>arXiv:2409.18584</code>)</strong>: <strong><code>41.25</code> hours</strong> of human-annotated Mandarin from <strong><code>397</code> preschool children aged <code>3–5</code></strong> across <code>22</code> Chinese provinces, filling a longstanding gap in high-$f_0$, short-tract Mandarin ASR tuning and evaluation. Tier: <code>Level 1</code>, <code>Track-T</code>, <code>[Non-Commercial Red · CC BY-NC-SA 4.0]</code>.</li>
+<li><strong><code>SeniorTalk</code> (<code>D142</code>, <code>arXiv:2503.16578</code>)</strong>: BAAI's <strong><code>55.53</code>-hour</strong> corpus across <strong><code>101</code> sessions and <code>202</code> Chinese speakers aged <code>75–85</code></strong>, capturing slow cadence, long pauses, vocal tremor, and regional dialect coloring. Running both ASR and end-of-turn (EOT) detectors on <code>SeniorTalk</code> immediately exposes premature cut-off bugs in commercial voice assistants. Tier: <code>Level 1</code>, <code>Track-T</code>, <code>[Non-Commercial Red · CC BY-NC-SA 4.0]</code>.</li>
+</ol>
+<figure id="fig-156" class="book-figure"><a class="figure-original" href="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 29-6 (Original Figure 156): Locality-sensitive hashing deduplication S-curve across multi-source pools and synthetic self-training collapse" src="../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png" /></a><figcaption>Figure 29-6 (Original Figure 156): Locality-sensitive hashing deduplication S-curve across multi-source pools and synthetic self-training collapse</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-156">Figure 29-6</a> (Original <a class="fig-ref" href="#fig-156">Figure 156</a>) highlights two scaling hazards when expanding dialect and tail-population data: left, cross-corpus duplicates must be filtered via LSH acoustic/text similarity thresholds to stop test leakage; right, recursive training on synthetic audio sharpens and collapses tail distributions, leaving real dialect and age recordings indispensable.</em></p>
+<h3 id="sec-29-3-4">29.3.4 Specimen #17: Hotword Biasing CTM Diff, Over-Trigger Counterexample, and Punctuation Flip</h3>
+<p>In clinical dictation, financial research, and enterprise directories, general ASR fine-tuning struggles with newly coined drug names, ticker acronyms, and staff names. Industry systems add <strong>contextual hotword biasing</strong>, but cranking up boost weights blindly creates collateral damage. Production gates therefore pair <strong>target entity WER gain</strong> with <strong>False Biasing Rate (<code>FBR</code>)</strong>:</p>
+<p id="eq-29-3" class="equation-anchor">$$
+\Delta_{\mathrm{bias}} = \mathrm{B\text{-}WER}_{\mathrm{base}} - \mathrm{B\text{-}WER}_{\mathrm{bias}}, \qquad
+\mathrm{FBR} = \frac{N_{\mathrm{false\_hijack}}}{N_{\mathrm{normal\_words}}}
+\tag{29-3}
+$$</p>
+<p>Here, $\mathrm{B\text{-}WER}_{\mathrm{base}}$ and $\mathrm{B\text{-}WER}_{\mathrm{bias}}$ denote biased/hotword entity WER (or CER) before and after contextual biasing, and $\Delta_{\mathrm{bias}}$ represents net biasing gain. Following Chapter 32 Eq. <code>(32-2)</code>, <code>B-WER</code> tracks biased hotwords whereas <code>U-WER</code> tracks unbiased regular words; $N_{\mathrm{false\_hijack}}$ counts normal words initially transcribed accurately that over-aggressive biasing hijacked into a phonetically similar hotword, and $N_{\mathrm{normal\_words}}$ denotes total non-hotword tokens.</p>
+<p>Below is an English/pinyin-glossed view of <a href="../assets/annotations/specimens/17_hotword_bias_ctm_diff.txt"><code>17_hotword_bias_ctm_diff.txt</code></a>, lines 7–39 (anchored to <code>ContextASR-Bench</code>, <code>arXiv:2507.05727</code>; open the bundled UTF-8 specimen file for the original Chinese characters):</p>
+<pre><code class="language-text">=== CASE A: POSITIVE HOTWORD RECOVERY (Medical + Financial Entities) ===
+# BEFORE BIASING (CTM: file ch begin dur word conf)
+CTX_001 1 0.120 0.420 a-si-pi-lin[wrong_homophone_aspirin] 0.44
+CTX_001 1 0.560 0.280 mei-ri[daily] 0.96
+CTX_001 1 0.860 0.340 yi-bai-hao-ke[100mg] 0.91
+CTX_002 1 0.150 0.480 non-gap 0.39
+CTX_002 1 0.650 0.310 revenue 0.98
+CTX_002 1 0.980 0.240 in 0.99
+CTX_002 1 1.240 0.390 Emilia 0.42
+
+# AFTER BIASING (boost=4.5)
+CTX_001 1 0.120 0.420 a-si-pi-lin[Aspirin_fixed] 0.94   # +0.50 conf, entity fixed
+CTX_001 1 0.560 0.280 mei-ri[daily] 0.96
+CTX_001 1 0.860 0.340 yi-bai-hao-ke[100mg] 0.92
+CTX_002 1 0.150 0.480 non-GAAP 0.93                     # +0.54 conf, acronym fixed
+CTX_002 1 0.650 0.310 revenue 0.98
+CTX_002 1 0.980 0.240 in 0.99
+CTX_002 1 1.240 0.390 EMEA 0.91                         # +0.49 conf, region fixed
+
+=== CASE B: FALSE BIASING OVER-TRIGGER COUNTEREXAMPLE (boost=4.5 too high!) ===
+# Ground Truth: &quot;Doctor please check, the patient has open-mouth (zhang-zui) breathing difficulty.&quot;
+# BEFORE BIASING (correct):
+CTX_003 1 1.420 0.360 zhang-zui[open_mouth] 0.92
+CTX_003 1 1.800 0.540 hu-xi-kun-nan[dyspnea] 0.95
+# AFTER OVER-AGGRESSIVE BIASING (FALSE BIASING ERROR!):
+CTX_003 1 1.420 0.360 Zhang-Wei[person_hotword] 0.79    # ERROR: normal clinical phrase hijacked!
+CTX_003 1 1.800 0.540 hu-xi-kun-nan[dyspnea] 0.95
+
+=== CASE C: PUNCTUATION &amp; ITN MEANING REVERSAL (Normalized WER hides total flip) ===
+REF_ORTHOGRAPHIC : Bu yao, gei Zhang Wei zhuan 50,300 yuan. (&quot;No, transfer 50,300 CNY to Zhang Wei.&quot;)
+HYP_ORTHOGRAPHIC : Bu yao gei Zhang Wei zhuan 50,300 yuan. (&quot;Do NOT transfer 50,300 CNY to Zhang Wei.&quot;)
+NORMALIZED_WER   : 0.00%   # DANGEROUS ARTIFACT: stripping comma turns opposite financial intent into 0% WER!
+ORTHOGRAPHIC_ERR : FAIL    # Mandatory dual-report (Normalized + Orthographic WER/CER + ITN exact match).
+</code></pre>
+<p>These three cases crystallize hotword and inverse text normalization (ITN) engineering. In Case A, biasing lifts low-confidence errors (<code>0.44</code> misspelled aspirin, <code>0.39</code> <code>"non-gap"</code>, <code>0.42</code> <code>"Emilia"</code>) cleanly into <code>Aspirin (0.94)</code>, <code>non-GAAP (0.93)</code>, and <code>EMEA (0.91)</code>. In Case B, the same <code>boost = 4.5</code> hijacks the ordinary clinical phrase <em>zhang-zui</em> ("open-mouth breathing") into the person hotword <em>Zhang Wei</em>, creating a clinical safety risk. In Case C, dropping a single comma flips <em>"No, transfer 50,300 CNY to Zhang Wei"</em> into <em>"Do NOT transfer 50,300 CNY to Zhang Wei,"</em> yet aggressive punctuation-stripped WER reports a deceptive <strong><code>0.00%</code></strong>. Production sign-off must therefore enforce dual reporting (normalized plus orthographic error) and cap <code>FBR</code> explicitly.</p>
+<hr />
+<h2 id="sec-29-4">29.4 Acoustic Front-End, Multi-Mic Meetings, Speaker Verification, and AVSR Corpora (13 Corpora + 4 Annotation Formats)</h2>
+<p>Outside quiet close-talk microphones, live audio interfaces confront overlapping meeting speakers, cabin wind and road noise, living-room television music, and ultra-low SNR conditions where sound alone breaks down. This section dissects the <strong>13 front-end, meeting, voiceprint, and audiovisual corpora</strong> assigned here alongside four industrial specimens: <code>SPEC-03</code> (Praat <code>TextGrid</code>), <code>SPEC-04</code> (NIST <code>RTTM</code>), <code>SPEC-06</code> (<code>AVA-Speech</code> dense VAD), and <code>SPEC-18</code> (<code>SOT &lt;sc&gt;</code> vs. <code>RTTM</code>).</p>
+<h3 id="sec-29-4-1">29.4.1 <code>AMI Meeting Corpus</code> (<code>D94</code>) and Specimens #03, #04: <code>TextGrid</code> and <code>RTTM</code></h3>
+<p><strong><code>AMI Meeting Corpus</code> (<code>D94</code>)</strong> remains the foundational multi-channel meeting corpus, capturing roughly <strong><code>100</code> hours</strong> of four-party English product-design meetings. Its defining strength is <strong>synchronous multi-view capture</strong>: every meeting provides close-talk individual headsets (<code>IHM</code>), a single distant tabletop mic (<code>SDM</code>), and an <code>8</code>-channel circular microphone array (<code>MDM</code>), paired with human-verified word timestamps and speaker diarization. Downloading a single <code>~300 MiB</code> session at <code>Level 1</code> and comparing <code>IHM</code> against <code>SDM</code> at the same timestamp teaches room reverberation and far-field attenuation better than any textbook diagram. Tier: <code>Level 1–2</code>, <code>Track-T</code>, <code>[Commercial Green · CC BY 4.0]</code>.</p>
+<p>Multi-speaker diarization accuracy is measured via Diarization Error Rate (<code>DER</code>):</p>
+<p id="eq-29-4" class="equation-anchor">$$
+\mathrm{DER} = \frac{T_{\mathrm{miss}} + T_{\mathrm{fa}} + T_{\mathrm{conf}}}{T_{\mathrm{ref}}}
+\tag{29-4}
+$$</p>
+<p>Here, $T_{\mathrm{miss}}$ denotes missed-speech duration, $T_{\mathrm{fa}}$ denotes false-alarm speech duration, $T_{\mathrm{conf}}$ denotes speaker-confusion duration where speech is detected but assigned to the wrong speaker, and $T_{\mathrm{ref}}$ represents total reference speech duration (summing overlapping speakers separately). Check a concrete boundary: in a <code>100 s</code> meeting with <code>12 s</code> of two-speaker overlap, any single-label clustering pipeline that ignores overlaps automatically suffers at least <code>12 s</code> of misses, locking strict <code>collar = 0.0 s</code> <code>DER</code> above <code>12%</code>. Silently relaxing the scoring collar to <code>0.25 s</code> and excluding overlap zones can artificially shave <code>10–15</code> percentage points off the headline score.</p>
+<p>Paired with <code>AMI</code>, below are verbatim excerpts from two ubiquitous phonetic and diarization files. First, <a href="../assets/annotations/specimens/03_praat.TextGrid"><code>03_praat.TextGrid</code></a>, lines 1–26 (<code>words</code> tier) and 47–68 (<code>phones</code> tier with ARPAbet stress markers, ready to inspect in Praat over a spectrogram):</p>
+<pre><code class="language-text">File type = &quot;ooTextFile&quot;
+Object class = &quot;TextGrid&quot;
+
+xmin = 0.000
+xmax = 2.640
+tiers? &lt;exists&gt;
+size = 2
+item []:
+    item [1]:
+        class = &quot;IntervalTier&quot;
+        name = &quot;words&quot;
+        xmin = 0.000
+        xmax = 2.640
+        intervals: size = 8
+        intervals [1]:
+            xmin = 0.000
+            xmax = 0.140
+            text = &quot;&quot;
+        intervals [2]:
+            xmin = 0.140
+            xmax = 0.360
+            text = &quot;keep&quot;
+        intervals [3]:
+            xmin = 0.360
+            xmax = 0.480
+            text = &quot;the&quot;
+</code></pre>
+<pre><code class="language-text">    item [2]:
+        class = &quot;IntervalTier&quot;
+        name = &quot;phones&quot;
+        xmin = 0.000
+        xmax = 2.640
+        intervals: size = 25
+        intervals [1]:
+            xmin = 0.000
+            xmax = 0.140
+            text = &quot;sil&quot;
+        intervals [2]:
+            xmin = 0.140
+            xmax = 0.210
+            text = &quot;K&quot;
+        intervals [3]:
+            xmin = 0.210
+            xmax = 0.300
+            text = &quot;IY1&quot;
+        intervals [4]:
+            xmin = 0.300
+            xmax = 0.360
+            text = &quot;P&quot;
+</code></pre>
+<p>Two strict invariants govern <code>TextGrid</code> parsers and exporters. First, intervals inside every <code>IntervalTier</code> must be <strong>strictly contiguous with zero gaps or overlaps</strong>: each interval's <code>xmax</code> must equal the next interval's <code>xmin</code>, starting at <code>0.000</code>, ending at <code>2.640</code>, and explicitly marking silence as <code>""</code> or <code>"sil"</code>; even a <code>1 ms</code> gap makes Praat reject the file. Second, ARPAbet vowel suffixes <code>1</code>, <code>2</code>, and <code>0</code> encode <strong>primary stress, secondary stress, and unstressed syllables</strong> (such as <code>IY1</code> or <code>AH0</code>); stripping stress digits during TTS alignment flattens English rhythm.</p>
+<p>Next, examine the universal text format for speaker diarization—verbatim lines 1–9 of <a href="../assets/annotations/specimens/04_nist_diarization.rttm"><code>04_nist_diarization.rttm</code></a> showing four-speaker overlapping turns in <code>AMI_EN2002a</code> (lines 10–30 add <code>AMI_ES2004a</code>, <code>AliMeeting</code>, and <code>DIHARD-III</code> entries):</p>
+<pre><code class="language-text">SPEAKER AMI_EN2002a 1 354.750 2.380 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 356.800 2.650 &lt;NA&gt; &lt;NA&gt; SPK_B &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 357.400 3.450 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 359.850 1.420 &lt;NA&gt; &lt;NA&gt; SPK_C &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 360.900 2.300 &lt;NA&gt; &lt;NA&gt; SPK_B &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 361.100 2.800 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 364.200 1.950 &lt;NA&gt; &lt;NA&gt; SPK_C &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 365.900 2.750 &lt;NA&gt; &lt;NA&gt; SPK_D &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 368.100 3.200 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+</code></pre>
+<p>NIST <code>RTTM</code> uses <strong>10 space-delimited columns</strong>: column 1 is always <code>SPEAKER</code>, column 2 is recording ID, column 3 is channel (<code>1</code>), column 4 <code>tbeg</code> is start time in seconds, <strong>column 5 <code>tdur</code> is duration in seconds (<code>end = tbeg + tdur</code>)</strong>, columns 6, 7, 9, and 10 are <code>&lt;NA&gt;</code>, and column 8 is speaker ID. Checking the first two lines mentally reveals the overlap immediately: <code>SPK_A</code> speaks from <code>354.750</code> to <code>354.750 + 2.380 = 357.130 s</code>, while <code>SPK_B</code> jumps in at <code>356.800 s</code>, creating <code>330 ms</code> of simultaneous speech across <code>[356.800, 357.130] s</code>.</p>
+<figure id="fig-svg_v3_v1_11_speaker_stack_tse" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_11_speaker_stack_tse.svg" title="Open full-size figure"><img alt="Figure 29-7 (Original 29-SPK): Multi-speaker diarization, voiceprint enrollment, and target speaker extraction (TSE) stack" src="../figures_en/svg/svg_v3_v1_11_speaker_stack_tse.svg" /></a><figcaption>Figure 29-7 (Original 29-SPK): Multi-speaker diarization, voiceprint enrollment, and target speaker extraction (TSE) stack</figcaption></figure>
+<p><em>Figure 29-7 (Original 29-SPK) connects <code>RTTM</code> diarization, overlap detection, <code>VoxCeleb2</code> speaker embeddings, and target speaker extraction, illustrating how multi-speaker corpora separately train front-end separation and speaker attribution.</em></p>
+<h3 id="sec-29-4-2">29.4.2 <code>NOTSOFAR-1</code> (<code>D98</code>), <code>AISHELL-4/5</code>, and Specimen #18: <code>SOT &lt;sc&gt;</code> vs. <code>RTTM</code></h3>
+<p>Real office meetings and vehicle cabins demand end-to-end "who said what" transcripts rather than bare speaker segments. <strong><code>NOTSOFAR-1</code> (<code>D98</code>, <code>arXiv:2401.08887</code>)</strong> provides <strong><code>315</code> real office meetings</strong> recorded on single and multi-device setups alongside <strong><code>1,000</code> hours</strong> of simulated meeting training data, anchoring far-field single-channel separation and Serialized Output Training (<code>SOT</code>) benchmarks. Tier: <code>Level 2</code>, <code>Track-T</code>, <code>[Commercial Green]</code>.</p>
+<p>For Chinese multi-mic meetings and automotive cabins, <strong><code>AISHELL-4</code> (<code>D17</code>, OpenSLR <code>SLR111</code>)</strong> and <strong><code>AISHELL-5</code> (<code>D135</code>, <code>arXiv:2505.23036</code>, OpenSLR <code>SLR159</code>)</strong> form a matched pair. <code>AISHELL-4</code> records <strong><code>211</code> meetings totaling <code>120</code> hours</strong> on an <code>8</code>-channel circular array with <code>14%–19%</code> natural overlap—never mix single-channel (<code>Channel 0</code>) and <code>8</code>-mic beamformed rows in one comparison table. <code>AISHELL-5</code> moves into real driving hybrid electric vehicles (HEVs), collecting <strong><code>&gt; 100</code> hours</strong> of <code>4</code>-mic ceiling-array multi-speaker Mandarin plus roughly <strong><code>40</code> hours</strong> of multi-channel cabin noise (<code>260</code> speakers, <code>60+</code> driving conditions) exposing early cabin reflections, road/wind noise, and speaker-echo coupling. Both share <strong><code>[Conditional Yellow · CC BY-SA 4.0]</code></strong> (mind ShareAlike propagation) at <code>Level 2</code>, <code>Track-T</code>.</p>
+<p>When meeting transcription moves from separate-then-recognize pipelines to end-to-end autoregressive LLMs, target labels shift from 10-column <code>RTTM</code> to <strong>Serialized Output Training (<code>SOT</code>) <code>&lt;sc&gt;</code> sequences</strong>. Below is a verbatim excerpt of <a href="../assets/annotations/specimens/18_sot_sc_vs_rttm.txt"><code>18_sot_sc_vs_rttm.txt</code></a>, lines 7–21 (omitting the 6-line header comment):</p>
+<pre><code class="language-text">=== PART 1: GROUND-TRUTH OVERLAPPING RTTM (10-COLUMN NIST FORMAT) ===
+SPEAKER AMI_EN2002a 1 354.750 2.380 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 356.800 2.650 &lt;NA&gt; &lt;NA&gt; SPK_B &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 357.400 3.450 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+# Overlap 1: [356.800, 357.130] = 330 ms (SPK_A &amp; SPK_B simultaneous)
+# Overlap 2: [357.400, 359.450] = 2050 ms (SPK_B &amp; SPK_A simultaneous retraction!)
+
+=== PART 2: SERIALIZED OUTPUT TRAINING (SOT) TARGET SEQUENCE ===
+UTT_ID: AMI_EN2002a_window_35475_36085
+SOT_REF: so we should keep the budget under fifty thousand &lt;sc&gt; yeah thirty thousand makes more sense for q four &lt;sc&gt; actually wait let us revise that to thirty thousand
+
+=== PART 3: FAILURE MODE OF NAIVE SINGLE-STREAM ASR (NO &lt;sc&gt; ATTRIBUTION) ===
+NAIVE_ASR_HYP: so we should keep the budget under thirty thousand makes more sense for q four
+FAILURE_DIAGNOSIS: Single-speaker ASR deletes the quieter overlapping voice and wrongly attributes the 30k proposal to SPK_A, reversing meeting ownership!
+SCORING_REQUIREMENT: Evaluate multi-speaker meetings with MeetEval cpWER / tcpWER (collar=0.0s, overlaps included) rather than standard single-stream WER.
+</code></pre>
+<p>Notice the counterintuitive ordering rule in <code>SOT</code>: even though <code>SPK_B</code> interrupts at <code>356.800 s</code> while <code>SPK_A</code> is still speaking, <code>SOT</code> <strong>never interleaves words chronologically across speakers</strong>. Instead, it orders utterances strictly by <strong>onset time</strong>, writes <code>SPK_A</code>'s entire turn, inserts the speaker-change delimiter <code>&lt;sc&gt;</code>, and then appends <code>SPK_B</code>'s full turn. That flattening makes autoregressive decoding easy to learn, yet drops exact word timestamps—so UI products requiring click-to-seek playback must still pair <code>SOT</code> with <code>RTTM</code> or timestamp tokens.</p>
+<figure id="fig-svg_v3_v1_12_cocktail_table_filter" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_12_cocktail_table_filter.svg" title="Open full-size figure"><img alt="Figure 29-8 (Original 29-MIX): Cocktail-party multi-mic array pickup, spatial beamforming, and overlapping stream separation" src="../figures_en/svg/svg_v3_v1_12_cocktail_table_filter.svg" /></a><figcaption>Figure 29-8 (Original 29-MIX): Cocktail-party multi-mic array pickup, spatial beamforming, and overlapping stream separation</figcaption></figure>
+<p><em>Figure 29-8 (Original 29-MIX) matches the acoustic geometry of <code>AISHELL-4</code>, <code>AISHELL-5</code>, and <code>NOTSOFAR-1</code>, showing how multi-microphone arrays exploit arrival-direction differences to suppress off-axis interferers and cabin noise.</em></p>
+<h3 id="sec-29-4-3">29.4.3 <code>AVA-Speech</code> (<code>D104</code>), Acoustic Front-End Foundations, and Specimen #06: Four-Class Dense VAD</h3>
+<p>Living-room television, car radios, and open offices are prime failure zones for Voice Activity Detection (VAD). <strong><code>AVA-Speech</code> (<code>D104</code>, <code>arXiv:1808.00606</code>)</strong> densely annotates <strong><code>45</code> hours</strong> of movie clips into four fine-grained classes—<strong><code>NO_SPEECH</code>, <code>CLEAN_SPEECH</code>, <code>SPEECH_WITH_MUSIC</code>, and <code>SPEECH_WITH_NOISE</code></strong>—directly testing whether a detector can reject pure music without slicing away voice spoken over background soundtracks. Tier: <code>Level 1–2</code>, <code>Track-T</code>, <code>[Conditional Yellow · CC BY 4.0 labels / audit movie source]</code>.</p>
+<p>Converting continuous millisecond VAD spans into frame-level binary cross-entropy targets at hop size $h_{\mathrm{ms}}$ (commonly <code>20 ms</code>, or <code>50 Hz</code>) follows:</p>
+<p id="eq-29-5" class="equation-anchor">$$
+f_{\mathrm{start}} = \left\lfloor \frac{t_{\mathrm{start,ms}}}{h_{\mathrm{ms}}} \right\rfloor, \qquad
+f_{\mathrm{end}} = \left\lfloor \frac{t_{\mathrm{end,ms}}}{h_{\mathrm{ms}}} \right\rfloor
+\tag{29-5}
+$$</p>
+<p>Here, $t_{\mathrm{start,ms}}$ and $t_{\mathrm{end,ms}}$ denote relative start and end timestamps in milliseconds within the clip, $h_{\mathrm{ms}}$ represents acoustic frame hop (<code>20 ms</code>), and $f_{\mathrm{start}}, f_{\mathrm{end}}$ denote integer frame indices. A quick check: for relative span <code>2180–5670 ms</code>, $f_{\mathrm{start}} = \lfloor 2180 / 20 \rfloor = 109$ and $f_{\mathrm{end}} = \lfloor 5670 / 20 \rfloor = 283$. Mixing seconds with milliseconds or introducing an off-by-one boundary error shifts an entire batch of frame labels.</p>
+<p>Below is a verbatim excerpt of <a href="../assets/annotations/specimens/06_ava_vad_audacity.txt"><code>06_ava_vad_audacity.txt</code></a>, lines 7–23 (omitting the 6-line header comment), pairing the 4-column <code>AVA-Speech</code> CSV with 3-column tab-separated Audacity labels ready to overlay on waveforms:</p>
+<pre><code class="language-text">=== SECTION 1: AVA-SPEECH DENSE CSV (video_id,start_sec,end_sec,label) ===
+5BDj0ow5hnA,900.00,902.18,NO_SPEECH
+5BDj0ow5hnA,902.18,905.67,SPEECH_WITH_MUSIC
+5BDj0ow5hnA,905.67,907.40,NO_SPEECH
+5BDj0ow5hnA,907.40,911.82,CLEAN_SPEECH
+5BDj0ow5hnA,911.82,915.26,SPEECH_WITH_NOISE
+5BDj0ow5hnA,915.26,917.90,NO_SPEECH
+5BDj0ow5hnA,917.90,922.44,SPEECH_WITH_MUSIC
+
+=== SECTION 2: AUDACITY LABELS (TAB-SEPARATED, RELATIVE TO 900.00s CLIP START) ===
+0.000000    2.180000    NO_SPEECH [frames 0..108]
+2.180000    5.670000    SPEECH_WITH_MUSIC [frames 109..283]
+5.670000    7.400000    NO_SPEECH [frames 283..369]
+7.400000    11.820000   CLEAN_SPEECH [frames 370..590]
+11.820000   15.260000   SPEECH_WITH_NOISE [frames 591..762]
+15.260000   17.900000   NO_SPEECH [frames 763..894]
+17.900000   22.440000   SPEECH_WITH_MUSIC [frames 895..1121]
+</code></pre>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" title="Open full-size figure"><img loading="lazy" alt="Figure 29-9 (Original Figure 159): Dual-threshold Schmitt hysteresis VAD and empty feasible region under heavy background music" src="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>Figure 29-9 (Original Figure 159): Dual-threshold Schmitt hysteresis VAD and empty feasible region under heavy background music</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-159">Figure 29-9</a> (Original <a class="fig-ref" href="#fig-159">Figure 159</a>) pairs directly with <code>AVA-Speech</code>, illustrating why single-threshold energy VAD hits an empty feasible region under loud music—low thresholds trigger on BGM while high thresholds clip trailing syllables—making neural frame VAD with hysteresis essential.</em></p>
+<p>Five essential front-end corpora complement <code>AVA-Speech</code> across augmentation, echo cancellation, separation, and wake-word spotting:</p>
+<ol>
+<li><strong><code>MUSAN</code> (<code>D102</code>, <code>arXiv:1510.08484</code>, OpenSLR <code>SLR17</code>)</strong>: Roughly <strong><code>109</code> hours</strong> of <code>16 kHz</code> evergreen augmentation audio split into <strong>music (<code>42 h</code>), <code>12</code>-language interfering speech (<code>60 h</code>), and ambient noise (<code>7 h</code>)</strong>. Avoid treating <code>speech/</code> as an ASR training set; its purpose is synthesizing realistic multi-talker babble interference. Tier: <code>Level 2</code>, <code>Track-T augmentation</code>, <code>[Commercial Green · CC BY 4.0 &amp; public domain]</code>.</li>
+<li><strong><code>RIRS_NOISES</code> (<code>D103</code>, OpenSLR <code>SLR28</code>)</strong>: Roughly <strong><code>60,000</code> simulated room impulse responses</strong> spanning small, medium, and large <code>RT60</code> profiles plus <strong><code>325</code> real measured RIRs</strong> and isotropic noise. Convolving clean near-field speech with these RIRs simulates far-field reverberation at zero collection cost inside <code>Lhotse</code> dynamic pipelines. Tier: <code>Level 2</code>, <code>Track-T augmentation</code>, <code>[Commercial Green · Apache-2.0]</code>.</li>
+<li><strong><code>Microsoft AEC-Challenge</code> (<code>D105</code>, <code>arXiv:2009.04972</code>)</strong>: <strong><code>100+</code> hours of synthetic quadruples</strong> (near-end speech, far-end reference, nonlinear echo, microphone mix) plus tens of thousands of real crowdsourced device recordings spanning far-end single-talk, near-end single-talk, and <strong>double-talk</strong>. It is vital for training hands-free full-duplex echo cancellation that stops devices from interrupting themselves. Tier: <code>Level 2</code>, <code>Track-T / full-duplex front-end</code>, <code>[Conditional Yellow · Microsoft research &amp; mixed source terms]</code>.</li>
+<li><strong><code>LibriMix</code> (<code>Libri2Mix / Libri3Mix</code>, <code>D108</code>, <code>arXiv:2005.11262</code>)</strong>: An LDC-free open speech separation corpus built from <code>LibriSpeech</code> and <code>WHAM!</code> noise (<code>Libri2Mix 270 h</code>, <code>Libri3Mix 186 h</code>) with <code>mix_clean</code>, <code>mix_both</code>, and <code>mix_single</code> tracks, removing legacy <code>WSJ0-2mix</code> commercial gates. Tier: <code>Level 2</code>, <code>Track-T front-end</code>, <code>[Commercial Green · CC BY 4.0 on mix_clean]</code>.</li>
+<li><strong><code>MobvoiHotwords</code> (<code>D128</code>, OpenSLR <code>SLR87</code>)</strong>: Roughly <strong><code>144+</code> hours</strong> of two Mandarin wake words (<em>"Hi xiaowen"</em> and <em>"Nihao Wenwen"</em> recorded by <code>788</code> speakers at <code>1 m / 3 m / 5 m</code>) plus <strong><code>~220</code> hours</strong> of negative speech. Because positive wake events are sparse across a full day, never report raw accuracy; always plot False Rejection Rate (<code>FRR</code>) against False Alarms per hour (<code>FA/h</code>) DET curves. Tier: <code>Level 2</code>, <code>Track-T edge front-end</code>, <code>[Commercial Green · Apache-2.0]</code>.</li>
+</ol>
+<h3 id="sec-29-4-4">29.4.4 Speaker Foundation <code>VoxCeleb2</code> (<code>D92</code>) and AVSR Lip-Reading <code>LRS3-TED</code> (<code>D123</code>), <code>AISHELL-6-Whisper</code> (<code>D143</code>)</h3>
+<p>When SNR falls below <code>-5 dB</code> or a user speaks in voiceless <strong>whisper ($f_0 = 0$)</strong> for privacy, audio-only front ends break down. Pairing speaker identity embeddings with <strong>25 fps visual lip movement</strong> rescues recognition. Standard speech audio and AVSR video obey an exact integer sample-per-frame identity plus an asymmetric human audiovisual sync window:</p>
+<p id="eq-29-6" class="equation-anchor">$$
+N_{\mathrm{samp}} = \frac{f_s}{f_{\mathrm{vid}}} = \frac{16000}{25} = 640, \qquad
+\Delta t_{\mathrm{av}} \in [-45,\; +125]\ \mathrm{ms}
+\tag{29-6}
+$$</p>
+<p>Here, $f_s = 16{,}000\ \mathrm{Hz}$ denotes the standard speech sampling rate, $f_{\mathrm{vid}} = 25\ \mathrm{fps}$ denotes the canonical AVSR video frame rate (<code>40 ms</code> per frame), $N_{\mathrm{samp}} = 640$ represents the exact integer audio sample count aligned to one video frame, and $\Delta t_{\mathrm{av}} = t_{\mathrm{aud}} - t_{\mathrm{vid}}$ represents audio offset relative to lip motion. Because sound naturally lags sight in air, human perception rejects early audio beyond <code>-45 ms</code> far more strictly than late audio up to <code>+125 ms</code>.</p>
+<figure id="fig-svg_v3_v1_13_avsr_lip_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" title="Open full-size figure"><img alt="Figure 29-10 (Original 29-AVSR): Exact 640-sample alignment between 25 fps lip ROI and 16 kHz audio frames for noise-robust and whisper visual fusion" src="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" /></a><figcaption>Figure 29-10 (Original 29-AVSR): Exact 640-sample alignment between 25 fps lip ROI and 16 kHz audio frames for noise-robust and whisper visual fusion</figcaption></figure>
+<p><em>Figure 29-10 (Original 29-AVSR) illustrates the physical contract behind <code>LRS3-TED</code> and <code>AISHELL-6-Whisper</code>: aligning every <code>40 ms</code> lip crop to exactly <code>640</code> audio samples cuts <code>-5 dB</code> babble WER sharply and replaces failing energy VAD during voiceless whispers.</em></p>
+<p>The final three core corpora anchor speaker verification, English lip-reading, and parallel Mandarin whispered AVSR:</p>
+<ol>
+<li><strong><code>VoxCeleb2</code> (<code>D92</code>, <code>arXiv:1806.05622</code>)</strong>: Automated face tracking and <code>SyncNet</code> audiovisual verification curate <strong><code>6,112</code> speakers and <code>&gt; 1.1M</code> clips (<code>~2,400</code> hours)</strong> from public interviews, powering open speaker models (<code>ECAPA-TDNN</code>, <code>ReDimNet</code>) and audiovisual self-supervised pretraining. Evaluate on <code>VoxCeleb1</code> (<code>Vox1-O / E / H</code>) while watching for same-session channel bias inflating verification scores. Tier: <code>Level 3</code>, <code>Track-T / speaker</code>, <code>[Conditional Yellow · CC BY 4.0 metadata / audit video source]</code>.</li>
+<li><strong><code>LRS3-TED</code> (<code>D123</code>, <code>arXiv:1809.00496</code>)</strong>: Roughly <strong><code>438–475</code> hours</strong> of <code>25 fps</code> TED and TEDx talks, serving as the core English AVSR benchmark. Always separate <strong><code>30 h</code> low-resource <code>trainval</code> fine-tuning</strong> from <strong><code>433 h</code> full fine-tuning</strong>, and report WER across <code>MUSAN</code> babble curves (<code>-5 / 0 / +5 / +10 dB</code>) rather than clean-only scores. Tier: <code>Level 2–3</code>, <code>Track-T / AVSR</code>, <code>[Conditional Yellow · TED research terms]</code>.</li>
+<li><strong><code>AISHELL-6-Whisper</code> (<code>D143</code>, <code>arXiv:2509.23833</code>)</strong>: <strong><code>59.3</code> hours</strong> of parallel Mandarin audiovisual speech comprising <strong><code>29.8</code> hours of voiceless ($f_0 = 0$) whispers</strong> and <strong><code>29.5</code> hours of matched normal speech</strong> with synchronized HD lip video. Because whispers lack harmonic periodicity and often sit near <code>-28 dBFS</code>, energy VAD routinely drops them as noise floor; this corpus quantifies visual lip rescue directly. Tier: <code>Level 2</code>, <code>Track-T / AVSR</code>, <code>[Non-Commercial Red · CC BY-NC-SA 4.0]</code>. (The companion <code>25 fps</code> lip ROI and off-screen conflict specimen <code>SPEC-20</code> is dissected field by field in Chapter 30 alongside audiovisual hallucination checks.)</li>
+</ol>
+<hr />
+<h2 id="sec-29-5">29.5 Master Ledger of All 34 Core Corpora and 9 Industrial Annotation Formats</h2>
+<p>The table below summarizes all <strong>34 core corpora</strong> covered in this chapter under their canonical <code>schema/datasets_benchmarks_ssot.json</code> IDs (the first <code>34</code> of <code>60</code> book-wide core corpora; the remaining <code>26</code> and full <code>144</code>-corpus catalog index appear in <a href="30_corpora-understanding-annotations.html">Chapter 30</a>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (SSOT ID &amp; Corpus / Track)"><table>
+<thead>
+<tr>
+<th scope="col">SSOT ID &amp; Corpus</th>
+<th scope="col">Track</th>
+<th scope="col">Core Scale &amp; Capture Specs</th>
+<th scope="col">License Tier</th>
+<th scope="col">Key Engineering Pitfall</th>
+<th scope="col">Linked Specimen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>D01</code> YODAS v3</td>
+<td>T1 ASR</td>
+<td><code>&gt;1.1M h</code> / 147 langs / 48 kHz</td>
+<td><code>[Commercial Green]</code></td>
+<td><code>manual</code> != human proofread; never sum with v1/v2</td>
+<td><code>SPEC-02</code></td>
+</tr>
+<tr>
+<td><code>D04</code> VoxPopuli</td>
+<td>T1 ASR</td>
+<td><code>400k h</code> unlabeled + <code>17.3k h</code> interp.</td>
+<td><code>[Commercial Green]</code></td>
+<td>Audio CC0 vs. official code/weights BY-NC split</td>
+<td><code>SPEC-01</code></td>
+</tr>
+<tr>
+<td><code>D07</code> LibriHeavy</td>
+<td>T1 ASR</td>
+<td><code>50k h</code> (<code>500/5k/50k</code> exclusive)</td>
+<td><code>[Commercial Green]</code></td>
+<td>Tiers never sum; preserves casing, punct., <code>pre_texts</code></td>
+<td><code>SPEC-02</code></td>
+</tr>
+<tr>
+<td><code>D08</code> LibriSpeech</td>
+<td>T1 ASR</td>
+<td><code>960 h</code> (<code>100+360+500</code>) / 16 kHz</td>
+<td><code>[Commercial Green]</code></td>
+<td>Uppercase unpunctuated; clean studio speech only</td>
+<td><code>SPEC-01</code></td>
+</tr>
+<tr>
+<td><code>D11</code> Common Voice</td>
+<td>T1 Multi</td>
+<td><code>41,792 h</code> / <code>28,377 h</code> validated</td>
+<td><code>[Commercial Green]</code></td>
+<td>Never train <code>validated.tsv</code> (speaker split leakage)</td>
+<td><code>SPEC-01</code></td>
+</tr>
+<tr>
+<td><code>D12</code> GigaSpeech v1</td>
+<td>T1 Multi-dom</td>
+<td><code>40k h</code> raw / <code>10k h</code> curated</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Normalize <code>&lt;COMMA&gt;</code> style punctuation tags first</td>
+<td><code>SPEC-05</code></td>
+</tr>
+<tr>
+<td><code>D14</code> WenetSpeech</td>
+<td>T1 Mandarin</td>
+<td>Strong (<code>~10k h</code>) / weak / unlabeled</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>TV BGM blocks raw Talker use; audio rights separate</td>
+<td><code>SPEC-05</code></td>
+</tr>
+<tr>
+<td><code>D15</code> AISHELL-1</td>
+<td>T1 Mandarin</td>
+<td><code>178 h</code> / 400 spk / 16 kHz</td>
+<td><code>[Commercial Green]</code></td>
+<td>Quiet read speech saturates early; starter baseline only</td>
+<td><code>SPEC-01</code></td>
+</tr>
+<tr>
+<td><code>D18</code> CoVoST 2</td>
+<td>T1 ST</td>
+<td>21→en + en→15 (36 directions)</td>
+<td><code>[Commercial Green]</code></td>
+<td>3-order-of-magnitude skew requires temp resampling</td>
+<td><code>SPEC-08</code></td>
+</tr>
+<tr>
+<td><code>D110</code> KeSpeech</td>
+<td>T1 Dialect</td>
+<td><code>1,542 h</code> / 27,237 spk / 8 sub-dialects</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Joint transcript + speaker ID + sub-dialect labels</td>
+<td><code>SPEC-01</code></td>
+</tr>
+<tr>
+<td><code>D111</code> MagicData-RAMC</td>
+<td>T1 Dialog</td>
+<td><code>180 h</code> / 351 sessions / 663 spk</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Spontaneous phone chat with exact overlap spans</td>
+<td><code>SPEC-04</code></td>
+</tr>
+<tr>
+<td><code>D112</code> ASCEND</td>
+<td>T1 CS</td>
+<td><code>10.62 h</code> / ~12,300 utterances</td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Top <code>Level 0</code> starter for <code>MER</code> and code-switching</td>
+<td><code>SPEC-08</code></td>
+</tr>
+<tr>
+<td><code>D113</code> SEAME</td>
+<td>T1 CS</td>
+<td>Raw <code>~192 h</code> / active <code>~99–115 h</code></td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Dual-denominator required; dense intra-sentence CS</td>
+<td><code>SPEC-08</code></td>
+</tr>
+<tr>
+<td><code>D117</code> CALLHOME &amp; Buckeye</td>
+<td>T1 Spoken</td>
+<td>CH <code>8 kHz</code>; BK <code>~38 h / ~21.8 h</code></td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Phonetic labels expose severe spontaneous reduction</td>
+<td><code>SPEC-03</code></td>
+</tr>
+<tr>
+<td><code>D136</code> WenetSpeech-Yue</td>
+<td>T1 Yue</td>
+<td><code>21,800 h</code> / 10 domains</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Unify 6-tone colloquial vs. literary Cantonese script</td>
+<td><code>SPEC-05</code></td>
+</tr>
+<tr>
+<td><code>D137</code> WenetSpeech-Wu</td>
+<td>T1 Wu</td>
+<td><code>~8,000 h</code> / 8 sub-dialects × 11 dom.</td>
+<td><code>[Commercial Green]</code></td>
+<td>Apache-2.0 commercial green; voiced stops &amp; sandhi</td>
+<td><code>SPEC-02</code></td>
+</tr>
+<tr>
+<td><code>D138</code> WenetSpeech-Chuan</td>
+<td>T1 Chuan</td>
+<td><code>10,000 h</code> w/ emotion &amp; scene</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Train set BY-NC-SA; <code>WSC-Eval</code> is Apache-2.0</td>
+<td><code>SPEC-05</code></td>
+</tr>
+<tr>
+<td><code>D139</code> TAT / TAT-MOE</td>
+<td>T1 Min Nan</td>
+<td><code>~146 h</code> verified Taiwanese Hokkien</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Lock one Han-Roman / Pe̍h-ōe-jī orthography</td>
+<td><code>SPEC-17</code></td>
+</tr>
+<tr>
+<td><code>D140</code> MyST</td>
+<td>T1 Child</td>
+<td><code>~393–400 h</code> grades 3–5 science</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>High-$f_0$ short vocal tracts and child self-repairs</td>
+<td><code>SPEC-03</code></td>
+</tr>
+<tr>
+<td><code>D141</code> ChildMandarin</td>
+<td>T1 Child</td>
+<td><code>41.25 h</code> / 397 children aged 3–5</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>22 provinces; fills preschool Mandarin ASR gap</td>
+<td><code>SPEC-17</code></td>
+</tr>
+<tr>
+<td><code>D142</code> SeniorTalk</td>
+<td>T1 Elderly</td>
+<td><code>55.53 h</code> / 101 sessions / age 75–85</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Long pauses and tremor stress-test EOT cutoff</td>
+<td><code>SPEC-04</code></td>
+</tr>
+<tr>
+<td><code>D17</code> AISHELL-4</td>
+<td>T2 Meeting</td>
+<td><code>120 h</code> / 211 meetings / 8-mic array</td>
+<td><code>[Conditional Yellow]</code></td>
+<td><code>14%–19%</code> overlap; separate 1-ch vs. 8-ch tables</td>
+<td><code>SPEC-04</code></td>
+</tr>
+<tr>
+<td><code>D92</code> VoxCeleb2</td>
+<td>T2 Speaker</td>
+<td><code>6,112</code> spk / <code>&gt;1.1M</code> clips / <code>~2.4k h</code></td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Open speaker backbone; watch same-session bias</td>
+<td><code>SPEC-04</code></td>
+</tr>
+<tr>
+<td><code>D94</code> AMI Meeting</td>
+<td>T2 Meeting</td>
+<td><code>~100 h</code> / 4-spk IHM+SDM+MDM</td>
+<td><code>[Commercial Green]</code></td>
+<td>Report <code>collar=0.0 s</code> vs. <code>0.25 s</code> DER gap clearly</td>
+<td><code>SPEC-03/04</code></td>
+</tr>
+<tr>
+<td><code>D98</code> NOTSOFAR-1</td>
+<td>T2 Meeting</td>
+<td><code>315</code> real meetings + <code>1,000 h</code> sim</td>
+<td><code>[Commercial Green]</code></td>
+<td>Bridges single-mic separation and <code>SOT &lt;sc&gt;</code></td>
+<td><code>SPEC-18</code></td>
+</tr>
+<tr>
+<td><code>D102</code> MUSAN</td>
+<td>T2 Augment</td>
+<td><code>~109 h</code> (42 mus + 60 spch + 7 noise)</td>
+<td><code>[Commercial Green]</code></td>
+<td><code>speech/</code> creates babble interference, not ASR training</td>
+<td><code>SPEC-02</code></td>
+</tr>
+<tr>
+<td><code>D103</code> RIRS_NOISES</td>
+<td>T2 Reverb</td>
+<td><code>~60k</code> sim + <code>325</code> measured RIRs</td>
+<td><code>[Commercial Green]</code></td>
+<td>Time-domain convolution for multi-<code>RT60</code> far-field</td>
+<td><code>SPEC-02</code></td>
+</tr>
+<tr>
+<td><code>D104</code> AVA-Speech</td>
+<td>T2 VAD</td>
+<td><code>45 h</code> movie 4-class dense VAD</td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Separates speech+music to expose BGM false alarms</td>
+<td><code>SPEC-06</code></td>
+</tr>
+<tr>
+<td><code>D105</code> AEC-Challenge</td>
+<td>T2 Echo</td>
+<td><code>100+ h</code> quadruples + wild recordings</td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Double-talk AEC vital for full-duplex hands-free</td>
+<td><code>SPEC-06</code></td>
+</tr>
+<tr>
+<td><code>D108</code> LibriMix</td>
+<td>T2 Sep</td>
+<td>Libri2Mix <code>270 h</code> / 3Mix <code>186 h</code></td>
+<td><code>[Commercial Green]</code></td>
+<td>Zero-LDC three-track open separation baseline</td>
+<td><code>SPEC-18</code></td>
+</tr>
+<tr>
+<td><code>D123</code> LRS3-TED</td>
+<td>T2 AVSR</td>
+<td><code>~438–475 h</code> / 25 fps lip-reading</td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Separate <code>30 h</code> vs. <code>433 h</code> tuning; report low SNR</td>
+<td><code>SPEC-03</code></td>
+</tr>
+<tr>
+<td><code>D128</code> MobvoiHotwords</td>
+<td>T2 KWS</td>
+<td><code>~144+ h</code> 2 wake-words + <code>~220 h</code> neg</td>
+<td><code>[Commercial Green]</code></td>
+<td><code>1/3/5 m</code> far-field; report <code>FRR vs. FA/h</code> DET</td>
+<td><code>SPEC-17</code></td>
+</tr>
+<tr>
+<td><code>D135</code> AISHELL-5</td>
+<td>T2 Cabin</td>
+<td><code>&gt;100 h</code> 4-mic roof + <code>~40 h</code> noise</td>
+<td><code>[Conditional Yellow]</code></td>
+<td>Real HEV cabin (<code>60+</code> driving regimes), <code>SLR159</code></td>
+<td><code>SPEC-04</code></td>
+</tr>
+<tr>
+<td><code>D143</code> AISHELL-6-Whisper</td>
+<td>T2 Whisper</td>
+<td><code>59.3 h</code> (<code>29.8</code> whisper + <code>29.5</code> norm)</td>
+<td><code>[Non-Commercial Red]</code></td>
+<td>Parallel AV lip crops quantify zero-$f_0$ rescue</td>
+<td><code>SPEC-06</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>All <strong>9 industrial annotation specimens</strong> analyzed in this chapter are bundled on disk and inspectable interactively inside <code>Sim-21</code>: <a href="../assets/annotations/specimens/01_kaldi_utt2spk_text.txt"><code>01_kaldi_utt2spk_text.txt</code></a>, <a href="../assets/annotations/specimens/02_lhotse_cutset.jsonl"><code>02_lhotse_cutset.jsonl</code></a>, <a href="../assets/annotations/specimens/03_praat.TextGrid"><code>03_praat.TextGrid</code></a>, <a href="../assets/annotations/specimens/04_nist_diarization.rttm"><code>04_nist_diarization.rttm</code></a>, <a href="../assets/annotations/specimens/05_stm_ctm_eval.txt"><code>05_stm_ctm_eval.txt</code></a>, <a href="../assets/annotations/specimens/06_ava_vad_audacity.txt"><code>06_ava_vad_audacity.txt</code></a>, <a href="../assets/annotations/specimens/08_simul_st_subtitles.vtt"><code>08_simul_st_subtitles.vtt</code></a>, <a href="../assets/annotations/specimens/17_hotword_bias_ctm_diff.txt"><code>17_hotword_bias_ctm_diff.txt</code></a>, and <a href="../assets/annotations/specimens/18_sot_sc_vs_rttm.txt"><code>18_sot_sc_vs_rttm.txt</code></a>.</p>
+<hr />
+<h2 id="h2-core-chapter-exercises-and-system-de">Core Chapter Exercises and System Design</h2>
+<blockquote>
+<p><strong>Spoiler-Free Note</strong>: Complete step-by-step solutions, reference scripts, and non-circular verification assertions live separately in <em>Vol.7 · Standalone Exercise Workbook</em> under <code>ex29</code> (<code>E29-01</code> through <code>E29-05</code> and <code>CAP-29</code>).</p>
+</blockquote>
+<div id="q-e29-01"></div>
+
+<ol>
+<li><strong><code>E29-01</code> (Effective Yield and Zero-Overhead Mixing)</strong>: A team scrapes <code>4,000 h</code> of nominal public video audio to build a commercial Track-S corpus. Sampling measures link survival <code>0.75</code>, alignment pass <code>0.60</code>, music/overlap cleanliness <code>0.40</code>, and cross-corpus deduplication retention <code>0.50</code>. Compute final effective hours and $\eta_{\mathrm{eff}}$ via <a class="eq-ref" href="#eq-29-1">Eq. (29-1)</a>. Then explain why <code>SPEC-02</code>'s <code>MixedCut</code> outperforms pre-materializing WAV copies when running Track-T noise experiments across <code>3</code> <code>MUSAN</code> SNR levels.</li>
+</ol>
+<div id="q-e29-02"></div>
+
+<ol start="2">
+<li><strong><code>E29-02</code> (<code>RTTM</code> / <code>STM</code> / <code>CTM</code> Timestamp Debugging)</strong>: Diagnose and fix three pipeline bugs: (1) a script passes <code>RTTM</code> column 5 (<code>2.380</code>) directly as the end timestamp to <code>sox trim 354.750 2.380</code> (contrast <code>sox trim</code> argument semantics against <code>ffmpeg -to</code>); (2) an evaluator passes <code>CTM</code> column 4 as end time into <code>MeetEval</code>; and (3) a <code>TextGrid</code> has interval 3 ending at <code>xmax = 0.480</code> while interval 4 begins at <code>xmin = 0.485</code>.</li>
+</ol>
+<div id="q-e29-03"></div>
+
+<ol start="3">
+<li><strong><code>E29-03</code> (Code-Switching <code>MER</code> and Hotword <code>FBR</code> Trade-Off)</strong>: Given a <code>10</code>-unit Mandarin–English reference with <code>8</code> Chinese characters and <code>2</code> English words (<code>baseline</code>, <code>latency</code>), suppose a model replaces <code>baseline</code> with a 3-character phonetic transliteration while transcribing all other units accurately. Compute <code>MER</code> via <a class="eq-ref" href="#eq-29-2">Eq. (29-2)</a>. Then use <code>SPEC-17</code> to explain why normalized <code>WER = 0.00%</code> hides comma-driven financial intent reversals and how capping <code>FBR</code> blocks normal-word hijacking.</li>
+</ol>
+<div id="q-e29-04"></div>
+
+<ol start="4">
+<li><strong><code>E29-04</code> (<code>AVA-Speech</code> Frame Indexing and <code>SOT &lt;sc&gt;</code> Trade-Offs)</strong>: At a <code>20 ms</code> frame hop, apply <a class="eq-ref" href="#eq-29-5">Eq. (29-5)</a> to convert the <code>SPEC-06</code> span <code>911.82–915.26 s</code> (relative to the <code>900.00 s</code> clip origin) into integer start and end frames. Then compare overlapping turns <code>SPK_A</code> (<code>354.750–357.130 s</code>) and <code>SPK_B</code> (<code>356.800–359.450 s</code>) in <code>SPEC-18</code>, explaining why <code>SOT &lt;sc&gt;</code> avoids word-level interleaving and when products must re-attach <code>RTTM</code>.</li>
+</ol>
+<div id="q-e29-05"></div>
+
+<ol start="5">
+<li><strong><code>E29-05</code> (Four-Layer Commercial Isolation and Split Leakage)</strong>: A commercial speech vendor wants one product model covering English, Mandarin, Wu, and far-field meetings from candidates <code>LibriHeavy</code>, <code>AISHELL-1</code>, <code>WenetSpeech</code>, <code>WenetSpeech-Wu</code>, <code>WenetSpeech-Chuan</code>, official <code>VoxPopuli</code> weights, and <code>Common Voice</code> <code>validated.tsv</code>. Classify each asset as direct commercial intake, retrain-from-raw-audio only, or physically isolated non-commercial, and explain the leakage risk of <code>validated.tsv</code> plus its safe replacement.</li>
+</ol>
+<div id="cap-29"></div>
+
+<ul>
+<li><strong>System-Design Capstone <code>CAP-29</code> (Commercial-Compliant Multi-Dialect Home and Automotive Cabin Audio Data Foundation)</strong>: An automotive and smart-home vendor needs a zero-NC-contamination data foundation supporting Mandarin, Cantonese/Wu/Chuan dialects, child/elderly household members, and <code>4</code>-mic car cabins across both <code>16 kHz</code> Track-T understanding and <code>24 kHz</code> Track-S voice output. Design the full architecture: (1) partition this chapter's 34 corpora into commercial-green training pools, CC BY-SA conditional zones, and isolated academic evaluation suites with concrete substitutions; (2) specify a unified <code>Lhotse CutSet</code> + <code>MixedCut</code> schema supporting on-the-fly <code>MUSAN</code>/<code>RIRS_NOISES</code>, multi-mic <code>AISHELL-5</code> channel indexing, and <code>25 fps</code> lip-whisper sync checks; and (3) build automated QA gates for <code>SPEECH_WITH_MUSIC</code>, elderly pause EOT, and hotword <code>FBR</code> that eliminate normalized false-zero WER and cross-split speaker leakage.</li>
+</ul>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>English and Multilingual Large-Scale ASR &amp; Speech Translation</strong>: Kang, W. et al. (2024), <em>LibriHeavy: A 50,000 Hours ASR Corpus with Punctuation Casing and Context</em> (<code>arXiv:2309.08105</code>); Chen, G. et al. (2021), <em>GigaSpeech: An Evolving, Multi-domain ASR Corpus</em> (<code>arXiv:2106.06909</code>); Wang, C. et al. (2020), <em>CoVoST 2 and Massively Multilingual Speech-to-Text Translation</em> (<code>arXiv:2007.10310</code>); <em>YODAS v3</em> (<code>arXiv:2609.29448</code>); OpenSLR <code>SLR12</code> (<code>LibriSpeech</code>), <code>SLR33</code> (<code>AISHELL-1</code>), Mozilla Common Voice Corpus 25.0, Meta <code>VoxPopuli</code>.</li>
+<li><strong>Chinese Dialects, Code-Switching, Hotword Biasing, and Child/Elderly Speech</strong>: Lovenia, H. et al. (2022), <em>ASCEND: A Spontaneous Chinese-English Dataset for Code-switching in Multi-turn Conversation</em> (<code>arXiv:2112.06223</code>); Yang, Z. et al. (2022), <em>Open Source MagicData-RAMC</em> (<code>arXiv:2203.16844</code>); <em>WenetSpeech-Yue</em> (<code>arXiv:2509.03959</code>); <em>WenetSpeech-Wu</em> (<code>arXiv:2601.11027</code>); <em>WenetSpeech-Chuan</em> (<code>arXiv:2509.18004</code>); <em>ChildMandarin</em> (<code>arXiv:2409.18584</code>); <em>SeniorTalk</em> (<code>arXiv:2503.16578</code>); <em>ContextASR-Bench</em> (<code>arXiv:2507.05727</code>).</li>
+<li><strong>Acoustic Front-Ends, Multi-Mic Meetings, Speaker Recognition, and AVSR</strong>: Snyder, D. et al. (2015), <em>MUSAN: A Music, Speech, and Noise Corpus</em> (<code>arXiv:1510.08484</code>); Chung, J. S. et al. (2018), <em>VoxCeleb2: Deep Speaker Recognition</em> (<code>arXiv:1806.05622</code>); Chaudhuri, S. et al. (2018), <em>AVA-Speech: A Densely Labeled Dataset of Speech Activity in Movies</em> (<code>arXiv:1808.00606</code>); Afouras, T. et al. (2018), <em>LRS3-TED: A Large-Scale Dataset for Visual Speech Recognition</em> (<code>arXiv:1809.00496</code>); Cosentino, J. et al. (2020), <em>LibriMix</em> (<code>arXiv:2005.11262</code>); Sridhar, K. et al. (2020), <em>ICASSP 2021 Acoustic Echo Cancellation Challenge</em> (<code>arXiv:2009.04972</code>); Vinnikov, A. et al. (2024), <em>NOTSOFAR-1 Challenge</em> (<code>arXiv:2401.08887</code>); <em>AISHELL-5</em> (<code>arXiv:2505.23036</code>); <em>AISHELL-6-Whisper</em> (<code>arXiv:2509.23833</code>); OpenSLR <code>SLR28</code> (<code>RIRS_NOISES</code>), <code>SLR87</code> (<code>MobvoiHotwords</code>), <code>SLR111</code> (<code>AISHELL-4</code>), AMI Meeting Corpus.</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="28_forgery-localization-watermarks.html">← Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

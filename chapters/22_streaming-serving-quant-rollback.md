@@ -151,15 +151,19 @@ $$
 
 式中 $B$ 为并发路数，$f_r$ 为帧率，$d_{\mathrm{think}}$ 为隐态维度，$b_h$ 为单元素字节宽，$\mathrm{BW}_{\mathrm{hid}}$ 与 $\mathrm{BW}_{\mathrm{id}}$ 分别为连续隐态与 4 字节离散 ID 的传输带宽。代入 $d_{\mathrm{think}} = 4096$、BF16/FP16（$b_h = 2\ \mathrm{B}$），带宽瞬间膨胀 **`2,048×`**！因此 `E → P → D` 阶段间数据面不应走 HTTP/JSON 序列化，必须走**同机零拷贝共享内存（SHM）、NVLink/NCCL 或跨机 RDMA（Mooncake / NIXL）**。
 
+![图 22-3：全模态三阶段解耦 Serving 消除队头阻塞与 VoxServe 单卡 H100 132 SM 空间切分示意](../figures/fig125_concept_disaggregated_serving.png)
+
+*图 22-3 对比了消除队头阻塞的两类工程隔离路径：上栏展示多阶段池化分离及 `SHM/NCCL` 隐态传输链路，下栏展示单卡 H100 通过 CUDA Green Contexts 将 132 个 SM 切分为 `100/32` 双车道并保留满卡紧急抢占通道。*
+
 <a name="sec-22-2-2"></a>
 
 ### 22.2.2 `vLLM-Omni`、`SGLang`、`vox-serve` 深剖与五大杠杆 `996 → 245 ms` 收敛
 
 当前工业界三大主力全模态流式服务引擎，分别从**多阶段副本池解耦**、**全局前缀树缓存**与**单卡 SM 空间硬切分**三条路径驯服 `E → P → D` 尾延迟：
 
-![图 22-3：云端全模态流式 Serving 双范式拓扑对照（vLLM-Omni / SGLang-Omni 三池解耦 vs VoxServe 单卡 132-SM 三车道）](../figures/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg)
+![图 22-4：云端全模态流式 Serving 双范式拓扑对照（vLLM-Omni / SGLang-Omni 三池解耦 vs VoxServe 单卡 132-SM 三车道）](../figures/svg/svg_arch_ch14_serving_vllm_sglang_voxserve.svg)
 
-*图 22-3 对照展示了跨卡三池解耦（范式 A）与单卡 CUDA Green Contexts 空间切分（范式 B）两套云端架构：百亿级多机部署走三池解耦并靠 SHM/NCCL 传隐态，1B–7B 单卡严格尾延迟 SLO 场景走单卡 SM 三车道切分。*
+*图 22-4 对照展示了跨卡三池解耦（范式 A）与单卡 CUDA Green Contexts 空间切分（范式 B）两套云端架构：百亿级多机部署走三池解耦并靠 SHM/NCCL 传隐态，1B–7B 单卡严格尾延迟 SLO 场景走单卡 SM 三车道切分。*
 
 1. **`vLLM-Omni`（多阶段 `OmniStage` 物理分离）**：将 `Stage 0 (Audio/Vision Encoder)`、`Stage 1 (Thinker P/D)` 与 `Stage 2 (Talker/Code2Wav)` 拆为可独立扩缩容的异构进程池，池间经 `OmniConnector`（SHM/NCCL）零拷贝传递隐态张量；`E` 池执行动态凑批，`P/D` 池结合 PagedAttention（`arXiv:2309.06180`）与 `max_num_batched_tokens = 512` 异步 Chunked Prefill 彻底打碎 `120 s` 备忘录长块，让其余 31 路每拍仅增 `+18 ms` 零破拍。
 2. **`SGLang` / `SGLang-Omni`（`RadixAttention` 全局前缀树 + 控数分离）**：以基数树（RadixTree，`arXiv:2312.07104`）在全局显存池自动索引并复用共享前缀 KV——天然契合语音智能体的固定 System Prompt、Top-5 工具 Schema、零样本参考音锚点与异步 MCP 回包复用；结合 `/v1/realtime` 控制面与 `session_id` 原生打断回滚原语，在 `1×H200` 单流流匹配中测得 `RTF = 0.051`（`19.7×` 实时）。
@@ -169,9 +173,9 @@ $$
    $$
    式中 $S_{\mathrm{LM}}, S_{\mathrm{cod}}$ 为分配给 LM 与声码器的 SM 数（H100 总计 $S_{\mathrm{tot}}=132$），$R_{\mathrm{LM}}^0, R_{\mathrm{cod}}^0$ 为独占全卡基准吞吐，$\eta_{\mathrm{host}}, \eta_{\mathrm{urg}}$ 为宿主异步派发效率与紧急抢占保留系数。
 
-![图 22-4：VoxServe 单卡 132-SM 空间切分剪刀交叉最优点（100/32 SM）与 200 ms TTFA 尾延迟吞吐对比](../figures/fig60_ch12_voxserve_sm_partition.png)
+![图 22-5：VoxServe 单卡 132-SM 空间切分剪刀交叉最优点（100/32 SM）与 200 ms TTFA 尾延迟吞吐对比](../figures/fig60_ch12_voxserve_sm_partition.png)
 
-*图 22-4 左栏显示最优切分尖顶落在 `100/32 SM`（`99% SLO` 吞吐达 `44.5 req/s`，较无切分串行 `30.2 req/s` 提升 `+47%`）；右栏在严苛 `200 ms TTFA` 零卡顿红线下将有效吞吐从通用单卡 `10–12 req/s` 拉高至 `44 req/s`。*
+*图 22-5 左栏显示最优切分尖顶落在 `100/32 SM`（`99% SLO` 吞吐达 `44.5 req/s`，较无切分串行 `30.2 req/s` 提升 `+47%`）；右栏在严苛 `200 ms TTFA` 零卡顿红线下将有效吞吐从通用单卡 `10–12 req/s` 拉高至 `44 req/s`。*
 
 把上述 `E → P → D` 与编排层联动，32 路并发下的端到端 `P99` 延迟通过**五大工程杠杆**实现四阶收敛：基线 **`996 ms`** → 杠杆 ①②（`Local Agreement-2` 稳定前缀 + `max_num_batched_tokens = 512` 严格分块 Prefill）降至 **`640 ms`** → 杠杆 ③④（`Session Affinity` 一致性哈希粘性路由把前缀命中率从 `0%` 拉回 `94%+` + 动态 Top-5 工具 Schema 裁剪令冷启前缀从 `6,000` 压至 `800 tok` + `xgrammar` 常驻）降至 **`410 ms`** → 杠杆 ⑤（`EagerEOT` 并行掩盖 + SLA 余量 $T_{\mathrm{slack}} = T_{\mathrm{SLO}} - t_{\mathrm{elapsed}}$ 抢占队列 + `E → P → D` / SM 切分）最终压入 **`245 ms`**！
 
@@ -368,9 +372,13 @@ $$
 
 Meta 的 **`T-Mimi`**（`arXiv:2601.20094`）分层 QAT 实验锁定了端侧极限压缩的唯一安全解（全精度参考 PESQ-WB `3.21`）：全 4-bit 体积 `19.5 MiB` 但 PESQ 暴跌至 **`2.32`**（SI-SDR `15.8 dB`）；全 8-bit 体积 `38.9 MiB`、PESQ `2.74`；唯有将前 10 层压 8-bit、**强制保护末两层与波形输出头为 FP32**（`65.5 MiB`，减容 `-58%`），才能把 PESQ 救回 **`2.99`（50k）/ `3.16`（收敛）**、SI-SDR 拉至 **`19.6 dB`**，且在 Galaxy S22 上单 `80 ms` 块仅耗 **`4.4 ms`**（`RTF = 0.055`）。
 
-![图 22-5：三子系统异构量化消融对照（LLM 词义盲点、编码器 W4A8 vs W4A4 与 T-Mimi 末两层保护）](../figures/fig61_ch12_hetero_quant_tmimi.png)
+![图 22-6：全模态三子系统共享精度横轴异构量化安全区间与实测退化对照](../figures/fig126_concept_hetero_quant_3subsystems.png)
 
-*图 22-5 三栏并排验证三子系统铁律：骨干重在防情感盲点，编码器严守激活 8-bit 底线，仅占 1%–6% 权重的声码器默认守住 FP16/FP32 或采用 T-Mimi 末层保护。*
+*图 22-6 在统一精度横轴上标出 Thinker 骨干、音频编码器与声码器三类子系统的安全量化边界，并在右栏对照展示 T-Mimi 末两层 FP32 保护的 PESQ 恢复与 LLM 6-bit 量化的情感盲点（RAVDESS `-3.71 pp`）。*
+
+![图 22-7：三子系统异构量化消融对照（LLM 词义盲点、编码器 W4A8 vs W4A4 与 T-Mimi 末两层保护）](../figures/fig61_ch12_hetero_quant_tmimi.png)
+
+*图 22-7 三栏并排验证三子系统铁律：骨干重在防情感盲点，编码器严守激活 8-bit 底线，仅占 1%–6% 权重的声码器默认守住 FP16/FP32 或采用 T-Mimi 末层保护。*
 
 <a name="sec-22-4-2"></a>
 
@@ -400,6 +408,10 @@ Meta 的 **`T-Mimi`**（`arXiv:2601.20094`）分层 QAT 实验锁定了端侧极
 
 另一条免教师路线是拉格朗日自蒸馏 `LSD`（`arXiv:2505.18825`），该机制驱动 100M 参数的 `Kyutai Pocket-TTS`（`arXiv:2509.06926`）在端侧双核 CPU 上达到 `6×` 实时。读者可试听组 C 实测对拍：[16 步参考](../codes/chapters/ch13/audio/ch13_ode_16step_reference.wav) vs [2 步朴素 Euler 崩塌 `-19.7 dB`](../codes/chapters/ch13/audio/ch13_ode_2step_naive_euler_collapse.wav) vs [2 步 MeanFlow 蒸馏 `+18.9 dB`](../codes/chapters/ch13/audio/ch13_ode_2step_meanflow_clean.wav)。
 
+![图 22-8：少步流匹配蒸馏在 1–32 NFE 下的感知质量保持曲线与 80 ms 帧移流式 RTF 预算对照](../figures/fig62_ch12_fewstep_distill_nfe.png)
+
+*图 22-8 左栏示意标准 OT-CFM 与三类少步蒸馏路线在 `1–32 NFE` 下的 UTMOS 代理走势，突出 `2–4 NFE` 生产甜点区；右栏按 `80 ms` 帧移与 `3.2 ms/NFE` 核算流式 RTF，表明 `32 NFE`（`RTF = 1.28`）已跨过实时红线。*
+
 在长音频理解端，剪枝减负沿时间、缓存与深度三条轴展开：时间轴预剪枝有 `Triage`（`arXiv:2609.38878`）与辅音跳变筛选 `AudioTETRIS`（`arXiv:2610.13600`）；缓存轴有分层保留方案 `AudioKV`（`arXiv:2604.06694`，32 层前 12 层留 `25%`、后 20 层留 `60%` 省 **`53.1%`** 显存）；深度轴则由 **`SPAR-K`**（`arXiv:2603.09215`）通过周期刷新消除早退漂移。
 
 `SPAR-K` 每隔 $P$ 帧强制跑满全深层将早退漂移按 $\kappa_{\mathrm{ref}}$ 复位、其余 $P-1$ 帧浅层早退按衰减率 $\lambda_{\mathrm{kv}}$ 累积单步误差 $\delta_{\mathrm{sh}}$，其稳态峰值漂移闭式解为：
@@ -409,6 +421,10 @@ e_{\mathrm{peak}}^* = \frac{\delta_{\mathrm{sh}}\bigl(1 - \lambda_{\mathrm{kv}}^
 $$
 
 式中 $e_{\mathrm{peak}}^*$ 为周期稳态峰值漂移，$P$ 为全深刷新周期，$\lambda_{\mathrm{kv}}$ 为单步 KV 漂移衰减率，$\delta_{\mathrm{sh}}$ 为浅层单步注入误差，$\kappa_{\mathrm{ref}}$ 为全深复位系数。取 $\lambda_{\mathrm{kv}}=0.94, \delta_{\mathrm{sh}}=0.06, \kappa_{\mathrm{ref}}=0.08$：从不刷新时漂移爬向 `1.0`，而每 $P=4$ 帧刷新一次可把峰值漂移牢牢锁死在 `0.18`（压低 **`5.5×`**）并省下 **`37.5%`** 层算力。
+
+![图 22-9：长音频时间轴动态 token 剪枝对比与深度轴 SPAR-K 周期全深刷新防漂移曲线](../figures/fig63_ch12_dynamic_token_pruning.png)
+
+*图 22-9 左栏对照时间轴动态剪枝与均匀降采样的代理准确率走势，75% 剪枝率下 `AudioTETRIS` 与 `Triage` 仅分别下降 `1.7 pp` 和 `2.6 pp`；右栏验证深度轴 `SPAR-K`（$P = 4$）将早退漂移峰值压低 `5.51×` 同时节省 `37.5%` 层计算量。*
 
 <details data-pdf-mode="open-compact">
 <summary>[数学深潜] Tier 3：少步流匹配蒸馏恒等式（IntMeanFlow / LSD）与 AudioKV 分层压缩比</summary>
@@ -467,9 +483,13 @@ $$
 
 式中 $\mathbf{q}, \mathbf{k}$ 为查询与键向量，$m, n$ 为驱逐前的原始位置索引，$N_{\mathrm{disc}}$ 为单次驱逐的旧Token数，$\mathbf{R}(\cdot)$ 为正交 RoPE 旋转矩阵。若只搬移 KV 显存却漏做逆旋转左移，新槽位坐标前移后相对距离瞬间反转，短短几十秒内注意力就会彻底崩盘。
 
-![图 22-6：端侧全模态内存与延迟全景及 llama.cpp-omni 4000/3500 双水位滑窗 KV 锯齿控制](../figures/fig64_ch12_edge_llamacpp_ram_latency.png)
+![图 22-10：llama.cpp-omni 三线程异步流水线甘特图与 4000/3500 双水位滑动 KV 及 RoPE 左移机制](../figures/fig127_concept_llamacpp_omni_sliding_kv.png)
 
-*图 22-6 左栏标出手机 `4 GiB` 红线（`T-Mimi 65.5 MiB`、`Pocket-TTS 0.25 GiB`、`Gemma 3n/4 2.2–3.1 GiB`）与桌面 `16 GiB` 线（9B 端侧全双工约 `9.8–10.6 GiB`）；右栏直观对照无驱逐 OOM 红线与 `4000 → 3500` 双水位锯齿绿线。*
+*图 22-10 左栏拆解 `LLM / Talker / Token2Wav` 三线程经双队列重叠执行将稳态单块节拍从 `490 ms` 压至 `240 ms` 的流水甘特图；右栏展示触达 `4,000` 高水位驱逐旧块后，保留 Sink 锚点并调用 `llama_memory_seq_add` 执行 RoPE 逆旋转左移的全过程。*
+
+![图 22-11：端侧全模态内存与延迟全景及 llama.cpp-omni 4000/3500 双水位滑窗 KV 锯齿控制](../figures/fig64_ch12_edge_llamacpp_ram_latency.png)
+
+*图 22-11 左栏标出手机 `4 GiB` 红线（`T-Mimi 65.5 MiB`、`Pocket-TTS 0.25 GiB`、`Gemma 3n/4 2.2–3.1 GiB`）与桌面 `16 GiB` 线（9B 端侧全双工约 `9.8–10.6 GiB`）；右栏直观对照无驱逐 OOM 红线与 `4000 → 3500` 双水位锯齿绿线。*
 
 <a name="sec-22-5-3"></a>
 

@@ -110,6 +110,14 @@ These `15` fields govern every Whisper tuning decision. `num_mel_bins: 128` warn
 
 **Step 6: Falsifiable Failure Boundaries.** Whisper exposes three reproducible hard limits. First, **short-utterance waste and silence hallucination** hurt efficiency and reliability. Even a `2 s` command pads out to `30 s` (`1,500` frames) of full encoder attention, and `> 10 s` of un-gated steady noise readily triggers training-caption boilerplate like *"Please like and subscribe."* Second, **far-field Mandarin weakness** remains large: on the Mandarin 4-Set protocol, `Whisper-large-v3` averages `9.86%` CER—with `18.87%` on far-field WenetSpeech-meeting—trailing Mandarin-specialized models by a wide margin. Third, **non-streaming design and 448-token truncation** require external wrappers such as `faster-whisper` with VAD slicing and LCP stabilization (covered in Chapter 8).
 
+> **Bundled 3-Clip Listening Panel: Clean Speech, 5 dB Babble, and Silence-Hallucination Trigger (Shared Export Gain `1.005`; Lower Volume Before Playback)**
+
+| Bundled Audio Track (`16 kHz` WAV) | Duration | RMS (dBFS) | Acoustic Setup and Whisper Gate Focus |
+|---|---:|---:|---|
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | `2.56 s` | `-17.10` | Clean real English male anchor (`en_male_clean.wav`); passes `accept` cleanly |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | `2.56 s` | `-15.89` | Same speech mixed with real cafe babble (`5.0 dB` clip SNR); lowers `avg_lp` toward `fallback-temp` |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | `2.56 s` | `-20.84` | `0.48 s` speech followed by `2.00 s` room floor (`-46.69 dBFS` tail); stress-tests silence skipping and loop guards |
+
 ---
 
 <a name="sec-7-3"></a>

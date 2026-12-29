@@ -45,8 +45,16 @@ class Chapter9Checks(unittest.TestCase):
             self.assertAlmostEqual(row["final_clean_precision"] * 100, purity, places=2)
 
     def test_topic_to_figure(self):
+        root = Path(__file__).resolve().parents[1]
         for folder in ["chapters", "chapters_en"]:
-            rows = next((Path(__file__).resolve().parents[1]/folder).glob("11_*.md")).read_text().splitlines()
-            for anchor, number in [("#sec-11-2", 54), ("#sec-11-5", 55)]:
-                topic = next(r for r in rows if r.startswith("|") and anchor in r)
-                self.assertIn(str(number), topic.split("|")[3])
+            text = next((root / folder).glob("23_*.md")).read_text(encoding="utf-8")
+            sec_1 = text.split('<a name="sec-23-1"></a>')[1].split('<a name="sec-23-2"></a>')[0]
+            sec_2 = text.split('<a name="sec-23-2"></a>')[1].split('<a name="sec-23-3"></a>')[0]
+            self.assertIn("fig54_ch11_emilia_data_funnel.png", sec_1)
+            self.assertIn("23-3", sec_1)
+            self.assertIn("fig55_ch11_multistage_curriculum_mix.png", sec_2)
+            self.assertIn("23-7", sec_2)
+            ch29 = next((root / folder).glob("29_*.md")).read_text(encoding="utf-8")
+            ch30 = next((root / folder).glob("30_*.md")).read_text(encoding="utf-8")
+            self.assertIn("fig54_ch11_emilia_data_funnel.png", ch29)
+            self.assertIn("fig55_ch11_multistage_curriculum_mix.png", ch30)

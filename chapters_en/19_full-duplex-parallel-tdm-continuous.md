@@ -5,6 +5,7 @@
 > **Estimated Reading Budget**: Quick scan of the 7 native full-duplex routes `25 min` | Complete derivations and 3-beat grid hand calculation `65–75 min` | Running the `G28` pure-NumPy dual-stream kernel, listening to stereo samples, and inspecting the interactive timeline micro-simulator `25 min`.
 >
 > **Dual-Track Reading Path (`Skip-to-Delta`)**:
+>
 > - *Algorithm engineers with real-time audio-video or spoken-dialogue experience*: Jump directly to §19.1.4 for the five-stage training causality and `100:1` loss weighting, then inspect the `PersonaPlex-7B` `440 Hz` sentinel in §19.2.1, the `MiniCPM-o 4.5` Specimen `#05` configuration ledger in §19.3, and the codec-free continuous stream of `SALMONN-omni` in §19.5.
 > - *Systems engineers familiar with text LLMs seeking full-duplex operation without rewriting the backbone*: Read §19.1 first to grasp the latency floor and text-intelligence tax of native parallel dual-stream models, then focus on the `1 Hz` time-division multiplexing design in §19.3 and the single-stream flattening and wall-clock synchronization protocols in §19.4.
 >

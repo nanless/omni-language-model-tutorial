@@ -478,7 +478,7 @@ We now understand why raw waveforms must be compressed out of the tens-of-kilohe
 
 - **10-Second Audible Sarcasm Micro-Toy (`toy13`)**: From the repo root, run `.venv/bin/python scripts/omni_lab.py toy 13` to compare full-audio detection against Audio-Blind plain-text truncation on the chapter's two opening recordings (supports `--in your_voice.wav` and `--student` fill-in verification).
 - **Offline Kernel Verification**: Run `.venv/bin/python scripts/omni_lab.py run ch01 --list` or invoke `codes/chapters/ch01/core/rate_mismatch.py` directly to reproduce every rate, VRAM, latency, and mutual-information example; check student solutions with `.venv/bin/python scripts/omni_lab.py check ch01`.
-- **Full Step-by-Step Solutions and All 12 Exercises**: See the standalone workbook [Chapter 1 Exercise Workbook (E01-01 – E01-12)](../exercises_en/ex01_problem-definition.md). Work through the five core prompts below with pen and paper first, then verify against the workbook hints and answers.
+- **Full Step-by-Step Solutions and All 12 Exercises**: See the standalone workbook [Chapter 1 Exercise Workbook (E01-01 – E01-12)](../exercises_en/ex01_problem-definition.md#e01-01). Work through the five core prompts below with pen and paper first, then verify against the workbook hints and answers.
 
 <a id="q-e01-01"></a>
 

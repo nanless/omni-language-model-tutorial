@@ -382,6 +382,16 @@ def _parse_glossary_md(glossary_md: Path) -> tuple[dict[str, tuple[str, str]], d
     return zh_map, en_map
 
 
+_HEADING_NUM_PREFIX_RE = re.compile(r"^#{1,6}\s+(\d+[a-z]?(?:\.\d+)*)\b", re.M)
+
+
+def _extract_md_sec_anchors(txt: str) -> set[str]:
+    found = set(re.findall(r'<a (?:name|id)="(sec-[^"]+)"', txt))
+    for m in _HEADING_NUM_PREFIX_RE.finditer(txt):
+        found.add("sec-" + m.group(1).replace(".", "-"))
+    return found
+
+
 def _load_chapter_anchors(chapters_dir: Path) -> dict[str, set[str]]:
     anchors: dict[str, set[str]] = {}
     if not chapters_dir.is_dir():
@@ -389,6 +399,43 @@ def _load_chapter_anchors(chapters_dir: Path) -> dict[str, set[str]]:
     for md in sorted(chapters_dir.glob("*.md")):
         txt = md.read_text(encoding="utf-8")
         anchors[md.stem + ".html"] = set(re.findall(r'<a (?:name|id)="(sec-[^"]+)"', txt))
+    return anchors
+
+
+def _load_extra_page_anchors(root: Path, *, english: bool = False) -> dict[str, set[str]]:
+    """Load section anchors for authored v3 extra pages (docs/extensions/*.md, ecosystem/*.md)."""
+    anchors: dict[str, set[str]] = {}
+    rel_specs: list[str] = []
+    manifest = _load_manifest_safe(root)
+    if manifest is not None:
+        v3 = v3_architecture(manifest)
+        for key in ("extension_pages", "ecosystem_pages"):
+            for raw in v3.get(key) or []:
+                if isinstance(raw, str) and raw.strip():
+                    rel_norm = raw.replace("\\", "/").lstrip("/")
+                    if rel_norm not in rel_specs:
+                        rel_specs.append(rel_norm)
+    for extra_dir in (root / "docs" / "extensions", root / "ecosystem"):
+        if extra_dir.is_dir():
+            for md_p in sorted(extra_dir.glob("*.md")):
+                if md_p.name.endswith("_EN.md"):
+                    continue
+                rel_norm = md_p.relative_to(root).as_posix()
+                if rel_norm not in rel_specs:
+                    rel_specs.append(rel_norm)
+    for rel_norm in rel_specs:
+        if not rel_norm.endswith(".md"):
+            continue
+        zh_path = root / rel_norm
+        if english:
+            en_path = root / (rel_norm[:-3] + "_EN.md")
+            src_path = en_path if en_path.is_file() else zh_path
+        else:
+            src_path = zh_path
+        if not src_path.is_file():
+            continue
+        out_html = rel_norm[:-3] + ".html"
+        anchors[out_html] = _extract_md_sec_anchors(src_path.read_text(encoding="utf-8"))
     return anchors
 
 
@@ -532,7 +579,9 @@ def validate_beginner_qa(
     allowed_toys = valid_sims | valid_micro_toys | retired_sims
 
     zh_anchors = _load_chapter_anchors(root / "chapters")
+    zh_anchors.update(_load_extra_page_anchors(root, english=False))
     en_anchors = _load_chapter_anchors(root / "chapters_en")
+    en_anchors.update(_load_extra_page_anchors(root, english=True))
     stages_seen: set[int] = set()
     seen_ids: set[str] = set()
 
@@ -649,7 +698,9 @@ def validate_architectures_ssot(
         return errors
 
     zh_anchors = _load_chapter_anchors(root / "chapters")
+    zh_anchors.update(_load_extra_page_anchors(root, english=False))
     en_anchors = _load_chapter_anchors(root / "chapters_en")
+    en_anchors.update(_load_extra_page_anchors(root, english=True))
     seen_ids: set[str] = set()
     seen_codes: set[str] = set()
 

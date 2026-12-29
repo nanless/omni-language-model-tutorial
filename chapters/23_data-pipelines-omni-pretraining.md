@@ -259,6 +259,10 @@ $$
 | **`Spirit LM`**（`2402.05755`） | `HuBERT` 离散语音单元（Expressive 变体追加基频与风格单元）+ `Llama-2-7B` 词级交错 | 从预训纯文本 `Llama-2-7B` 热启动，扩展语音词表后直接开展音文交错全参持续预训练 | 统一共享词表自回归 Next-Token 交叉熵 | 纯文本 + 纯语音 + 词级强制对齐音文交错语料三者混合 | 奠定词级音文交错预训练原型，验证文本主干热启动可大幅提速跨模态迁移 |
 | **`Moshi`**（`2410.00037`） | `Mimi` `12.5 Hz × 8` 码本 + `Helium-7B` 主干 + 轻量 Depth Transformer 并行双流 | 先以 `2.1T` 纯文本预训 `Helium` → 阶段 1 `50%` 文本回放 + 无标语音续训 → 阶段 2 双轨全双工对话微调 | 内部独白文本 CE + 语义与声学码本加权 CE（`100:1` 语义提权，Stage 3，见第 19 章 §19.1.4） | **`7,000,000 h`**（7M h）音频 + **`50%` 纯文本回放** + 双轨合成与真实通话 | 验证内部独白文本先导与半数文本回放在原生全双工持续预训练中的关键作用 |
 
+![图 23-6：五阶段全模态训练路线——六步数据清洗入口、模块逐级解冻矩阵与各阶段音文数据配比](../figures/fig122_concept_five_stage_training.png)
+
+*图 23-6 汇总了现代全模态系统的五阶段渐进训练全景：上栏衔接六步清洗漏斗（留存约 `36%` 洁净语料与零跨句泄漏打包），下栏矩阵标明编码器、投影器、Thinker 与 Talker 在 `S1` 编码对齐、`S2` 半数文本回放交错续训、`S3` 发声预训、`S4` 多模态微调与 `S5` 偏好强化学习各阶段的冻结与解冻边界。*
+
 <a name="sec-23-2-3"></a>
 
 ### 23.2.3 多语温度配比、`50%` 纯文本回放 ODE 与 `Sim-09` 交互联动
@@ -300,9 +304,9 @@ $$
 
 式中 $\mathrm{Acc}_{\mathrm{txt}}(\rho_{\mathrm{txt}})$ 与 $\mathrm{Acc}_{\mathrm{aud}}(\rho_{\mathrm{txt}})$ 分别为续训后的纯文本准确率与音频理解准确率，$\rho_{\mathrm{txt}}^{*}$ 为调和均值最优回放拐点。在 1,000 步标准回放仿真（纯文本基线 `78.0%`）中，零回放（$\rho_{\mathrm{txt}} = 0$）令文本暴跌 `43.7 pp` 至 `34.4%`（$H_{\mathrm{bi}} = 49.0\%$）；回放守在 **`50%～55%`** 时，文本稳在 `64.5%～66.3%`、音频达 `76.1%～78.2%`，调和均值在 **`70.7%～70.9%`** 形成宽阔高原——恰好与 `Moshi`（`50%`）和 `MiMo-Audio`（`52%`）的工业实测吻合。若业务要求纯文本绝对零退化，则不应靠全参拔河硬扛，而应切入第 24 章的 MoLoRA 参数隔离或自生成蒸馏。
 
-![图 23-6：温度缩放多域语料混合比例、稀缺方言过采样倍率与纯文本回放防遗忘帕累托膝点曲线](../figures/fig55_ch11_multistage_curriculum_mix.png)
+![图 23-7：温度缩放多域语料混合比例、稀缺方言过采样倍率与纯文本回放防遗忘帕累托膝点曲线](../figures/fig55_ch11_multistage_curriculum_mix.png)
 
-*图 23-6（左）展示五域在 $T_{\mathrm{mix}}$ 扫描下的重加权走势及稀缺域过采样倍率；（右）绘出双模态调和均值在 `0.45–0.60` 绿色阴影带隆起的平滑高原（峰值 $\rho_{\mathrm{txt}} = 0.55$ 处达 `70.9%`），顶部紫点线标出冻结主干的零漂移基线。*
+*图 23-7（左）展示五域在 $T_{\mathrm{mix}}$ 扫描下的重加权走势及稀缺域过采样倍率；（右）绘出双模态调和均值在 `0.45–0.60` 绿色阴影带隆起的平滑高原（峰值 $\rho_{\mathrm{txt}} = 0.55$ 处达 `70.9%`），顶部紫点线标出冻结主干的零漂移基线。*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?embed=1" data-sim-title="Sim-09 互动微模拟器：温度缩放多域混合与纯文本回放防遗忘实验室">
   <div class="sim-embed-bar">
@@ -372,9 +376,9 @@ $$
 - **注意力对精确核算**：全局下三角因果对总数 $10 \times 11 / 2 = \mathbf{55}$ 对；块对角合法对仅为 $4 \times 5 / 2 + 6 \times 7 / 2 = 10 + 21 = \mathbf{31}$ 对。一旦漏传 `cu_seqlens`，会产生整整 **`24`** 对跨样本非法串话注意力（占总注意力的 `43.6%`）；
 - **3D TMRoPE 边界复位对拍**：样本 1 消耗完 1 帧视频后时间游标推至 `1`。正确复位时，样本 2 首个音频 Token（全局下标 `4`）坐标精确归零为 **`[0, 0, 0]`**，打包注意力输出与两条样本独立运行在双精度浮点下**完全一致**（零串话污染）；而未复位且漏传 `cu_seqlens` 的错误基线中，样本 2 起点坐标错漂为 **`[1, 1, 1]`**，注意力输出最大绝对偏差飙升至 **`1.947`**，严重破坏第二条样本的声学表征。
 
-![图 23-7：无填充序列打包（Packing）与 cu_seqlens 块对角因果注意力掩码防串音原理图](../figures/fig148_concept_packing_block_diag_mask.png)
+![图 23-8：无填充序列打包（Packing）与 cu_seqlens 块对角因果注意力掩码防串音原理图](../figures/fig148_concept_packing_block_diag_mask.png)
 
-*图 23-7（左）直观对比补零批浪费与 `cu_seqlens` 紧凑打包；（右）标示块对角因果掩码如何把跨样本区域置为 $-\infty$ 彻底阻断串话污染。*
+*图 23-8（左）直观对比补零批浪费与 `cu_seqlens` 紧凑打包；（右）标示块对角因果掩码如何把跨样本区域置为 $-\infty$ 彻底阻断串话污染。*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim21_token_packing_mask_formats.html?embed=1&amp;tab=packing" data-sim-title="Sim-21 互动微模拟器：变长序列打包、cu_seqlens 块对角掩码与 3D TMRoPE 位置复位">
   <div class="sim-embed-bar">
@@ -417,9 +421,9 @@ $$
 | **`PyTorch FSDP2`**（`fully_shard` `DTensor`） | **逐参数原生 `DTensor` 1D 分片**（设 `reshard_after_forward=False` 可按层退化为 ZeRO-2） | `2P` 或 `3P`（按层精控） | 取代旧版巨型 `FlatParameter` 拼接：① 混合冻结（冻视觉/音频编码器 + 训主干或 LoRA）零额外内存碎片；② **原生与序列并行（`CP`）和张量并行（`TP`）组合 2D/3D `DeviceMesh`**；③ 配异步分布式检查点（`DCP`）支持跨卡数（如 8 卡切 4 卡）直接 Reshard 续训 | 现代长音频预训练、2D 并行与异步 RL 首选 |
 | **`Megatron-Core` (`TP + EP`)** | 张量切分 + 稀疏专家并行（`EP`） | 机内 NVLink AllReduce + 跨机 All-to-All | `Qwen3-Omni 30B-A3B` 等稀疏 MoE 必须用 `EP` 避免搬运全部非激活专家权重；须配 MoE 均衡辅损防单卡专家 OOM | 多机 `8×A800` 以上大规模 MoE 预训练 |
 
-![图 23-8：双轨音频清洗、G33 变长块对角打包与 3D TMRoPE 边界复位及 FSDP2 多卡预训练全栈架构图](../figures/svg/svg_v3_v4_01_data_pipeline_packing_fsdp2.svg)
+![图 23-9：双轨音频清洗、G33 变长块对角打包与 3D TMRoPE 边界复位及 FSDP2 多卡预训练全栈架构图](../figures/svg/svg_v3_v4_01_data_pipeline_packing_fsdp2.svg)
 
-*图 23-8 贯通了全章预训练流水：左上将语料按 Track-T / Track-S 双轨清洗分流并过 `JIT-17` 体检，右上经 `cu_seqlens` 块对角打包与 3D TMRoPE 归零隔离跨样本串话，底部衔接 `FSDP2` 逐参数分片与 `Ulysses`（$n_{\mathrm{kv}} \ge P$）/ `Ring` 长序列并行。*
+*图 23-9 贯通了全章预训练流水：左上将语料按 Track-T / Track-S 双轨清洗分流并过 `JIT-17` 体检，右上经 `cu_seqlens` 块对角打包与 3D TMRoPE 归零隔离跨样本串话，底部衔接 `FSDP2` 逐参数分片与 `Ulysses`（$n_{\mathrm{kv}} \ge P$）/ `Ring` 长序列并行。*
 
 **（2）30 分钟超长音频为何单卡必 OOM：`Ulysses` vs `Ring Attention` 序列并行算账**
 

@@ -170,12 +170,24 @@ Here, $x$ is the raw acoustic feature (such as $\ln f_0$, energy, or speaking ra
 > **20-Second Mental Check: How z-norm Reverses a Cross-Gender Misclassification**
 >
 > Male speaker A has a deep neutral baseline $\mu_A = 100\ \mathrm{Hz}, \sigma_A = 10\ \mathrm{Hz}$; today he is highly agitated at **`130 Hz`**. Female speaker B has a neutral baseline $\mu_B = 220\ \mathrm{Hz}, \sigma_B = 20\ \mathrm{Hz}$; today she feels down at **`180 Hz`**.
+>
 > - **Without z-norm (raw Hz)**: `180 Hz > 130 Hz`, so a raw classifier ranks the downcast woman as *more excited* than the furious man—completely inverted.
 > - **With speaker-level z-norm**: Speaker A scores $z_A = (130 - 100)/10 = \mathbf{+3.0\sigma}$ (extreme high arousal), while Speaker B scores $z_B = (180 - 220)/20 = \mathbf{-2.0\sigma}$ (clearly subdued). True affect snaps right back into order. In live calls, collecting just `5–10 s` of opening neutral speech (or updating an exponential moving average) recovers over **`15 pp`** of cross-corpus drop without retraining—matching bundled experiment `E07-08`, which lifts raw transfer `UA` from `0.70` back to **`0.88`** ([`codes/chapters/ch07/chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)).
 
 ![Figure 37: Neutral-class collapse on text-only SER, confusion-matrix recovery after adding calibrated prosody, and continuous valence-arousal space](../figures_en/fig37_ch07_ser_prosody_confusion.png)
 
 *Figure 37 compares text-only and prosody-fused emotion confusion matrices: dropping acoustics collapses roughly forty percent of happy, angry, and sad clips into the neutral column, whereas adding calibrated pitch, energy, and tempo cues restores recall across all four classes to `84%–87%`.*
+
+> **Bundled 6-Clip Listening Panel: Prosody Rate/Pitch Contrast and Three-State SER Diagnostics (Lower Volume Before Playback; Each Subgroup Locks Its Shared Export Gain)**
+
+| Bundled Audio Track (`16 kHz` WAV) | Group / Gain | Duration | RMS (dBFS) | Prosody and SER Listening Focus |
+|---|---|---:|---:|---|
+| [ch06_prosody_neutral.wav](../codes/chapters/ch06/audio/ch06_prosody_neutral.wav) | Prosody `0.885` | `2.40 s` | `-18.78` | Neutral English female baseline (`1.00×` rate, `f0 ≈ 200.0 Hz`, steady contour) |
+| [ch06_prosody_happy_high_f0.wav](../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav) | Prosody `0.885` | `1.92 s` | `-17.77` | Expressive brisk delivery (`1.25×` rate, wide pitch swings, bright formants) |
+| [ch06_prosody_sad_slow.wav](../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav) | Prosody `0.885` | `3.20 s` | `-22.88` | Subdued slow delivery (`0.75×` rate, `f0 ≈ 92.5 Hz`, darker low-energy rolloff) |
+| [ch07_ser_calm_slow.wav](../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav) | SER `0.55` | `2.40 s` | `-21.79` | Low-arousal calm speech (slow pace, steady low pitch, gentle prosody) |
+| [ch07_ser_excited_fast.wav](../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav) | SER `0.55` | `2.40 s` | `-17.93` | High-arousal excited speech (fast pace, wide pitch span, elevated energy) |
+| [ch07_ser_hesitant_pause.wav](../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav) | SER `0.55` | `2.40 s` | `-24.85` | Hesitant conversational speech (clear mid-clause pauses and pitch inflections) |
 
 <a name="sec-11-2-3"></a>
 

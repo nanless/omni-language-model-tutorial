@@ -474,7 +474,7 @@ $$
 
 - **10 秒可听反讽盲区微玩具（`toy13`）**：在仓库根目录运行 `.venv/bin/python scripts/omni_lab.py toy 13`，直接对章首两段“行啊，那你可真棒！”真实录音执行“完整声学通道 vs Audio-Blind 纯文本截断”对照（支持 `--in your_voice.wav` 与 `--student` 填坑验通）。
 - **离线数值核复现**：运行 `.venv/bin/python scripts/omni_lab.py run ch01 --list` 或直接调用 `codes/chapters/ch01/core/rate_mismatch.py`，核验本章全部速率、显存、延迟与互信息算例；按题号一键核验学生填空运行 `.venv/bin/python scripts/omni_lab.py check ch01`。
-- **完整分步解析与全部 12 道练习**：详见独立配套习题册[第 1 章配套习题册（E01-01 ～ E01-12）](../exercises/ex01_problem-definition.md)。以下列出首遍阅读必做的 5 道核心题干，建议先纸笔独立推演，再前往习题册核对分步提示与参考答案。
+- **完整分步解析与全部 12 道练习**：详见独立配套习题册[第 1 章配套习题册（E01-01 ～ E01-12）](../exercises/ex01_problem-definition.md#e01-01)。以下列出首遍阅读必做的 5 道核心题干，建议先纸笔独立推演，再前往习题册核对分步提示与参考答案。
 
 <a id="q-e01-01"></a>
 

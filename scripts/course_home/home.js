@@ -38,6 +38,7 @@
     const aliasMap = {
       chapters_total: ["documents.chapters_zh", "chapters_total", "chapters_zh"],
       exercise_books_total: ["documents.exercise_books_zh", "exercise_books_total"],
+      exercises_total: ["exercises.registered_textbook_exercises", "exercises_total"],
       research_handbooks_total: ["documents.research_handbooks_zh", "research_handbooks_total"],
       svg_pairs_total: ["figures.bilingual_svg_pairs", "svg_pairs_total"],
       svg_arch_pairs_total: ["figures.bilingual_svg_arch_pairs", "svg_arch_pairs_total"],
@@ -49,8 +50,8 @@
         "datasets_benchmarks_active",
       ],
       upstream_locked_repos: ["upstream_and_data.upstream_locked_repos", "upstream_locked_repos"],
-      architecture_exhibits: ["architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
-      architecture_exhibits_total: ["architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
+      architecture_exhibits: ["figures.architecture_exhibits", "architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
+      architecture_exhibits_total: ["figures.architecture_exhibits", "architectures.exhibits_total", "architecture_exhibits_total", "architecture_exhibits"],
     };
 
     const candidates = aliasMap[key] ? [key, ...aliasMap[key]] : [key];
@@ -112,66 +113,93 @@
 
   function buildFallbackTracks(totalChapters) {
     const researchCount =
-      typeof totalChapters === "number" && totalChapters > 0 ? totalChapters : 26;
+      typeof totalChapters === "number" && totalChapters > 0 ? totalChapters : 44;
     return {
       weekend: {
         id: "weekend",
-        label: "⚡ 周末速览（6 站）",
+        label: "⚡ 微调、评测与选型（Track 2）",
         entry: "00a_quickstart.html",
         stops: [
+          "00_overview.html",
           "00a_quickstart.html",
+          "00c_audio-llm-interfaces-metrics.html",
           "01_problem-definition.html",
-          "06_multistream-omni-architectures.html",
-          "09_full-duplex-dialogue.html",
-          "15_evaluation-benchmarks-selection.html",
+          "24_multimodal-sft-offline-preference.html",
+          "27_audio-llm-safety-guardrails.html",
+          "31_eval-principles-anti-shortcuts.html",
           "ecosystem.html",
         ],
       },
       agent: {
         id: "agent",
-        label: "🛠️ Voice Agent 实战（12 站）",
+        label: "🛠️ 零基础与实时 Voice Agent（Track 1）",
         entry: "00a_quickstart.html",
         stops: [
+          "00_overview.html",
           "00a_quickstart.html",
+          "00b_sound-io-and-spectrograms.html",
+          "00c_audio-llm-interfaces-metrics.html",
           "01_problem-definition.html",
-          "02_acoustic-frontends-ssl.html",
-          "03_neural-codecs-tokenizers.html",
-          "04_asr-translation-speaker.html",
-          "05_tts-speech-generation.html",
-          "06_multistream-omni-architectures.html",
-          "09_full-duplex-dialogue.html",
-          "10_voice-agent-engineering.html",
-          "14_streaming-serving-edge.html",
-          "15_evaluation-benchmarks-selection.html",
+          "03_front-end-enhancement-aec-kws-vad.html",
+          "06_streaming-asr-core-algorithms.html",
+          "12_omni-backbone-tmrope-deltanet.html",
+          "17_pluggable-speech-output-codecs.html",
+          "18_full-duplex-16step-webrtc-svad.html",
+          "21_voice-agents-frameworks-edge-cases.html",
+          "22_streaming-serving-quant-rollback.html",
+          "31_eval-principles-anti-shortcuts.html",
           "research/07_capstone_voice_agent_and_omni_sft.html",
         ],
       },
       research: {
         id: "research",
-        label: `🔬 算法深研（${researchCount} 篇）`,
-        entry: "00_math-foundations.html",
+        label: `🔬 全栈算法研究（${researchCount} 篇）`,
+        entry: "00_overview.html",
         stops: [
-          "00_math-foundations.html",
+          "00_overview.html",
+          "00a_quickstart.html",
+          "00b_sound-io-and-spectrograms.html",
+          "00c_audio-llm-interfaces-metrics.html",
           "01_problem-definition.html",
-          "02_acoustic-frontends-ssl.html",
-          "03_neural-codecs-tokenizers.html",
-          "04_asr-translation-speaker.html",
-          "05_tts-speech-generation.html",
-          "06_multistream-omni-architectures.html",
-          "07_audio-understanding-reasoning.html",
-          "08_music-sfx-av-generation.html",
-          "09_full-duplex-dialogue.html",
-          "10_voice-agent-engineering.html",
-          "11_data-engineering-and-multimodal-pretraining.html",
-          "12_multimodal-sft-and-preference.html",
-          "13_audio-reinforcement-learning.html",
-          "14_streaming-serving-edge.html",
-          "15_evaluation-benchmarks-selection.html",
-          "16_safety-watermarking-privacy.html",
-          "17_continuous-and-diffusion-audio-lm.html",
-          "18_spatial-array-enhancement-bridge.html",
-          "19_embodied-av-avatars-gui-agents.html",
-          "20_clinical-neuro-and-scientific-acoustics.html",
+          "02_audio-io-physics-classical-features.html",
+          "03_front-end-enhancement-aec-kws-vad.html",
+          "04_continuous-audio-encoders-alignment.html",
+          "05_self-supervised-speech-audio-ssl.html",
+          "06_streaming-asr-core-algorithms.html",
+          "07_flagship-asr-architectures.html",
+          "08_asr-engineering-alignment-and-st.html",
+          "09_speaker-diarization-tse-avsr.html",
+          "10_general-audio-sed-music-lalm.html",
+          "11_paralinguistics-emotion-asa.html",
+          "12_omni-backbone-tmrope-deltanet.html",
+          "13_omni-thinker-architectures-part1.html",
+          "14_omni-thinker-architectures-part2.html",
+          "15_acoustic-reasoning-long-memory.html",
+          "16_mechanistic-interp-audiosae-steer.html",
+          "17_pluggable-speech-output-codecs.html",
+          "18_full-duplex-16step-webrtc-svad.html",
+          "19_full-duplex-parallel-tdm-continuous.html",
+          "20_full-duplex-bypass-ssm-frontiers.html",
+          "21_voice-agents-frameworks-edge-cases.html",
+          "22_streaming-serving-quant-rollback.html",
+          "23_data-pipelines-omni-pretraining.html",
+          "24_multimodal-sft-offline-preference.html",
+          "25_audio-online-rl-optimizers.html",
+          "26_audio-online-rl-domains.html",
+          "27_audio-llm-safety-guardrails.html",
+          "28_forgery-localization-watermarks.html",
+          "29_corpora-asr-dialects-speaker.html",
+          "30_corpora-understanding-annotations.html",
+          "31_eval-principles-anti-shortcuts.html",
+          "32_benchmarks-tracks-1-2-cases.html",
+          "33_benchmarks-tracks-3-5-cases.html",
+          "34_benchmarks-tracks-6-7-hardcases.html",
+          "35_elective-modern-acoustic-generation.html",
+          "36_elective-music-sfx-av-separation.html",
+          "37_elective-spatial-arrays-avatars-embodied.html",
+          "38_appendix-symbols-math.html",
+          "39_appendix-triage-and-review.html",
+          "40_appendix-advanced-math.html",
         ],
       },
     };
@@ -197,7 +225,7 @@
       const parsed = parseInt((countNode.textContent || "").trim(), 10);
       if (Number.isFinite(parsed) && parsed > 0) return parsed;
     }
-    return 26;
+    return 44;
   }
 
   const HAS_DYNAMIC_TRACKS = Boolean(normalizeDynamicTracks(window.OMNI_SITE_TRACKS));
@@ -207,10 +235,13 @@
 
   const TRACK_ALIASES = {
     sprint: "weekend",
+    tech_lead: "weekend",
     builder: "agent",
+    llm_builder: "agent",
+    zero_ramp: "agent",
     full_research: "research",
-    weekend: "sprint",
-    agent: "builder",
+    weekend: "tech_lead",
+    agent: "llm_builder",
     research: "full_research",
   };
 
@@ -518,7 +549,7 @@
     const raw = String((entry && (entry.volume || entry.id)) || "").trim();
     const m = raw.match(/vol(\d+)/i);
     if (m) return `vol${m[1]}`;
-    return raw || "vol1";
+    return raw || "vol0";
   }
 
   function formatMiB(bytes) {
@@ -685,7 +716,7 @@
         );
         if (vols.length > 0) return shortVolumeKey(vols[0]);
       }
-      return "vol1";
+      return "vol0";
     }
 
     function updateCliCommand() {

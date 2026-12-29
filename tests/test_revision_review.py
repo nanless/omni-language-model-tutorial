@@ -87,19 +87,40 @@ class IndependentCases(TestCase):
             else:
                 self.assertIsNone(card["primary_command"])
                 self.assertIn(card["cli"], card["extension_command"])
-        expected_shared = sum(
-            len(spec.textbook_ids)
+        shared_specs = [
+            spec
             for _, cli in suites()
             for spec in cli.specs
             if len(spec.textbook_ids) > 1
-        )
-        self.assertEqual(sum(c["shared_cli"] for c in cards), expected_shared)
-        shared_groups = Counter(c["cli"] for c in cards if c["shared_cli"])
-        for cli_id, count in shared_groups.items():
-            self.assertGreaterEqual(count, 2, f"shared_cli group {cli_id} has < 2 cards")
-        for key, scenario, field, got, expected in transfer_cases():
+        ]
+        expected_shared = sum(len(spec.textbook_ids) for spec in shared_specs)
+        shared_cards = [c for c in cards if c["shared_cli"]]
+        if is_v3_active(manifest):
+            self.assertEqual(len(shared_cards), len(shared_specs))
+            self.assertEqual({c["cli"] for c in shared_cards}, {spec.id for spec in shared_specs})
+            self.assertEqual(sum(len(c["legacy_case_keys"]) for c in shared_cards), expected_shared)
+            for card in shared_cards:
+                self.assertGreaterEqual(
+                    len(card["legacy_case_keys"]), 2,
+                    f"shared_cli card {card['cli']} has < 2 legacy_case_keys",
+                )
+        else:
+            self.assertEqual(len(shared_cards), expected_shared)
+            shared_groups = Counter(c["cli"] for c in shared_cards)
+            for cli_id, count in shared_groups.items():
+                self.assertGreaterEqual(count, 2, f"shared_cli group {cli_id} has < 2 cards")
+        for case in transfer_cases():
+            key, scenario, field, got, expected = case[:5]
+            atol = case[5] if len(case) >= 6 else None
             with self.subTest(key=key, scenario=scenario, field=field):
-                self.assertAlmostEqual(got, expected, places=9)
+                if atol is None:
+                    self.assertAlmostEqual(got, expected, places=9)
+                elif isinstance(expected, (bool, str)) or isinstance(got, (bool, str)):
+                    self.assertEqual(got, expected)
+                elif atol == 0.0:
+                    self.assertEqual(got, expected)
+                else:
+                    self.assertAlmostEqual(got, expected, delta=atol)
 
     def test_bilingual_exercise_prompts_synced(self):
         manifest = load_manifest()

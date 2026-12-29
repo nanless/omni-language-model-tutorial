@@ -25,9 +25,12 @@ if str(ROOT) not in sys.path:
 from codes.chapters.ch00 import first_omni_lab
 from scripts import build_markdown_helpers as md_helpers
 from scripts import build_site
+from scripts import manifest_utils as mu
 from scripts import portable_figure_report_checks as pfrc
 from scripts import stage_pages
 from scripts import sync_glossary
+
+IS_V3_ACTIVE = mu.is_v3_active()
 
 CJK_FULLWIDTH_RE = sync_glossary.CJK_FULLWIDTH_RE
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
@@ -116,6 +119,25 @@ class TestPhase1AEntryPromises(unittest.TestCase):
 
     def test_readme_ch3_to_6_enum_order_and_ch13_ch16_sec_6_2_links(self) -> None:
         readme_zh = _read_utf8("README.md")
+        if IS_V3_ACTIVE:
+            for token in ("Vol.0", "Vol.1", "Vol.5", "Vol.6", "Vol.8", "PDF_MANIFEST.json"):
+                self.assertIn(token, readme_zh, f"Missing v3 token {token!r} in README.md")
+            for rel in (
+                "chapters/35_elective-modern-acoustic-generation.md",
+                "chapters_en/35_elective-modern-acoustic-generation.md",
+            ):
+                txt = _read_utf8(rel)
+                self.assertIn("17_pluggable-speech-output-codecs.md", txt, rel)
+                self.assertIn("OT-CFM", txt, rel)
+            for rel in (
+                "chapters/22_streaming-serving-quant-rollback.md",
+                "chapters_en/22_streaming-serving-quant-rollback.md",
+            ):
+                txt = _read_utf8(rel)
+                self.assertIn("21_voice-agents-frameworks-edge-cases.md", txt, rel)
+                self.assertIn("04_serving_edge_and_voice_agents.md", txt, rel)
+            return
+
         self.assertIn("（量化、CTC、流匹配与延迟模式）", readme_zh)
         # Ch17 (Continuous/Diffusion) links back to Ch05 OT-CFM; Ch14 links to Ch12/Ch13 & HB-04
         for rel in (
@@ -178,14 +200,21 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         app_a_sec = chapter_section_prefix(app_a)
         for rel in (f"chapters/{app_a_file}", f"chapters_en/{app_a_file}"):
             text = _read_utf8(rel)
-            sec_20_3_idx = text.index(f'<a name="sec-{app_a_sec}-3"></a>')
-            sec_20_4_idx = text.index(f'<a name="sec-{app_a_sec}-4"></a>')
-            sec_20_1_to_2 = text[:sec_20_3_idx]
-            sec_20_3 = text[sec_20_3_idx:sec_20_4_idx]
-            # v2.0 Appendix A §21.1.3 holds the compact 15%–50% replay band and §21.3 delegates 151 terms to docs/glossary.md
-            self.assertRegex(sec_20_1_to_2, r"15%–50%|15%～30%|15–30%", f"{rel} §{app_a_sec}.1.3 missing replay tier")
-            self.assertIn("docs/glossary.md", sec_20_3, f"{rel} §{app_a_sec}.3 missing docs/glossary.md single-source link")
-            self.assertIn("glossary.html", sec_20_3, f"{rel} §{app_a_sec}.3 missing glossary.html link")
+            m3 = re.search(rf'<a\s+(?:name|id)=["\']sec-{app_a_sec}-3["\']\s*>\s*</a>', text)
+            m4 = re.search(rf'<a\s+(?:name|id)=["\']sec-{app_a_sec}-4["\']\s*>\s*</a>', text)
+            self.assertIsNotNone(m3, f"{rel} missing sec-{app_a_sec}-3 anchor")
+            self.assertIsNotNone(m4, f"{rel} missing sec-{app_a_sec}-4 anchor")
+            if IS_V3_ACTIVE:
+                self.assertIn("schema/symbols_ssot.json", text, f"{rel} missing symbols_ssot.json link")
+                self.assertIn("docs/glossary.md", text, f"{rel} missing docs/glossary.md single-source link")
+                self.assertIn("glossary.html", text, f"{rel} missing glossary.html link")
+            else:
+                sec_20_1_to_2 = text[: m3.start()]
+                sec_20_3 = text[m3.start() : m4.start()]
+                # v2.0 Appendix A §21.1.3 holds the compact 15%–50% replay band and §21.3 delegates 151 terms to docs/glossary.md
+                self.assertRegex(sec_20_1_to_2, r"15%–50%|15%～30%|15–30%", f"{rel} §{app_a_sec}.1.3 missing replay tier")
+                self.assertIn("docs/glossary.md", sec_20_3, f"{rel} §{app_a_sec}.3 missing docs/glossary.md single-source link")
+                self.assertIn("glossary.html", sec_20_3, f"{rel} §{app_a_sec}.3 missing glossary.html link")
 
     def test_sync_glossary_check_and_negative_tamper_detection(self) -> None:
         from scripts.manifest_utils import chapter_by_id, load_manifest
@@ -333,10 +362,14 @@ class TestPhase1AGlossaryAndAnchors(unittest.TestCase):
         for rel in (f"chapters/{app_a_file}", f"chapters_en/{app_a_file}"):
             self.assertIn(f"(#sec-{app_a_sec}-5)", "\n".join(_read_utf8(rel).splitlines()[:30]))
         for rel in (f"chapters/{app_c_file}", f"chapters_en/{app_c_file}"):
-            top = "\n".join(_read_utf8(rel).splitlines()[:30])
-            for sec in (f"(#sec-{app_c_sec}-4)", f"(#sec-{app_c_sec}-5)", f"(#sec-{app_c_sec}-7)"):
-                self.assertIn(sec, top)
-            self.assertIn(f"sec-{app_c_sec}-6", anchor_map[rel])
+            if IS_V3_ACTIVE:
+                for idx in range(1, 7):
+                    self.assertIn(f"sec-c-{idx}", anchor_map[rel], f"{rel} missing Appendix C anchor sec-c-{idx}")
+            else:
+                top = "\n".join(_read_utf8(rel).splitlines()[:30])
+                for sec in (f"(#sec-{app_c_sec}-4)", f"(#sec-{app_c_sec}-5)", f"(#sec-{app_c_sec}-7)"):
+                    self.assertIn(sec, top)
+                self.assertIn(f"sec-{app_c_sec}-6", anchor_map[rel])
 
         broken: list[str] = []
         for rel in targets:
@@ -401,7 +434,7 @@ class TestPhase1AOrderedListRendering(unittest.TestCase):
         self.assertLess(ol_end, math_pos, f"Column-0 display math was swallowed inside <ol>:\n{html}")
 
     def test_zero_ol_start_ge_2_and_zero_mangled_fences_in_built_sites(self) -> None:
-        ol_hits: list[str] = []
+        ol_hits_by_site: dict[str, list[str]] = {"site": [], "site_en": []}
         fence_hits: list[str] = []
         for site_dir in ("site", "site_en"):
             base = ROOT / site_dir
@@ -412,14 +445,29 @@ class TestPhase1AOrderedListRendering(unittest.TestCase):
                 content = html_file.read_text(encoding="utf-8")
                 rel = html_file.relative_to(ROOT).as_posix()
                 for m in OL_SPLIT_RE.finditer(content):
-                    ol_hits.append(f"{rel}: {m.group(0)}")
+                    ol_hits_by_site[site_dir].append(f"{rel}: {m.group(0)}")
                 if MANGLED_FENCE_RE.search(content):
                     fence_hits.append(rel)
 
+        self.assertEqual(fence_hits, [], f"Found mangled code fences in: {fence_hits}")
+        if IS_V3_ACTIVE:
+            # In v3.0, anchor-separated core exercise prompts (`<a id="q-eXX-YY"></a>`) intentionally continue
+            # numbered lists via `<ol start="N">`; enforce exact ZH/EN parity so no one-sided list corruption occurs.
+            self.assertEqual(
+                len(ol_hits_by_site["site"]),
+                len(ol_hits_by_site["site_en"]),
+                f"ZH/EN `<ol start>=2` count diverged: zh={len(ol_hits_by_site['site'])}, en={len(ol_hits_by_site['site_en'])}",
+            )
+            for site_dir in ("site", "site_en"):
+                ex37 = _read_utf8(f"{site_dir}/ex37_elective-spatial-arrays-avatars-embodied.html")
+                e09_span = ex37[ex37.index('id="e37-09"') : ex37.index('id="e37-10"')]
+                self.assertNotIn("<pre><code>", e09_span, f"Unexpected <pre><code> leak in {site_dir} E37-09")
+            return
+
+        ol_hits = ol_hits_by_site["site"] + ol_hits_by_site["site_en"]
         # Verify built sites have zero mangled code fences; allow intentional continuation <ol start="2">
         # only where Markdown split lists remain bounded (<= 3 per site), and check E18-09 in ex18 workbook.
         self.assertLessEqual(len(ol_hits), 6, f"Excessive split ordered lists (`<ol start>=2`) in: {ol_hits}")
-        self.assertEqual(fence_hits, [], f"Found mangled code fences in: {fence_hits}")
 
         # Verify Ch18 E18-09 Final Answer (in ex18 workbook under v2.0) has no accidental <pre><code> leak
         for site_dir in ("site", "site_en"):

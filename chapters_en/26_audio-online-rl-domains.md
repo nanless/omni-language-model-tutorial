@@ -566,7 +566,7 @@ Before committing multi-node compute, pass every audio RL pipeline sequentially 
 > .venv/bin/python codes/toys/toy15_audio_zoom_and_mgrd_rl.py --verify && .venv/bin/python codes/toys/toy15_audio_zoom_and_mgrd_rl.py --break no_mgrd_gate
 > ```
 >
-> Complete derivations, non-circular unit tests, and capstone **`CAP-26`** reside in `Vol.7` standalone workbook `ex26`; the remaining 26 structured recipes from the 42-paper landscape live in `Vol.8` [`HB-03`](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md).
+> Complete derivations, non-circular unit tests, and capstone **`CAP-26`** reside in `Vol.7` standalone workbook `ex26`; the remaining 26 structured recipes from the 42-paper landscape live in `Vol.8` [`HB-03`](../codes/chapters/ch00/research_en/03_training_sft_and_rl_recipes.md#sec-7).
 
 <div id="q-e26-01"></div>
 

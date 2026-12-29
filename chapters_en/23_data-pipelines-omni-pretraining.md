@@ -260,6 +260,10 @@ The table below reconciles all **eight flagship systems** (`Qwen2.5/3-Omni`, `St
 | **`Spirit LM`** (`2402.05755`) | `HuBERT` discrete speech units (Expressive variant adds pitch and style) + `Llama-2-7B` word-level interleaving | Warm-start from text `Llama-2-7B`, expand speech vocabulary, run interleaved full-parameter continual pretraining | Unified shared-vocabulary next-token CE | Mix of text-only, speech-only, and word-aligned interleaved audio-text | Pioneered word-level audio-text interleaving and validated text-backbone warm-start efficiency |
 | **`Moshi`** (`2410.00037`) | `Mimi` `12.5 Hz × 8` codebooks + `Helium-7B` backbone + lightweight parallel Depth Transformer | Pretrain `Helium` on `2.1T` text → Stage 1 `50%` text replay + unsupervised audio → Stage 2 dual-track full-duplex dialogue tuning | Inner-monologue text CE + weighted semantic/acoustic CE (`100:1` semantic boost in Stage 3; see Vol.3 Chapter 19 §19.1.4) | **`7,000,000 h`** (`7M h`) audio + **`50%` text replay** + synthetic and real dual-track calls | Validated inner-monologue text guidance and 50% text replay in native full-duplex continual pretraining |
 
+![Figure 23-6: Five-stage omni-modal training roadmap — six-step data cleaning entry, progressive module unfreeze matrix, and per-stage data mix](../figures_en/fig122_concept_five_stage_training.png)
+
+*Figure 23-6 summarizes the five-stage omni-modal training schedule: the top gate connects six-stage curation (~`36%` clean retention with leak-free packing), while the bottom matrix maps frozen versus trainable modules and text-audio ratios across `S1` alignment, `S2` `50%` text-replay interleaving, `S3` speech-head pretraining, `S4` multimodal SFT, and `S5` preference RL.*
+
 <a name="sec-23-2-3"></a>
 
 ### 23.2.3 Temperature-Scaled Domain Mixing, `50%` Text-Replay ODE, and `Sim-09` Lab
@@ -302,9 +306,9 @@ $$
 
 Here, $\mathrm{Acc}_{\mathrm{txt}}(\rho_{\mathrm{txt}})$ and $\mathrm{Acc}_{\mathrm{aud}}(\rho_{\mathrm{txt}})$ denote post-pretraining text and audio accuracies respectively, and $\rho_{\mathrm{txt}}^{*}$ represents the replay ratio maximizing their harmonic mean. In a 1,000-step replay simulation (text baseline `78.0%`), zero replay ($\rho_{\mathrm{txt}} = 0$) collapses text by `43.7 pp` to `34.4%` ($H_{\mathrm{bi}} = 49.0\%$). Holding replay at **`50%–55%`** stabilizes text at `64.5%–66.3%` and audio at `76.1%–78.2%`, forming a broad **`70.7%–70.9%`** plateau matching the production recipes of `Moshi` (`50%`) and `MiMo-Audio` (`52%`). When a product requires strict zero text degradation, switch from unfrozen tug-of-war to Chapter 24's MoLoRA routing or self-generated distillation.
 
-![Figure 23-6: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee](../figures_en/fig55_ch11_multistage_curriculum_mix.png)
+![Figure 23-7: Temperature-scaled multi-domain mixing shares, rare-dialect oversampling multipliers, and text-replay anti-forgetting Pareto knee](../figures_en/fig55_ch11_multistage_curriculum_mix.png)
 
-*Figure 23-6 (left) plots domain weights and tail oversampling across $T_{\mathrm{mix}}$. On the right, the bimodal harmonic mean forms a smooth plateau across the green `0.45–0.60` band (peaking at `70.9%` at $\rho_{\mathrm{txt}} = 0.55$), while the top purple dotted line marks the frozen-backbone zero-drift baseline.*
+*Figure 23-7 (left) plots domain weights and tail oversampling across $T_{\mathrm{mix}}$. On the right, the bimodal harmonic mean forms a smooth plateau across the green `0.45–0.60` band (peaking at `70.9%` at $\rho_{\mathrm{txt}} = 0.55$), while the top purple dotted line marks the frozen-backbone zero-drift baseline.*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim09_data_mix_replay.html?embed=1&amp;lang=en" data-sim-title="Sim-09 Interactive Micro-Simulator: Temperature-Scaled Mixing and Text-Replay Anti-Forgetting Lab">
   <div class="sim-embed-bar">
@@ -374,9 +378,9 @@ Here, $\mathbf{p}_i = (t_i, h_i, w_i)$ denotes the 3D rotary coordinate tuple of
 - **Exact attention-pair count**: Global causal attention holds $10 \times 11 / 2 = \mathbf{55}$ pairs, whereas valid block-diagonal pairs equal only $4 \times 5 / 2 + 6 \times 7 / 2 = 10 + 21 = \mathbf{31}$. Omitting `cu_seqlens` leaks **`24`** illegal cross-sample attention pairs (`43.6%` of all pairs).
 - **3D TMRoPE boundary reset check**: After sample 1's video frame advances the clock to `1`, a proper boundary reset zeroes sample 2's opening audio token (global index `4`) back to **`[0, 0, 0]`**, matching unpacked standalone execution to double-precision accuracy (`< 10^{-12}` difference) with zero contamination. Leaving both `cu_seqlens` and resets off drifts sample 2's origin to **`[1, 1, 1]`** and spikes maximum attention output error to **`1.947`**.
 
-![Figure 23-7: Padding-free sequence packing and cu_seqlens block-diagonal causal attention mask preventing cross-sample leakage](../figures_en/fig148_concept_packing_block_diag_mask.png)
+![Figure 23-8: Padding-free sequence packing and cu_seqlens block-diagonal causal attention mask preventing cross-sample leakage](../figures_en/fig148_concept_packing_block_diag_mask.png)
 
-*Figure 23-7 (left) contrasts padded batch waste against compact `cu_seqlens` packing; on the right, block-diagonal masking fills cross-sample regions with $-\infty$ to block contamination completely.*
+*Figure 23-8 (left) contrasts padded batch waste against compact `cu_seqlens` packing; on the right, block-diagonal masking fills cross-sample regions with $-\infty$ to block contamination completely.*
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim21_token_packing_mask_formats.html?embed=1&amp;tab=packing&amp;lang=en" data-sim-title="Sim-21 Interactive Micro-Simulator: Variable-Length Packing, cu_seqlens Block-Diagonal Mask, and 3D TMRoPE Reset">
   <div class="sim-embed-bar">
@@ -419,9 +423,9 @@ The matrix below exposes the audio-specific distributed traps that separate `FSD
 | **`PyTorch FSDP2`** (`fully_shard` `DTensor`) | **Per-parameter native 1D `DTensor` sharding** (`reshard_after_forward=False` recovers ZeRO-2 per layer) | `2P` or `3P` (per-layer control) | Replaces legacy giant `FlatParameter` flattening: (1) zero memory fragmentation under mixed freeze/unfreeze or LoRA; (2) **composes natively with Context Parallel (`CP`) and Tensor Parallel (`TP`) on 2D/3D `DeviceMesh`**; (3) async Distributed Checkpoint (`DCP`) supports cross-world-size resharding (e.g., 8 GPUs to 4) | Default for modern long-audio pretraining, 2D parallelism, and async RL |
 | **`Megatron-Core` (`TP + EP`)** | Tensor sharding + Expert Parallelism (`EP`) | Intra-node NVLink AllReduce + cross-node All-to-All | Sparse MoE models like `Qwen3-Omni 30B-A3B` require `EP` to avoid fetching inactive experts; pair with load-balancing auxiliary loss to avoid single-rank expert OOM | Multi-node `8×A800+` large-scale MoE pretraining |
 
-![Figure 23-8: Full-stack dual-track audio curation, G33 variable-length packing with 3D TMRoPE reset, and FSDP2 multi-GPU pretraining architecture](../figures_en/svg/svg_v3_v4_01_data_pipeline_packing_fsdp2.svg)
+![Figure 23-9: Full-stack dual-track audio curation, G33 variable-length packing with 3D TMRoPE reset, and FSDP2 multi-GPU pretraining architecture](../figures_en/svg/svg_v3_v4_01_data_pipeline_packing_fsdp2.svg)
 
-*Figure 23-8 links the entire chapter end-to-end: top-left splits Track-T and Track-S through `JIT-17`, top-right packs streams with `cu_seqlens` and resets 3D TMRoPE, and the bottom tier coordinates `FSDP2` per-parameter sharding with `Ulysses` ($n_{\mathrm{kv}} \ge P$) and `Ring` long-context parallelism.*
+*Figure 23-9 links the entire chapter end-to-end: top-left splits Track-T and Track-S through `JIT-17`, top-right packs streams with `cu_seqlens` and resets 3D TMRoPE, and the bottom tier coordinates `FSDP2` per-parameter sharding with `Ulysses` ($n_{\mathrm{kv}} \ge P$) and `Ring` long-context parallelism.*
 
 **(2) Why 30-Minute Audio Always OOMs a Single GPU: `Ulysses` vs. `Ring Attention` Accounting**
 

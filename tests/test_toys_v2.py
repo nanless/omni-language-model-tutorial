@@ -283,35 +283,71 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         )
         self.assertEqual(p_prog.returncode, 0, p_prog.stderr)
         prog = json.loads(p_prog.stdout)
-        self.assertGreaterEqual(prog["total"], 48)
         self.assertEqual(prog["passed"] + prog["incomplete"] + prog["failed"], prog["total"])
 
-        # check E06-02 transparently maps current ID to physical code_pkg=ch04
-        p_e06 = subprocess.run(
-            [sys.executable, str(OMNI_LAB), "check", "E06-02", "--json"],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertIn(p_e06.returncode, (0, 1), p_e06.stderr)
-        e06_json = json.loads(p_e06.stdout)
-        self.assertIn("E06-02", e06_json)
-        self.assertEqual(e06_json["E06-02"]["todo_fn"], "todo_e04_02_delay_grid_and_causality")
+        v3_active = manifest_utils.is_v3_active(manifest_utils.load_manifest(REPO_ROOT))
+        if v3_active:
+            self.assertGreaterEqual(prog["total"], 2)
+            reg_path = REPO_ROOT / "schema" / "exercise_registry_v3.json"
+            reg = json.loads(reg_path.read_text(encoding="utf-8"))
+            self.assertEqual(reg["counts"]["student_tasks_mapped"], 48)
 
-        # check ch12 isolates E12-* tasks from shared code_pkg=ch10 (which also holds E13-01)
-        p_ch12 = subprocess.run(
-            [sys.executable, str(OMNI_LAB), "check", "ch12", "--json"],
-            cwd=REPO_ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertIn(p_ch12.returncode, (0, 1), p_ch12.stderr)
-        ch12_keys = set(json.loads(p_ch12.stdout).keys())
-        self.assertEqual(ch12_keys, {"E12-02", "E12-08"})
+            # Verify chapter-scoped student check on active v3 chapter ch01 (E01-02, E01-04)
+            p_ch01 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "ch01", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertIn(p_ch01.returncode, (0, 1), p_ch01.stderr)
+            ch01_json = json.loads(p_ch01.stdout)
+            self.assertEqual(set(ch01_json.keys()), {"E01-02", "E01-04"})
+            self.assertEqual(ch01_json["E01-02"]["todo_fn"], "todo_e01_02_rate_ladder")
+
+            # Verify fail-closed JSON contract when querying an exercise ID with no active chapter TODO stub
+            p_e06 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "E06-02", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p_e06.returncode, 2, p_e06.stderr)
+            e06_json = json.loads(p_e06.stdout)
+            self.assertFalse(e06_json["ok"])
+            self.assertIn("E06-02", e06_json["not_student_tasks"])
+        else:
+            self.assertGreaterEqual(prog["total"], 48)
+
+            # check E06-02 transparently maps current ID to physical code_pkg=ch04
+            p_e06 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "E06-02", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertIn(p_e06.returncode, (0, 1), p_e06.stderr)
+            e06_json = json.loads(p_e06.stdout)
+            self.assertIn("E06-02", e06_json)
+            self.assertEqual(e06_json["E06-02"]["todo_fn"], "todo_e04_02_delay_grid_and_causality")
+
+            # check ch12 isolates E12-* tasks from shared code_pkg=ch10 (which also holds E13-01)
+            p_ch12 = subprocess.run(
+                [sys.executable, str(OMNI_LAB), "check", "ch12", "--json"],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertIn(p_ch12.returncode, (0, 1), p_ch12.stderr)
+            ch12_keys = set(json.loads(p_ch12.stdout).keys())
+            self.assertEqual(ch12_keys, {"E12-02", "E12-08"})
 
         # workshop list
         p_ws = subprocess.run(
@@ -323,7 +359,10 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
             check=False,
         )
         self.assertEqual(p_ws.returncode, 0, p_ws.stderr)
-        self.assertIn("workshops", json.loads(p_ws.stdout))
+        ws_payload = json.loads(p_ws.stdout)
+        self.assertIn("workshops", ws_payload)
+        if v3_active:
+            self.assertEqual(len(ws_payload["workshops"]), 5)
 
         # Legacy subcommands remain 100% compatible: list / labs / run / audio
         for cmd in (

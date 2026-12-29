@@ -709,7 +709,7 @@ $$
 
 12. **`E35-12`（`VRPO` 琴生上界与偶对称失效）**：① 取 $\Delta = 0.5,\ \beta_{\mathrm{DPO}} = 0.5$，对比标准差 `2.0` 与降噪 `4×` 后的式 `(35-24)` 琴生上界；② 构造关于 $\tau_{\mathrm{rev}} = 0.5$ 偶对称的目标，证明镜像配对致 $\rho = +1$ 且方差翻倍。
 
-> **跨章接力棒**：至此，本章完成了全书现代声学生成（AR TTS、OT-CFM、少步蒸馏、声码器、连续潜空间 LM 与块离散扩散）的唯一数学 SSOT 闭环。若需回查 Thinker→Talker 六类解耦接口与因果环形拼接细节，请回看[第 17 章](17_pluggable-speech-output-codecs.md)；若需将四维发声奖励与 `FlowTTS-GRPO` 接入大规模在线强化学习流水线，请衔接[第 25–26 章](26_audio-online-rl-domains.md#sec-26-5)；若需查阅全书各声学生成模型的实时版本快照与四层许可矩阵，请检索课程站 [`ecosystem.html`](../site/ecosystem.html#tab-sota) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)。
+> **跨章接力棒**：至此，本章完成了全书现代声学生成（AR TTS、OT-CFM、少步蒸馏、声码器、连续潜空间 LM 与块离散扩散）的唯一数学 SSOT 闭环。若需回查 Thinker→Talker 六类解耦接口与因果环形拼接细节，请回看[第 17 章](17_pluggable-speech-output-codecs.md)；若需将四维发声奖励与 `FlowTTS-GRPO` 接入大规模在线强化学习流水线，请衔接[第 25–26 章](26_audio-online-rl-domains.md#sec-26-5)；若需查阅全书各声学生成模型的实时版本快照与四层许可矩阵，请检索课程站 [`ecosystem.html`](../site/ecosystem.html#tab-sota) 与 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)。
 
 ## 延伸阅读与核心文献
 

@@ -376,6 +376,10 @@ Once an encoder produces continuous features $\mathbf{H}_a \in \mathbb{R}^{B \ti
 
 Start with a concrete memory budget. Consider a 32-layer BF16 LLM with grouped-query attention ($H_{\mathrm{kv}} = 8$, head dimension $d_h = 128$), where each token consumes $32 \times 2 \times 8 \times 128 \times 2\ \mathrm{B} = 131{,}072\ \mathrm{B} = \mathbf{128\ KiB}$ of KV cache. Given a **`10 min` (`600 s`) recording** plus `128` text prompt tokens, prepending raw `50 Hz` encoder features (`30,000` steps) straight into the LLM costs **`3,766.0 MiB`** of backbone KV cache for one stream alone and `9.08 × 10⁸` self-attention pairs. To tame that memory wall, practitioners rely on five adapter families.
 
+![Figure 95: Tensor-shape and frame-rate compression chain from raw 16 kHz waveform to LLM tokens](../figures_en/fig95_concept_waveform_to_llm_chain.png)
+
+*Figure 95 traces a `10 s`, `16 kHz` clip across six stages: `160,000` raw samples compress through STFT, Log-Mel, a `50 Hz` encoder, and a `4×` cross-modal projector into `125` tokens (`12.5 Hz`), achieving `1,280×` length compression and cutting quadratic attention cost by six orders of magnitude.*
+
 **Families 1 and 2 — Fixed-Clock Workhorses: Frame-Stacking MLP and Strictly Causal Strided Conv1D**. A frame-stacking MLP (such as SLAM-ASR `arXiv:2402.08846` with $r = 5$, or Voxtral Realtime `arXiv:2602.11298` with $r = 4$) concatenates $r$ consecutive frames along the channel axis into $r d_a$ dimensions and applies a two-layer MLP to reach $d_{\mathrm{llm}}$, preserving every bit of information with maximally regular memory access. A strided 1D convolution uses a kernel wider than its stride (e.g., $k = 5, r = 4$) to blend frame boundaries smoothly without slicing short consonants; setting left padding $p_L = k - 1$ and right padding $p_R = 0$ keeps it strictly causal:
 
 $$
@@ -455,6 +459,10 @@ The table below compiles the complete compute and memory ledger for a **10-minut
 | **3. Window Q-Former (`W=17`)** | `1,765` (`2.94 Hz`) | `3.58 × 10⁶` | `253.3×` | `236.6` |
 | **4. CIF / C-Former (adaptive)** | `2,100` (`~3.5 Hz`) | `4.96 × 10⁶` | `182.9×` | `278.5` |
 | **5. Gated XATTN (`12.5 Hz` external)** | `7,500` (`0` prefix) | **`9.76 × 10⁵`** | **`929.7×`** | **`16.0 + 234.4 = 250.4`** (backbone + 8 cross layers) |
+
+![Figure 97: Topology comparison of five continuous audio-to-LLM cross-modal adapters on a shared anchor](../figures_en/fig97_concept_five_adapters.png)
+
+*Figure 97 benchmarks all five adapters on the same `10 s` (`500`-frame, `50 Hz`) encoder sequence: frame-stacking MLP and strided Conv1D output `125` fixed-rate steps, windowed Q-Former and CIF shrink to roughly `25–30` tokens, and gated cross-attention injects audio externally with zero prefix tokens.*
 
 ![Figure 12: Per-minute token compression and quadratic attention savings across seven audio prefix projectors relative to raw 50 Hz](../figures_en/fig12_ch02_projector_compression.png)
 

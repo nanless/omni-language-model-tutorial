@@ -2,7 +2,7 @@
 
 [English](#english) · [回到课程站导读](../chapters/00_overview.md) · 交互检索版：[中文](../site/glossary.html) / [English](../site_en/glossary.html)
 
-> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》26 篇主文档（导读、入门前哨、第 0～20 章及附录 A/B/C，信息截止 `2026-12-25`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（第 21 章）](../chapters/21_appendix-symbols-math.md#sec-21-3)。
+> **收录规模与覆盖范围**：本术语表共收录全书 **151 个**核心专业术语（满足 $\ge 120$ 规范门槛），完整覆盖《全模态与语音语言模型教程》全书九卷主文档与附录（信息截止 `2026-12-25`）。每条术语统一提供**中文规范译名**、**英文规范全称与简称**、**一句话精确定义**以及**全书首次出现/主讲章节**；跨学科数学符号约定与跨仓库张量轴序桥接请同步查阅[附录 A（§A.1–§A.6）](../chapters/38_appendix-symbols-math.md#sec-38-6)。
 
 ## 主题分组快速导航
 
@@ -316,7 +316,7 @@ This bilingual glossary catalogs **151 core technical terms** across all 26 chap
 
 Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).
 
-For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §21.3](../chapters_en/21_appendix-symbols-math.md#sec-21-3).
+For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A (§A.1–§A.6)](../chapters_en/38_appendix-symbols-math.md#sec-38-6).
 
 <a id="en-az-index"></a>
 

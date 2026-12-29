@@ -26,6 +26,9 @@
       var c = u.charCodeAt(i);
       if (c <= 0x1f || c === 0x7f) return false;
     }
+    if (u.indexOf("//") === 0 || u.indexOf("\\\\") === 0 || u.indexOf("/\\") === 0) {
+      return false;
+    }
     var low = u.toLowerCase();
     if (
       low.indexOf("javascript:") === 0 ||
@@ -238,34 +241,93 @@
     }
   };
 
+  var DATASET_RAW_TRACK_TO_CANONICAL = {
+    "T1_asr_multilingual": "track_1",
+    "T2_frontend_meeting_sv_avsr": "track_1",
+    "track_1_asr_meeting_sv": "track_1",
+    "track_1": "track_1",
+    "T3_audio_events_music_av": "track_2",
+    "track_2_general_audio_paraling": "track_2",
+    "track_2": "track_2",
+    "track_3_reasoning_long_av": "track_3",
+    "track_3": "track_3",
+    "T4_paralinguistics_duplex_dialog": "track_4",
+    "track_4_spoken_dialog_agent": "track_4",
+    "track_4": "track_4",
+    "track_5_full_duplex": "track_5",
+    "track_5": "track_5",
+    "T6_safety_spoof_clinical": "track_6",
+    "track_6_safety_halluc_spoof": "track_6",
+    "track_6": "track_6",
+    "T5_tts_codec_mos": "track_7",
+    "track_7_tts_codec_enhancement": "track_7",
+    "track_7": "track_7"
+  };
+
+  var DATASET_TRACK_LABELS = {
+    track_1: { zh: "Track 1 · ASR、多语、会议与声学前端", en: "Track 1 · ASR, Multilingual, Meeting & Front-End" },
+    track_2: { zh: "Track 2 · 通用音频、声学事件与副语言", en: "Track 2 · General Audio, Events & Paralinguistics" },
+    track_3: { zh: "Track 3 · 听觉推理、长音频与多模态理解", en: "Track 3 · Audio Reasoning, Long-Audio & Multimodal" },
+    track_4: { zh: "Track 4 · 口语对话、副语言语料与语音智能体", en: "Track 4 · Spoken Dialogue, Paralinguistics & Voice Agents" },
+    track_5: { zh: "Track 5 · 全双工实时交互与打断", en: "Track 5 · Full-Duplex Interaction & Turn-Taking" },
+    track_6: { zh: "Track 6 · 安全、幻觉、防伪与临床无障碍", en: "Track 6 · Safety, Hallucination, Anti-Spoof & Clinical" },
+    track_7: { zh: "Track 7 · 语音合成、神经编解码与语音增强", en: "Track 7 · TTS, Neural Codecs & Speech Enhancement" }
+  };
+
+  function normalizeDatasetTrackId(rawTrack) {
+    var s = String(rawTrack || "").trim();
+    if (!s) return "";
+    if (DATASET_RAW_TRACK_TO_CANONICAL[s]) return DATASET_RAW_TRACK_TO_CANONICAL[s];
+    var low = s.toLowerCase();
+    if (DATASET_RAW_TRACK_TO_CANONICAL[low]) return DATASET_RAW_TRACK_TO_CANONICAL[low];
+    var mNum = low.match(/^(?:track[\s_\-]?|t[\s_\-]?)?([1-7])(?:\b|_)/);
+    if (mNum) return "track_" + mNum[1];
+    return s;
+  }
+
   function filterDatasetsBenchmarks(items, filters) {
     var list = extractDatasetsItems(items);
     var f = filters && typeof filters === "object" ? filters : {};
+    var includeInactive = Boolean(f.includeInactive);
     var q = norm(f.query || "");
+    var qTokens = q ? q.split(/\s+/).filter(Boolean) : [];
     var typeF = String(f.type || "ALL").toLowerCase();
-    var trackF = String(f.track || "ALL");
+    var trackRawF = String(f.track || "ALL").trim();
+    var trackCanonF = trackRawF === "ALL" ? "ALL" : normalizeDatasetTrackId(trackRawF);
     var licF = String(f.license || "ALL").toLowerCase();
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var it = list[i];
       if (!it || typeof it !== "object") continue;
+      if (!includeInactive && (it.active === false || norm(it.status) === "retracted_tombstone")) continue;
       var itType = norm(it.type || it.kind || (String(it.id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
       if (typeF !== "all" && itType !== typeF) continue;
-      var itTrack = String(it.track || it.domain || "");
-      if (trackF !== "ALL" && itTrack !== trackF) continue;
-      var itLight = norm(it.license_light || it.light || "");
+      var itRawTrack = String(it.track || it.domain || "");
+      var itTrackId = String(it.track_id || normalizeDatasetTrackId(itRawTrack));
+      if (trackRawF !== "ALL" && itRawTrack !== trackRawF && itTrackId !== trackCanonF) continue;
+      var itLight = norm(it.license_light || it.license_traffic_light || it.light || "");
       if (licF !== "all" && itLight !== licF) continue;
-      if (q) {
+      if (qTokens.length) {
+        var recipesStr = Array.isArray(it.eval_recipes) ? it.eval_recipes.join(" ") : String(it.eval_recipes || "");
         var blob = norm([
           it.id, it.name, it.name_zh, it.name_en,
+          it.kind, it.type, it.task,
           it.finding_zh, it.finding_en,
           it.desc_zh, it.desc_en, it.plain_zh, it.plain_en,
           it.summary_zh, it.summary_en,
-          it.tombstone_reason, it.status, it.catalog_origin,
-          it.languages, it.scale, it.track, it.domain,
-          it.metrics, it.license, it.arxiv_id, it.arxiv, it.chapter_ref
+          it.tombstone_reason, it.status, it.catalog_origin, it.tier,
+          it.languages, it.scale, it.track, it.track_id, it.track_label, it.domain,
+          it.metrics, it.license, it.license_light, it.license_traffic_light,
+          it.arxiv_id, it.arxiv, it.book_chapter, it.chapter_ref, recipesStr
         ].join(" "));
-        if (blob.indexOf(q) === -1) continue;
+        var allMatched = true;
+        for (var qt = 0; qt < qTokens.length; qt++) {
+          if (blob.indexOf(qTokens[qt]) === -1) {
+            allMatched = false;
+            break;
+          }
+        }
+        if (!allMatched) continue;
       }
       out.push(it);
     }
@@ -719,6 +781,8 @@
       filterExtendedCatalog: filterExtendedCatalog,
       filterDatasetsBenchmarks: filterDatasetsBenchmarks,
       extractDatasetsItems: extractDatasetsItems,
+      normalizeDatasetTrackId: normalizeDatasetTrackId,
+      DATASET_TRACK_LABELS: DATASET_TRACK_LABELS,
       CHAPTER_LINK_ALIASES: CHAPTER_LINK_ALIASES,
       GPU_SKU_PROFILES: GPU_SKU_PROFILES,
       WIZARD_RECIPES: WIZARD_RECIPES
@@ -753,7 +817,15 @@
 
   var HAS_OPS_PANEL = Boolean(doc.querySelector('section[data-eco-panel="tab-ops"]'));
   var SIXTH_TAB_ID = HAS_OPS_PANEL ? "tab-ops" : "tab-repos";
-  var DS_ITEMS = extractDatasetsItems(data.datasets_benchmarks);
+  var DS_RAW_ITEMS = extractDatasetsItems(data.datasets_benchmarks);
+  var DS_ITEMS = filterDatasetsBenchmarks(DS_RAW_ITEMS, { type: "ALL", track: "ALL", license: "ALL", query: "" });
+  var DS_CORPORA_COUNT = 0;
+  var DS_BENCHMARKS_COUNT = 0;
+  for (var dci = 0; dci < DS_ITEMS.length; dci++) {
+    var dck = norm(DS_ITEMS[dci].type || DS_ITEMS[dci].kind || (String(DS_ITEMS[dci].id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
+    if (dck === "benchmark") DS_BENCHMARKS_COUNT++;
+    else DS_CORPORA_COUNT++;
+  }
   var HAS_DATASETS_TAB = DS_ITEMS.length > 0;
 
   var TABS_META = [
@@ -767,8 +839,8 @@
   if (HAS_DATASETS_TAB) {
     TABS_META.splice(3, 0, {
       id: "tab-datasets",
-      zh: "3b. 🗂️ 语料与基准库 (" + DS_ITEMS.length + ")",
-      en: "3b. 🗂️ Datasets & Benchmarks (" + DS_ITEMS.length + ")"
+      zh: "3b. 语料与基准秒搜 (" + DS_ITEMS.length + ")",
+      en: "3b. Datasets & Benchmarks (" + DS_ITEMS.length + ")"
     });
   }
 
@@ -828,14 +900,21 @@
       tcoCapSummary: function (nodes, capMins, u, note) {
         return "需 " + nodes + " 节点 · 在 " + u + "% 潮汐利用率下月理论承载 ~" + Math.round(capMins / 10000) + " 万分钟 · " + note;
       },
-      dsTitle: "全书语料与评测基准秒搜台",
-      dsSearchPh: "搜索编号、名称、语种、任务、指标或 arXiv（支持输入 B46 查看墓碑合并去向）…",
-      dsTypes: [["ALL", "全部类型"], ["corpus", "语料库 (D)"], ["benchmark", "评测基准 (B)"]],
-      dsAllTracks: "全部赛道",
-      dsLicenses: [["ALL", "全部许可"], ["green", "绿灯 · 商用友好"], ["yellow", "黄灯 · 需核查条款"], ["red", "红灯 · 仅限非商"]],
-      dsCols: ["编号", "类型", "名称与白话定位", "规模与语种", "赛道", "许可", "章节"],
-      dsStatus: function (shown, total) { return "命中 " + shown + " / " + total + " 项活跃语料与基准"; },
-      dsB46Tombstone: "提示：原编号 B46 已在 3.0 语料基准去重审计中标记为墓碑并合并入对应现役主基准，不再重复计入活跃总数。",
+      dsTitle: "语料与评测基准秒搜",
+      dsSubtitle: function (total, corp, bench, tombs) {
+        return "共收录 " + total + " 项活跃条目（" + corp + " 语料 + " + bench + " 基准" + (tombs > 0 ? "；另含 " + tombs + " 项撤稿墓碑 B46 不计入活跃总数" : "") + "），支持按 ID / 名称 / 任务 / 语种 / 许可 / CLI 题号毫秒级检索。";
+      },
+      dsSearchPh: "秒搜 ID、名称、任务、语种、许可、arXiv 或 CLI 题号（如 D01 / B01 / YODAS / MMAU / CC0 / Q-01 / B46）…",
+      dsTypes: [["ALL", "全部 (" + DS_ITEMS.length + ")"], ["corpus", "语料 (" + DS_CORPORA_COUNT + ")"], ["benchmark", "基准 (" + DS_BENCHMARKS_COUNT + ")"]],
+      dsAllTracks: "全部赛道（Track 1–7）",
+      dsLicenses: [["ALL", "全部许可"], ["green", "绿灯 · 商用友好"], ["yellow", "黄灯 · 需核查条款"], ["red", "红灯 · 仅限非商/门控"]],
+      dsCols: ["编号", "类型", "名称与定位", "任务 / 语种 / arXiv", "赛道 (Track 1–7)", "许可红绿灯", "出处"],
+      dsStatus: function (shown, total, corpShown, benchShown) {
+        return "命中 " + shown + " / " + total + " 项活跃条目（语料 " + corpShown + " · 基准 " + benchShown + "）";
+      },
+      dsEmptyHint: "未命中匹配条目，请尝试放宽关键词或重置类型/赛道/许可筛选。",
+      dsResetBtn: "重置筛选",
+      dsB46Tombstone: "提示：原编号 B46（Real-Time Audio Tool Bench）因 ICLR 2027 撤回投稿已标记为墓碑槽位，不计入 269 项活跃总数（144 语料 + 125 基准）。",
       videoToggle: "开启实时 1 FPS 视频 / 屏幕共享",
       haToggle: "自建计入双卡 HA 冗余（+$3,600/月）",
       beHeading: "自建双卡 HA 盈亏平衡线（月通话分钟数 M*）",
@@ -934,13 +1013,20 @@
         return nodes + " node(s) · ~" + Math.round(capMins / 1000) + "k min/mo capacity at " + u + "% utilization · " + note;
       },
       dsTitle: "Datasets & Benchmarks Instant Search",
-      dsSearchPh: "Search ID, name, language, task, metric, or arXiv (try B46 for tombstone redirect)...",
-      dsTypes: [["ALL", "All Types"], ["corpus", "Corpora (D)"], ["benchmark", "Benchmarks (B)"]],
-      dsAllTracks: "All Tracks",
-      dsLicenses: [["ALL", "All Licenses"], ["green", "Green · Commercial"], ["yellow", "Yellow · Check Clause"], ["red", "Red · Non-Commercial"]],
-      dsCols: ["ID", "Type", "Name & Plain Summary", "Scale & Languages", "Track", "License", "Chapter"],
-      dsStatus: function (shown, total) { return "Matched " + shown + " / " + total + " active datasets & benchmarks"; },
-      dsB46Tombstone: "Notice: Legacy ID B46 is tombstoned and merged into its canonical active benchmark in the v3.0 catalog.",
+      dsSubtitle: function (total, corp, bench, tombs) {
+        return "Indexed " + total + " active entries (" + corp + " corpora + " + bench + " benchmarks" + (tombs > 0 ? "; " + tombs + " tombstoned slot B46 excluded from active count" : "") + "). Instant client-side search by ID, name, task, language, license, or CLI recipe ID.";
+      },
+      dsSearchPh: "Instant search ID, name, task, language, license, arXiv, or CLI recipe (e.g., D01, B01, YODAS, MMAU, CC0, Q-01, B46)...",
+      dsTypes: [["ALL", "All (" + DS_ITEMS.length + ")"], ["corpus", "Corpora (" + DS_CORPORA_COUNT + ")"], ["benchmark", "Benchmarks (" + DS_BENCHMARKS_COUNT + ")"]],
+      dsAllTracks: "All Tracks (Track 1-7)",
+      dsLicenses: [["ALL", "All Licenses"], ["green", "Green · Commercial"], ["yellow", "Yellow · Check Clause"], ["red", "Red · Non-Commercial / Gated"]],
+      dsCols: ["ID", "Type", "Name & Summary", "Task / Languages / arXiv", "Track (1-7)", "License Light", "Reference"],
+      dsStatus: function (shown, total, corpShown, benchShown) {
+        return "Matched " + shown + " / " + total + " active entries (" + corpShown + " corpora · " + benchShown + " benchmarks)";
+      },
+      dsEmptyHint: "No matching datasets or benchmarks. Try clearing keywords or resetting filters.",
+      dsResetBtn: "Reset Filters",
+      dsB46Tombstone: "Notice: Legacy slot B46 (Real-Time Audio Tool Bench) is permanently tombstoned (withdrawn ICLR 2027 submission) and excluded from the 269 active entries (144 corpora + 125 benchmarks).",
       videoToggle: "Enable live 1 FPS video / screen share",
       haToggle: "Include dual-GPU HA floor (+$3,600/mo)",
       beHeading: "Self-Hosted Dual-GPU HA Breakeven (Monthly Minutes M*)",
@@ -1014,7 +1100,15 @@
       ".eco-errata-details{border:1px solid var(--line,#dbe3ee);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--bg-panel,#fff);}",
       "[data-theme='dark'] .eco-errata-details{background:#171d25;border-color:#2a333e;}",
       ".eco-errata-details summary{cursor:pointer;font-weight:700;font-size:.94rem;}",
-      ".eco-sha-hidden th[data-sha-col],.eco-sha-hidden td[data-sha-col]{display:none;}"
+      ".eco-sha-hidden th[data-sha-col],.eco-sha-hidden td[data-sha-col]{display:none;}",
+      ".ds-intro{margin:0 0 10px;font-size:.88rem;color:var(--muted,#5A554D);}",
+      ".ds-type-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;align-items:center;}",
+      ".ds-recipe-badge{display:inline-block;margin:3px 4px 0 0;padding:1px 6px;border-radius:4px;font-size:.72rem;font-weight:600;background:rgba(28,74,134,.10);color:var(--cobalt,#1c4a86);font-family:var(--font-mono,ui-monospace,monospace);}",
+      "[data-theme='dark'] .ds-recipe-badge{background:rgba(121,174,242,.18);color:#8fc0f9;}",
+      "#tab-datasets .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}",
+      "#tab-datasets .eco-table{min-width:680px;width:100%;}",
+      "#tab-datasets .eco-table td{overflow-wrap:anywhere;word-break:break-word;vertical-align:top;}",
+      "@media (max-width:640px){#tab-datasets .wb-toolbar{flex-direction:column;align-items:stretch;}#tab-datasets .wb-select,#tab-datasets .wb-search{width:100%;max-width:100%;}}"
     ].join("\n");
     (doc.head || doc.documentElement).appendChild(st);
   }
@@ -2773,10 +2867,28 @@
     var dsBundle = data.datasets_benchmarks && !Array.isArray(data.datasets_benchmarks) && typeof data.datasets_benchmarks === "object"
       ? data.datasets_benchmarks
       : null;
+    var dsCounts = dsBundle && dsBundle.counts && typeof dsBundle.counts === "object" ? dsBundle.counts : {};
+    var totalActive = dsList.length;
+    var corpActive = Number(dsCounts.corpora_active || DS_CORPORA_COUNT);
+    var benchActive = Number(dsCounts.benchmarks_active || DS_BENCHMARKS_COUNT);
+    var tombCount = Number(dsCounts.tombstone_count !== undefined ? dsCounts.tombstone_count : ((dsBundle && Array.isArray(dsBundle.tombstones)) ? dsBundle.tombstones.length : 0));
+
     var h2 = doc.createElement("h2");
     h2.className = "eco-subsec-title";
-    h2.textContent = L.dsTitle + " (" + dsList.length + ")";
+    h2.textContent = L.dsTitle + (IS_EN
+      ? (" (" + totalActive + ": " + corpActive + " corpora + " + benchActive + " benchmarks)")
+      : ("（" + totalActive + " 项：" + corpActive + " 语料 + " + benchActive + " 基准）"));
     panel.appendChild(h2);
+
+    var introP = doc.createElement("p");
+    introP.className = "ds-intro";
+    introP.textContent = L.dsSubtitle(totalActive, corpActive, benchActive, tombCount);
+    panel.appendChild(introP);
+
+    var typePills = doc.createElement("div");
+    typePills.className = "ds-type-pills";
+    typePills.setAttribute("role", "group");
+    typePills.setAttribute("aria-label", IS_EN ? "Filter by catalog type" : "按类型切换");
 
     var tb = doc.createElement("div");
     tb.className = "wb-toolbar";
@@ -2786,12 +2898,15 @@
     dsSearch.className = "wb-search";
     dsSearch.type = "search";
     dsSearch.autocomplete = "off";
+    dsSearch.spellcheck = false;
     dsSearch.placeholder = L.dsSearchPh;
+    dsSearch.setAttribute("aria-label", L.dsTitle);
     tb.appendChild(dsSearch);
 
     var dsType = doc.createElement("select");
     dsType.id = "ds-type";
     dsType.className = "wb-select";
+    dsType.setAttribute("aria-label", IS_EN ? "Catalog type" : "条目类型");
     L.dsTypes.forEach(function (pair) {
       var o = doc.createElement("option");
       o.value = pair[0];
@@ -2800,29 +2915,74 @@
     });
     tb.appendChild(dsType);
 
+    var pillButtons = [];
+    L.dsTypes.forEach(function (pair) {
+      var btn = doc.createElement("button");
+      btn.type = "button";
+      btn.className = "wb-chip" + (pair[0] === "ALL" ? " is-active" : "");
+      btn.setAttribute("data-ds-type", pair[0]);
+      btn.setAttribute("aria-pressed", pair[0] === "ALL" ? "true" : "false");
+      btn.textContent = pair[1];
+      btn.addEventListener("click", function () {
+        dsType.value = pair[0];
+        syncTypePills();
+        renderDatasets();
+      });
+      pillButtons.push(btn);
+      typePills.appendChild(btn);
+    });
+
+    function syncTypePills() {
+      var cur = dsType.value;
+      for (var pi = 0; pi < pillButtons.length; pi++) {
+        var active = pillButtons[pi].getAttribute("data-ds-type") === cur;
+        pillButtons[pi].classList.toggle("is-active", active);
+        pillButtons[pi].setAttribute("aria-pressed", active ? "true" : "false");
+      }
+    }
+
     var dsTrack = doc.createElement("select");
     dsTrack.id = "ds-track";
     dsTrack.className = "wb-select";
+    dsTrack.setAttribute("aria-label", L.dsAllTracks);
     var allTr = doc.createElement("option");
     allTr.value = "ALL";
     allTr.textContent = L.dsAllTracks;
     dsTrack.appendChild(allTr);
-    var seenTracks = Object.create(null);
-    for (var ti = 0; ti < dsList.length; ti++) {
-      var trVal = String(dsList[ti].track || dsList[ti].domain || "").trim();
-      if (trVal && !seenTracks[trVal]) {
-        seenTracks[trVal] = true;
+
+    var bundleTracks = dsBundle && Array.isArray(dsBundle.tracks) && dsBundle.tracks.length ? dsBundle.tracks : null;
+    if (bundleTracks) {
+      for (var bt = 0; bt < bundleTracks.length; bt++) {
+        var trMeta = bundleTracks[bt];
+        if (!trMeta || !trMeta.id) continue;
         var optT = doc.createElement("option");
-        optT.value = trVal;
-        optT.textContent = trVal;
+        optT.value = trMeta.id;
+        var lblTxt = trMeta.label || (DATASET_TRACK_LABELS[trMeta.id] ? (IS_EN ? DATASET_TRACK_LABELS[trMeta.id].en : DATASET_TRACK_LABELS[trMeta.id].zh) : trMeta.id);
+        optT.textContent = lblTxt + (typeof trMeta.total === "number" ? (" (" + trMeta.total + ")") : "");
         dsTrack.appendChild(optT);
       }
+    } else {
+      var trackCountsMap = Object.create(null);
+      for (var ti = 0; ti < dsList.length; ti++) {
+        var normTid = String(dsList[ti].track_id || normalizeDatasetTrackId(dsList[ti].track || dsList[ti].domain || "")).trim();
+        if (normTid) trackCountsMap[normTid] = (trackCountsMap[normTid] || 0) + 1;
+      }
+      ["track_1", "track_2", "track_3", "track_4", "track_5", "track_6", "track_7"].forEach(function (tid) {
+        if (trackCountsMap[tid]) {
+          var optF = doc.createElement("option");
+          optF.value = tid;
+          var fallbackLbl = DATASET_TRACK_LABELS[tid] ? (IS_EN ? DATASET_TRACK_LABELS[tid].en : DATASET_TRACK_LABELS[tid].zh) : tid;
+          optF.textContent = fallbackLbl + " (" + trackCountsMap[tid] + ")";
+          dsTrack.appendChild(optF);
+        }
+      });
     }
     tb.appendChild(dsTrack);
 
     var dsLic = doc.createElement("select");
     dsLic.id = "ds-lic";
     dsLic.className = "wb-select";
+    dsLic.setAttribute("aria-label", IS_EN ? "License traffic light" : "许可红绿灯");
     L.dsLicenses.forEach(function (pair) {
       var o = doc.createElement("option");
       o.value = pair[0];
@@ -2830,6 +2990,23 @@
       dsLic.appendChild(o);
     });
     tb.appendChild(dsLic);
+
+    var dsResetBtn = doc.createElement("button");
+    dsResetBtn.type = "button";
+    dsResetBtn.id = "ds-reset";
+    dsResetBtn.className = "eco-mini-btn";
+    dsResetBtn.textContent = L.dsResetBtn;
+    dsResetBtn.addEventListener("click", function () {
+      dsSearch.value = "";
+      dsType.value = "ALL";
+      dsTrack.value = "ALL";
+      dsLic.value = "ALL";
+      syncTypePills();
+      renderDatasets();
+    });
+    tb.appendChild(dsResetBtn);
+
+    panel.appendChild(typePills);
     panel.appendChild(tb);
 
     var dsTombstone = doc.createElement("div");
@@ -2877,15 +3054,19 @@
         track: dsTrack.value,
         license: dsLic.value
       });
-      dsStatus.textContent = L.dsStatus(hits.length, dsList.length);
-
-      var dsById = Object.create(null);
-      for (var bi = 0; bi < dsList.length; bi++) {
-        if (dsList[bi] && dsList[bi].id) {
-          dsById[String(dsList[bi].id).toUpperCase()] = dsList[bi];
-        }
+      var corpShown = 0;
+      var benchShown = 0;
+      for (var hc = 0; hc < hits.length; hc++) {
+        var hk = norm(hits[hc].type || hits[hc].kind || (String(hits[hc].id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
+        if (hk === "benchmark") benchShown++;
+        else corpShown++;
       }
-      var tombstoneObj = data.datasets_tombstones && !Array.isArray(data.datasets_tombstones) && typeof data.datasets_tombstones === "object"
+      dsStatus.textContent = L.dsStatus(hits.length, dsList.length, corpShown, benchShown);
+
+      var tombRecords = (dsBundle && dsBundle.tombstone_records && typeof dsBundle.tombstone_records === "object")
+        ? dsBundle.tombstone_records
+        : null;
+      var legacyTombObj = data.datasets_tombstones && !Array.isArray(data.datasets_tombstones) && typeof data.datasets_tombstones === "object"
         ? data.datasets_tombstones
         : null;
       var tombstoneIds = [];
@@ -2900,35 +3081,40 @@
       if (dsBundle && Array.isArray(dsBundle.tombstones)) {
         for (var ti2 = 0; ti2 < dsBundle.tombstones.length; ti2++) pushTombId(dsBundle.tombstones[ti2]);
       }
+      if (tombRecords) Object.keys(tombRecords).forEach(pushTombId);
       if (Array.isArray(data.datasets_tombstones)) {
         for (var ti3 = 0; ti3 < data.datasets_tombstones.length; ti3++) pushTombId(data.datasets_tombstones[ti3]);
-      } else if (tombstoneObj) {
-        Object.keys(tombstoneObj).forEach(pushTombId);
+      } else if (legacyTombObj) {
+        Object.keys(legacyTombObj).forEach(pushTombId);
       }
       pushTombId("B46");
 
       var matchedTomb = "";
       if (q) {
         for (var tm = 0; tm < tombstoneIds.length; tm++) {
-          if (q.indexOf(tombstoneIds[tm].toLowerCase()) !== -1) {
-            matchedTomb = tombstoneIds[tm];
+          var tIdKey = tombstoneIds[tm];
+          var tRecProbe = tombRecords && tombRecords[tIdKey];
+          var tNameProbe = tRecProbe && tRecProbe.name ? norm(tRecProbe.name) : "";
+          if (q.indexOf(tIdKey.toLowerCase()) !== -1 || (tNameProbe && q.length >= 4 && tNameProbe.indexOf(q) !== -1)) {
+            matchedTomb = tIdKey;
             break;
           }
         }
       }
       if (matchedTomb) {
-        var tombEntry = tombstoneObj && tombstoneObj[matchedTomb];
-        var tombItem = dsById[matchedTomb];
+        var recEntry = (tombRecords && tombRecords[matchedTomb]) || (legacyTombObj && legacyTombObj[matchedTomb]);
         var customMsg = "";
-        if (tombEntry && typeof tombEntry === "object") {
-          customMsg = IS_EN
-            ? (tombEntry.note_en || tombEntry.note || "")
-            : (tombEntry.note_zh || tombEntry.note || "");
-        } else if (typeof tombEntry === "string") {
-          customMsg = tombEntry;
-        }
-        if (!customMsg && tombItem && tombItem.tombstone_reason) {
-          customMsg = (IS_EN ? ("Tombstoned (" + matchedTomb + "): ") : ("墓碑条目（" + matchedTomb + "）：")) + String(tombItem.tombstone_reason);
+        if (recEntry && typeof recEntry === "object") {
+          var rText = IS_EN
+            ? (recEntry.reason_en || recEntry.note_en || recEntry.note || "")
+            : (recEntry.reason_zh || recEntry.note_zh || recEntry.reason_en || recEntry.note || "");
+          if (rText) {
+            customMsg = (IS_EN
+              ? ("Tombstoned slot " + matchedTomb + (recEntry.name ? " (" + recEntry.name + ")" : "") + ": ")
+              : ("墓碑槽位 " + matchedTomb + (recEntry.name ? "（" + recEntry.name + "）" : "") + "：")) + String(rText);
+          }
+        } else if (typeof recEntry === "string") {
+          customMsg = recEntry;
         }
         dsTombstone.textContent = customMsg || L.dsB46Tombstone;
         dsTombstone.hidden = false;
@@ -2936,6 +3122,18 @@
         dsTombstone.hidden = true;
       }
 
+      if (!hits.length) {
+        var emptyTr = doc.createElement("tr");
+        var emptyTd = doc.createElement("td");
+        emptyTd.colSpan = L.dsCols.length;
+        emptyTd.className = "gl-en";
+        emptyTd.textContent = L.dsEmptyHint;
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+        return;
+      }
+
+      var frag = doc.createDocumentFragment();
       for (var i = 0; i < hits.length; i++) {
         var it = hits[i];
         var tr = doc.createElement("tr");
@@ -2944,11 +3142,31 @@
         var codeId = doc.createElement("code");
         codeId.textContent = it.id || "—";
         tdId.appendChild(codeId);
+        if (it.source_url && /^https?:\/\//i.test(it.source_url) && isSafeHref(it.source_url)) {
+          var srcA = doc.createElement("a");
+          srcA.href = it.source_url;
+          srcA.target = "_blank";
+          srcA.rel = "noopener noreferrer";
+          srcA.className = "gl-en";
+          srcA.style.display = "block";
+          srcA.title = String(it.name || it.id || "");
+          srcA.textContent = IS_EN ? "Source ↗" : "一手源 ↗";
+          tdId.appendChild(srcA);
+        }
         tr.appendChild(tdId);
 
         var tdType = doc.createElement("td");
         var itType = norm(it.type || it.kind || (String(it.id || "").toUpperCase().indexOf("B") === 0 ? "benchmark" : "corpus"));
-        tdType.textContent = itType === "benchmark" ? (IS_EN ? "Benchmark" : "基准") : (IS_EN ? "Corpus" : "语料");
+        var typeBadge = doc.createElement("span");
+        typeBadge.className = "eco-pill " + (itType === "benchmark" ? "eco-pill--blue" : "eco-pill--green");
+        typeBadge.textContent = itType === "benchmark" ? (IS_EN ? "Benchmark" : "基准") : (IS_EN ? "Corpus" : "语料");
+        tdType.appendChild(typeBadge);
+        if (it.book_featured) {
+          var featDiv = doc.createElement("div");
+          featDiv.className = "gl-en";
+          featDiv.textContent = IS_EN ? "Core Book" : "正文精选";
+          tdType.appendChild(featDiv);
+        }
         tr.appendChild(tdType);
 
         var tdName = doc.createElement("td");
@@ -2964,29 +3182,35 @@
           dDiv.textContent = descTxt;
           tdName.appendChild(dDiv);
         }
-        if (it.tombstone_reason) {
-          var tDiv = doc.createElement("div");
-          tDiv.className = "gl-en";
-          tDiv.textContent = (IS_EN ? "Tombstone: " : "墓碑原因：") + String(it.tombstone_reason);
-          tdName.appendChild(tDiv);
+        if (Array.isArray(it.eval_recipes) && it.eval_recipes.length) {
+          var recWrap = doc.createElement("div");
+          for (var ri = 0; ri < it.eval_recipes.length; ri++) {
+            var rSpan = doc.createElement("span");
+            rSpan.className = "ds-recipe-badge";
+            rSpan.textContent = "CLI " + String(it.eval_recipes[ri]);
+            recWrap.appendChild(rSpan);
+          }
+          tdName.appendChild(recWrap);
         }
         tr.appendChild(tdName);
 
-        var tdScale = doc.createElement("td");
+        var tdMeta = doc.createElement("td");
         var arxivVal = String(it.arxiv_id || it.arxiv || "").trim();
-        var scaleParts = [it.scale || "", it.languages || "", arxivVal ? ("arXiv:" + arxivVal) : ""].filter(Boolean);
-        tdScale.textContent = scaleParts.join(" · ") || "—";
-        tr.appendChild(tdScale);
+        var metaParts = [it.task || "", it.languages || "", it.scale || "", arxivVal ? ("arXiv:" + arxivVal) : ""].filter(Boolean);
+        tdMeta.textContent = metaParts.join(" · ") || "—";
+        tr.appendChild(tdMeta);
 
         var tdTr = doc.createElement("td");
-        tdTr.textContent = it.track || it.domain || "—";
+        var canonTid = String(it.track_id || normalizeDatasetTrackId(it.track || it.domain || ""));
+        var trDisplay = it.track_label || (DATASET_TRACK_LABELS[canonTid] ? (IS_EN ? DATASET_TRACK_LABELS[canonTid].en : DATASET_TRACK_LABELS[canonTid].zh) : (it.track || it.domain || "—"));
+        tdTr.textContent = trDisplay;
         tr.appendChild(tdTr);
 
         var tdLic = doc.createElement("td");
-        var lLight = norm(it.license_light || it.light || (it.active === false ? "red" : "yellow"));
+        var lLight = norm(it.license_light || it.license_traffic_light || it.light || "yellow");
         var pill = doc.createElement("span");
         pill.className = "eco-pill eco-pill--" + (lLight === "green" ? "green" : (lLight === "red" ? "red" : "yellow"));
-        pill.textContent = it.license || (it.active === false && it.status ? it.status : lLight);
+        pill.textContent = it.license || (lLight === "green" ? (IS_EN ? "Green" : "绿灯") : (lLight === "red" ? (IS_EN ? "Red" : "红灯") : (IS_EN ? "Yellow" : "黄灯")));
         tdLic.appendChild(pill);
         tr.appendChild(tdLic);
 
@@ -3008,12 +3232,13 @@
         }
         tr.appendChild(tdCh);
 
-        tbody.appendChild(tr);
+        frag.appendChild(tr);
       }
+      tbody.appendChild(frag);
     }
 
     dsSearch.addEventListener("input", renderDatasets);
-    dsType.addEventListener("change", renderDatasets);
+    dsType.addEventListener("change", function () { syncTypePills(); renderDatasets(); });
     dsTrack.addEventListener("change", renderDatasets);
     dsLic.addEventListener("change", renderDatasets);
     renderDatasets();

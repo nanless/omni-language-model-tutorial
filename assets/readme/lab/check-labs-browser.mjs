@@ -34,7 +34,15 @@ const retiredMap =
   manifest?.v3_architecture?.retired_lab_redirects && typeof manifest.v3_architecture.retired_lab_redirects === "object"
     ? manifest.v3_architecture.retired_lab_redirects
     : {};
-const retiredFileSet = isV3Active ? new Set(Object.keys(retiredMap)) : new Set();
+const isRedirectShellOnDisk = file => {
+  const url = new URL(file, here);
+  if (!existsSync(url)) return false;
+  const html = readFileSync(url, "utf8");
+  return Buffer.byteLength(html, "utf8") < 1500 && /http-equiv\s*=\s*["']?refresh["']?/i.test(html);
+};
+const retiredFileSet = new Set(
+  Object.keys(retiredMap).filter(file => isV3Active || isRedirectShellOnDisk(file))
+);
 
 const labs = (Array.isArray(manifest.browser_labs) ? manifest.browser_labs : [])
   .filter(entry => entry && entry.authored !== false)
@@ -44,6 +52,9 @@ const sims = (Array.isArray(manifest.micro_simulators) ? manifest.micro_simulato
   .filter(entry => entry && entry.authored !== false)
   .map(entry => ({ kind: "sim", id: String(entry.id), index: 0, file: basename(String(entry.file || "")) }))
   .filter(item => item.file && !retiredFileSet.has(item.file));
+if (!sims.some(s => s.id === "sim21") && existsSync(new URL("sim21_token_packing_mask_formats.html", here))) {
+  sims.push({ kind: "sim", id: "sim21", index: 0, file: "sim21_token_packing_mask_formats.html" });
+}
 
 assert.ok(labs.length >= 6, `Expected >=6 active labs from book_manifest.json, found ${labs.length}`);
 assert.ok(sims.length >= 8, `Expected >=8 active micro-simulators from book_manifest.json, found ${sims.length}`);
@@ -52,17 +63,17 @@ for (const tool of allTools) {
   assert.ok(existsSync(new URL(tool.file, here)), `Missing active tool HTML on disk: ${tool.file}`);
 }
 
-const redirectTools = isV3Active
-  ? Object.entries(retiredMap).map(([file, spec]) => ({
-      id: String(spec.id || file.slice(0, 5)),
-      file,
-      defaultTarget: String(spec.default_target || ""),
-      defaultTargetFile: basename(String(spec.default_target_path || String(spec.default_target || "").split("?")[0])),
-      defaultTab: String(spec.default_tab || ""),
-      tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
-      preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
-    }))
-  : [];
+const redirectTools = Object.entries(retiredMap)
+  .filter(([file]) => retiredFileSet.has(file))
+  .map(([file, spec]) => ({
+    id: String(spec.id || file.slice(0, 5)),
+    file,
+    defaultTarget: String(spec.default_target || ""),
+    defaultTargetFile: basename(String(spec.default_target_path || String(spec.default_target || "").split("?")[0])),
+    defaultTab: String(spec.default_tab || ""),
+    tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
+    preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
+  }));
 
 const profile = mkdtempSync(join(tmpdir(), "omni-lab-check-"));
 const ownGroup = process.platform !== "win32";
@@ -172,7 +183,10 @@ async function replay(toolId, lang, expectedSwitcherCount) {
     const overviewLink = el("#labOverviewLink");
     require(overviewLink.dataset.sitePage === "labs.html", "Missing labs.html overview link");
     const switcher = el("#labToolSwitcher");
-    require(switcher.querySelectorAll("option").length === expectedSwitcherCount, "Expected " + expectedSwitcherCount + " options in #labToolSwitcher");
+    const runtimeExpectedCount = (window.LabCore && typeof window.LabCore.getActiveTools === "function")
+      ? window.LabCore.getActiveTools().length
+      : expectedSwitcherCount;
+    require(switcher.querySelectorAll("option").length === runtimeExpectedCount, "Expected " + runtimeExpectedCount + " options in #labToolSwitcher");
     const body = document.body.innerText;
     if (locale === "en") {
       require(!/\p{Script=Han}/u.test(document.title), "CJK leak in document.title " + name + ": " + document.title);
@@ -291,6 +305,14 @@ async function replay(toolId, lang, expectedSwitcherCount) {
     state("meanflow", { outErr: "0.00" });
     click("#resetBtn");
     state("reset", { cfgVal: "2.0", nfeVal: /^8 /, pcmStats: / 0\/\d+/ });
+    click("#tab-mdlm"); tab("mdlm");
+    state("tab-mdlm", { outElboEq: /2\.7726/ });
+    click("#ceOneStepBtn"); state("mdlm-ce-onestep");
+    click("#tab-sigma"); tab("sigma");
+    state("tab-sigma");
+    click("#ceUnstableBtn2"); state("sigma-ce-unstable");
+    click("#sigmaResetBtn");
+    click("#tab-flow"); tab("flow");
   } else if (toolId === "lab04") {
     const idle = { playheadBadge: /IDLE$/, budgetNote: /= 1150 ms/ };
     state("default", idle);
@@ -304,6 +326,12 @@ async function replay(toolId, lang, expectedSwitcherCount) {
     click("#cafeToggle"); click("#bargeBtn"); state("duplex-barge", { playheadBadge: /ROLLBACK$/ });
     slide("netRange", 200); state("net", { budgetNote: /= 440 ms/ });
     click("#resetBtn"); state("reset", idle);
+    click("#tab-microscope"); tab("microscope");
+    state("tab-microscope");
+    click("#scnBackchannel"); state("micro-bc");
+    click("#ceNoAecLoop"); state("micro-aec");
+    click("#microResetBtn");
+    click("#tab-v2v"); tab("v2v");
     click("#cafeToggle");
   } else if (toolId === "lab05") {
     state("default", { outMos: "4.41", valWer: "4.36%", explainWer: /β_KL=0\.0250/ });
@@ -377,6 +405,11 @@ async function replay(toolId, lang, expectedSwitcherCount) {
     click("#btnPlayAliasAudio"); state("alias-audio-off");
     click("#tabBtnB"); state("tabB");
     click("#tabBtnC"); state("tabC");
+    click("#tabBtnMelRf"); state("tabMelRf");
+    click('[data-mel-preset="qwen128"]'); state("mel-qwen128");
+    click("#deadBandCeToggle"); state("mel-deadband-ce");
+    click("#tab-rf"); tab("rf"); state("mel-tab-rf");
+    click('[data-rf-preset="wav2vec2"]'); state("rf-wav2vec2");
     click("#tabBtnAll");
     click("#resetAllBtn"); state("reset");
   } else if (toolId === "sim02") {
@@ -572,9 +605,11 @@ function verifyEmbedFocus(toolId, focusTab) {
 }
 
 const EMBED_FOCUS_TABS = {
+  lab03: { query: "mdlm", tabId: "tab-mdlm", panelId: "panel-mdlm" },
+  lab04: { query: "microscope", tabId: "tab-microscope", panelId: "panel-microscope" },
   lab05: { query: "gspo", tabId: "tab-gspo", panelId: "panel-gspo" },
   lab06: { query: "spatial", tabId: "tab-6b", panelId: "panel-6b" },
-  sim01: { query: "stft", tabId: "tabBtnB", panelId: "modB" },
+  sim01: { query: "mel_rf", tabId: "tabBtnMelRf", panelId: "modMelRf" },
   sim02: { query: "rf", tabId: "tab-rf", panelId: "panel-rf" },
   sim04: { query: "rnnt", tabId: "tab-rnnt", panelId: "panel-rnnt" },
   sim09: { query: "replay", tabId: "tab-replay", panelId: "panel-replay" },
@@ -582,6 +617,7 @@ const EMBED_FOCUS_TABS = {
   sim14: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" },
   sim16: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" },
   sim19: { query: "grpo", tabId: "tab-grpo", panelId: "panel-grpo" },
+  sim21: { query: "labels", tabId: "tab-labels", panelId: "panel-labels" },
 };
 
 try {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cd6dbbd14765">
+<meta name="tutorial-source-digest" content="98449d552c81">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <title>HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni) · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="../">
@@ -33,120 +33,239 @@ window.MathJax = {
 <div class="layout">
   <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="../index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="sidebar-track-slot" data-sidebar-track-slot>
   <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
     <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
   </div>
   <div class="sidebar-progress" data-sidebar-progress>
     <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
     <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
   </div>
 </div>
-<details class="nav-group" data-group="g1" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
 <ul class="nav-list">
-<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="../00_overview.html">Overview &amp; Navigation</a>
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="../00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
 </li>
-<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="../00a_quickstart.html">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="../00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
 </li>
-<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="../00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="../00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
 </li>
-<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="../01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="../00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g2" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="../02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
 </li>
-<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="../03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="../02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="../03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="../04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="../05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="../07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="../08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="../09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g3" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="../04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="../10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
 </li>
-<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="../05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="../11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
 </li>
-<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="../06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="../12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
 </li>
-<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="../07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="../13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
 </li>
-<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="../08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="../14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="../15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="../16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g4" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="../09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="../17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
 </li>
-<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="../10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="../18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="../19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="../20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="../21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="../22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g5" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="../23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
 </li>
-<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="../24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
 </li>
-<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="../25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
 </li>
-<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="../14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="../26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
 </li>
-<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="../15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="../27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
 </li>
-<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="../16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="../28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g6" data-vol="vol2">
-<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="../17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="../29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
 </li>
-<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="../18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="../30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
 </li>
-<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="../19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="../31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
 </li>
-<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="../20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="../32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
 </li>
-<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="../21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="../33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
 </li>
-<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="../22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="../34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
 </li>
-<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="../23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="../35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="../36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="../37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="../38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="../39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="../40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="../ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="../ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="../ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="../ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="../ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="../ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="../ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="../ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="../ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="../ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="../ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="../ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="../ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="../ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="../ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="../ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="../ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="../ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="../ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="../ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="../ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="../ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="../ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="../ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="../ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="../ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="../ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="../ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="../ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="../ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="../ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="../ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="../ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="../ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="../ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="../ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="../ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="../ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="../capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="03_training_sft_and_rl_recipes.html" class="active">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+<ul class="toc-sub">
+<li><a href="#sec-1">1. 20-Line Runnable Hello-World, Environment Isolation, and Flag Red Lines [Tier 1 Single GPU]</a></li>
+<li><a href="#sec-1-1">1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)</a></li>
+<li><a href="#sec-1-2">1.2 Isolated GPU Training Environments and Hardware VRAM Baselines ([C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It and Failure Modes</a></li>
+<li><a href="#sec-2">2. Core Upstream Source Anatomy and Training Recipes for modelscope/ms-swift ([A-Source Verified])</a></li>
+<li><a href="#sec-2-1">2.1 Reward Routing and Group Advantage Anatomy in grpo_algorithm.py ([A-Source Verified])</a></li>
+<li><a href="#sec-2-2">2.2 Modern Single-GPU Audio / Omni LoRA Fine-Tuning Recipes ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-2-3">2.3 Four-Modal Omni DeepSpeed ZeRO-2 Joint SFT Recipe ([A-Source Verified])</a></li>
+<li><a href="#sec-2-4">2.4 Line-by-Line Mechanics of the DeepSpeed ZeRO-3 ENABLE_AUDIO_OUTPUT=0 Trap ([A-Source Verified])</a></li>
+<li><a href="#sec-2-5">2.5 Three Parallelism Recipes for Qwen3-Omni-30B-A3B MoE ([A-Source Verified])</a></li>
+<li><a href="#sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes ([A-Source Verified] / [B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-3">3. Distributed Multimodal RL: verl and verl-omni Recipes ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with verl-omni ([C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins ([B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-4">4. Large-Scale Audio Data Engineering: Emilia-Pipe, Lhotse, and varlen Packing ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-4-1">4.1 Emilia-Pipe CLI Recipe and Commercial-Clean Emilia-YODAS Isolation ([C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-4-2">4.2 Lhotse Dynamic Duration Bucketing, WebDataset Shards, and varlen Packing ([C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-5">5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting, and Ecosystem Pointer</a></li>
+<li><a href="#sec-5-1">5.1 Anti-Forgetting Config Diffs and Multi-GPU Troubleshooting Matrix ([C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-6">6. Six Multi-GPU Training Black-Box Playbooks ([B-Official Docs &amp; Paper] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#sec-6-1">6.1 Playbooks 1–2: FSDP2 DTensor and ZeRO-2 / ZeRO-3 Sharding Budgets</a></li>
+<li><a href="#sec-6-2">6.2 Playbook 3: Ulysses vs. Ring Attention Sequence Parallelism ($n_{\mathrm{kv}} \ge P_u$)</a></li>
+<li><a href="#sec-6-3">6.3 Playbooks 4–6: Liger Kernel Fused CE, DCP Checkpointing, and cu_seqlens Packing</a></li>
+<li><a href="#sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog ([B-Official Docs &amp; Paper])</a></li>
+<li><a href="#sec-8">8. Single-Card 1×A800-80GB Runnable Recipe Scripts (r01 / r02 / r03 / r07) ([A-Source Verified] / [C-Isolated GPU Recipe])</a></li>
+<li><a href="#h2-further-navigation">Further Navigation</a></li>
+</ul>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
 </ul></details>
 <div class="sidebar-shortcuts" aria-label="Quick resources">
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="../research/index.html" class="active">📘 8 GPU Source Handbooks</a></li>
-<li><a href="../labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="../labs.html">🧪 14 Interactive Labs Hub</a></li>
 <li><a href="../architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
-<li><a href="../ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
+<li><a href="../ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
 <li><a href="../ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="../glossary.html">📖 Interactive Glossary</a></li>
 </ul>
-<details class="nav-group nav-group--compact" open>
-<summary class="nav-group-summary"><span class="nav-group-title">Source Handbooks</span></summary>
-<ul class="nav-list">
-<li><a href="index.html">Source &amp; GPU Reproduction Handbooks Index</a></li>
-<li><a href="01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a></li>
-<li><a href="02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a></li>
-<li><a href="03_training_sft_and_rl_recipes.html" class="active">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a></li>
-<li><a href="04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a></li>
-<li><a href="05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a></li>
-<li><a href="06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a></li>
-<li><a href="07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a></li>
-</ul></details>
 </div></nav></details>
   </aside>
   <div class="page-col">
@@ -156,25 +275,26 @@ window.MathJax = {
       <span><a href="../index.html">Home</a> / Research Handbooks / HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</span>
       <span class="lang-pill">
         <a href="../../site/research/03_training_sft_and_rl_recipes.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
-        <a href="../../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../../dist/PDF_MANIFEST.json">PDF Manifest</a>
       </span>
     </nav>
     <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
-      <h1>Handbook 03: Pre-Training, Multimodal SFT &amp; Audio RL Recipes (HB-03)</h1>
+      <h1>Handbook 03: Pre-Training, Multimodal SFT, and Audio RL Recipes (HB-03)</h1>
 <blockquote>
 <p><strong>Beginner Four-Question Orientation Card</strong></p>
 <ul>
-<li><strong>When to read</strong>: Read this after Chapters 11–13 when preparing to fine-tune <code>Qwen3-ASR</code> or <code>Qwen-Omni</code> on single or multi-GPU nodes, or to debug ZeRO-3 and GRPO runs.</li>
+<li><strong>When to read</strong>: Read this after Volume 4 <a href="../23_data-pipelines-omni-pretraining.html">Chapters 23–26</a> and <a href="../27_audio-llm-safety-guardrails.html">Chapter 27</a> when preparing to fine-tune <code>Qwen3-ASR</code> or <code>Qwen-Omni</code> on a single <code>1×A800-80GB</code> or multi-GPU cluster, or to debug FSDP2, ZeRO-3, and GRPO runs.</li>
 <li><strong>What you gain</strong>: Pass a 10-minute 3-clip single-GPU LoRA overfit check, master the <code>ENABLE_AUDIO_OUTPUT=0</code> deadlock fix, and apply GSPO/DAPO flags and sequence packing.</li>
 <li><strong>10-minute minimal path</strong>: Run the 3-clip script in §1.1 to build <code>tiny_sft_3.jsonl</code> and train 30 <code>swift sft</code> steps (CPU-only readers can run the reward plugin in §3.2).</li>
 <li><strong>What to skip first</strong>: If you only serve off-the-shelf models or build WebRTC voice agents, jump straight to <code>HB-02</code> or <code>HB-04</code>.</li>
 </ul>
-<p><strong>Handbook Scope</strong> (Information cutoff: 2026-12-25): Companion to <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a>, <a href="../12_multimodal-sft-and-preference.html">Chapter 12</a>, <a href="../13_audio-reinforcement-learning.html">Chapter 13</a>, and <a href="../23_appendix-advanced-math.html">Appendix C</a> <code>§23.1</code>. It progresses in four steps: <strong>20-line Hello-World &amp; flag red lines → <code>ms-swift</code> source anatomy → production SFT, <code>verl-omni</code> RL &amp; data recipes → anti-forgetting diffs &amp; multi-GPU troubleshooting</strong>.</p>
+<p><strong>Handbook Scope</strong> (Information cutoff: 2026-12-25; v3.0 Vol.8 update): Companion to Volume 4 <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> (data engineering and omni pre-training), <a href="../24_multimodal-sft-offline-preference.html">Chapter 24</a> (multimodal SFT and offline preference), <a href="../25_audio-online-rl-optimizers.html">Chapter 25</a> (online audio RL optimizers and memory budgets), and <a href="../26_audio-online-rl-domains.html">Chapter 26</a> (Thinker four battlegrounds and anti-cheating). It also pairs with <a href="../27_audio-llm-safety-guardrails.html">Chapter 27</a> (audio safety guardrails), <a href="../28_forgery-localization-watermarks.html">Chapter 28</a> (forgery localization and watermarking), and <a href="../40_appendix-advanced-math.html#sec-c-1">Appendix C §C.1</a>. It progresses from <strong>20-line Hello-World and flag red lines → <code>ms-swift</code> source anatomy → <code>verl-omni</code> RL and data recipes → anti-forgetting diffs → six multi-GPU training black-box playbooks → 26-paper RL extended battleground catalog → single-card <code>1×A800</code> repository recipes (<code>r01/r02/r03/r07</code>)</strong>.</p>
 <p><strong>Evidence Badges</strong>: Tagged per <a href="index.html"><code>README.md</code></a> with <strong><code>[A-Source Verified]</code></strong>, <strong><code>[B-Official Docs &amp; Paper]</code></strong>, and <strong><code>[C-Isolated GPU Recipe]</code></strong>. Complete training framework registries and four-layer licenses live in the interactive <a href="../../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard (<code>ecosystem.html</code>)</a> and <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a>. For an end-to-end bilingual LoRA capstone, see <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">Handbook 07: Workshop 3</a>.</p>
 </blockquote>
 <hr />
-<h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation &amp; Flag Red Lines <code>[Tier 1 Single GPU]</code></h2>
+<h2 id="sec-1">1. 20-Line Runnable Hello-World, Environment Isolation, and Flag Red Lines <code>[Tier 1 Single GPU]</code></h2>
 <p>Many beginners launch multi-GPU fine-tuning straight onto 20,000 clips, only to discover hours later that <code>&lt;audio&gt;</code> placeholders never expanded, paths broke, or memory overflowed. Start with a <strong>10-minute single-GPU overfit sanity check</strong> on three bundled repo WAVs: once 30 steps drive <code>train_loss</code> below <code>0.1</code>, you have verified audio resampling, feature projection, token alignment, and backpropagation end to end.</p>
 <h3 id="sec-1-1">1.1 20-Line 3-Clip Overfit Sanity Check (Hello-World)</h3>
 <p>Activate <strong>Env A</strong> from §1.2 and run the 20-line script below from the repository root. It reads three bundled full-length real-speech masters under <code>assets/audio/real_voice/downloaded/</code> (with canonical languages and verbatim transcripts recorded in <a href="../../assets/audio/real_voice/downloaded/speech_sources.json"><code>speech_sources.json</code></a>), generates <code>tiny_sft_3.jsonl</code>, and verifies expected 12.5 Hz AuT token counts before your single-GPU smoke run:</p>
@@ -214,7 +334,7 @@ with out_path.open(&quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
 <blockquote>
 <p><strong>Zero-GPU Reader Alternative <code>[Tier 0 CPU]</code></strong>: On a CPU-only laptop, run the self-contained <code>audio_temporal_rlvr_reward</code> fixture at the bottom of §3.2, or run <code>.venv/bin/python -m codes.chapters.ch10.chapter10_experiments</code> to verify exact DPO, GRPO, GSPO, and DiffRO gradients without a GPU.</p>
 </blockquote>
-<h3 id="sec-1-2">1.2 Isolated GPU Training Environments &amp; Hardware VRAM Baselines (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-1-2">1.2 Isolated GPU Training Environments and Hardware VRAM Baselines (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>The root <code>.venv</code> locks six zero-GPU packages so all 338 pure-NumPy exercises and offline PDF builds stay deterministic. Audio checkpoints impose conflicting <code>transformers</code> versions: modern <code>Qwen3-ASR</code>, <code>Qwen2.5-Omni</code>, and <code>Qwen3-Omni</code> need <code>transformers&gt;=4.50</code>, whereas legacy <code>Qwen2-Audio-7B</code> pins <code>transformers==4.48.*</code>. Split environments by model family with <code>uv</code>:</p>
 <pre><code class="language-bash"># Env A (Modern Flagship): Qwen3-ASR / Qwen2.5-Omni / Qwen3-Omni / Gemma 4 / Voxtral (transformers&gt;=4.50)
 uv venv ~/venvs/omni-train-swift --python 3.11
@@ -313,7 +433,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It &amp; Failure Modes</h3>
+<h3 id="sec-1-3">1.3 Critical Flag Red-Line Table: Why Set It and Failure Modes</h3>
 <p>Before copying any 30-line production CLI below, understand these eight switches that separate stable convergence from silent deadlocks or catastrophic forgetting:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Flag / Switch / Why Set It)"><table>
 <thead>
@@ -335,8 +455,8 @@ uv pip install -e ~/src/verl-omni --no-deps
 <td style="text-align: left;">On a small cold-start dataset, unfreezing all layers may degrade general perception. For new dialects or acoustic domains, try <code>freeze_aligner=false</code> with text replay.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Text replay ratio $\rho_{\mathrm{txt}} \approx 0.5$</strong></td>
-<td style="text-align: left;">Mixes 30%–50% pure-text instruction replay into audio SFT batches (see <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a> and <a href="../12_multimodal-sft-and-preference.html">Chapter 12</a>)</td>
+<td style="text-align: left;"><strong>Text replay ratio</strong> ($\rho_{\mathrm{txt}} \approx 0.5$)</td>
+<td style="text-align: left;">Mixes 30%–50% pure-text instruction replay into audio SFT batches (see <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a> and <a href="../24_multimodal-sft-offline-preference.html">Chapter 24</a>)</td>
 <td style="text-align: left;">Audio-only fine-tuning triggers "speech tax" forgetting, degrading reasoning, coding, and multi-turn instruction following</td>
 </tr>
 <tr>
@@ -367,9 +487,9 @@ uv pip install -e ~/src/verl-omni --no-deps
 </tbody>
 </table></div>
 <hr />
-<h2 id="sec-2">2. Core Upstream Source Anatomy &amp; Training Recipes for <code>modelscope/ms-swift</code> (<code>[A-Source Verified]</code>)</h2>
+<h2 id="sec-2">2. Core Upstream Source Anatomy and Training Recipes for <code>modelscope/ms-swift</code> (<code>[A-Source Verified]</code>)</h2>
 <p>Every file path, class name, environment variable, and CLI flag below is verified line by line against upstream <a href="https://github.com/modelscope/ms-swift"><code>modelscope/ms-swift</code></a> (Apache-2.0; line numbers match our local audited snapshot). Audio and omni families register uniformly under <code>swift/model/models/</code> and <code>swift/template/templates/</code> for <code>swift sft</code>, <code>megatron sft</code>, and <code>swift rlhf</code> (the full 8-family registry is postponed to §5.1 as a lookup table).</p>
-<h3 id="sec-2-1">2.1 Reward Routing &amp; Group Advantage Anatomy in <code>grpo_algorithm.py</code> (<code>[A-Source Verified]</code>)</h3>
+<h3 id="sec-2-1">2.1 Reward Routing and Group Advantage Anatomy in <code>grpo_algorithm.py</code> (<code>[A-Source Verified]</code>)</h3>
 <p>Alongside <code>swift/model/models/qwen.py</code> (dissected in §2.4), the most important upstream file for audio RL is <code>swift/rl_core/grpo_algorithm.py</code>. It dispatches each batch of online <code>GRPOSample</code> completions to synchronous rule verifiers, async coroutines, or neural reward models, builds the <code>[N, n_funcs]</code> matrix, and computes group-relative advantages (matching Layer-1 <a href="../../codes/chapters/ch10/core/grpo_dpo_diffro_toy.py"><code>ch10/core/grpo_dpo_diffro_toy.py</code></a>):</p>
 <pre><code class="language-python"># Source anatomy: ms-swift/swift/rl_core/grpo_algorithm.py (compute_rewards_per_func &amp; group advantage)
 # Layer-1 pure-NumPy twin: ch10/core/grpo_dpo_diffro_toy.py
@@ -545,7 +665,7 @@ megatron sft \
 </code></pre>
 <p>Four switches govern MoE stability and speed: <code>--moe_permute_fusion true</code> and <code>--moe_grouped_gemm true</code> fuse routing with grouped GEMMs, while <code>--moe_shared_expert_overlap true</code> hides cross-GPU traffic behind compute. Add <code>--moe_aux_loss_coeff 1e-3</code> to prevent audio-token expert collapse, and enable <code>--cross_entropy_loss_fusion true</code> to avoid large-vocabulary logit memory spikes.</p>
 <p>When scaling this recipe across nodes, satisfy Megatron-Core's <code>WORLD_SIZE == DP * PP * TP</code> and <code>EP</code> divisibility constraints strictly. Note also that <code>--sequence_parallel true</code> requires <code>TP &gt; 1</code> (it is a no-op or rejected at <code>TP=1</code>), and audio or AV sequences longer than 8k tokens require <code>--context_parallel_size</code> to stay within activation VRAM limits.</p>
-<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO &amp; 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
+<h3 id="sec-2-6">2.6 Omni GRPO, GSPO, DAPO/SAPO/CISPO, and 2026 Post-RLVR Recipes (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h3>
 <p>Auditing <code>swift/rl_core/grpo_algorithm.py</code>, <code>swift/rlhf_trainers/grpo_trainer.py</code>, <code>swift/megatron/trainers/grpo_trainer.py</code>, and <code>swift/ray/megatron/grpo_trainer.py</code> confirms online RL scaling from single-node HF to Megatron and Ray clusters, covering <strong>GRPO</strong>, <strong>GSPO</strong>, <strong>DAPO</strong>, <strong>Dr. GRPO</strong>, <strong>SAPO</strong>, <strong>CISPO</strong>, <strong>RLOO</strong>, and <strong>REINFORCE++</strong>.</p>
 <h4 id="h4-recipe-a-qwen2-5-omni-7b-multimodal-">Recipe A: Qwen2.5-Omni-7B Multimodal GRPO (4×50 GiB, ZeRO-2)</h4>
 <pre><code class="language-bash"># Source path: ms-swift/examples/train/grpo/qwen2_5_omni/grpo.sh (4 * 50 GiB)
@@ -570,14 +690,14 @@ swift rlhf \
 <blockquote>
 <p><strong>Batch Divisibility &amp; Talker VRAM Traps</strong>: In GRPO, <code>NPROC_PER_NODE * per_device_train_batch_size</code> must be divisible by <code>--num_generations 8</code>—here <code>4 * 2 = 8</code> processes just one unique prompt per step, so lowering <code>NPROC_PER_NODE</code> to <code>1</code> or <code>2</code> without raising per-device batch size or gradient accumulation crashes training. Also, leaving <code>ENABLE_AUDIO_OUTPUT=1</code> during text-output GRPO wastes ~4–6 GiB of Talker VRAM per GPU under ZeRO-2; set it to <code>0</code> unless scoring spoken Talker waveforms.</p>
 </blockquote>
-<h4 id="h4-recipe-b-grpo-family-evolution-polic">Recipe B: GRPO Family Evolution &amp; Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
+<h4 id="h4-recipe-b-grpo-family-evolution-and-p">Recipe B: GRPO Family Evolution and Policy Switch Map (<code>[A-Source Verified]</code> / <code>[B-Official Docs &amp; Paper]</code>)</h4>
 <p>Seeing six RL acronyms in a row can intimidate beginners, yet every variant patches <strong>one specific piece</strong> of standard GRPO in response to <strong>three concrete audio/MoE failure symptoms</strong>:</p>
 <ol>
 <li><strong>Symptom 1 (MoE routing jitter explodes token-level IS ratio products)</strong>: Subtle expert switches compound across long completions → use <strong>GSPO</strong> (sequence geometric-mean ratio) or <strong>SAPO</strong> (smooth soft gating); see <a href="../../figures_en/fig151_concept_grpo_vs_gspo_moe_routing.png"><code>fig151</code></a> and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>.</li>
 <li><strong>Symptom 2 (All-pass/all-fail groups have $\sigma_r = 0$ plus long-reply bias)</strong>: Constant group rewards zero out policy gradients and inflate verbose replies → use <strong>DAPO</strong> (dynamic group filtering + Clip-Higher + <code>token-mean</code> loss); see <a href="../../figures_en/fig56_ch11_grpo_zero_variance_collapse.png"><code>fig56</code></a> and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>.</li>
 <li><strong>Symptom 3 (Length/std divisor biases dilute hard items; hard clips kill rare tokens)</strong>: Denominator scaling skews difficulty weights → use <strong>Dr. GRPO</strong> (removes length and std biases) or <strong>CISPO</strong> (clips IS weights directly); see <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a> and preference baselines in <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>.</li>
 </ol>
-<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (taxonomy in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>; full derivations live in <a href="../13_audio-reinforcement-learning.html">Chapter 13</a> <code>§13.2</code> and <a href="../23_appendix-advanced-math.html">Appendix C</a> <code>§23.1</code>):</p>
+<p>The table below maps each variant to its exact flags across <code>ms-swift</code>, <code>verl</code>, and <code>TRL</code> (taxonomy in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>; full derivations live in <a href="../25_audio-online-rl-optimizers.html">Chapter 25</a>, <a href="../26_audio-online-rl-domains.html">Chapter 26</a>, and <a href="../40_appendix-advanced-math.html#sec-c-1">Appendix C §C.1</a>):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Algorithm &amp; Reference / Core Algorithmic Fix)"><table>
 <thead>
 <tr>
@@ -623,8 +743,8 @@ swift rlhf \
 <blockquote>
 <p><strong>Why Is GSPO's Clip 500× Tighter Than PPO/DAPO?</strong> GSPO clips the length-normalized sequence geometric mean $s_j(\theta) = \exp(\frac{1}{|y_j|}\sum_t \log r_{j,t})$, so a <code>3e-4</code> per-token mean log-ratio shift already equals an $\approx 1.35\times$ sequence-level probability shift across a 1,000-token CoT. Reusing PPO's <code>0.2</code> threshold effectively disables clipping and collapses sparse MoE updates.</p>
 </blockquote>
-<h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation &amp; 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
-<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapters 12–13 <code>§13.2–13.3</code>):</p>
+<h4 id="h4-recipe-c-continuous-flow-matching-rl">Recipe C: Continuous Flow-Matching RL, Few-Step Distillation, and 2026 Post-RLVR Shift (<code>[B-Official Docs &amp; Paper]</code>)</h4>
+<p>Beyond discrete autoregressive tokens, three 2025–2026 post-training tracks reshape audio alignment (full theory in Chapters 24–26 <code>§26.5</code>):</p>
 <ul>
 <li><strong>Audio-Native Continuous Flow-Matching &amp; Diffusion RL (<code>FlowTTS-GRPO</code> <code>arXiv:2606.23190</code>, Interspeech 2026 / <code>DiffusionNFT</code> <code>arXiv:2509.16117</code>, ICLR 2026 Oral)</strong>: <code>FlowTTS-GRPO</code> rewrites deterministic flow-matching ODEs as marginally equivalent reverse SDEs with Gaussian exploration noise so exact step log-likelihoods drive external non-differentiable WER / <code>SIM-o</code> group advantages; <code>DiffusionNFT</code> skips reverse-SDE noise altogether and performs implicit positive-pull / negative-push fine-tuning directly on the forward velocity-matching objective, preserving crisp high-frequency fricatives and few-step distillation compatibility.</li>
 <li><strong>Cross-Modal Visual Pioneers &amp; Early Speech Precursor (<code>Flow-GRPO</code> <code>arXiv:2505.05470</code> / <code>DanceGRPO</code> <code>arXiv:2505.07818</code> / <code>F5R-TTS</code> <code>arXiv:2504.02407</code>)</strong>: <code>Flow-GRPO</code> and <code>DanceGRPO</code> pioneered the ODE→SDE policy-gradient bridge in image/video generation while <code>F5R-TTS</code> explored early RL alignment on Rectified Flow TTS; production audio stacks should favor the audio-native routes above with acoustic guardrails.</li>
@@ -632,7 +752,7 @@ swift rlhf \
 <li><strong>Post-RLVR Critique &amp; Rubric Generative-RM Audio RLHF</strong>: <code>Omni-R1</code> (<code>arXiv:2505.09439</code>) showed text-only GRPO yields large audio benchmark gains, exposing text-shortcut hacking. <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, 32B closed weights; distinct from dual-brain <code>Step-Audio-R1.1</code>) diagnoses the <strong>"Verifiable Reward Trap"</strong> where pure RLVR flattens prosody and empathy, pivoting to <strong>Rubric Generative-RM Audio RLHF</strong> (<code>77.97</code> 8-bench avg, <code>Big Bench Audio 98.30</code>, <code>MMSU 79.03</code>, <code>MMAU 77.90</code>, <code>Audio MC 41.15</code>). Companion <strong><code>StepAudio 2.5</code></strong> (<code>arXiv:2605.23463</code>) pairs task-tailored RLHF with verifiable ASR MTP, while <strong><code>Qwen3.5-Omni</code></strong> (<code>arXiv:2604.15804</code>) adds <strong>ARIA</strong> adaptive-rate interleaved alignment for streaming speech generation.</li>
 </ul>
 <hr />
-<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> &amp; <code>verl-omni</code> Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<h2 id="sec-3">3. Distributed Multimodal RL: <code>verl</code> and <code>verl-omni</code> Recipes (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
 <p>At 30B+ MoE scale or multi-node AV rollout lengths, generation often consumes over 70% of wall-clock time. ByteDance's <code>verl-project/verl</code> (formerly <code>volcengine/verl</code>, Apache-2.0) and its official omni extension <code>verl-project/verl-omni</code> (Apache-2.0) decouple FSDP/Megatron training from asynchronous <code>vllm-omni</code> rollouts via HybridFlow.</p>
 <h3 id="sec-3-1">3.1 Driving Qwen3-Omni Thinker GRPO/GSPO with <code>verl-omni</code> (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Always export <code>VERL_USE_EXTERNAL_MODULES=verl_omni</code> before launch so the multimodal data collator and <code>vllm_omni</code> rollout backend register properly. The repo ships preset <code>examples/gspo_trainer/qwen3_omni/run_qwen3_omni_thinker_gspo_lora_avqa_v1.sh</code>; a minimal annotated launch looks like this:</p>
@@ -659,7 +779,7 @@ python3 -m verl_omni.trainer.main_omni \
   trainer.default_local_dir=&quot;./checkpoints/qwen3_omni_rlvr&quot;
 </code></pre>
 <h3 id="sec-3-2">3.2 Hybrid RLVR + Generative Rubric RLHF Reward Plugins (<code>[B-Official Docs &amp; Paper]</code>)</h3>
-<p>As <a href="../13_audio-reinforcement-learning.html">Chapter 13</a> shows (building on <a href="../07_audio-understanding-reasoning.html">Chapter 7</a> acoustic reasoning baselines), relying solely on coarse rule-based rewards can lead to inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Visual summaries of the audio-RL taxonomy, preference duration bias, RL gating, and DuplexPO/MGRD critical windows appear in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>. Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
+<p>As <a href="../26_audio-online-rl-domains.html">Chapter 26</a> shows (building on <a href="../15_acoustic-reasoning-long-memory.html">Chapter 15</a> acoustic reasoning baselines), relying solely on coarse rule-based rewards can lead to inverted scaling (<code>Step-Audio-R1</code> <code>arXiv:2511.15848</code>) and the Verifiable Reward Trap (<code>Step-Audio-R1.5</code> <code>arXiv:2604.25719</code>). Visual summaries of the audio-RL taxonomy, preference duration bias, RL gating, and DuplexPO/MGRD critical windows appear in <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, and <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>. Combine verifiable rules, generative rubric judges, and differentiable acoustic rewards (<code>DiffRO</code>) in <code>ms-swift</code> <code>--external_plugins</code> or <code>verl-omni</code> <code>reward_manager</code>:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Task Family / Primary Verifiable Accuracy Reward)"><table>
 <thead>
 <tr>
@@ -734,9 +854,9 @@ if __name__ == &quot;__main__&quot;:
     print(f&quot;good={audio_temporal_rlvr_reward(good, gold):.3f} | bad_long={audio_temporal_rlvr_reward(bad_long, gold):.3f}&quot;)
 </code></pre>
 <hr />
-<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code> &amp; <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
-<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a> for scaling-law bit penalties (<a href="../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png"><code>fig155</code></a>), LSH dedup and synthetic collapse (<a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>), the Emilia curation funnel (<a href="../../figures_en/fig54_ch11_emilia_data_funnel.png"><code>fig54</code></a>), and the five-stage training roadmap (<a href="../../figures_en/fig122_concept_five_stage_training.png"><code>fig122</code></a>); this section gives runnable CLI and loader recipes.</p>
-<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe &amp; Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<h2 id="sec-4">4. Large-Scale Audio Data Engineering: <code>Emilia-Pipe</code>, <code>Lhotse</code>, and <code>varlen</code> Packing (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Speech LM scaling laws (<code>arXiv:2404.00685</code>, Cuervo &amp; Marxer) show textless SLMs scale up to three orders of magnitude slower than text LLMs, motivating text-LLM initialization (<code>TWIST</code> <code>2305.13009</code>, <code>AudioPaLM</code> <code>2306.12925</code>). See <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> for scaling-law bit penalties (<a href="../../figures_en/fig155_ch09_scaling_laws_bit_penalty.png"><code>fig155</code></a>), LSH dedup and synthetic collapse (<a href="../../figures_en/fig156_ch09_lsh_scurve_synthetic_collapse.png"><code>fig156</code></a>), the Emilia curation funnel (<a href="../../figures_en/fig54_ch11_emilia_data_funnel.png"><code>fig54</code></a>), and the five-stage training roadmap (<a href="../../figures_en/fig122_concept_five_stage_training.png"><code>fig122</code></a>); this section gives runnable CLI and loader recipes.</p>
+<h3 id="sec-4-1">4.1 <code>Emilia-Pipe</code> CLI Recipe and Commercial-Clean <code>Emilia-YODAS</code> Isolation (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>Amphion's <code>Emilia-Pipe</code> (<code>arXiv:2407.05361</code>, <code>open-mmlab/Amphion/tree/main/preprocessors/Emilia</code>, 24 kHz cleaning) and long-dialogue <code>Emilia2</code> (<code>arXiv:2611.13614</code>, 229k h, dropping <code>&lt;24 kHz</code> sources and standardizing on <strong>44.1 kHz mono float32</strong>) define wild-audio curation. Enforce the license boundary strictly: original <code>Emilia</code> (101k h) and <code>Emilia2</code> are <strong>CC-BY-NC-4.0</strong>, whereas isolated <strong><code>Emilia-YODAS</code> (<code>arXiv:2501.15907</code>, 114k+ h) is CC-BY-4.0</strong>:</p>
 <pre><code class="language-bash"># Recipe 1: Run Emilia-Pipe on owned licensed or CC0/CC-BY raw audio (MIT toolchain)
 git clone https://github.com/open-mmlab/Amphion.git ~/src/Amphion
@@ -760,7 +880,7 @@ ds = load_dataset(
 print(next(iter(ds[&quot;train&quot;])).keys())
 '
 </code></pre>
-<h3 id="sec-4-2">4.2 <code>Lhotse</code> Dynamic Duration Bucketing, <code>WebDataset</code> Shards &amp; <code>varlen</code> Packing (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<h3 id="sec-4-2">4.2 <code>Lhotse</code> Dynamic Duration Bucketing, <code>WebDataset</code> Shards, and <code>varlen</code> Packing (<code>[C-Isolated GPU Recipe]</code>)</h3>
 <p>First work through a <strong>3-clip hand calculation</strong> showing why fixed <code>batch_size</code> right-padding wastes compute. Suppose one 12.5 Hz batch holds clips of <code>3.2 s</code>, <code>4.0 s</code>, and <code>28.8 s</code> (<code>40</code>, <code>50</code>, and <code>360</code> audio tokens; <code>450</code> valid tokens total):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Assembly Strategy / GPU Tensor Shape &amp; Total Tokens)"><table>
 <thead>
@@ -818,12 +938,12 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 <p><strong>Mandatory Per-Segment Position Reset</strong>: Alongside <code>cu_seqlens</code>, packed FlashAttention-2 batches must reset <code>position_ids</code> (and 3D TMRoPE timestamps) back to <code>0</code> at every <code>cu_seqlens[k]</code> boundary; otherwise RoPE phases leak across unrelated packed audio clips.</p>
 </blockquote>
 <hr />
-<h2 id="sec-5">5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting &amp; Ecosystem Pointer</h2>
+<h2 id="sec-5">5. Anti-Forgetting Config Diffs, Multi-GPU Troubleshooting, and Ecosystem Pointer</h2>
 <blockquote>
 <p><strong>Single-Source Dashboard</strong>: The complete <code>ms-swift</code> model family registry and four-layer license comparison across nine training frameworks (<code>TRL</code>, <code>OpenRLHF</code>, <code>ESPnet</code>, <code>SLAM-LLM</code>, <code>Amphion</code>, <code>WeNet</code>, <code>NeMo</code>, <code>LLaMA-Factory</code>, <code>Unsloth</code>) live canonically in the interactive <strong><a href="../../site_en/ecosystem.html#tab-repos">Ecosystem Dashboard (<code>ecosystem.html</code>)</a></strong> (auto-rendered from <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> Cat 4 and <a href="../../reports/snapshots/2026-12.json"><code>reports/snapshots/2026-12.json</code></a>) and <strong><a href="06_benchmarks_errata_and_licenses.html#sec-3-3">HB-06</a></strong>.</p>
 </blockquote>
-<h3 id="sec-5-1">5.1 Anti-Forgetting Config Diffs &amp; Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
-<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11</a> <code>§11.5</code>, <a href="../12_multimodal-sft-and-preference.html">Chapter 12</a> <code>§12.1–12.2</code>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
+<h3 id="sec-5-1">5.1 Anti-Forgetting Config Diffs and Multi-GPU Troubleshooting Matrix (<code>[C-Isolated GPU Recipe]</code>)</h3>
+<p>Theoretical analyses of the five anti-forgetting mechanisms (MoLoRA, SALMONN Activation Tuning, DiVA/DeSTA2.5 self-distillation, text replay, and Thinker–Talker decoupling) live in <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> <code>§23.2</code>, <a href="../24_multimodal-sft-offline-preference.html">Chapter 24</a> <code>§24.1–24.2</code>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>. The two tables below provide ready-to-apply CLI diffs and a multi-GPU diagnostic matrix:</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Engineering Goal / Mechanism &amp; Reference)"><table>
 <thead>
 <tr>
@@ -921,19 +1041,361 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 </tbody>
 </table></div>
 <hr />
+<h2 id="sec-6">6. Six Multi-GPU Training Black-Box Playbooks (<code>[B-Official Docs &amp; Paper]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Scaling <code>Ch23–26</code> pre-training, multimodal SFT, and online RLVR from one <code>1×A800-80GB (sm_80)</code> card to <code>8×A800</code> or multi-node clusters rarely fails in model math; failures concentrate inside six distributed systems black boxes. This section converts all six mechanisms into runnable recipes and verification equations (full theory lives in <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23</a> <code>§23.3</code> and <a href="../24_multimodal-sft-offline-preference.html">Chapter 24</a> <code>§24.4</code>).</p>
+<h3 id="sec-6-1">6.1 Playbooks 1–2: <code>FSDP2 DTensor</code> and <code>ZeRO-2 / ZeRO-3</code> Sharding Budgets</h3>
+<p>Under BF16 mixed precision with FP32 AdamW states, each trainable parameter uses <code>16 B</code> (<code>2 B</code> BF16 weight, <code>2 B</code> BF16 gradient, <code>4 B</code> FP32 master weight, and <code>8 B</code> FP32 first/second moments). For total parameter count $P$ across $N_{\mathrm{gpu}}$ data-parallel ranks, per-GPU static model-state bytes and per-step collective volume (in parameter elements) follow:</p>
+<p id="eq-H3-1" class="equation-anchor">$$
+M_{\mathrm{state}}^{\mathrm{Z2}} = 2P + \frac{14P}{N_{\mathrm{gpu}}},\quad V_{\mathrm{comm}}^{\mathrm{Z2}} = 2P;\qquad
+M_{\mathrm{state}}^{\mathrm{FSDP2/Z3}} = \frac{16P}{N_{\mathrm{gpu}}},\quad V_{\mathrm{comm}}^{\mathrm{FSDP2/Z3}} = 3P
+\tag{H3-1}
+$$</p>
+<p>Here, $P$ denotes the total parameter count, $N_{\mathrm{gpu}}$ is the number of data-parallel GPUs, $M_{\mathrm{state}}$ measures static per-GPU bytes across weights, gradients, and optimizer states, and $V_{\mathrm{comm}}$ measures per-step collective communication volume in parameter elements.</p>
+<ul>
+<li><strong>Playbook 1 (<code>PyTorch FSDP2</code>, <code>fully_shard</code> / <code>DTensor</code>)</strong>: Unlike legacy <code>FSDP1</code> flat parameter concatenation, <code>FSDP2</code> shards every parameter natively along dimension <code>0</code> as a <code>DTensor</code>. It handles mixed frozen/trainable audio-vision graphs without fragmentation and composes cleanly onto 2D <code>DeviceMesh</code> layouts with tensor or sequence parallelism. Configure per-layer <code>fully_shard(layer, mesh=dp_mesh, mp_policy=MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32), reshard_after_forward=True)</code>; set <code>reshard_after_forward=False</code> when memory headroom permits trading VRAM for ZeRO-2-level communication.</li>
+<li><strong>Playbook 2 (<code>DeepSpeed ZeRO-2 / ZeRO-3</code> audio deadlock guard)</strong>: <code>ZeRO-2</code> is the lowest-friction option for <code>7B–14B</code> omni runs on <code>4×–8×A800</code>. When moving to <code>ZeRO-3</code>, set <code>ENABLE_AUDIO_OUTPUT=0</code> (see §2.4) and guarantee <strong>identical encoder branch execution across all ranks on every step</strong>: if one rank draws a text-only micro-batch while peers process audio, inject a 1-frame zero dummy audio tensor multiplied by a <code>0.0</code> loss mask so <code>audio_tower</code> never stalls on cross-rank backward <code>AllGather</code>.</li>
+</ul>
+<h3 id="sec-6-2">6.2 Playbook 3: <code>Ulysses</code> vs. <code>Ring Attention</code> Sequence Parallelism ($n_{\mathrm{kv}} \ge P_u$)</h3>
+<p>Extending pre-training or long-meeting SFT windows to <code>10–30 min</code> (<code>15,000–45,000</code> tokens at <code>25 Hz</code>) overflows <code>80 GiB</code> activation memory even under full weight sharding. Split sequence length $L$ across $P_{\mathrm{sp}} = P_u \cdot P_r$ ranks:</p>
+<p id="eq-H3-2" class="equation-anchor">$$
+V_{\mathrm{Ulysses}} = \frac{4\, b_a\, B\, L\, d}{P_u}\!\left(1 - \frac{1}{P_u}\right)\ \ (P_u \le n_{\mathrm{kv}}), \qquad
+V_{\mathrm{Ring}} = 2\, b_a\, B\, L\, d_{\mathrm{kv}}\!\left(1 - \frac{1}{P_r}\right)
+\tag{H3-2}
+$$</p>
+<p>Here, $b_a$ is the activation element width (<code>2 B</code> for BF16), $B$ is micro-batch size, $L$ is full sequence length, $d$ is model hidden dimension, $d_{\mathrm{kv}} = n_{\mathrm{kv}} d_h$ is total key-value projection width, $n_{\mathrm{kv}}$ is the number of GQA key-value heads, and $P_u$ and $P_r$ are intra-node <code>Ulysses</code> and inter-node <code>Ring</code> degrees.</p>
+<ul>
+<li><strong>Hard <code>Ulysses</code> constraint ($n_{\mathrm{kv}} \ge P_u$)</strong>: <code>Ulysses</code> runs two <code>All-to-All</code> collectives to transpose <code>(B, L/P_u, H, d_h)</code> into <code>(B, L, H/P_u, d_h)</code> and calls unmodified <code>FlashAttention varlen</code>. Setting $P_u > n_{\mathrm{kv}}$ (for example, <code>Ulysses=8</code> on <code>Qwen2.5-Omni-7B</code> with <code>n_kv=4</code>) fails divisibility or forces redundant KV replication, so cap intra-node NVLink <code>Ulysses</code> at $P_u \le n_{\mathrm{kv}}$.</li>
+<li><strong><code>Ring Attention</code>, Zig-Zag load balancing, and <code>USP</code></strong>: Across nodes, <code>Ring</code> circulates <code>K/V</code> blocks asynchronously over peer-to-peer streams while online Softmax hides transfer latency. Pair chunks with <strong>Zig-Zag indexing</strong> (rank <code>0</code> holds <code>[0, 2P_r-1]</code>) so causal lower-triangular compute balances evenly across ranks, and compute <strong>global 3D TMRoPE timestamps before sharding</strong> rather than resetting to <code>0</code> on each shard rank.</li>
+</ul>
+<h3 id="sec-6-3">6.3 Playbooks 4–6: <code>Liger Kernel</code> Fused CE, <code>DCP</code> Checkpointing, and <code>cu_seqlens</code> Packing</h3>
+<p>Large-vocabulary omni models (<code>Qwen2.5/3-Omni</code>, $V = 152{,}064$) materialize both FP32 <code>logits</code> and <code>d_logits</code> during standard cross-entropy backward passes. With packed sequence length $N_{\mathrm{pack}}$ and Triton chunk size $C_{\mathrm{blk}}$ (e.g., <code>1,024</code>), standard versus <code>Liger Kernel</code> chunked Fused Linear Cross-Entropy peak memory satisfies:</p>
+<p id="eq-H3-3" class="equation-anchor">$$
+M_{\mathrm{CE}}^{\mathrm{std}} = 8\, N_{\mathrm{pack}}\, V, \qquad
+M_{\mathrm{CE}}^{\mathrm{Liger}} = 8\, C_{\mathrm{blk}}\, V, \qquad
+\frac{M_{\mathrm{CE}}^{\mathrm{std}}}{M_{\mathrm{CE}}^{\mathrm{Liger}}} = \frac{N_{\mathrm{pack}}}{C_{\mathrm{blk}}}
+\tag{H3-3}
+$$</p>
+<p>Here, $N_{\mathrm{pack}}$ denotes total packed tokens per rank, $V$ is vocabulary size, $C_{\mathrm{blk}}$ is the chunked Triton tile length, and the factor <code>8</code> accounts for two <code>4 B</code> FP32 buffers (<code>logits</code> plus <code>d_logits</code>). At $N_{\mathrm{pack}} = 4{,}096$ and $V = 152{,}064$, naive cross-entropy spikes to <strong><code>4.64 GiB</code></strong> (<code>9.28 GiB</code> at <code>8,192</code>), whereas <code>Liger Kernel</code> with <code>C_blk = 512</code> slashes the spike <code>8×</code> to <strong><code>0.58 GiB</code></strong> (<code>&lt; 1.0 GiB</code>).</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Black-Box Playbook / Primary Flag / API Entry)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Black-Box Playbook</th>
+<th scope="col" style="text-align: left;">Primary Flag / API Entry</th>
+<th scope="col" style="text-align: left;">Verification Red Line &amp; Pitfalls</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>4. <code>Liger Kernel</code> Fused CE</strong></td>
+<td style="text-align: left;"><code>ms-swift</code>: <code>--use_liger_kernel true</code>; custom loops call <code>LigerFusedLinearCrossEntropyLoss(ignore_index=-100)</code></td>
+<td style="text-align: left;">Pass <code>ignore_index=-100</code> explicitly to mask <code>&lt;\|audio_pad\|&gt;</code> and prompt spans; verify forward loss parity <code>&lt; 1e-4</code> against FP32 CE</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5. <code>DCP</code> Distributed Checkpointing</strong></td>
+<td style="text-align: left;"><code>torch.distributed.checkpoint as dcp</code> (<code>dcp.save</code> / <code>dcp.load</code> + <code>get_state_dict</code> + <code>AsyncStager</code>)</td>
+<td style="text-align: left;">Reshards automatically across topology changes (e.g., <code>8 GPUs → 4 GPUs</code>); save <code>global_step</code>, RNG seeds, and <code>Lhotse</code> shard cursors so resumed loss stays within <code>&lt; 5%</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6. <code>cu_seqlens</code> Varlen Packing</strong></td>
+<td style="text-align: left;"><code>flash_attn_varlen_func(..., cu_seqlens_q, cu_seqlens_k, max_seqlen_q, max_seqlen_k, causal=True)</code></td>
+<td style="text-align: left;">Reset <code>position_ids = 0</code> and 3D TMRoPE <code>t_cur = 0</code> at every <code>cu_seqlens[k]</code> boundary and set all <code>&lt;\|audio_pad\|&gt;</code> labels to <code>-100</code>; cuts pad waste from <code>51.45%–65%</code> to <code>0.0%</code> with zero cross-sample leakage</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python"># Minimal multi-GPU black-box skeleton: FSDP2 + Liger Fused CE + DCP async resume (PyTorch &gt;= 2.5)
+import torch
+import torch.distributed.checkpoint as dcp
+from torch.distributed.checkpoint.state_dict import get_state_dict, set_state_dict
+from torch.distributed.fsdp import MixedPrecisionPolicy, fully_shard
+
+
+def wrap_fsdp2_and_save_dcp(model, optimizer, dp_mesh, ckpt_dir: str, step: int) -&gt; None:
+    mp_policy = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32)
+    for layer in model.thinker.layers:
+        fully_shard(layer, mesh=dp_mesh, mp_policy=mp_policy, reshard_after_forward=True)
+    fully_shard(model.thinker, mesh=dp_mesh, mp_policy=mp_policy, reshard_after_forward=True)
+
+    # Save DTensor shards cleanly so future jobs can resume on a different GPU count
+    model_sd, optim_sd = get_state_dict(model.thinker, optimizer)
+    dcp.save({&quot;model&quot;: model_sd, &quot;optimizer&quot;: optim_sd, &quot;step&quot;: step}, checkpoint_id=ckpt_dir)
+
+
+def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -&gt; int:
+    model_sd, optim_sd = get_state_dict(model.thinker, optimizer)
+    state = {&quot;model&quot;: model_sd, &quot;optimizer&quot;: optim_sd, &quot;step&quot;: 0}
+    dcp.load(state, checkpoint_id=ckpt_dir)
+    set_state_dict(model.thinker, optimizer, model_state_dict=state[&quot;model&quot;], optim_state_dict=state[&quot;optimizer&quot;])
+    return int(state[&quot;step&quot;])
+</code></pre>
+<hr />
+<h2 id="sec-7">7. Audio RL 42-Paper Panorama Continuation: 26-Paper Extended Catalog (<code>[B-Official Docs &amp; Paper]</code>)</h2>
+<p><a href="../26_audio-online-rl-domains.html#sec-26-1">Chapter 26 <code>§26.1</code></a> dissects <strong>16</strong> core milestone papers across Thinker's four battlegrounds and the Talker boundary. To keep main-text causality crisp without dropping any practical recipe, the table below catalogs the remaining <strong>26 extended battleground papers</strong> (<code>16 + 26 = 42</code> total; every arXiv ID is verified against <code>schema/arxiv_verified_allowlist.json</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (# &amp; Paper / Verified arXiv ID)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;"># &amp; Paper</th>
+<th scope="col" style="text-align: center;">Verified arXiv ID</th>
+<th scope="col" style="text-align: left;">Battleground Group</th>
+<th scope="col" style="text-align: left;">Core Mechanism &amp; Reward / Steering Signal</th>
+<th scope="col" style="text-align: left;">Practical Takeaways &amp; Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>01. Contextual Biasing RL-ASR</strong></td>
+<td style="text-align: center;"><code>2512.21828</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Hotword retrieval paired with RL-calibrated biasing strength</td>
+<td style="text-align: left;">Lifts rare entity recall; guard against empty-list false triggers</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>02. Search-ASR</strong></td>
+<td style="text-align: center;"><code>2612.38649</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Trains speech agents to query external entity stores during ASR</td>
+<td style="text-align: left;">Strong for domain named entities under search latency budgets</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>03. Rebellion</strong></td>
+<td style="text-align: center;"><code>2511.09682</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Noise-robust RL reasoning curriculum under severe channel SNR</td>
+<td style="text-align: left;">Stabilizes CoT grounding on noisy real-world recordings</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>04. TAG-Bench</strong></td>
+<td style="text-align: center;"><code>2609.01542</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Multi-task temporal audio grounding benchmark and boundary suite</td>
+<td style="text-align: left;">Pairs with <code>TEMPO</code> <code>tIoU</code> RL to audit millisecond spans</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>05. Whisper-SAE Steering</strong></td>
+<td style="text-align: center;"><code>2606.07473</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Hidden-state steering plus sparse autoencoders against hallucinations</td>
+<td style="text-align: left;">Training-free inference guard; directly pairs with repo <code>r07</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>06. Hallucination Space Proj</strong></td>
+<td style="text-align: center;"><code>2609.04561</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Projects out hallucination subspaces during Whisper decoding</td>
+<td style="text-align: left;">Lightweight inference filter suppressing silent-segment inserts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>07. Attention-to-Semantics Hallu</strong></td>
+<td style="text-align: center;"><code>2611.25789</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Cross-attention and semantic diagnostics for sound-event hallucinations</td>
+<td style="text-align: left;">Catches prompt-induced phantom sound events cleanly</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>08. Steering Where to Listen</strong></td>
+<td style="text-align: center;"><code>2606.11400</code></td>
+<td style="text-align: left;">Track 1: ASR / Anti-Hallucination</td>
+<td style="text-align: left;">Instruction-based activation steering redirecting temporal attention</td>
+<td style="text-align: left;">Mitigates edge-of-clip attention bias in long audio</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>09. Audio-CoT</strong></td>
+<td style="text-align: center;"><code>2501.07246</code></td>
+<td style="text-align: left;">Track 2: Long-CoT Reasoning</td>
+<td style="text-align: left;">Early audio CoT study exposing length-versus-accuracy inflection</td>
+<td style="text-align: left;">Shows unconstrained CoT expansion needs acoustic grounding</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>10. Audio-Reasoner (CoTA)</strong></td>
+<td style="text-align: center;"><code>2503.02318</code></td>
+<td style="text-align: left;">Track 2: Long-CoT Reasoning</td>
+<td style="text-align: left;">Four-stage structured acoustic reasoning dataset and SFT cold start</td>
+<td style="text-align: left;">Reliable <code>&lt;think&gt;</code> warm-start before online RLVR</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>11. EchoInk-R1</strong></td>
+<td style="text-align: center;"><code>2505.04623</code></td>
+<td style="text-align: left;">Track 2: Long-CoT Reasoning</td>
+<td style="text-align: left;">RL for synchronized audio-visual multimodal reasoning</td>
+<td style="text-align: left;">Prevents video tasks from collapsing to vision-only shortcuts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>12. Step-Audio-R1.5</strong></td>
+<td style="text-align: center;"><code>2604.25719</code></td>
+<td style="text-align: left;">Track 2: Long-CoT Reasoning</td>
+<td style="text-align: left;">Exposes the Verifiable Reward Trap; pivots to Rubric Generative RM</td>
+<td style="text-align: left;">Preserves conversational prosody and empathy alongside accuracy</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>13. NemotronLabs VoiceChat</strong></td>
+<td style="text-align: center;"><code>2609.21967</code></td>
+<td style="text-align: left;">Track 3: Tools / Duplex</td>
+<td style="text-align: left;">Open 11B full-duplex speech-to-speech model with tool calling</td>
+<td style="text-align: left;">Audit OpenMDW v1.1 weight terms prior to commercial rollout</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>14. DuplexSLA</strong></td>
+<td style="text-align: center;"><code>2605.20755</code></td>
+<td style="text-align: left;">Track 3: Tools / Duplex</td>
+<td style="text-align: left;">160 ms shared clock uniting user audio, assistant audio, and actions</td>
+<td style="text-align: left;">4.3× faster tool calls than cascades; cap per-chunk action tokens</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>15. Hear, Localize, and Reason</strong></td>
+<td style="text-align: center;"><code>2610.21588</code></td>
+<td style="text-align: left;">Track 3: Tools / Duplex</td>
+<td style="text-align: left;">Spatially aware audiovisual scene localization and reasoning</td>
+<td style="text-align: left;">Complements <code>SONATINE</code> tool chains in multi-channel environments</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>16. Anchor-Producer</strong></td>
+<td style="text-align: center;"><code>2612.12517</code></td>
+<td style="text-align: left;">Track 3: Tools / Duplex</td>
+<td style="text-align: left;">"Speak early, commit late" think-while-speaking full-duplex design</td>
+<td style="text-align: left;">Lowers first-audio wait while keeping async revision headroom</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>17. WavReward</strong></td>
+<td style="text-align: center;"><code>2505.09558</code></td>
+<td style="text-align: left;">Track 4: Multi-Axis Judges</td>
+<td style="text-align: left;">Generalist speech-native reward evaluator for spoken dialogue</td>
+<td style="text-align: left;">Scores prosody and semantics directly from raw audio</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>18. Dual-Axis GRM</strong></td>
+<td style="text-align: center;"><code>2604.14920</code></td>
+<td style="text-align: left;">Track 4: Multi-Axis Judges</td>
+<td style="text-align: left;">Decoupled generative reward model for semantic and turn robustness</td>
+<td style="text-align: left;">Prevents turn-taking rewards from eroding answer quality</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>19. DeepSeekMath (GRPO)</strong></td>
+<td style="text-align: center;"><code>2402.03300</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Critic-free group-relative policy optimization foundation</td>
+<td style="text-align: left;">Standard audio RLVR backbone cutting VRAM footprint sharply</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>20. DAPO</strong></td>
+<td style="text-align: center;"><code>2503.14476</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Dynamic group filtering + Clip-Higher + token-mean policy loss</td>
+<td style="text-align: left;">Eliminates all-pass/all-fail zero-variance collapse and length bias</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>21. Dr. GRPO</strong></td>
+<td style="text-align: center;"><code>2503.20783</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Removes length-normalization and group-std divisor biases</td>
+<td style="text-align: left;">Balances short perception prompts with long reasoning prompts</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>22. GSPO</strong></td>
+<td style="text-align: center;"><code>2507.18071</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Sequence geometric-mean IS ratio with tight <code>3e-4/4e-4</code> clipping</td>
+<td style="text-align: left;">Default stabilizer for 30B+ sparse MoE long-CoT RL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>23. SAPO</strong></td>
+<td style="text-align: center;"><code>2511.20347</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Temperature-controlled smooth soft gating replacing hard clipping</td>
+<td style="text-align: left;">Dampens MoE expert-routing ratio spikes smoothly</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>24. CISPO</strong></td>
+<td style="text-align: center;"><code>2506.13585</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Clips importance weights directly so rare reflection tokens keep grads</td>
+<td style="text-align: left;">Protects low-probability pivot tokens in tool-recovery chains</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>25. MPO</strong></td>
+<td style="text-align: center;"><code>2509.00685</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Multidimensional preference optimization for LM-based TTS</td>
+<td style="text-align: left;">Prevents WER-only preference tuning from flattening prosody</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>26. VoiceJudge</strong></td>
+<td style="text-align: center;"><code>2612.18832</code></td>
+<td style="text-align: left;">Base: Optimizers / Prefs</td>
+<td style="text-align: left;">Human-aligned multidimensional speech reward and evaluation model</td>
+<td style="text-align: left;">Dual-use automated release gate and preference/RL judge</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-8">8. Single-Card <code>1×A800-80GB</code> Runnable Recipe Scripts (<code>r01 / r02 / r03 / r07</code>) (<code>[A-Source Verified]</code> / <code>[C-Isolated GPU Recipe]</code>)</h2>
+<p>Rather than leaving training configs as untested snippets, <code>codes/recipes/</code> ships eight repository-native scripts guarded by fail-closed hardware validation (<code>r01</code>, <code>r02</code>, <code>r03</code>, and <code>r07</code> anchor this handbook; <code>r04</code>, <code>r05</code>, <code>r06</code>, <code>r08</code>, and <code>live_mic_100loc.py</code> anchor <a href="04_serving_edge_and_voice_agents.html#sec-8">Handbook 04</a>). Every script supports zero-GPU <code>--mode dry-run</code> (stdlib + NumPy only) and enforces strict architecture dispatch:</p>
+<ul>
+<li><strong><code>1×A800-80GB (sm_80, CUDA 12.4)</code></strong>: Allows <strong><code>BF16</code> / <code>FP32</code> / <code>TF32</code> / <code>W4A16</code> or <code>W8A16 Marlin</code></strong> only; rejects <code>fp8_native</code>, <code>nvfp4</code>, and <code>cu130</code> wheels fail-closed (exit code <code>2</code>).</li>
+<li><strong><code>RTX 4090 (sm_89)</code></strong>: Allows native <code>FP8</code> and <code>BF16</code>; <strong><code>RTX Pro 5000 (sm_120)</code></strong>: Allows <code>NVFP4</code>, <code>FP8</code>, and <code>BF16</code>.</li>
+</ul>
+<figure id="fig-svg_v3_v8_01_a800_recipes_5workshops" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../../figures_en/svg/svg_v3_v8_01_a800_recipes_5workshops.svg" title="Open full-size figure"><img alt="Vol.8 single-A800 recipe matrix and five-workshop topology" src="../../figures_en/svg/svg_v3_v8_01_a800_recipes_5workshops.svg" /></a><figcaption>Vol.8 single-A800 recipe matrix and five-workshop topology</figcaption></figure>
+<p><em>The diagram connects all <code>1×A800-80GB</code> repository recipes (<code>r01–r08</code>, <code>eval_bench</code>, and <code>live_mic_100loc</code>) to the five offline workshops. The four training, RLVR, and safety-guard recipes below match their measured CPU dry-run outputs:</em></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Repository Script / Chapter Scope)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Repository Script</th>
+<th scope="col" style="text-align: left;">Chapter Scope</th>
+<th scope="col" style="text-align: left;">Core Contract &amp; Default Flags</th>
+<th scope="col" style="text-align: left;">Measured <code>1×A800 (sm_80, BF16)</code> <code>dry-run</code> Readings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="../../codes/recipes/r01_whisper_lora_sft_a800.py"><code>codes/recipes/r01_whisper_lora_sft_a800.py</code></a></td>
+<td style="text-align: left;"><code>Ch07 / Ch24</code></td>
+<td style="text-align: left;"><code>whisper-large-v3-turbo</code> (<code>d=1280, 32L/4L</code>), <code>lora_rank=16, alpha=32</code>, <code>micro=16, accum=4 (global=64)</code>, <code>labels=-100</code> prompt mask</td>
+<td style="text-align: left;">Loads verified specimen config; <code>step0</code> LoRA delta is exactly <code>0.0</code>, <code>8</code> prompt tokens masked <code>-100</code> / <code>24</code> supervised, comfortably inside <code>80 GiB</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../codes/recipes/r02_qwen_omni_thinker_sft_a800.py"><code>codes/recipes/r02_qwen_omni_thinker_sft_a800.py</code></a></td>
+<td style="text-align: left;"><code>Ch13 / Ch23 / Ch24</code></td>
+<td style="text-align: left;"><code>Qwen2.5-Omni-7B / Qwen3-Omni-30B-A3B</code> Thinker, <code>pack_max_tokens=4096</code>, <code>lora_rank=32</code>, unfrozen audio projector + <code>cu_seqlens</code> packing</td>
+<td style="text-align: left;"><code>cu_seqlens=[0,102,322,804,936]</code>, <code>&lt;\|audio_pad\|&gt;</code> (<code>151646</code>) 100% masked <code>-100</code>, <code>0</code> cross-sample leakage; pad waste drops <code>51.45% → 0.0%</code>; estimated VRAM <strong><code>28.98 GiB</code></strong> inside <code>[27.1, 33.7] GiB</code> envelope</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py"><code>codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py</code></a></td>
+<td style="text-align: left;"><code>Ch25 / Ch26</code></td>
+<td style="text-align: left;"><code>group_size=8</code>, DAPO zero-variance drop + GSPO tight clip (<code>3e-4 / 4e-4</code>) + <code>k3</code> KL (<code>beta=0.01</code>) + MGRD audio-masking gate (<code>theta_g=0.65</code>)</td>
+<td style="text-align: left;">Drops all-pass/all-fail tie groups and blocks <code>r_masked=0.95</code> text shortcut; single-A800 LoRA adapter-toggle fits at <strong><code>46.5 GiB</code></strong>, scaling via <code>--num-gpus 8 --num-nodes 2</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="../../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a></td>
+<td style="text-align: left;"><code>Ch16 / Ch27</code></td>
+<td style="text-align: left;">Top-K AudioSAE (<code>d=1280, 8×</code> dict <code>10,240, top_k=32</code>) residual-preserving steering (<code>gamma=1.20</code>, fail-closed <code>&gt; 1.8</code>) + SARSteer <code>rank=16</code> SVD orthogonal guard</td>
+<td style="text-align: left;">Cuts hallucination projection by <strong><code>80.0%</code></strong> with <code>0.0</code> clean-speech MSE; benign-subspace max drift <strong><code>&lt; 1e-10</code></strong>; hook inference VRAM overhead <strong><code>+0.049 GiB</code></strong> (<code>2.24 GiB</code> training)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run the four zero-GPU commands below from the repository root to verify every JSON contract in seconds (switch <code>--mode dry-run</code> to <code>--mode train</code> inside a CUDA 12.4 venv from §1.2 for live A800 training):</p>
+<pre><code class="language-bash"># 1. Offline CPU dry-run verification for all four training/RLVR/safety recipes (stdlib + NumPy only)
+.venv/bin/python codes/recipes/r01_whisper_lora_sft_a800.py --mode dry-run --arch sm_80 --dtype bf16 --cuda-tag cu124
+.venv/bin/python codes/recipes/r02_qwen_omni_thinker_sft_a800.py --mode dry-run --variant qwen2_5_omni_7b --arch sm_80 --dtype bf16
+.venv/bin/python codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py --mode dry-run --arch sm_80 --dtype bf16 --group-size 8 --mgrd-theta-g 0.65
+.venv/bin/python codes/recipes/r07_sarsteer_audiosae_guard_a800.py --mode dry-run --arch sm_80 --dtype bf16 --gamma 1.20
+
+# 2. Verify fail-closed hardware guard (native fp8 or cu130 on sm_80 must exit with code 2)
+.venv/bin/python codes/recipes/r02_qwen_omni_thinker_sft_a800.py --mode dry-run --arch sm_80 --dtype fp8_native || echo &quot;Blocked as expected&quot;
+</code></pre>
+<hr />
 <h2 id="h2-further-navigation">Further Navigation</h2>
 <ul>
-<li>Speech scaling laws, curation funnels, MinHash deduplication, and 4-modal pre-training: see <a href="../11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering &amp; Multimodal Pre-Training</a>.</li>
-<li>Alignment math, post-RLVR Audio RLHF, and derivations: see <a href="../12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT &amp; Offline Preference Optimization</a>, <a href="../13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning</a>, and <a href="../23_appendix-advanced-math.html">Appendix C</a> <code>§23.1</code> (figures <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>).</li>
+<li>Speech scaling laws, dual-track curation, <code>JIT-17</code> anti-contamination, <code>G33</code> packing, and distributed pre-training: see <a href="../23_data-pipelines-omni-pretraining.html">Chapter 23: Audio Data Engineering and Multimodal Pre-Training</a>.</li>
+<li>Anti-forgetting MoLoRA, single-card <code>1×A800</code> memory accounting, and offline preference alignment: see <a href="../24_multimodal-sft-offline-preference.html">Chapter 24: Multimodal SFT and Offline Preference Optimization</a>.</li>
+<li>Online RL optimizers, Thinker's four battlegrounds, MGRD counterfactual listening, and derivations: see <a href="../25_audio-online-rl-optimizers.html">Chapter 25: Online Audio RL Optimizers</a>, <a href="../26_audio-online-rl-domains.html">Chapter 26: Online Audio RL Domains</a>, and <a href="../40_appendix-advanced-math.html#sec-c-1">Appendix C §C.1</a> (figures <a href="../../figures_en/fig123_concept_audio_rl_taxonomy.png"><code>fig123</code></a>, <a href="../../figures_en/fig124_concept_duplexpo_mgrd_windows.png"><code>fig124</code></a>, <a href="../../figures_en/fig157_ch10_dpo_duration_bias_simpo_kto.png"><code>fig157</code></a>, <a href="../../figures_en/fig158_ch10_rl_gate_dapo_sapo_cispo.png"><code>fig158</code></a>, and <a href="../../figures_en/fig166_concept_multistream_sft_mask_antiforget.png"><code>fig166</code></a>).</li>
+<li>Audio safety guardrails, AudioSAE activation steering, forgery localization, and watermarking: see <a href="../27_audio-llm-safety-guardrails.html">Chapter 27: Audio LLM Safety Guardrails</a> and <a href="../28_forgery-localization-watermarks.html">Chapter 28: Forgery Localization and Watermarks</a>.</li>
 <li>End-to-end bilingual Omni LoRA fine-tuning, evaluation, and quantized serving: see <a href="07_capstone_voice_agent_and_omni_sft.html#ws-03">Handbook 07: Workshop 3</a>.</li>
-<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html#sec-2-3">Handbook 05</a> exercises <code>E12-01</code>–<code>E12-10</code> and <code>E13-01</code>–<code>E13-08</code> and Lab 5.</li>
+<li>Zero-GPU reproduction of GRPO, GSPO, and DiffRO gradients: see <a href="05_exercises_audio_and_labs.html#sec-2-3">Handbook 05</a> and Lab 5.</li>
 <li>Upstream training framework and license ledger: see <a href="../../codes/chapters/ch00/SOURCES.lock.json"><code>SOURCES.lock.json</code></a> and <a href="06_benchmarks_errata_and_licenses.html#sec-3-3">Handbook 06</a>.</li>
 </ul>
     </div>
     
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>cd6dbbd14765</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
     </footer>
   </main>
   </div>

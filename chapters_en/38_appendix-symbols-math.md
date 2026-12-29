@@ -10,7 +10,7 @@
 | 137 canonical symbols ([§A.2](#sec-38-2)) | 6 grouped symbol tables plus 12 Tier C local scopes | `Lab 2` / [Interactive Glossary](../site_en/glossary.html) |
 | 30 red-team guards ([§A.3](#sec-38-3)) | 30 mandatory anti-collision rules and cross-chapter notes | Figure 140 / `sync_ssot_artifacts.py` |
 | 11 flagships and 9-stage trace ([§A.4](#sec-38-4)) | `N9` baseline table, 11 flagship layouts, and Case-10 Part 1 | `Lab 6` / [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) |
-| 90 namespaces and 20 identities ([§A.5](#sec-38-5), [§A.6](#sec-38-6)) | Eq. (A-1)–Eq. (A-20) and regex collision-freedom proof | [`ex21_appendix-symbols-math.md`](../exercises_en/ex21_appendix-symbols-math.md) (full v3 solutions converge in Vol.7 `ex01..ex38`) |
+| 90 namespaces and 20 identities ([§A.5](#sec-38-5), [§A.6](#sec-38-6)) | Eq. (A-1)–Eq. (A-20) and regex collision-freedom proof | [Vol.7 Workbook Index](../exercises_en/README.md) · `omni_lab.py check appendix_a` |
 
 ---
 
@@ -654,13 +654,17 @@ $$
 
 Here, $W_{\mathrm{FOA}},Y,Z,X$ denote the four AmbiX channels, $W_{\mathrm{FuMa}}$ denotes the legacy FuMa pressure channel, $d_{\mathrm{mic}}$ denotes inter-microphone spacing, $(\phi,\theta_{\mathrm{el}})$ denote azimuth and elevation, $c_{\mathrm{snd}}\approx 343\ \mathrm{m/s}$, $f_s$ denotes sampling rate, and $\Delta t_{\mathrm{tdoa}},k_{\mathrm{lag}}$ denote physical delay and integer sample lag. This linear array lies along the $y$-axis with broadside $+x$ at $\phi=0^\circ$ (matching Chapter 37); for any element baseline $\Delta\mathbf{p}$, delay equals $\Delta\mathbf{p}^\top\mathbf{u}(\phi,\theta_{\mathrm{el}})/c_{\mathrm{snd}}$ with unit arrival direction $\mathbf{u}$.
 
+![Figure 83: Failure magnitudes across fifteen Appendix A numerical traps, hop-normalized RTF backlog, and even-level FSQ dead-code growth](../figures_en/fig83_appa_numerical_traps_error.png)
+
+*Figure 83 summarizes the empirical failure scales of fifteen numerical and metric traps tied to the red-team symbols and Eq. (A-1) through Eq. (A-20). On the right, two silent defects stand out: dividing streaming RTF by a `320 ms` window instead of the `80 ms` hop accumulates `2,500.0 ms` of queue lag in `10 s`, and omitting the pre-shift in even-level FSQ ($L = 4$) leaves `68.4%` of a 4D codebook dead.*
+
 ---
 
 <a id="sec-38-6"></a>
 
 ## A.6 Single-Source Bilingual Glossary and Companion Numerical-Trap Exercises
 
-The single-source bilingual glossary lives in the **[Interactive Glossary](../site_en/glossary.html)** and **[`docs/glossary.md`](../docs/glossary.md#english)**. All **15 zero-GPU numerical-trap exercises** are implemented in [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py), with current prompts and walkthroughs in [`ex21_appendix-symbols-math.md`](../exercises_en/ex21_appendix-symbols-math.md) (full v3 solutions converge in Vol.7 `ex01..ex38`):
+The single-source bilingual glossary lives in the **[Interactive Glossary](../site_en/glossary.html)** and **[`docs/glossary.md`](../docs/glossary.md#english)**. All **15 zero-GPU numerical-trap exercises** are implemented and verified in [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) and [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py); see [`exercises_en/README.md`](../exercises_en/README.md) and [`capstones.md`](../exercises_en/capstones.md#cap-01) for the complete Vol.7 workbook and capstone index:
 
 ```bash
 .venv/bin/python scripts/omni_lab.py run appendix_a

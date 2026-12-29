@@ -45,6 +45,7 @@ from scripts.manifest_utils import (
 )
 from scripts.quality_check import (
     ALL_TAG_RE,
+    CAPSTONE_ANCHOR_RE,
     ECOSYSTEM_VALID_TABS,
     EXERCISE_ANCHOR_RE,
     EXERCISE_ID_SPLIT_RE,
@@ -69,6 +70,7 @@ from scripts.quality_check import (
     check_markdown_hygiene,
     collect_exercise_anchors,
     collect_handbook_anchors,
+    effective_quality_floors,
     extract_deep_link_anchors,
     extract_markdown_wav_links,
     extract_paper_figure_refs,
@@ -101,7 +103,7 @@ CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
 
 def check_language_bars(manifest: dict, errors: list[str]) -> int:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     doc_count = len(language_bars.pairs()) * 2
     if doc_count < floors["min_language_bar_docs"]:
         errors.append(
@@ -119,7 +121,7 @@ def check_chapters_en(
     strict_deep_links: bool = True,
     deep_link_stats: dict[str, int] | None = None,
 ) -> tuple[int, int]:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     chapters = authored_chapters(manifest)
     exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
@@ -147,9 +149,13 @@ def check_chapters_en(
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    v3_active = is_v3_active(manifest)
+    capstones_en_path = root / "exercises_en" / "capstones.md"
     if exercise_docs:
         exercises_en_dir = root / "exercises_en"
         expected_ex_files = {exercise_doc_path(doc, english=True, root=root).name for doc in exercise_docs}
+        if v3_active and capstones_en_path.is_file():
+            expected_ex_files.add("capstones.md")
         actual_ex_files = (
             {p.name for p in exercises_en_dir.glob("*.md") if p.name not in {"README.md", "README_EN.md"}}
             if exercises_en_dir.is_dir()
@@ -412,6 +418,42 @@ def check_chapters_en(
         check_markdown_hygiene(path, body_no_bar, display, deny_arxiv_re, retired_re, errors)
         _audit_en_deep_links(path, body_no_bar, zh_path, zh_text, display)
 
+    # Validate standalone exercises_en/capstones.md in v3 (anchor parity, zero CJK, hygiene).
+    if v3_active and capstones_en_path.is_file():
+        en_ex_paths = {exercise_doc_path(d, english=True, root=root).resolve() for d in exercise_docs}
+        cap_en_text = capstones_en_path.read_text(encoding="utf-8")
+        cap_en_body = language_bars.strip_language_bar(cap_en_text)
+        cap_zh_path = root / "exercises" / "capstones.md"
+        cap_zh_text = cap_zh_path.read_text(encoding="utf-8") if cap_zh_path.is_file() else ""
+        en_caps = CAPSTONE_ANCHOR_RE.findall(cap_en_text)
+        zh_caps = CAPSTONE_ANCHOR_RE.findall(cap_zh_text)
+        if en_caps != zh_caps:
+            errors.append(
+                f"Capstone anchor mismatch vs ZH in exercises_en/capstones.md: EN={len(en_caps)} vs ZH={len(zh_caps)}"
+            )
+        min_caps = int(floors.get("min_capstones", 0))
+        if min_caps and len(set(en_caps)) < min_caps:
+            errors.append(
+                f"Expected >= {min_caps} unique cap-XX anchors in exercises_en/capstones.md, got {len(set(en_caps))}"
+            )
+        if capstones_en_path.resolve() not in en_ex_paths:
+            cap_display = "exercises_en/capstones.md"
+            cap_cjk = CJK_RE.findall(cap_en_body)
+            if cap_cjk:
+                errors.append(
+                    f"Stray CJK characters ({len(cap_cjk)}) in {cap_display}: {''.join(cap_cjk[:12])!r}"
+                )
+            if UNCONVERTED_ZH_FIG_PATH_RE.search(cap_en_body):
+                errors.append(
+                    f"Unconverted ../figures/ path (must use ../figures_en/, except shared ../figures/papers/) in {cap_display}"
+                )
+            referenced_en_figs.update(MD_EN_FIG_RE.findall(cap_en_body))
+            validate_paper_figure_refs(
+                mask_fenced_code(cap_en_body), cap_display, paper_registry, errors, root=root
+            )
+            check_markdown_hygiene(capstones_en_path, cap_en_body, cap_display, deny_arxiv_re, retired_re, errors)
+            _audit_en_deep_links(capstones_en_path, cap_en_body, cap_zh_path, cap_zh_text, cap_display)
+
     # Scan additional valid EN figure host dirs (e.g. docs/extensions/*_EN.md, ecosystem/*_EN.md).
     for host_rel in valid_figure_host_dirs(manifest):
         if host_rel in {"chapters/", "exercises/"}:
@@ -533,7 +575,7 @@ def check_chapters_en(
 
 
 def check_figures_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     figs = authored_figures(manifest)
     if len(figs) < floors["min_figures"]:
         errors.append(
@@ -544,7 +586,7 @@ def check_figures_en(manifest: dict, errors: list[str], *, root: Path = ROOT) ->
 
 def check_site_en(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site_en.site_en_source_digest(manifest)
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     verify_site_contract(
         root / "site_en",
         manifest,

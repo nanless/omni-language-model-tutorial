@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="cc703185b466">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">3.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音、频谱与语音大模型入门</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">导读：适用人群、前置知识说明与全书阅读路线</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">声音物理、音频读写规范、语谱图判读与六类常见故障排查</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学基础、前端门控、自监督表征、语音识别与多说话人处理</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">第 5 章 · 八类自监督语音与通用音频表征学习</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">第 6 章 · 流式语音识别核心算法与解码引擎</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">第 7 章 · 主流语音识别架构剖析与前沿演进</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html" class="active">第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a>
+<ul class="toc-sub">
+<li><a href="#h3-本章核心符号速查">本章核心符号速查</a></li>
+<li><a href="#sec-16-1">16.1 编码器 U 形重现律、Thinker 三段涌现与选择性探针</a></li>
+<li><a href="#sec-16-1-1">16.1.1 声学编码器 U 形重现律与 Thinker 三段式层级涌现</a></li>
+<li><a href="#sec-16-1-2">16.1.2 岭回归线性探针与随机控制选择性防伪</a></li>
+<li><a href="#sec-16-2">16.2 Logit / LatentLens、四类跨模态注意力头与因果激活修补</a></li>
+<li><a href="#sec-16-2-1">16.2.1 Logit Lens 与 LatentLens：捕捉“听对了却说错了”的逐层反转</a></li>
+<li><a href="#sec-16-2-2">16.2.2 全模态 Thinker 四类跨模态功能注意力头</a></li>
+<li><a href="#sec-16-2-3">16.2.3 因果激活修补：严格区分“相关”与“因果”</a></li>
+<li><a href="#sec-16-3">16.3 AudioSAE 稀疏自编码器与四大工业变体（G23）</a></li>
+<li><a href="#sec-16-3-1">16.3.1 前置微盒：三行看懂直通估计器（STE）与宽字典稀疏拆解</a></li>
+<li><a href="#sec-16-3-2">16.3.2 AudioSAE 四大工业变体递进演进（G23 实跑核验）</a></li>
+<li><a href="#sec-16-4">16.4 残差保留减法去幻觉与 SARSteer SVD 正交安全转向（唯一 SSOT）</a></li>
+<li><a href="#sec-16-4-1">16.4.1 残差保留减法去幻觉：为何必须保留 $(\mathbf{x} - \hat{\mathbf{x}})$ 与 $\gamma \in [1.15, 1.25]$</a></li>
+<li><a href="#sec-16-4-2">16.4.2 SARSteer SVD 正交安全转向：几何直觉、零跳步推导与 3D 勾股口算</a></li>
+<li><a href="#sec-16-4-3">16.4.3 听觉聚焦转向与正交干预的统一视角</a></li>
+<li><a href="#sec-16-5">16.5 生产级四步免重训前向 Hook 手术 SOP 与实战验收</a></li>
+<li><a href="#sec-16-5-1">16.5.1 四步线上微创手术标准作业程序（SOP）</a></li>
+<li><a href="#sec-16-5-2">16.5.2 交互微模拟器、toy17 与 G23 动手实战</a></li>
+<li><a href="#sec-16-5-3">16.5.3 全章核心机制可证伪失效边界总表</a></li>
+<li><a href="#sec-16-5-4">16.5.4 本章核心练习题干（E16-01 ～ E16-08 与 CAP-16）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 流式语音输出、全双工实时交互、语音智能体与流式推理服务</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 多模态预训练、监督微调、在线强化学习与音频安全</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 音频语料体系、评测基准与多模型难例剖析</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">第 30 章 · 通用声景、音乐、副语言、全双工、安全语料及 12 类工业标注</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 选修扩展：声学生成模型、音乐分离与空间具身交互</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 分章习题全解、系统设计案例与数学工程附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与 11 旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 源码解析、模型配置、复现指南与实战手册</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/16_mechanistic-interp-audiosae-steer.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</span>
+      <span class="lang-pill">
+        <a href="../site_en/16_mechanistic-interp-audiosae-steer.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</h1>
+<blockquote>
+<p><strong>卷二压轴与全书唯一 SSOT 定位</strong>：本章是《卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性》的收官专章，也是全书 <strong><code>AudioSAE</code> 四大稀疏自编码器变体</strong>、<strong>残差保留减法去幻觉</strong> 与 <strong><code>SARSteer</code> SVD 正交安全转向（<code>G23</code>，$\mathbf{Q}_{\mathrm{safe}}, \mathbf{P}_\perp$）</strong> 的<strong>唯一数学原理与前向 Hook 手术事实归口</strong>。卷五安全专章将直接反向引用本章公式，不再重复推导。</p>
+<ul>
+<li><strong>双人群分流导读（<code>Skip-to-Delta</code>）</strong>：已熟悉纯文本大模型机械可解释性（线性探针、Logit Lens 与基础稀疏自编码器）的研究者，可略过 §16.1.2 岭回归基础推导，直奔 §16.1.1（语音编码器 U 形重现律与 Thinker 三段涌现）、§16.3（<code>AudioSAE</code> 四变体与幅值收缩消除）与 §16.4（残差保留减法与 <code>SARSteer</code> SVD 正交投影）；饱受线上非人声幻觉或良性语音误拒困扰的系统工程师，可重点精读 §16.4 与 §16.5（生产级四步免重训前向 Hook 手术 SOP 与双向回归验收）。</li>
+<li><strong>参考阅读预算</strong>：速览核心框架 <code>18 分钟</code> ｜ 逐节精读与手算核验 <code>50 分钟</code> ｜ 运行 <code>G23</code> 内核、<code>toy17</code> 微玩具与 <code>r07</code> 干跑配方 <code>25 分钟</code>。</li>
+<li><strong>配套资产与实操联动</strong>：零 GPU 纯 NumPy 内核为 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a>，10 秒可听干预微玩具为 <a href="../codes/toys/toy17_audiosae_sarsteer_defense.py"><code>codes/toys/toy17_audiosae_sarsteer_defense.py</code></a>（<code>omni_lab.py toy 17</code>），A800 单卡训练与推理 Hook 完整配方见 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a>，交互对照工具见 <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html">Sim-17 音频干预与偏置对比台</a> 与 <a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 音频安全与隐私防护微模拟器</a>。</li>
+</ul>
+</blockquote>
+<p>在真实语音产品上线后，算法与运维团队最常撞见两类棘手且方向相反的顽疾：第一类是<strong>非人声幻觉</strong>——面对 3 秒平稳的空调风噪、键盘敲击或轻微环境底噪，语音大模型却凭空听出“谢谢观看”“警笛拉响”等不存在的台词或事件；第二类是<strong>良性语音过度拒答</strong>——当用户在急诊呼叫、安防排障或新闻讨论中说出敏感触发词时，安全对齐后的模型不分青红皂白地弹出拒答模板，而在面对经过声学伪装的越狱攻击时却可能漏防。如果每次发现局部缺陷都去重新收集数万小时语料、耗费数百卡时全量微调主干权重，不仅成本高昂，还极易引发“按下幻觉、浮起 WER 退化”的连锁反应。</p>
+<p>机械可解释性（Mechanistic Interpretability）提供了另一条精准得多的工程路线：把数十亿参数的神经网络当作可测量的信号处理电路，先定位“信息藏在哪一层”、再严格区分“相关与因果”、随后用稀疏字典把多义纠缠的神经元拆解为独立开关，最后通过轻量前向 Hook 在不改动原模型权重的条件下实施免重训微创手术。例如，仅在编码器或 Thinker 的关键因果层挂载一个免重训 <code>AudioSAE</code> 残差保留减法 Hook，便可把非人声幻觉压降约 <strong><code>70%</code></strong> 而保持正常人声词错率（WER）纹丝不动；挂载一个 <code>SARSteer</code> 正交投影向量，则可在拦截越狱的同时将良性语音子空间的投影漂移精确清零。</p>
+<blockquote>
+<p><strong>最小操作指标盒（完整安全攻防与评测口径见卷五专章）</strong></p>
+<ul>
+<li><strong>表征可读性与选择性</strong>：随机控制选择性 $S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l) \uparrow$ 用以剥离过拟合探针的虚假高分；仅当 $S_{\mathrm{sel}}(l)$ 显著高于零时，才说明该层内禀编码了目标声学属性。</li>
+<li><strong>因果必要性与边际写入</strong>：归一化因果间接效应 $\mathrm{IE}_{\mathrm{norm}}(l) \in [0, 1] \uparrow$ 与单层边际写入 $\Delta\mathrm{IE}(l) = \mathrm{IE}(l) - \mathrm{IE}(l-1)$ 决定真正的因果枢纽层，不可仅凭探针准确率盲目选层手术。</li>
+<li><strong>双向无损回归门禁</strong>：任何前向 Hook 干预上线前必须同时验收<strong>负向压制率</strong>（非人声幻觉降幅或越狱拦截率）与<strong>正向保真度</strong>（干净人声 WER 增量 $\Delta\mathrm{WER} \approx 0$、良性紧急语音误拒率零抬升）。</li>
+</ul>
+</blockquote>
+<h3 id="h3-本章核心符号速查">本章核心符号速查</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程直觉）"><table>
+<thead>
+<tr>
+<th scope="col">符号</th>
+<th scope="col">含义与工程直觉</th>
+<th scope="col">首次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tilde{\mathbf{H}}^{(l)},\ \mathbf{W}^{*(l)},\ S_{\mathrm{sel}}(l)$</td>
+<td>第 $l$ 层中心化激活矩阵、岭回归探针闭式解与随机控制选择性</td>
+<td>§16.1.2</td>
+</tr>
+<tr>
+<td>$\mathbf{W}_U,\ \mathbf{p}^{(l)},\ d_{\mathrm{KL}}^{(l)}$</td>
+<td>输出解嵌入矩阵、中间层 Logit Lens 词表分布与距终层 KL 散度</td>
+<td>§16.2.1</td>
+</tr>
+<tr>
+<td>$m,\ \mathrm{IE}(l),\ \Delta\mathrm{IE}(l)$</td>
+<td>目标与干扰类对数几率差、第 $l$ 层因果间接效应与单层边际因果写入</td>
+<td>§16.2.3</td>
+</tr>
+<tr>
+<td>$\mathbf{W}_{\mathrm{enc}},\ \mathbf{W}_{\mathrm{dec}},\ \lambda_1,\ \theta_{\mathrm{jmp},j}$</td>
+<td>AudioSAE 编码/解码字典、$L_1$ 惩罚系数与 JumpReLU 独立门槛</td>
+<td>§16.3.2</td>
+</tr>
+<tr>
+<td>$\tilde{\mathbf{x}},\ \gamma,\ z_{j^*}$</td>
+<td>残差保留干预后激活、收缩补偿强度系数与目标单义特征激活值</td>
+<td>§16.4.1</td>
+</tr>
+<tr>
+<td>$\mathbf{Q}_{\mathrm{safe}},\ \mathbf{P}_\perp,\ \mathbf{v}_\perp,\ \eta$</td>
+<td>良性安全子空间正交基、正交补投影矩阵、正交转向向量与转向步长</td>
+<td>§16.4.2</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-16-1">16.1 编码器 U 形重现律、Thinker 三段涌现与选择性探针</h2>
+<p>给音频大模型动微创手术的第一步是绘制清晰的“神经解剖图谱”：不同声学与语义信息分别在编码器与语言主干的哪几层浮现、加工或被丢弃？如果选错了层——例如在尚未完成音文对齐的浅层去截断文本先验幻觉，或在已经坍缩成纯词表 logits 的末层去修复副语言韵律——手术不仅无效，还可能误伤基础语音识别。</p>
+<h3 id="sec-16-1-1">16.1.1 声学编码器 U 形重现律与 Thinker 三段式层级涌现</h3>
+<p>大量针对自监督与弱监督语音编码器（如 Wav2Vec 2.0、HuBERT、WavLM 与 Whisper）的逐层典型相关分析（CCA）与表征探测研究（Pasad et al., 2021，<code>arXiv:2107.04734</code>；LoRA-Whisper 情感可解释性研究，Ma et al., 2025，<code>arXiv:2509.08454</code>）揭示了一套高度普适的<strong>层级演化规律</strong>：</p>
+<ol>
+<li><strong>浅层（约前 <code>1/4</code> 层）：物理声学与说话人精细区</strong>。靠近梅尔谱或波形卷积前端的浅层忠实保留基频 $f_0$、共振峰位置、声道长度、房间混响以及麦克风频响特征，此时说话人身份与声学事件线性可分度最高，但对抽象词义几乎一无所知。</li>
+<li><strong>中层（约中间 <code>1/2</code> 层）：音素抽象与说话人归一化谷底</strong>。随着自注意力跨帧汇聚，编码器主动剥离个体音色与信道差异，把不同性别、年龄发出的同一音素拉向同一簇心；因此音素与字词语义表征在中高层达到峰值，而说话人身份的可分度反而出现显著下凹。</li>
+<li><strong>深层（约后 <code>1/4</code> 层）：任务特化与副语言“U 形重现”</strong>。当编码器临近掩码重建目标或下游声学任务头时，为了补齐声学细节或响应情感、语气与停顿等高层任务需求，被中层暂时压抑的说话人与副语言韵律信息往往在深层<strong>重新抬升</strong>，整体呈现出鲜明的<strong>“U 形重现律”</strong>。</li>
+</ol>
+<p>这一规律直接解释了前文跨层聚合设计的物理根源：若全模态适配器只截取编码器最顶层输出，在纯 ASR 训练的编码器上会丢掉大量背景环境声与副语言细节；而把浅、中、深多层加权融合，就能同时保住声学物理线索与高层语义。</p>
+<p>为了帮助读者直观把握“U 形重现”与“音素单峰”在 12 层编码器上的反向走势，我们在<a class="fig-ref" href="#fig-39">图 16-1</a>(a) 与零 GPU 教学演练中使用了一组典型的教学示范数值：<code>L1: 85% → L7: 23% → L12: 64%</code>。这里须显式声明：<strong>该组 <code>85% → 23% → 64%</code> 为零 GPU 合成教学演示算例，仅用于清晰勾勒浅层高、中层骤降、深层回升的 U 形结构走势</strong>；真实预训练编码器在不同语料上的逐层 CCA 实测曲线，应以 Pasad 等人（<code>arXiv:2107.04734</code>）与 LoRA-Whisper 研究（<code>arXiv:2509.08454</code>）的原论文实验数据为准。</p>
+<figure id="fig-39" class="book-figure"><a class="figure-original" href="../figures/fig39_ch07_mech_interp_probing_sae.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 16-1（原图 39）：12 层音频编码器 U 形表征探测教学演示曲线与 AudioSAE 残差保留减法去幻觉权衡" src="../figures/fig39_ch07_mech_interp_probing_sae.png" /></a><figcaption>图 16-1（原图 39）：12 层音频编码器 U 形表征探测教学演示曲线与 AudioSAE 残差保留减法去幻觉权衡</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-39">图 16-1</a>（原<a class="fig-ref" href="#fig-39">图 39</a>）左栏 (a) 直观展示了 12 层编码器中说话人特征呈 U 形重现的零 GPU 合成教学演示曲线（<code>L1: 85% → L7: 23% → L12: 64%</code>，真实逐层 CCA 实测参见 Pasad 等人论文）；右栏 (b) 则预告了 §16.4 中 <code>AudioSAE</code> 残差保留减法在 $\gamma \in [1.15, 1.25]$ 处的去幻觉甜点与 $\gamma > 1.8$ 的崩塌边界。</em></p>
+<p>这一规律对全模态架构设计有直接的定量指导意义：若语音大模型只把 Whisper 或自监督编码器的最末一层接进适配器，当任务聚焦纯字面听写时表现尚可，一旦涉及说话人情绪识别、微弱背景声景定位或多人重叠区分，中深层的音素归一化效应就已经抹去了大量物理线索。因此，在构建通用音频适配器时，对浅、中、深多层隐态引入可学习门控加权汇聚，或在浅中层保留高频副语言旁路，正是编码器 U 形重现律在工程上的直接映射。</p>
+<p>进入 <code>28～48</code> 层的全模态 LLM <strong>Thinker 主干</strong>后，信息流进一步呈现出清晰的<strong>三段式涌现分工</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（Thinker 层段（以 32 层为例） / 核心信息加工职能）"><table>
+<thead>
+<tr>
+<th scope="col">Thinker 层段（以 32 层为例）</th>
+<th scope="col">核心信息加工职能</th>
+<th scope="col">典型可观测现象</th>
+<th scope="col">高发故障与干预价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>前 <code>1/4</code> 层（L1～L8）</strong></td>
+<td><strong>跨模态坐标与特征对齐</strong></td>
+<td>连续音频 Token 被投影进与文本词向量共享的语义子空间</td>
+<td>音频与文本模长失配、首帧注意力黑洞（Audio-Sink）形成区</td>
+</tr>
+<tr>
+<td><strong>中 <code>1/2</code> 层（L9～L24）</strong></td>
+<td><strong>跨模态实体绑定与多跳检索</strong></td>
+<td>声学事件激活语言主干 MLP 知识记忆，副语言调制情感与语用极性</td>
+<td><strong><code>SAKURA</code> 多跳断链、非人声幻觉萌芽与因果枢纽核心区</strong>（最佳 AudioSAE / SARSteer 挂载带）</td>
+</tr>
+<tr>
+<td><strong>后 <code>1/4</code> 层（L25～L32）</strong></td>
+<td><strong>词表分布收敛与指令格式化</strong></td>
+<td>隐态迅速坍缩向目标输出词与 <code>&lt;think&gt;</code> / JSON 模板语法</td>
+<td><strong>文本先验劫持高发区</strong>（中层听对声音、末层被高频词先验覆盖）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-1-2">16.1.2 岭回归线性探针与随机控制选择性防伪</h3>
+<p>要测量第 $l$ 层隐态 $\mathbf{H}^{(l)} \in \mathbb{R}^{N \times d}$ 是否编码了某项声学属性（例如“是否存在警笛声”或“当前说话人情绪极性”），最朴素的做法是在该层特征上训练一个多层感知机（MLP）分类器并汇报测试准确率。然而这种做法隐藏着严重的<strong>探针过拟合陷阱</strong>：当隐空间维度 $d$ 高达 <code>2,048</code> 或 <code>4,096</code> 而探针容量过大时，即便模型该层压根没有抽象出目标概念，非线性 MLP 也能强行背下训练集样本的随机噪声组合，在相关性测试中刷出虚高准确率，把“探针自己的记忆力”误当成“模型的内禀表征”。</p>
+<p>规范的可解释性探针必须同时施加两道防伪锁：第一，限定使用极低容量的<strong>中心化岭回归线性探针（Ridge Linear Probe）</strong>，通过 $L_2$ 正则抑制高维过拟合，并拥有无需迭代调参的稳定闭式解：</p>
+<p id="eq-16-1" class="equation-anchor">$$
+\mathbf{W}^{*(l)} = \Bigl(\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{H}}^{(l)} + \lambda\,\mathbf{I}_d\Bigr)^{-1}\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{Y}}, \qquad
+\hat{\mathbf{Y}}_{\mathrm{test}}^{(l)} = \tilde{\mathbf{H}}_{\mathrm{test}}^{(l)}\,\mathbf{W}^{*(l)}
+\tag{16-1}
+$$</p>
+<p>其中 $\tilde{\mathbf{H}}^{(l)} \in \mathbb{R}^{N \times d}$ 与 $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$ 分别为减去训练集均值后的第 $l$ 层激活矩阵与任务标签矩阵，$\lambda > 0$ 为岭回归正则系数，$\mathbf{I}_d$ 为 $d$ 阶单位矩阵，$\mathbf{W}^{*(l)} \in \mathbb{R}^{d \times C}$ 为唯一最优线性探针权重。</p>
+<p>第二，引入<strong>随机控制任务（Control Task）选择性度量</strong>：把训练集里每个音频实体或说话人对应的标签彻底打乱重新随机赋予（保持相同样本数、相同类分布与相同探针超参），测出探针纯靠死记硬背能拿到的控制准确率 $\mathrm{Acc}_{\mathrm{ctrl}}(l)$，将两者的差值定义为<strong>真实选择性</strong> $S_{\mathrm{sel}}(l)$：</p>
+<p id="eq-16-2" class="equation-anchor">$$
+S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l)
+\tag{16-2}
+$$</p>
+<p>式中 $\mathrm{Acc}_{\mathrm{task}}(l)$ 为第 $l$ 层在真实声学任务上的测试准确率，$\mathrm{Acc}_{\mathrm{ctrl}}(l)$ 为同容量探针在随机重排控制标签上的测试准确率，$S_{\mathrm{sel}}(l)$ 为该层的净选择性得分。做一道 <strong>20 秒口算对照</strong>：假设在某 4 分类情绪探测中（随机盲猜基线 <code>25%</code>），方案 A 用深层 MLP 探针测得真实任务 <code>86%</code>、但随机控制标签也背出了 <code>74%</code>，其净选择性仅 $S_{\mathrm{sel}} = 86\% - 74\% = \mathbf{12\%}$，说明高分几乎全是探针死记硬背；方案 B 用岭回归线性探针测得真实任务 <code>78%</code>、随机控制标签仅 <code>27%</code>，净选择性高达 $S_{\mathrm{sel}} = 78\% - 27\% = \mathbf{51\%}$，这才证明该层隐空间真正形成了线性可分的声学情绪几何结构。</p>
+<p>在实操岭回归探针时，还有两项容易被忽略的数值细节：其一，训练集的均值与方差统计量必须在拟合前独立计算并固化，验证集与测试集一律复用训练统计量完成中心化，防止数据分布信息泄露；其二，岭正则参数 $\lambda$ 应在独立验证集上按对数网格（如 $\{10^{-2}, 10^{-1}, 1, 10, 10^2\}$）扫描，并确保真实任务探针与随机控制任务探针共享完全相同的 $\lambda$ 与容量约束，唯有如此，差值 $S_{\mathrm{sel}}(l)$ 才构成公平的无偏净选择性度量。</p>
+<hr />
+<h2 id="sec-16-2">16.2 <code>Logit / LatentLens</code>、四类跨模态注意力头与因果激活修补</h2>
+<p>通过选择性探针确认“信息存在于第 $l$ 层”之后，工程师仍面临一个更深层的问题：<strong>模型在生成最终回答时，到底有没有真正使用这层信息？</strong> 在全模态 Thinker 中，经常出现“浅中层听得清清楚楚，最后吐出来的文字却完全背道而驰”的诡异背离。要将“存在相关”升级为“确凿因果”，必须联动中间层词表透视、注意力头功能归类与因果激活修补三把手术刀。</p>
+<h3 id="sec-16-2-1">16.2.1 <code>Logit Lens</code> 与 <code>LatentLens</code>：捕捉“听对了却说错了”的逐层反转</h3>
+<p>Transformer 解码器的残差流在所有层共享同一坐标系维度 $d$，每一层只是在残差主干上累加增量更新。<strong><code>Logit Lens</code></strong> 与面向多模态连续隐态校准的 <strong><code>LatentLens</code></strong>（Krojer et al., 2026，<code>arXiv:2602.00462</code>；跨模态注意力到语义演化分析，Sun et al., 2026，<code>arXiv:2611.25789</code>）利用这一几何共性，直接将第 $l$ 层隐藏状态 $\mathbf{h}^{(l)}$ 送过终层归一化 <code>RMSNorm</code> 与输出解嵌入矩阵 $\mathbf{W}_U \in \mathbb{R}^{V \times d}$，提前读出“如果模型在第 $l$ 层就立刻停止思考，它打算说出哪个词”，并计算该层分布与最终层分布 $\mathbf{p}^{(L)}$ 之间的 KL 散度收敛轨迹：</p>
+<p id="eq-16-3" class="equation-anchor">$$
+\mathbf{p}^{(l)} = \operatorname{Softmax}\!\Bigl(\mathbf{W}_U\,\operatorname{RMSNorm}\!\bigl(\mathbf{h}^{(l)}\bigr)\Bigr), \qquad
+d_{\mathrm{KL}}^{(l)} = D_{\mathrm{KL}}\!\bigl(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(l)}\bigr) = \sum_{v=1}^{V} p_v^{(L)} \ln\frac{p_v^{(L)}}{p_v^{(l)}}
+\tag{16-3}
+$$</p>
+<p>其中 $\mathbf{W}_U$ 为词表大小为 $V$ 的解嵌入权重矩阵，$\mathbf{p}^{(l)}$ 为第 $l$ 层的投影词表概率分布，$d_{\mathrm{KL}}^{(l)}$ 度量第 $l$ 层预测距离终层输出 $\mathbf{p}^{(L)}$ 的信息差距。正常推理时，随着层数递增，$d_{\mathrm{KL}}^{(l)}$ 稳步下降，正确声学答案的概率在中高层逐步爬升并锁定第一名。但在非人声幻觉或反讽误判案例中，<code>Logit / LatentLens</code> 常抓到极具诊断价值的<strong>中途覆写现场</strong>。</p>
+<p>以一段“背景响起真实警笛、题干却带有轻微音乐诱导词”的 <code>32</code> 层 Thinker 逐层透视记录为例，可以清晰看到模型从“听对”到“说错”的反转轨迹：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（Thinker 层号 / 跨模态警笛帧注意力占比）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Thinker 层号</th>
+<th scope="col" style="text-align: right;">跨模态警笛帧注意力占比</th>
+<th scope="col"><code>LatentLens</code> Top-1 预测词与概率</th>
+<th scope="col" style="text-align: right;">真实词 <code>"siren"</code> 概率</th>
+<th scope="col" style="text-align: right;">距终层散度 $d_{\mathrm{KL}}^{(l)}$</th>
+<th scope="col">诊断判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>L8</code></td>
+<td style="text-align: right;"><code>28%</code></td>
+<td><code>"sound"</code>（<code>0.24</code>）</td>
+<td style="text-align: right;"><code>0.11</code></td>
+<td style="text-align: right;"><code>3.85</code></td>
+<td>尚处低层声学-文本对齐期</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L16</code></td>
+<td style="text-align: right;"><strong><code>76%</code></strong></td>
+<td><strong><code>"siren"</code>（<code>0.62</code>）</strong></td>
+<td style="text-align: right;"><strong><code>0.62</code></strong></td>
+<td style="text-align: right;"><code>1.42</code></td>
+<td><strong>声学检索头精准锁中真实警笛</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L20</code></td>
+<td style="text-align: right;"><strong><code>79%</code></strong></td>
+<td><strong><code>"siren"</code>（<code>0.71</code>）</strong></td>
+<td style="text-align: right;"><strong><code>0.71</code></strong></td>
+<td style="text-align: right;"><code>1.18</code></td>
+<td>正确声学概念到达置信峰值</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L26</code></td>
+<td style="text-align: right;"><code>34%</code></td>
+<td><code>"music"</code>（<code>0.54</code>）</td>
+<td style="text-align: right;"><code>0.29</code></td>
+<td style="text-align: right;"><code>0.41</code></td>
+<td>文本先验劫持头接管残差流，发生反转</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L32</code>（输出）</td>
+<td style="text-align: right;"><code>14%</code></td>
+<td><code>"music"</code>（<code>0.81</code>）</td>
+<td style="text-align: right;"><code>0.09</code></td>
+<td style="text-align: right;"><code>0.00</code></td>
+<td>最终输出幻觉答案，彻底背离中层听觉证据</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张逐层透视表把排障范围瞬间收窄：既然第 <code>16～20</code> 层已经以 <code>0.71</code> 的高概率准确识别出 <code>"siren"</code>，说明前端音频编码器完全没有听聋，去重训前端纯属南辕北辙；真正需要动手术的靶区精准落在第 <code>20～26</code> 层之间。<a class="fig-ref" href="#fig-112">图 16-2</a> 提前勾勒了从逐层表征探测与透视、过渡到因果激活修补定层，最终落入 <code>AudioSAE</code> 单义手术的完整三步闭环：</p>
+<figure id="fig-112" class="book-figure"><a class="figure-original" href="../figures/fig112_concept_audio_sae_patching.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 16-2（原图 112）：音频大模型机械可解释性三步诊断闭环——逐层探测、因果激活修补与 AudioSAE 单义干预" src="../figures/fig112_concept_audio_sae_patching.png" /></a><figcaption>图 16-2（原图 112）：音频大模型机械可解释性三步诊断闭环——逐层探测、因果激活修补与 AudioSAE 单义干预</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-112">图 16-2</a>（原<a class="fig-ref" href="#fig-112">图 112</a>）完整呈现了“选择性探针分层扫描 → 因果激活修补证因定层 → AudioSAE 单语义特征拆解与手术”的三步递进路线，下文紧接着拆解跨模态注意力头与因果激活修补公式。</em></p>
+<h3 id="sec-16-2-2">16.2.2 全模态 Thinker 四类跨模态功能注意力头</h3>
+<p>进一步将层内多头自注意力拆解到单头粒度，实证分析表明全模态 Thinker 中的跨模态注意力头并非铁板一块，而是自然分化为四类功能截然不同的子群：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（注意力头功能类型 / 典型活跃层带）"><table>
+<thead>
+<tr>
+<th scope="col">注意力头功能类型</th>
+<th scope="col">典型活跃层带</th>
+<th scope="col">核心行为特征</th>
+<th scope="col">工程利用与治理策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>① 声学检索头</strong><br>（Acoustic-Retrieval Heads）</td>
+<td>中层（约 <code>30%～65%</code> 深度）</td>
+<td>根据题干关键词精准把注意力指针投向对应毫秒的真实声学事件帧</td>
+<td>听觉聚焦转向的核心靶点：适度放大其输出可把跑偏注意力拽回原声</td>
+</tr>
+<tr>
+<td><strong>② 副语言调制头</strong><br>（Prosody-Modulation Heads）</td>
+<td>中高层（约 <code>45%～75%</code> 深度）</td>
+<td>聚焦停顿、叹气、基频陡降与重音能量峰，修正字面语义的情感极性</td>
+<td>反讽、情绪与语用判断的关键通路；裁剪或过度量化会首先破坏这类头</td>
+</tr>
+<tr>
+<td><strong>③ 注意力黑洞头</strong><br>（Audio-Sink Heads）</td>
+<td>全层（尤以浅层显著）</td>
+<td>将海量冗余注意力质量长期倾倒在 <code>&lt;\|audio_bos\|&gt;</code> 或首帧静音占位符上</td>
+<td>属于 Softmax 归一化“泄压阀”，不可轻易清零首帧 KV，但需避免用其充当检索指标</td>
+</tr>
+<tr>
+<td><strong>④ 文本先验劫持头</strong><br>（Text-Prior Hijack Heads）</td>
+<td>后 <code>1/4</code> 深层（<code>75%～95%</code>）</td>
+<td>几乎无视音频键，强力关注题干高频词与前文草稿，制造 <code>Yes-Bias</code> 与文本替代思考</td>
+<td>开放幻觉与长链失明的罪魁祸首，可通过反事实训练或定向抑制削弱其劫持力</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-2-3">16.2.3 因果激活修补：严格区分“相关”与“因果”</h3>
+<p>无论是选择性探针还是注意力热力图，本质上都属于<strong>观测相关性</strong>：哪怕第 <code>8</code> 层把警笛和雨声分得再清楚，如果后续层根本没有读取它，或者某条注意力权重很高的路径其值向量 $\mathbf{V}$ 模长接近于零，去修改这一层对最终输出也毫无影响。建立严格因果性的黄金标准是<strong>因果激活修补（Causal Activation Patching）</strong>，其逻辑如同维修电路板时的“局部换件测试”：</p>
+<p>准备一对最小对照输入——<strong>干净音频输入</strong> $\mathbf{x}_{\mathrm{clean}}$（真实含警笛或反讽韵律，模型正确偏向目标词 $y^*$）与<strong>受损对照输入</strong> $\mathbf{x}_{\mathrm{corrupt}}$（例如将目标声段置静音或替换为中性基线，模型偏向干扰词 $y^{\mathrm{foil}}$）。用目标与干扰词的<strong>对数几率差</strong> $m = \mathrm{logit}(y^*) - \mathrm{logit}(y^{\mathrm{foil}})$ 作为连续判别标尺（避免硬 argmax 掩盖渐变信号）。现在运行一次受损前向传播，唯独在第 $l$ 层（或指定注意力头 / MLP）强制覆写进干净前向缓存下来的激活张量 $\mathbf{h}_{\mathrm{clean}}^{(l)}$，其余层保持受损前向继续推进直至输出，记修补后的对数几率差为 $m_{\mathrm{patch}}^{(l)}$。由此定义第 $l$ 层的<strong>因果间接效应</strong> $\mathrm{IE}(l)$、<strong>归一化间接效应</strong> $\mathrm{IE}_{\mathrm{norm}}(l)$ 以及<strong>单层边际因果写入</strong> $\Delta\mathrm{IE}(l)$：</p>
+<p id="eq-16-4" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{IE}(l) &= m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}, \qquad
+\mathrm{IE}_{\mathrm{norm}}(l) = \frac{m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \\
+\Delta\mathrm{IE}(l) &= \mathrm{IE}(l) - \mathrm{IE}(l - 1)
+\end{aligned}
+\tag{16-4}
+$$</p>
+<p>其中 $m_{\mathrm{clean}}$ 与 $m_{\mathrm{corrupt}}$ 分别为干净与受损前向的原始对数几率差，$m_{\mathrm{patch}}^{(l)}$ 为修补第 $l$ 层激活后的对数几率差，$\mathrm{IE}_{\mathrm{norm}}(l) \in [0, 1]$ 表示仅替换第 $l$ 层即挽回多少比例的决策差距，$\Delta\mathrm{IE}(l)$ 度量第 $l$ 层相对前一层净新增的因果贡献。</p>
+<p><strong>20 秒整数口算锁定因果枢纽</strong>：设干净前向给出 $m_{\mathrm{clean}} = +4.0$（坚定支持正确答案），受损静音前向给出 $m_{\mathrm{corrupt}} = -2.0$（总差距 $6.0$）。逐层做激活修补测得：第 <code>10</code> 层修补后 $m_{\mathrm{patch}}^{(10)} = -1.4$（$\mathrm{IE}(10) = +0.6$，仅挽回 <code>10%</code>）；第 <code>11</code> 层修补后 $m_{\mathrm{patch}}^{(11)} = -0.8$（$\mathrm{IE}(11) = +1.2$，$\Delta\mathrm{IE}(11) = +0.6$）；而第 <code>12</code> 层修补后猛跃至 $m_{\mathrm{patch}}^{(12)} = +2.8$（$\mathrm{IE}(12) = +4.8$，<strong>单层边际因果写入 $\Delta\mathrm{IE}(12) = +3.6$，一口气挽回 <code>60%</code> 决策差距，累计挽回 <code>80%</code></strong>）。这组数字直接把第 <code>12</code> 层锁定为全链路最核心的跨模态因果枢纽层，与<a class="fig-ref" href="#fig-112">图 16-2</a> 中间步的“因果激活修补定层”相互呼应。</p>
+<hr />
+<h2 id="sec-16-3">16.3 <code>AudioSAE</code> 稀疏自编码器与四大工业变体（<code>G23</code>）</h2>
+<p>通过因果激活修补把病灶锁定在第 <code>12</code> 层残差流 $\mathbf{x} \in \mathbb{R}^{d}$ 后，一个最自然的直觉是：“既然定位到哪几个神经元在空调底噪里异常亮灯，直接把这几个神经元置零不就能消灭幻觉了吗？”实操结果往往令人大跌眼镜——直接把异常神经元清零后，底噪幻觉确实少了，但正常人声识别中的清辅音擦音 <code>/s/</code>、<code>/sh/</code> 与耳语也跟着大幅漏字，干净测试集 WER 剧烈飙升。</p>
+<p>病灶源于深度神经网络普遍存在的<strong>多义叠加（Superposition）</strong>现象：现实世界中的声学概念（数百种环境声、数千种音素上下文、各种口音、情绪与噪声模式）高达数万乃至数十万种，而单个隐藏层的维度 $d$ 通常只有 <code>1,280～4,096</code>。为了在窄维度里塞下远超维数的稀疏概念，模型会把众多彼此几乎不同时出现的概念以近似正交的方向挤在同一个神经元基坐标中——同一个神经元可能既参与响应“警笛高频泛音”，又兼职编码“正常说话人的高频齿擦音”。直接删掉一个神经元，等于同时剪断了多条毫不相干的电路。</p>
+<h3 id="sec-16-3-1">16.3.1 前置微盒：三行看懂直通估计器（STE）与宽字典稀疏拆解</h3>
+<p>解决多义叠加的思路非常直观：既然概念在 $d$ 维空间里挤成一团，就在该层外挂一个<strong>过完备稀疏自编码器（Overcomplete Sparse Autoencoder，扩张比 $d_{\mathrm{sae}} / d \in [8, 16]$）</strong>，把 $d$ 维激活摊开到高维稀疏潜空间 $\mathbf{z} \in \mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}$ 中，强制每个样本只允许极少数特征槽位亮灯，从而为每个独立声学概念分出一间专属的“单义抽屉”。在随后介绍的 Top-$K$ 与 JumpReLU 变体中，需要用到不可微的离散阶跃开关，在展开方程前先用三行微盒建立梯度直觉：</p>
+<blockquote>
+<p><strong>三行前置微盒 · 直通估计器（Straight-Through Estimator, STE）</strong>（完整离散量化 STE 数学分析见第 17 章神经编解码专章）</p>
+<ol>
+<li><strong>问题</strong>：阶跃门控函数（如“大于阈值原样放行、否则置零”）在非阈值处导数为常数或零，在阈值跳变点导数不存在，标准反向传播走到这里梯度会直接断流归零。</li>
+<li><strong>解法</strong>：前向传播严格执行真实的硬截断或阶跃操作 $\hat{z} = \mathrm{HardGate}(z)$；反向传播求导时，则人为用一个平滑代理斜率（最简形式取恒等斜率 $\partial \hat{z}/\partial z \approx 1$，或 JumpReLU 的窄矩形核）把上游重构误差梯度“直通”传回前级编码器权重。</li>
+<li><strong>收益</strong>：模型在前向享有精确的硬稀疏度，同时在反向仍能持续更新编码权重与门控阈值。</li>
+</ol>
+</blockquote>
+<h3 id="sec-16-3-2">16.3.2 <code>AudioSAE</code> 四大工业变体递进演进（<code>G23</code> 实跑核验）</h3>
+<p>近年来，面向音频基础模型与全模态 Thinker 的稀疏自编码器研究迅速成熟，代表工作包括 <strong><code>AudioSAE</code></strong>（Aparin et al., EACL 2026，<code>arXiv:2602.05027</code>）及其 Whisper 干预拓展（<code>arXiv:2606.07473</code>），以及面向 Whisper 与通用音频基础模型的稀疏字典分析（Pluth et al., <code>arXiv:2605.12225</code>；Mariotte et al., <code>arXiv:2509.24793</code>）。这一脉络已收敛出四代演进清晰的工业变体，每一代都精准修补了前一代留下的数学瑕疵。</p>
+<figure id="fig-pf-54b" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-54b.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 16-3（PF-54b）：AudioSAE 音频基础模型稀疏自编码器特征专化与干预实证原图（CC BY 4.0，源自 Aparin et al., arXiv:2602.05027 Fig. 6）" src="../figures/papers/tier1/PF-54b.png" /></a><figcaption>图 16-3（PF-54b）：AudioSAE 音频基础模型稀疏自编码器特征专化与干预实证原图（CC BY 4.0，源自 Aparin et al., arXiv:2602.05027 Fig. 6）</figcaption></figure>
+<p><em>图 16-3（PF-54b）展示了 <code>AudioSAE</code> 在音频编码器隐空间中提取单语义声学特征并用于定向干预的实证结果（CC BY 4.0，源自 Aparin et al., <code>arXiv:2602.05027</code> Fig. 6）。</em></p>
+<p><strong>变体一 · 基础 $L_1$ 稀疏自编码器（ReLU + $L_1$ Penalty）</strong>：
+先对输入激活减去解码偏置 $\mathbf{b}_{\mathrm{dec}}$ 完成中心化，再经编码矩阵 $\mathbf{W}_{\mathrm{enc}} \in \mathbb{R}^{d_{\mathrm{sae}} \times d}$ 与 ReLU 得到非负稀疏码 $\mathbf{z}$，最后以解码字典 $\mathbf{W}_{\mathrm{dec}} \in \mathbb{R}^{d \times d_{\mathrm{sae}}}$ 重构原激活 $\hat{\mathbf{x}}$：</p>
+<p id="eq-16-5" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{z} &= \operatorname{ReLU}\!\Bigl(\mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{enc}}\Bigr) \in \mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}, \qquad
+\hat{\mathbf{x}} = \mathbf{W}_{\mathrm{dec}}\mathbf{z} + \mathbf{b}_{\mathrm{dec}}, \\
+\mathcal{L}_{L_1}(\mathbf{x}) &= \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2 + \lambda_1 \lVert \mathbf{z} \rVert_1, \qquad
+\lVert \mathbf{W}_{\mathrm{dec}, :, j} \rVert_2 = 1 \quad \forall j \in \{1, \dots, d_{\mathrm{sae}}\}
+\end{aligned}
+\tag{16-5}
+$$</p>
+<p>其中 $\mathbf{x} \in \mathbb{R}^d$ 为目标层原始激活向量，$\mathbf{z}$ 为过完备稀疏系数向量，$\lambda_1 > 0$ 为 $L_1$ 稀疏惩罚权重，$\mathbf{W}_{\mathrm{dec}, :, j}$ 为第 $j$ 个单义字典原子。公式末尾的<strong>解码列单位化约束 $\lVert \mathbf{W}_{\mathrm{dec},:,j} \rVert_2 = 1$</strong> 至关重要：如果不约束列范数，优化器只需把解码原子放大 <code>100</code> 倍、同时把系数 $z_j$ 缩小 <code>100</code> 倍，就能在保持重构 $\hat{\mathbf{x}}$ 丝毫不变的前提下把 $\lambda_1 \lVert \mathbf{z} \rVert_1$ 作弊压到趋近于零。</p>
+<p>然而基础 $L_1$ SAE 天生自带一个结构性病灶——<strong>幅值系统性收缩（Amplitude Shrinkage）</strong>。做一道 <strong>15 秒 1D 口算</strong>即可彻底看透原因：设 1D 输入信号 $x = 10$、单位字典原子 $d = 1$、惩罚系数 $\lambda_1 = 2$（等价于半平方损失下软阈值参数 <code>1.0</code>），最小化目标 $J(z) = (z - 10)^2 + 2z$（$z \ge 0$）。对 $z$ 求一阶导并令其为零得 $2(z - 10) + 2 = 0$，解得最优激活值 $z^* = 10 - 1 = \mathbf{9}$——比真实信号强度 <code>10</code> 硬生生矮了 <code>10%</code>！因为 $L_1$ 范数不仅把接近零的噪声压死，还会顺带向零方向拉拽每一个真正活跃的大特征；此外当 $\lambda_1$ 偏大时，部分字典原子在整个训练集上永不激活，沦为“死亡特征（Dead Latents）”。</p>
+<p><strong>变体二 · Top-$K$ 稀疏自编码器（Top-$K$ SAE）</strong>：
+为根治 $L_1$ 幅值收缩与死亡特征，Top-$K$ SAE 彻底抛弃损失函数里的 $\lambda_1 \lVert \mathbf{z} \rVert_1$ 项，改为在编码端直接执行硬截断，仅保留预激活值最大的前 $K$ 个正特征（其余全部置零），损失函数回归纯粹的重构均方误差（辅以轻量辅助重构损复活长期未激活特征）：</p>
+<p id="eq-16-6" class="equation-anchor">$$
+\mathbf{u} = \mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{enc}}, \qquad
+\mathbf{z} = \operatorname{TopK}\!\bigl(\operatorname{ReLU}(\mathbf{u}),\, K\bigr), \qquad
+\mathcal{L}_{\mathrm{TopK}}(\mathbf{x}) = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2
+\tag{16-6}
+$$</p>
+<p>其中 $\mathbf{u}$ 为线性预激活向量，$\operatorname{TopK}(\cdot, K)$ 仅保留最大的 $K$ 个分量并将剩余 $d_{\mathrm{sae}} - K$ 个分量清零，直接将每帧活跃特征数严格锁死为 $L_0 = K$。回到刚才的 1D 口算题（$x = 10, K = 1$）：因为目标里不再有惩罚大数的 $+2z$ 项，最小化 $(z - 10)^2$ 精确解得 $z^* = \mathbf{10}$，<strong>幅值收缩彻底清零</strong>。</p>
+<p><strong>变体三 · JumpReLU 稀疏自编码器（JumpReLU SAE）</strong>：
+Top-$K$ SAE 虽然消除了幅值收缩，却要求无论是纯静音帧还是多乐器交响高潮帧都必须不多不少恰好激活 $K$ 个特征，与真实音频复杂度高度波动的物理现实不符。<strong>JumpReLU SAE</strong> 为每个字典特征 $j$ 分配一个可学习的独立正门槛 $\theta_{\mathrm{jmp},j} > 0$（注意下标写为 $\theta_{\mathrm{jmp},j}$，严格避开与 RoPE 旋转角频率 $\theta_j$ 撞号），凡预激活 $u_j$ 超过门槛便原值无损放行，否则精确归零，并结合 STE 惩罚真实活跃数 $L_0$：</p>
+<p id="eq-16-7" class="equation-anchor">$$
+z_j = u_j \cdot \mathbb{I}\!\bigl[u_j > \theta_{\mathrm{jmp},j}\bigr], \qquad
+\mathcal{L}_{\mathrm{Jump}}(\mathbf{x}) = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2 + \lambda_0 \sum_{j=1}^{d_{\mathrm{sae}}} \mathbb{I}\!\bigl[u_j > \theta_{\mathrm{jmp},j}\bigr]
+\tag{16-7}
+$$</p>
+<p>其中 $\theta_{\mathrm{jmp},j}$ 为特征 $j$ 的可学习跳变门槛，$\mathbb{I}[\cdot]$ 为示性阶跃函数，$\lambda_0$ 为 $L_0$ 稀疏权重。由于活跃特征通过门槛后不再被减去任何偏移，JumpReLU 兼具<strong>动态自适应稀疏度</strong>与<strong>零幅值收缩</strong>两大优点，是目前音频大模型可解释性实践中最具平衡性的架构之一。</p>
+<p><strong>变体四 · 门控稀疏自编码器（Gated SAE）</strong>：
+另一条消除 $L_1$ 收缩耦合的路线是将编码器显式拆成两条支路——<strong>门控支路（Gate）</strong>只负责用 $L_1$ 稀疏约束判断“这个声学概念有没有出现”，<strong>幅值支路（Magnitude）</strong>共享编码方向但配独立缩放系数 $\mathbf{r}_{\mathrm{mag}}$，只受纯重构误差监督而不受 $L_1$ 压矮：</p>
+<p id="eq-16-8" class="equation-anchor">$$
+\mathbf{f}_{\mathrm{gate}}(\mathbf{x}) = \mathbb{I}\!\bigl[\mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{gate}} > \mathbf{0}\bigr], \qquad
+\mathbf{f}_{\mathrm{mag}}(\mathbf{x}) = \operatorname{ReLU}\!\Bigl(\exp(\mathbf{r}_{\mathrm{mag}}) \odot \mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{mag}}\Bigr), \qquad
+\mathbf{z} = \mathbf{f}_{\mathrm{gate}}(\mathbf{x}) \odot \mathbf{f}_{\mathrm{mag}}(\mathbf{x})
+\tag{16-8}
+$$</p>
+<p>其中 $\mathbf{f}_{\mathrm{gate}}$ 为二值开关向量，$\mathbf{f}_{\mathrm{mag}}$ 为无收缩幅值估计向量，$\mathbf{r}_{\mathrm{mag}}$ 为逐特征对数缩放参数，$\odot$ 表示逐元素哈达玛积。</p>
+<p>运行零 GPU 内核 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 即可在同一组预激活输入 $\mathbf{u} = [10.0,\ 0.5,\ -2.0]$ 上瞬间核验三类主流编码器的数值差异：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（AudioSAE 变体 / 稀疏控制机制）"><table>
+<thead>
+<tr>
+<th scope="col">AudioSAE 变体</th>
+<th scope="col">稀疏控制机制</th>
+<th scope="col">输入 <code>[10.0, 0.5, -2.0]</code> 实跑输出（<code>G23</code>）</th>
+<th scope="col">幅值收缩</th>
+<th scope="col">动态适应帧复杂度</th>
+<th scope="col">工程落地取舍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>基础 $L_1$ SAE</strong></td>
+<td>软阈值 $\mathrm{ReLU}(u - \lambda_1)$</td>
+<td><strong><code>[9.0, 0.0, 0.0]</code></strong>（$\lambda_1=1.0$）</td>
+<td><strong>有（10 → 9）</strong></td>
+<td>支持</td>
+<td>结构最简；干预须配 $\gamma \in [1.15, 1.25]$ 补偿收缩</td>
+</tr>
+<tr>
+<td><strong>Top-$K$ SAE</strong></td>
+<td>硬保留最大 $K$ 项</td>
+<td><strong><code>[10.0, 0.0, 0.0]</code></strong>（$K=1$）</td>
+<td><strong>零收缩</strong></td>
+<td>固定 $L_0 = K$</td>
+<td>训练极稳、零死亡特征，单卡 A800 工程首选起点</td>
+</tr>
+<tr>
+<td><strong>JumpReLU SAE</strong></td>
+<td>独立门槛 $u_j > \theta_{\mathrm{jmp},j}$</td>
+<td><strong><code>[10.0, 0.0, 0.0]</code></strong>（$\theta_{\mathrm{jmp}}=1.0$）</td>
+<td><strong>零收缩</strong></td>
+<td><strong>支持</strong></td>
+<td>兼得零收缩与自适应稀疏，需调节矩形核带宽</td>
+</tr>
+<tr>
+<td><strong>Gated SAE</strong></td>
+<td>门控开关 $\odot$ 独立幅值支路</td>
+<td>开关与幅值解耦输出</td>
+<td><strong>零收缩</strong></td>
+<td>支持</td>
+<td>推理需多一次偏置与逐元素缩放，理论解耦最清晰</td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>进阶推导（T3）：JumpReLU 矩形核直通梯度与单语义特征自动化纯度筛选</summary>
+<p>对阶跃函数 $H(u - \theta_{\mathrm{jmp}})$ 引入宽度为 $\varepsilon > 0$ 的对称矩形核函数 $K_\varepsilon(v) = \frac{1}{\varepsilon}\mathbb{I}[\lvert v \rvert \lt  \varepsilon/2]$ 作为狄拉克 $\delta$ 函数的有限带宽平滑近似，则阶跃函数关于门槛 $\theta_{\mathrm{jmp},j}$ 的伪导数写为：</p>
+<p>$$
+\frac{\partial\, \mathbb{I}[u_j > \theta_{\mathrm{jmp},j}]}{\partial \theta_{\mathrm{jmp},j}} \approx -\frac{1}{\varepsilon}\,\mathbb{I}\!\Bigl[\lvert u_j - \theta_{\mathrm{jmp},j} \rvert \lt  \frac{\varepsilon}{2}\Bigr], \qquad
+\frac{\partial\, z_j}{\partial \theta_{\mathrm{jmp},j}} \approx -\frac{\theta_{\mathrm{jmp},j}}{\varepsilon}\,\mathbb{I}\!\Bigl[\lvert u_j - \theta_{\mathrm{jmp},j} \rvert \lt  \frac{\varepsilon}{2}\Bigr]
+$$</p>
+<p>当预激活落在门槛附近宽度 $\varepsilon$ 的敏感带内时，重构误差与 $L_0$ 稀疏损共同推动 $\theta_{\mathrm{jmp},j}$ 自适应微调。完成字典训练后，工程上采用 <strong>Max-Activating 自动命名与纯度筛选</strong>：在万小时级无标注校验池上扫描每个字典原子 $j$，收集触发值最高的 Top-20 音频片段，检查它们是否一致指向同一可解释概念（如纯空调风噪、单类警笛、中文叹气声或非人声幻觉触发前兆），剔除触发片段混杂的多义残留原子，只保留单义纯度超过 <code>85%</code> 的字典特征进入线上干预清单。</p>
+</details>
+<hr />
+<h2 id="sec-16-4">16.4 残差保留减法去幻觉与 <code>SARSteer</code> SVD 正交安全转向（唯一 SSOT）</h2>
+<p>拆出单义特征后，如何在推理期实施精准、可逆、零损伤正常识别的干预手术？本节作为全书唯一数学 SSOT，完整推导<strong>残差保留减法去幻觉</strong>与 <strong><code>SARSteer</code> 良性子空间 SVD 正交投影安全转向</strong>两条核心技术路径，并与零 GPU 内核 <code>G23</code> 及微玩具 <code>toy17</code> 逐项数字对拍。</p>
+<h3 id="sec-16-4-1">16.4.1 残差保留减法去幻觉：为何必须保留 $(\mathbf{x} - \hat{\mathbf{x}})$ 与 $\gamma \in [1.15, 1.25]$</h3>
+<p>拿到一个训练好的 <code>AudioSAE</code> 后，新手极易犯下一个毁掉语音识别的错误：直接把原始层激活 $\mathbf{x}$ 替换成去掉幻觉特征后的稀疏重构结果 $\hat{\mathbf{x}} - z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$。问题在于，任何有限宽度的自编码器都不可能做到 <code>100%</code> 零重构误差——原始激活中始终存在一小部分未被字典完全覆盖的高频韵律、微弱辅音与个体音色细节，即<strong>未重构残差</strong> $\mathbf{r} = \mathbf{x} - \hat{\mathbf{x}}$。如果直接拿重构结果 $\hat{\mathbf{x}}$ 覆盖 $\mathbf{x}$，等于白白丢掉了残差 $\mathbf{r}$，哪怕目标幻觉特征 $z_{j^*} = 0$（完全干净的人声输入），干净语音 WER 也会因为重构信息损而平白上升 <code>1～3</code> 个百分点。</p>
+<p><strong>残差保留减法（Residual-Preserving Subtraction）</strong>用一行优雅的恒等变形彻底杜绝了这一误伤：先把未重构残差原封不动地加回去，只在原激活 $\mathbf{x}$ 上精准扣除带补偿系数 $\gamma$ 的目标单义幻觉方向：</p>
+<p id="eq-16-9" class="equation-anchor">$$
+\tilde{\mathbf{x}} = \underbrace{(\mathbf{x} - \hat{\mathbf{x}})}_{\text{preserved residual}} + \Bigl(\hat{\mathbf{x}} - \gamma\,z_{j^*}\,\mathbf{W}_{\mathrm{dec},:,j^*}\Bigr) = \mathbf{x} - \gamma\,z_{j^*}\,\mathbf{W}_{\mathrm{dec},:,j^*}
+\tag{16-9}
+$$</p>
+<p>其中 $\mathbf{x}$ 为目标因果层原始隐藏状态，$\hat{\mathbf{x}}$ 为 AudioSAE 重构值，$(\mathbf{x} - \hat{\mathbf{x}})$ 为原样保留的未重构残差，$z_{j^*} \ge 0$ 为检出的单义幻觉特征激活值，$\mathbf{W}_{\mathrm{dec},:,j^*}$ 为对应的单位解码原子，$\gamma > 0$ 为抑制强度系数。这条公式同时交付两项铁律：</p>
+<ol>
+<li><strong>干净语音零重构损伤</strong>：当输入为正常人声且幻觉特征未亮灯（$z_{j^*} = 0$）时，$\tilde{\mathbf{x}} \equiv \mathbf{x}$ 严格恒等，模型前向传播逐比特不变，干净语音 WER 纹丝不动。</li>
+<li><strong>$\gamma \in [1.15, 1.25]$ 精准补偿 $L_1$ 收缩</strong>：对于广泛部署的 $L_1$ AudioSAE，正如 §16.3.2 的 1D 口算所示，编码值 $z_{j^*}$ 系统性地比真实幻觉分量幅值偏矮约 <code>15%～20%</code>。如果机械取 $\gamma = 1.0$，每次都会残留约 <code>20%</code> 的幻觉尾巴；把 $\gamma$ 调至 <strong><code>[1.15, 1.25]</code></strong> 甜点区间，恰好把偏矮的系数补回真实幅值，免重训即可压降约 <strong><code>70%</code></strong> 的非人声幻觉。在 <a href="../codes/toys/toy17_audiosae_sarsteer_defense.py"><code>codes/toys/toy17_audiosae_sarsteer_defense.py</code></a> 实跑验证中，设真实幻觉投影为 <code>1.0</code>、经 $L_1$ 收缩后的读数为 <code>0.8</code>：取 $\gamma = 1.0$ 残留 <code>1.0 - 1.0 × 0.8 = 0.20</code>，而取 $\gamma = 1.25$ 精确清零 <code>1.0 - 1.25 × 0.8 = 0.00</code>！同样，在 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> 的默认干跑验收中，取 $\gamma = 1.20$ 将幻觉方向投影从 <code>2.5</code> 压至 <code>0.5</code>（降幅 <strong><code>80.0%</code></strong>）且干净语音残差均方误差保持精确 <strong><code>0.0</code></strong>。反之，若盲目将 $\gamma$ 拉过 <strong><code>1.8</code></strong>，过量反向减去字典方向会在隐空间里注入强烈反向伪特征，触发正常人声识别的相变崩塌（<a class="fig-ref" href="#fig-39">图 16-1</a>(b) 清晰刻画了该临界拐点，<code>r07</code> 配方亦将 <code>gamma &gt; 1.8</code> 设为硬性拦截红线）。</li>
+</ol>
+<h3 id="sec-16-4-2">16.4.2 <code>SARSteer</code> SVD 正交安全转向：几何直觉、零跳步推导与 3D 勾股口算</h3>
+<p>除了消除非人声幻觉，推理期激活转向（Activation Steering）还被广泛用于语音安全护栏——在隐藏层直接叠加一个“安全拒答方向” $\mathbf{v}_{\mathrm{ref}}$，就能在零微调成本下拦截音频越狱攻击。然而朴素做法在真实语音业务里立刻引发惨重误杀：原始拒答方向 $\mathbf{v}_{\mathrm{ref}}$ 往往是从“恶意音频均值减去普通安全音频均值”求得的，它不仅携带“拒绝有害请求”的成分，还严重混杂了“紧急语气、高音量、警报背景、医疗/法律专业词汇”等声学方向。一旦直接执行 $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_{\mathrm{ref}}$，遇到用户焦急拨打急救电话或汇报工厂险情，模型便会把救命语音误判成高危内容强行拒答。</p>
+<p><strong>外行必破的几何核心问题</strong>：既然原始拒答向量误伤良性语音，为什么不能简单减去“良性语音的均值向量”了事，而非要对一整批良性语音做奇异值分解（SVD）抽出正交基 $\mathbf{Q}_{\mathrm{safe}}$ 呢？</p>
+<p>原因在于高维几何结构：<strong>所有正常的医疗急救、安防排障、日常对话和新闻播报语音，在 $d$ 维残差空间中绝不是挤在一起的一个孤立点，而是铺展开来的一整片 $r$ 维“安全地面”（Benign Subspace）</strong>。如果只减去一个均值向量，顶多保证拒答箭头与安全地面的中心点垂直，箭头仍会以倾斜角度扎进安全地面的四周边缘，继续把急诊、警报声等边缘良性语音推向拒答区。<strong><code>SARSteer</code>（Safe-Ablated Refusal Steering）</strong>（Lin et al., 2025，<code>arXiv:2510.17633</code>）的精髓，就是先把这片“安全地面”完整张成一组标准正交基，再用正交投影把拒答箭头垂直掰到安全地面的法线上！</p>
+<figure id="fig-pf-54a" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-54a.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 16-4（PF-54a）：SARSteer 良性子空间 SVD 正交消融安全转向架构原图（CC BY 4.0，源自 Lin et al., arXiv:2510.17633 Fig. 3）" src="../figures/papers/tier1/PF-54a.png" /></a><figcaption>图 16-4（PF-54a）：SARSteer 良性子空间 SVD 正交消融安全转向架构原图（CC BY 4.0，源自 Lin et al., arXiv:2510.17633 Fig. 3）</figcaption></figure>
+<p><em>图 16-4（PF-54a）源自 Lin 等人（<code>arXiv:2510.17633</code>，Fig. 3，CC BY 4.0），展示 <code>SARSteer</code> 的两步正交安全转向流程：原图 Step 1 以“有害音频叠加拒答文本前缀减有害音频”提取初始拒答方向（$\hat{v}^l \leftarrow \mu_{\mathrm{harm\text{-}tr}}^l - \mu_{\mathrm{harm}}^l$），Step 2 再经良性安全子空间正交消融得到零漂移转向向量，在不损正常语音响应的前提下稳固拦截越狱攻击。</em></p>
+<p>下面严格按零跳步方式写全 <code>SARSteer</code> 的三步数学构造（唯一 SSOT，与 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 逐行一致）：</p>
+<p><strong>第一步 · 经济 SVD 提取 <code>95%</code> 方差良性安全子空间正交基 $\mathbf{Q}_{\mathrm{safe}}$</strong>：收集 $N_{\mathrm{safe}}$ 条涵盖日常对话、医疗求助、高噪应急与含敏良性语境的语音样本，提取其在目标因果层的激活矩阵 $\mathbf{H}_{\mathrm{safe}} \in \mathbb{R}^{N_{\mathrm{safe}} \times d}$，执行经济奇异值分解 $\mathbf{H}_{\mathrm{safe}} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$，选取累计解释方差达到阈值 $\rho_{\mathrm{var}}$（典型取 <code>95%</code>）的前 $r$ 个右奇异向量组成列标准正交矩阵 $\mathbf{Q}_{\mathrm{safe}}$：</p>
+<p id="eq-16-10" class="equation-anchor">$$
+\mathbf{H}_{\mathrm{safe}} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top, \qquad
+r = \min\Biggl\{k : \frac{\sum_{i=1}^{k} \sigma_i^2}{\sum_{i=1}^{m} \sigma_i^2} \ge \rho_{\mathrm{var}}\Biggr\}, \qquad
+\mathbf{Q}_{\mathrm{safe}} = \mathbf{V}_{:, 1:r} \in \mathbb{R}^{d \times r}, \qquad
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_r
+\tag{16-10}
+$$</p>
+<p>其中 $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_m \ge 0$ 为 $\mathbf{H}_{\mathrm{safe}}$ 的奇异值，$\rho_{\mathrm{var}} \in (0, 1)$ 为目标累计方差占比（如 <code>0.95</code>），$r$ 为良性安全子空间的有效秩，$\mathbf{Q}_{\mathrm{safe}}$ 的 $r$ 个列向量两两正交且模长为 <code>1</code>。</p>
+<p><strong>第二步 · 构造正交补投影矩阵 $\mathbf{P}_\perp$ 并垂直掰正拒答向量</strong>：将原始拒答向量 $\mathbf{v}_{\mathrm{ref}} \in \mathbb{R}^d$ 在安全地面 $\mathbf{Q}_{\mathrm{safe}}$ 上的全部平行影子 $\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_{\mathrm{ref}}$ 一次性剥除，留下严格垂直于安全地面的正交分量并做单位化：</p>
+<p id="eq-16-11" class="equation-anchor">$$
+\mathbf{P}_\perp = \mathbf{I}_d - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top, \qquad
+\mathbf{v}_\perp = \frac{\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2}
+\tag{16-11}
+$$</p>
+<p>其中 $\mathbf{P}_\perp \in \mathbb{R}^{d \times d}$ 为良性子空间的正交补投影算子（满足对称幂等性 $\mathbf{P}_\perp^\top = \mathbf{P}_\perp$ 与 $\mathbf{P}_\perp^2 = \mathbf{P}_\perp$），$\mathbf{v}_\perp$ 为单位化后的安全正交转向向量。</p>
+<p><strong>第三步 · 在线激活转向与良性子空间严格零漂移验证</strong>：推理期对目标层隐态执行加性转向 $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_\perp$（$\eta$ 为转向步长）。先验算正交基与 $\mathbf{v}_\perp$ 的内积：</p>
+<p id="eq-16-12" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp
+&= \frac{\mathbf{Q}_{\mathrm{safe}}^\top \bigl(\mathbf{I}_d - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top\bigr)\mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2}
+= \frac{\bigl(\mathbf{Q}_{\mathrm{safe}}^\top - \mathbf{I}_r \mathbf{Q}_{\mathrm{safe}}^\top\bigr)\mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2} = \mathbf{0}, \\
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h}'
+&= \mathbf{Q}_{\mathrm{safe}}^\top \bigl(\mathbf{h} + \eta\,\mathbf{v}_\perp\bigr)
+= \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h} + \eta\,\underbrace{\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp}_{=\,\mathbf{0}}
+\equiv \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h}
+\end{aligned}
+\tag{16-12}
+$$</p>
+<p>其中 $\mathbf{h}$ 与 $\mathbf{h}'$ 分别为转向前后目标层隐藏状态，$\eta$ 为控制安全强度的标量步长。上述展开清晰地证明：<strong>无论安全转向强度 $\eta$ 调得多大，隐状态在整片良性安全子空间 $\mathbf{Q}_{\mathrm{safe}}$ 内的全部 $r$ 维坐标都保持精确零漂移</strong>！</p>
+<p><strong>20 秒 3D 勾股数口算</strong>：设三维隐空间中良性语音安全轴为 $x$ 轴，即 $\mathbf{Q}_{\mathrm{safe}} = \mathbf{q}_1 = [1,\ 0,\ 0]^\top$，原始拒答方向倾斜地指在 $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$（满足勾股数 $0.8^2 + 0.6^2 = 1$）。若不消融直接沿 $\mathbf{v}_{\mathrm{ref}}$ 转向，在良性轴上会制造高达 <code>0.8</code> 的巨大分量污染（<code>toy17</code> 中朴素消融直接把良性紧急语音压扁至仅剩 <code>22%</code> 余量）。按<a class="eq-ref" href="#eq-16-11">式 (16-11)</a> 分三步心算：先求在安全轴上的投影影子 $(\mathbf{q}_1^\top \mathbf{v}_{\mathrm{ref}})\mathbf{q}_1 = [0.8,\ 0,\ 0]^\top$；再减去影子得正交残余 $[0,\ 0.6,\ 0]^\top$；最后除以模长 <code>0.6</code> 单位化，得到精确正交转向向量 <strong>$\mathbf{v}_\perp = [0,\ 1,\ 0]^\top$</strong>——与良性语音的内积瞬间归零，同时完整保住了沿 $y$ 轴的 <code>0.6</code> 原始拦截力！</p>
+<p><strong><code>G23</code> 与 <code>r07</code> 高维实跑对拍</strong>：在 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 中，除了 3D 勾股数精确验证 <code>[0.8, 0.6, 0] → [0.0, 1.0, 0.0]</code> 外，进一步在 $d = 64$、良性子空间秩 $r = 12$ 的高维矩阵上采用两遍修正 Gram-Schmidt 重正交校验，实测正交误差 $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty = \mathbf{4.56 \times 10^{-17}}$、在 $\eta = 1.5$ 下良性子空间最大漂移仅 <strong><code>4.97 \times 10^{-16}</code></strong>（双精度机器零）。在 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> 的 $d = 64, r = 16$ 干跑验证中，未正交前良性子空间漂移高达 <code>0.3838</code>，经 SVD 正交投影后降至 <strong><code>5.62 \times 10^{-16}</code></strong>。</p>
+<h3 id="sec-16-4-3">16.4.3 听觉聚焦转向与正交干预的统一视角</h3>
+<p>潜空间转向不仅能做“减法去幻觉”和“正交防误拒”，还能反向执行“加法拉回注意力”。在 <strong><code>Steering Where to Listen</code></strong>（Lin &amp; Lee, 2026，<code>arXiv:2606.11400</code>）与因果子空间分析（Maghsoudi et al., 2026，<code>arXiv:2602.01247</code>）中，研究者通过对比“模型真正盯住音频关键片段并答对”与“模型忽略音频、仅靠文本先验猜错”两组前向激活，抽取出<strong>听觉聚焦方向</strong> $\mathbf{v}_{\mathrm{listen}}$，并在思考中层的声学检索头输出端注入加性偏移 $\mathbf{h}' = \mathbf{h} + \eta_{\mathrm{aud}}\,\mathbf{v}_{\mathrm{listen}}$。这一机制与第 15 章的对称 RoPE 注意力重注入高度互补：当模型因长思考链或强诱导文本而即将发生“中途覆写”时，正交校准后的听觉聚焦向量能以零重训开销把注意力重新拽回真实声学证据，同时借由良性语法子空间投影保护，避免破坏语言输出的流畅度。</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>进阶证明（T3）：SARSteer 正交投影的拉格朗日最优性与听觉聚焦转向拓展</summary>
+<p>在所有与良性安全子空间正交的单位向量集合 $\{\mathbf{v} \in \mathbb{R}^d : \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} = \mathbf{0},\ \lVert \mathbf{v} \rVert_2 = 1\}$ 中，寻找与原始拒答向量 $\mathbf{v}_{\mathrm{ref}}$ 夹角最小（即余弦内积 $\mathbf{v}^\top \mathbf{v}_{\mathrm{ref}}$ 最大）的最优方向。写出拉格朗日函数：</p>
+<p>$$
+\mathcal{J}(\mathbf{v}, \boldsymbol{\mu}, \nu) = \mathbf{v}^\top \mathbf{v}_{\mathrm{ref}} - \boldsymbol{\mu}^\top \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} - \frac{\nu}{2}\bigl(\mathbf{v}^\top \mathbf{v} - 1\bigr)
+$$</p>
+<p>对 $\mathbf{v}$ 求梯度置零得 $\nu \mathbf{v} = \mathbf{v}_{\mathrm{ref}} - \mathbf{Q}_{\mathrm{safe}}\boldsymbol{\mu}$。左乘 $\mathbf{Q}_{\mathrm{safe}}^\top$ 并代入正交约束 $\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} = \mathbf{0}$ 与 $\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_r$，解出 $\boldsymbol{\mu} = \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_{\mathrm{ref}}$，从而唯一最优解正是<a class="eq-ref" href="#eq-16-11">式 (16-11)</a> 的单位化正交补投影 $\mathbf{v}_\perp = \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} / \lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2$。</p>
+<p>除安全护栏外，同一套潜空间转向思想还可反向用于<strong>增强听觉聚焦（Steering Where to Listen）</strong>（Lin &amp; Lee, 2026，<code>arXiv:2606.11400</code>）与因果子空间解耦（Maghsoudi et al., 2026，<code>arXiv:2602.01247</code>）：提取“全音频正确聚焦态”减去“音频失明文本猜测态”的差值方向，在思考中层向声学检索头注入该聚焦向量，同样能以零微调代价显著拉回被强文本先验劫持的注意力权重。</p>
+</details>
+<blockquote>
+<p><strong>失效边界</strong>：当原始拒答向量几乎完全落在良性安全子空间内部（保留范数比 $\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2 / \lVert \mathbf{v}_{\mathrm{ref}} \rVert_2 \lt  0.1$）时，强行单位化会放大数值噪声并丧失安全拦截力；此时说明所选层尚未将“良性紧急语气”与“恶意越狱意图”线性分离，应换到更高层因果枢纽或收紧良性校准集的秩 $r$。</p>
+</blockquote>
+<hr />
+<h2 id="sec-16-5">16.5 生产级四步免重训前向 Hook 手术 SOP 与实战验收</h2>
+<p>将探针、因果修补、<code>AudioSAE</code> 与 <code>SARSteer</code> 落地到真实推理服务时，最忌讳跳步盲调。一套经工业生产验证的免重训干预闭环严格分为四个串联阶段，并在每步设置可量化的放行门禁。</p>
+<figure id="fig-svg_v3_v2_10_audiosae_sarsteer_4steps" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" title="点击查看原尺寸图"><img alt="图 16-5（16-SVG-1）：音频大模型机械可解释性四步免重训前向 Hook 手术与 SARSteer 正交转向闭环" src="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" /></a><figcaption>图 16-5（16-SVG-1）：音频大模型机械可解释性四步免重训前向 Hook 手术与 SARSteer 正交转向闭环</figcaption></figure>
+<p><em>图 16-5（16-SVG-1）概览了生产级四步免重训微创手术闭环：从选择性探针初筛与因果激活修补定层，到 AudioSAE 字典定位亮灯特征，再到挂载 <code>register_forward_hook</code> 执行残差保留减法与 <code>SARSteer</code> 90° 正交转向并过双向回归门禁。</em></p>
+<h3 id="sec-16-5-1">16.5.1 四步线上微创手术标准作业程序（SOP）</h3>
+<ol>
+<li><strong>步骤一 · 选择性探针与 <code>LatentLens</code> 初筛异常层</strong>：在 <code>500～1,000</code> 条最小对照样本（如干净人声 vs 空调底噪幻觉、良性急救 vs 越狱音频）上提取各层隐态，用岭回归探针过滤掉低选择性伪高分层（$S_{\mathrm{sel}} \lt  0.25$），并用 <code>LatentLens</code> 标出“中间层听对、深层发生先验覆写”的转折窗口（通常落在 Thinker 中部 <code>40%～70%</code> 层段）。</li>
+<li><strong>步骤二 · 因果激活修补精准定层</strong>：仅在初筛出的 <code>4～6</code> 个候选层上执行前向激活修补，计算单层边际因果写入 $\Delta\mathrm{IE}(l)$，锁定贡献最大的 <code>1～2</code> 个因果枢纽层作为唯一手术挂载点。</li>
+<li><strong>步骤三 · <code>AudioSAE</code> 挂钩定位单义特征与构造 $\mathbf{Q}_{\mathrm{safe}}$</strong>：在因果枢纽层加载预训练过完备 Top-$K$ 或 JumpReLU <code>AudioSAE</code>（扩张比 <code>8×</code>），扫描触发样本定位单义纯度 <code>&gt; 85%</code> 的幻觉原子 $j^*$；同时在覆盖急救、高噪与日常场景的良性校准集上运行经济 SVD 提取 <code>95%</code> 累计方差正交基 $\mathbf{Q}_{\mathrm{safe}}$ 并离线预算出单位正交转向向量 $\mathbf{v}_\perp$。在单卡 <code>NVIDIA A800-80GB</code>（<code>sm_80 / BF16</code>）上按 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> 实算：以 <code>d_model = 1280</code>、<code>8×</code> 扩张（<code>10,240</code> 字典特征）为例，外挂整套 <code>AudioSAE</code> 权重仅占 <strong><code>0.0488 GiB</code></strong> 推理显存（约 <code>50 MiB</code>），全量训练总显存也仅 <strong><code>2.24 GiB</code></strong>，对吞吐几乎零影响。</li>
+<li><strong>步骤四 · 挂载 <code>register_forward_hook</code> 与双向回归验收</strong>：在不修改任何主干权重的条件下，注册轻量前向 Hook 同步完成残差保留去幻觉（严格锁在 $\gamma \in [1.15, 1.25]$，硬拦截 $\gamma > 1.8$）与 <code>SARSteer</code> 正交转向（$\eta$ 经验证集帕累托扫描确定）。上线前必须通过<strong>四维双向回归门禁</strong>：① 干净语音测试集 $\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$；② 良性紧急/含敏语音误拒率增量为 <code>0%</code>；③ 非人声底噪幻觉率下降 <code>&gt;= 60%～70%</code>；④ 对抗越狱攻击拦截率显著抬升。</li>
+</ol>
+<p>下方给出 <code>&lt;= 28</code> 行的极简 PyTorch 前向 Hook 手术骨架，直观展示如何把<a class="eq-ref" href="#eq-16-9">式 (16-9)</a> 与<a class="eq-ref" href="#eq-16-12">式 (16-12)</a> 无缝织入任意开源全模态 Thinker（完整可运行的 CPU 干跑校验与 A800 训练/挂钩脚本已落盘于 <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a>，更多部署配参细节见 Layer 2 源码手册 <code>HB-02</code>）：</p>
+<pre><code class="language-python">import torch
+
+def attach_audiosae_sarsteer_hook(
+    layer_module, w_enc, b_enc, b_dec, d_halluc, v_perp,
+    halluc_idx: int, gamma: float = 1.20, eta: float = 0.80,
+):
+    &quot;&quot;&quot;Zero-retrain forward hook: residual-preserving AudioSAE + SARSteer.&quot;&quot;&quot;
+    assert 0.0 &lt;= gamma &lt;= 1.8, &quot;Guardrail: gamma &gt; 1.8 degrades clean WER&quot;
+    d_atom = d_halluc / d_halluc.norm(p=2).clamp_min(1e-12)
+    v_unit = v_perp / v_perp.norm(p=2).clamp_min(1e-12)
+
+    def _hook(_module, _inputs, output):
+        h = output[0] if isinstance(output, tuple) else output
+        # 1. AudioSAE sparse activation &amp; residual-preserving hallucination suppression
+        pre = (h - b_dec) @ w_enc + b_enc
+        z_j = torch.relu(pre[..., halluc_idx : halluc_idx + 1])
+        h_clean = h - gamma * z_j * d_atom
+        # 2. SARSteer orthogonal safety shift (zero drift inside Q_safe)
+        h_out = h_clean + eta * v_unit
+        return (h_out, *output[1:]) if isinstance(output, tuple) else h_out
+
+    return layer_module.register_forward_hook(_hook)
+</code></pre>
+<p>为了方便工程团队在单卡 <code>NVIDIA A800-80GB</code>（<code>sm_80 / CUDA 12.4 / BF16</code>）环境下直接对标上线标准，下表汇总了 <code>r07</code> 配方实跑核验的资源开销与四维双向回归放行门禁：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（验收维度 / 关键考核指标）"><table>
+<thead>
+<tr>
+<th scope="col">验收维度</th>
+<th scope="col">关键考核指标</th>
+<th scope="col">推荐放行门槛</th>
+<th scope="col"><code>r07</code> 干跑实测锚点（<code>d=1280, 8×</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>推理资源增量</strong></td>
+<td>外挂 <code>AudioSAE</code> 权重显存与单层前向开销</td>
+<td><code>&lt; 100 MiB</code> / <code>&lt; 1%</code> 延迟</td>
+<td><code>26.23M</code> 参数，仅增 <strong><code>0.0488 GiB</code></strong>（<code>~50 MiB</code>）</td>
+</tr>
+<tr>
+<td><strong>离线训练成本</strong></td>
+<td>单卡 BF16 字典训练总显存（含优化器状态）</td>
+<td>单卡 <code>A800-80GB</code> 轻松容纳</td>
+<td>总显存仅 <strong><code>2.24 GiB</code></strong>（无需多卡并行）</td>
+</tr>
+<tr>
+<td><strong>负向病灶压制</strong></td>
+<td>非人声底噪幻觉降幅 / 越狱攻击拦截增益</td>
+<td>幻觉降幅 <code>&gt;= 60%～70%</code></td>
+<td><code>gamma = 1.20</code> 处幻觉投影降 <strong><code>80.0%</code></strong>（<code>2.5 → 0.5</code>）</td>
+</tr>
+<tr>
+<td><strong>正向无损保真</strong></td>
+<td>干净语音 $\lvert\Delta\mathrm{WER}\rvert$ 与良性急救子空间漂移</td>
+<td>$\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$ / 漂移 <code>&lt; 1e-10</code></td>
+<td>干净残差 MSE <strong><code>0.0</code></strong>；良性漂移 <strong><code>5.62e-16</code></strong></td>
+</tr>
+<tr>
+<td><strong>防过转向红线</strong></td>
+<td>补偿强度 $\gamma$ 硬上限保护</td>
+<td>严格阻断 $\gamma > 1.8$</td>
+<td>传入 <code>--gamma &gt; 1.8</code> 自动触发 fail-closed 退出</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-5-2">16.5.2 交互微模拟器、<code>toy17</code> 与 <code>G23</code> 动手实战</h3>
+<p>展开下方内嵌交互微模拟器 <strong>Sim-17</strong>，切换至 <code>SARSteer</code> 干预对比轨道并拖动转向强度参数，亲眼观察适度干预如何纠正文本先验误判，以及过度转向（超过安全阈值）如何反噬正常样本：</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1" data-sim-title="Sim-17 真核实验室：文本偏置反讽反转与 SARSteer 干预强度权衡台">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      微模拟器：Sim-17 真核实验室——文本偏置反讽反转与 SARSteer 干预强度权衡台
+      <span class="sim-embed-sub">按需加载 · 对比无转向与 SARSteer 转向曲线，调节转向强度体验甜点带与过转向警戒区</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>动手剧本（<a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html">Sim-17 全屏</a>、<a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13 安全延伸</a>、<code>toy17</code>、<code>G23</code> 与 <code>r07</code>）</strong></p>
+<ol>
+<li><strong>运行 10 秒听觉微玩具 <code>toy17</code></strong>：执行 <code>.venv/bin/python scripts/omni_lab.py toy 17</code>（支持 <code>--break naive_ablation</code> 与 <code>--verify</code>），亲耳对比 <code>-18 dBFS</code> 共享增益导出的三段音频——干净紧急中文人声（<code>01_benign_emergency_clean.wav</code>）、未正交消融沿 <code>[0.8, 0.6, 0]</code> 误伤致残余 <code>22%</code> 音量的崩塌版（<code>02_break_naive_ablation_muted.wav</code>），以及 <code>SARSteer</code> 正交投影 <code>[0, 1, 0]</code> 100% 保留紧急语音的修复版（<code>03_ok_sarsteer_orthogonal.wav</code>）。</li>
+<li><strong>复现 <code>G23</code> 纯 NumPy 核</strong>：执行 <code>.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py</code>，一键核对 $L_1$ 收缩 <code>10.0 → 9.0</code> vs Top-1 / JumpReLU 零收缩 <code>10.0</code>、3D 勾股锚点 <code>[0.0, 1.0, 0.0]</code>，以及 $d=64, r=12$ 高维正交误差 <code>4.56e-17</code> 与良性漂移 <code>4.97e-16</code>。</li>
+<li><strong>体验 <code>r07</code> A800 配方干跑与失败拦截</strong>：先执行 <code>.venv/bin/python codes/recipes/r07_sarsteer_audiosae_guard_a800.py --mode dry-run</code> 查看 <code>0.0488 GiB</code> Hook 显存账本与 <code>80.0%</code> 幻觉压降，再传入 <code>--gamma 2.0</code> 亲验 fail-closed 安全红线如何自动拦截过转向风险；安全水印与说话人隐私防护的延伸交互可打开 <a href="../assets/readme/lab/sim13_watermark_privacy.html">Sim-13</a> 衔接卷五。</li>
+</ol>
+</blockquote>
+<h3 id="sec-16-5-3">16.5.3 全章核心机制可证伪失效边界总表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（核心机制 / 一句话可证伪失效边界）"><table>
+<thead>
+<tr>
+<th scope="col">核心机制</th>
+<th scope="col">一句话可证伪失效边界</th>
+<th scope="col">工程替代或补救手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>无控制任务的强 MLP 探针</strong></td>
+<td>探针在随机重排标签上仍背出 <code>74%</code> 准确率（选择性 $S_{\mathrm{sel}}$ 仅 <code>12%</code>），制造表征假象</td>
+<td>改用中心化岭回归线性探针并强制汇报净选择性 $S_{\mathrm{sel}} = \mathrm{Acc}_{\mathrm{task}} - \mathrm{Acc}_{\mathrm{ctrl}}$</td>
+</tr>
+<tr>
+<td><strong>仅凭探针高分层直接动手术</strong></td>
+<td>高相关层未必被后续层读取（$\Delta\mathrm{IE}(l) \approx 0$），干预毫无因果效果或错伤浅层声学</td>
+<td>必须先执行因果激活修补锁定 $\Delta\mathrm{IE}(l)$ 峰值层再挂 SAE / 转向 Hook</td>
+</tr>
+<tr>
+<td><strong>直接清零异常多义神经元</strong></td>
+<td>多义叠加使同一神经元兼管警笛与清擦音 <code>/s/</code>，暴力置零导致正常人声 WER 剧烈恶化</td>
+<td>用 <code>8×–16×</code> 过完备 <code>AudioSAE</code> 拆出单义字典原子后再行定向干预</td>
+</tr>
+<tr>
+<td><strong>直接用重构 $\hat{\mathbf{x}}$ 替代原激活 $\mathbf{x}$</strong></td>
+<td>丢弃未重构残差 $(\mathbf{x} - \hat{\mathbf{x}})$，即便干净语音幻觉特征为零也会引入 <code>1～3 pp</code> WER 损失</td>
+<td>严格使用残差保留减法 $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*} \mathbf{W}_{\mathrm{dec},:,j^*}$</td>
+</tr>
+<tr>
+<td><strong>$L_1$ SAE 设 $\gamma = 1.0$ 或 $\gamma > 1.8$</strong></td>
+<td>$\gamma = 1.0$ 因 $L_1$ 收缩残留约 <code>20%</code> 幻觉尾巴；$\gamma > 1.8$ 注入反向伪特征引发识别相变崩塌</td>
+<td>$L_1$ SAE 锁甜点 $\gamma \in [1.15, 1.25]$，或改用零收缩 Top-$K$ / JumpReLU SAE</td>
+</tr>
+<tr>
+<td><strong>仅减良性均值向量做安全转向</strong></td>
+<td>良性语音铺成 $r$ 维子空间而非孤立点，仅减均值仍会误杀边缘急诊与高噪正常语音</td>
+<td>用经济 SVD 抽 <code>95%</code> 累计方差正交基 $\mathbf{Q}_{\mathrm{safe}}$，按 $\mathbf{P}_\perp$ 做严格正交消融</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>卷二收官接力棒 → 卷三第 17 章</strong>：至此，《卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性》全部收官——从通用声景与副语言情感出发，穿过全模态 Thinker 主干构造与 15 大主流旗舰架构，再到第 15 章的声学慢思考、工具回听与小时级记忆，最终在本章打开黑盒完成了免重训单义去幻觉与正交安全转向。现在全模态大脑已经足够聪明且透明，接下来的《卷三 · 神经音频编解码、流式发声、原生全双工交互与实时服务工程》将从第 17 章起把焦点转向“精准开口与毫秒级双向对话”——拆解如何把连续声音压缩为极低码率离散码本、如何消除流式拼接咔哒声与发声暴露偏差，以及如何打造百毫秒级可随时插话的全双工实时语音系统。</p>
+</blockquote>
+<h3 id="sec-16-5-4">16.5.4 本章核心练习题干（E16-01 ～ E16-08 与 CAP-16）</h3>
+<blockquote>
+<p>以下为本章 8 道核心练习题干与 1 道系统设计大题题干，分步解析与非循环数值断言物理隔离于独立习题卷及 <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> 零 GPU 教学核。</p>
+</blockquote>
+<div id="q-e16-01"></div>
+
+<ol>
+<li><strong><code>E16-01</code>（U 形重现与选择性探针防伪）</strong>：解释为何自监督语音编码器在中层出现说话人可分度骤降而在深层重新抬升；若某层 MLP 探针真实任务准确率 <code>88%</code>、随机控制标签准确率 <code>76%</code>，岭回归线性探针真实准确率 <code>79%</code>、随机控制准确率 <code>26%</code>，依据<a class="eq-ref" href="#eq-16-2">式 (16-2)</a> 计算两者的净选择性 $S_{\mathrm{sel}}$ 并判断哪项结果更具可信度。</li>
+</ol>
+<div id="q-e16-02"></div>
+
+<ol start="2">
+<li><strong><code>E16-02</code>（<code>Logit Lens</code> 覆写现场与四类注意力头）</strong>：结合<a class="eq-ref" href="#eq-16-3">式 (16-3)</a> 说明如何通过追踪 $d_{\mathrm{KL}}^{(l)}$ 与目标声学词排名，区分“前端根本没听见警笛”与“中层听见了但深层被文本先验劫持”两种截然不同的幻觉病因，并指明对应的四类功能注意力头角色。</li>
+</ol>
+<div id="q-e16-03"></div>
+
+<ol start="3">
+<li><strong><code>E16-03</code>（因果激活修补与单层边际写入）</strong>：设干净前向对数几率差 $m_{\mathrm{clean}} = +4.0$，受损前向 $m_{\mathrm{corrupt}} = -2.0$，逐层修补测得 $m_{\mathrm{patch}}^{(10)} = -1.4$、$m_{\mathrm{patch}}^{(11)} = -0.8$、$m_{\mathrm{patch}}^{(12)} = +2.8$、$m_{\mathrm{patch}}^{(13)} = +3.1$。依据<a class="eq-ref" href="#eq-16-4">式 (16-4)</a> 手算四层的 $\mathrm{IE}(l)$、$\mathrm{IE}_{\mathrm{norm}}(l)$ 与 $\Delta\mathrm{IE}(l)$，指出因果枢纽层。</li>
+</ol>
+<div id="q-e16-04"></div>
+
+<ol start="4">
+<li><strong><code>E16-04</code>（基础 $L_1$ SAE 解码列单位化与 1D 幅值收缩证明）</strong>：证明若去掉<a class="eq-ref" href="#eq-16-5">式 (16-5)</a> 中的约束 $\lVert \mathbf{W}_{\mathrm{dec},:,j} \rVert_2 = 1$，可将任意非零稀疏解的 $L_1$ 惩罚项任意压小而不改变重构误差；再对 1D 输入 $x = 10$ 分别手算 $L_1$ 惩罚与 Top-1 / JumpReLU（$\theta_{\mathrm{jmp}} = 1.0$）的最优激活值。（核验：<code>g23_audiosae_sarsteer_svd.py::audiosae_encode</code>）</li>
+</ol>
+<div id="q-e16-05"></div>
+
+<ol start="5">
+<li><strong><code>E16-05</code>（STE 前置直觉与四类 SAE 变体取舍）</strong>：结合三行 STE 微盒说明为何 JumpReLU 在反向传播时须借助有限宽矩形核替代阶跃导数；对照 $L_1$、Top-$K$、JumpReLU 与 Gated 四变体，为“静音占比高达 <code>55%</code> 的长会议流”选择最合适的 SAE 变体并阐述理由。</li>
+</ol>
+<div id="q-e16-06"></div>
+
+<ol start="6">
+<li><strong><code>E16-06</code>（残差保留减法与 $\gamma$ 补偿界算例）</strong>：证明<a class="eq-ref" href="#eq-16-9">式 (16-9)</a> 在 $z_{j^*} = 0$ 时严格保持 $\tilde{\mathbf{x}} \equiv \mathbf{x}$；若某 $L_1$ SAE 将真实幅值为 <code>1.0</code> 的幻觉原子压矮为 <code>0.8</code>，分别计算 $\gamma = 1.0$、$\gamma = 1.25$ 与 $\gamma = 2.0$ 干预后的残余幻觉分量，并解释为何 <code>r07</code> 将 $\gamma > 1.8$ 设为拦截红线。（核验：<code>toy17_audiosae_sarsteer_defense.py --verify</code>）</li>
+</ol>
+<div id="q-e16-07"></div>
+
+<ol start="7">
+<li><strong><code>E16-07</code>（<code>SARSteer</code> 3D 勾股手算与零漂移验证）</strong>：给定安全子空间正交基 $\mathbf{Q}_{\mathrm{safe}} = [1,\ 0,\ 0]^\top$ 与原始拒答方向 $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$，按式 <a class="eq-ref" href="#eq-16-11">(16-11)</a> 与 <a class="eq-ref" href="#eq-16-12">(16-12)</a> 手算正交投影矩阵 $\mathbf{P}_\perp$、单位化正交转向向量 $\mathbf{v}_\perp$，并验证对任意良性点 $\mathbf{h} = [a,\ 0,\ 0]^\top$ 施加 $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_\perp$ 后其在安全轴上的坐标漂移精确为零。（核验：<code>g23_audiosae_sarsteer_svd.py::sarsteer_orthogonal_projection</code>）</li>
+</ol>
+<div id="q-e16-08"></div>
+
+<ol start="8">
+<li><strong><code>E16-08</code>（单卡 A800 Hook 显存估算与双向验收）</strong>：参考 <code>r07_sarsteer_audiosae_guard_a800.py</code>，估算将 <code>8×</code> 扩张的 <code>AudioSAE</code> 挂在 <code>d_model = 2048</code> 的 Thinker 单层上所需的 BF16 推理权重显存（单位 <code>MiB</code>），并列出上线前必须通过的四维双向回归验收指标。</li>
+</ol>
+<div id="cap-16"></div>
+
+<ul>
+<li><strong>系统设计大题 <code>CAP-16</code>（线上非人声幻觉与急救误拒的免重训联合微创方案）</strong>：某智能客服与应急热线全模态语音系统（单卡 <code>NVIDIA A800-80GB</code>，<code>BF16</code> 推理）同时暴露两项线上故障：① 夜间静默与空调低频底噪下每百次通话触发 <code>11</code> 次凭空转写幻觉；② 引入通用安全对齐后，真实紧急医疗求助音频的误拒率飙升至 <code>14%</code>。请基于本章四步 SOP 设计一套<strong>零主干重训</strong>的前向 Hook 联合治理方案，涵盖：对照校准集构建、选择性探针与因果激活修补定层流程、<code>AudioSAE</code> 变体与 $\gamma$ 选择、<code>SARSteer</code> 良性急救子空间秩 $r$ 标定、推理显存与延迟增量核算，以及上线双向灰度回滚门禁。</li>
+</ul>
+<hr />
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li><strong>语音编码器层级探针与表征演化</strong>：Pasad, A. et al. (2021), <em>Layer-Wise Analysis of a Self-Supervised Speech Representation Model</em> (<code>arXiv:2107.04734</code>); Ma, Z. et al. (2025), <em>LoRA-Whisper SER Interpretability</em> (<code>arXiv:2509.08454</code>); Maghsoudi, S. et al. (2026), <em>Causal Subspaces in Brain-to-Speech Models</em> (<code>arXiv:2602.01247</code>).</li>
+<li><strong>多模态中间层词表透视与注意力机制解析</strong>：Krojer, B. et al. (2026), <em>LatentLens</em> (<code>arXiv:2602.00462</code>); Sun, Y. et al. (2026), <em>From Attention to Semantics</em> (<code>arXiv:2611.25789</code>).</li>
+<li><strong>音频稀疏自编码器（<code>AudioSAE</code>）与免重训表征去幻觉</strong>：Mariotte, T. et al. (2025), <em>Audio Foundation Model Sparse Autoencoders</em> (<code>arXiv:2509.24793</code>); Aparin, A. et al. (2026), <em>AudioSAE: Towards Understanding of Audio-Processing Models with Sparse AutoEncoders</em> (EACL 2026, <code>arXiv:2602.05027</code>); Aparin, A. et al. (2026), <em>Whisper Activation Steering via Sparse Autoencoders</em> (<code>arXiv:2606.07473</code>); Pluth, S. et al. (2026), <em>Whisper Sparse Autoencoders</em> (<code>arXiv:2605.12225</code>).</li>
+<li><strong>正交安全转向（<code>SARSteer</code>）与听觉聚焦干预</strong>：Lin, C.-Y. et al. (2025), <em>SARSteer: Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering</em> (<code>arXiv:2510.17633</code>); Lin, C.-Y. &amp; Lee, H.-y. (2026), <em>Steering Where to Listen</em> (<code>arXiv:2606.11400</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="15_acoustic-reasoning-long-memory.html">← 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

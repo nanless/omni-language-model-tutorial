@@ -5,6 +5,7 @@
 > **阅读耗时预估**：完整精读并核对 4 份真实端侧/流式配置标本与 15 强横向大表约 **60～70 分钟**；已读完第 13 章并急需落地单卡、手机端或零文本遗忘方案的工程师，可直接沿各节“3 秒骨架锚定卡”快速扫描，重点研读 §14.2（`MiniCPM-o 4.5` TDM）、§14.3（`Phi-4-Multimodal` 隔离 LoRA）、§14.7（`Voxtral` 因果滑窗）与 §14.8（全卷 15 强 12 字段总表与六大场景决策树），约 **28 分钟**即可完成选型定案。
 >
 > **双人群分流导航（`Skip-to-Delta`）**：
+>
 > - *移动端、笔记本与单卡 `24 GiB` 端侧部署工程师*：重点锁定 §14.2（`MiniCPM-o 4.5` `10 Hz + 1 Hz` TDM 音视频时分复用）、§14.4（`Gemma 3n/4` `6.25 tok/s + MatFormer + PLE` 与 `LFM2.5 → LFM3-Audio-2B`）及 §14.7（`Voxtral-Mini-4B-Realtime` `750` 帧滚动因果滑窗）。
 > - *主营文本大语言模型、极度担心接入语音拖垮原有文本智力的算法工程师*：优先精读 §14.3（`Phi-4-Multimodal` 冻结主干加模态专属 `MoLoRA` 严格 `0%` 文本退化）、§14.6（`LLaMA-Omni` 在 `VoiceBench` 上的经典语音税警示）与 §14.7（`DeSTA2.5-Audio` 自生成对齐把遗忘压至 `-3.57%`）。
 >
@@ -351,6 +352,7 @@ $$
 ### 14.7.3 Voxtral Mini 3B 与 Voxtral-Mini-4B-Realtime：40 分钟长窗与 `750` 帧因果滑窗双标本剖析
 
 > **3 秒骨架锚定卡 · Voxtral 双代（`arXiv:2507.13264` / `arXiv:2602.11298`，Apache-2.0）**：
+>
 > - 离线版 `Voxtral Mini 3B`（含编码器总参 `~4.7B`）：`Whisper-v3 (50 Hz) → 4× GELU MLP (12.5 Hz) → 30L Llama-style LM (128K 窗，32K 吞 40 min + 原生语音 JSON 函数调用)`；
 > - 实时版 `Voxtral-Mini-4B-Realtime`（总参 `~4.4B`）：`2L 因果卷积 + 32L 因果滑窗编码器 (sliding_window=750 帧 / 15 s) → 4× (12.5 Hz) → 26L 滑窗 LM (sliding_window=8192) + 推理期动态延迟调节`。
 

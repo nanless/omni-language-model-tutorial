@@ -699,7 +699,7 @@ Smart glasses (`770 mWh` battery) face a strict skin-temperature limit (`41–43
 
 ### 37.5.2 Core Chapter Exercises (E37-01 to E37-11, 11 Problems)
 
-> Complete derivations and verification scripts for all **11 zero-GPU problems** live in the companion workbook (compatible with `omni_lab.py check ch18` / `check ch19`, legacy workbooks [`ex18`](../exercises_en/ex18_spatial-array-enhancement-bridge.md) / [`ex19`](../exercises_en/ex19_embodied-av-avatars-gui-agents.md), and capstone [`CAP-19`](../exercises_en/ex19_embodied-av-avatars-gui-agents.md#cap-19)). Run `omni_lab.py toy 11` / `toy 12` and `codes/kernels/g40_gcc_phat_mvdr_foa.py` for hands-on checks.
+> Complete derivations and verification scripts for all **11 zero-GPU problems (`E37-01`–`E37-11`)** live in the Vol.7 standalone workbook [`ex37_elective-spatial-arrays-avatars-embodied.md`](../exercises_en/ex37_elective-spatial-arrays-avatars-embodied.md#e37-01) and system-design capstone [`CAP-16`](../exercises_en/capstones.md#cap-16) (compatible with `omni_lab.py check ch18` / `check ch19`). Run `omni_lab.py toy 11` / `toy 12` and `codes/kernels/g40_gcc_phat_mvdr_foa.py` for hands-on checks.
 
 <a id="q-e37-01"></a>
 
@@ -731,7 +731,7 @@ Smart glasses (`770 mWh` battery) face a strict skin-temperature limit (`41–43
 
 <a id="q-e37-08"></a>
 
-8. **`E37-08` (Crystal drift, resampling, and shared-PTS locking)**: Using Equations `(37-13)`–`(37-14)`, compute one-hour drift at `+100 ppm`, evaluate ZOH/FOH/linear outputs for `[0.2, 0.8, 0.2]` at `60 ms`, and verify `E19-01` optimal hold `250.0 ms` and total TTFA `405.0 ms`.
+8. **`E37-08` (Crystal drift, resampling, and shared-PTS locking)**: Using Eqs. (37-13)–(37-14), compute one-hour drift at `+100 ppm`, evaluate ZOH/FOH/linear outputs for `[0.2, 0.8, 0.2]` at `60 ms`, and verify `E19-01` optimal hold `250.0 ms` and total TTFA `405.0 ms`.
 
 <a id="q-e37-09"></a>
 

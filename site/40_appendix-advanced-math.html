@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="cc703185b466">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷） · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">3.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音、频谱与语音大模型入门</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">导读：适用人群、前置知识说明与全书阅读路线</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">声音物理、音频读写规范、语谱图判读与六类常见故障排查</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学基础、前端门控、自监督表征、语音识别与多说话人处理</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">第 5 章 · 八类自监督语音与通用音频表征学习</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">第 6 章 · 流式语音识别核心算法与解码引擎</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">第 7 章 · 主流语音识别架构剖析与前沿演进</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 流式语音输出、全双工实时交互、语音智能体与流式推理服务</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 多模态预训练、监督微调、在线强化学习与音频安全</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 音频语料体系、评测基准与多模型难例剖析</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">第 30 章 · 通用声景、音乐、副语言、全双工、安全语料及 12 类工业标注</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 选修扩展：声学生成模型、音乐分离与空间具身交互</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 分章习题全解、系统设计案例与数学工程附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与 11 旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html" class="active">附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</a>
+<ul class="toc-sub">
+<li><a href="#h3-本附录核心定理快速索引">本附录核心定理快速索引</a></li>
+<li><a href="#h2-c-1-音频强化学习-偏好对齐-diffro-与三分布异步离策采样">C.1 音频强化学习、偏好对齐、DiffRO 与三分布异步离策采样</a></li>
+<li><a href="#h3-c-1-1-策略梯度最优基线-ppo-不对称截断与-dpo-simpo-">C.1.1 策略梯度最优基线、PPO 不对称截断与 DPO/SimPO 配分消元</a></li>
+<li><a href="#h3-c-1-2-k-3-kl-估计量-gspo-序列方差压缩与-diffro">C.1.2 $k_3$ KL 估计量、GSPO 序列方差压缩与 DiffRO 可微旁路</a></li>
+<li><a href="#h3-c-1-3-定理-c-n3-三分布异步离策重要度采样无偏性与截断方差-偏">C.1.3 定理 C-N3：三分布异步离策重要度采样无偏性与截断方差-偏差权衡</a></li>
+<li><a href="#h3-c-1-4-音频强化学习七大算法对照与工程红线">C.1.4 音频强化学习七大算法对照与工程红线</a></li>
+<li><a href="#h2-c-2-吸收态离散扩散-elbo-vrpo-对偶方差与-ot-cfm-双">C.2 吸收态离散扩散 ELBO、VRPO 对偶方差与 OT-CFM 双峰二阶收敛</a></li>
+<li><a href="#h3-c-2-1-吸收态黑洞转移矩阵与连续时间-elbo-奇点相消">C.2.1 吸收态黑洞转移矩阵与连续时间 ELBO 奇点相消</a></li>
+<li><a href="#h3-c-2-2-定理-c-n4-vrpo-对偶采样-elbo-方差缩减与琴生">C.2.2 定理 C-N4：VRPO 对偶采样 ELBO 方差缩减与琴生偏差收敛率</a></li>
+<li><a href="#h3-c-2-3-定理-c-n6-1d-对称双峰-ot-cfm-边缘速度闭式解">C.2.3 定理 C-N6：1D 对称双峰 OT-CFM 边缘速度闭式解与二阶 Heun 误差界</a></li>
+<li><a href="#h2-c-3-全模态主干位置编码-线性状态空间与正交安全转向三大新定理">C.3 全模态主干位置编码、线性状态空间与正交安全转向三大新定理</a></li>
+<li><a href="#h3-c-3-1-定理-c-n1-3d-交错-tmrope-相位非混叠最大时长">C.3.1 定理 C-N1：3D 交错 TMRoPE 相位非混叠最大时长界</a></li>
+<li><a href="#h3-c-3-2-定理-c-n2-gated-deltanet-广义-hous">C.3.2 定理 C-N2：Gated DeltaNet 广义 Householder 稳定谱界与 WY 块并行等价性</a></li>
+<li><a href="#h3-c-3-3-定理-c-n5-sarsteer-svd-正交投影零良性漂移">C.3.3 定理 C-N5：SARSteer SVD 正交投影零良性漂移充要条件</a></li>
+<li><a href="#h2-c-4-infonce-互信息下界-psd-安全-fad-sim-r-共">C.4 InfoNCE 互信息下界、PSD 安全 FAD、SIM-r 共偏与 Bradley–Terry Elo</a></li>
+<li><a href="#h3-c-4-1-infonce-对数天花板-psd-安全-fad-与有限样本">C.4.1 InfoNCE 对数天花板、PSD 安全 FAD 与有限样本正偏方向</a></li>
+<li><a href="#h3-c-4-2-sim-r-声码器共偏有理化推导">C.4.2 SIM-r 声码器共偏有理化推导</a></li>
+<li><a href="#h3-c-4-3-bradley-terry-胜率模型-elo-渐近方差与双序">C.4.3 Bradley–Terry 胜率模型、Elo 渐近方差与双序去偏</a></li>
+<li><a href="#h2-c-5-球谐函数-wigner-d-mathrm-so-3-等变旋转与高">C.5 球谐函数、Wigner-D $\mathrm{SO}(3)$ 等变旋转与高阶 HOA</a></li>
+<li><a href="#h3-c-5-1-ambix-编码-有功声强与扩散度核心结论">C.5.1 AmbiX 编码、有功声强与扩散度核心结论</a></li>
+<li><a href="#h3-c-5-2-mathrm-so-3-旋转协变-一阶-高阶-wigner-">C.5.2 $\mathrm{SO}(3)$ 旋转协变、一阶/高阶 Wigner-D 球谐旋转群与 FuMa 变换</a></li>
+<li><a href="#h2-c-6-g-g-1-kingman-排队尾延迟-ctmc-轮次与海森迹-">C.6 G/G/1 Kingman 排队尾延迟、CTMC 轮次与海森迹 KKT 异构量化</a></li>
+<li><a href="#h3-c-6-1-g-g-1-kingman-重载尾延迟发散-四态-ctmc-">C.6.1 G/G/1 Kingman 重载尾延迟发散、四态 CTMC 与停顿竞争风险</a></li>
+<li><a href="#h3-c-6-2-二阶泰勒海森迹-kkt-异构位宽最优分配与-smoothqu">C.6.2 二阶泰勒海森迹 KKT 异构位宽最优分配与 SmoothQuant 平滑</a></li>
+<li><a href="#h2-c-7-全书高阶数学全景统一-零-gpu-核验台账与附录-c-进阶习题">C.7 全书高阶数学全景统一、零 GPU 核验台账与附录 C 进阶习题</a></li>
+<li><a href="#h3-c-7-1-全量零-gpu-数值核验与退化边界总台账">C.7.1 全量零 GPU 数值核验与退化边界总台账</a></li>
+<li><a href="#h3-c-7-2-附录-c-进阶习题题干-e38-01-e38-06">C.7.2 附录 C 进阶习题题干（E38-01 ～ E38-06）</a></li>
+</ul>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 源码解析、模型配置、复现指南与实战手册</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/40_appendix-advanced-math.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</span>
+      <span class="lang-pill">
+        <a href="../site_en/40_appendix-advanced-math.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</h1>
+<blockquote>
+<p><strong>卷七定位与分级阅读契约</strong>：本附录隶属 <strong>Vol.7 习题与附录卷</strong>，专门承接正文 41 篇（Vol.0～Vol.6）中标注 <code>T3</code> 下沉的高阶数学证明，绝不向初级读者倒灌推导焦虑。全篇完整继承原有六大高阶证明模块，并补足全书六大新增核心定理（<code>C-N1</code>～<code>C-N6</code>）的零跳步证明、退化极限自检与失效边界。</p>
+<p><strong>手册、内核与实验联动</strong>：分布式 RL 配方见 <a href="research/03_training_sft_and_rl_recipes.html#sec-3-1">HB-03</a>，验证套件见 <a href="research/05_exercises_audio_and_labs.html#sec-2-4">HB-05</a>；零 GPU 核包括 <a href="../codes/chapters/appendix_c/verify_gate3.py">证明核验程序</a>（<code>0.08 s</code> 复验六大模块；<code>PYTHONPATH=. .venv/bin/python codes/chapters/appendix_c/verify_gate3.py</code>，兼容参数 <code>--exercise E23-01..06</code>）与新增五核 <a href="../codes/kernels/g19_tmrope_3d_interleaved.py"><code>g19</code></a>、<a href="../codes/kernels/g21_gated_deltanet_wy.py"><code>g21</code></a>、<a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>g23</code></a>、<a href="../codes/kernels/g35_six_rlvr_kl_k3.py"><code>g35</code></a>、<a href="../codes/kernels/g39_otcfm_bimodal_euler_heun.py"><code>g39</code></a>；交互工具见 <a href="../assets/readme/lab/lab03_flow_matching_ode.html">Lab 3</a>、<a href="../assets/readme/lab/lab05_grpo_diffro_alignment.html">Lab 5</a> 与 <a href="../assets/readme/lab/lab06_quantization_vram_spatial.html">Lab 6</a>。</p>
+</blockquote>
+<p>全篇展示公式统一使用附录 C 专属命名空间 <code>C-1</code> ～ <code>C-56</code> 连续递增，严格遵守 <a href="38_appendix-symbols-math.html">附录 A</a> 的 137 条权威符号与 30 条红队防撞规则。具体区分正向流时间 $\tau$、逆向扩散时间 $\tau_{\mathrm{rev}}$ 与掩码时间 $\tau_{\mathrm{mask}}$；区分异步行为策略 $\pi_{\mathrm{beh}}$ 与旧快照 $\pi_{\mathrm{old}}$；并严格隔离良性正交基 $\mathbf{Q}_{\mathrm{safe}}$、注意力查询阵 $\mathbf{Q}$、吸收态生成元 $\mathbf{Q}_{\mathrm{abs}}$ 与轮次生成元 $\mathbf{Q}_{\mathrm{ctmc}}$。</p>
+<h3 id="h3-本附录核心定理快速索引">本附录核心定理快速索引</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（专题模块与承接章节 / 覆盖核心定理（含新增 C-N1～C-N6））"><table>
+<thead>
+<tr>
+<th scope="col">专题模块与承接章节</th>
+<th scope="col">覆盖核心定理（含新增 <code>C-N1</code>～<code>C-N6</code>）</th>
+<th scope="col">对应公式</th>
+<th scope="col">配图与验证核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>§C.1 音频 RL 与离策对齐</strong>（Ch 24–26）</td>
+<td>REINFORCE/PPO/DPO/SimPO、$k_3$ KL、GSPO、DiffRO、<strong>定理 C-N3（三分布异步离策 IS）</strong></td>
+<td><a class="eq-ref" href="#eq-C-1">式 (C-1)</a> ～ <a class="eq-ref" href="#eq-C-14">式 (C-14)</a></td>
+<td><a class="fig-ref" href="#fig-85">图 85</a>、图 C-1 / <code>verify_gate3</code>、<code>G35</code></td>
+</tr>
+<tr>
+<td><strong>§C.2 离散扩散、VRPO 与 OT-CFM</strong>（Ch 35）</td>
+<td>吸收态 ELBO、<strong>定理 C-N4（VRPO 对偶与琴生收敛）</strong>、<strong>定理 C-N6（1D 双峰 OT-CFM 与 Heun）</strong></td>
+<td><a class="eq-ref" href="#eq-C-15">式 (C-15)</a> ～ <a class="eq-ref" href="#eq-C-27">式 (C-27)</a></td>
+<td>图 C-2、图 C-3、<a class="fig-ref" href="#fig-31">图 31</a> / <code>verify_gate3</code>、<code>G39</code></td>
+</tr>
+<tr>
+<td><strong>§C.3 主干位置、状态空间与安全转向</strong>（Ch 12、16）</td>
+<td><strong>定理 C-N1（3D 交错 TMRoPE）</strong>、<strong>定理 C-N2（DeltaNet 谱界与 WY 等价）</strong>、<strong>定理 C-N5（SARSteer 正交投影）</strong></td>
+<td><a class="eq-ref" href="#eq-C-28">式 (C-28)</a> ～ <a class="eq-ref" href="#eq-C-38">式 (C-38)</a></td>
+<td>图 C-4、图 C-5、图 C-6 / <code>G19</code>、<code>G21</code>、<code>G23</code></td>
+</tr>
+<tr>
+<td><strong>§C.4 对比学习与评测理论</strong>（Ch 23、31、34、36）</td>
+<td>InfoNCE 互信息下界、PSD 安全 FAD、<code>SIM-r</code> 共偏、Bradley–Terry Elo 渐近方差与双序去偏</td>
+<td><a class="eq-ref" href="#eq-C-39">式 (C-39)</a> ～ <a class="eq-ref" href="#eq-C-46">式 (C-46)</a></td>
+<td>图 C-7 / <code>verify_gate3</code></td>
+</tr>
+<tr>
+<td><strong>§C.5 空间声学与球谐旋转群</strong>（Ch 37）</td>
+<td>FOA AmbiX 有功声强、非保相衰减、Wigner-D $\mathrm{SO}(3)$ 等变、高阶 HOA 与 FuMa 变换</td>
+<td><a class="eq-ref" href="#eq-C-47">式 (C-47)</a> ～ <a class="eq-ref" href="#eq-C-50">式 (C-50)</a></td>
+<td>图 C-8 / <code>verify_gate3</code></td>
+</tr>
+<tr>
+<td><strong>§C.6 排队尾延迟与海森 KKT 量化</strong>（Ch 18–19、21–22）</td>
+<td>G/G/1 Kingman 重载发散、四态 CTMC、Weibull/F–W、海森迹 KKT 最优分配与 SmoothQuant</td>
+<td><a class="eq-ref" href="#eq-C-51">式 (C-51)</a> ～ <a class="eq-ref" href="#eq-C-56">式 (C-56)</a></td>
+<td><a class="fig-ref" href="#fig-86">图 86</a>、<a class="fig-ref" href="#fig-87">图 87</a>、图 C-9 / <code>verify_gate3</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a name="sec-c-1"></a></p>
+<h2 id="h2-c-1-音频强化学习-偏好对齐-diffro-与三分布异步离策采样">C.1 音频强化学习、偏好对齐、DiffRO 与三分布异步离策采样</h2>
+<p>本节承接 <a href="24_multimodal-sft-offline-preference.html">第 24 章</a>、<a href="25_audio-online-rl-optimizers.html">第 25 章</a> 与 <a href="26_audio-online-rl-domains.html">第 26 章</a>，覆盖策略梯度最优基线、PPO 截断、DPO/SimPO 消元、$k_3$ KL、GSPO、DiffRO 及新增<strong>定理 C-N3</strong>。</p>
+<p><a name="sec-c-1-1"></a></p>
+<h3 id="h3-c-1-1-策略梯度最优基线-ppo-不对称截断与-dpo-simpo-">C.1.1 策略梯度最优基线、PPO 不对称截断与 DPO/SimPO 配分消元</h3>
+<p>离散音频 Token 采样不可微，而自然度、声学推理答案与打断时机只在整句结束后给出标量奖励 $r(x,y)$。策略梯度借助对数似然得分恒等式求导，离线偏好利用吉布斯最优解消去配分函数，DiffRO 则借 Gumbel-Softmax 连续松弛反传梯度。</p>
+<p><strong>二动作最优基线口算锚点</strong>：设二动作策略 $\boldsymbol{\pi} = [\frac{4}{5}, \frac{1}{5}]^\top$、奖励 $\mathbf{r} = [2, 1]^\top$。得分向量 $\mathbf{s}_0 = [\frac{1}{5}, -\frac{1}{5}]^\top$、$\mathbf{s}_1 = [-\frac{4}{5}, \frac{4}{5}]^\top$ 的平方范数比为 $16:1$，按得分平方范数加权得最优基线 $b^* = \frac{\frac{4}{5}\cdot 2\cdot 1 + \frac{1}{5}\cdot 1\cdot 16}{\frac{4}{5}\cdot 1 + \frac{1}{5}\cdot 16} = \mathbf{\frac{6}{5}}$（低于均值基线 <code>1.8</code>）。代入验算，两分支梯度同为 $[\frac{4}{25}, -\frac{4}{25}]^\top$，方差精确归零；<code>verify_gate3.py</code> 四动作复现将迹方差由 <code>0.3506</code> 经均值基线 <code>0.1623</code> 压至 <code>0.1442</code>（期望偏差 <code>8.33e-17</code>）。</p>
+<p><strong>前置推导——REINFORCE 得分恒等式与无偏基线引理（式 C-1）</strong>：设 $\pi_\theta(y\mid x)>0$ 对 $\theta$ 可微且满足控制收敛条件，由 $\nabla_\theta\pi_\theta=\pi_\theta\nabla_\theta\ln\pi_\theta$ 及常数基线 $b(x)$ 概率和导数为零得：</p>
+<p id="eq-C-1" class="equation-anchor">$$\begin{aligned}
+\nabla_\theta J(\theta)
+&= \sum_{y} r(x,y)\,\nabla_\theta \pi_\theta(y\mid x)
+= \mathbb{E}_{y\sim\pi_\theta}\!\left[r(x,y)\,\nabla_\theta \ln\pi_\theta(y\mid x)\right], \\
+\mathbb{E}_{y\sim\pi_\theta}\!\left[b(x)\,\nabla_\theta \ln\pi_\theta(y\mid x)\right]
+&= b(x)\,\nabla_\theta \!\left(\sum_{y}\pi_\theta(y\mid x)\right) = \mathbf{0}.
+\end{aligned} \tag{C-1}$$</p>
+<p>式中：$J(\theta)$ 为期望回报，$\pi_\theta(y\mid x)$ 为策略分布，$r(x,y)$ 为轨迹奖励，$b(x)$ 为常数基线。记 $\mathbf{s}_\theta=\nabla_\theta\ln\pi_\theta$ 与 $\hat{\mathbf{g}}_b=(r-b)\mathbf{s}_\theta$，对迹方差 $\mathbb{E}[\|\hat{\mathbf{g}}_b\|_2^2]-\|\nabla_\theta J\|_2^2$ 求 $b$ 的一阶导置零，结合二阶导严格为正得出唯一驻点<a class="eq-ref" href="#eq-C-2">式 (C-2)</a>。</p>
+<p>在得分二阶矩有限且非退化下，最小化 REINFORCE 迹方差的唯一最优常数基线为：</p>
+<p id="eq-C-2" class="equation-anchor">$$b^*(x) = \frac{\mathbb{E}_{y\sim\pi_\theta}\!\left[r(x,y)\,\|\nabla_\theta \ln\pi_\theta(y\mid x)\|_2^2\right]}{\mathbb{E}_{y\sim\pi_\theta}\!\left[\|\nabla_\theta \ln\pi_\theta(y\mid x)\|_2^2\right]} \tag{C-2}$$</p>
+<p>式中：$b^*(x)$ 为最优常数基线，$r(x,y)$ 为标量奖励，$\nabla_\theta\ln\pi_\theta(y\mid x)$ 为得分向量；低概率动作得分范数更大、权重更高，当得分范数与奖励近似独立时退化为均值基线 $V(x)$。</p>
+<p>离策略更新中，PPO 以悲观下界构造不对称信任域。定义单步截断代理目标并逐象限核对 $\min$ 胜出分支（约定折点取区间内侧导数）：</p>
+<p id="eq-C-3" class="equation-anchor">$$\begin{aligned}
+L^{\mathrm{CLIP}}(\theta) &= \mathbb{E}_{t}\!\left[\min\!\Big(\rho_t(\theta)\,\hat{A}_t,\; \operatorname{clip}\!\bigl(\rho_t(\theta),\, 1-\varepsilon_{\mathrm{clip}},\, 1+\varepsilon_{\mathrm{clip}}\bigr)\hat{A}_t\Big)\right], \\
+\nabla_\theta L_t^{\mathrm{CLIP}}(\theta) &= \begin{cases}
+\mathbf{0}, & \hat{A}_t > 0 \ \text{and}\ \rho_t(\theta) > 1 + \varepsilon_{\mathrm{clip}}, \\
+\mathbf{0}, & \hat{A}_t \lt  0 \ \text{and}\ \rho_t(\theta) \lt  1 - \varepsilon_{\mathrm{clip}}, \\
+\rho_t(\theta)\,\hat{A}_t\,\nabla_\theta \ln\pi_\theta(y_t\mid x, y_{\lt t}), & \text{otherwise}.
+\end{cases}
+\end{aligned} \tag{C-3}$$</p>
+<p>式中：$\rho_t(\theta)=\pi_\theta(y_t\mid x,y_{\lt t})/\pi_{\mathrm{old}}(y_t\mid x,y_{\lt t})$ 为重要性比率，$\hat{A}_t$ 为估计优势，$\varepsilon_{\mathrm{clip}}\in(0,1)$ 为截断半径。仅在“正向推过头”或“负向压过头”两个象限锁零，反方向偏离保留全额纠偏梯度；同策略首步 $\rho_t=1$ 退化为标准策略梯度。</p>
+<p><strong>前置推导——KL 正则吉布斯最优解与 DPO 配分消元（式 C-4）</strong>：求解变分目标 $\max_{\pi}\ \mathbb{E}_{y\sim\pi}[r(x,y)] - \beta_{\mathrm{DPO}}\, D_{\mathrm{KL}}(\pi\,\|\,\pi_{\mathrm{ref}})$（$\beta_{\mathrm{DPO}}>0$）。在 $\pi\ll\pi_{\mathrm{ref}}$ 且 $Z(x)=\sum_y\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})\lt \infty$ 下，构造 $\pi^*(y\mid x)=\pi_{\mathrm{ref}}(y\mid x)\exp(r(x,y)/\beta_{\mathrm{DPO}})/Z(x)$ 并配凑得：</p>
+<p id="eq-C-4" class="equation-anchor">$$\begin{aligned}
+\mathbb{E}_{y\sim\pi}\!\left[\ln\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} - \frac{r(x,y)}{\beta_{\mathrm{DPO}}}\right]
+&= D_{\mathrm{KL}}\!\left(\pi(\cdot\mid x)\,\|\,\pi^*(\cdot\mid x)\right) - \ln Z(x), \\
+r(x,y) &= \beta_{\mathrm{DPO}}\ln\frac{\pi^*(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)} + \beta_{\mathrm{DPO}}\ln Z(x).
+\end{aligned} \tag{C-4}$$</p>
+<p>式中：$Z(x)$ 仅依赖输入 $x$，$\pi_{\mathrm{ref}}$ 为冻结参考策略。由吉布斯不等式知唯一极小点为 $\pi\equiv\pi^*$；胜负轨迹 $y_w,y_l$ 共享同一 $x$，作差时 $\beta_{\mathrm{DPO}}\ln Z(x)$ 精确相消。</p>
+<p>在 Bradley–Terry 偏好假设且最优吉布斯策略可实现时，DPO 消去配分函数，得到难例权重 $\operatorname{sigmoid}(-m_\theta)$ 调制的自适应梯度：</p>
+<p id="eq-C-5" class="equation-anchor">$$\nabla_\theta \mathcal{L}_{\mathrm{DPO}}(\theta) = -\beta_{\mathrm{DPO}}\,\operatorname{sigmoid}(-m_\theta)\!\left[\nabla_\theta \ln\pi_\theta(y_w\mid x) - \nabla_\theta \ln\pi_\theta(y_l\mid x)\right] \tag{C-5}$$</p>
+<p>式中：$m_\theta=\beta_{\mathrm{DPO}}\bigl(\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}\bigr)$ 为隐式偏好边距，$y_w,y_l$ 为胜负轨迹；判反时权重逼近 <code>1</code>，把握极大时趋近 <code>0</code>。</p>
+<p>改用免参考的长度归一化隐式奖励 $r_{\mathrm{SimPO}}(x,y)=\frac{\beta_{\mathrm{SimPO}}}{|y|}\ln\pi_\theta(y\mid x)$ 并加目标间隔 $\gamma_{\mathrm{SimPO}}>0$，可消除语音偏好训练的时长偏置：</p>
+<p id="eq-C-6" class="equation-anchor">$$\begin{aligned}
+\mathcal{L}_{\mathrm{SimPO}}(\theta) &= -\ln\operatorname{sigmoid}\!\left(\frac{\beta_{\mathrm{SimPO}}}{|y_w|}\ln\pi_\theta(y_w\mid x) - \frac{\beta_{\mathrm{SimPO}}}{|y_l|}\ln\pi_\theta(y_l\mid x) - \gamma_{\mathrm{SimPO}}\right), \\
+\nabla_\theta \mathcal{L}_{\mathrm{SimPO}}(\theta) &= -\beta_{\mathrm{SimPO}}\,\operatorname{sigmoid}(-m_{\mathrm{SimPO}})\!\left[\frac{1}{|y_w|}\nabla_\theta\ln\pi_\theta(y_w\mid x) - \frac{1}{|y_l|}\nabla_\theta\ln\pi_\theta(y_l\mid x)\right].
+\end{aligned} \tag{C-6}$$</p>
+<p>式中：$\beta_{\mathrm{SimPO}}$ 为逆温系数，$\gamma_{\mathrm{SimPO}}>0$ 为目标间隔，$|y_w|,|y_l|$ 为胜负长度；<code>verify_gate3.py</code> 核验式 <a class="eq-ref" href="#eq-C-5">(C-5)</a> 与 <a class="eq-ref" href="#eq-C-6">(C-6)</a> 解析梯度误差分别低至 <code>7.92e-12</code> 与 <code>2.20e-11</code>。</p>
+<p><a name="sec-c-1-2"></a></p>
+<h3 id="h3-c-1-2-k-3-kl-估计量-gspo-序列方差压缩与-diffro">C.1.2 $k_3$ KL 估计量、GSPO 序列方差压缩与 DiffRO 可微旁路</h3>
+<p>在线音频 RL 须同步压制三类方差源：KL 估计器负值抖动、稀疏 MoE 路由跳变触发的逐 Token 比率毛刺，以及离散采样梯度阻断。设 $\pi_\theta$ 与 $\pi_{\mathrm{ref}}$ 同支撑且 $\mathbb{E}_{\pi_\theta}|\ln\rho_{\mathrm{ref}}|\lt \infty$（$\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$），Schulman $k_3$ 估计量利用零期望控制变量 $\mathbb{E}_{\pi_\theta}[\rho_{\mathrm{ref}}-1]=0$ 同时实现逐点非负与无偏：</p>
+<p id="eq-C-7" class="equation-anchor">$$\begin{aligned}
+u = \ln \rho_{\mathrm{ref}} &\implies \widehat{D}_{\mathrm{KL}}^{(k_3)}(\rho_{\mathrm{ref}}) = e^u - u - 1 \ge 0 \quad (\forall u\in\mathbb{R}), \\
+\mathbb{E}_{y\sim\pi_\theta}\!\left[\widehat{D}_{\mathrm{KL}}^{(k_3)}(\rho_{\mathrm{ref}})\right] &= \sum_{y}\pi_\theta(y)\frac{\pi_{\mathrm{ref}}(y)}{\pi_\theta(y)} - \mathbb{E}_{\pi_\theta}[\ln \rho_{\mathrm{ref}}] - 1 = D_{\mathrm{KL}}(\pi_\theta\|\pi_{\mathrm{ref}}).
+\end{aligned} \tag{C-7}$$</p>
+<p>式中：$\rho_{\mathrm{ref}}=\pi_{\mathrm{ref}}/\pi_\theta$ 为参考似然比。在 <code>verify_gate3.py</code> 四项例（真 KL <code>0.1236</code>）中，$k_3$ 将方差由朴素 $k_1$ 的 <code>0.2510</code> 压至 <code>0.0040</code>（降噪 <strong><code>62.5×</code></strong>）。须防两类反例：策略支撑缺失（如 $[1,0]$ 对均匀参考）会令估计有偏；极端偏移（$[0.99,0.01]$ 对均匀参考）虽仍无偏，方差反由 <code>0.209</code> 升至 <code>19.958</code>。</p>
+<p>在独立同分布零均值高斯对数毛刺 $\Delta_{j,t}\sim\mathcal{N}(0,\sigma_{\mathrm{jit}}^2)$ 下，GSPO（<code>arXiv:2507.18071</code>）以长度 $L$ 的序列几何均值比率 $s_j=\exp\bigl(\frac{1}{L}\sum_{t=1}^L\Delta_{j,t}\bigr)$ 替代逐 Token 比率 $\rho_{j,t}=e^{\Delta_{j,t}}$，由对数正态方差公式将对数与线性比率方差按 $1/L$ 压缩：</p>
+<p id="eq-C-8" class="equation-anchor">$$\operatorname{Var}(\ln s_j) = \frac{\sigma_{\mathrm{jit}}^2}{L}, \qquad \operatorname{Var}(\rho_{j,t}) = e^{\sigma_{\mathrm{jit}}^2}\!\left(e^{\sigma_{\mathrm{jit}}^2} - 1\right), \qquad \operatorname{Var}(s_j) = e^{\sigma_{\mathrm{jit}}^2/L}\!\left(e^{\sigma_{\mathrm{jit}}^2/L} - 1\right) \approx \frac{\sigma_{\mathrm{jit}}^2}{L} \tag{C-8}$$</p>
+<p>式中：$\Delta_{j,t}=\ln(\pi_\theta/\pi_{\mathrm{old}})$ 为单步对数比，$\sigma_{\mathrm{jit}}^2$ 为单步路由毛刺方差，$L$ 为序列长度（末项近似要求 $\sigma_{\mathrm{jit}}^2/L\ll 1$）。在 $L=64$、15% 尖峰仿真中，对数与线性方差分别压缩 <strong><code>69.05×</code></strong> 与 <strong><code>249.5×</code></strong>。</p>
+<figure id="fig-85" class="book-figure"><a class="figure-original" href="../figures/fig85_appc_grpo_gspo_ratio_variance.png" title="点击查看原尺寸图"><img loading="lazy" alt="图85 GRPO token 级与 GSPO 序列级重要性比率方差压缩及 Schulman k_3 对比 k_1 散度估计器非负性与降方差" src="../figures/fig85_appc_grpo_gspo_ratio_variance.png" /></a><figcaption>图85 GRPO token 级与 GSPO 序列级重要性比率方差压缩及 Schulman k_3 对比 k_1 散度估计器非负性与降方差</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-85">图 85</a></strong>：左图 <code>(a)</code> 中约 <code>15%</code> 抖动 Token 将 GRPO 比率方差推至 <code>0.444</code>，GSPO 几何均值 $s_j$ 将其压至 <code>0.0018</code> 并锁在 <code>[0.8, 1.2]</code>；右图 <code>(b)</code> 中 $k_3$ 逐点非负且较 $k_1$ 降噪 <code>62.5×</code>。</p>
+<p><strong>前置推导与反例——Gumbel-Max 精确分布与直通估计极限偏差（式 C-9）</strong>：由 $u_v\sim\mathcal{U}(0,1)$ 构造 $g_v=-\ln(-\ln u_v)$（CDF $F(x)=e^{-e^{-x}}$、密度 $f(x)=e^{-x-e^{-x}}$），利用通道独立性与换元 $w=Ce^{-g_c}$ 证得 Gumbel-Max 精确还原 Softmax 分布：</p>
+<p id="eq-C-9" class="equation-anchor">$$P\!\left(c = \arg\max_{v}(z_v + g_v)\right) = \int_{-\infty}^{+\infty} f(g_c) \prod_{v\ne c} F(z_c + g_c - z_v)\,\mathrm{d}g_c = \frac{e^{z_c}}{\sum_{v=1}^{V} e^{z_v}} \tag{C-9}$$</p>
+<p>式中：$z_v$ 为第 $v$ 项对数几率，$g_v$ 为独立标准 Gumbel 噪声。</p>
+<p><strong>直通估计极限偏差反例（<code>1/4</code> vs <code>3/8</code>）</strong>：二分类 logit 差为 $a$，两独立 Gumbel 差 $G=g_1-g_0$ 服从标准逻辑斯蒂分布（密度 $f_G(0)=1/4$）。取软输出 $s=\operatorname{sigmoid}((a+G)/T_g)$、硬输出 $h=\mathbf{1}_{s>1/2}$ 与损失 $\mathcal{L}(y)=y^3$，硬期望 $\mathbb{E}[h^3]=\operatorname{sigmoid}(a)$ 在 $a=0$ 处真导数为 <code>1/4</code>。令 $u=s$ 代换且 $T_g\to 0^+$：软梯度积分 $\int_0^1 3u^2\cdot\frac{1}{4}\mathrm{d}u=\mathbf{1/4}$（无偏），而直通估计把硬输出代入 $\mathcal{L}'(h)=3h^2$ 得 $\int_{1/2}^1 3\cdot\frac{1}{4}\mathrm{d}u=\mathbf{3/8}$，存在不可消系统偏差（<code>verify_gate3.py</code> 复现为 <code>0.25</code> 对 <code>0.375</code>）。</p>
+<p>DiffRO 借助温度 $T_g>0$ 的 Gumbel-Softmax 软松弛 $\tilde{y}_v$ 将冻结多任务奖励器的解析梯度反传至词表对数几率 $z_k$：</p>
+<p id="eq-C-10" class="equation-anchor">$$\frac{\partial \tilde{y}_v}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_v\bigl(\delta_{vk} - \tilde{y}_k\bigr), \qquad \frac{\partial \mathcal{L}}{\partial z_k} = \frac{1}{T_g}\,\tilde{y}_k\!\left(\frac{\partial \mathcal{L}}{\partial \tilde{y}_k} - \sum_{v=1}^{V}\tilde{y}_v\frac{\partial \mathcal{L}}{\partial \tilde{y}_v}\right) \tag{C-10}$$</p>
+<p>式中：$z_k$ 为第 $k$ 词表项对数几率，$\tilde{y}_v$ 为温度 $T_g$ 软概率，$\delta_{vk}$ 为克罗内克符号，$\mathcal{L}$ 为奖励损失；温度 $T_g=0.2, 1.0, 2.0$ 时梯度方差依次由 <code>0.1017</code> 降至 <code>0.0080</code> 与 <code>0.0013</code>（解析梯度误差 <code>4.84e-11</code>）。</p>
+<p><a name="sec-c-1-3"></a></p>
+<h3 id="h3-c-1-3-定理-c-n3-三分布异步离策重要度采样无偏性与截断方差-偏">C.1.3 定理 C-N3：三分布异步离策重要度采样无偏性与截断方差-偏差权衡</h3>
+<p><strong>工程直觉</strong>（承接 <a href="25_audio-online-rl-optimizers.html#sec-25-5-1">第 25 章 §25.5.1</a>）：异步强化学习中，推理采样引擎以滞后或量化行为策略 $\pi_{\mathrm{beh}}$ 产出轨迹，训练侧首次前向重算得旧快照 $\pi_{\mathrm{old}}$，再经小批迭代更新为 $\pi_\theta$（第 25 章等价记作 $\pi_{\mathrm{rollout}}\equiv\pi_{\mathrm{beh}}$ 与 $\eta_{\mathrm{drift}}\equiv w_{\mathrm{stale}}$）。漏乘陈旧漂移比 $w_{\mathrm{stale}}=\pi_{\mathrm{old}}/\pi_{\mathrm{beh}}$ 会令梯度有偏；全额保留极端比率又会令方差爆炸。</p>
+<p><strong>命题（定理 C-N3）</strong>：设 $\pi_\theta \ll \pi_{\mathrm{old}} \ll \pi_{\mathrm{beh}}$，目标梯度为 $\mathbb{E}_{y\sim\pi_\theta}[g(y)]$（$g(y)=\hat{A}(y)\nabla_\theta\ln\pi_\theta(y)$ 平方可积）。定义真实重要度比率 $\rho_{\mathrm{true}}(y) = \pi_\theta(y)/\pi_{\mathrm{beh}}(y)$ 与截断比率 $\bar{\rho}(y) = \min(\rho_{\mathrm{true}}(y), C_{\mathrm{is}})$（$C_{\mathrm{is}} > 0$）。</p>
+<ol>
+<li><strong>三分布精确分解与无偏恒等式</strong>：插入正因子 $\pi_{\mathrm{old}}(y)$ 并作测度变换，得无偏估计量 $\hat{\mathbf{g}}_{\mathrm{true}} = \rho_{\mathrm{true}}(y)g(y)$：</li>
+</ol>
+<p id="eq-C-11" class="equation-anchor">$$\rho_{\mathrm{true}}(y) = \frac{\pi_\theta(y)}{\pi_{\mathrm{beh}}(y)} = \underbrace{\frac{\pi_\theta(y)}{\pi_{\mathrm{old}}(y)}}_{\rho_{\mathrm{inner}}(y)} \cdot \underbrace{\frac{\pi_{\mathrm{old}}(y)}{\pi_{\mathrm{beh}}(y)}}_{w_{\mathrm{stale}}(y)}, \qquad \mathbb{E}_{y\sim\pi_{\mathrm{beh}}}\!\left[\rho_{\mathrm{true}}(y)\,g(y)\right] = \mathbb{E}_{y\sim\pi_\theta}\!\left[g(y)\right] \tag{C-11}$$</p>
+<p>式中：$\rho_{\mathrm{inner}}$ 为训练侧内循环更新比，$w_{\mathrm{stale}}$ 为推理与训练引擎之间的数值和版本漂移比。若漏乘 $w_{\mathrm{stale}}$，估计期望退化为 $\mathbb{E}_{\pi_\theta}[w_{\mathrm{stale}}^{-1}g]$，即使首步 $\pi_\theta=\pi_{\mathrm{old}}$ 仍残留系统偏差 $\mathbb{E}_{\pi_{\mathrm{beh}}}[g] - \mathbb{E}_{\pi_{\mathrm{old}}}[g]$。</p>
+<ol start="2">
+<li><strong>截断估计量期望偏差上界</strong>：记 $\hat{\mathbf{g}}_C = \bar{\rho}(y)g(y)$，由 $\rho_{\mathrm{true}} - \bar{\rho} = (\rho_{\mathrm{true}} - C_{\mathrm{is}})_+ \ge 0$ 及柯西-施瓦茨不等式推导偏差界：</li>
+</ol>
+<p id="eq-C-12" class="equation-anchor">$$\begin{aligned}
+\bigl\|\mathrm{Bias}(\hat{\mathbf{g}}_C)\bigr\|_2
+&= \left\|\mathbb{E}_{y\sim\pi_{\mathrm{beh}}}\!\left[\bigl(\bar{\rho}(y) - \rho_{\mathrm{true}}(y)\bigr)g(y)\right]\right\|_2
+\le \mathbb{E}_{y\sim\pi_{\mathrm{beh}}}\!\left[\bigl(\rho_{\mathrm{true}}(y) - C_{\mathrm{is}}\bigr)_+\,\|g(y)\|_2\right] \\
+&\le \sqrt{\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[(\rho_{\mathrm{true}} - C_{\mathrm{is}})_+^2\right]}\;\sqrt{\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[\|g(y)\|_2^2\right]}.
+\end{aligned} \tag{C-12}$$</p>
+<p>式中：$\mathrm{Bias}(\hat{\mathbf{g}}_C) = \mathbb{E}_{\pi_{\mathrm{beh}}}[\hat{\mathbf{g}}_C] - \mathbb{E}_{\pi_\theta}[g]$，记 $\chi^2 = \chi^2(\pi_\theta\|\pi_{\mathrm{beh}}) = \mathbb{E}_{\pi_{\mathrm{beh}}}[\rho_{\mathrm{true}}^2] - 1 \lt  \infty$。在有界得分（$\|g\|_2 \le G_{\max}$）下，由 $(\rho_{\mathrm{true}}-C_{\mathrm{is}})_+ \le \rho_{\mathrm{true}}^2/C_{\mathrm{is}}$ 得 $\mathbb{E}_{\pi_{\mathrm{beh}}}[(\rho_{\mathrm{true}}-C_{\mathrm{is}})_+] \le (\chi^2+1)/C_{\mathrm{is}} = O(1/C_{\mathrm{is}})$；若仅要求平方可积得分，则末行柯西-施瓦茨上界在有限 $\chi^2$ 下由控制收敛定理满足 $o(1)$ 收敛至零。</p>
+<ol start="3">
+<li><strong>二阶矩压降与批量均方误差权衡</strong>：展开 $\rho_{\mathrm{true}}^2 - \bar{\rho}^2 = (\rho_{\mathrm{true}} - C_{\mathrm{is}})_+(\rho_{\mathrm{true}} + C_{\mathrm{is}}) \ge 2 C_{\mathrm{is}}(\rho_{\mathrm{true}} - C_{\mathrm{is}})_+$，并对批量 $B$ 独立采样均值 $\bar{\mathbf{g}}_{C,B}$ 作偏差-方差正交分解：</li>
+</ol>
+<p id="eq-C-13" class="equation-anchor">$$\begin{aligned}
+\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[\|\hat{\mathbf{g}}_C\|_2^2\right] &\le C_{\mathrm{is}}^2\,\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[\|g\|_2^2\right], \\
+\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[\|\hat{\mathbf{g}}_{\mathrm{true}}\|_2^2\right] - \mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[\|\hat{\mathbf{g}}_C\|_2^2\right] &\ge 2 C_{\mathrm{is}}\,\mathbb{E}_{\pi_{\mathrm{beh}}}\!\left[(\rho_{\mathrm{true}} - C_{\mathrm{is}})_+\,\|g\|_2^2\right], \\
+\mathrm{MSE}\!\left(\bar{\mathbf{g}}_{C,B}\right) &= \bigl\|\mathrm{Bias}(\hat{\mathbf{g}}_C)\bigr\|_2^2 + \frac{1}{B}\operatorname{Tr}\!\left(\operatorname{Cov}_{\pi_{\mathrm{beh}}}(\hat{\mathbf{g}}_C)\right).
+\end{aligned} \tag{C-13}$$</p>
+<p>式中：即使未截断方差发散，截断二阶矩仍被硬锁在 $C_{\mathrm{is}}^2\mathbb{E}[\|g\|_2^2]$ 以内；随 $C_{\mathrm{is}}$ 增大，<a class="eq-ref" href="#eq-C-12">式 (C-12)</a> 的偏差上界单调不增至 <code>0</code>，而二阶矩 $\mathbb{E}[\|\hat{\mathbf{g}}_C\|_2^2]$（式 C-13）单调不减；在存在高比率重尾时，有限批量下存在严格优于无偏估计的有限最优点 $C_{\mathrm{is}}^*(B)$。</p>
+<p><strong>极小两态手算锚点</strong>：设 $\pi_{\mathrm{beh}} = [0.99, 0.01]$、$\pi_{\mathrm{old}} = [0.95, 0.05]$、$\pi_\theta = [0.90, 0.10]$，得分 $g = [1, 1]$（真实期望 <code>1.0</code>）。逐态算得内比 $\rho_{\mathrm{inner}} = [0.9474, 2.0000]$、漂移比 $w_{\mathrm{stale}} = [0.9596, 5.0000]$，乘积为 $\rho_{\mathrm{true}} = [0.9091, 10.0000]$。</p>
+<p>未截断无偏估值的单样本方差为 $0.99(0.9091 - 1)^2 + 0.01(10 - 1)^2 = \mathbf{0.8182}$。施加截断 $C_{\mathrm{is}} = 2.0$ 后，期望变为 <code>0.9200</code>（偏差 <code>-0.0800</code>，偏差平方 <code>0.0064</code>），单样本方差骤降至 <strong><code>0.0118</code></strong>（降噪 <strong><code>69.4×</code></strong>），单样本总 MSE 由 <code>0.8182</code> 压降至 <strong><code>0.0182</code></strong>（缩减 <strong><code>45.0×</code></strong>）。</p>
+<p><strong>退化极限与失效边界</strong>：① $C_{\mathrm{is}}\to\infty$ 时偏差归零回归无偏；② 同步无错配 $\pi_{\mathrm{beh}}\equiv\pi_{\mathrm{old}}$ 时 $w_{\mathrm{stale}}\equiv 1$ 退化为双分布 PPO/GRPO。若滞后过大触发支撑缺失或 $C_{\mathrm{is}}\lt 1.2$ 截断过紧，会系统性压灭高优势探索轨迹；线上须监控 $\lvert\ln w_{\mathrm{stale}}\rvert$，将异步滞后锁在 <code>1</code> 步以内、截断区间取 <code>[0.5, 2.0]</code>。</p>
+<figure id="fig-svg_v3_v4_03_rlvr_6optimizers_offpolicy" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v4_03_rlvr_6optimizers_offpolicy.svg" title="点击查看原尺寸图"><img alt="图 C-1：六大 RLVR 优化器演进与三分布异步离策漂移比率闭环" src="../figures/svg/svg_v3_v4_03_rlvr_6optimizers_offpolicy.svg" /></a><figcaption>图 C-1：六大 RLVR 优化器演进与三分布异步离策漂移比率闭环</figcaption></figure>
+<p><strong>读图 C-1</strong>：下半区标出 $\pi_{\mathrm{beh}}\to\pi_{\mathrm{old}}\to\pi_\theta$ 三分布比率链与截断护栏，衔接 <code>G35</code> 零 GPU 核与式 <a class="eq-ref" href="#eq-C-11">(C-11)</a>～<a class="eq-ref" href="#eq-C-13">(C-13)</a>。</p>
+<p><a name="sec-c-1-4"></a></p>
+<h3 id="h3-c-1-4-音频强化学习七大算法对照与工程红线">C.1.4 音频强化学习七大算法对照与工程红线</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（算法 / 梯度估计机制）"><table>
+<thead>
+<tr>
+<th scope="col">算法</th>
+<th scope="col">梯度估计机制</th>
+<th scope="col">需 $\pi_{\mathrm{ref}}$</th>
+<th scope="col">比率 / 边际粒度</th>
+<th scope="col">方差主导来源</th>
+<th scope="col">音频与全模态典型风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>REINFORCE</strong></td>
+<td>得分函数加常数基线</td>
+<td>否</td>
+<td>整句轨迹</td>
+<td>奖励量纲与长序列得分范数</td>
+<td>长语音序列方差过大难收敛</td>
+</tr>
+<tr>
+<td><strong>PPO</strong></td>
+<td>Token 比率单侧截断加 Critic</td>
+<td>是（KL 罚）</td>
+<td>逐 Token $\rho_t$</td>
+<td>价值误差与离策略偏移</td>
+<td>需额外部署 Critic，长窗显存高</td>
+</tr>
+<tr>
+<td><strong>DPO</strong></td>
+<td>吉布斯最优解消去配分函数</td>
+<td>是</td>
+<td>整句隐式边际</td>
+<td>离线偏好对标注噪声</td>
+<td>偏向短句或安全模板，具长度偏置</td>
+</tr>
+<tr>
+<td><strong>SimPO</strong></td>
+<td>长度归一化平均对数似然</td>
+<td>否</td>
+<td>Token 均摊边际</td>
+<td>无参考锚点时的分布漂移</td>
+<td>$\gamma_{\mathrm{SimPO}}$ 过大压崩语言流畅度</td>
+</tr>
+<tr>
+<td><strong>GRPO</strong></td>
+<td>组内相对归一化免 Critic</td>
+<td>是（$k_3$ KL）</td>
+<td>逐 Token $\rho_{j,t}$</td>
+<td>极端难度平局与 MoE 抖动</td>
+<td>全平局触发零方差坍塌；MoE 发散</td>
+</tr>
+<tr>
+<td><strong>GSPO</strong></td>
+<td>长度归一化序列几何均值</td>
+<td>是（$k_3$ KL）</td>
+<td>序列级 $s_j$</td>
+<td>序列平均残差（较 Token 降 $L\times$）</td>
+<td>沿用 PPO $\varepsilon_{\mathrm{clip}}=0.2$ 会丧失信任域</td>
+</tr>
+<tr>
+<td><strong>DiffRO</strong></td>
+<td>直通 Gumbel-Softmax 重参数化</td>
+<td>是（KL 锚定）</td>
+<td>Token 软雅可比</td>
+<td>低温方差与直通梯度偏差</td>
+<td>奖励器过拟合引发声码器对抗伪影</td>
+</tr>
+</tbody>
+</table></div>
+<p>组相对优势 $\hat{A}_j=(r_j-\mu_R)/(\sigma_R+\delta)$ 满足组内零和恒等式，并在全平局组退化为零梯度：</p>
+<p id="eq-C-14" class="equation-anchor">$$\sum_{j=1}^{G}\hat{A}_j = \frac{\sum_{j=1}^G(r_j - \mu_R)}{\sigma_R + \delta} = 0, \qquad \bigl(\forall j,\, r_j = r_0\bigr) \implies \hat{A}_j \equiv 0 \tag{C-14}$$</p>
+<p>式中：$G$ 为组采样数，$\mu_R,\sigma_R$ 为组奖励均值与标准差，$\delta>0$ 为防零除微常；<code>verify_gate3.py</code> 复验组和误差 <code>1.11e-16</code>、平局最大绝对值 <code>0.0</code>。冻结 Token 奖励仍可能偏离真实波形听感，上线须同步监控 $k_3$ KL 与真人盲听。</p>
+<hr />
+<p><a name="sec-c-2"></a></p>
+<h2 id="h2-c-2-吸收态离散扩散-elbo-vrpo-对偶方差与-ot-cfm-双">C.2 吸收态离散扩散 ELBO、VRPO 对偶方差与 OT-CFM 双峰二阶收敛</h2>
+<p>本节承接 <a href="35_elective-modern-acoustic-generation.html">第 35 章</a>，覆盖吸收态掩码离散扩散（DIFFA-2、LLaDA 1.5）、新增<strong>定理 C-N4</strong>（VRPO 对偶方差与琴生偏差收敛）及新增<strong>定理 C-N6</strong>（1D 对称双峰 OT-CFM 闭式速度与 Heun 二阶误差界）。</p>
+<p><a name="sec-c-2-1"></a></p>
+<h3 id="h3-c-2-1-吸收态黑洞转移矩阵与连续时间-elbo-奇点相消">C.2.1 吸收态黑洞转移矩阵与连续时间 ELBO 奇点相消</h3>
+<p>对长度为 $L$ 的离散音频 Token 序列 $\mathbf{x}_0\in\{1,\dots,V\}^L$，记前向掩码时间 $\tau_{\mathrm{mask}}\in[0,1]$（$0$ 洁净 $\to 1$ 全掩码），各位置以速率 $\sigma(\tau_{\mathrm{mask}})\ge 0$ 独立单向跳入吸收态 $\mathrm{[M]}$（总态数 $S=V+1$）。定义基础生成元 $\mathbf{Q}_{\mathrm{abs}} = \mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}$，由 $\mathbf{e}_{\mathrm{M}}^\top\mathbf{1}=1$ 展开平方得严格<strong>反幂等性</strong>；取 $V=2$、<code>[a, b, M]</code> 与 $\Lambda=\ln 2$ 得极小手算转移阵：</p>
+<p id="eq-C-15" class="equation-anchor">$$\mathbf{Q}_{\mathrm{abs}}^2 = \bigl(\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top - \mathbf{I}\bigr)^2 = \mathbf{1}(\mathbf{e}_{\mathrm{M}}^\top \mathbf{1})\mathbf{e}_{\mathrm{M}}^\top - 2\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top + \mathbf{I} = -\mathbf{Q}_{\mathrm{abs}}, \qquad
+\mathbf{P}(\Lambda = \ln 2) = \begin{bmatrix} 0.5 & 0 & 0.5 \\ 0 & 0.5 & 0.5 \\ 0 & 0 & 1.0 \end{bmatrix} \tag{C-15}$$</p>
+<p>式中：$\mathbf{Q}_{\mathrm{abs}}$ 行和为零且满足 $\mathbf{Q}_{\mathrm{abs}}^k=(-1)^{k-1}\mathbf{Q}_{\mathrm{abs}}$（$k\ge 1$），$\mathbf{e}_{\mathrm{M}}$ 为吸收态独热向量。因不同时刻速率阵彼此可交换，代入泰勒级数导出不含矩阵求逆的精确闭式转移阵：</p>
+<p id="eq-C-16" class="equation-anchor">$$\mathbf{P}(\tau_{\mathrm{mask}}) = \mathbf{I} - \left(\sum_{k=1}^{\infty}\frac{(-\Lambda(\tau_{\mathrm{mask}}))^k}{k!}\right)\mathbf{Q}_{\mathrm{abs}} = \bar{\alpha}_{\tau_{\mathrm{mask}}}\,\mathbf{I} + (1 - \bar{\alpha}_{\tau_{\mathrm{mask}}})\,\mathbf{1}\mathbf{e}_{\mathrm{M}}^\top \tag{C-16}$$</p>
+<p>式中：$\Lambda(\tau_{\mathrm{mask}})=\int_0^{\tau_{\mathrm{mask}}}\sigma(u)\,\mathrm{d}u$ 为累积掩码强度，$\bar{\alpha}_{\tau_{\mathrm{mask}}}=e^{-\Lambda(\tau_{\mathrm{mask}})}\in[0,1]$ 为洁净存活概率；<code>verify_gate3.py</code> 在 $V=4,\Lambda=0.75$ 上与缩放平方矩阵指数吻合至 <code>2.22e-16</code>。</p>
+<p><strong>前置推导——离散单步后验与单位置逆向 KL 化简（式 C-17）</strong>：将 $[0,1]$ 均分 $N$ 步（$\delta=1/N$），洁净态逆向 KL 为零；仅当 $x_k=\mathrm{[M]}$ 时，由单步存活比 $\bar{\alpha}_k/\bar{\alpha}_{k-1}$ 套用贝叶斯公式得单步后验，再将逆向模型 $p_\theta$ 中的独热 $\mathbf{e}_{x_0}$ 替换为预测分布 $\hat{\mathbf{p}}_\theta(\cdot\mid\mathbf{x}_k)$（掩码位对数比为零），单位置 KL 精确化简为：</p>
+<p id="eq-C-17" class="equation-anchor">$$\begin{aligned}
+q(x_{k-1} \mid x_k = \mathrm{[M]},\, x_0) &= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\mathbf{e}_{x_0} + \frac{1 - \bar{\alpha}_{k-1}}{1 - \bar{\alpha}_k}\,\mathbf{e}_{\mathrm{M}}, \\
+D_{\mathrm{KL}}\!\left(q(x_{k-1}\mid x_k=\mathrm{[M]}, x_0) \,\|\, p_\theta(x_{k-1}\mid \mathbf{x}_k)\right)
+&= \frac{\bar{\alpha}_{k-1} - \bar{\alpha}_k}{1 - \bar{\alpha}_k}\,\bigl(-\ln \hat{p}_\theta(x_0\mid \mathbf{x}_k)\bigr).
+\end{aligned} \tag{C-17}$$</p>
+<p>式中：$x_{k-1},x_k$ 为相邻离散时刻状态，$\hat{p}_\theta(x_0\mid\mathbf{x}_k)$ 为网络对原洁净 Token 的预测概率；各位置条件独立拆为 $L$ 项求和，令 $\delta\to 0^+$ 收敛至<a class="eq-ref" href="#eq-C-18">式 (C-18)</a>。</p>
+<p>令步长 $\delta\to 0^+$，离散负变分下界收敛为连续时间加权掩码交叉熵积分：</p>
+<p id="eq-C-18" class="equation-anchor">$$-\ln p_\theta(\mathbf{x}_0) \le \mathcal{L}_{\mathrm{NELBO}}(\theta) = \int_0^1 \frac{-{\bar{\alpha}}'_{\tau_{\mathrm{mask}}}}{1 - \bar{\alpha}_{\tau_{\mathrm{mask}}}}\,\mathbb{E}_{q(\mathbf{x}_{\tau_{\mathrm{mask}}}\mid \mathbf{x}_0)}\!\left[\sum_{i=1}^{L} \mathbb{I}\!\left[x_{\tau_{\mathrm{mask}},i} = \mathrm{[M]}\right]\bigl(-\ln \hat{p}_\theta(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\bigr)\right]\mathrm{d}\tau_{\mathrm{mask}} \tag{C-18}$$</p>
+<p>式中：$\mathcal{L}_{\mathrm{NELBO}}(\theta)$ 为负对数似然上界，${\bar{\alpha}}'_{\tau_{\mathrm{mask}}}$ 为存活率导数，$\mathbb{I}[x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}]$ 为掩码指示变量。线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，外层发散权重 $1/\tau_{\mathrm{mask}}$ 与边缘掩码概率 $\tau_{\mathrm{mask}}$ 在期望意义下精确相消为 <code>1</code>，单 Token 交叉熵 $0.40+1.20\tau_{\mathrm{mask}}$ 解析积分等于 <strong><code>1.0000 nats</code></strong>（500 步离散和误差 <code>0.0012</code>）。</p>
+<p><a name="sec-c-2-2"></a></p>
+<h3 id="h3-c-2-2-定理-c-n4-vrpo-对偶采样-elbo-方差缩减与琴生">C.2.2 定理 C-N4：VRPO 对偶采样 ELBO 方差缩减与琴生偏差收敛率</h3>
+<p><strong>问题根源</strong>（承接 <a href="35_elective-modern-acoustic-generation.html#sec-35-4-3">第 35 章 §35.4.3</a>）：为与第 35 章 §35.4.3 记法对接，本节令离散掩码时间 $\tau_{\mathrm{rev}} \equiv \tau_{\mathrm{mask}} \in [\varepsilon_\tau, 1]$。离散扩散缺少自回归精确似然，LLaDA 1.5（<code>arXiv:2505.19223</code>）与 DIFFA-2（<code>arXiv:2601.23161</code>）用蒙特卡洛 ELBO 估计胜负边距 $\hat{\Delta}$。因 DPO 损失 $f(z)=-\ln\operatorname{sigmoid}(z)$ 严格下凸，估计方差会借琴生不等式吹胖期望损失；同时采样时间须截断至 $[\varepsilon_\tau, 1]$（典型 <code>0.02</code>）防 $1/\tau_{\mathrm{rev}}$ 二阶矩发散。</p>
+<p><strong>命题（定理 C-N4）</strong>：记单次 ELBO 估计 $Z(\tau_{\mathrm{rev}}, \mathbf{u})$ 具条件均值 $\mu(\tau_{\mathrm{rev}})$ 与条件方差 $v(\tau_{\mathrm{rev}})$，固定总前向预算 $N_{\mathrm{mc}} = n_{\tau_{\mathrm{rev}}}\,n_{\mathrm{mask}}$（$N_{\mathrm{mc}}$ 为偶数）。</p>
+<ol>
+<li><strong>全方差最优预算分配（$n_{\mathrm{mask}}=1$）</strong>：按全方差公式展开分组均值 $\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}$ 的方差：</li>
+</ol>
+<p id="eq-C-19" class="equation-anchor">$$\operatorname{Var}\!\left(\bar{Z}_{n_{\tau_{\mathrm{rev}}}, n_{\mathrm{mask}}}\right) = \frac{\operatorname{Var}_{\tau_{\mathrm{rev}}}\!\bigl(\mu(\tau_{\mathrm{rev}})\bigr)}{n_{\tau_{\mathrm{rev}}}} + \frac{\mathbb{E}_{\tau_{\mathrm{rev}}}\!\bigl[v(\tau_{\mathrm{rev}})\bigr]}{N_{\mathrm{mc}}} \tag{C-19}$$</p>
+<p>式中：第二项在固定预算 $N_{\mathrm{mc}}$ 下恒定，第一项随 $n_{\tau_{\mathrm{rev}}}$ 严格递减；故最优解唯一落在 $n_{\mathrm{mask}}=1,\ n_{\tau_{\mathrm{rev}}}=N_{\mathrm{mc}}$，将全部前向预算铺向互异时间步。</p>
+<ol start="2">
+<li><strong>反向镜像时间 $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ 负协方差定理</strong>：设 $\tau_{\mathrm{rev}} \sim \mathcal{U}[\varepsilon_\tau, 1]$，镜像时间 $\tau'_{\mathrm{rev}} = 1 + \varepsilon_\tau - \tau_{\mathrm{rev}}$ 具有完全相同的边缘分布 $\mathcal{U}[\varepsilon_\tau, 1]$（保证严格无偏）。对任意单调函数 $h(\tau_{\mathrm{rev}})$，任取独立同分布复制变量 $U, V \sim \mathcal{U}[\varepsilon_\tau, 1]$，因 $h(U)-h(V)$ 与 $h(1+\varepsilon_\tau-U)-h(1+\varepsilon_\tau-V)$ 恒异号或为零，展开积的期望得切比雪夫单调负协方差定理：</li>
+</ol>
+<p id="eq-C-20" class="equation-anchor">$$\begin{aligned}
+0 &\ge \mathbb{E}\!\Bigl[\bigl(h(U) - h(V)\bigr)\bigl(h(1+\varepsilon_\tau - U) - h(1+\varepsilon_\tau - V)\bigr)\Bigr] \\
+&= 2\,\operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \implies \operatorname{Cov}\!\bigl(h(\tau_{\mathrm{rev}}),\, h(\tau'_{\mathrm{rev}})\bigr) \le 0.
+\end{aligned} \tag{C-20}$$</p>
+<p>式中：当 $h$ 在 $[\varepsilon_\tau, 1]$ 上严格单调且非几乎处处常数时，严格有 $\operatorname{Cov}\lt 0$（相关系数 $\rho\lt 0$）；线性函数取等 $\rho=-1$，方差归零。</p>
+<ol start="3">
+<li><strong>对偶均值方差缩减闭式解</strong>：对单对估计 $\hat{L}_{\mathrm{anti}}^{(1)}=\frac{1}{2}(h(\tau_{\mathrm{rev}})+h(\tau'_{\mathrm{rev}}))$ 及 $N_{\mathrm{mc}}/2$ 对总平均 $\hat{L}_{\mathrm{anti}}$（偏好差 $h=g_w-g_l$ 同步共享时间与互补掩码 $\mathbf{1}-\mathbf{u}$）：</li>
+</ol>
+<p id="eq-C-21" class="equation-anchor">$$\begin{aligned}
+\operatorname{Var}\!\left(\hat{L}_{\mathrm{anti}}^{(1)}\right) &= \frac{1 + \rho}{2}\,\operatorname{Var}(h) \lt  \frac{1}{2}\operatorname{Var}(h), \qquad
+\operatorname{Var}\!\left(\hat{L}_{\mathrm{anti}}\right) = \frac{1 + \rho}{N_{\mathrm{mc}}}\,\operatorname{Var}(h) = (1 + \rho)\,\operatorname{Var}\!\left(\hat{L}_{N_{\mathrm{mc}}}^{\mathrm{iid}}\right), \\
+\operatorname{Var}(h) &= \operatorname{Var}(g_w) + \operatorname{Var}(g_l) - 2\,\operatorname{Cov}(g_w, g_l).
+\end{aligned} \tag{C-21}$$</p>
+<p>式中：$\hat{L}_{N_{\mathrm{mc}}}^{\mathrm{iid}}$ 为同预算独立均值；$\rho\lt 0$ 时单对对偶方差严格小于单次方差的一半，总预算方差再乘 $(1+\rho)\lt 1$。<code>verify_gate3.py</code> 二次曲率仿真保持无偏均值 <strong><code>0.4167</code></strong>，方差由 <code>0.0869</code> 压至 $6.97\times 10^{-6}$（降噪 <strong><code>12,475×</code></strong>）；第 35 章固定 $N_{\mathrm{mc}}=8$ 实测由最优分配 <code>1×8→8×1</code> 叠加 $\rho=-0.48$ 互补对偶配对，将方差由 <code>3.42</code> 降至 <code>0.58</code>（总降噪倍率 <strong><code>5.94×</code></strong>）。</p>
+<ol start="4">
+<li>$O(1/N_{\mathrm{mc}})$ <strong>琴生偏差收敛率证明</strong>：记 $f(z)=-\ln\operatorname{sigmoid}(z)$，求导得 $f''(z)=\operatorname{sigmoid}(z)(1-\operatorname{sigmoid}(z)) \in (0, \frac{1}{4}]$ 一致有界。将 $f(\beta_{\mathrm{DPO}}\hat{\Delta})$ 在均值 $z_0=\beta_{\mathrm{DPO}}\Delta$ 处作带拉格朗日余项的二阶泰勒展开并取期望（一次项因无偏消去）：</li>
+</ol>
+<p id="eq-C-22" class="equation-anchor">$$0 \le \mathbb{E}\!\bigl[f(\beta_{\mathrm{DPO}}\hat{\Delta})\bigr] - f(\beta_{\mathrm{DPO}}\Delta) = \frac{1}{2}\,\mathbb{E}\!\Bigl[f''(\xi)\,\beta_{\mathrm{DPO}}^2(\hat{\Delta}-\Delta)^2\Bigr] \le \frac{\beta_{\mathrm{DPO}}^2\,(1+\rho)\,\operatorname{Var}(h)}{8\,N_{\mathrm{mc}}} = O\!\left(\frac{1}{N_{\mathrm{mc}}}\right) \tag{C-22}$$</p>
+<p>式中：$\xi$ 介于 $z_0$ 与 $\beta_{\mathrm{DPO}}\hat{\Delta}$ 之间；琴生正偏按 $O(1/N_{\mathrm{mc}})$ 收敛且同步享受 $(1+\rho)$ 压缩（第 35 章 $N_{\mathrm{mc}}=8$ 实测偏差由 <code>0.0230</code> 降至 <code>0.0036</code>，消偏 <strong><code>6.4×</code></strong>）。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（采样策略（，真值 +0.40） / 胜例时刻）"><table>
+<thead>
+<tr>
+<th scope="col">采样策略（$K=2$，真值 <code>+0.40</code>）</th>
+<th scope="col">胜例时刻 $\tau_{\mathrm{rev}}^{(w)}$</th>
+<th scope="col">负例时刻 $\tau_{\mathrm{rev}}^{(l)}$</th>
+<th scope="col">估计边际 $\widehat{\Delta}$</th>
+<th scope="col">相对真值误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>独立随机抽取</td>
+<td>$(0.20,\ 0.85)$</td>
+<td>$(0.70,\ 0.15)$</td>
+<td>$+0.2925$</td>
+<td>$-0.1075$</td>
+</tr>
+<tr>
+<td>共享时刻（不配对偶）</td>
+<td>$(0.20,\ 0.85)$</td>
+<td>$(0.20,\ 0.85)$</td>
+<td>$+0.4025$</td>
+<td>$+0.0025$</td>
+</tr>
+<tr>
+<td><strong>VRPO 共享加对偶对</strong></td>
+<td>$(0.20,\ 0.80)$</td>
+<td>$(0.20,\ 0.80)$</td>
+<td><strong><code>+0.4000</code></strong></td>
+<td><strong><code>0.0000</code>（线性精确抵消）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-svg_ch23_ctmc_vrpo" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_ctmc_vrpo.svg" title="点击查看原尺寸图"><img alt="图 C-2：吸收黑洞转移矩阵与 VRPO 对偶抵消几何" src="../figures/svg/svg_ch23_ctmc_vrpo.svg" /></a><figcaption>图 C-2：吸收黑洞转移矩阵与 VRPO 对偶抵消几何</figcaption></figure>
+<figure id="fig-svg_ch17_vrpo_jensen_antithetic" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" title="点击查看原尺寸图"><img alt="图 C-3：VRPO 琴生凸碗膨胀机理与互补对偶配对降方差几何" src="../figures/svg/svg_ch17_vrpo_jensen_antithetic.svg" /></a><figcaption>图 C-3：VRPO 琴生凸碗膨胀机理与互补对偶配对降方差几何</figcaption></figure>
+<p><strong>双图导读</strong>：图 C-2 展示反幂等生成元与对偶对称相消；图 C-3 直观刻画琴生凸碗弦高如何随方差线性塌缩。</p>
+<p>此外，在并行解蔽集合 $\mathcal{U}$ 上，真实联合后验到真实边际乘积的 KL 精确等于条件总相关：</p>
+<p id="eq-C-23" class="equation-anchor">$$D_{\mathrm{KL}}\!\left(p(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) \,\Big\|\, \prod_{i\in\mathcal{U}} p(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}})\right) = \sum_{i\in\mathcal{U}} H(x_{0,i}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) - H(\mathbf{x}_{0,\mathcal{U}}\mid \mathbf{x}_{\tau_{\mathrm{mask}}}) = \mathcal{I}\!\left(\mathbf{x}_{0,\mathcal{U}} \mid \mathbf{x}_{\tau_{\mathrm{mask}}}\right) \ge 0 \tag{C-23}$$</p>
+<p>式中：$\mathcal{I}(\cdot)$ 为条件总相关，$H(\cdot)$ 为香农熵；$|\mathcal{U}|=1$ 时总相关归零。<strong>VRPO 失效边界</strong>：若 $h(\tau_{\mathrm{rev}})$ 关于中点偶对称（如 $(\tau_{\mathrm{rev}}-0.5)^2$），镜像取值恒等令 $\rho=+1$，方差反倍增为 <code>2×</code>，上线须先检实测 $\rho\lt 0$。</p>
+<p><a name="sec-c-2-3"></a></p>
+<h3 id="h3-c-2-3-定理-c-n6-1d-对称双峰-ot-cfm-边缘速度闭式解">C.2.3 定理 C-N6：1D 对称双峰 OT-CFM 边缘速度闭式解与二阶 Heun 误差界</h3>
+<p><strong>几何直觉</strong>（承接 <a href="35_elective-modern-acoustic-generation.html#sec-35-2-1">第 35 章 §35.2.1–§35.2.2</a> 与 <code>G39</code>）：每条条件路径 $x_\tau=(1-\tau)x_0+\tau x_1$ 严格笔直，但推理粒子须服从所有路过 $(x,\tau)$ 路径速度的后验加权平均，因而双峰目标必然呈现“路口急弯、后期笔直”的流场结构。</p>
+<p><strong>命题（定理 C-N6）</strong>：设源分布 $x_0\sim\mathcal{N}(0,\sigma_0^2)$，目标为等权对称双峰 $\frac{1}{2}\mathcal{N}(+\mu,\sigma_1^2)+\frac{1}{2}\mathcal{N}(-\mu,\sigma_1^2)$（$\mu>0,\ \sigma_0>0,\ \sigma_1\ge 0$），独立耦合沿 $x_\tau=(1-\tau)x_0+\tau x_1$ 演化。</p>
+<ol>
+<li><strong>连续性方程与条件后验速度闭式解</strong>：条件密度 $p_\tau(x\mid x_0,x_1)=\delta(x-x_\tau)$ 满足条件连续性方程，对联合分布积分得满足边缘连续性方程 $\partial_\tau p_\tau+\partial_x(p_\tau u_\tau)=0$ 的 MSE 最优速度 $u_\tau(x)=\mathbb{E}[x_1-x_0\mid x_\tau=x]$。引入隐变量 $s\in\{\pm 1\}$（等先验）：给定 $s$ 时 $(x_\tau, x_1-x_0)$ 联合高斯，分量方差 $\sigma_\tau^2=(1-\tau)^2\sigma_0^2+\tau^2\sigma_1^2$，交叉协方差 $\tau\sigma_1^2-(1-\tau)\sigma_0^2$，单峰条件速度为 $s\mu+\frac{\tau\sigma_1^2-(1-\tau)\sigma_0^2}{\sigma_\tau^2}(x-s\tau\mu)$。由贝叶斯公式算得后验比 $\frac{P(s=+1\mid x)}{P(s=-1\mid x)}=\exp(\frac{2\tau\mu x}{\sigma_\tau^2})$，故后验均值 $m_{\mathrm{post}}(x,\tau)=\mu\tanh(\frac{\tau\mu x}{\sigma_\tau^2})$。按后验加权合并得 <code>G39</code> 精确闭式与 $\sigma_1=0$ 双狄拉克退化式：</li>
+</ol>
+<p id="eq-C-24" class="equation-anchor">$$\begin{aligned}
+u_\tau(x) &= \mathbb{E}\!\left[x_1 - x_0 \mid x_\tau = x\right] = m_{\mathrm{post}}(x, \tau) + \frac{\tau \sigma_1^2 - (1 - \tau)\sigma_0^2}{\sigma_\tau^2}\Bigl(x - \tau\, m_{\mathrm{post}}(x, \tau)\Bigr), \\
+m_{\mathrm{post}}(x, \tau) &= \mu \tanh\!\left(\frac{\tau \mu x}{\sigma_\tau^2}\right), \qquad \sigma_\tau^2 = (1 - \tau)^2 \sigma_0^2 + \tau^2 \sigma_1^2, \qquad
+u_\tau(x)\big|_{\sigma_1 = 0} = \frac{\mu \tanh\!\left(\frac{\tau \mu x}{(1 - \tau)^2 \sigma_0^2}\right) - x}{1 - \tau}.
+\end{aligned} \tag{C-24}$$</p>
+<p>式中：$m_{\mathrm{post}}(x,\tau)$ 为目标峰值后验均值，$\sigma_\tau^2$ 为分量边际方差；当 $\sigma_1=0$ 时分母简化为 $(1-\tau)^2\sigma_0^2$ 并导出末式。</p>
+<ol start="2">
+<li><strong>奇对称性与 $\tau=0,x=0 \Rightarrow u_0(0)=0$ 证毕</strong>：由 $\tanh(-a)=-\tanh(a)$ 得 $m_{\mathrm{post}}(-x,\tau)=-m_{\mathrm{post}}(x,\tau)$，代入<a class="eq-ref" href="#eq-C-24">式 (C-24)</a> 导出全局奇对称性；在 $\tau=0, x=0$ 处 $\sigma_0^2>0$ 且 $\tanh(0)=0$，两项同步归零：</li>
+</ol>
+<p id="eq-C-25" class="equation-anchor">$$u_\tau(-x) = -u_\tau(x), \qquad u_0(0) = \mu\tanh(0) + \frac{-\sigma_0^2}{\sigma_0^2}\bigl(0 - 0\bigr) = \mathbf{0} \tag{C-25}$$</p>
+<p>式中：原点处左右双峰拉力精确抵消（<code>G39</code> 实测 <code>u0_at_zero = 0.0</code>），微偏后 $\tanh$ 陡然饱和制造早期急弯。</p>
+<ol start="3">
+<li><strong>显式 Euler $O(h)$ 与二阶 Heun $O(h^2)$ 局部及全局截断误差界</strong>：对 $x'(\tau)=f(\tau,x)$（$f\in C^3$，Lipschitz 常数 $L_f$）在步长 $h=\Delta\tau$ 处展开真解 $x(\tau_k+h)=x(\tau_k)+hf+\frac{h^2}{2}(f_\tau+f_x f)+\frac{h^3}{6}(f_{\tau\tau}+2f_{\tau x}f+f_{xx}f^2+f_x f_\tau+f_x^2 f)+O(h^4)$。显式 Euler $x_{k+1}^{\mathrm{Eu}}=x_k+hf(\tau_k,x_k)$ 仅消去一次项，由离散 Grönwall 不等式得一阶全局界：</li>
+</ol>
+<p id="eq-C-26" class="equation-anchor">$$e_{k+1}^{\mathrm{Eu}} = \frac{h^2}{2}\,x''(\tau_k) + O(h^3) = O(h^2), \qquad \bigl|x(1) - x_N^{\mathrm{Eu}}\bigr| \le \frac{e^{L_f} - 1}{L_f}\cdot\frac{M_2}{2}\,h = O(h) \tag{C-26}$$</p>
+<p>式中：$M_2=\sup_{\tau\in[0,1]}|x''(\tau)|$ 为轨迹曲率上界；早期高曲率区主导了 Euler 误差。</p>
+<p>对二阶 Heun $k_1=f(\tau_k,x_k)$、$k_2=f(\tau_k+h,x_k+hk_1)$、$x_{k+1}^{\mathrm{Heun}}=x_k+\frac{h}{2}(k_1+k_2)$，将 $k_2$ 作二元二阶泰勒展开 $k_2=f+h(f_\tau+f_x f)+\frac{h^2}{2}(f_{\tau\tau}+2f_{\tau x}f+f_{xx}f^2)+O(h^3)$ 代入步进式，一次与二次项与真解逐项抵消，仅剩三阶余项：</p>
+<p id="eq-C-27" class="equation-anchor">$$\begin{aligned}
+e_{k+1}^{\mathrm{Heun}} &= h^3\left(\frac{1}{6}\,f_x(f_\tau + f_x f) - \frac{1}{12}\bigl(f_{\tau\tau} + 2 f_{\tau x} f + f_{xx} f^2\bigr)\right) + O(h^4) = O(h^3), \\
+\bigl|x(1) - x_N^{\mathrm{Heun}}\bigr| &\le \frac{e^{\tilde{L}_f} - 1}{\tilde{L}_f}\,C_{\mathrm{Heun}}\,h^2 = O(h^2).
+\end{aligned} \tag{C-27}$$</p>
+<p>式中：$\tilde{L}_f=L_f(1+\frac{h}{2}L_f)$ 为 Heun 增量 Lipschitz 常数，$C_{\mathrm{Heun}}$ 由三阶偏导上界决定。<strong>手算与 <code>G39</code> 对拍</strong>：在 $x'(\tau)=2\tau,\ x(0)=0$ 上走 1 步，因 $x'''\equiv 0$ 故 Heun 误差精确为 <strong><code>0.0</code></strong>（Euler 误差 <code>1.0</code>）；在 <code>G39</code> 双峰 $\mu=8,\sigma_0=1,\sigma_1=0.5$ 等 NFE 基准下，4/8/16 NFE 时 Heun MAE 分别为 <code>0.350 / 0.221 / 0.081</code>，较 Euler（<code>0.887 / 0.430 / 0.207</code>）领先 <strong><code>1.94×～2.54×</code></strong>。</p>
+<figure id="fig-31" class="book-figure"><a class="figure-original" href="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 31：不同向量场与少步蒸馏的 ODE 步数—误差收敛曲线及去 CFG 蒸馏延迟压缩" src="../figures/fig31_ch06_otcfm_nfe_tradeoff.png" /></a><figcaption>图 31：不同向量场与少步蒸馏的 ODE 步数—误差收敛曲线及去 CFG 蒸馏延迟压缩</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-31">图 31</a></strong>：左栏验证一阶 Euler 与二阶 Heun 对数收敛斜率分野，与式 <a class="eq-ref" href="#eq-C-26">(C-26)</a>～<a class="eq-ref" href="#eq-C-27">(C-27)</a> 吻合。<strong>失效边界</strong>：$\sigma_1\to 0$ 且 $\tau\to 1^-$ 时分母 $1-\tau\to 0$ 令刚性 Lipschitz 常数发散，工程须留 $\sigma_{\min}\approx 10^{-4}$ 并用 Sway Sampling 加密早期分叉区。</p>
+<hr />
+<p><a name="sec-c-3"></a></p>
+<h2 id="h2-c-3-全模态主干位置编码-线性状态空间与正交安全转向三大新定理">C.3 全模态主干位置编码、线性状态空间与正交安全转向三大新定理</h2>
+<p>本节承接 <a href="12_omni-backbone-tmrope-deltanet.html">第 12 章</a> 与 <a href="16_mechanistic-interp-audiosae-steer.html">第 16 章</a>，完成新增<strong>定理 C-N1</strong>、<strong>定理 C-N2</strong> 与<strong>定理 C-N5</strong> 的零跳步证明。</p>
+<p><a name="sec-c-3-1"></a></p>
+<h3 id="h3-c-3-1-定理-c-n1-3d-交错-tmrope-相位非混叠最大时长">C.3.1 定理 C-N1：3D 交错 TMRoPE 相位非混叠最大时长界</h3>
+<p><strong>物理直觉</strong>（承接 <a href="12_omni-backbone-tmrope-deltanet.html#sec-12-3-2">第 12 章 §12.3.2–§12.3.3</a> 与 <code>G19</code>）：三维旋转位置编码将单头 $d_k=128$ 拆为 64 对二维复旋转通道（$j\in\{0,\dots,63\}$），并按互斥划分 $\mathcal{J}_T\sqcup\mathcal{J}_H\sqcup\mathcal{J}_W=\{0,\dots,63\}$ 分配给时间轴 $t_{\mathrm{clk}}$ 与图像高宽轴 $(h_{\mathrm{pos}}, w_{\mathrm{pos}})$。</p>
+<p><strong>命题（定理 C-N1）</strong>：设 $d_k=128$、基频 $\theta_{\mathrm{base}}>1$、单步物理时钟跨度 $\Delta t_{\mathrm{tick}}>0$，通道角频率 $\omega_j=\theta_{\mathrm{base}}^{-2j/d_k}$，旋转算子为分块对角阵 $\mathbf{R}_{\mathrm{3D}}(\mathbf{p})=\operatorname{blkdiag}_{j}(\mathbf{R}_2(p_{a(j)}\omega_j))$。</p>
+<ol>
+<li><strong>相位非混叠最大物理时长界</strong>：第 $j$ 对通道相角差 $\Delta m\cdot\omega_j$ 首次满圈 $2\pi$ 对应的步数周期 $\Lambda_j$ 与物理波长 $\lambda_j^{\mathrm{sec}}$ 为：</li>
+</ol>
+<p id="eq-C-28" class="equation-anchor">$$\omega_j = \theta_{\mathrm{base}}^{-2j/d_k}, \qquad \Lambda_j = \frac{2\pi}{\omega_j} = 2\pi\,\theta_{\mathrm{base}}^{2j/d_k}, \qquad \lambda_j^{\mathrm{sec}} = \Lambda_j\,\Delta t_{\mathrm{tick}} = 2\pi\,\theta_{\mathrm{base}}^{2j/d_k}\,\Delta t_{\mathrm{tick}} \tag{C-28}$$</p>
+<p>式中：$\lambda_j^{\mathrm{sec}}$ 随 $j$ 严格指数增长。在跨模态音画同步中，视频帧的 $(h_{\mathrm{pos}},w_{\mathrm{pos}})$ 锁死为空间行列号，仅 $\mathcal{J}_T$ 承担相对时间分辨；一旦跨度超过最慢通道 $j_{\max}=\max\mathcal{J}_T$ 的周期 $\lambda_{j_{\max}}^{\mathrm{sec}}$，$\mathcal{J}_T$ 内全部通道均已满圈卷绕，相位发生不可唯一分辨的低频混叠。</p>
+<ol start="2">
+<li><strong><code>6.40 s</code> 截断混叠 vs <code>108.19–112.52 h</code> 交错拉长证明</strong>：锁定生产基频 $\theta_{\mathrm{base}}=10^6$ 与 $d_k=128$。连续分块 <code>[16, 24, 24]</code>（Qwen2.5-Omni，<code>arXiv:2503.20215</code>）将时间通道锁在高频段 $\mathcal{J}_T^{\mathrm{contig}}=\{0,\dots,15\}$（$j_{\max}=15$），在 <code>25 Hz</code>（$\Delta t_{\mathrm{tick}}=0.04\ \mathrm{s}$）下被截断于 <code>6.40 s</code>；交错发牌 <code>[24, 20, 20]</code>（Qwen3-Omni）设 $\mathcal{J}_T^{\mathrm{inter}}=\{3m\}_{m=0}^{19}\cup\{60,61,62,63\}$ 将最慢通道拉至 $j_{\max}=63$，分别在 <code>13/s</code> 与 <code>12.5 Hz</code> 下给出：</li>
+</ol>
+<p id="eq-C-29" class="equation-anchor">$$\begin{aligned}
+\lambda_{\max}^{\mathrm{contig}} &= 2\pi\cdot (10^6)^{15/64}\cdot 0.04 \approx 160.1140 \times 0.04 = \mathbf{6.4046\ \mathrm{s}}, \\
+\Lambda_{63} &= 2\pi\cdot (10^6)^{63/64} \approx 5{,}063{,}255.79\ \text{steps}, \\
+\lambda_{\max}^{\mathrm{inter}}(13\ \mathrm{Hz}) &= \frac{\Lambda_{63}}{13 \times 3600} \approx \mathbf{108.1892\ \mathrm{h}}, \qquad
+\lambda_{\max}^{\mathrm{inter}}(12.5\ \mathrm{Hz}) = \frac{\Lambda_{63}\cdot 0.08}{3600} \approx \mathbf{112.5168\ \mathrm{h}}, \\
+\frac{\lambda_{\max}^{\mathrm{inter}}}{\lambda_{\max}^{\mathrm{contig}}} &= 10^{4.5}\,\frac{\Delta t_{\mathrm{tick}}^{\mathrm{inter}}}{0.04} \approx \mathbf{6.08\times 10^4\times}\ (13\ \mathrm{Hz})\ \text{to}\ \mathbf{6.32\times 10^4\times}\ (12.5\ \mathrm{Hz}).
+\end{aligned} \tag{C-29}$$</p>
+<p>式中：仅通道交错重排（同 <code>25 Hz</code> 刻度）即可靠 $10^{4.5}\approx 31{,}622.8\times$ 因子将周期拉长至 <code>56.2584 h</code>，叠加 <code>13/s</code> 与 <code>12.5 Hz</code> 刻度后精准落在 <strong><code>108.19–112.52 h</code></strong>，与 <code>G19</code> 输出完全一致。</p>
+<ol start="3">
+<li><strong>正交平移不变性、纯音频 1D 精确退化与多轮单射起跳</strong>：由 $\mathbf{R}_2(\alpha)^\top\mathbf{R}_2(\beta)=\mathbf{R}_2(\beta-\alpha)$ 展开内积，并取历史三轴最大坐标加一作为新一轮起跳偏置 $t_0^{(r+1)}$：</li>
+</ol>
+<p id="eq-C-30" class="equation-anchor">$$\begin{aligned}
+\mathbf{R}_{\mathrm{3D}}(\mathbf{p})^\top \mathbf{R}_{\mathrm{3D}}(\mathbf{p}) &= \mathbf{I}_{d_k}, \qquad
+\bigl\langle \mathbf{R}_{\mathrm{3D}}(\mathbf{p}_q + \boldsymbol{\delta})\mathbf{q},\; \mathbf{R}_{\mathrm{3D}}(\mathbf{p}_k + \boldsymbol{\delta})\mathbf{k} \bigr\rangle
+= \bigl\langle \mathbf{q},\; \mathbf{R}_{\mathrm{3D}}(\mathbf{p}_k - \mathbf{p}_q)\mathbf{k} \bigr\rangle, \\
+t_0^{(r+1)} &= 1 + \max_{(t_{\mathrm{clk}}, h_{\mathrm{pos}}, w_{\mathrm{pos}}) \in \mathcal{P}^{(r)}} \max\bigl(t_{\mathrm{clk}},\; h_{\mathrm{pos}},\; w_{\mathrm{pos}}\bigr).
+\end{aligned} \tag{C-30}$$</p>
+<p>式中：纯音频取对角坐标 $(t_{\mathrm{clk}},t_{\mathrm{clk}},t_{\mathrm{clk}})$ 时三轴索引合并覆盖全 64 通道，严格退化为满容量 1D RoPE（<code>G19</code> 退化误差精确为 <code>0.0</code>，正交误差 <code>2.22e-16</code>，平移误差 <code>5.33e-15</code>）；故 <code>6.40 s</code> 仅限制跨模态视听对齐，不限制纯音频。<strong>失效边界</strong>：超长流在 FP16 下计算 $t_{\mathrm{clk}}\cdot\omega_j$ 会因三角取模舍入漂移，位置旋转算子须全程保持 FP32。</p>
+<figure id="fig-svg_v3_v2_05_tmrope_3d_interleaved" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_05_tmrope_3d_interleaved.svg" title="点击查看原尺寸图"><img alt="图 C-4：3D 交错 TMRoPE 通道分配、6.40 秒截断与 112.52 小时波长谱对照" src="../figures/svg/svg_v3_v2_05_tmrope_3d_interleaved.svg" /></a><figcaption>图 C-4：3D 交错 TMRoPE 通道分配、6.40 秒截断与 112.52 小时波长谱对照</figcaption></figure>
+<p><strong>读图 C-4</strong>：连续分块把时间轴锁在高频前端（<code>6.40 s</code>），交错发牌将时间通道延伸至 <code>j = 63</code>（<code>108.19～112.52 h</code>），同时为图像空间网格保留充裕波长。</p>
+<p><a name="sec-c-3-2"></a></p>
+<h3 id="h3-c-3-2-定理-c-n2-gated-deltanet-广义-hous">C.3.2 定理 C-N2：Gated DeltaNet 广义 Householder 稳定谱界与 WY 块并行等价性</h3>
+<p><strong>线性代数直觉</strong>（承接 <a href="12_omni-backbone-tmrope-deltanet.html#sec-12-5">第 12 章 §12.5</a> 与 <code>G21</code>）：Gated DeltaNet（<code>arXiv:2412.06464</code>）将定长状态 $\mathbf{S}_t\in\mathbb{R}^{d_v\times d_k}$ 视作固定容量关联白板，每步施加全局衰减 $\alpha_t$ 并沿键 $\mathbf{k}_t$ 以步长 $\beta_t$ 定向擦写，须严格证明其单步谱稳定界与任意块长下的 WY 块并行代数恒等性。</p>
+<p><strong>命题（定理 C-N2）</strong>：考察步级更新 $\mathbf{S}_t = \alpha_t\mathbf{S}_{t-1}(\mathbf{I}_{d_k}-\beta_t\mathbf{k}_t\mathbf{k}_t^\top)+\beta_t\mathbf{v}_t\mathbf{k}_t^\top$，记右乘状态算子 $\mathbf{M}_t = \alpha_t(\mathbf{I}_{d_k}-\beta_t\mathbf{k}_t\mathbf{k}_t^\top)$（$\mathbf{k}_t\ne\mathbf{0}$）。</p>
+<ol>
+<li><strong>广义 Householder 谱分解与谱范数稳定界</strong>：实对称阵 $\mathbf{M}_t$ 的谱范数等于最大特征值绝对值。沿正交直和 $\operatorname{span}\{\mathbf{k}_t\}\oplus\operatorname{span}\{\mathbf{k}_t\}^\perp$ 检验特征向量：</li>
+</ol>
+<p id="eq-C-31" class="equation-anchor">$$\mathbf{M}_t \mathbf{k}_t = \alpha_t\bigl(1 - \beta_t \|\mathbf{k}_t\|_2^2\bigr)\,\mathbf{k}_t, \qquad \mathbf{M}_t \mathbf{u}_\perp = \alpha_t\,\mathbf{u}_\perp \quad (\forall \mathbf{u}_\perp \perp \mathbf{k}_t) \tag{C-31}$$</p>
+<p>式中：$\mathbf{M}_t$ 具有 $(d_k-1)$ 重特征值 $\alpha_t$ 与单重特征值 $\alpha_t(1-\beta_t\|\mathbf{k}_t\|_2^2)$。在 $\alpha_t>0$ 且键向量经 $L_2$ 单位化（$\|\mathbf{k}_t\|_2=1$）后，工程单步收缩满足严格充要条件：</p>
+<p id="eq-C-32" class="equation-anchor">$$\bigl\|\mathbf{M}_t\bigr\|_2 = \alpha_t \max\!\bigl(1,\; \lvert 1 - \beta_t\rvert\bigr) \le \alpha_t \le 1 \iff \alpha_t \in (0, 1] \land \beta_t \in [0, 2] \tag{C-32}$$</p>
+<p>式中：若仅要求 $\|\mathbf{M}_t\|_2 \le 1$，则对给定 $\alpha_t\in(0,1]$ 的逐点精确边界为 $\beta_t\in[1-1/\alpha_t,\; 1+1/\alpha_t]$；而<a class="eq-ref" href="#eq-C-32">式 (C-32)</a> 对所有 $\alpha_t\in(0,1]$ 统一锁定 $\beta_t\in[0,2]$，恒保 $\|\mathbf{M}_t\|_2\le\alpha_t\le 1$，同时正交键满足 $\mathbf{S}_t\mathbf{k}_\perp=\alpha_t\mathbf{S}_{t-1}\mathbf{k}_\perp$ 零串音。退化自检：$\beta_t=1$ 时旧值 100% 擦除；$\beta_t=2$ 时退化为经典 Householder 镜像反射阵（$\lambda_\parallel=-\alpha_t$）；未归一化若令 $\beta_t\|\mathbf{k}_t\|_2^2 > 1+1/\alpha_t$（如 $\alpha_t=1,\beta_t=1.5,\|\mathbf{k}_t\|_2=2\Rightarrow \lambda_\parallel=-5$）将触发指数发散。</p>
+<ol start="2">
+<li><strong>任意块长 $c$ 的块级 WY 表示与步级递推代数恒等（数学归纳证明）</strong>：在块长 $c$ 内（$t=1,\dots,c$，块初 $\mathbf{S}_0=\mathbf{S}_{\mathrm{start}}$），定义累积衰减 $\gamma_t=\prod_{j=1}^t\alpha_j>0$（$\gamma_0=1$）与净写入向量 $\mathbf{u}_t^{\mathrm{eff}}=\beta_t(\mathbf{v}_t-\alpha_t\mathbf{S}_{t-1}\mathbf{k}_t)$，则 $\mathbf{S}_t=\alpha_t\mathbf{S}_{t-1}+\mathbf{u}_t^{\mathrm{eff}}\mathbf{k}_t^\top$。</li>
+</ol>
+<p><strong>数学归纳验证展开式</strong>：对 $t=0$，空和为零且 $\gamma_0=1$，基例 $\mathbf{S}_0=\mathbf{S}_0$ 直接成立。假定 $t-1$ 步满足 $\mathbf{S}_{t-1}=\gamma_{t-1}\mathbf{S}_0+\sum_{j=1}^{t-1}\frac{\gamma_{t-1}}{\gamma_j}\mathbf{u}_j^{\mathrm{eff}}\mathbf{k}_j^\top$，代入 $t$ 步递推并利用 $\alpha_t\gamma_{t-1}=\gamma_t$ 合并，得出全块展开恒等式；再将其右乘 $\alpha_t\mathbf{k}_t$ 代入 $\mathbf{u}_t^{\mathrm{eff}}$ 定义并移项，整理为单位下三角线性系统：</p>
+<p id="eq-C-33" class="equation-anchor">$$\begin{aligned}
+\mathbf{S}_t &= \gamma_t\mathbf{S}_0 + \sum_{j=1}^{t}\frac{\gamma_t}{\gamma_j}\,\mathbf{u}_j^{\mathrm{eff}}\mathbf{k}_j^\top, \qquad
+\mathbf{u}_t^{\mathrm{eff}} + \sum_{j=1}^{t-1}\beta_t\,\frac{\gamma_t}{\gamma_j}\,(\mathbf{k}_j^\top\mathbf{k}_t)\,\mathbf{u}_j^{\mathrm{eff}} = \beta_t\mathbf{v}_t - \beta_t\gamma_t\,\mathbf{S}_0\mathbf{k}_t, \\
+A_{t,j} &= \delta_{t,j} + \mathbb{I}[j \lt  t]\,\beta_t\,\frac{\gamma_t}{\gamma_j}\,(\mathbf{k}_j^\top\mathbf{k}_t), \qquad
+\mathbf{A}\,\mathbf{U}_{\mathrm{eff}} = \operatorname{diag}(\boldsymbol{\beta})\mathbf{V} - \operatorname{diag}(\boldsymbol{\beta}\odot\boldsymbol{\gamma})\mathbf{K}\mathbf{S}_0^\top.
+\end{aligned} \tag{C-33}$$</p>
+<p>式中：$\mathbf{A}\in\mathbb{R}^{c\times c}$ 对角线全为 <code>1</code>（$\det\mathbf{A}\equiv 1$，无条件可逆），$\mathbf{K}\in\mathbb{R}^{c\times d_k}$ 与 $\mathbf{V}\in\mathbb{R}^{c\times d_v}$ 为块内键值阵。</p>
+<p>进一步引入块查询阵 $\mathbf{Q}\in\mathbb{R}^{c\times d_k}$（第 $t$ 行为查询 $\mathbf{q}_t^\top$），记步级读出为 $\mathbf{o}_t=\mathbf{S}_t\mathbf{q}_t$ 并按行堆叠为 $\mathbf{O}\in\mathbb{R}^{c\times d_v}$。左乘 $\mathbf{A}^{-1}$ 定义与 $\mathbf{S}_0$ 无关的纯块内 WY 因子 $\mathbf{W}=\mathbf{A}^{-1}\operatorname{diag}(\boldsymbol{\beta}\odot\boldsymbol{\gamma})\mathbf{K}$ 与 $\mathbf{U}=\mathbf{A}^{-1}\operatorname{diag}(\boldsymbol{\beta})\mathbf{V}$，解出 $\mathbf{U}_{\mathrm{eff}}=\mathbf{U}-\mathbf{W}\mathbf{S}_0^\top$ 并拼装块并行输出 $\mathbf{O}$ 与块尾状态 $\mathbf{S}_{\mathrm{end}}$：</p>
+<p id="eq-C-34" class="equation-anchor">$$\begin{aligned}
+\mathbf{U}_{\mathrm{eff}} &= \mathbf{U} - \mathbf{W}\mathbf{S}_{\mathrm{start}}^\top, \qquad
+\mathbf{O} = \operatorname{diag}(\boldsymbol{\gamma})\mathbf{Q}\mathbf{S}_{\mathrm{start}}^\top + \bigl(\mathbf{M}_{\mathrm{dec}} \odot (\mathbf{Q}\mathbf{K}^\top)\bigr)\mathbf{U}_{\mathrm{eff}}, \\
+\mathbf{S}_{\mathrm{end}} &= \gamma_c\,\mathbf{S}_{\mathrm{start}} + \Bigl(\operatorname{diag}\!\bigl(\gamma_c / \boldsymbol{\gamma}\bigr)\mathbf{U}_{\mathrm{eff}}\Bigr)^\top \mathbf{K}.
+\end{aligned} \tag{C-34}$$</p>
+<p>式中：$\mathbf{M}_{\mathrm{dec}}$ 为下三角衰减掩码（$j\le t$ 取 $\gamma_t/\gamma_j$，其余为 <code>0</code>），全过程无近似，块并行与步级递推代数严格恒等。<strong>手算与 <code>G21</code> 对拍</strong>：斜向单位键 $\mathbf{S}_0=[10,0],\ \mathbf{k}=[0.6,0.8]^\top,\ v=10,\ \alpha=\beta=1$ 得 $\mathbf{S}_1=[12.4,3.2]$ 且回读 $\mathbf{S}_1\mathbf{k}=10.0$；<code>G21</code> 交叉比对输出最大误差 <strong><code>1.33e-15</code></strong>、终态最大误差 <strong><code>2.22e-16</code></strong>。</p>
+<figure id="fig-svg_ch06_gated_deltanet" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch06_gated_deltanet.svg" title="点击查看原尺寸图"><img alt="图 C-5：Gated DeltaNet 定长白板原地覆写与 3:1 混合层叠拓扑" src="../figures/svg/svg_ch06_gated_deltanet.svg" /></a><figcaption>图 C-5：Gated DeltaNet 定长白板原地覆写与 3:1 混合层叠拓扑</figcaption></figure>
+<p><strong>读图 C-5</strong>：单层内经 WY 因子化作 GEMM 矩阵乘，层间按 <code>3:1</code> 穿插全精度 GQA 弥补 $d_k$ 维正交容量天花板。<strong>失效边界</strong>：$\gamma_t\to 0^+$ 时直接作商 $\gamma_t/\gamma_j$ 易下溢，须在对数空间累加 $\ln\gamma_t=\sum_{j=1}^t\ln\alpha_j$ 并以 $\exp(\ln\gamma_t-\ln\gamma_j)$ 计算。</p>
+<p><a name="sec-c-3-3"></a></p>
+<h3 id="h3-c-3-3-定理-c-n5-sarsteer-svd-正交投影零良性漂移">C.3.3 定理 C-N5：SARSteer SVD 正交投影零良性漂移充要条件</h3>
+<p><strong>几何直觉</strong>（承接 <a href="16_mechanistic-interp-audiosae-steer.html#sec-16-4-2">第 16 章 §16.4.2</a> 与 <code>G23</code>）：正常紧急与日常语音激活张成的是一片 $r$ 维良性子空间 $\mathcal{S}_{\mathrm{safe}}=\operatorname{col}(\mathbf{Q}_{\mathrm{safe}})\subset\mathbb{R}^d$。SARSteer（<code>arXiv:2510.17633</code>）以经济 SVD 抽出正交基并沿正交补投射拒答向量，使转向对安全子空间一阶与二阶统计量零扰动。</p>
+<p><strong>命题（定理 C-N5）</strong>：对良性校准激活阵 $\mathbf{H}_{\mathrm{safe}}\in\mathbb{R}^{N_{\mathrm{safe}}\times d}$ 作经济 SVD 得 $\mathbf{H}_{\mathrm{safe}}=\mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$，取累计方差达 $\rho_{\mathrm{var}}$（如 <code>95%</code>）的前 $r$ 个右奇异向量组成 $\mathbf{Q}_{\mathrm{safe}}=\mathbf{V}_{:,1:r}\in\mathbb{R}^{d\times r}$（$\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{Q}_{\mathrm{safe}}=\mathbf{I}_r$），定义正交补投影阵 $\mathbf{P}_\perp$：</p>
+<p id="eq-C-35" class="equation-anchor">$$\mathbf{P}_\perp = \mathbf{I}_d - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top, \qquad \mathbf{P}_\perp^\top = \mathbf{P}_\perp = \mathbf{P}_\perp^2, \qquad \mathbf{P}_\perp \mathbf{Q}_{\mathrm{safe}} = \mathbf{0} \tag{C-35}$$</p>
+<p>式中：$\mathbf{P}_\perp$ 对称幂等，值域为 $\operatorname{Im}(\mathbf{P}_\perp)=\ker(\mathbf{Q}_{\mathrm{safe}}^\top)=\mathcal{S}_{\mathrm{safe}}^\perp$，秩为 $d-r$。对任意 $\eta\ne 0$ 与 $\mathbf{v}\in\mathbb{R}^d$ 执行前向转向 $\mathbf{h}'=\mathbf{h}+\eta\mathbf{v}$。</p>
+<ol>
+<li><strong>一阶坐标与二阶能量投影零良性漂移充要条件</strong>：定义一阶投影坐标 $\mathbf{z}(\mathbf{h})=\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{h}$ 与二阶能量/协方差投影 $\mathbf{C}(\mathbf{h})=\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{h}\mathbf{h}^\top\mathbf{Q}_{\mathrm{safe}}$，展开差值：</li>
+</ol>
+<p id="eq-C-36" class="equation-anchor">$$\begin{aligned}
+\mathbf{z}(\mathbf{h}') - \mathbf{z}(\mathbf{h}) &= \eta\,\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}, \\
+\mathbf{C}(\mathbf{h}') - \mathbf{C}(\mathbf{h}) &= \eta\bigl(\mathbf{z}(\mathbf{h})(\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v})^\top + (\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v})\mathbf{z}(\mathbf{h})^\top\bigr) + \eta^2\,(\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v})(\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v})^\top, \\
+\forall \mathbf{h}\in\mathbb{R}^d,\ \forall\eta\ne 0:\quad & \mathbf{z}(\mathbf{h}') = \mathbf{z}(\mathbf{h}) \ \land\ \mathbf{C}(\mathbf{h}') = \mathbf{C}(\mathbf{h}) \iff \mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v} = \mathbf{0} \iff \mathbf{v} \in \operatorname{Im}(\mathbf{P}_\perp).
+\end{aligned} \tag{C-36}$$</p>
+<p>式中：充分性由 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}=\mathbf{0}$ 使一阶与二阶项同步归零直接成立；必要性令 $\mathbf{z}(\mathbf{h}')=\mathbf{z}(\mathbf{h})$（或 $\mathbf{h}=\mathbf{0}$ 处检二阶迹 $\eta^2\|\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}\|_2^2=0$），在 $\eta\ne 0$ 下唯一推出 $\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}=\mathbf{0}$，等价于 $\mathbf{v}=\mathbf{P}_\perp\mathbf{v}$。</p>
+<ol start="2">
+<li><strong>拉格朗日最优单位转向方向唯一性</strong>：在零漂移单位集合 $\{\mathbf{v} : \mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}=\mathbf{0},\ \|\mathbf{v}\|_2=1\}$ 中最大化余弦保真度 $\mathbf{v}^\top\mathbf{v}_{\mathrm{ref}}$。对 $\mathscr{L}=\mathbf{v}^\top\mathbf{v}_{\mathrm{ref}}-\boldsymbol{\mu}^\top\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}-\frac{\nu}{2}(\mathbf{v}^\top\mathbf{v}-1)$ 求导置零得 $\nu\mathbf{v}=\mathbf{v}_{\mathrm{ref}}-\mathbf{Q}_{\mathrm{safe}}\boldsymbol{\mu}$，左乘 $\mathbf{Q}_{\mathrm{safe}}^\top$ 解出 $\boldsymbol{\mu}=\mathbf{Q}_{\mathrm{safe}}^\top\mathbf{v}_{\mathrm{ref}}$，结合单位化与 $\nu>0$ 得出唯一全局极大解：</li>
+</ol>
+<p id="eq-C-37" class="equation-anchor">$$\mathbf{v}_\perp = \frac{\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}}{\|\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}\|_2}, \qquad \mathbf{v}_\perp^\top \mathbf{v}_{\mathrm{ref}} = \|\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}\|_2 > 0 \tag{C-37}$$</p>
+<p>式中：当且仅当 $\mathbf{v}_{\mathrm{ref}}\notin\mathcal{S}_{\mathrm{safe}}$（即 $\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}\ne\mathbf{0}$）时，唯一零漂移最优方向存在。</p>
+<ol start="3">
+<li><strong>秩退化边界与夹角正弦条件数界</strong>：记 $\mathbf{v}_{\mathrm{ref}}$ 与 $\mathcal{S}_{\mathrm{safe}}$ 主夹角为 $\theta_{\mathrm{sub}}\in[0,\pi/2]$，保留范数比恰为 $\sin\theta_{\mathrm{sub}}=\|\mathbf{P}_\perp\mathbf{v}_{\mathrm{ref}}\|_2/\|\mathbf{v}_{\mathrm{ref}}\|_2$。对单位化映射求一阶微扰界（校准采样扰动 $\boldsymbol{\delta}_v$）：</li>
+</ol>
+<p id="eq-C-38" class="equation-anchor">$$\operatorname{rank}(\mathbf{P}_\perp) = d - r, \qquad \bigl\|\Delta\mathbf{v}_\perp\bigr\|_2 \le \frac{2\,\|\mathbf{P}_\perp \boldsymbol{\delta}_v\|_2}{\|\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}\|_2} \le \frac{2}{\sin\theta_{\mathrm{sub}}}\cdot\frac{\|\boldsymbol{\delta}_v\|_2}{\|\mathbf{v}_{\mathrm{ref}}\|_2} \tag{C-38}$$</p>
+<p>式中：当 $r=d$ 时 $\mathbf{P}_\perp=\mathbf{0}$，零漂移解空间塌缩为 $\{\mathbf{0}\}$；当 $r=0$ 时 $\mathbf{P}_\perp=\mathbf{I}_d$ 退化为朴素无保护转向；若 $\sin\theta_{\mathrm{sub}}\lt 0.1$，单位化将微扰放大逾 <code>20×</code> 且几乎抹除安全拦截力。<strong>手算与 <code>G23</code> 复现</strong>：取 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 得 $\sin\theta_{\mathrm{sub}}=0.6,\ \mathbf{v}_\perp=[0,1,0]^\top$；<code>G23</code> 高维算例（$d=64,r=12$）实测正交误差 <code>4.56e-17</code>、良性漂移 <code>4.97e-16</code>。</p>
+<figure id="fig-svg_v3_v2_10_audiosae_sarsteer_4steps" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" title="点击查看原尺寸图"><img alt="图 C-6：AudioSAE 与 SARSteer 正交安全转向四步免重训前向 Hook 手术闭环" src="../figures/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" /></a><figcaption>图 C-6：AudioSAE 与 SARSteer 正交安全转向四步免重训前向 Hook 手术闭环</figcaption></figure>
+<p><strong>读图 C-6</strong>：从探针初筛、因果修补定层、SVD 提取 $\mathbf{Q}_{\mathrm{safe}}$ 到前向 Hook 注入 $\mathbf{v}_\perp$ 并过四维双向回归门禁。<strong>失效边界</strong>：若实测 $\sin\theta_{\mathrm{sub}}\lt 0.1$，说明目标层尚未线性解耦良性紧急语气与恶意意图，须换至更高层因果枢纽或收紧秩 $r$。</p>
+<hr />
+<p><a name="sec-c-4"></a></p>
+<h2 id="h2-c-4-infonce-互信息下界-psd-安全-fad-sim-r-共">C.4 InfoNCE 互信息下界、PSD 安全 FAD、<code>SIM-r</code> 共偏与 Bradley–Terry Elo</h2>
+<p>本节承接 <a href="23_data-pipelines-omni-pretraining.html">第 23 章</a>、<a href="31_eval-principles-anti-shortcuts.html">第 31 章</a>、<a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章</a> 与 <a href="36_elective-music-sfx-av-separation.html">第 36 章</a>，覆盖对比互信息下界、半正定最优传输 FAD、<code>SIM-r</code> 共偏与 BT/Elo 渐近方差及双序去偏。</p>
+<p><a name="sec-c-4-1"></a></p>
+<h3 id="h3-c-4-1-infonce-对数天花板-psd-安全-fad-与有限样本">C.4.1 InfoNCE 对数天花板、PSD 安全 FAD 与有限样本正偏方向</h3>
+<p>跨模态对比损失以 <code>1</code> 正例配 $K-1$ 独立负例定义：$\mathcal{L}_{\mathrm{InfoNCE}}(f;K)=-\mathbb{E}[\ln\frac{e^{f(a,t_1)}}{\sum_{m=1}^K e^{f(a,t_m)}}]$。在均匀先验下贝叶斯后验对应密度比 $e^{f^*(a,t)}\propto\frac{p(a,t)}{p(a)p(t)}$。取联合分布 $P=p(a,t_1)\prod_{j=2}^K p(t_j)$、解耦分布 $Q=p(a)\prod_{m=1}^K p(t_m)$ 与 $g=\ln\frac{Ke^{f(a,t_1)}}{\sum_m e^{f(a,t_m)}}$，由可交换性得 $\mathbb{E}_Q[e^g]=1$，套用 Donsker–Varadhan 变分界导出受 $\ln K$ 封顶的互信息下界：</p>
+<p id="eq-C-39" class="equation-anchor">$$P(\text{pos}=1 \mid a, t_{1:K}) = \frac{p(t_1\mid a)/p(t_1)}{\sum_{m=1}^K p(t_m\mid a)/p(t_m)}, \qquad \ln K - \mathcal{L}_{\mathrm{InfoNCE}}(f; K) = \mathbb{E}_{P}[g] - \ln\mathbb{E}_{Q}[e^{g}] \le D_{\mathrm{KL}}(P \,\|\, Q) = I(A; T) \tag{C-39}$$</p>
+<p>式中：$K$ 为批内候选总数，$I(A;T)$ 为音文互信息。在 <code>verify_gate3.py</code> 二维高斯例（$\rho=0.85$，真互信息 <code>1.2819 nats</code>）上，下界随 $K=4, 16, 64$ 单调逼近 <code>0.7629 / 1.1210 / 1.2513</code>；独立情形仅最优下界为零（取 $f(a,t)=t, K=2$ 时为 <code>-0.0601</code>）。</p>
+<p>对 CLAP 单位嵌入 $\mathbf{u}_a,\mathbf{v}_{t_j}$ 与对比温度 $T_{\mathrm{nce}}$，损失梯度呈清晰几何拉推力：</p>
+<p id="eq-C-40" class="equation-anchor">$$\frac{\partial \mathcal{L}_{\mathrm{InfoNCE}}}{\partial \mathbf{u}_a} = \frac{1}{T_{\mathrm{nce}}}\!\left(\sum_{j=1}^{K} p_{1j}\,\mathbf{v}_{t_j} - \mathbf{v}_{t_1}\right) \tag{C-40}$$</p>
+<p>式中：$p_{1j}$ 为批内 Softmax 匹配概率，拉近正例 $\mathbf{v}_{t_1}$ 并按概率推开负例。</p>
+<p><strong>前置推导——高斯 2-Wasserstein 最优传输、舒尔补与冯·诺依曼迹上界（式 C-41）</strong>：对 $d$ 维高斯 $P_r=\mathcal{N}(\boldsymbol{\mu}_r,\boldsymbol{\Sigma}_r)$ 与 $P_g=\mathcal{N}(\boldsymbol{\mu}_g,\boldsymbol{\Sigma}_g)$ 中心化展开 2-Wasserstein 平方距离，记交叉协方差 $\mathbf{C}=\mathbb{E}[\tilde{\mathbf{x}}\tilde{\mathbf{y}}^\top]$。由舒尔补约束 $\boldsymbol{\Sigma}_g-\mathbf{C}^\top\boldsymbol{\Sigma}_r^{-1}\mathbf{C}\succeq\mathbf{0}$ 令白化收缩阵 $\mathbf{V}=\boldsymbol{\Sigma}_r^{-1/2}\mathbf{C}\boldsymbol{\Sigma}_g^{-1/2}$（$\|\mathbf{V}\|_2\le 1$），结合 SVD 与冯·诺依曼迹不等式得：</p>
+<p id="eq-C-41" class="equation-anchor">$$\begin{aligned}
+W_2^2(P_r, P_g) &= \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r) + \operatorname{Tr}(\boldsymbol{\Sigma}_g) - 2\sup_{\mathbf{C}}\operatorname{Tr}(\mathbf{C}), \\
+\operatorname{Tr}(\mathbf{C}) &= \operatorname{Tr}\!\left(\mathbf{V}\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\right) \le \bigl\|\boldsymbol{\Sigma}_g^{1/2}\boldsymbol{\Sigma}_r^{1/2}\bigr\|_* = \operatorname{Tr}\!\left(\bigl(\boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2}\bigr)^{1/2}\right).
+\end{aligned} \tag{C-41}$$</p>
+<p>式中：$\|\cdot\|_*$ 为核范数；极分解线性映射精确取等，对 $\boldsymbol{\Sigma}+\varepsilon\mathbf{I}$ 取 $\varepsilon\to 0^+$ 延拓至秩亏情形导出<a class="eq-ref" href="#eq-C-42">式 (C-42)</a>。</p>
+<p>在秩亏（$n\lt d$）或非对易协方差下，直接求非对称积 $\boldsymbol{\Sigma}_r\boldsymbol{\Sigma}_g$ 的平方根会引入复共轭或负特征值，须改用显式对称化的半正定（PSD）安全形式配 <code>eigvalsh</code> 与 $\lambda_k^+=\max(\lambda_k,0)$ 截断：</p>
+<p id="eq-C-42" class="equation-anchor">$$\mathrm{FAD}(P_r, P_g) = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \operatorname{Tr}(\boldsymbol{\Sigma}_r + \boldsymbol{\Sigma}_g) - 2\sum_{k=1}^{d}\sqrt{\lambda_k^+\!\left(\frac{\tilde{\mathbf{M}} + \tilde{\mathbf{M}}^\top}{2}\right)}, \qquad \tilde{\mathbf{M}} = \boldsymbol{\Sigma}_r^{1/2}\boldsymbol{\Sigma}_g\boldsymbol{\Sigma}_r^{1/2} \tag{C-42}$$</p>
+<p>式中：显式对称化保证实特征谱。<strong>完全平方对角口算</strong>：同均值 $\boldsymbol{\Sigma}_r=\operatorname{diag}(4,1),\ \boldsymbol{\Sigma}_g=\operatorname{diag}(1,4)$ 时 $\tilde{\mathbf{M}}=\operatorname{diag}(4,4)$，得 $\mathrm{FAD}=10-2(2+2)=\mathbf{2}$；<code>verify_gate3.py</code> 在 $n=5\lt d=12$ 秩亏测试中消除负根并输出有限实值 <code>17.7858</code>。</p>
+<p>独立有限样本（$n_r,n_g\ge 2$）下，均值平方距多出方差正偏，且保真度泛函 $\Phi(\mathbf{X},\mathbf{Y})=\sup_{\mathbf{C}}\operatorname{Tr}(\mathbf{C})$ 联合凹（Uhlmann–Lieb 定理），由琴生不等式合并证毕有限样本系统性正偏 $\mathbb{E}[\widehat{\mathrm{FAD}}]\ge \mathrm{FAD}_\infty$：</p>
+<p id="eq-C-43" class="equation-anchor">$$\mathbb{E}\!\left[\|\hat{\boldsymbol{\mu}}_r - \hat{\boldsymbol{\mu}}_g\|_2^2\right] = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|_2^2 + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_r)}{n_r} + \frac{\operatorname{Tr}(\boldsymbol{\Sigma}_g)}{n_g}, \qquad \mathbb{E}\!\left[\Phi\!\left(\widehat{\boldsymbol{\Sigma}}_r,\, \widehat{\boldsymbol{\Sigma}}_g\right)\right] \le \Phi(\boldsymbol{\Sigma}_r,\, \boldsymbol{\Sigma}_g) \tag{C-43}$$</p>
+<p>式中：$n_r,n_g$ 为样本量，$\widehat{\boldsymbol{\Sigma}}_r,\widehat{\boldsymbol{\Sigma}}_g$ 为无偏样本协方差；各取 2 个标准正态样本时总期望精确为 $3-4/\pi\approx 1.7268>0$。</p>
+<figure id="fig-svg_ch23_infonce_psd" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_infonce_psd.svg" title="点击查看原尺寸图"><img alt="图 C-7：InfoNCE lnK 天花板与 PSD 特征值截断几何" src="../figures/svg/svg_ch23_infonce_psd.svg" /></a><figcaption>图 C-7：InfoNCE lnK 天花板与 PSD 特征值截断几何</figcaption></figure>
+<p><strong>读图 C-7</strong>：左栏展示 $K=32$ 的 $\ln K\approx 3.47\ \mathrm{nats}$ 天花板；右栏展示秩亏矩阵对称化截断向半正定锥正交投影。</p>
+<p><a name="sec-c-4-2"></a></p>
+<h3 id="h3-c-4-2-sim-r-声码器共偏有理化推导">C.4.2 <code>SIM-r</code> 声码器共偏有理化推导</h3>
+<p>有损声码器向所有重建语音注入同方向固定染色分量 $\beta_{\mathrm{col}}\mathbf{c}$ 时，重编码参考音的 <code>SIM-r</code> 会凭空获得正内积 $+\beta_{\mathrm{col}}^2$，而对照原声的 <code>SIM-o</code> 忠实惩罚音色失真。<strong>二维口算</strong>：正交基 $\{\mathbf{u},\mathbf{c}\}$ 上原始参考 $\mathbf{e}_{\mathrm{ref}}=\mathbf{u}$，重编码与生成均为 $\frac{4}{5}\mathbf{u}+\frac{3}{5}\mathbf{c}$，得 $\mathrm{SIM\text{-}o}=\mathbf{0.8}$ 而 $\mathrm{SIM\text{-}r}=\mathbf{1.0}$。</p>
+<p>引入正交新句内容轴 $\mathbf{v}_1$，令 $\tilde{\mathbf{e}}_{\mathrm{resyn}}=\alpha\mathbf{u}+\beta_{\mathrm{col}}\mathbf{c}$、$\tilde{\mathbf{e}}_{\mathrm{gen}}=\gamma\mathbf{u}+\beta_{\mathrm{col}}\mathbf{c}+\eta\mathbf{v}_1$（$\alpha,\gamma>0,\ \beta_{\mathrm{col}},\eta\ge 0$），记 $D_g=\sqrt{\gamma^2+\beta_{\mathrm{col}}^2+\eta^2}$，对差值作分子有理化：</p>
+<p id="eq-C-44" class="equation-anchor">$$\begin{aligned}
+\mathrm{SIM\text{-}o} &= \frac{\gamma}{D_g}, \qquad \mathrm{SIM\text{-}r} = \frac{\alpha\gamma + \beta_{\mathrm{col}}^2}{\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,D_g}, \\
+D_g\sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}\,\bigl(\mathrm{SIM\text{-}r} - \mathrm{SIM\text{-}o}\bigr)
+&= \beta_{\mathrm{col}}^2\!\left(1 - \frac{\gamma}{\alpha + \sqrt{\alpha^2 + \beta_{\mathrm{col}}^2}}\right).
+\end{aligned} \tag{C-44}$$</p>
+<p>式中：$\alpha,\gamma$ 为参考与生成真实音色权重，$\beta_{\mathrm{col}}$ 为公共染色强度，$\eta$ 为文本内容偏移。推论：① $\beta_{\mathrm{col}}=0$ 时 $\mathrm{SIM\text{-}r}\equiv\mathrm{SIM\text{-}o}$；② $\gamma\le\alpha$ 时恒有 $\mathrm{SIM\text{-}r}>\mathrm{SIM\text{-}o}$；③ 音色归零（$\alpha,\gamma\to 0^+$）时 $\mathrm{SIM\text{-}o}\to 0$ 而 $\mathrm{SIM\text{-}r}\to \beta_{\mathrm{col}}/\sqrt{\beta_{\mathrm{col}}^2+\eta^2}>0$ 引发秩反转。跨模型评测须锁 <code>SIM-o</code>。</p>
+<p><a name="sec-c-4-3"></a></p>
+<h3 id="h3-c-4-3-bradley-terry-胜率模型-elo-渐近方差与双序">C.4.3 Bradley–Terry 胜率模型、Elo 渐近方差与双序去偏</h3>
+<p>在线增量 Elo 随对战录入次序漂移；现代语音竞技场采用顺序无关的 <strong>Bradley–Terry（BT）</strong> 极大似然估计。<strong>两系统口算</strong>：$A$ 胜 30 场、$B$ 胜 10 场，解出 $\beta_A-\beta_B=\ln 3\approx 1.10$，按 $400/\ln 10\approx 173.7$ 换算为 400 分制 Elo 分差约 <code>191</code> 分。</p>
+<p>记 $w_{ij}$ 为 $i$ 胜 $j$ 场次、$n_{ij}=w_{ij}+w_{ji}$、$p_{ij}=\operatorname{sigmoid}(\beta_i-\beta_j)$、边权 $a_{ij}=n_{ij}p_{ij}(1-p_{ij})\ge 0$。写出对数似然 $\ell(\boldsymbol{\beta})$、驻点条件、拉普拉斯海森阵 $\mathbf{H}_{\mathrm{BT}}=-\mathbf{L}_{\mathrm{BT}}$ 以及零和约束下的渐近协方差：</p>
+<p id="eq-C-45" class="equation-anchor">$$\begin{aligned}
+\ell(\boldsymbol{\beta}) &= \sum_{i \lt  j}\Bigl(w_{ij}(\beta_i - \beta_j) - n_{ij}\ln\bigl(1 + e^{\beta_i - \beta_j}\bigr)\Bigr), \qquad
+\frac{\partial \ell}{\partial \beta_i} = \sum_{j\ne i}(w_{ij} - n_{ij}p_{ij}) = 0, \\
+\mathbf{v}^\top \mathbf{H}_{\mathrm{BT}} \mathbf{v} &= -\mathbf{v}^\top \mathbf{L}_{\mathrm{BT}} \mathbf{v} = -\sum_{i \lt  j} a_{ij}(v_i - v_j)^2 \le 0, \qquad
+\operatorname{Cov}_{\mathrm{asym}}(\hat{\boldsymbol{\beta}}) = \mathbf{L}_{\mathrm{BT}}^+.
+\end{aligned} \tag{C-45}$$</p>
+<p>式中：$\mathbf{L}_{\mathrm{BT}}$ 为带权对比图拉普拉斯矩阵，$\mathbf{L}_{\mathrm{BT}}^+$ 为其 Moore–Penrose 伪逆。当有向对战图强连通并施加零和约束 $\sum_k\beta_k=0$ 后，负对数似然严格凸且有唯一极大似然解 $\hat{\boldsymbol{\beta}}$。</p>
+<p>渐近分布满足 $\hat{\boldsymbol{\beta}}-\boldsymbol{\beta}^*\xrightarrow{d}\mathcal{N}(\mathbf{0},\mathbf{L}_{\mathrm{BT}}^+)$，两系统实力差 $\hat{\beta}_i-\hat{\beta}_j$ 的渐近方差为 $(\mathbf{e}_i-\mathbf{e}_j)^\top\mathbf{L}_{\mathrm{BT}}^+(\mathbf{e}_i-\mathbf{e}_j)$（即等效图电阻）；换算至 400 分制 Elo 记为 $R_i=R_0+\frac{400}{\ln 10}\hat{\beta}_i$。</p>
+<p>面对先手偏置 $\delta_{\mathrm{pos}}$ 的大模型裁判，强制每对样本正序 $(i,j)$ 与反序 $(j,i)$ 等频评测：令正序胜率为 $p_{i\succ j}^{\mathrm{fwd}}=\operatorname{sigmoid}(\beta_i-\beta_j+\delta_{\mathrm{pos}})$，反序胜率为 $p_{i\succ j}^{\mathrm{rev}}=\operatorname{sigmoid}(\beta_i-\beta_j-\delta_{\mathrm{pos}})$，则正反序对数几率平均精确消去先手偏置：</p>
+<p id="eq-C-46" class="equation-anchor">$$\frac{1}{2}\left(\operatorname{logit} p_{i \succ j}^{\mathrm{fwd}} + \operatorname{logit} p_{i \succ j}^{\mathrm{rev}}\right) = \frac{1}{2}\Bigl[(\beta_i - \beta_j + \delta_{\mathrm{pos}}) + (\beta_i - \beta_j - \delta_{\mathrm{pos}})\Bigr] = \beta_i - \beta_j \tag{C-46}$$</p>
+<p>式中：$\operatorname{logit}(p)=\ln\frac{p}{1-p}$ 为对数几率；联合 MLE 将先手偏置独立吸收进 $\delta_{\mathrm{pos}}$。<strong>失效边界</strong>：InfoNCE 受 $\ln K$ 封顶；FAD 依赖单峰高斯假设；BT 模型在非传递循环或 <code>100%</code> 全胜完全分离时会失真或发散，须分场景建榜并加弱高斯先验。</p>
+<hr />
+<p><a name="sec-c-5"></a></p>
+<h2 id="h2-c-5-球谐函数-wigner-d-mathrm-so-3-等变旋转与高">C.5 球谐函数、Wigner-D $\mathrm{SO}(3)$ 等变旋转与高阶 HOA</h2>
+<p>本节承接 <a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章</a> 回链，共享三维右手坐标系（正前 $+x$、正左 $+y$、正上 $+z$；方位角 $\phi$ 左正、仰角 $\theta_{\mathrm{el}}$ 上正），给出 FOA 核心方程、Wigner-D 旋转群证明、高阶 HOA 与 FuMa→AmbiX 变换。</p>
+<p><a name="sec-c-5-1"></a></p>
+<h3 id="h3-c-5-1-ambix-编码-有功声强与扩散度核心结论">C.5.1 AmbiX 编码、有功声强与扩散度核心结论</h3>
+<p>远场平面波单位来波矢量 $\vec{u}=[\cos\theta_{\mathrm{el}}\cos\phi,\ \cos\theta_{\mathrm{el}}\sin\phi,\ \sin\theta_{\mathrm{el}}]^\top$ 按 AmbiX（ACN/SN3D）编为四通道，并定义有功声强 $\vec{I}_a$、总声能密度 $E$ 与扩散度 $\psi$：</p>
+<p id="eq-C-47" class="equation-anchor">$$\begin{aligned}
+\mathbf{b}_{\mathrm{FOA}}(k,\ell) &= \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix} = \begin{bmatrix} 1 \\ u_y \\ u_z \\ u_x \end{bmatrix} S(k,\ell), \\
+\vec{I}_a(k,\ell) &= \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^*\,\vec{V}\right\}, \qquad E(k,\ell) = \frac{1}{2}\!\left(\lvert W_{\mathrm{FOA}}\rvert^2 + \|\vec{V}\|_2^2\right), \qquad \psi = 1 - \frac{\|\mathbb{E}[\vec{I}_a]\|_2}{\mathbb{E}[E]} \in [0, 1].
+\end{aligned} \tag{C-47}$$</p>
+<p>式中：$W_{\mathrm{FOA}}$ 为零阶全向声压，$\vec{V}=[X,Y,Z]^\top$ 为一阶三轴振速，$S(k,\ell)$ 为声源 STFT 复包络；由 AM-GM 不等式恒有 $\|\vec{I}_a\|_2\le E$，自由场 $\psi=0$、扩散场 $\psi=1$（<code>verify_gate3.py</code> 实测 DOA 误差 <code>3.55e-15 deg</code>）。</p>
+<p><a name="sec-c-5-2"></a></p>
+<h3 id="h3-c-5-2-mathrm-so-3-旋转协变-一阶-高阶-wigner-">C.5.2 $\mathrm{SO}(3)$ 旋转协变、一阶/高阶 Wigner-D 球谐旋转群与 FuMa 变换</h3>
+<p>听者旋转头部 $\mathbf{R}\in\mathrm{SO}(3)$ 时，实球谐基按阶数 $n=0,1,2,\dots$ 分裂为正交的 $(2n+1)$ 维不变子空间，三维旋转仅在同阶内正交混合、零跨阶串扰。<strong>绕 $+z$ 轴逆时针 $90^\circ$ 口算</strong>：正前声源 $\mathbf{b}_{\mathrm{AmbiX}}=[1,0,0,1]^\top$ 旋为正左 $\mathbf{b}'_{\mathrm{AmbiX}}=[1,1,0,0]^\top$，零阶 $W_{\mathrm{FOA}}=1$ 不变，偶极由 $X=1$ 旋至 $Y=1$，总能 $E=1$ 守恒。</p>
+<p>三维旋转下有功声强严格协变且模长守恒；若独立压缩四通道引入相对相移 $\Delta\phi_c$，重建声强按余弦衰减：</p>
+<p id="eq-C-48" class="equation-anchor">$$\vec{I}_a' = \operatorname{Re}\!\left\{W_{\mathrm{FOA}}^* (\mathbf{R}\vec{V})\right\} = \mathbf{R}\,\vec{I}_a, \qquad \|\vec{I}_a'\|_2 = \|\vec{I}_a\|_2, \qquad \hat{I}_{a,c} = \lvert S\rvert^2\, u_c \cos(\Delta\phi_c) \quad (c \in \{x, y, z\}) \tag{C-48}$$</p>
+<p>式中：$\vec{I}_a'$ 为旋转后声强，$\Delta\phi_c$ 为第 $c$ 轴偶极相对 $W_{\mathrm{FOA}}$ 的相位漂移；漂移达 $\pm\pi/2$ 定位归零，超过 $\pi/2$ 镜像翻转，下混为单声道则 $\|\vec{I}_a^{\mathrm{mono}}\|_2=0,\ \psi=1$。</p>
+<p>引入 $3\times 3$ 正交置换阵 $\mathbf{P}_{\mathrm{ACN}}$，其满足 $\mathbf{P}_{\mathrm{ACN}}[X,Y,Z]^\top=[Y,Z,X]^\top$ 且 $\mathbf{P}_{\mathrm{ACN}}^\top\mathbf{P}_{\mathrm{ACN}}=\mathbf{I}_3$，构造一阶 Wigner-D 块 $\mathbf{D}^{(1)}(\mathbf{R})$ 与四通道旋转算子 $\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})$：</p>
+<p id="eq-C-49" class="equation-anchor">$$\begin{aligned}
+\mathbf{P}_{\mathrm{ACN}} &= \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}, \qquad \mathbf{D}^{(1)}(\mathbf{R}) = \mathbf{P}_{\mathrm{ACN}}\,\mathbf{R}\,\mathbf{P}_{\mathrm{ACN}}^\top, \qquad \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \begin{bmatrix} 1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{D}^{(1)}(\mathbf{R}) \end{bmatrix}, \\
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})\,\mathbf{b}_{\mathrm{AmbiX}} &= \begin{bmatrix} W_{\mathrm{FOA}} \\ \mathbf{P}_{\mathrm{ACN}}(\mathbf{R}\vec{V}) \end{bmatrix}, \qquad
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R})^\top \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}) = \mathbf{I}_4, \qquad
+\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2\mathbf{R}_1) = \mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_2)\mathbf{D}_{\mathrm{AmbiX}}(\mathbf{R}_1).
+\end{aligned} \tag{C-49}$$</p>
+<p>式中：$\mathbf{D}^{(1)}(\mathbf{R})$ 为实球谐 1 阶 Wigner-D 阵；第二行同时证毕通道协变、总声能守恒、群同态律及逆旋转等于转置（<code>verify_gate3.py</code> 实测正交、等变与范数误差均 <code>&lt; 5e-16</code>）。</p>
+<p>对 $N$ 阶高阶全景声（HOA）全部 $(N+1)^2$ 个 ACN/SN3D 通道，总旋转算子呈严格块对角形式；传统 FuMa（$[W_{\mathrm{FOA}}/\sqrt{2}, X, Y, Z]^\top$）转 AmbiX 只需左乘 $4\times 4$ 稀疏阵 $\mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}$：</p>
+<p id="eq-C-50" class="equation-anchor">$$\begin{aligned}
+\mathbf{D}_{\mathrm{HOA}}(\mathbf{R}) &= \operatorname{blkdiag}\!\left(1,\; \mathbf{D}^{(1)}(\mathbf{R}),\; \mathbf{D}^{(2)}(\mathbf{R}),\; \dots,\; \mathbf{D}^{(N)}(\mathbf{R})\right), \\
+\mathbf{b}_{\mathrm{AmbiX}} &= \begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix} = \begin{bmatrix} \sqrt{2} & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \\ 0 & 0 & 0 & 1 \\ 0 & 1 & 0 & 0 \end{bmatrix} \begin{bmatrix} W_{\mathrm{FOA}}/\sqrt{2} \\ X \\ Y \\ Z \end{bmatrix} = \mathbf{T}_{\mathrm{FuMa}\to\mathrm{AmbiX}}\,\mathbf{b}_{\mathrm{FuMa}}.
+\end{aligned} \tag{C-50}$$</p>
+<p>式中：高阶块 $\mathbf{D}^{(n)}(\mathbf{R})\in\mathrm{SO}(2n+1)$ 可由 Ivanic–Ruedenberg 递推从一阶块纯实数生成，每阶声能和独立守恒；遗漏 FuMa 变换会令方位偏转 <code>90°</code>、仰角错位且扩散度虚高。</p>
+<figure id="fig-svg_ch23_foa_so3" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_foa_so3.svg" title="点击查看原尺寸图"><img alt="图 C-8：FOA 球谐极性与 SO(3) 旋转等变交换图" src="../figures/svg/svg_ch23_foa_so3.svg" /></a><figcaption>图 C-8：FOA 球谐极性与 SO(3) 旋转等变交换图</figcaption></figure>
+<p><strong>读图 C-8</strong>：左栏展示零阶单极与三偶极破前后混淆；右栏展示 $\mathrm{SO}(3)$ 旋转等变交换图与相移余弦衰减约束。<strong>失效边界</strong>：近场声源、强混响或胶囊 <code>&gt; 4～5 kHz</code> 混叠会令单帧有功声强 DOA 偏折，须加扩散度门控或升 HOA。</p>
+<hr />
+<p><a name="sec-c-6"></a></p>
+<h2 id="h2-c-6-g-g-1-kingman-排队尾延迟-ctmc-轮次与海森迹-">C.6 G/G/1 Kingman 排队尾延迟、CTMC 轮次与海森迹 KKT 异构量化</h2>
+<p>本节承接 <a href="18_full-duplex-16step-webrtc-svad.html">第 18 章</a>、<a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章</a>、<a href="21_voice-agents-frameworks-edge-cases.html">第 21 章</a> 与 <a href="22_streaming-serving-quant-rollback.html">第 22 章</a>，给出排队重载发散、四态轮次 CTMC 与二阶海森 KKT 量化最优分配定理。</p>
+<p><a name="sec-c-6-1"></a></p>
+<h3 id="h3-c-6-1-g-g-1-kingman-重载尾延迟发散-四态-ctmc-">C.6.1 G/G/1 Kingman 重载尾延迟发散、四态 CTMC 与停顿竞争风险</h3>
+<p>对单台实时推理服务台，记到达间隔 $A_n$、服务耗时 $S_n$ 与净增量 $U_n=S_n-A_{n+1}$（利用率 $\rho_{\mathrm{util}}=\lambda\mathbb{E}[S]\lt 1$）。由 Lindley 递推 $W_{n+1}=\max(0, W_n+U_n)$ 与空闲时长 $I_n=\max(0,-(W_n+U_n))$ 的互斥恒等式 $W_{n+1}I_n\equiv 0$，稳态平方取期望并在重载极限 $\rho_{\mathrm{util}}\to 1^-$ 与泊松到达（$c_a^2=1$）双锚点校准后，导出 <strong>Kingman G/G/1 排队上界近似</strong>与 <strong>Little 定律</strong>：</p>
+<p id="eq-C-51" class="equation-anchor">$$\begin{aligned}
+W_{n+1} &= \max\!\bigl(0,\; W_n + S_n - A_{n+1}\bigr), \qquad \mathbb{E}[W] = \frac{\sigma_U^2 + (\mathbb{E}[U])^2 - \mathbb{E}[I^2]}{2\,(1/\lambda - \mathbb{E}[S])}, \\
+W_q^{\mathrm{Kingman}} &\approx \frac{\rho_{\mathrm{util}}}{1 - \rho_{\mathrm{util}}}\cdot\frac{c_a^2 + c_s^2}{2}\cdot\mathbb{E}[S], \qquad L_q = \lambda\, W_q.
+\end{aligned} \tag{C-51}$$</p>
+<p>式中：$W_q$ 为平均排队等待，$c_a^2,c_s^2$ 为到达与服务平方变异系数，$\mathbb{E}[S]$ 为均耗时，$L_q$ 为平均排队长。取 $\mathbb{E}[S]=20\ \mathrm{ms}$：$\rho_{\mathrm{util}}=0.8$ 时 M/M/1 为 <strong><code>80.0 ms</code></strong>、定长 M/D/1 减半至 <strong><code>40.0 ms</code></strong>；$\rho_{\mathrm{util}}$ 由 <code>0.50</code> 升至 <code>0.95</code>，因 $(1-\rho_{\mathrm{util}})^{-1}$ 极点发散，M/M/1 等待由 <code>20 ms</code> 飙至 <code>380 ms</code>（<strong><code>19.0×</code></strong>），突发流量（高 $c_a^2$）进一步引发尾部爆炸。</p>
+<p>在全双工四态空间 $\mathcal{S}=\{\mathrm{SILENCE},\,\mathrm{USER},\,\mathrm{SYSTEM},\,\mathrm{OVERLAP}\}$ 上，转移概率阵由速率生成元 $\mathbf{Q}_{\mathrm{ctmc}}$ 经 Kolmogorov 前向方程决定；用户于 $t=0$ 停顿后，双方风险率 $\lambda_{\mathrm{usr}}(t),\lambda_{\mathrm{sys}}(t)$ 决定沉默存活 $S(t)$ 与系统接管率：</p>
+<p id="eq-C-52" class="equation-anchor">$$\begin{aligned}
+\frac{\mathrm{d}\mathbf{P}(t)}{\mathrm{d}t} &= \mathbf{P}(t)\mathbf{Q}_{\mathrm{ctmc}} \implies \mathbf{P}(t) = \exp(t\mathbf{Q}_{\mathrm{ctmc}}), \qquad
+\mathbf{Q}_{\mathrm{ctmc}} = \begin{bmatrix}
+-3.0 & 1.8 & 1.2 & 0.0 \\
+1.5 & -2.5 & 0.4 & 0.6 \\
+1.2 & 0.3 & -2.3 & 0.8 \\
+0.2 & 3.5 & 1.3 & -5.0
+\end{bmatrix}, \\
+S(t) &= \exp\!\left(-\int_0^t \bigl(\lambda_{\mathrm{usr}}(u) + \lambda_{\mathrm{sys}}(u)\bigr)\,\mathrm{d}u\right), \qquad P(\text{sys wins}) = \int_0^{\infty} \lambda_{\mathrm{sys}}(t)\,S(t)\,\mathrm{d}t.
+\end{aligned} \tag{C-52}$$</p>
+<p>式中：四态生成元（单位 $\mathrm{s}^{-1}$）收敛至唯一平稳分布 <strong><code>[0.2912, 0.3606, 0.2629, 0.0853]</code></strong>（双讲 <code>8.53%</code>，概率守恒与半群误差 <code>&lt; 2e-15</code>）；常速率例 $\lambda_{\mathrm{usr}}=1.2,\ \lambda_{\mathrm{sys}}=2.8\ \mathrm{s}^{-1}$ 给出 <code>250 ms</code> 沉默存活 <code>0.3679</code>、总接管率 <code>0.7000</code> 与窗内接管率 <code>0.4425</code>。</p>
+<figure id="fig-86" class="book-figure"><a class="figure-original" href="../figures/fig86_appc_ctmc_gg1_tail_latency.png" title="点击查看原尺寸图"><img loading="lazy" alt="图86 G/G/1 Kingman 重载尾延迟发散曲线与四态轮次 CTMC 概率演化" src="../figures/fig86_appc_ctmc_gg1_tail_latency.png" /></a><figcaption>图86 G/G/1 Kingman 重载尾延迟发散曲线与四态轮次 CTMC 概率演化</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-86">图 86</a></strong>：左图 <code>(a)</code> 示出 $\rho_{\mathrm{util}}>0.80$ 雪崩区（<code>19.0×</code>）与定长减半收益；右图 <code>(b)</code> 叠加四态 CTMC 演化与沉默存活曲线。</p>
+<p><strong>扩展推导——非齐次 Weibull 停顿风险与 Fenton–Wilkinson 尾延迟卷积（式 C-53）</strong>：采用形状 $k>1$、尺度 $\eta>0$ 的 Weibull 风险率刻画“短换气不接管、长停顿果断接管”；对串联 $M_{\mathrm{hop}}$ 阶段对数正态延迟 $L_m\sim\mathrm{LogNormal}(\mu_m,\sigma_m^2)$，Fenton–Wilkinson 矩匹配速算端到端 $p95$（$z_{0.95}\approx 1.6449$）：</p>
+<p id="eq-C-53" class="equation-anchor">$$\begin{aligned}
+\lambda_{\mathrm{sys}}(t) &= \frac{k}{\eta}\left(\frac{t}{\eta}\right)^{k-1}, \qquad S_{\mathrm{sys}}(t) = \exp\!\left(-\left(\frac{t}{\eta}\right)^{k}\right), \\
+M_1 &= \sum_{m=1}^{M_{\mathrm{hop}}} e^{\mu_m + \sigma_m^2 / 2}, \qquad V_{\mathrm{tot}} = \sum_{m=1}^{M_{\mathrm{hop}}} \bigl(e^{\sigma_m^2} - 1\bigr) e^{2\mu_m + \sigma_m^2}, \\
+\sigma_{\mathrm{eff}}^2 &= \ln\!\left(1 + \frac{V_{\mathrm{tot}}}{M_1^2}\right), \qquad L_{\mathrm{V2V}}^{(p95)} \approx \frac{M_1}{\sqrt{1 + V_{\mathrm{tot}}/M_1^2}}\,\exp\!\left(1.6449\,\sigma_{\mathrm{eff}}\right).
+\end{aligned} \tag{C-53}$$</p>
+<p>式中：$M_1, V_{\mathrm{tot}}$ 为总均值与总方差，$\sigma_{\mathrm{eff}}$ 为等效对数标准差。两阶段中位数 <code>100 / 200 ms</code>（$\sigma=0.4$）手算得 $p95\approx\mathbf{511.2\ \mathrm{ms}}$（仿真 <code>512.1 ms</code>，误差仅 <code>0.9 ms</code>；直接相加两段 $p95$ 会虚高至 <code>579.3 ms</code>）。</p>
+<p><a name="sec-c-6-2"></a></p>
+<h3 id="h3-c-6-2-二阶泰勒海森迹-kkt-异构位宽最优分配与-smoothqu">C.6.2 二阶泰勒海森迹 KKT 异构位宽最优分配与 SmoothQuant 平滑</h3>
+<p>在收敛极小点（$\nabla_{\mathbf{w}_l}\mathcal{L}(\mathbf{w}^*)\approx\mathbf{0}$，$\mathbf{H}_l\succeq\mathbf{0}$）附近作二阶块对角泰勒展开。在 Bennett 高分辨率误差独立假设（$B_l\ge 4$，方差 $\Delta_l^2/12$）下，由迹循环交换律导出期望损失增量；大模型侧则以 Rademacher 探针 $\mathbf{v}\in\{-1,+1\}^{N_l}$ 配合海森向量积无偏估计迹（对对角海森方差精确为零）：</p>
+<p id="eq-C-54" class="equation-anchor">$$\mathbb{E}[\Delta\mathcal{L}_l] = \frac{1}{2}\,\operatorname{Tr}\!\left(\mathbf{H}_l \cdot \frac{\Delta_l^2}{12}\,\mathbf{I}_{N_l}\right) = \frac{\Delta_l^2}{24}\,\operatorname{Tr}(\mathbf{H}_l), \qquad \mathbb{E}_{\mathbf{v}}\!\left[\mathbf{v}^\top \mathbf{H}_l \mathbf{v}\right] = \operatorname{Tr}(\mathbf{H}_l) \tag{C-54}$$</p>
+<p>式中：$\Delta_l\approx R_l 2^{-B_l}$ 为量化步长，$R_l=2x_{\max,l}$ 为动态区间全宽，$\mathbf{H}_l$ 为第 $l$ 层海森阵（鞍点处用 Gauss–Newton/Fisher 替代）；12 维耦合正定海森仿真相对误差仅 <strong><code>0.16%</code></strong>。</p>
+<p>定义总灵敏度 $c_l=\frac{1}{24}\operatorname{Tr}(\mathbf{H}_l)R_l^2$ 与单位参数灵敏度 $\rho_l=c_l/N_l$（$l=1,\dots,L_{\mathrm{lyr}}$ 为层/子系统索引，区分于序列长 $L$）。在平均预算 $\sum_{l=1}^{L_{\mathrm{lyr}}} N_l B_l \le N_{\mathrm{tot}}\bar{B}$ 下最小化严格凸目标 $\sum_{l=1}^{L_{\mathrm{lyr}}} c_l 4^{-B_l}$，构造拉格朗日驻点 $-c_l(\ln 4)4^{-B_l^*}+\nu N_l=0$（二阶导恒正、满足 Slater 条件），解出唯一全局连续最优位宽：</p>
+<p id="eq-C-55" class="equation-anchor">$$4^{-B_l^*} = \frac{\nu}{(\ln 4)\,\rho_l}, \qquad B_l^* = \bar{B} + \frac{1}{2}\log_2\!\left(\frac{\rho_l}{\prod_{m=1}^{L_{\mathrm{lyr}}} \rho_m^{N_m / N_{\mathrm{tot}}}}\right) \tag{C-55}$$</p>
+<p>式中：$B_l^*$ 为连续最优位宽，$L_{\mathrm{lyr}}$ 为参与分配的总层数，$\bar{B}$ 为平均预算，分母为按参数占比加权的灵敏度几何均值。两模块相减得<strong>黄金工程口诀</strong> $B_a^*-B_b^*=\frac{1}{2}\log_2(\rho_a/\rho_b)$——<strong>灵敏度每高 <code>16×</code> 多拨 <code>+2.0 bit</code></strong>，高 <code>4096×</code> 多拨 <code>+6.0 bit</code>。</p>
+<p>按百万参数计，LLM 骨干、音频编码器与声码器末层规模 <code>[7000, 300, 40]</code>、灵敏度 <code>[1, 16, 4096]</code>，平均 <code>6.0 bit</code> 总预算 <strong><code>44,040</code></strong> Mbit。连续 KKT 解 <code>[5.8856, 7.8856, 11.8856]</code> 降损 <strong><code>20.42×</code></strong>，向上舍入 <code>[6, 8, 12]</code> 超预算 <code>840</code> Mbit 不可行；在守住总预算与编码器 $\ge 8\ \mathrm{bit}$ 护栏下得四档可行离散解：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（方案分类 / 位宽（骨干、编码器、声码器末层））"><table>
+<thead>
+<tr>
+<th scope="col">方案分类</th>
+<th scope="col">位宽（骨干、编码器、声码器末层）</th>
+<th scope="col" style="text-align: right;">百万 bit</th>
+<th scope="col" style="text-align: right;">代理损失</th>
+<th scope="col" style="text-align: right;">较均匀降损</th>
+<th scope="col">预算判定与工程定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均匀基线</td>
+<td><code>[6, 6, 6]</code></td>
+<td style="text-align: right;"><code>44,040</code></td>
+<td style="text-align: right;"><code>42.8809</code></td>
+<td style="text-align: right;"><code>1.00×</code></td>
+<td>严格可行（参照基准）</td>
+</tr>
+<tr>
+<td>连续 KKT 最优</td>
+<td><code>[5.8856, 7.8856, 11.8856]</code></td>
+<td style="text-align: right;"><code>44,040</code></td>
+<td style="text-align: right;"><code>2.1001</code></td>
+<td style="text-align: right;"><code>20.42×</code></td>
+<td>连续松弛理论下界</td>
+</tr>
+<tr>
+<td><strong>层内混合（可行解 1）</strong></td>
+<td><strong><code>[5.875, 8, 12]</code></strong></td>
+<td style="text-align: right;"><strong><code>44,005</code></strong></td>
+<td style="text-align: right;"><strong><code>2.4329</code></strong></td>
+<td style="text-align: right;"><strong><code>17.63×</code></strong></td>
+<td>严格可行（骨干 <code>7/8</code> 层 6b + <code>1/8</code> 层 5b）</td>
+</tr>
+<tr>
+<td><strong>推荐整档（可行解 2）</strong></td>
+<td><strong><code>[5, 8, 16]</code></strong></td>
+<td style="text-align: right;"><strong><code>38,040</code></strong></td>
+<td style="text-align: right;"><strong><code>6.9092</code></strong></td>
+<td style="text-align: right;"><strong><code>6.21×</code></strong></td>
+<td>严格可行（原生 <code>5b + INT8 + FP16</code>）</td>
+</tr>
+<tr>
+<td><strong>紧凑整档（可行解 3）</strong></td>
+<td><code>[5, 8, 12]</code></td>
+<td style="text-align: right;"><code>37,880</code></td>
+<td style="text-align: right;"><code>6.9189</code></td>
+<td style="text-align: right;"><code>6.20×</code></td>
+<td>严格可行（需 12-bit 打包）</td>
+</tr>
+<tr>
+<td><strong>通用整档（可行解 4）</strong></td>
+<td><code>[4, 8, 16]</code></td>
+<td style="text-align: right;"><code>31,040</code></td>
+<td style="text-align: right;"><code>27.4170</code></td>
+<td style="text-align: right;"><code>1.56×</code></td>
+<td>严格可行（省 <code>29.5%</code> 显存，<code>W4A16+INT8+FP16</code>）</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-87" class="book-figure"><a class="figure-original" href="../figures/fig87_appc_hessian_quant_sensitivity.png" title="点击查看原尺寸图"><img loading="lazy" alt="图87 逐子系统海森敏感度 KKT 最优位宽分配与重尾离群激活 SQNR 跌落曲线" src="../figures/fig87_appc_hessian_quant_sensitivity.png" /></a><figcaption>图87 逐子系统海森敏感度 KKT 最优位宽分配与重尾离群激活 SQNR 跌落曲线</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-87">图 87</a></strong>：左图 <code>(a)</code> 示出微调骨干至 <code>5.89b</code> 即为编码器与声码器末层腾出高精度预算、降损 <code>20.42×</code>；右图 <code>(b)</code> 示出重尾激活（峰度 <code>34.14</code>）较等方差高斯（<code>2.98</code>）在 4-bit 下 SQNR 骤降 <strong><code>11.23 dB</code></strong>（<code>16.13 → 4.90 dB</code>）。</p>
+<p>面对重尾离群激活，SmoothQuant 对激活与权重同通道分别除以与乘以正因子 $s_j>0$（$\mathbf{S}=\operatorname{diag}(s_1,\dots,s_{d_{\mathrm{in}}})$），保持精确矩阵乘恒等并将量化难度转移至权重侧：</p>
+<p id="eq-C-56" class="equation-anchor">$$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)\bigl(\mathbf{S}\mathbf{W}^\top\bigr) = \widehat{\mathbf{X}}\widehat{\mathbf{W}}^\top, \qquad s_j = \frac{\max_t \lvert X_{t,j}\rvert^{\alpha_{\mathrm{sq}}}}{\max_o \lvert W_{o,j}\rvert^{1 - \alpha_{\mathrm{sq}}}} \tag{C-56}$$</p>
+<p>式中：$\mathbf{X},\mathbf{W}$ 为激活与权重，$\alpha_{\mathrm{sq}}\in[0,1]$ 为迁移强度；取 $\alpha_{\mathrm{sq}}=0.5$ 时由 AM-GM 不等式知 $s_j^*=\sqrt{M_X/M_W}$ 同时最小化两侧峰值之和与最大值（如 $M_X=64, M_W=1 \Rightarrow s_j^*=8$）；任一侧峰值为零时取 $s_j=1$ 跳过。</p>
+<figure id="fig-svg_ch23_smoothquant_migration" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch23_smoothquant_migration.svg" title="点击查看原尺寸图"><img alt="图 C-9：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）" src="../figures/svg/svg_ch23_smoothquant_migration.svg" /></a><figcaption>图 C-9：SmoothQuant 离群通道等价平滑示意图（对角缩放 S⁻¹ / S 把激活单通道尖峰平缓迁移至权重侧）</figcaption></figure>
+<p><strong>读图 C-9</strong>：中栏除 $s_j$ 与乘 $s_j$ 保持 $\mathbf{Y}=\mathbf{X}\mathbf{W}^\top$ 严格恒等，右栏两侧峰值对齐至 <code>8</code> 落入 INT8 安全区。<strong>失效边界</strong>：Kingman 在强突发自相关流量下低估抖动；齐次 CTMC 须由神经时变风险率替代；海森 KKT 在 $B_l\le 2\ \mathrm{bit}$ 跃出局部二次盆时会低估退化，须切入 QAT 并经副语言盲测验收。</p>
+<hr />
+<p><a name="sec-c-7"></a></p>
+<h2 id="h2-c-7-全书高阶数学全景统一-零-gpu-核验台账与附录-c-进阶习题">C.7 全书高阶数学全景统一、零 GPU 核验台账与附录 C 进阶习题</h2>
+<p>全书高阶方程汇入三条主线：三维位置与球谐空间中的正交相位守恒（§C.3.1 + §C.5）；信息瓶颈下的量化、互信息下界、概率流与离散扩散（§C.2 + §C.4）；在线交互与生产服务中的离策策略梯度、定长状态空间、正交安全转向、排队随机过程与二阶曲率资源分配（§C.1 + §C.3.2–§C.3.3 + §C.6）。</p>
+<figure id="fig-142" class="book-figure"><a class="figure-original" href="../figures/fig142_concept_gate3_math_unification.png" title="点击查看原尺寸图"><img loading="lazy" alt="图142 关卡 3 六大进阶数学分支与全书核心工程与前沿章节的统一理论映射" src="../figures/fig142_concept_gate3_math_unification.png" /></a><figcaption>图142 关卡 3 六大进阶数学分支与全书核心工程与前沿章节的统一理论映射</figcaption></figure>
+<p><strong>读<a class="fig-ref" href="#fig-142">图 142</a></strong>：底栏列出基础数学地基，中层六大工具箱直连顶层核心工程与前沿专章，并融合 <code>C-N1</code>～<code>C-N6</code> 六大新定理形成全书统一证明底座。</p>
+<h3 id="h3-c-7-1-全量零-gpu-数值核验与退化边界总台账">C.7.1 全量零 GPU 数值核验与退化边界总台账</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（证明模块 / 定理 / 核心验证对象）"><table>
+<thead>
+<tr>
+<th scope="col">证明模块 / 定理</th>
+<th scope="col">核心验证对象</th>
+<th scope="col">零 GPU 实跑关键读数</th>
+<th scope="col">必跑退化极限自检</th>
+<th scope="col">承接主章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>§C.1 基础 + <code>C-N3</code></strong></td>
+<td>基线/PPO/DPO/$k_3$/GSPO/DiffRO + 三分布截断 IS</td>
+<td>$k_3$ 降噪 <code>62.5×</code>；GSPO 降 <code>249.5×</code>；<code>C-N3</code> 降 MSE <code>45×</code></td>
+<td>$C_{\mathrm{is}}\to\infty$ 无偏；$w_{\mathrm{stale}}\equiv 1$ 退化双分布</td>
+<td>Ch 24–26</td>
+</tr>
+<tr>
+<td><strong>§C.2 基础 + <code>C-N4</code></strong></td>
+<td>吸收态 ELBO 奇点相消 + VRPO 对偶与琴生收敛</td>
+<td>ELBO 误差 <code>0.0012</code>；VRPO 降噪 <code>12,475×</code> / 实测 <code>5.94×</code>、消偏 <code>6.4×</code></td>
+<td>$\tau_{\mathrm{mask}}\cdot(1/\tau_{\mathrm{mask}})=1$；偶对称 $h$ 致 $\rho=+1$</td>
+<td>Ch 35</td>
+</tr>
+<tr>
+<td><strong>§C.2.3 · <code>C-N6</code></strong></td>
+<td>1D 对称双峰 OT-CFM 闭式解与 Heun 二阶误差</td>
+<td><code>u0_at_zero = 0.0</code>；$x'=2\tau$ Heun <code>0.0</code>；4/8/16 NFE 领先 <code>1.94–2.54×</code></td>
+<td>$\sigma_1=0$ 双狄拉克极限；$x=0$ 奇对称归零</td>
+<td>Ch 35</td>
+</tr>
+<tr>
+<td><strong>§C.3.1 · <code>C-N1</code></strong></td>
+<td>3D 交错 TMRoPE 相位非混叠时长与正交平移</td>
+<td>连续 <code>6.4046 s</code> vs 交错 <code>108.19–112.52 h</code>（<code>6.32e4×</code>）；1D 退化 <code>0.0</code></td>
+<td>纯音频对角退化为满容量 1D RoPE</td>
+<td>Ch 12</td>
+</tr>
+<tr>
+<td><strong>§C.3.2 · <code>C-N2</code></strong></td>
+<td>Gated DeltaNet 广义 Householder 谱界与 WY 等价</td>
+<td>斜键回读 <code>10.0</code>；WY 输出差 <code>1.33e-15</code>、终态差 <code>2.22e-16</code></td>
+<td>$\beta_t=1$ 净擦除；$\beta_t=2$ Householder 反射</td>
+<td>Ch 12</td>
+</tr>
+<tr>
+<td><strong>§C.3.3 · <code>C-N5</code></strong></td>
+<td>SARSteer SVD 正交投影零良性漂移与秩边界</td>
+<td>3D 得 <code>[0, 1, 0]</code>；$d=64,r=12$ 正交误差 <code>4.56e-17</code>、漂移 <code>4.97e-16</code></td>
+<td>$r=0$ 回归朴素转向；$r=d$ 时 $\mathbf{P}_\perp=\mathbf{0}$</td>
+<td>Ch 16</td>
+</tr>
+<tr>
+<td><strong>§C.4 对比与评测</strong></td>
+<td>InfoNCE 下界、PSD FAD、<code>SIM-r</code> 共偏与 BT-Elo</td>
+<td>逼近 <code>1.28 nats</code>；对角 FAD 精确 <code>2</code>；秩亏 <code>n=5&lt;d=12</code> 有限实值</td>
+<td>$\beta_{\mathrm{col}}=0\Rightarrow\mathrm{SIM\text{-}r}=\mathrm{SIM\text{-}o}$；双序消 $\delta_{\mathrm{pos}}$</td>
+<td>Ch 23、31、34、36</td>
+</tr>
+<tr>
+<td><strong>§C.5 空间与旋转</strong></td>
+<td>FOA 有功声强、Wigner-D $\mathrm{SO}(3)$ 与高阶 HOA</td>
+<td>DOA 误差 <code>3.55e-15 deg</code>；自由/扩散场 $\psi=0/1$；旋转误差 <code>&lt; 5e-16</code></td>
+<td>单声道下混声强归零、$\psi=1$</td>
+<td>Ch 37</td>
+</tr>
+<tr>
+<td><strong>§C.6 排队与量化</strong></td>
+<td>Kingman 尾延迟、四态 CTMC 与海森 KKT/SmoothQuant</td>
+<td>M/M/1 <code>80 ms</code> vs M/D/1 <code>40 ms</code>；海森误差 <code>0.16%</code>；KKT 降损 <code>20.42×</code></td>
+<td>$c_s^2=0$ 还原 M/D/1；等灵敏度退化均匀位宽</td>
+<td>Ch 18–19、21–22</td>
+</tr>
+</tbody>
+</table></div>
+<p><a name="sec-c-7-2"></a></p>
+<h3 id="h3-c-7-2-附录-c-进阶习题题干-e38-01-e38-06">C.7.2 附录 C 进阶习题题干（E38-01 ～ E38-06）</h3>
+<blockquote>
+<p>以下为附录 C 全部 6 道进阶证明与数值核验题干；完整分步解答与非循环机器断言物理隔离于独立习题册 <a href="ex38_appendix-advanced-math.html#e38-01"><code>ex38_appendix-advanced-math.md</code></a>。</p>
+</blockquote>
+<p><a id="q-e38-01"></a></p>
+<ol>
+<li><strong><code>E38-01</code>（PPO 不对称截断与三分布异步离策 · §C.1 / <code>C-N3</code>）</strong>：（1）在 $\varepsilon_{\mathrm{clip}}=0.2$ 下，某音频 Token 优势 $\hat{A}_t=+1.5$、比率 $\rho_t=0.65$，按<a class="eq-ref" href="#eq-C-3">式 (C-3)</a> 判定梯度是否锁零；（2）对 $\pi_{\mathrm{beh}}=[0.99,0.01]$、$\pi_{\mathrm{old}}=[0.95,0.05]$、$\pi_\theta=[0.90,0.10]$（$g=[1,1]$），按式 <a class="eq-ref" href="#eq-C-11">(C-11)</a>～<a class="eq-ref" href="#eq-C-13">(C-13)</a> 计算未截断与 $C_{\mathrm{is}}=2.0$ 截断后的偏差、方差与单样本 MSE。解答见 <a href="ex38_appendix-advanced-math.html#e38-01"><code>E38-01</code></a>。</li>
+</ol>
+<p><a id="q-e38-02"></a></p>
+<ol start="2">
+<li><strong><code>E38-02</code>（吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM · §C.2 / <code>C-N4</code> / <code>C-N6</code>）</strong>：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下，依据<a class="eq-ref" href="#eq-C-18">式 (C-18)</a> 证明发散权重 $1/\tau_{\mathrm{mask}}$ 为何不致积分发散；（2）构造关于 $\tau_{\mathrm{rev}}=0.5$ 偶对称函数验证对偶采样 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2,\ \sigma_0=1,\ \sigma_1=0$，按<a class="eq-ref" href="#eq-C-24">式 (C-24)</a> 算 $(\tau=0.5, x=0.5)$ 处边缘速度，并证 $x'(\tau)=2\tau$ 上单步 Heun 误差为零。解答见 <a href="ex38_appendix-advanced-math.html#e38-02"><code>E38-02</code></a>。</li>
+</ol>
+<p><a id="q-e38-03"></a></p>
+<ol start="3">
+<li><strong><code>E38-03</code>（3D 交错 TMRoPE、DeltaNet 谱界与 SARSteer · §C.3 / <code>C-N1</code> / <code>C-N2</code> / <code>C-N5</code>）</strong>：（1）在 $\theta_{\mathrm{base}}=10^6,d_k=128$ 下按<a class="eq-ref" href="#eq-C-29">式 (C-29)</a> 复算连续 <code>[16,24,24]</code>（<code>25 Hz</code>）与交错 <code>[24,20,20]</code>（<code>12.5 Hz</code>）时长比，解释纯音频为何不受 <code>6.40 s</code> 限制；（2）对 $\|\mathbf{k}_t\|_2=2,\ \alpha_t=1,\ \beta_t=1.5$ 按<a class="eq-ref" href="#eq-C-31">式 (C-31)</a> 判别稳定性；（3）对 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top,\ \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 按式 <a class="eq-ref" href="#eq-C-37">(C-37)</a>～<a class="eq-ref" href="#eq-C-38">(C-38)</a> 求最优单位转向向量与保留比。解答见 <a href="ex38_appendix-advanced-math.html#e38-03"><code>E38-03</code></a>。</li>
+</ol>
+<p><a id="q-e38-04"></a></p>
+<ol start="4">
+<li><strong><code>E38-04</code>（InfoNCE 天花板、PSD FAD 与 BT-Elo 去偏 · §C.4）</strong>：（1）真实互信息 $I(A;T)=5.0\ \mathrm{nats}$、$K=32$ 时，按<a class="eq-ref" href="#eq-C-39">式 (C-39)</a> 求 InfoNCE 下界天花板及触及真值的最小候选数 $K_{\min}$；（2）手算同均值对角高斯 $\boldsymbol{\Sigma}_r=\operatorname{diag}(4,1),\ \boldsymbol{\Sigma}_g=\operatorname{diag}(1,4)$ 的精确 FAD；（3）按<a class="eq-ref" href="#eq-C-46">式 (C-46)</a> 证明对称双序互换如何消去先手偏置 $\delta_{\mathrm{pos}}$。解答见 <a href="ex38_appendix-advanced-math.html#e38-04"><code>E38-04</code></a>。</li>
+</ol>
+<p><a id="q-e38-05"></a></p>
+<ol start="5">
+<li><strong><code>E38-05</code>（FOA 非保相镜像反转与 Wigner-D 旋转守恒 · §C.5）</strong>：（1）若独立压缩在 $X$ 轴相对 $W_{\mathrm{FOA}}$ 引入 $120^\circ$ 相位滞后，按<a class="eq-ref" href="#eq-C-48">式 (C-48)</a> 判断正前声源重建后的定位方向与幅值衰减；（2）按<a class="eq-ref" href="#eq-C-49">式 (C-49)</a> 验证绕 $+z$ 轴逆时针旋转 $90^\circ$ 的一阶 Wigner-D 阵作用于 $[1,0,0,1]^\top$ 后的通道结果与能量守恒。解答见 <a href="ex38_appendix-advanced-math.html#e38-05"><code>E38-05</code></a>。</li>
+</ol>
+<p><a id="q-e38-06"></a></p>
+<ol start="6">
+<li><strong><code>E38-06</code>（Kingman 排队定长减半与海森 KKT / SmoothQuant · §C.6）</strong>：（1）$\mathbb{E}[S]=20\ \mathrm{ms}$、$c_a^2=1$、$\rho_{\mathrm{util}}=0.75$ 时，启用 CUDA Graph 将 $c_s^2$ 由 <code>1</code> 压至 <code>0</code>，按<a class="eq-ref" href="#eq-C-51">式 (C-51)</a> 算平均排队等待 $W_q$ 降幅；（2）若编码器单位海森灵敏度比主干高 <code>256×</code>，按<a class="eq-ref" href="#eq-C-55">式 (C-55)</a> 算应多拨比特数；（3）若 $M_X=64, M_W=1$，按<a class="eq-ref" href="#eq-C-56">式 (C-56)</a> 求 SmoothQuant 最优 $s_j^*$ 与均衡峰值。解答见 <a href="ex38_appendix-advanced-math.html#e38-06"><code>E38-06</code></a>。</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="39_appendix-triage-and-review.html">← 附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a><span></span></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

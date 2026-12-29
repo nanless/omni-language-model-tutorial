@@ -37,6 +37,43 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.manifest_utils import is_v3_active
+
+IS_V3_ACTIVE = is_v3_active()
+
+V3_HB07_LOCKED_H2_ZH = [
+    "1. 总览、五营串联架构与硬件分级",
+    "2. 五大实战营总控入口、实麦原型与实跑验收",
+    "3. 两大核心工程暗坑解析与六级排障速查",
+    "4. 毕业验收量表、反思自检与 `CAP-01..16` 大题总索引",
+    "延伸与关联导航",
+]
+V3_HB07_LOCKED_H2_EN = [
+    "1. Overview, Five-Workshop Topology and Hardware Tiers",
+    "2. Five Workshops, Live-Mic Prototype and Verified Baselines",
+    "3. Two Critical Engineering Pitfalls and Six-Layer Triage Map",
+    "4. Capstone Grading Rubric, Reflection and `CAP-01..16` Index",
+    "Further Navigation",
+]
+V3_HB05_LOCKED_H2_ZH = [
+    "1. 学习者起步：30 分钟实操路线与统一 CLI 速查卡（`[A-一手源码核验]`）",
+    "2. 全书 v3.0 全部 38 册独立题解（420 题）、16 道大题与纯 NumPy 内核总表（`[A-一手源码核验]`）",
+    "3. 全书 18 套真实母源确定性对照音频（112 段 WAV）与 `--guide` 盲听导览（`[A-一手源码核验]`）",
+    "4. 随仓音频库：162 段 WAV（Audio Pack v2 + 母源 + 切片 + 章级对照）与 120 段共享增益 Opus 真声库（`[A-一手源码核验]`）",
+    "5. 18 枚免安装离线交互浏览器工具（6 个综合实验室 + 12 枚分章微仿真器）与校验指南（`[A-一手源码核验]` / `[C-隔离环境复现配方]`）",
+    "6. 维护者参考：`io_contracts.py` 安全契约与全仓 CI 校验（`[A-一手源码核验]`）",
+    "延伸与关联导航",
+]
+V3_HB05_LOCKED_H2_EN = [
+    "1. Learner Onboarding: 30-Minute Route and Unified CLI Card (`[A-Source Verified]`)",
+    "2. Canonical v3.0 Map: All 38 Standalone Workbooks (420 Exercises), 16 Capstones and Pure-NumPy Kernels (`[A-Source Verified]`)",
+    "3. All 18 Real-Source Deterministic Contrastive Audio Suites (112 WAVs) and `--guide` Audition (`[A-Source Verified]`)",
+    "4. Bundled Audio Library: 162 WAVs (Audio Pack v2, Masters, Excerpts, Suites) and 120 Shared-Gain Opus Clips (`[A-Source Verified]`)",
+    "5. 18 Zero-Install Offline Interactive Browser Tools (6 Full Labs + 12 Micro-Simulators) and Verification Guide (`[A-Source Verified]` / `[C-Isolated GPU Recipe]`)",
+    "6. Maintainer Reference: `io_contracts.py` Safety Contracts and Repo-Wide CI (`[A-Source Verified]`)",
+    "Further Navigation",
+]
+
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
 FORBIDDEN_ZH_CALQUES = (
     "词元",
@@ -308,10 +345,14 @@ class TestHB07AndHB05BeginnerGuideParity(unittest.TestCase):
     """Locked H2s, roadmap, rubric, bilingual hygiene, and HTML <ol start='2'> parity."""
 
     def test_hb07_locked_h2s_roadmap_rubric_and_hygiene(self) -> None:
-        readings = json.loads((ROOT / "reports/bilingual_readings.json").read_text(encoding="utf-8"))
-        locked = readings["sections"]["codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md"]
-        expected_zh = [item["zh"] for item in locked]
-        expected_en = [item["en"] for item in locked]
+        if IS_V3_ACTIVE:
+            expected_zh = V3_HB07_LOCKED_H2_ZH
+            expected_en = V3_HB07_LOCKED_H2_EN
+        else:
+            readings = json.loads((ROOT / "reports/bilingual_readings.json").read_text(encoding="utf-8"))
+            locked = readings["sections"]["codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md"]
+            expected_zh = [item["zh"] for item in locked]
+            expected_en = [item["en"] for item in locked]
 
         zh_text = (ROOT / "codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md").read_text(
             encoding="utf-8"
@@ -328,16 +369,26 @@ class TestHB07AndHB05BeginnerGuideParity(unittest.TestCase):
         for calque in FORBIDDEN_ZH_CALQUES:
             self.assertNotIn(calque, zh_text, f"HB-07 ZH contains forbidden calque: {calque}")
 
+        ws_entries = [
+            "workshops/01_voice_agent_duplex/src/rollback.py",
+            "workshops/01_voice_agent_duplex/src/duplex_pipeline.py",
+            "workshops/01_voice_agent_duplex/src/run_agent.py",
+            "workshops/02_codec_eval_and_redlines/src/run_eval_suite.py",
+            "workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py",
+            "workshops/04_streaming_edge_and_safety/src/run_edge_gate.py",
+        ]
+        if IS_V3_ACTIVE:
+            ws_entries.extend(
+                [
+                    "workshops/05_thinker_rl_and_safety/src/packing_and_masking.py",
+                    "workshops/05_thinker_rl_and_safety/src/rlvr_and_duplexpo.py",
+                    "workshops/05_thinker_rl_and_safety/src/sarsteer_and_redteam.py",
+                    "workshops/05_thinker_rl_and_safety/src/run_thinker_rl_safety.py",
+                ]
+            )
         for label, text in (("HB-07 ZH", zh_text), ("HB-07 EN", en_text)):
-            # v2.0 HB-07 delegates runnable workshop code to standalone workshops/01..04/ source packages
-            for ws_rel in (
-                "workshops/01_voice_agent_duplex/src/rollback.py",
-                "workshops/01_voice_agent_duplex/src/duplex_pipeline.py",
-                "workshops/01_voice_agent_duplex/src/run_agent.py",
-                "workshops/02_codec_eval_and_redlines/src/run_eval_suite.py",
-                "workshops/03_omni_sft_data_and_lora/src/run_sft_workflow.py",
-                "workshops/04_streaming_edge_and_safety/src/run_edge_gate.py",
-            ):
+            # HB-07 delegates runnable workshop code to standalone workshops/01..05/ source packages
+            for ws_rel in ws_entries:
                 self.assertIn(ws_rel, text, f"{label} missing workshop entrypoint link {ws_rel}")
                 ws_path = ROOT / ws_rel
                 self.assertTrue(ws_path.is_file(), f"Missing workshop source file {ws_rel}")
@@ -348,12 +399,18 @@ class TestHB07AndHB05BeginnerGuideParity(unittest.TestCase):
                     self.assertLessEqual(cols, 7, f"{label} table exceeds 7 columns ({cols}): {line[:60]}")
 
     def test_hb05_locked_h2s_and_rendered_ol_start(self) -> None:
-        readings = json.loads((ROOT / "reports/bilingual_readings.json").read_text(encoding="utf-8"))
-        locked = readings["sections"]["codes/chapters/ch00/research/05_exercises_audio_and_labs.md"]
+        if IS_V3_ACTIVE:
+            expected_zh = V3_HB05_LOCKED_H2_ZH
+            expected_en = V3_HB05_LOCKED_H2_EN
+        else:
+            readings = json.loads((ROOT / "reports/bilingual_readings.json").read_text(encoding="utf-8"))
+            locked = readings["sections"]["codes/chapters/ch00/research/05_exercises_audio_and_labs.md"]
+            expected_zh = [item["zh"] for item in locked]
+            expected_en = [item["en"] for item in locked]
         zh_text = (ROOT / "codes/chapters/ch00/research/05_exercises_audio_and_labs.md").read_text(encoding="utf-8")
         en_text = (ROOT / "codes/chapters/ch00/research_en/05_exercises_audio_and_labs.md").read_text(encoding="utf-8")
-        self.assertEqual(_extract_h2s(zh_text), [item["zh"] for item in locked])
-        self.assertEqual(_extract_h2s(en_text), [item["en"] for item in locked])
+        self.assertEqual(_extract_h2s(zh_text), expected_zh)
+        self.assertEqual(_extract_h2s(en_text), expected_en)
         en_body = "\n".join(ln for ln in en_text.splitlines() if not ln.startswith("🌐"))
         self.assertIsNone(CJK_RE.search(en_body), "HB-05 EN must contain 0 CJK characters")
         for calque in FORBIDDEN_ZH_CALQUES:

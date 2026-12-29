@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html" class="active">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-symbols">Core Chapter Symbols</a></li>
+<li><a href="#sec-11-1">11.1 The Data-Processing Inequality (DPI) and Quantitative Text-Funnel Loss</a></li>
+<li><a href="#sec-11-1-1">11.1.1 Why Generation-0 Intuition Fails: Zero WER Does Not Equal Zero Information Loss</a></li>
+<li><a href="#sec-11-1-2">11.1.2 Full Data-Processing Inequality (DPI) Derivation and Synthetic-Channel Scope</a></li>
+<li><a href="#sec-11-2">11.2 Four-Dimensional Vocal Fingerprints, Speaker Debiasing, and Sarcasm Hijacking</a></li>
+<li><a href="#sec-11-2-1">11.2.1 Four Physical Axes of Paralinguistic Fingerprints</a></li>
+<li><a href="#sec-11-2-2">11.2.2 Speaker-Level $z$-Score Normalization (z-norm): Eliminating Cross-Gender Bias in 20 Seconds</a></li>
+<li><a href="#sec-11-2-3">11.2.3 Textual Hijacking Threshold on Sarcasm and toy13 Verification</a></li>
+<li><a href="#sec-11-3">11.3 Core Emotion and Paralinguistic Stacks: emotion2vec, SECap, Emotion-LLaMA, and SD-Eval</a></li>
+<li><a href="#sec-11-3-1">11.3.1 emotion2vec: 50 Hz Dual-Granularity Utterance-Plus-Frame Self-Distillation</a></li>
+<li><a href="#sec-11-3-2">11.3.2 SECap: Cutting Lexical Shortcuts via the CLUB Mutual-Information Upper Bound</a></li>
+<li><a href="#sec-11-3-3">11.3.3 Multimodal Affect Reasoning: Emotion-LLaMA v1/v2, Omni-Emotion, and Corpus Boundaries</a></li>
+<li><a href="#sec-11-3-4">11.3.4 SD-Eval Four-Axis Dialogue Benchmark and UA / WA / CCC Guardrails</a></li>
+<li><a href="#sec-11-4">11.4 Four-Track Auditory Scene Analysis (ASA) and Scene-Graph Construction</a></li>
+<li><a href="#sec-11-4-1">11.4.1 Formal Four-Track Auditory Scene Graph (ASG) and Cross-Track Time Binding</a></li>
+<li><a href="#sec-11-4-2">11.4.2 Two 8-Second Multi-Track Walkthroughs Under Real Acoustic Conflict</a></li>
+<li><a href="#sec-11-4-3">11.4.3 Diagnostic Table of Six High-Frequency Paralinguistic and ASA Failure Profiles</a></li>
+<li><a href="#sec-11-5">11.5 Interactive Micro-Simulator, Failure Boundaries, and Practice Exercises</a></li>
+<li><a href="#sec-11-5-1">11.5.1 Dual-Track Practice with Sim-17 and toy13</a></li>
+<li><a href="#sec-11-5-2">11.5.2 Master Summary of Falsifiable Failure Boundaries and Remedies</a></li>
+<li><a href="#sec-11-5-3">11.5.3 Core Practice Exercises (E11-01 to E11-05)</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/11_paralinguistics-emotion-asa.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</span>
+      <span class="lang-pill">
+        <a href="../site/11_paralinguistics-emotion-asa.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</h1>
+<blockquote>
+<p><strong>Vol.2 Core Paralinguistics Chapter and Skip-to-Delta Navigation</strong>: Building on Chapter 10's general soundscape and music encoders, this chapter narrows focus back to the human voice inside multi-source acoustic scenes. It serves as the primary reference for the <strong>Data-Processing Inequality (DPI) information-funnel derivation (§11.1)</strong>, <strong>four-dimensional paralinguistic fingerprints and speaker-level z-norm calibration (§11.2)</strong>, <strong>disentangled emotion and multimodal reasoning stacks <code>emotion2vec / SECap / Emotion-LLaMA / SD-Eval</code> (§11.3)</strong>, and <strong>four-track multi-talker Auditory Scene Analysis (ASA, §11.4)</strong>.</p>
+<ul>
+<li><strong>ASR and Text-NLP Fast Track</strong>: Skim the basic entropy definitions in §11.1.1, then focus on the <code>[Synthetic Teaching Example · 25% Sarcasm Binary Symmetric Channel]</code> showing <code>81.13%</code> intent-information loss and the <code>4×</code> noisy-channel gap (§11.1.2), the textual hijacking threshold $\alpha^*$ (§11.2.3), and how <code>SECap</code> uses the CLUB mutual-information upper bound to block lexical shortcuts (§11.3.2).</li>
+<li><strong>Multimodal LLM Fast Track</strong>: Focus on speaker-level $z$-score normalization eliminating cross-gender pitch bias (§11.2.2), the strict <code>SD-Eval</code> split boundary (<code>7,303</code> utterances / <code>8.76 h</code> test vs training set, §11.3.4), and how a four-track Auditory Scene Graph prevents cascaded misattribution in crowded rooms (§11.4).</li>
+<li><strong>Reading Budget</strong>: Quick scan <strong>18 min</strong> | Close read and mental checks <strong>50 min</strong> | Listening to 7 real clips, running <code>toy13</code>, and exploring <code>Sim-17</code> <strong>20 min</strong>.</li>
+</ul>
+</blockquote>
+<p>Chapter 10 taught an auditory front-end to recognize sirens, rainfall, piano harmony, and dog barks. Yet even inside a dead-quiet studio with zero background noise and <code>0.0%</code> ASR word error rate, plain text transcripts still strip away the decisive subtext of everyday speech. The exact same words—"Sure, you did a truly great job!"—signal genuine praise when spoken crisply with rising pitch, yet convey cold sarcasm when preceded by a quiet sigh and a flat drawl. Ask "Is it safe to walk outside right now?" during thunderous rain, and a text-only assistant gives reckless advice. This chapter answers four linked questions: <strong>how to quantify text-funnel information loss rigorously via information theory, how to extract and debias vocal fingerprints across speakers, how to stop emotion models from cheating on literal words, and how to assemble a four-track Auditory Scene Graph binding who spoke, what they said, how they felt, and what happened around them.</strong></p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Full Emotion and Dialogue Protocols in Vol.5 Evaluation Chapter)</strong></p>
+<ul>
+<li><strong>Discrete Emotion Classification</strong>: Corpora are heavily skewed toward neutral speech, so micro-averaged weighted accuracy <code>WA</code> ($\uparrow$) inflates scores artificially; always co-report macro-averaged unweighted recall <code>UA</code> ($\uparrow$) and <code>Macro-F1</code> ($\uparrow$).</li>
+<li><strong>Continuous Affect Dimensions</strong>: For Valence, Arousal, and Dominance, evaluate with Concordance Correlation Coefficient <code>CCC</code> ($\uparrow$), which penalizes both weak correlation and mean/scale bias—never substitute plain Pearson correlation.</li>
+<li><strong>Broad Paralinguistics and Scene Binding</strong>: <code>SD-Eval</code> (<code>arXiv:2406.13340</code>) tests pragmatic dialogue across emotion, accent, age, and environment (strictly <code>7,303</code> test utterances / <code>8.76 h</code>). Multi-track ASA evaluates causal alignment between vocal shifts and background events via cross-track overlap <code>IoU_ovl</code> ($\uparrow$).</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-symbols">Core Chapter Symbols</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Y,\ X,\ \hat{W},\ H_2(p)$</td>
+<td>True communicative intent, full waveform, text transcript, and binary Shannon entropy</td>
+<td>§11.1.2</td>
+</tr>
+<tr>
+<td>$p_{\mathrm{irony}},\ \epsilon_a,\ \epsilon_w$</td>
+<td>Synthetic sarcasm prior, acoustic classifier error rate, and ASR flip error rate</td>
+<td>§11.1.2</td>
+</tr>
+<tr>
+<td>$\mathrm{Jitter}_{\mathrm{rel}},\ \mathrm{Shimmer}_{\mathrm{rel}},\ \mathrm{HFR}$</td>
+<td>Relative pitch perturbation, relative amplitude perturbation, and <code>4–8 kHz</code> breathiness ratio</td>
+<td>§11.2.1</td>
+</tr>
+<tr>
+<td>$z_s(x),\ \mu_s,\ \sigma_s,\ \alpha^*$</td>
+<td>Speaker-level z-norm score, speaker baseline mean/std, and textual hijacking threshold</td>
+<td>§11.2.2</td>
+</tr>
+<tr>
+<td>$\mathcal{L}_{\mathrm{utt}},\ \mathcal{L}_{\mathrm{frame}},\ \hat{I}_{\mathrm{CLUB}}$</td>
+<td><code>emotion2vec</code> utterance/frame losses and <code>SECap</code> CLUB mutual-information upper bound</td>
+<td>§11.3.1</td>
+</tr>
+<tr>
+<td>$\mathcal{G}_{\mathrm{ASA}},\ \mathrm{IoU}_{\mathrm{ovl}}$</td>
+<td>Four-track Auditory Scene Graph (speakers/utterances/events/causes) and cross-track overlap</td>
+<td>§11.4.1</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-11-1">11.1 The Data-Processing Inequality (DPI) and Quantitative Text-Funnel Loss</h2>
+<p>Before deriving equations, build direct auditory evidence first. Below are seven real paralinguistic clips from the bundled benchmark <code>rb_t4</code> (<code>48 kHz</code> mono Opus, strictly sharing <code>export_gain = 0.83032</code>), paired later in §11.2.3 with same-speaker sarcasm contrasts from Audio Pack v2 (<code>16 kHz</code> WAV, shared <code>export_gain = 1.007</code>). Listen closely: <code>rb_t4_01</code> and <code>rb_t4_02</code> span nearly a <code>6×</code> pitch-range shift, <code>rb_t4_03</code> and <code>rb_t4_04</code> flip meaning via drawl and focus stress alone, and real laughter and coughing in <code>rb_t4_06</code> and <code>rb_t4_07</code> vanish from standard transcripts.</p>
+<blockquote>
+<p><strong>Blind-Listening Panel: Seven Real Clips Across Four Paralinguistic Axes and Non-Verbal Vocalizations (<code>rb_t4</code>, Shared <code>export_gain = 0.83032</code>; Lower Volume Before Playback)</strong></p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Audio Track (48 kHz Opus) / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Audio Track (<code>48 kHz</code> Opus)</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col">Acoustic Content and License Source</th>
+<th scope="col">Core Paralinguistic Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_01.ogg">rb_t4_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_01.ogg" src="../assets/audio/real_bench/part1/rb_t4_01.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.59 s</code></td>
+<td>Calm, flat neutral narration (<code>Public Domain Mark 1.0</code>)</td>
+<td>Narrow pitch spread (<code>f0 IQR</code> just <code>13.8 Hz</code>) with restrained intonation</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_02.ogg">rb_t4_02.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_02.ogg" src="../assets/audio/real_bench/part1/rb_t4_02.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.13 s</code></td>
+<td>High-arousal expressive excitement (<code>Public Domain Mark 1.0</code>)</td>
+<td><code>f0 IQR</code> jumps to <code>81.5 Hz</code> (nearly <code>6×</code> wider) with sharp arousal swings</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_03.ogg">rb_t4_03.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_03.ogg" src="../assets/audio/real_bench/part1/rb_t4_03.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>5.31 s</code></td>
+<td>Lengthened low-falling sarcastic prosody (<code>Public Domain Mark 1.0</code>)</td>
+<td><code>0.78×</code> slowed final drawl and pitch drop invisible in plain text</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_04.ogg">rb_t4_04.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_04.ogg" src="../assets/audio/real_bench/part1/rb_t4_04.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.71 s</code></td>
+<td>Identical wording with early vs late focus stress (<code>Public Domain Mark 1.0</code>)</td>
+<td>Zero word change; stress energy and duration alone flip logical emphasis</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_05.ogg">rb_t4_05.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_05.ogg" src="../assets/audio/real_bench/part1/rb_t4_05.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.65 s</code></td>
+<td>Natural mid-utterance pauses and breaths (<code>Public Domain Mark 1.0</code>)</td>
+<td>Clear inhalations and pause gaps signaling hesitation and turn yielding</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_06.ogg">rb_t4_06.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_06.ogg" src="../assets/audio/real_bench/part1/rb_t4_06.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.21 s</code></td>
+<td>Real human laughter event (ESC-50, <code>CC0-1.0</code>)</td>
+<td>Bursty non-verbal vocalization routinely dropped or mangled by ASR</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_07.ogg">rb_t4_07.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_07.ogg" src="../assets/audio/real_bench/part1/rb_t4_07.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.97 s</code></td>
+<td>Speech interleaved with real coughing (<code>Public Domain Mark 1.0</code>)</td>
+<td>Physiological vocal noise woven into speech needing clean separation</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-11-1-1">11.1.1 Why Generation-0 Intuition Fails: Zero WER Does Not Equal Zero Information Loss</h3>
+<p>Nearly every NLP team entering speech proposes the same natural Generation-0 architecture: push ASR word error rate down to <code>0%</code>, then pipe clean text into the strongest text LLM.</p>
+<p>Those seven recordings falsify that assumption immediately. Written orthography is a severely lossy symbolic protocol invented to record morpheme order—not pitch trajectories, tempo stretches, breaths, contrastive stress, or room acoustics. Even when an ASR system recovers every word without a single typo, all paralinguistic cues are physically sheared off at the audio-to-text bottleneck. Worse still, the <strong>Data-Processing Inequality (DPI)</strong> from information theory proves mathematically that once acoustic evidence is stripped at an intermediate text layer, no downstream LLM—no matter how many trillions of parameters it holds—can ever reconstruct the lost signal from thin air.</p>
+<h3 id="sec-11-1-2">11.1.2 Full Data-Processing Inequality (DPI) Derivation and Synthetic-Channel Scope</h3>
+<p>Before quoting percentages, state the <strong>evidence boundary explicitly</strong>: the <strong><code>81.13%</code></strong> intent-information loss derived below belongs strictly to a <strong>zero-GPU synthetic teaching benchmark under controlled channel assumptions</strong>—labeled <strong><code>[Synthetic Teaching Example · 25% Sarcasm Binary Symmetric Channel]</code></strong> (matching Vol.1 Chapter 1 and the pure-NumPy kernel <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a> bit-for-bit). This minimal model exposes the theoretical information ceiling of text-only cascades; it does not claim that open-domain conversation has a fixed <code>25%</code> sarcasm rate, nor does it represent measured classification accuracy on any real corpus.</p>
+<figure id="fig-svg_ch01_dpi_prosody_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch01_dpi_prosody_funnel.svg" title="Open full-size figure"><img alt="Figure 11-SVG-0: Data-Processing Inequality and the plain-text prosody information funnel for sarcasm" src="../figures_en/svg/svg_ch01_dpi_prosody_funnel.svg" /></a><figcaption>Figure 11-SVG-0: Data-Processing Inequality and the plain-text prosody information funnel for sarcasm</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch01_dpi_prosody_funnel">Figure 11-SVG-0</a> summarizes the information ledger upfront: the full waveform carries <code>1.00 bit</code> of true communicative intent on the left, but passing through the text-only ASR bottleneck strips away paralinguistic cues so that less than one quarter of usable intent information survives—even at <code>0%</code> WER.</em></p>
+<p>Let discrete random variable $Y$ denote the speaker's true communicative intent, $X$ the full recorded waveform, and $\hat{W}$ the plain-text ASR transcript. Because an ASR system observes only the audio $X$ and cannot peek inside the speaker's mind directly, the three variables form a strict <strong>Markov chain</strong> $Y \to X \to \hat{W}$: conditioned on $X$, transcript $\hat{W}$ is independent of intent $Y$, meaning $P(\hat{W} \mid X, Y) = P(\hat{W} \mid X)$. Shannon entropy $H(Y)$ measures initial uncertainty before listening, conditional entropy $H(Y \mid \hat{W})$ measures remaining doubt after reading the transcript, and their difference equals the mutual information $I(Y; \hat{W})$ preserved by plain text:</p>
+<p id="eq-11-1" class="equation-anchor">$$
+\begin{aligned}
+H(Y) &= -\sum_{y} P(y)\log_2 P(y), \qquad
+H(Y \mid \hat{W}) = -\sum_{w} P(w)\sum_{y} P(y \mid w)\log_2 P(y \mid w), \\
+I(Y; \hat{W}) &= H(Y) - H(Y \mid \hat{W}), \qquad
+H_2(p) = -\bigl(p\log_2 p + (1 - p)\log_2(1 - p)\bigr)
+\end{aligned} \tag{11-1}
+$$</p>
+<p>Here, $H(Y)$ and $H(Y \mid \hat{W})$ are measured in <code>bit</code>, $I(Y; \hat{W})$ is intent mutual information retained by text, and $H_2(p)$ is binary Shannon entropy for $p \in [0, 1]$ (with $0\log_2 0 = 0$). Expanding the joint mutual information $I(Y; X, \hat{W})$ via the chain rule in both orders yields the exact Data-Processing Inequality:</p>
+<p id="eq-11-2" class="equation-anchor">$$
+\begin{aligned}
+I(Y; X, \hat{W}) &= I(Y; X) + I(Y; \hat{W} \mid X) = I(Y; \hat{W}) + I(Y; X \mid \hat{W}), \\
+Y \to X \to \hat{W} &\implies I(Y; \hat{W} \mid X) = 0, \\
+I(Y; \hat{W}) &= I(Y; X) - I(Y; X \mid \hat{W}) \le I(Y; X)
+\end{aligned} \tag{11-2}
+$$</p>
+<p>Here, $I(Y; \hat{W} \mid X) = 0$ by Markov conditional independence, while the residual term $I(Y; X \mid \hat{W}) \ge 0$ measures the exact paralinguistic and environmental information left exclusively inside waveform $X$ after reading transcript $\hat{W}$. Equality holds only when $I(Y; X \mid \hat{W}) = 0$—that is, when literal words already form a sufficient statistic for intent and neither tone nor acoustics add anything.</p>
+<p>Now evaluate <strong><code>[Synthetic Teaching Example · 25% Sarcasm Binary Symmetric Channel]</code></strong> in 15 seconds. Let literal wording be balanced $W \in \{0, 1\}$ ($P(W=1) = 0.5$), let independent sarcasm indicator $S \in \{0, 1\}$ flip polarity with probability $p_{\mathrm{irony}} = 0.25$, and set true intent to XOR $Y = W \oplus S$:</p>
+<ul>
+<li>
+<p><strong>Noiseless ideal limit (<code>0% WER</code>, clean acoustic separation)</strong>: By symmetry, prior intent is balanced so $H(Y) = H_2(0.5) = \mathbf{1.0\ \mathrm{bit}}$. Full audio $X = (W, S)$ determines $Y$ perfectly ($H(Y \mid X) = 0$), keeping full information $I(Y; X) = \mathbf{1.0\ \mathrm{bit}}$ (<code>100%</code> Bayes accuracy). Compressing $X$ to error-free text $\hat{W} = W$ still leaves a <code>0.25</code> flip chance, so residual entropy equals $H(Y \mid \hat{W}) = H_2(0.25) = -(0.25\log_2 0.25 + 0.75\log_2 0.75) \approx \mathbf{0.811278\ \mathrm{bit}}$. Plain text keeps only $I(Y; \hat{W}) \approx \mathbf{0.188722\ \mathrm{bit}}$—<strong>permanently evaporating <code>81.13%</code> of intent information even at zero WER</strong>, with Bayes accuracy capped at $1 - 0.25 = \mathbf{75\%}$. At <code>50%</code> sarcasm, $H_2(0.5) = 1.0\ \mathrm{bit}$ and text mutual information hits <code>0.0 bit</code>.</p>
+</li>
+<li>
+<p><strong>Noisy real-channel extension ($\epsilon_a = 0.10,\ \epsilon_w = 0.05$)</strong>: Real acoustic detectors err at rate $\epsilon_a$ and ASR flips words at rate $\epsilon_w$. Let acoustic output $A \in \{0, 1\}$ satisfy $P(A \neq S) = \epsilon_a$ and text satisfy $P(\hat{W} \neq W) = \epsilon_w$. The text path sees effective XOR flip rate $p_{\mathrm{eff}} = p_{\mathrm{irony}}(1 - \epsilon_w) + (1 - p_{\mathrm{irony}})\epsilon_w$, while the audio path combines $(W, A)$ via Bayes posteriors:</p>
+</li>
+</ul>
+<p id="eq-11-3" class="equation-anchor">$$
+\begin{aligned}
+I_{\mathrm{noisy}}(Y; \hat{W}) &= 1 - H_2\!\bigl(p_{\mathrm{irony}}(1 - \epsilon_w) + (1 - p_{\mathrm{irony}})\epsilon_w\bigr), \\
+I_{\mathrm{noisy}}(Y; X) &= 1 - \sum_{a \in \{0, 1\}} P(A = a)\, H_2\!\bigl(P(S = 1 \mid A = a)\bigr)
+\end{aligned} \tag{11-3}
+$$</p>
+<p>Here, $p_{\mathrm{eff}}$ is total text flip rate combining sarcasm and ASR errors, while $P(A = a)$ and $P(S = 1 \mid A = a)$ are acoustic marginal and posterior probabilities. Plugging in $\epsilon_a = 0.10$ and $\epsilon_w = 0.05$ (matching Vol.1 Chapter 1 and <code>rate_mismatch.py</code>): text flip rate becomes $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = \mathbf{0.275}$, dropping text information to $1 - H_2(0.275) \approx \mathbf{0.151\ \mathrm{bit}}$. Meanwhile, the 2×2 joint table below gives $P(A=1) = 0.300$ (posterior <code>0.75</code>) and $P(A=0) = 0.700$ (posterior <code>1/28</code>), yielding weighted entropy <code>0.399 bit</code> and retaining <strong><code>0.601 bit</code></strong>—nearly <strong><code>4×</code></strong> the text cascade even with a <code>10%</code> acoustic error rate.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (True Sarcasm vs Acoustic Detector () / Acoustic Calls Sarcasm)"><table>
+<thead>
+<tr>
+<th scope="col">True Sarcasm $S$ vs Acoustic Detector $A$ ($\epsilon_a = 0.10$)</th>
+<th scope="col" style="text-align: right;">Acoustic Calls Sarcasm $A = 1$</th>
+<th scope="col" style="text-align: right;">Acoustic Calls Sincere $A = 0$</th>
+<th scope="col" style="text-align: right;">Row Total (Prior)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>True Sarcasm $S = 1$</strong></td>
+<td style="text-align: right;">$0.25 \times 0.90 = \mathbf{0.225}$</td>
+<td style="text-align: right;">$0.25 \times 0.10 = 0.025$</td>
+<td style="text-align: right;"><code>0.250</code></td>
+</tr>
+<tr>
+<td><strong>True Sincere $S = 0$</strong></td>
+<td style="text-align: right;">$0.75 \times 0.10 = 0.075$</td>
+<td style="text-align: right;">$0.75 \times 0.90 = 0.675$</td>
+<td style="text-align: right;"><code>0.750</code></td>
+</tr>
+<tr>
+<td><strong>Column Total (Marginal)</strong></td>
+<td style="text-align: right;">$P(A=1) = \mathbf{0.300}$</td>
+<td style="text-align: right;">$P(A=0) = \mathbf{0.700}$</td>
+<td style="text-align: right;"><code>1.000</code></td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure details-proof">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Derivation: Exact Noisy-Channel Arithmetic and Multi-Dimensional Paralinguistic Entropy</summary>
+<p>Evaluating $p_{\mathrm{eff}} = 0.275$ gives $H_2(0.275) = -(0.275\log_2 0.275 + 0.725\log_2 0.725) \approx 0.848548\ \mathrm{bit}$, leaving $I_{\mathrm{noisy}}(Y; \hat{W}) \approx 0.151452\ \mathrm{bit}$. On the acoustic branch, $H_2(0.75) = H_2(0.25) \approx 0.811278\ \mathrm{bit}$ and $H_2(1/28) \approx 0.222285\ \mathrm{bit}$, so weighted conditional entropy is $0.30 \times 0.811278 + 0.70 \times 0.222285 \approx 0.398983\ \mathrm{bit}$, leaving $I_{\mathrm{noisy}}(Y; X) \approx 0.601017\ \mathrm{bit}$.</p>
+<p>Extending intent to a $K$-dimensional paralinguistic state $\mathbf{S} = (S_{\mathrm{emo}}, S_{\mathrm{irony}}, S_{\mathrm{age}}, S_{\mathrm{acc}}, S_{\mathrm{env}})$, the chain rule decomposes total text-funnel loss into $I(\mathbf{S}; X \mid \hat{W}) = \sum_{k=1}^{K} I(S_k; X \mid \hat{W}, S_{\lt k})$, showing that emotion, sarcasm, age, accent, and environment cues drain out together at the text choke point.</p>
+</details>
+<p>Having proved quantitatively why plain-text cascades lose decisive intent information, we now decompose acoustic paralinguistics into four measurable physical axes and solve the toughest cross-speaker generalization hurdle: individual baseline bias.</p>
+<hr />
+<h2 id="sec-11-2">11.2 Four-Dimensional Vocal Fingerprints, Speaker Debiasing, and Sarcasm Hijacking</h2>
+<h3 id="sec-11-2-1">11.2.1 Four Physical Axes of Paralinguistic Fingerprints</h3>
+<p>Human speech emerges from lung airflow exciting vocal-fold vibration, shaped by pharyngeal and oral resonances. Excitement, dismissive sarcasm, fatigue, and speaker age leave distinct signatures across four complementary acoustic dimensions.</p>
+<p><strong>Axis 1: Pitch ($f_0$) Contour and Jitter</strong>. Vocal-fold tension sets fundamental frequency and pitch excursion. Recall the opening listening panel: calm speech (<code>rb_t4_01.ogg</code>) keeps pitch IQR at just <code>13.8 Hz</code>, excited delivery (<code>rb_t4_02.ogg</code>) expands it to <code>81.5 Hz</code>, and sarcastic drawl (<code>rb_t4_03.ogg</code>) drops pitch into a flat trailing fall. Beyond macro contours, micro-tremor under stress, fear, or hesitation is captured by <strong>relative Jitter</strong>—mean absolute frame-to-frame pitch jump divided by speaker mean $\bar{f}_0$ to cancel baseline pitch differences:</p>
+<p id="eq-11-4" class="equation-anchor">$$
+\mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{\lvert\mathcal{V}_{\mathrm{pair}}\rvert\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left\lvert f_0[\ell + 1] - f_0[\ell] \right\rvert \tag{11-4}
+$$</p>
+<p>Here, $\mathcal{V}_{\mathrm{pair}}$ is the set of consecutive voiced frame pairs, $\bar{f}_0$ is utterance mean pitch, and $f_0[\ell]$ is frame-$\ell$ pitch. <strong>10-second check</strong>: three consecutive voiced frames at <code>[100, 106, 100] Hz</code> (mean <code>102 Hz</code>) have two <code>6 Hz</code> jumps, yielding $\mathrm{Jitter}_{\mathrm{rel}} = 6 / 102 \approx \mathbf{5.9\%}$—clear vocal tremor compared with normal steady reading below <code>1%–2%</code>.</p>
+<p><strong>Axis 2: Energy Dynamics, Shimmer, and High-Frequency Breathiness Ratio (HFR)</strong>. Glottal closure tightness and respiratory drive appear in frame amplitude $A[\ell]$ and upper-band turbulent airflow. Anger and high dominance close the glottis tightly with steep energy peaks and rich low harmonics; sadness, sighs, whispers, and cold scoffs leave incomplete glottal closure that boosts turbulent <code>4–8 kHz</code> breath noise. <strong>Relative Shimmer</strong> and <strong>HFR</strong> quantify both cues:</p>
+<p id="eq-11-5" class="equation-anchor">$$
+\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{\lvert\mathcal{V}_{\mathrm{pair}}\rvert\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left\lvert A[\ell + 1] - A[\ell] \right\rvert, \qquad
+\mathrm{HFR} = \frac{\sum_{f_k \in [4, 8]\ \mathrm{kHz}} \lvert X[k, \ell]\rvert^2}{\sum_{k=0}^{N_{\mathrm{fft}}/2} \lvert X[k, \ell]\rvert^2 + \epsilon} \tag{11-5}
+$$</p>
+<p>Here, $A[\ell]$ and $\bar{A}$ are frame peak and mean amplitudes, $\lvert X[k, \ell]\rvert^2$ is power spectrum density at bin $k$ and frame $\ell$, $f_k$ is bin frequency, and $\epsilon$ avoids zero division. In <code>rb_t4_04.ogg</code>, the emphasized focus word lifts not only pitch but also short-time energy by <code>4–6 dB</code> over adjacent words, flipping sentence meaning without altering one word.</p>
+<p><strong>Axis 3: Tempo, Pauses, and Non-Verbal Vocal Transients</strong>. Syllable rate, inhalation gaps (<code>rb_t4_05.ogg</code>), and brief <code>80–300 ms</code> non-verbal bursts—laughter (<code>rb_t4_06.ogg</code>), sighs, sobs, fillers (<code>uh / um</code>), and coughs (<code>rb_t4_07.ogg</code>)—steer conversational intent directly. A reluctant "Fine" preceded by a <code>350 ms</code> pause and quiet sigh means grudging surrender rather than cheerful agreement. Aggressive VAD trimming that strips pauses and sighs over <code>200 ms</code> wipes out those intent markers before the LLM ever hears them.</p>
+<p><strong>Axis 4: Formant Scaling ($F_1, F_2, F_3$) and Speaker Profile</strong>. Vocal-tract length scales formant frequencies physically: children have short tracts with <code>250–400 Hz</code> fundamentals and sharply raised formants, older adults exhibit vocal-fold thinning and elevated breathiness, and regional accents shift vowel formant clusters and stress patterns. For voice assistants, recognizing a child or senior speaker supports <strong>implicit pragmatic adaptation</strong> (simpler analogies and gentler pacing for children), rather than awkwardly announcing "I detect that you are approximately 8 years old."</p>
+<h3 id="sec-11-2-2">11.2.2 Speaker-Level $z$-Score Normalization (z-norm): Eliminating Cross-Gender Bias in 20 Seconds</h3>
+<p>Training a cross-speaker emotion classifier on raw $f_0$ or raw energy triggers severe <strong>cross-gender and cross-corpus baseline bias</strong>. Typical adult male pitch sits around <code>90–140 Hz</code>, while typical female pitch sits around <code>180–240 Hz</code>. A model that memorizes "high pitch = excited, low pitch = sad" systematically mislabels deep-voiced men as sad and high-pitched women as perpetually excited. Transferring raw models from acted studio data (<code>IEMOCAP</code>) to natural podcasts (<code>MSP-Podcast</code>) routinely drops unweighted recall <code>UA</code> by <code>15–30</code> percentage points.</p>
+<p>The simplest high-impact fix is <strong>speaker-level $z$-score normalization (z-norm)</strong>: standardize each acoustic quantity against that speaker's own session mean $\mu_s$ and standard deviation $\sigma_s$, turning absolute values into personal deviation multiples:</p>
+<p id="eq-11-6" class="equation-anchor">$$
+z_s(x) = \frac{x - \mu_s}{\sigma_s + \epsilon} \tag{11-6}
+$$</p>
+<p>Here, $x$ is the raw acoustic feature (such as $\ln f_0$, energy, or speaking rate), $\mu_s$ and $\sigma_s$ are speaker $s$'s baseline mean and standard deviation, and $\epsilon$ prevents division by zero on monotone spans. Degenerate check: whenever any speaker talks at their own neutral baseline $x = \mu_s$, $z_s = 0$ identically regardless of voice depth.</p>
+<blockquote>
+<p><strong>20-Second Mental Check: How z-norm Reverses a Cross-Gender Misclassification</strong></p>
+<p>Male speaker A has a deep neutral baseline $\mu_A = 100\ \mathrm{Hz}, \sigma_A = 10\ \mathrm{Hz}$; today he is highly agitated at <strong><code>130 Hz</code></strong>. Female speaker B has a neutral baseline $\mu_B = 220\ \mathrm{Hz}, \sigma_B = 20\ \mathrm{Hz}$; today she feels down at <strong><code>180 Hz</code></strong>.</p>
+<ul>
+<li><strong>Without z-norm (raw Hz)</strong>: <code>180 Hz &gt; 130 Hz</code>, so a raw classifier ranks the downcast woman as <em>more excited</em> than the furious man—completely inverted.</li>
+<li><strong>With speaker-level z-norm</strong>: Speaker A scores $z_A = (130 - 100)/10 = \mathbf{+3.0\sigma}$ (extreme high arousal), while Speaker B scores $z_B = (180 - 220)/20 = \mathbf{-2.0\sigma}$ (clearly subdued). True affect snaps right back into order. In live calls, collecting just <code>5–10 s</code> of opening neutral speech (or updating an exponential moving average) recovers over <strong><code>15 pp</code></strong> of cross-corpus drop without retraining—matching bundled experiment <code>E07-08</code>, which lifts raw transfer <code>UA</code> from <code>0.70</code> back to <strong><code>0.88</code></strong> (<a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a>).</li>
+</ul>
+</blockquote>
+<figure id="fig-37" class="book-figure"><a class="figure-original" href="../figures_en/fig37_ch07_ser_prosody_confusion.png" title="Open full-size figure"><img loading="lazy" alt="Figure 37: Neutral-class collapse on text-only SER, confusion-matrix recovery after adding calibrated prosody, and continuous valence-arousal space" src="../figures_en/fig37_ch07_ser_prosody_confusion.png" /></a><figcaption>Figure 37: Neutral-class collapse on text-only SER, confusion-matrix recovery after adding calibrated prosody, and continuous valence-arousal space</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-37">Figure 37</a> compares text-only and prosody-fused emotion confusion matrices: dropping acoustics collapses roughly forty percent of happy, angry, and sad clips into the neutral column, whereas adding calibrated pitch, energy, and tempo cues restores recall across all four classes to <code>84%–87%</code>.</em></p>
+<blockquote>
+<p><strong>Bundled 6-Clip Listening Panel: Prosody Rate/Pitch Contrast and Three-State SER Diagnostics (Lower Volume Before Playback; Each Subgroup Locks Its Shared Export Gain)</strong></p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Bundled Audio Track (16 kHz WAV) / Group / Gain)"><table>
+<thead>
+<tr>
+<th scope="col">Bundled Audio Track (<code>16 kHz</code> WAV)</th>
+<th scope="col">Group / Gain</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col" style="text-align: right;">RMS (dBFS)</th>
+<th scope="col">Prosody and SER Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_neutral.wav">ch06_prosody_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_neutral.wav" src="../codes/chapters/ch06/audio/ch06_prosody_neutral.wav">Use the WAV link above to download.</audio></td>
+<td>Prosody <code>0.885</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-18.78</code></td>
+<td>Neutral English female baseline (<code>1.00×</code> rate, <code>f0 ≈ 200.0 Hz</code>, steady contour)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">ch06_prosody_happy_high_f0.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_happy_high_f0.wav" src="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">Use the WAV link above to download.</audio></td>
+<td>Prosody <code>0.885</code></td>
+<td style="text-align: right;"><code>1.92 s</code></td>
+<td style="text-align: right;"><code>-17.77</code></td>
+<td>Expressive brisk delivery (<code>1.25×</code> rate, wide pitch swings, bright formants)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">ch06_prosody_sad_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_sad_slow.wav" src="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">Use the WAV link above to download.</audio></td>
+<td>Prosody <code>0.885</code></td>
+<td style="text-align: right;"><code>3.20 s</code></td>
+<td style="text-align: right;"><code>-22.88</code></td>
+<td>Subdued slow delivery (<code>0.75×</code> rate, <code>f0 ≈ 92.5 Hz</code>, darker low-energy rolloff)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">ch07_ser_calm_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_calm_slow.wav" src="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">Use the WAV link above to download.</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-21.79</code></td>
+<td>Low-arousal calm speech (slow pace, steady low pitch, gentle prosody)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">ch07_ser_excited_fast.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_excited_fast.wav" src="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">Use the WAV link above to download.</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-17.93</code></td>
+<td>High-arousal excited speech (fast pace, wide pitch span, elevated energy)</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">ch07_ser_hesitant_pause.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_hesitant_pause.wav" src="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">Use the WAV link above to download.</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-24.85</code></td>
+<td>Hesitant conversational speech (clear mid-clause pauses and pitch inflections)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-11-2-3">11.2.3 Textual Hijacking Threshold on Sarcasm and <code>toy13</code> Verification</h3>
+<p>Even after debiasing speakers, multimodal LLMs run into a subtler failure mode: <strong>textual weight hijacking on same-text sarcasm</strong>. Compare two Audio Pack v2 clips spoken with identical literal wording (Mandarin clip translating verbatim to "Sure, you did a truly great job!"; labeled honestly as <code>controlled_tts_demo</code> in metadata and sharing <code>export_gain = 1.007</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audio Track (16 kHz WAV, Same Literal Praise) / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Audio Track (<code>16 kHz</code> WAV, Same Literal Praise)</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col" style="text-align: right;">Measured Median $f_0$ / IQR</th>
+<th scope="col" style="text-align: right;">RMS (dBFS)</th>
+<th scope="col">Listening Contrast (Zero Word Change)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><code>1.22 s</code></td>
+<td style="text-align: right;"><strong><code>303 Hz</code> / <code>158 Hz</code></strong></td>
+<td style="text-align: right;"><code>-18.0</code></td>
+<td>Brisk tempo with bright rising pitch—<strong>sincere praise</strong></td>
+</tr>
+<tr>
+<td><a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">Use the WAV link above to download.</audio></td>
+<td style="text-align: right;"><strong><code>3.14 s</code></strong></td>
+<td style="text-align: right;"><strong><code>139 Hz</code> / <code>30 Hz</code></strong></td>
+<td style="text-align: right;"><code>-18.0</code></td>
+<td><code>2.58×</code> duration stretch, leading sigh + <code>360 ms</code> pause—<strong>flat sarcasm</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Why do many end-to-end speech LLMs still classify the second clip as sincere praise even when their front-end captures the <code>360 ms</code> pause and steep pitch drop? Trillions of text pretraining tokens give the LLM overwhelming lexical inertia. Model the fused decision score as a convex combination $\mathbf{z}(\alpha) = (1 - \alpha)\mathbf{z}_{\mathrm{aud}} + \alpha\mathbf{z}_{\mathrm{txt}}$ with text weight $\alpha \in [0, 1]$. On sarcastic speech, acoustics favor true sarcasm by margin $\Delta_a > 0$, while complimentary words favor false sincerity by $\Delta_t > 0$. Setting the net fused margin $(1 - \alpha)\Delta_a - \alpha\Delta_t = 0$ solves for the <strong>textual hijacking threshold $\alpha^*$</strong>:</p>
+<p id="eq-11-7" class="equation-anchor">$$
+\Delta_{\mathrm{net}}(\alpha) = (1 - \alpha)\Delta_a - \alpha\Delta_t, \qquad
+\alpha > \alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t} \implies \text{Textual Hijacking} \tag{11-7}
+$$</p>
+<p>Here, $\Delta_{\mathrm{net}}(\alpha)$ is the net margin favoring true sarcasm over literal praise, $\Delta_a, \Delta_t > 0$ are acoustic and lexical margins, and $\alpha^*$ is the flip threshold. <strong>Integer mental check</strong>: on strongly flattering words ("truly great job!"), lexical prior gives $\Delta_t = 3$ while a subtle sarcastic sigh gives $\Delta_a = 1$. <a class="eq-ref" href="#eq-11-7">Equation (11-7)</a> yields $\alpha^* = 1 / (1 + 3) = \mathbf{0.25}$: <strong>giving text just <code>30%</code> weight ($\alpha = 0.30 > 0.25$)</strong> pushes net margin to $0.70 \times 1 - 0.30 \times 3 = \mathbf{-0.20} \lt  0$, causing a high-confidence flip. Similarly, bundled experiment <code>E07-09</code> (<a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a>) uses $\Delta_a = 3.2, \Delta_t = 4.0$, locating the tipping point at $\alpha^* = 4/9 \approx 0.44$.</p>
+<blockquote>
+<p><strong>Hands-On Micro-Toy <code>toy13</code> (<a href="../codes/toys/toy13_sarcasm_audio_blind.py"><code>codes/toys/toy13_sarcasm_audio_blind.py</code></a>)</strong>:</p>
+<p>Run the zero-GPU micro-toy from the repository root:
+<code>bash
+.venv/bin/python scripts/omni_lab.py toy 13
+.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --break audio_blind
+.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --verify</code>
+Default mode reads both clips above, tracks median pitch via <code>40 ms</code> autocorrelation plus pause ratio (<code>rms &lt; 0.015</code>), and prints reproducible readings: <code>sarcasm_zh_sincere.wav</code> measures <strong><code>f0 = 266.7 Hz</code>, pause <code>4.2%</code> → sarcasm score <code>0.00</code> (<code>[GREEN PRAISE]</code>)</strong>, while <code>sarcasm_zh_ironic.wav</code> measures <strong><code>f0 = 137.9 Hz</code>, pause <code>18.4%</code> → sarcasm score <code>0.84</code> (<code>[GREEN SARCASM]</code> polarity flip)</strong>, exporting shared-gain <code>-18 dBFS</code> audio. Enabling <code>--break audio_blind</code> forces both clips to <strong><code>PRAISE +0.92</code></strong>, reproducing text blindness on demand. Notice also why <code>toy13</code>'s lightweight autocorrelation reports <code>266.7 Hz</code> while the high-precision tracker in the table reports <code>303 Hz</code>: cross-experiment paralinguistic comparisons must always lock the exact same pitch extractor and window settings.</p>
+</blockquote>
+<p>Moving from hand-crafted vocal features into modern speech foundation models raises the next engineering question: <strong>how do we learn deep affect representations that catch <code>200 ms</code> laughs and sighs, refuse to cheat on literal transcripts, and pass rigorous multi-dimensional dialogue evaluation?</strong></p>
+<hr />
+<h2 id="sec-11-3">11.3 Core Emotion and Paralinguistic Stacks: <code>emotion2vec</code>, <code>SECap</code>, <code>Emotion-LLaMA</code>, and <code>SD-Eval</code></h2>
+<h3 id="sec-11-3-1">11.3.1 <code>emotion2vec</code>: <code>50 Hz</code> Dual-Granularity Utterance-Plus-Frame Self-Distillation</h3>
+<p>Traditional speech emotion classifiers pool <code>HuBERT</code> or <code>wav2vec 2.0</code> across an entire utterance and train one linear head. Averaging whole utterances has a clear blind spot: inside a <code>6 s</code> turn, a speaker may release a <code>200 ms</code> scoff or sigh right at the end. Global averaging dilutes those <code>10</code> decisive frames across <code>290</code> flat frames.</p>
+<p><strong><code>emotion2vec</code></strong> (Ma et al., <code>arXiv:2312.15185</code>) closes that gap with a <code>~90M</code>-parameter Transformer encoder operating at <strong><code>50 Hz</code> (<code>20 ms</code> per frame)</strong> under online teacher-student self-distillation. An EMA teacher reads the full unmasked audio, while the student reads heavily masked audio prepended with learnable utterance tokens. The objective jointly supervises <strong>utterance-level affect consistency $\mathcal{L}_{\mathrm{utt}}$</strong> and <strong>masked frame-level transient reconstruction $\mathcal{L}_{\mathrm{frame}}$</strong>:</p>
+<p id="eq-11-8" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{e2v}} = \mathcal{L}_{\mathrm{utt}} + \alpha_{\mathrm{e2v}}\,\mathcal{L}_{\mathrm{frame}}, \qquad
+\mathcal{L}_{\mathrm{utt}} = \left\lVert \bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{stu}} - \bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{tea}} \right\rVert_2^2, \qquad
+\mathcal{L}_{\mathrm{frame}} = \frac{1}{\lvert\mathcal{M}\rvert}\sum_{t \in \mathcal{M}} \left\lVert \mathbf{z}_t^{\mathrm{stu}} - \mathbf{z}_t^{\mathrm{tea}} \right\rVert_2^2 \tag{11-8}
+$$</p>
+<p>Here, $\bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{stu}}$ and $\bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{tea}}$ are pooled student and EMA-teacher utterance embeddings, $\mathcal{M}$ is the masked frame set, $\mathbf{z}_t^{\mathrm{stu}}$ and $\mathbf{z}_t^{\mathrm{tea}}$ are frame-$t$ representations, and $\alpha_{\mathrm{e2v}} > 0$ weights frame supervision. Setting $\alpha_{\mathrm{e2v}} = 0$ reverts to coarse clip pooling; keeping $\mathcal{L}_{\mathrm{frame}}$ active lets one representation drive both global classification and <code>20 ms</code> localization of laughter, sighs, and sobs.</p>
+<p>Both research reports and production audits must separate two distinct releases in this family: the <strong>original self-supervised base <code>emotion2vec</code></strong> was pretrained on just <strong><code>262 h</code></strong> of unlabeled public speech as a general frozen extractor, whereas the expanded <strong><code>emotion2vec+</code></strong> suite (<code>seed / base / large</code>) trained on roughly <strong><code>40,000 h</code></strong> of multilingual labeled and semi-supervised emotion data for out-of-the-box classification. Always declare the exact variant so <code>40,000 h</code> supervised scores are never attributed to the <code>262 h</code> SSL base.</p>
+<h3 id="sec-11-3-2">11.3.2 <code>SECap</code>: Cutting Lexical Shortcuts via the CLUB Mutual-Information Upper Bound</h3>
+<p>Upgrading emotion recognition from four fixed labels ("happy / angry / sad / neutral") to open natural-language descriptions—such as "speaking slowly with quiet resentment and reluctant resignation"—defines <strong>Speech Emotion Captioning</strong>. Simply wiring a speech encoder straight into an LLM triggers <strong>lexical shortcut cheating</strong>: because happy words and happy voices co-occur in training pairs, the captioner learns to read literal transcripts and emit canned emotion phrases. Given a tearful "I am so happy" or a flat "great job," it still outputs "the speaker sounds very joyful."</p>
+<p><strong><code>SECap</code></strong> (Xu et al., <code>arXiv:2312.10381</code>) fixes the root cause by <strong>forcing the emotion latent space to decouple statistically from spoken text content</strong>. It splits pretrained speech features into an emotion latent $\mathbf{z}_{\mathrm{emo}}$ and a text-content latent $\mathbf{z}_{\mathrm{txt}}$. Alongside caption generation cross-entropy, it penalizes mutual information between $\mathbf{z}_{\mathrm{emo}}$ and $\mathbf{z}_{\mathrm{txt}}$ via the <strong>CLUB (Contrastive Log-ratio Upper Bound)</strong> estimator:</p>
+<p id="eq-11-9" class="equation-anchor">$$
+\min_{\theta}\;\mathcal{L}_{\mathrm{cap}}\!\bigl(Y_{\mathrm{cap}} \mid \mathbf{z}_{\mathrm{emo}}\bigr) + \lambda_{\mathrm{mi}}\,\hat{I}_{\mathrm{CLUB}}\!\bigl(\mathbf{z}_{\mathrm{emo}};\, \mathbf{z}_{\mathrm{txt}}\bigr), \qquad
+\hat{I}_{\mathrm{CLUB}} = \frac{1}{N}\sum_{i=1}^{N}\left[
+\ln q_\psi(\mathbf{z}_{\mathrm{txt},i} \mid \mathbf{z}_{\mathrm{emo},i})
+- \frac{1}{N}\sum_{j=1}^{N} \ln q_\psi(\mathbf{z}_{\mathrm{txt},j} \mid \mathbf{z}_{\mathrm{emo},i})
+\right] \tag{11-9}
+$$</p>
+<p>Here, $\mathcal{L}_{\mathrm{cap}}$ is language-model captioning cross-entropy, $\lambda_{\mathrm{mi}} > 0$ weights lexical decoupling, $N$ is batch size, and $q_\psi(\mathbf{z}_{\mathrm{txt}} \mid \mathbf{z}_{\mathrm{emo}})$ is an auxiliary variational conditional network (typically diagonal Gaussian). This creates a crisp minimax game: $\mathcal{L}_{\mathrm{cap}}$ demands rich prosodic cues inside $\mathbf{z}_{\mathrm{emo}}$ to describe nuanced emotion, while auxiliary network $q_\psi$ tries to predict spoken words from $\mathbf{z}_{\mathrm{emo}}$. Pushing $\hat{I}_{\mathrm{CLUB}} \to 0$ drives encoder $\theta$ to purge word-only cues until true pairs score no higher under $q_\psi$ than random cross-clip pairs, forcing the captioner to trust pitch, pauses, and breathiness even under flattering text.</p>
+<details class="tutorial-disclosure details-proof">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Derivation: Two-Stage Alternating Optimization of the CLUB Upper Bound</summary>
+<p>Exact mutual information $I(\mathbf{z}_{\mathrm{emo}}; \mathbf{z}_{\mathrm{txt}})$ is intractable in high-dimensional continuous spaces, and standard InfoNCE provides a <strong>lower bound</strong>—useful for maximizing alignment, yet useless when minimizing dependence. CLUB constructs a differentiable <strong>upper bound</strong> updated in two alternating steps:</p>
+<ol>
+<li><strong>Inner step ($\psi$ update)</strong>: Freeze emotion encoder $\theta$ and maximize conditional log-likelihood $\frac{1}{N}\sum_{i=1}^{N}\ln q_\psi(\mathbf{z}_{\mathrm{txt},i} \mid \mathbf{z}_{\mathrm{emo},i})$ so $q_\psi$ tracks the true conditional distribution tightly and keeps the upper bound valid.</li>
+<li><strong>Outer step ($\theta$ update)</strong>: Freeze $q_\psi$ and minimize $\mathcal{L}_{\mathrm{cap}} + \lambda_{\mathrm{mi}}\,\hat{I}_{\mathrm{CLUB}}$, squeezing lexical cues out of $\mathbf{z}_{\mathrm{emo}}$. Skipping the inner update causes $q_\psi$ to underfit and breaks the upper-bound guarantee, so both steps must alternate steadily.</li>
+</ol>
+</details>
+<figure id="fig-svg_v3_v2_03_emotion2vec_secap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v2_03_emotion2vec_secap.svg" title="Open full-size figure"><img alt="Figure 11-SVG-2: Overview of emotion2vec dual-granularity online distillation, SECap CLUB mutual-information decoupling, and the SD-Eval four-axis paralinguistic benchmark" src="../figures_en/svg/svg_v3_v2_03_emotion2vec_secap.svg" /></a><figcaption>Figure 11-SVG-2: Overview of emotion2vec dual-granularity online distillation, SECap CLUB mutual-information decoupling, and the SD-Eval four-axis paralinguistic benchmark</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v2_03_emotion2vec_secap">Figure 11-SVG-2</a> connects representation learning to evaluation: top-left Panel A shows <code>emotion2vec</code>'s utterance-plus-frame EMA self-distillation; top-right Panel B shows <code>SECap</code>'s <code>CLUB</code> upper-bound pipeline stripping lexical shortcuts; and bottom Panel C anchors the <code>SD-Eval</code> dialogue benchmark (<code>7,303 utterances · 8.76 h · 4 axes</code>: emotion, accent, age, and environment).</em></p>
+<h3 id="sec-11-3-3">11.3.3 Multimodal Affect Reasoning: <code>Emotion-LLaMA v1/v2</code>, <code>Omni-Emotion</code>, and Corpus Boundaries</h3>
+<p>In video calls and face-to-face dialogue, audio alone remains occasionally ambiguous—suppressed sobs can sound like a nasal cold—requiring joint grounding in facial micro-expressions and posture. <strong><code>Emotion-LLaMA</code></strong> (Cheng et al., <code>arXiv:2406.11161</code>) and <strong><code>Emotion-LLaMA v2</code></strong> (<code>arXiv:2601.16449</code>) fuse vocal prosody encoders, local facial action-unit encoders, and global scene encoders. Instruction tuning trains the LLM to state audio and visual evidence separately before resolving cross-modal conflicts—such as a forced smile paired with furrowed brows and trembling pitch signaling anxious masking. <strong><code>Omni-Emotion</code></strong> (<code>arXiv:2501.09502</code>) extends fine-grained facial and acoustic affect modeling directly inside general video MLLMs.</p>
+<p>Three dataset boundaries must stay explicit when benchmarking these systems. First, <strong><code>IEMOCAP</code></strong> totals about <code>12 h</code> of acted dyadic sessions; the common 4-class split (merging excitement into happiness) cannot stand in for full-corpus performance, and acted prosody runs louder than daily speech. Second, <strong><code>MELD</code></strong> (<code>arXiv:1810.02508</code>) covers roughly <code>13k</code> utterances across <code>1,433</code> sitcom multi-party scenes rich in conversational context. Third, <strong><code>MSP-Podcast v2.0</code></strong> contains <strong><code>264,705</code></strong> emotion-annotated natural podcast turns totaling <strong><code>409 h</code></strong>, offering far stronger wild-domain validation—provided reports never conflate turn count with unique speaker count.</p>
+<h3 id="sec-11-3-4">11.3.4 <code>SD-Eval</code> Four-Axis Dialogue Benchmark and <code>UA / WA / CCC</code> Guardrails</h3>
+<p>To test whether a voice LLM genuinely hears subtext beyond words and adapts its spoken response properly, <strong><code>SD-Eval</code></strong> (Ao et al., <code>arXiv:2406.13340</code>) evaluates spoken dialogue across four pragmatic axes: <strong>Emotion, Accent, Age, and Environment</strong>. In every test item, literal words stay nearly identical while the surrounding vocal or environmental cue flips what constitutes a helpful, safe reply.</p>
+<p>One strict rule governs citing <code>SD-Eval</code>: <strong>never merge test-set and training-set sizes</strong>. Verified against the paper and repository ledger, the <code>SD-Eval</code> <strong>test set contains exactly <code>7,303</code> utterances totaling <code>8.76 h</code></strong>, whereas its companion training split spans <code>1,052.72 h</code>. Because open-ended replies often rely on LLM-as-a-Judge scoring, reports must also pin the exact judge model version and prompt template to block silent API drift.</p>
+<p>At the metric layer, discrete affect benchmarks must always co-report weighted accuracy <code>WA</code> and unweighted recall <code>UA</code>, while continuous affect requires Concordance Correlation Coefficient <code>CCC</code>:</p>
+<p id="eq-11-10" class="equation-anchor">$$
+\mathrm{WA} = \frac{\sum_{c=1}^{C} \mathrm{TP}_c}{\sum_{c=1}^{C} N_c}, \qquad
+\mathrm{UA} = \frac{1}{C}\sum_{c=1}^{C}\frac{\mathrm{TP}_c}{N_c} \tag{11-10}
+$$</p>
+<p>Here, $C$ is class count, $N_c$ is true sample count in class $c$, and $\mathrm{TP}_c$ is correctly recalled count in class $c$. <strong>10-second <code>WA</code> trap check</strong>: take a support-center test set with <code>90</code> neutral calls and <code>10</code> angry escalations. A lazy classifier that guesses "neutral" on all <code>100</code> calls earns <code>WA = 90 / 100 = 90%</code>, looking impressive on paper. Computing <code>UA = (90/90 + 0/10) / 2 = 50%</code> exposes the <code>100%</code> miss rate on angry customers immediately.</p>
+<p>On continuous valence or arousal scores, plain Pearson correlation $\rho$ fails too: shifting every prediction down by a constant <code>0.5</code> still yields $\rho = 1.0$. <strong><code>CCC</code></strong> adds squared mean shift $(\mu_y - \mu_{\hat{y}})^2$ and variance mismatch into the denominator so predictions must align with human ratings in both trend and scale:</p>
+<p id="eq-11-11" class="equation-anchor">$$
+\mathrm{CCC} = \frac{2\,\rho\,\sigma_y\,\sigma_{\hat{y}}}{\sigma_y^2 + \sigma_{\hat{y}}^2 + (\mu_y - \mu_{\hat{y}})^2} \tag{11-11}
+$$</p>
+<p>Here, $\rho$ is Pearson correlation between prediction $\hat{y}$ and human rating $y$, while $(\mu_y, \sigma_y)$ and $(\mu_{\hat{y}}, \sigma_{\hat{y}})$ are their respective means and standard deviations. Any systematic bias ($\mu_{\hat{y}} \ne \mu_y$) or amplitude compression ($\sigma_{\hat{y}} \ll \sigma_y$) lowers <code>CCC</code> immediately.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Paralinguistic Stack or Benchmark / Core Architecture and Decoupling)"><table>
+<thead>
+<tr>
+<th scope="col">Paralinguistic Stack or Benchmark</th>
+<th scope="col">Core Architecture and Decoupling</th>
+<th scope="col">Verified Data Scale and Scope</th>
+<th scope="col">Best Fit and Practical Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>emotion2vec</code> / <code>emotion2vec+</code></strong> (<code>arXiv:2312.15185</code>)</td>
+<td><code>50 Hz</code> utterance + frame EMA self-distillation (<code>~90M</code>)</td>
+<td>Base <code>262 h</code> unlabeled; <code>+</code> suite <code>~40,000 h</code></td>
+<td>Captures both global affect and <code>200 ms</code> sighs/laughs; separate base vs <code>+</code></td>
+</tr>
+<tr>
+<td><strong><code>SECap</code></strong> (<code>arXiv:2312.10381</code>)</td>
+<td>Emotion/content split + CLUB upper-bound decoupling</td>
+<td>Paired speech-emotion caption corpora</td>
+<td>Curbs lexical shortcutting on sarcasm/tears; needs stable $q_\psi$ alternation</td>
+</tr>
+<tr>
+<td><strong><code>Emotion-LLaMA v1/v2</code></strong> (<code>2406.11161</code> / <code>2601.16449</code>)</td>
+<td>Vocal prosody + facial micro-expressions + global video</td>
+<td><code>MELD / IEMOCAP</code> multimodal affect sets</td>
+<td>Strong audiovisual conflict resolution; depends on synchronized video</td>
+</tr>
+<tr>
+<td><strong><code>Omni-Emotion</code></strong> (<code>arXiv:2501.09502</code>)</td>
+<td>Video MLLM with fine-grained face and audio fusion</td>
+<td>Multimodal emotion reasoning suites</td>
+<td>Integrates into general video MLLMs; reduces to audio-only without video</td>
+</tr>
+<tr>
+<td><strong><code>SD-Eval</code></strong> (<code>arXiv:2406.13340</code>)</td>
+<td>4-axis pragmatic dialogue: emotion, accent, age, env</td>
+<td><strong>Test <code>7,303</code> utts / <code>8.76 h</code></strong> (train <code>1,052.72 h</code>)</td>
+<td>Tests end-to-end paralinguistic response quality; must pin judge version</td>
+</tr>
+</tbody>
+</table></div>
+<p>We now hold three separate pieces: Chapter 9's speaker attribution ("who"), Chapter 10's background event detection ("what happened around them"), and this chapter's vocal affect and sarcasm ("how they meant it"). When all four streams hit one microphone simultaneously in a noisy room, isolated modules still misread the situation—weaving them into a timestamped causal graph completes the picture.</p>
+<hr />
+<h2 id="sec-11-4">11.4 Four-Track Auditory Scene Analysis (ASA) and Scene-Graph Construction</h2>
+<h3 id="sec-11-4-1">11.4.1 Formal Four-Track Auditory Scene Graph (ASG) and Cross-Track Time Binding</h3>
+<p>Pioneering psychologist Bregman defined <strong>Auditory Scene Analysis (ASA)</strong> as the auditory cortex's ability to parse mixed air pressure into parallel perceptual streams and infer causal links among them. For modern voice agents, we formalize full-scene comprehension as a <strong>four-track Auditory Scene Graph (ASG)</strong> jointly tracking <strong>who spoke (speaker nodes), what they said (utterance transcripts), how they sounded (calibrated emotion and sarcasm), and what occurred in the room (background events)</strong>. Following global notation, event bounds use $t^{\mathrm{start}}$ and $t^{\mathrm{end}}$ to stay distinct from continuous flow time $\tau$:</p>
+<p id="eq-11-12" class="equation-anchor">$$
+\mathcal{G}_{\mathrm{ASA}} = \Bigl(\mathcal{V}_{\mathrm{spk}},\;
+\mathcal{E}_{\mathrm{utt}} = \bigl\{(s_k,\, w_k,\, t_k^{\mathrm{start}},\, t_k^{\mathrm{end}},\, \mathbf{e}_k)\bigr\},\;
+\mathcal{E}_{\mathrm{bg}} = \bigl\{(c_m,\, t_m^{\mathrm{start}},\, t_m^{\mathrm{end}},\, \mathrm{snr}_m)\bigr\},\;
+\mathcal{R}_{\mathrm{causal}}\Bigr) \tag{11-12}
+$$</p>
+<p>Here, $\mathcal{V}_{\mathrm{spk}}$ is the active speaker set locked by diarization. Each utterance record in $\mathcal{E}_{\mathrm{utt}}$ binds speaker ID $s_k \in \mathcal{V}_{\mathrm{spk}}$, words $w_k$, span $[t_k^{\mathrm{start}}, t_k^{\mathrm{end}}]$, and z-norm-calibrated paralinguistic vector $\mathbf{e}_k$ (emotion class, arousal, sarcasm score, and non-verbal bursts). Each background record in $\mathcal{E}_{\mathrm{bg}}$ stores Chapter 10 SED class $c_m$, span $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$, and local SNR $\mathrm{snr}_m$. Directed edges $\mathcal{R}_{\mathrm{causal}}$ link background triggers to vocal shifts—such as a fire alarm interrupting speech and prompting evacuation.</p>
+<p>Verifying whether an abrupt vocal shift $k$ was triggered by background event $m$ requires hard geometric checks on <strong>cross-track temporal overlap $\mathrm{IoU}_{\mathrm{ovl}}$</strong> and onset lag $\Delta t_{k,m} = t_k^{\mathrm{start}} - t_m^{\mathrm{start}}$, never vague summary keyword co-occurrence:</p>
+<p id="eq-11-13" class="equation-anchor">$$
+\mathrm{IoU}_{\mathrm{ovl}}(k, m) = \frac{\max\!\bigl(0,\; \min(t_k^{\mathrm{end}}, t_m^{\mathrm{end}}) - \max(t_k^{\mathrm{start}}, t_m^{\mathrm{start}})\bigr)}
+{\max(t_k^{\mathrm{end}}, t_m^{\mathrm{end}}) - \min(t_k^{\mathrm{start}}, t_m^{\mathrm{start}})} \tag{11-13}
+$$</p>
+<p>Here, the numerator is the intersection duration of utterance span $[t_k^{\mathrm{start}}, t_k^{\mathrm{end}}]$ and background span $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$, and the denominator is their union span. When an alarm starts <code>0.2–1.5 s</code> before a speaker's pitch spikes with $\mathrm{IoU}_{\mathrm{ovl}} > 0$, the graph binds a reliable causal edge linking the hazard to the conversational break.</p>
+<figure id="fig-svg_v3_v2_02_dpi_asa_scene" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v2_02_dpi_asa_scene.svg" title="Open full-size figure"><img alt="Figure 11-SVG-1: Parallel four-track Auditory Scene Analysis (ASA) decomposition and before/after speaker-level z-norm debiasing" src="../figures_en/svg/svg_v3_v2_02_dpi_asa_scene.svg" /></a><figcaption>Figure 11-SVG-1: Parallel four-track Auditory Scene Analysis (ASA) decomposition and before/after speaker-level z-norm debiasing</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v2_02_dpi_asa_scene">Figure 11-SVG-1</a> splits into two panels: the left illustrates four-track ASA decomposing raw mixed audio in parallel into speaker identity, words, paralinguistics/sarcasm, and background events to bypass the DPI text funnel; the right compares global thresholds against <code>5–10 s</code> sliding speaker-level z-norm, preventing calm high-pitched voices from being misclassified as angry.</em></p>
+<h3 id="sec-11-4-2">11.4.2 Two 8-Second Multi-Track Walkthroughs Under Real Acoustic Conflict</h3>
+<p>Walking <a class="eq-ref" href="#eq-11-12">Equation (11-12)</a> across two realistic <code>8.0 s</code> scenes shows immediately why four-track binding outperforms isolated single-task modules.</p>
+<p><strong>Scene A · Three-Talker Budget Clash with Rising Building Fire Alarm (<code>[0.0, 8.0] s</code>)</strong>. Speakers <code>SPK_A</code>, <code>SPK_B</code>, and <code>SPK_C</code> debate Q3 budgets while a hallway fire alarm erupts at <strong><code>3.2 s</code></strong> and grows louder:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Time Window / Track 1 · Speaker ID (Diarization))"><table>
+<thead>
+<tr>
+<th scope="col">Time Window</th>
+<th scope="col">Track 1 · Speaker ID (Diarization)</th>
+<th scope="col">Track 2 · Words (ASR)</th>
+<th scope="col">Track 3 · Paralinguistics (z-norm)</th>
+<th scope="col">Track 4 · Background SED and Causal Edge $\mathcal{R}_{\mathrm{causal}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.0–3.0 s</code></td>
+<td><code>SPK_A</code> solo</td>
+<td>"For Q3 R&amp;D budget we should keep the original plan..."</td>
+<td>Steady pitch ($z_{f_0} = +0.2\sigma$), normal pace, neutral</td>
+<td>Steady HVAC hum (<code>-28 dBFS</code>), no hazard</td>
+</tr>
+<tr>
+<td><code>3.0–5.2 s</code></td>
+<td><code>SPK_A ∩ SPK_B</code> overlap</td>
+<td><code>A</code>: "Wait, don't cut in—" / <code>B</code>: "No, we have to fix this now..."</td>
+<td><code>SPK_B</code> pitch jumps <strong><code>+45 Hz</code></strong> ($z_{f_0} = +2.8\sigma$), tense arousal</td>
+<td><strong><code>+6 dB</code> dual-tone fire alarm</strong> triggers at <code>3.2 s</code> (within this <code>3.0–5.2 s</code> window, $\mathrm{IoU}_{\mathrm{ovl}} = 2.0/2.2 \approx 0.91$; across full <code>[3.2, 8.0] s</code> alarm span, <code>0.40</code>)</td>
+</tr>
+<tr>
+<td><code>5.2–8.0 s</code></td>
+<td><code>SPK_C</code> cuts in; <code>A/B</code> halt</td>
+<td><code>C</code>: "Stop arguing! The fire alarm is ringing outside—evacuate!"</td>
+<td><code>SPK_C</code> peak urgent arousal ($z_{f_0} = +3.1\sigma$) with sharp gasp</td>
+<td>Sustained alarm + <code>6.4–7.8 s</code> <strong>scraping chairs and rapid footsteps</strong> → causal edge locks "alarm triggers evacuation"</td>
+</tr>
+</tbody>
+</table></div>
+<p>An ASR-plus-summary pipeline reduces those eight seconds to "A and B disagreed on Q3 budgets and C proposed pausing," missing the life-safety emergency entirely. The four-track ASG binds the rising alarm, urgent vocal spike, and chair-scraping footsteps right at <code>5.2 s</code>, switching a live voice agent immediately into emergency guidance mode.</p>
+<p><strong>Scene B · Four-Person Restaurant Sarcasm Plus Shattering Plate: Cascaded Diarization-Swap Failure</strong>. At a noisy round table, <code>SPK_A</code> tells <code>SPK_B</code> in a low flat drawl, "What a bargain restaurant you picked." Right on the final word, a ceramic plate shatters nearby, causing a <strong>Diarization Swap</strong> that misattributes <code>SPK_A</code>'s sarcastic line to <code>SPK_B</code>. Three failures cascade instantly: first, the system normalizes <code>SPK_A</code>'s deep male voice using <code>SPK_B</code>'s high-pitched baseline, computing an extreme negative z-score and calling it "sad self-blame"; second, dialogue attribution flips to "B mocking themselves"; third, the assistant sides with the wrong person. This failure echoes Vol.1 Chapter 9's emphasis on <code>Powerset</code> pure single-talker masks and <code>tcpWER</code>: <strong>speaker attribution is the non-negotiable foundation of any four-track scene graph</strong>.</p>
+<h3 id="sec-11-4-3">11.4.3 Diagnostic Table of Six High-Frequency Paralinguistic and ASA Failure Profiles</h3>
+<p>Before shipping paralinguistic or scene-aware voice models, test against these six high-frequency production failure profiles, which account for over <code>80%</code> of live misreads:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Failure Profile and Scenario / Typical Trigger Input)"><table>
+<thead>
+<tr>
+<th scope="col">Failure Profile and Scenario</th>
+<th scope="col">Typical Trigger Input</th>
+<th scope="col">Naive System Error</th>
+<th scope="col">Root Cause and Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F1 · Scene-Blind Advice</strong> (<code>SD-Eval test-env</code>)</td>
+<td>Asking "Is now good for a walk?" amid thunder or ambulance sirens</td>
+<td>Reads only text and replies "Sure, enjoy a pleasant walk"</td>
+<td>Missing background SED track → condition dialogue policy jointly on $\mathcal{E}_{\mathrm{bg}}$</td>
+</tr>
+<tr>
+<td><strong>F2 · Awkward Age Echoing</strong> (<code>SD-Eval test-age</code>)</td>
+<td>7-year-old high-pitched voice asking "Why does the sky thunder?"</td>
+<td>Dumps Maxwell's equations or announces "Child detected"</td>
+<td>Missing pragmatic alignment → implicitly simplify explanations and pacing in SFT</td>
+</tr>
+<tr>
+<td><strong>F3 · Accent + Hesitation Drift</strong> (<code>VoiceBench</code> / <code>SD-Eval test-acc</code>)</td>
+<td>Non-native speaker saying <code>"placebo"</code> with an <code>"uh"</code> pause</td>
+<td>Cascade ASR writes <code>"please bow"</code>, derailing the reply</td>
+<td>Premature acoustic discard → feed continuous audio frames to Thinker for joint recovery</td>
+</tr>
+<tr>
+<td><strong>F4 · Same-Text Sarcasm Hijack</strong> (<code>toy13</code> / <code>sarcasm_zh_ironic</code>)</td>
+<td>Sigh + flat drawl on "Sure, you did a truly great job!"</td>
+<td>Text weight passes $\alpha^*$, misclassifying as warm praise</td>
+<td>Lexical prior beats prosody → apply <code>SECap</code> CLUB decoupling and acoustic-anchored CoT</td>
+</tr>
+<tr>
+<td><strong>F5 · Uncalibrated Gender Bias</strong></td>
+<td>Agitated male at <code>130 Hz</code> vs downcast female at <code>180 Hz</code></td>
+<td>Compares raw Hz, calling the angry man sad and sad woman excited</td>
+<td>Missing personal baseline → enforce speaker-level z-norm (Eq. <code>11-6</code>), recovering <code>&gt; 15 pp</code> <code>UA</code></td>
+</tr>
+<tr>
+<td><strong>F6 · Multi-Talker Swap Cascade</strong></td>
+<td>4-way restaurant clash triggers a <code>Diarization Swap</code></td>
+<td>Attributes A's sarcasm to B and applies the wrong z-norm baseline</td>
+<td>Overlapped frames pollute voiceprints → keep <code>Powerset</code> pure masks and <code>tcpWER</code> gates</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-11-5">11.5 Interactive Micro-Simulator, Failure Boundaries, and Practice Exercises</h2>
+<h3 id="sec-11-5-1">11.5.1 Dual-Track Practice with <code>Sim-17</code> and <code>toy13</code></h3>
+<p>Expand the embedded <strong>Sim-17 (Audio Sarcasm Reasoning and Audio-CoT / SARSteer Simulator)</strong> below. Play four bilingual sincere-versus-sarcastic WAV clips, adjust <strong>pitch contrast</strong>, <strong>final lengthening</strong>, <strong>text-prior bias</strong>, and <strong><code>SARSteer</code> steering strength $\alpha$</strong>, and watch <code>Text-Only (Audio-Blind)</code>, <code>Audio-CoT</code>, and <code>SARSteer</code> diverge across the <a class="eq-ref" href="#eq-11-7">Equation (11-7)</a> hijacking threshold. Exact synthetic-channel DPI numbers (<code>81.13%</code> noiseless loss in Eq. <code>11-2</code> and <code>0.601 vs 0.151 bit</code> noisy gap in Eq. <code>11-3</code>) are reproduced by <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a>:</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1&amp;lang=en&lang=en" data-sim-title="Sim-17 Audio Sarcasm Reasoning and Audio-CoT / SARSteer Simulator">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Sim-17 Audio Sarcasm Reasoning and Audio-CoT / SARSteer Simulator
+      <span class="sim-embed-sub">On-demand load · Listen to 4 bilingual sincere/sarcastic WAV pairs, tune pitch contrast, final lengthening, text-prior bias, and SARSteer α, and observe sarcasm flips plus orthogonal steering (synthetic 81.13% DPI loss reproduced by ch01 rate_mismatch.py)</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
+      <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en" target="_blank" rel="noopener">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>Hands-On Playbook (<a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en">Open Sim-17 Full Screen</a> and <code>toy13</code>)</strong></p>
+<ol>
+<li><strong>Audition 4 WAV pairs and test three-pipeline flips in Sim-17</strong>: Play all four bilingual sincere/sarcastic WAV clips (<code>303 Hz</code> vs <code>139 Hz</code> Mandarin; <code>245 Hz</code> vs <code>109 Hz</code> English). Click the three top presets in order—Counterexample A (strong text-prior hijacking, Audio-Blind error <code>&gt; 95%</code>), Counterexample B (long-chain TSR inverted scaling pushing Audio-CoT below <code>50%</code>), and Positive Case C (<code>SARSteer</code> orthogonal sweet spot at <code>α = 1.20</code> with zero drift)—then drag pitch contrast, final lengthening, text-prior bias, and <code>SARSteer</code> $\alpha$ manually to trace the decision boundary.</li>
+<li><strong>Verify synthetic DPI and run <code>toy13</code> in the terminal</strong>: Run <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a> to verify the synthetic <code>81.13%</code> noiseless loss and <code>0.601 vs 0.151 bit</code> noisy ledger. Run <code>.venv/bin/python scripts/omni_lab.py toy 13</code> to check default readings (sincere <code>f0 = 266.7 Hz, pause 4.2%, score 0.00</code> vs ironic <code>f0 = 137.9 Hz, pause 18.4%, score 0.84</code>). Test your own clip via <code>.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --in your_ironic.wav</code>, and pass <code>--student</code> for the <code>E07-01</code> symmetric InfoNCE exercise (<a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a> and <a href="../codes/chapters/ch07/student/stubs.py"><code>codes/chapters/ch07/student/stubs.py</code></a>).</li>
+</ol>
+</blockquote>
+<h3 id="sec-11-5-2">11.5.2 Master Summary of Falsifiable Failure Boundaries and Remedies</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Core Mechanism / One-Line Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Core Mechanism</th>
+<th scope="col">One-Line Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remedy or Replacement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text-only cascaded dialogue</strong></td>
+<td>Under <code>[Synthetic Teaching Example · 25% Sarcasm BSC]</code>, <code>0% WER</code> still loses <code>81.13%</code> intent info and caps accuracy at <code>75%</code></td>
+<td>Feed continuous audio frames directly to an omni Thinker or pass paralinguistic/SED side channels</td>
+</tr>
+<tr>
+<td><strong>Raw-pitch cross-speaker SER</strong></td>
+<td>Agitated male <code>130 Hz</code> falls below downcast female <code>180 Hz</code>, inverting gender ranks and cutting cross-corpus <code>UA</code> <code>&gt; 15 pp</code></td>
+<td>Apply speaker-level z-norm (Eq. <code>11-6</code>) using sliding session mean and standard deviation</td>
+</tr>
+<tr>
+<td><strong>Text-heavy multimodal fusion</strong></td>
+<td>With $\Delta_a = 1, \Delta_t = 3$, giving text just <code>30%</code> weight (past $\alpha^* = 0.25$) flips sarcasm to false praise</td>
+<td>Add <code>SECap</code> CLUB lexical decoupling (Eq. <code>11-9</code>) and acoustic-anchored reasoning</td>
+</tr>
+<tr>
+<td><strong>Utterance-only affect pooling</strong></td>
+<td>A <code>200 ms</code> scoff or sigh inside a <code>6 s</code> turn gets diluted across flat frames and missed</td>
+<td>Use <code>emotion2vec</code> <code>50 Hz</code> dual utterance+frame representations (Eq. <code>11-8</code>)</td>
+</tr>
+<tr>
+<td><strong>Reporting <code>WA</code> or Pearson $\rho$ alone</strong></td>
+<td>Predicting all-neutral on <code>90</code> neutral + <code>10</code> angry gets <code>WA = 90%</code>; shifting scores by <code>-0.5</code> still gives $\rho = 1.0$</td>
+<td>Co-report <code>UA</code> and <code>Macro-F1</code> for discrete labels; enforce <code>CCC</code> (Eq. <code>11-11</code>) for continuous affect</td>
+</tr>
+<tr>
+<td><strong>Isolated modules in multi-talker scenes</strong></td>
+<td>Text-only misses fire alarms; a single <code>Diarization Swap</code> corrupts attribution and z-norm simultaneously</td>
+<td>Build four-track ASG $\mathcal{G}_{\mathrm{ASA}}$ (Eq. <code>11-12</code>) with <code>Powerset</code> pure masks and cross-track $\mathrm{IoU}_{\mathrm{ovl}}$</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Chapter Handoff → Chapter 12</strong>: Together, Chapters 10 and 11 establish why modern voice LLMs cannot retreat to text-only cascades: they must read continuous acoustic sequences carrying background events, music, prosody, and multi-talker scenes. Yet feeding hundreds or thousands of continuous audiovisual frames per second straight into a multi-billion-parameter LLM immediately hits four architectural walls—sequence-length explosion, audio-video clock drift, text-IQ degradation ("speech tax"), and memory cliffs. Chapter 12 lifts the hood on unified omni backbones (Thinker), unpacking multi-rate token budgets, 3D interleaved positional encoding (3D TMRoPE), modality-routed sparse MoE, and hybrid linear attention (Gated DeltaNet).</p>
+</blockquote>
+<h3 id="sec-11-5-3">11.5.3 Core Practice Exercises (E11-01 to E11-05)</h3>
+<blockquote>
+<p>Below are five spoiler-free core exercises. Complete step-by-step derivations and verified reference values live in the Vol.7 standalone exercise workbook under anchors <code>E11-01</code> to <code>E11-05</code>.</p>
+</blockquote>
+<div id="q-e11-01"></div>
+
+<ol>
+<li><strong><code>E11-01</code> (Synthetic DPI Benchmark and Noisy-Channel Check)</strong>: Under <code>[Synthetic Teaching Example · 25% Sarcasm Binary Symmetric Channel]</code>, use Equations <a class="eq-ref" href="#eq-11-1">(11-1)</a> and <a class="eq-ref" href="#eq-11-2">(11-2)</a> to derive the noiseless text mutual information and <code>81.13%</code> loss rate, and show why text information drops to zero at <code>50%</code> sarcasm. Next, apply <a class="eq-ref" href="#eq-11-3">Equation (11-3)</a> for $\epsilon_a = 0.10, \epsilon_w = 0.05$ to compute the noisy mutual-information ratio, and explain why <code>81.13%</code> must never be cited as measured open-domain accuracy.
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>Optional Hint</summary>
+<p>Compute $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$; on the acoustic branch, build the 2×2 joint table to get marginals $P(A=1) = 0.30$ and $P(A=0) = 0.70$, then average posterior binary entropies.</p>
+</details></li>
+</ol>
+<div id="q-e11-02"></div>
+
+<ol start="2">
+<li><strong><code>E11-02</code> (Speaker-Level z-norm Against Cross-Gender Bias)</strong>: Male speaker A ($\mu_A = 100\ \mathrm{Hz}, \sigma_A = 10\ \mathrm{Hz}$) rises to <code>130 Hz</code> when agitated; female speaker B ($\mu_B = 220\ \mathrm{Hz}, \sigma_B = 20\ \mathrm{Hz}$) drops to <code>180 Hz</code> when downcast. Compute $z_s$ via <a class="eq-ref" href="#eq-11-6">Equation (11-6)</a> for both speakers and show the rank reversal. Then design a practical cold-start fallback for the first <code>1.2 s</code> of a live call before enough neutral speech accumulates.
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>Optional Hint</summary>
+<p>Evaluating $(x - \mu_s)/\sigma_s$ gives <code>+3.0</code> and <code>-2.0</code>; during cold start, use Bayesian shrinkage from a gender/vocal-tract prior toward the live online speaker mean as duration grows.</p>
+</details></li>
+</ol>
+<div id="q-e11-03"></div>
+
+<ol start="3">
+<li><strong><code>E11-03</code> (Textual Hijacking Threshold and <code>SECap</code> CLUB Decoupling)</strong>: Given acoustic sarcasm margin $\Delta_a = 1$ and misleading lexical margin $\Delta_t = 3$, solve <a class="eq-ref" href="#eq-11-7">Equation (11-7)</a> for critical text weight $\alpha^*$ and evaluate the net margin at $\alpha = 0.30$. Then use <a class="eq-ref" href="#eq-11-9">Equation (11-9)</a> to explain why <code>SECap</code> requires the CLUB upper bound rather than an InfoNCE lower bound to stop lexical shortcutting.
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>Optional Hint</summary>
+<p>InfoNCE bounds mutual information from below, so minimizing it offers no guarantee that true mutual information drops; CLUB provides a differentiable upper bound tightened by inner updates to $q_\psi$.</p>
+</details></li>
+</ol>
+<div id="q-e11-04"></div>
+
+<ol start="4">
+<li><strong><code>E11-04</code> (<code>emotion2vec</code> Variant Scope, <code>SD-Eval</code> Split, and <code>UA / WA / CCC</code>)</strong>: On an imbalanced set of <code>90</code> neutral and <code>10</code> angry utterances where a model predicts all-neutral, compute <code>WA</code> and <code>UA</code> via <a class="eq-ref" href="#eq-11-10">Equation (11-10)</a>. Next, if continuous arousal predictions fall systematically <code>0.5</code> below truth ($\mu_y - \mu_{\hat{y}} = 0.5$, $\sigma_y = \sigma_{\hat{y}} = 0.5$, $\rho = 1.0$), compute <code>CCC</code> via <a class="eq-ref" href="#eq-11-11">Equation (11-11)</a>, and list the two scope boundaries required when reporting <code>emotion2vec</code> and <code>SD-Eval</code>.
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>Optional Hint</summary>
+<p>Plug $\rho = 1, \sigma_y = \sigma_{\hat{y}} = 0.5$, and mean shift <code>0.5</code> into <a class="eq-ref" href="#eq-11-11">Equation (11-11)</a> to get $0.50 / (0.25 + 0.25 + 0.25) = 2/3 \approx 0.667$; separate <code>262 h</code> base vs <code>40,000 h</code> <code>emotion2vec+</code>, and <code>SD-Eval</code> <code>7,303</code> utt / <code>8.76 h</code> test vs <code>1,052.72 h</code> train.</p>
+</details></li>
+</ol>
+<div id="q-e11-05"></div>
+
+<ol start="5">
+<li><strong><code>E11-05</code> (Four-Track ASG Overlap and Swap Failure Audit)</strong>: In the meeting-room alarm scene, overlapping speech spans <code>[3.0, 5.2] s</code> and the fire alarm spans <code>[3.2, 5.8] s</code>. Compute cross-track overlap $\mathrm{IoU}_{\mathrm{ovl}}$ using <a class="eq-ref" href="#eq-11-13">Equation (11-13)</a>. Then reference <a class="eq-ref" href="#eq-11-12">Equation (11-12)</a> and Scene B to trace how one <code>Diarization Swap</code> corrupts speaker attribution, z-norm affect scoring, and final dialogue decisions simultaneously.
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>Optional Hint</summary>
+<p>The intersection <code>[3.2, 5.2] s</code> lasts <code>2.0 s</code> and the union <code>[3.0, 5.8] s</code> lasts <code>2.8 s</code>, giving <code>2.0 / 2.8 ≈ 0.714</code>.</p>
+</details></li>
+</ol>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Information Theory and Core Paralinguistic Models</strong>: Ma, Z. et al. (2024), <em>emotion2vec: Self-Supervised Pre-Training for Speech Emotion Representation</em> (<code>arXiv:2312.15185</code>); Xu, Y. et al. (2024), <em>SECap: Speech Emotion Captioning with Large Language Model</em> (<code>arXiv:2312.10381</code>); Cheng, Z. et al. (2024), <em>Emotion-LLaMA: Multimodal Emotion Recognition and Reasoning with Instruction Tuning</em> (<code>arXiv:2406.11161</code>); <em>Emotion-LLaMAv2 and MMEVerse</em> (<code>arXiv:2601.16449</code>); <em>Omni-Emotion: Extending Video MLLM with Detailed Face and Audio Modeling for Multimodal Emotion Analysis</em> (<code>arXiv:2501.09502</code>).</li>
+<li><strong>Paralinguistic Corpora and Spoken Dialogue Benchmarks</strong>: Poria, S. et al. (2019), <em>MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversations</em> (<code>arXiv:1810.02508</code>); Busso, C. et al. (2008), <em>IEMOCAP: Interactive Emotional Dyadic Motion Capture Database</em> (LREC / Language Resources and Evaluation); Lotfian, R. &amp; Busso, C. (2019), <em>Building Naturalistic Emotionally Balanced Speech Corpus by Retrieving Emotional Speech from Existing Podcast Recordings (MSP-Podcast)</em> (IEEE TAC); Ao, J. et al. (2024), <em>SD-Eval: A Benchmark Dataset for Spoken Dialogue Understanding Beyond Words</em> (<code>arXiv:2406.13340</code>); Chen, Y. et al. (2024), <em>VoiceBench: Benchmarking LLM-Based Voice Assistants</em> (<code>arXiv:2410.17196</code>).</li>
+<li><strong>Auditory Scene Analysis and Cross-Chapter Multi-Talker Links</strong>: Bregman, A. S. (1990), <em>Auditory Scene Analysis: The Perceptual Organization of Sound</em> (MIT Press); Cheng, P. et al. (2020), <em>CLUB: A Contrastive Log-ratio Upper Bound of Mutual Information</em> (ICML 2020); Han, J. et al. (2024), <em>DiariZen</em> (<code>arXiv:2409.09408</code>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<code>arXiv:2507.18446</code>); von Neumann, T. et al. (2023), <em>MeetEval</em> (<code>arXiv:2307.11394</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="10_general-audio-sed-music-lalm.html">← Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

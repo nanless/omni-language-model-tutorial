@@ -264,10 +264,22 @@ def bootstrap_datasets_benchmarks_ssot(root: Path = ROOT) -> dict[str, Any]:
     return payload
 
 
+def _active_exercise_books(manifest: dict[str, Any]) -> list[dict[str, Any]]:
+    v3 = manifest.get("v3_architecture")
+    if isinstance(v3, dict) and v3.get("active") is True:
+        v3_books = v3.get("exercise_books")
+        if isinstance(v3_books, list) and v3_books:
+            return [b for b in v3_books if isinstance(b, dict) and b.get("authored", True)]
+    v2 = manifest.get("v2_architecture")
+    v2_books = v2.get("exercise_books") if isinstance(v2, dict) else None
+    raw = v2_books if isinstance(v2_books, list) else manifest.get("exercise_books", [])
+    return [b for b in (raw or []) if isinstance(b, dict) and b.get("authored", True)]
+
+
 def _build_pkg_chapter_meta(root: Path) -> tuple[dict[str, list[dict[str, Any]]], dict[str, str]]:
     manifest = _load_json(root / MANIFEST_REL)
     ex_file_by_chapter: dict[str, str] = {}
-    for ex_doc in manifest.get("v2_architecture", {}).get("exercise_books", []):
+    for ex_doc in _active_exercise_books(manifest):
         cid = str(ex_doc.get("chapter_id") or "").strip()
         ef = str(ex_doc.get("file") or "").strip()
         if cid and ef:
@@ -996,9 +1008,29 @@ def _parse_export_labs_flags(root: Path) -> dict[str, dict[str, Any]]:
     return flags
 
 
+def _retired_lab_redirect_names(root: Path) -> set[str]:
+    manifest_path = root / MANIFEST_REL
+    if not manifest_path.is_file():
+        return set()
+    try:
+        manifest = _load_json(manifest_path)
+    except Exception:
+        return set()
+    v3 = manifest.get("v3_architecture")
+    if not (isinstance(v3, dict) and v3.get("active") is True):
+        return set()
+    raw = v3.get("retired_lab_redirects")
+    if not isinstance(raw, dict):
+        raw = manifest.get("retired_lab_redirects")
+    if not isinstance(raw, dict):
+        return set()
+    return {Path(str(k)).name for k in raw.keys() if str(k).strip()}
+
+
 def _count_browser_tools(root: Path) -> dict[str, Any]:
     lab_dir = root / "assets" / "readme" / "lab"
     export_flags = _parse_export_labs_flags(root)
+    retired_names = _retired_lab_redirect_names(root)
 
     active_labs: list[str] = []
     active_sims: list[str] = []
@@ -1012,7 +1044,7 @@ def _count_browser_tools(root: Path) -> dict[str, Any]:
             if not _LAB_HTML_RE.fullmatch(p.name):
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
-            if _is_redirect_shell_html(p, text):
+            if p.name in retired_names or _is_redirect_shell_html(p, text):
                 redirect_shells.append(p.name)
                 continue
             if p.name.lower().startswith("lab"):

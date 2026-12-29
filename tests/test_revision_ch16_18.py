@@ -50,11 +50,12 @@ class TestTeachingExamples(unittest.TestCase):
         self.assertAlmostEqual(costs["min_tdcf"], 1.)
         self.assertAlmostEqual(rejected / passed, 6.3558033452)
         for lang, ex_dir in [("chapters", "exercises"), ("chapters_en", "exercises_en")]:
-            s = next((ROOT / lang).glob("16_*.md")).read_text(encoding="utf-8")
-            ex = next((ROOT / ex_dir).glob("ex16_*.md")).read_text(encoding="utf-8")
-            self.assertNotIn(r"\mathrm{tDCF}(\theta) = C_0 +", s)
-            self.assertIn("min-tDCF", s + "\n" + ex)
-            self.assertIn("ASVspoof 5", s + "\n" + ex)
+            s27 = next((ROOT / lang).glob("27_*.md")).read_text(encoding="utf-8")
+            s28 = next((ROOT / lang).glob("28_*.md")).read_text(encoding="utf-8")
+            ex28 = next((ROOT / ex_dir).glob("ex28_*.md")).read_text(encoding="utf-8")
+            self.assertNotIn(r"\mathrm{tDCF}(\theta) = C_0 +", s27 + "\n" + s28)
+            self.assertIn("min-tDCF", s28 + "\n" + ex28)
+            self.assertIn("ASVspoof 5", s28 + "\n" + ex28)
 
     def test_temporal_grouping_and_ece_independence(self):
         for mask, sf1 in [("1111110000", 1), ("1100110011", 0)]:
@@ -91,7 +92,9 @@ class TestTeachingExamples(unittest.TestCase):
         actual = {v for k,v in _run_e16_14().items() if k.endswith("_verdict")}
         options = {"PROHIBITED", "NON_COMPLIANT", "HIGH_RISK_SINGLE_LAYER", "COMPLIANT"}
         self.assertEqual(actual, options)
-        for lang, ex_dir in [("chapters", "exercises"), ("chapters_en", "exercises_en")]:
-            combined = next((ROOT / lang).glob("16_*.md")).read_text(encoding="utf-8") + "\n" + next((ROOT / ex_dir).glob("ex16_*.md")).read_text(encoding="utf-8")
-            s = combined.split("#### E16-14")[1].split("<details>")[0]
-            self.assertEqual(set(re.search(r"PROHIBITED / [A-Z_ /]+", s)[0].split(" / ")), options)
+        for ex_dir in ("exercises", "exercises_en"):
+            ex28 = next((ROOT / ex_dir).glob("ex28_*.md")).read_text(encoding="utf-8")
+            block = ex28.split('<a id="e28-07"></a>')[1].split('<a id="e28-08"></a>')[0]
+            self.assertIn("run E16-14 --trace", block)
+            found = set(re.findall(r"`(PROHIBITED|NON_COMPLIANT|HIGH_RISK_SINGLE_LAYER|COMPLIANT)`", block))
+            self.assertEqual(found, options)

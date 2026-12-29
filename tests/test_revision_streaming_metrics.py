@@ -172,16 +172,19 @@ class TestServingAndMetrics(unittest.TestCase):
 
     def test_guidance_points_to_adjacent_figure(self):
         root = Path(__file__).resolve().parents[1]
-        for folder in ("chapters","chapters_en"):
-            lines = next((root/folder).glob("14_*.md")).read_text().splitlines()
+        for folder in ("chapters", "chapters_en"):
+            lines = next((root / folder).glob("22_*.md")).read_text(encoding="utf-8").splitlines()
             pairs = []
-            for i,line in enumerate(lines):
-                number = re.search(r"/fig(6[123])_",line)
+            for i, line in enumerate(lines):
+                number = re.search(r"/fig(6[123])_", line)
                 if number:
-                    guide = re.search(r"(?:图|Figure) (6[123])",lines[i+2])
+                    caption = re.search(r"!\[(?:图|Figure) (22-[789])\b", line)
+                    guide = re.search(r"(?:图|Figure) (22-[789])\b", lines[i + 2])
+                    self.assertIsNotNone(caption)
                     self.assertIsNotNone(guide)
-                    pairs.append((number[1],guide[1]))
-            self.assertEqual(pairs,[(x,x) for x in ("61","62","63")])
+                    self.assertEqual(caption[1], guide[1])
+                    pairs.append((number[1], guide[1]))
+            self.assertEqual(pairs, [("61", "22-7"), ("62", "22-8"), ("63", "22-9")])
 
     def test_edit_counts(self):
         examples = code_switching_examples()

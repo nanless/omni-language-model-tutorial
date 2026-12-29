@@ -1,0 +1,937 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html" class="active">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+<ul class="toc-sub">
+<li><a href="#sec-6-1">6.1 From Classical Hybrid ASR to the End-to-End Alignment Revolution</a></li>
+<li><a href="#sec-6-2">6.2 G09 CTC Collapse Operator, Log-Domain Forward-Backward, and Analytical Gradients</a></li>
+<li><a href="#sec-6-2-1">6.2.1 Strict Semantics of &lt;blank&gt; and the Order-Sensitive Two-Step Collapse Operator</a></li>
+<li><a href="#sec-6-2-2">6.2.2 Extended State Track, Log-Domain Forward-Backward Recursion, and Exact Logit Gradients</a></li>
+<li><a href="#sec-6-2-3">6.2.3 Worked 3-Frame Hand Calculation and Peaky Behavior (Kernel G09)</a></li>
+<li><a href="#sec-6-3">6.3 G10 CTC Prefix Beam Search and G11 External LM Shallow Fusion with ILME</a></li>
+<li><a href="#sec-6-3-1">6.3.1 G10 Dual-Track Prefix Beam Search and the 2-Frame Greedy Collapse Counterexample</a></li>
+<li><a href="#sec-6-3-2">6.3.2 G11 External LM Shallow Fusion and Internal Language Model Estimation (ILME)</a></li>
+<li><a href="#sec-6-4">6.4 G12 RNN-T 4D Joiner, Pruned RNN-T (S=5), and TDT Frame-Skipping Decoding</a></li>
+<li><a href="#sec-6-4-1">6.4.1 RNN-T 2D Forward Lattice, Probability Flow Conservation, and the 4D Joiner Memory Wall</a></li>
+<li><a href="#sec-6-4-2">6.4.2 Pruned RNN-T (S = 5): Pruning 95% Zero-Probability Space for a 12.2× Memory Cut</a></li>
+<li><a href="#sec-6-4-3">6.4.3 TDT Frame-Skipping Decoding and Renormalizing &lt;blank&gt; Without d = 0 Against Infinite Loops</a></li>
+<li><a href="#sec-6-5">6.5 AED, Hybrid CTC/AED, CIF, and G13 Whisper 30 s Sliding-Window State Machine</a></li>
+<li><a href="#sec-6-5-1">6.5.1 Hybrid CTC/AED Joint Scoring, CIF Soft Alignment, and Streaming Chunk Backbones</a></li>
+<li><a href="#sec-6-5-2">6.5.2 G13 Whisper 30 s Sliding Timestamps, Seek State Machine, and Three-Gate Temperature Fallback</a></li>
+<li><a href="#sec-6-5-3">6.5.3 Four Recognition Paradigms and Locked-Benchmark Open-Source ASR Pillars</a></li>
+<li><a href="#sec-6-6">6.6 Failure-Boundary Summary, Chapter Exercises, and Further Reading</a></li>
+<li><a href="#sec-6-6-1">6.6.1 Chapter Failure-Boundary Summary</a></li>
+<li><a href="#sec-6-6-2-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</a></li>
+<li><a href="#h2-further-reading-and-core-references">Further Reading and Core References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/06_streaming-asr-core-algorithms.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</span>
+      <span class="lang-pill">
+        <a href="../site/06_streaming-asr-core-algorithms.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</h1>
+<blockquote>
+<p><strong>Estimated Reading Time</strong>: <strong>50–60 minutes</strong> for a full first-principles study; <strong>22 minutes</strong> via the fast-track diff below if you already know autoregressive text decoding.</p>
+<p><strong>Fast-Track Diff for LLM Engineers</strong>: If you already understand text Transformer decoding, five algorithmic building blocks separate speech recognition from plain text generation. First, <strong>differentiable alignment without frame-level labels</strong> (§6.2, <code>G09</code>) explains why CTC <code>&lt;blank&gt;</code> is a separator rather than silence and derives exact logit gradients via log-domain forward-backward recursion. Second, <strong>why frame-wise greedy decoding drops words and why naive LM fusion causes prior clashes</strong> (§6.3, <code>G10–G11</code>) covers dual-track prefix beam search and Internal Language Model Estimation (ILME) with over-subtraction alarms. Third, <strong>why standard 4D RNN-T eats <code>10.91 GiB</code> of VRAM at <code>V = 5,000</code>, and how Pruned RNN-T and TDT cut memory and skip frames</strong> (§6.4, <code>G12</code>). Fourth, <strong>why pure autoregressive AED loops on long silence, and how Whisper's 30-second seek state machine blocks infinite loops and context poisoning</strong> (§6.5, <code>G13</code>).</p>
+<p><strong>Prerequisites and Hands-On Entry</strong>: This chapter builds on self-supervised audio representations from <a href="05_self-supervised-speech-audio-ssl.html">Chapter 5</a> and earlier time-frequency front-ends, covering five pure-NumPy zero-GPU teaching kernels (<code>codes/kernels/g09_ctc_forward_backward.py</code> through <code>g13_whisper_seek_window.py</code>). Run <code>.venv/bin/python scripts/omni_lab.py toy 04</code> for a 10-second live demonstration of CTC greedy word drops and silence hallucinations, and expand the embedded simulator <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?embed=1&amp;tab=rnnt&amp;lang=en&lang=en">Sim-04 (RNN-T / TDT Lattice tab)</a> in §6.4.3.</p>
+</blockquote>
+<p>When continuous audio streams into a speech recognizer at <code>50</code> or <code>25</code> frames per second, the decoder confronts a hard <strong>many-to-one variable-length alignment problem</strong>. Ten seconds of audio yield <code>500</code> acoustic frames but often transcribe to only <code>25</code> words or subwords, and training corpora provide utterance-level transcripts without millisecond boundaries for each token. Following the arc from classical hybrid pipelines to modern streaming engines, this chapter develops the exact math, memory budgets, and anti-deadlock state machines of all five core ASR decoding algorithms.</p>
+<blockquote>
+<p><strong>Minimal Operational Metric Box</strong>: Base ASR accuracy is measured by word error rate (<code>WER ↓</code>) and character error rate (<code>CER ↓</code>), defined as substitutions $N_S$ plus deletions $N_D$ plus insertions $N_I$ divided by reference length. Cross-model comparisons must lock one shared text-normalization script covering punctuation, casing, and number expansion. Streaming deployments also report <strong>first-token and final-token latency (<code>ms ↓</code>)</strong>, hop-normalized real-time factor <strong><code>RTF ↓</code></strong> (or batch throughput <strong><code>RTFx ↑</code></strong>), and <strong>silence hallucination rate (<code>% ↓</code>)</strong> on <code>&gt; 10 s</code> noise segments.</p>
+</blockquote>
+<hr />
+<h2 id="sec-6-1">6.1 From Classical Hybrid ASR to the End-to-End Alignment Revolution</h2>
+<p>Before deep end-to-end systems reshaped speech recognition, production engines ran for nearly thirty years on the <strong>Classical Hybrid Architecture (GMM-HMM / DNN-HMM)</strong>. Using Bayes' theorem, it factored the task of finding the most probable word string $\mathbf{y}$ given acoustic sequence $\mathbf{X}$ into three independent components:</p>
+<ol>
+<li><strong>Acoustic Model</strong> $P(\mathbf{X} \mid \mathbf{s})$: A Gaussian Mixture Model (GMM) or deep neural network estimating frame likelihoods for three-state Hidden Markov Model (HMM) phonetic states.</li>
+<li><strong>Pronunciation Lexicon</strong> $L$: A hand-curated linguistic dictionary mapping every word to sequences of context-dependent phonemes (such as English triphones).</li>
+<li><strong>Language Model</strong> $P(\mathbf{y})$: Typically a statistical $n$-gram model scoring word-sequence fluency.</li>
+</ol>
+<p>To combine all three heterogeneous modules efficiently at decode time, classical engines such as Kaldi relied on <strong>Weighted Finite-State Transducers (WFSTs)</strong>. They composed the HMM topology $H$, context-dependency map $C$, lexicon $L$, and grammar $G$ offline, determinized and minimized them into one static decoding graph $\mathcal{G}_{\mathrm{dec}} = \min(\det(H \circ C \circ L \circ G))$. Shortest-path search on this graph runs over the <strong>Tropical Semiring</strong> $(\mathbb{R} \cup \{+\infty\},\; \oplus = \min,\; \otimes = +,\; \bar{0} = +\infty,\; \bar{1} = 0)$, turning probability multiplication into negative-log cost addition ($\otimes$) and Viterbi selection across rival paths into taking the minimum ($\oplus$):</p>
+<p id="eq-6-1" class="equation-anchor">$$
+\hat{\mathbf{y}} = \arg\max_{\mathbf{y}} P(\mathbf{X} \mid \mathbf{y})\, P(\mathbf{y})
+= \arg\min_{\mathbf{y}} \left( -\ln P(\mathbf{X} \mid \mathbf{y}) - \lambda_{\mathrm{lm}}\ln P(\mathbf{y}) \right), \qquad
+w(\pi_1 \cup \pi_2) = w(\pi_1) \oplus w(\pi_2) = \min\!\bigl(w(\pi_1),\, w(\pi_2)\bigr) \tag{6-1}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Quick Tropical Semiring Check</strong>: Here, $w(\pi) = \sum_{e \in \pi} w(e)$ sums negative-log arc weights along path $\pi$ (lower cost means higher probability), $\lambda_{\mathrm{lm}}$ scales language-model weight, multiplicative identity $\bar{1} = 0$ corresponds to probability <code>1</code>, and additive identity $\bar{0} = +\infty$ corresponds to probability <code>0</code>. Given two paths to the same word with arc costs <code>(1.2, 0.8)</code> and <code>(0.5, 2.0)</code>, applying $\otimes$ gives path totals <code>2.0</code> and <code>2.5</code>, and $\oplus$ picks the winning Viterbi cost <strong><code>2.0</code></strong>.</p>
+</blockquote>
+<p>The table below summarizes each stage in the $H \circ C \circ L \circ G$ cascade and why maintaining it became heavy:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Cascade Stage / Input Symbol Domain)"><table>
+<thead>
+<tr>
+<th scope="col">Cascade Stage</th>
+<th scope="col">Input Symbol Domain</th>
+<th scope="col">Output Symbol Domain</th>
+<th scope="col">Core Engineering Role and Scaling Bottleneck</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>$H$ (HMM Topology)</strong></td>
+<td>Acoustic 3-state IDs (<code>s_1, s_2, s_3</code>)</td>
+<td>Context-dependent triphones</td>
+<td>Absorbs speaking-rate elasticity via self-loop transitions</td>
+</tr>
+<tr>
+<td><strong>$C$ (Context Map)</strong></td>
+<td>Context-dependent triphones</td>
+<td>Monophones</td>
+<td>Models co-articulation shifts from neighboring phonemes</td>
+</tr>
+<tr>
+<td><strong>$L$ (Lexicon)</strong></td>
+<td>Monophone strings</td>
+<td>Whole vocabulary words</td>
+<td>Requires linguists to maintain heteronyms and loanwords manually</td>
+</tr>
+<tr>
+<td><strong>$G$ (LM Grammar)</strong></td>
+<td>Word sequences ($n$-gram arcs)</td>
+<td>Word sequences (neg-log costs)</td>
+<td>Static 4-gram large-vocabulary graphs routinely exceed several <code>GiB</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Although WFST decoding is blazingly fast and supports clean lexicon hot-swapping, hybrid pipelines carry three heavy burdens. Each module optimizes a separate objective relying on multi-stage GMM forced-alignment bootstrapping; maintaining phonetic lexicons across hundreds of languages is costly; and static $HCLG$ graphs blow up in memory when paired with large vocabularies or long-context neural language models.</p>
+<p>The end-to-end alignment revolution collapses these fragmented pieces into one differentiable computation graph so text-loss gradients flow straight into the acoustic encoder. Answering <strong>"how to align variable-length audio automatically while staying monotonic and hallucination-free on long silence"</strong> yielded four dominant end-to-end engines: <strong>frame-synchronous CTC</strong>, <strong>2D-lattice RNN-T / TDT</strong>, <strong>global-attention AED / hybrid CTC-AED</strong>, and <strong>Encoder–Projector–LLM</strong>. The next four sections build each engine alongside kernels <code>G09–G13</code>.</p>
+<hr />
+<h2 id="sec-6-2">6.2 <code>G09</code> CTC Collapse Operator, Log-Domain Forward-Backward, and Analytical Gradients</h2>
+<p><strong>Connectionist Temporal Classification (CTC, Graves et al., 2006)</strong> is the first pillar of end-to-end ASR. Because frame-to-character boundaries are unknown, CTC has the encoder emit a vocabulary distribution at every frame and defines a deterministic <strong>many-to-one collapse operator $\mathcal{B}(\boldsymbol{\pi})$</strong>, maximizing the exact marginal probability summed over every frame path that collapses to target string $\mathbf{y}$.</p>
+<h3 id="sec-6-2-1">6.2.1 Strict Semantics of <code>&lt;blank&gt;</code> and the Order-Sensitive Two-Step Collapse Operator</h3>
+<p>Newcomers routinely mistake the CTC blank token <strong><code>&lt;blank&gt;</code></strong> (denoted $\varnothing$) for a silence frame or a word space. Correct that misconception immediately: <strong><code>&lt;blank&gt;</code> is never silence; its exact role is "emit no new character at this frame, and separate consecutive identical characters when needed."</strong></p>
+<p>The classic <strong>5-frame <code>"book"</code> counterexample</strong> proves why <code>&lt;blank&gt;</code> is mandatory. Suppose a speaker pronounces <code>"book"</code> across <code>5</code> acoustic frames. Because one phoneme spans several consecutive frames (such as <code>b - b - o - k - k</code>), collapsing must merge adjacent duplicates. Without a separator token, however, both <code>b - o - o - k - k</code> and <code>b - o - o - o - k</code> merge the twin <code>'o'</code> frames irreversibly into <strong><code>"bok"</code></strong>.</p>
+<figure id="fig-144" class="book-figure"><a class="figure-original" href="../figures_en/fig144_concept_ctc_trellis_collapse.png" title="Open full-size figure"><img loading="lazy" alt="Figure 144: CTC blank collapse rules and 5-frame trellis path trace comparing &quot;book&quot; vs. &quot;bok&quot;" src="../figures_en/fig144_concept_ctc_trellis_collapse.png" /></a><figcaption>Figure 144: CTC blank collapse rules and 5-frame trellis path trace comparing &quot;book&quot; vs. &quot;bok&quot;</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-144">Figure 144</a> illustrates 5-frame path collapse: the green path inserts <code>&lt;blank&gt;</code> ($\varnothing$) between the two <code>'o'</code> frames to preserve <code>"book"</code>, whereas the red path omits it and collapses irreversibly to <code>"bok"</code>.</em></p>
+<p>CTC therefore augments the base vocabulary $\mathcal{V}$ with one special symbol <code>&lt;blank&gt;</code> (size $|\mathcal{V}| + 1$) and defines a strictly <strong>order-sensitive two-step collapse operator $\mathcal{B}(\boldsymbol{\pi})$</strong>:</p>
+<ol>
+<li><strong>Step 1 (Deduplicate Adjacent Repeats)</strong>: Compress any consecutive run of identical symbols in $\boldsymbol{\pi} = (\pi_1, \dots, \pi_T)$ into one copy, keeping <code>&lt;blank&gt;</code> intact as a wall.</li>
+<li><strong>Step 2 (Remove <code>&lt;blank&gt;</code>)</strong>: Delete all <code>&lt;blank&gt;</code> tokens to produce the final transcript $\mathbf{y}$.</li>
+</ol>
+<p>Verify three paths matching <code>codes/kernels/g09_ctc_forward_backward.py::ctc_collapse</code>: <code>[a, a, &lt;blank&gt;, a]</code> deduplicates to <code>[a, &lt;blank&gt;, a]</code> and strips blanks to <strong><code>[a, a]</code></strong>; <code>[&lt;blank&gt;, a, a, &lt;blank&gt;]</code> becomes <strong><code>[a]</code></strong>; <code>[&lt;blank&gt;, &lt;blank&gt;, &lt;blank&gt;]</code> collapses to <strong><code>[]</code></strong>. Reversing the two steps would wrongly crush <code>[a, a, &lt;blank&gt;, a]</code> down to <code>[a]</code>.</p>
+<p>This immediately yields the <strong>CTC Minimum-Frame Theorem</strong>: for a target string $\mathbf{y}$ of length $U$ containing $R = \sum_{u=2}^{U} \mathbb{I}[y_u = y_{u-1}]$ adjacent repeated characters, a valid alignment exists if and only if $T \ge T_{\min}(\mathbf{y}) = U + R$ (each duplicate pair demands at least one separating <code>&lt;blank&gt;</code> frame). Excessive encoder subsampling causing $T \lt  U + R$ empties the valid path set and drives CTC loss to $+\infty$.</p>
+<h3 id="sec-6-2-2">6.2.2 Extended State Track, Log-Domain Forward-Backward Recursion, and Exact Logit Gradients</h3>
+<p>Enumerating all $V^T$ frame paths is intractable. CTC avoids enumeration by inserting <code>&lt;blank&gt;</code> before, after, and between every target token in $\mathbf{y} = (y_1, \dots, y_U)$, forming an <strong>extended state track</strong> of length $S = 2U + 1$: $\mathbf{y}' = [\varnothing, y_1, \varnothing, y_2, \varnothing, \dots, y_U, \varnothing]$ (0-based <code>0..S-1</code> in code; 1-based $s \in \{1, \dots, S\}$ in equations). Advancing one frame permits at most three monotonic transitions:</p>
+<ul>
+<li><strong>Stay</strong> ($s \to s$): extend the current phoneme or keep emitting <code>&lt;blank&gt;</code>.</li>
+<li><strong>Step by one</strong> ($s-1 \to s$): enter the next real token from blank, or exit to blank.</li>
+<li><strong>Skip blank by two</strong> ($s-2 \to s$): <strong>valid only when $s \ge 3$, state $s$ is non-blank ($y'_s \ne \varnothing$), and $y'_s \ne y'_{s-2}$</strong>—when two consecutive target characters match (as in <code>"book"</code>), the two-step skip is blocked, forcing the path through the intervening <code>&lt;blank&gt;</code>.</li>
+</ul>
+<figure id="fig-svg_ch04_ctc_trellis_rules" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch04_ctc_trellis_rules.svg" title="Open full-size figure"><img alt="Figure 6-SVG-1: Valid and forbidden transitions on the CTC extended state track" src="../figures_en/svg/svg_ch04_ctc_trellis_rules.svg" /></a><figcaption>Figure 6-SVG-1: Valid and forbidden transitions on the CTC extended state track</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch04_ctc_trellis_rules">Figure 6-SVG-1</a> maps the three transition types on the CTC extended track, marking forbidden two-step skips across <code>&lt;blank&gt;</code> or repeated characters to enforce $\mathcal{B}(\boldsymbol{\pi})$ topologically.</em></p>
+<p>To prevent floating-point underflow across long utterances, dynamic programming runs strictly in log space via <code>logsumexp</code>. Let $\ell_{t,k} = \ln P_{t,k} = \ln \operatorname{Softmax}(\mathbf{z}_t)_k$ be the log-probability of symbol $k$ at frame $t$. Define the <strong>emission-inclusive</strong> log forward variable $\alpha_t(s)$ (sum over valid prefixes up to frame $t$ ending at state $s$) and the <strong>emission-exclusive</strong> log backward variable $\beta_t(s)$ (sum over valid suffixes from frame $t+1$ through $T$ starting after state $s$):</p>
+<p id="eq-6-2" class="equation-anchor">$$
+\begin{aligned}
+\alpha_1(1) &= \ell_{1, \varnothing}, \qquad \alpha_1(2) = \ell_{1, y_1}, \qquad \alpha_1(s) = -\infty \;\; (s \ge 3), \\
+\alpha_t(s) &= \ell_{t, y'_s} + \mathrm{logsumexp}_{r \in \mathcal{N}_{\mathrm{fwd}}(s)}\!\bigl(\alpha_{t-1}(r)\bigr), \qquad
+\ln Z = \ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{X}) = \mathrm{logsumexp}\!\bigl(\alpha_T(S-1),\; \alpha_T(S)\bigr), \\
+\beta_T(S) &= 0, \qquad \beta_T(S-1) = 0, \qquad \beta_T(s) = -\infty \;\; (s \le S-2), \\
+\beta_t(s) &= \mathrm{logsumexp}_{r \in \mathcal{N}_{\mathrm{bwd}}(s)}\!\bigl(\beta_{t+1}(r) + \ell_{t+1, y'_r}\bigr)
+\end{aligned} \tag{6-2}
+$$</p>
+<blockquote class="callout callout-symbols">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/></svg><strong>Symbol Glossary</strong>: Here, $\mathcal{N}_{\mathrm{fwd}}(s)$ holds legal predecessors of state $s$ (<code>{s, s-1, s-2}</code> when skipping is legal, otherwise <code>{s, s-1}</code> clipped to <code>{1..S}</code>), and $\mathcal{N}_{\mathrm{bwd}}(s)$ holds legal successors symmetrically. Because $\alpha_t(s)$ includes the frame-$t$ emission $\ell_{t, y'_s}$ while $\beta_t(s)$ excludes it, their sum $\alpha_t(s) + \beta_t(s)$ covers every full path through $(t, s)$ without double-counting.</p>
+</blockquote>
+<p>State occupancy posterior is therefore $\gamma_t^{\mathrm{state}}(s) = \exp\bigl(\alpha_t(s) + \beta_t(s) - \ln Z\bigr)$, and summing over all states mapped to token $k$ yields frame symbol posterior $\gamma_{t,k}$. Differentiating $\mathcal{L}_{\mathrm{CTC}} = -\ln Z$ with respect to raw logit $z_{t,k}$ via $\partial \ln Z / \partial \ell_{t,k} = \gamma_{t,k}$, the Softmax Jacobian $\partial \ell_{t,j} / \partial z_{t,k} = \delta_{jk} - P_{t,k}$, and $\sum_j \gamma_{t,j} = 1$ yields the remarkably clean <strong>analytical gradient</strong>:</p>
+<p id="eq-6-3" class="equation-anchor">$$
+\gamma_{t, k} = \sum_{s:\, y'_s = k} \exp\!\bigl(\alpha_t(s) + \beta_t(s) - \ln Z\bigr), \qquad
+\frac{\partial \mathcal{L}_{\mathrm{CTC}}}{\partial z_{t, k}} = -\sum_{j=1}^{V} \gamma_{t,j}\bigl(\delta_{jk} - P_{t,k}\bigr) = P_{t, k} - \gamma_{t, k} \tag{6-3}
+$$</p>
+<blockquote class="callout callout-symbols">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/></svg><strong>Symbol Glossary</strong>: Here, $P_{t,k} = \operatorname{Softmax}(\mathbf{z}_t)_k$ is the model's current prediction at frame $t$, and $\gamma_{t,k}$ is the dynamic-programming soft alignment target ($\sum_{k=1}^V \gamma_{t,k} = 1$). The gradient mirrors ordinary cross-entropy: <strong>predicted probability minus soft alignment occupancy</strong>, pushing predictions down when too high and up when too low.</p>
+</blockquote>
+<h3 id="sec-6-2-3">6.2.3 Worked 3-Frame Hand Calculation and Peaky Behavior (Kernel <code>G09</code>)</h3>
+<p>Walk through <code>codes/kernels/g09_ctc_forward_backward.py::run_demo</code> by hand. Set $T = 3$ frames (0-based $t \in \{0, 1, 2\}$), vocabulary $V = 2$ (<code>0: &lt;blank&gt;</code>, <code>1: 'a'</code>), and all-zero logits so $P_{t, \varnothing} = P_{t, \mathrm{a}} = \mathbf{0.5}$ uniformly. For target $\mathbf{y} = [\mathrm{a}]$, the extended track is $\mathbf{y}' = [\varnothing, \mathrm{a}, \varnothing]$ ($S = 3$):</p>
+<ol>
+<li><strong>Exact Marginal Likelihood $Z$</strong>: Across $2^3 = 8$ equally probable paths (each $0.5^3 = 1/8$), only two fail to collapse to <code>[a]</code>: <code>(_, _, _)</code> gives <code>[]</code> and <code>(a, _, a)</code> gives <code>[a, a]</code>. All <strong><code>6</code> remaining paths</strong> are valid: <code>(_, _, a)</code>, <code>(_, a, _)</code>, <code>(a, _, _)</code>, <code>(_, a, a)</code>, <code>(a, a, _)</code>, and <code>(a, a, a)</code>. Thus <strong>$Z = 6/8 = 3/4 = \mathbf{0.75}$</strong> and $\mathcal{L}_{\mathrm{CTC}} = -\ln(3/4) \approx \mathbf{0.2877}$.</li>
+<li><strong>Frame Posteriors $\gamma_{t, \mathrm{a}}$ and Gradients</strong>: Count how many of those <code>6</code> valid paths emit <code>'a'</code> at each frame:<ul>
+<li><strong>Frame $t = 0$</strong>: <code>3</code> valid paths emit <code>'a'</code> (<code>(a, _, _)</code>, <code>(a, a, _)</code>, <code>(a, a, a)</code>), so $\gamma_0(\mathrm{a}) = 3/6 = \mathbf{1/2}$ and gradient $P_0(\mathrm{a}) - \gamma_0(\mathrm{a}) = \mathbf{0}$.</li>
+<li><strong>Frame $t = 1$</strong>: <strong><code>4</code> valid paths</strong> emit <code>'a'</code> (<code>(_, a, _)</code>, <code>(_, a, a)</code>, <code>(a, a, _)</code>, <code>(a, a, a)</code>), giving <strong>$\gamma_1(\mathrm{a}) = 4/6 = \mathbf{2/3} \approx 0.6667$</strong> ($\gamma_1(\varnothing) = 1/3$) and exact gradient <strong>$1/2 - 2/3 = \mathbf{-1/6} \approx -0.1667$</strong> (<code>+1/6</code> on blank).</li>
+<li><strong>Frame $t = 2$</strong>: Symmetric to $t = 0$, with <code>3</code> paths giving $\gamma_2(\mathrm{a}) = \mathbf{1/2}$ and gradient <strong><code>0</code></strong>.</li>
+</ul>
+</li>
+</ol>
+<p>Translating <a class="eq-ref" href="#eq-6-2">Eq. (6-2)</a> into 0-based linear probabilities ($\tilde{\alpha}_t(s) = e^{\alpha_t(s)}$, $\tilde{\beta}_t(s) = e^{\beta_t(s)}$) verifies every cell of the $3 \times 3$ dynamic-programming table:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Extended State / ())"><table>
+<thead>
+<tr>
+<th scope="col">Extended State $s$</th>
+<th scope="col">$t=0$ ($\tilde{\alpha} \;/\; \tilde{\beta} \;\to\; \gamma^{\mathrm{state}}$)</th>
+<th scope="col">$t=1$ ($\tilde{\alpha} \;/\; \tilde{\beta} \;\to\; \gamma^{\mathrm{state}}$)</th>
+<th scope="col">$t=2$ ($\tilde{\alpha} \;/\; \tilde{\beta} \;\to\; \gamma^{\mathrm{state}}$)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$s=0\ (\varnothing)$</td>
+<td>$1/2 \;/\; 3/4 \;\to\; \mathbf{1/2}$</td>
+<td>$1/4 \;/\; 1/2 \;\to\; \mathbf{1/6}$</td>
+<td>$1/8 \;/\; 0 \;\to\; \mathbf{0}$</td>
+</tr>
+<tr>
+<td>$s=1\ (\mathrm{a})$</td>
+<td>$1/2 \;/\; 3/4 \;\to\; \mathbf{1/2}$</td>
+<td>$1/2 \;/\; 1 \;\to\; \mathbf{2/3}$</td>
+<td>$3/8 \;/\; 1 \;\to\; \mathbf{1/2}$</td>
+</tr>
+<tr>
+<td>$s=2\ (\varnothing)$</td>
+<td>$0 \;/\; 1/4 \;\to\; \mathbf{0}$</td>
+<td>$1/4 \;/\; 1/2 \;\to\; \mathbf{1/6}$</td>
+<td>$3/8 \;/\; 1 \;\to\; \mathbf{1/2}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>At $t = 2$, summing the two legal end states ($s=1, 2$) yields $Z = 3/8 + 3/8 = \mathbf{3/4}$. At $t = 1$, adding both blank states ($s=0, 2$) yields $\gamma_1(\varnothing) = 1/6 + 1/6 = \mathbf{1/3}$ alongside $\gamma_1(\mathrm{a}) = \mathbf{2/3}$, matching <code>g09_ctc_forward_backward.py</code> to float64 machine precision ($\lt  10^{-12}$).</p>
+<p>Notice what this tiny calculation uncovers: <strong>even with three completely identical uniform frames, CTC puts 100% of its positive push (<code>-1/6</code>) onto the single center frame $t = 1$ while leaving both edge frames at zero gradient</strong>. Over full training, this self-reinforcing dynamic creates CTC's famous <strong>Peaky Behavior</strong>: converged models emit near-<code>1.0</code> <code>&lt;blank&gt;</code> on almost every frame and fire razor-sharp single-frame spikes for each character.</p>
+<p>Peaky behavior cuts both ways. Decoders can skip high-confidence <code>&lt;blank&gt;</code> frames for huge speedups, yet <strong>CTC spike timestamps must never be treated as physical phoneme start/end times</strong> (spikes often lag onset by tens of milliseconds, so precise word alignment needs a dedicated forced aligner). Moreover, CTC's conditional independence assumption across frames leaves it without an explicit language model, making it prone to homophone errors. Run <code>.venv/bin/python codes/kernels/g09_ctc_forward_backward.py</code> or <code>.venv/bin/python scripts/omni_lab.py toy 04</code> to inspect these failure modes live.</p>
+<hr />
+<h2 id="sec-6-3">6.3 <code>G10</code> CTC Prefix Beam Search and <code>G11</code> External LM Shallow Fusion with ILME</h2>
+<p>During training, CTC sums probability mass across all equivalent paths. Taking naive <strong>frame-wise greedy decoding</strong> (<code>argmax</code> per frame then collapse) at inference swaps the marginal sum for a single best path, frequently dropping words or outputting empty strings. This section derives exact path-merging <strong>CTC Prefix Beam Search (<code>G10</code>)</strong> and resolves the prior clash in external language-model fusion via <strong>ILME (<code>G11</code>)</strong>.</p>
+<h3 id="sec-6-3-1">6.3.1 <code>G10</code> Dual-Track Prefix Beam Search and the 2-Frame Greedy Collapse Counterexample</h3>
+<p>Inspect the classic <strong>2-frame counterexample</strong> built into <code>codes/kernels/g10_ctc_prefix_beam.py::run_demo</code>. Over $T = 2$ frames and vocabulary <code>{"&lt;blank&gt;", "a", "b"}</code>, both frames emit <code>[0.50, 0.40, 0.10]</code>:</p>
+<ul>
+<li><strong>Greedy Decoding</strong>: Picks <code>&lt;blank&gt;</code> (<code>0.50</code>) on each frame to form <code>(&lt;blank&gt;, &lt;blank&gt;)</code> with single-path probability $0.50 \times 0.50 = \mathbf{0.25}$, wrongly outputting an <strong>empty string <code>""</code></strong>.</li>
+<li><strong>Exact Marginal Sum</strong>: Three valid paths collapse to <code>"a"</code>—<code>(&lt;blank&gt;, a)</code> (<code>0.20</code>), <code>(a, &lt;blank&gt;)</code> (<code>0.20</code>), and <code>(a, a)</code> (<code>0.16</code>)—summing to <strong><code>0.56</code></strong>, more than double the empty-string probability <code>0.25</code>.</li>
+</ul>
+<p>Standard text beam search fails on CTC because one collapsed prefix $\ell$ (like <code>"a"</code>) can end step $t-1$ in two distinct tail states: ending in <code>&lt;blank&gt;</code> (<code>a, &lt;blank&gt;</code>) versus ending in non-blank <code>'a'</code> (<code>&lt;blank&gt;, a</code> or <code>a, a</code>). When frame $t$ emits <code>'a'</code> again, <strong>the blank-ended track must extend to <code>"aa"</code>, whereas the non-blank track must merge back into <code>"a"</code></strong>.</p>
+<p><strong>CTC Prefix Beam Search (Hannun et al., 2014)</strong> therefore tracks two probabilities per candidate prefix $\ell$: blank-ending $P_{\mathrm{b}}(\ell, t)$ and non-blank-ending $P_{\mathrm{nb}}(\ell, t)$, with total acoustic probability $P_{\mathrm{tot}}(\ell, t) = P_{\mathrm{b}}(\ell, t) + P_{\mathrm{nb}}(\ell, t)$ (accumulated via <code>logaddexp</code> in log space). At frame $t$, every beam entry $\ell$ (final token $\ell_{\mathrm{end}}$) updates cleanly along three branches:</p>
+<p id="eq-6-4" class="equation-anchor">$$
+\begin{aligned}
+P_{\mathrm{b}}(\ell, t) &\mathrel{+}= P_{\mathrm{tot}}(\ell, t-1)\, P_{t, \varnothing}, \\
+P_{\mathrm{nb}}(\ell, t) &\mathrel{+}= P_{\mathrm{nb}}(\ell, t-1)\, P_{t, \ell_{\mathrm{end}}} \quad (\ell \ne \varepsilon), \\
+P_{\mathrm{nb}}(\ell \oplus c, t) &\mathrel{+}= \begin{cases}
+P_{\mathrm{b}}(\ell, t-1)\, P_{t, c}, & c = \ell_{\mathrm{end}}, \\
+P_{\mathrm{tot}}(\ell, t-1)\, P_{t, c}, & c \ne \ell_{\mathrm{end}}
+\end{cases}
+\end{aligned} \tag{6-4}
+$$</p>
+<blockquote class="callout callout-symbols">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/></svg><strong>Symbol Glossary</strong>: Here, $\varepsilon$ is the empty prefix ($P_{\mathrm{b}}(\varepsilon, 0) = 1,\; P_{\mathrm{nb}}(\varepsilon, 0) = 0$), $\ell \oplus c$ appends non-blank token $c$, and $\mathrel{+}=$ adds probabilities whenever distinct predecessors reach the same prefix and tail state. When attaching an external LM score $\ln P_{\mathrm{LM}}(\ell)$ and length bonus $\beta_{\mathrm{len}}|\ell|$, <strong>combined score $S(\ell, t) = \ln P_{\mathrm{tot}}(\ell, t) + \alpha_{\mathrm{lm}}\ln P_{\mathrm{LM}}(\ell) + \beta_{\mathrm{len}}|\ell|$ must only rank and prune Top-$B$ beams—never write it back into <code>(log_p_blank, log_p_non_blank)</code></strong>, or the LM score compounds repeatedly at every frame and explodes.</p>
+</blockquote>
+<p>Tracing <a class="eq-ref" href="#eq-6-4">Eq. (6-4)</a> on <code>[0.50, 0.40, 0.10]</code>: at $t = 1$, <code>""</code> has $P_{\mathrm{b}} = 0.50$ and <code>"a"</code> has $P_{\mathrm{nb}} = 0.40$. At $t = 2$, <code>"a"</code> accumulates $P_{\mathrm{b}} = 0.40 \times 0.50 = 0.20$ and $P_{\mathrm{nb}} = 0.50 \times 0.40 + 0.40 \times 0.40 = 0.36$, totaling <strong><code>0.56</code></strong> exactly.</p>
+<p><strong>3-Step Homophone Pruning Walkthrough (<code>B = 2</code>)</strong>. Consider Mandarin homophones sharing the syllable <code>ta</code> (<code>he: 0.45</code>, <code>she: 0.40</code>, <code>collapse: 0.15</code>) at $t=1$, followed by <code>_: 0.80, he: 0.10, she: 0.10</code> at $t=2$, and <code>buys: 0.70, buries: 0.20, _: 0.10</code> at $t=3$, with a lightweight LM penalizing the nonsense pair <code>"collapse-buries"</code> by <code>0.1</code>:</p>
+<pre><code class="language-text">t=1 expand: &quot;he&quot;(0.45) | &quot;she&quot;(0.40) | &quot;collapse&quot;(0.15)
+            --&gt; B=2 prune: keep &quot;he&quot;(0.45), &quot;she&quot;(0.40); drop &quot;collapse&quot;
+                |            |
+t=2 absorb: &quot;he&quot;:  P_b = 0.45*0.80 = 0.360, P_nb = 0.45*0.10 = 0.045 --&gt; total 0.405
+            &quot;she&quot;: P_b = 0.40*0.80 = 0.320, P_nb = 0.40*0.10 = 0.040 --&gt; total 0.360
+                |            |
+t=3 extend: &quot;he buys&quot;(0.2835) | &quot;she buys&quot;(0.2520) | &quot;he buries&quot;(0.0810)
+            --&gt; B=2 final: &quot;he buys&quot; / &quot;she buys&quot; win; rare &quot;collapse&quot; already pruned
+</code></pre>
+<p>This trace illustrates two practical rules: at $t=2$, both <code>"he,_"</code> and <code>"he,he"</code> merge cleanly into <code>"he"</code> without wasting beam slots; yet if noise pushes the true first character outside the Top-$B$ beam, no downstream LM can rescue it, so production Chinese streaming CTC typically runs with beam width $B \in [8, 16]$.</p>
+<figure id="fig-105" class="book-figure"><a class="figure-original" href="../figures_en/fig105_concept_rnnt_lattice_stabilizer.png" title="Open full-size figure"><img loading="lazy" alt="Figure 105: 2D RNN-T lattice, TDT frame-skipping transitions, streaming stabilizer, and three-rule endpointer architecture" src="../figures_en/fig105_concept_rnnt_lattice_stabilizer.png" /></a><figcaption>Figure 105: 2D RNN-T lattice, TDT frame-skipping transitions, streaming stabilizer, and three-rule endpointer architecture</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-105">Figure 105</a> connects monotonic lattice decoding with a streaming anti-flicker stabilizer and three-rule endpointer into an end-to-end live captioning pipeline.</em></p>
+<h3 id="sec-6-3-2">6.3.2 <code>G11</code> External LM Shallow Fusion and Internal Language Model Estimation (ILME)</h3>
+<p>In vertical domains like clinical notes, finance, or personal contact lists, general end-to-end ASR (especially RNN-T and AED with internal predictors) routinely mishears rare domain terms as common homophones. The standard fix is <strong>Shallow Fusion</strong>: adding an external target-domain LM score $\lambda_{\mathrm{ext}} \ln P_{\mathrm{ELM}}(\mathbf{y})$ during beam search.</p>
+<p>In practice, shallow fusion often exhibits a frustrating deadlock: small weights fail to rescue domain terms, while larger weights corrupt ordinary sentences. Bayes' rule exposes why. An end-to-end ASR model outputs a posterior that already bakes in its source training corpus's <strong>Internal Language Model (ILM)</strong> prior: $P_{\mathrm{ASR}}(\mathbf{y} \mid \mathbf{X}) \propto P(\mathbf{X} \mid \mathbf{y})\, P_{\mathrm{ILM}}(\mathbf{y})$. Adding $\ln P_{\mathrm{ELM}}(\mathbf{y})$ directly forces the source prior and target prior to tug in opposite directions.</p>
+<p><strong>Internal Language Model Estimation (ILME, Meng et al., 2021)</strong> restores Bayesian consistency by subtracting the estimated source prior $\ln P_{\mathrm{ILM}}(\mathbf{y})$ first (approximating pure acoustic likelihood) before adding the target LM:</p>
+<p id="eq-6-5" class="equation-anchor">$$
+\begin{aligned}
+\ln P_{\mathrm{target}}(\mathbf{y} \mid \mathbf{X}) &\propto \underbrace{\ln P_{\mathrm{ASR}}(\mathbf{y} \mid \mathbf{X}) - \lambda_{\mathrm{ilm}} \ln P_{\mathrm{ILM}}(\mathbf{y})}_{\mathrm{approx.\ acoustic\ score}} + \lambda_{\mathrm{ext}} \ln P_{\mathrm{ELM}}(\mathbf{y}) + \beta_{\mathrm{len}}\,|\mathbf{y}|, \\
+\ln P_{\mathrm{ILM}}(\mathbf{y}) &\approx \sum_{u=1}^{|\mathbf{y}|} \ln P_{\mathrm{dec}}\!\bigl(y_u \;\big|\; \mathbf{y}_{\lt u},\; \mathbf{h}_{\mathrm{enc}} = \mathbf{0}\bigr)
+\end{aligned} \tag{6-5}
+$$</p>
+<blockquote class="callout callout-symbols">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/></svg><strong>Symbol Glossary</strong>: Here, $\ln P_{\mathrm{ASR}}(\mathbf{y} \mid \mathbf{X})$ is the raw end-to-end ASR log-score, $\ln P_{\mathrm{ILM}}(\mathbf{y})$ is estimated by zeroing out the encoder output ($\mathbf{h}_{\mathrm{enc}} = \mathbf{0}$, implemented in <code>codes/kernels/g11_shallow_fusion_ilme.py::estimate_zero_encoder_ilm</code>) so only the predictor/decoder runs, $\lambda_{\mathrm{ilm}} \ge 0$ scales internal prior subtraction, $\lambda_{\mathrm{ext}} \ge 0$ scales external LM weight, and $\beta_{\mathrm{len}}$ adjusts length.</p>
+</blockquote>
+<p><strong>Three-Regime Homophone Walkthrough and the Over-Subtraction Alarm</strong>. Compare three equal-length hypotheses ($\beta_{\mathrm{len}} = 0$): <code>y1</code> is a frequent general-domain homophone, <code>y2</code> is the spoken target-domain term, and <code>y3</code> is a nonsensical hallucination string with terrible acoustic fit and tiny source ILM prior (<code>-10.0</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Hypothesis / Regime 1: Shallow (0.0 / 0.5))"><table>
+<thead>
+<tr>
+<th scope="col">Hypothesis</th>
+<th scope="col" style="text-align: right;">$\ln P_{\mathrm{ASR}}$</th>
+<th scope="col" style="text-align: right;">$\ln P_{\mathrm{ILM}}$</th>
+<th scope="col" style="text-align: right;">$\ln P_{\mathrm{ELM}}$</th>
+<th scope="col" style="text-align: right;">Regime 1: Shallow (<code>0.0 / 0.5</code>)</th>
+<th scope="col" style="text-align: right;">Regime 2: Balanced ILME (<code>0.5 / 0.5</code>)</th>
+<th scope="col" style="text-align: right;">Regime 3: Over-Subtract (<code>1.0 / 0.5</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>y1</code> Common Word</strong></td>
+<td style="text-align: right;"><code>-1.5</code></td>
+<td style="text-align: right;"><code>-1.0</code></td>
+<td style="text-align: right;"><code>-5.0</code></td>
+<td style="text-align: right;"><strong><code>-4.0</code></strong> (tie)</td>
+<td style="text-align: right;"><code>-3.5</code></td>
+<td style="text-align: right;"><code>-3.0</code></td>
+</tr>
+<tr>
+<td><strong><code>y2</code> Target Term</strong></td>
+<td style="text-align: right;"><code>-3.5</code></td>
+<td style="text-align: right;"><code>-5.0</code></td>
+<td style="text-align: right;"><code>-1.0</code></td>
+<td style="text-align: right;"><strong><code>-4.0</code></strong> (tie)</td>
+<td style="text-align: right;"><strong><code>-1.5</code></strong> (<strong>winner</strong>)</td>
+<td style="text-align: right;"><code>+1.0</code></td>
+</tr>
+<tr>
+<td><strong><code>y3</code> Rare Hallucination</strong></td>
+<td style="text-align: right;"><code>-5.0</code></td>
+<td style="text-align: right;"><code>-10.0</code></td>
+<td style="text-align: right;"><code>-4.0</code></td>
+<td style="text-align: right;"><code>-7.0</code></td>
+<td style="text-align: right;"><code>-2.0</code></td>
+<td style="text-align: right;"><strong><code>+3.0</code></strong> (<strong>alarm</strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inspect all three regimes carefully:</p>
+<ul>
+<li><strong>Regime 1 (Pure Shallow Fusion, $\lambda_{\mathrm{ilm}} = 0.0, \lambda_{\mathrm{ext}} = 0.5$)</strong>: Both <code>y1</code> (<code>-1.5 - 2.5 = -4.0</code>) and <code>y2</code> (<code>-3.5 - 0.5 = -4.0</code>) tie dead even because <code>y1</code> enjoys a hidden <code>2.0</code>-point source-prior subsidy.</li>
+<li><strong>Regime 2 (Balanced ILME, $\lambda_{\mathrm{ilm}} = 0.5, \lambda_{\mathrm{ext}} = 0.5$)</strong>: Removing source bias drops <code>y1</code> to <code>-3.5</code> and lifts <code>y2</code> to <strong><code>-1.5</code></strong>, winning cleanly by <code>2.0</code> points while <code>y3</code> stays buried at <code>-2.0</code>.</li>
+<li><strong>Regime 3 (Over-Subtraction Failure, $\lambda_{\mathrm{ilm}} = 1.0, \lambda_{\mathrm{ext}} = 0.5$)</strong>: Whenever $\lambda_{\mathrm{ilm}} > \lambda_{\mathrm{ext}}$, the net prior weight turns negative (<code>-0.5</code>), <strong>rewarding absurd low-prior gibberish</strong>. The <code>-1.0 × (-10.0) = +10.0</code> bonus launches <code>y3</code> to <strong><code>+3.0</code></strong>, overtaking <code>y2</code> (<code>+1.0</code>).</li>
+</ul>
+<p>Accordingly, <code>codes/kernels/g11_shallow_fusion_ilme.py::check_over_subtraction_alarm</code> enforces <strong><code>lam_ilm &gt; lam_ext</code></strong> as a hard safety alarm (triggered in its built-in medical demo at <code>lam_ilm=0.8 &gt; lam_ext=0.2</code> via <code>OVER_SUBTRACTION_ALARM</code>). Production tuning typically keeps $\lambda_{\mathrm{ilm}} \in [0.2, 0.5]$ and strictly obeys $\lambda_{\mathrm{ilm}} \le \lambda_{\mathrm{ext}}$.</p>
+<figure id="fig-28" class="book-figure"><a class="figure-original" href="../figures_en/fig28_ch05_post_asr_stabilizer.png" title="Open full-size figure"><img loading="lazy" alt="Figure 28: Streaming partial-result stabilizer flicker-vs-lag trade-off and noisy ASR confidence calibration reliability curve" src="../figures_en/fig28_ch05_post_asr_stabilizer.png" /></a><figcaption>Figure 28: Streaming partial-result stabilizer flicker-vs-lag trade-off and noisy ASR confidence calibration reliability curve</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-28">Figure 28</a> shows how a streaming Longest-Common-Prefix stabilizer cuts caption flicker from <code>24.3%</code> to <code>3.0%</code> at minimal lag (left), while temperature scaling slashes noisy ASR expected calibration error (<code>ECE = 0.110</code>) by <code>13×</code> before downstream rescoring or agent tool calls (right).</em></p>
+<hr />
+<h2 id="sec-6-4">6.4 <code>G12</code> RNN-T 4D Joiner, Pruned RNN-T (<code>S=5</code>), and TDT Frame-Skipping Decoding</h2>
+<p>Despite CTC's speed, conditional independence and the hard $U \le T$ length constraint limit its accuracy on dense subword vocabularies. Real-time edge ASR (on-device dictation, automotive voice, live meeting captions) relies instead on the <strong>Transducer family</strong>, which couples an acoustic encoder and autoregressive predictor across a 2D $(t, u)$ lattice—evolving from <strong>RNN-T</strong> to <strong>Pruned RNN-T</strong> and frame-skipping <strong>TDT</strong>.</p>
+<h3 id="sec-6-4-1">6.4.1 RNN-T 2D Forward Lattice, Probability Flow Conservation, and the 4D Joiner Memory Wall</h3>
+<p>An <strong>RNN-Transducer (RNN-T, <code>arXiv:1211.3711</code>)</strong> consists of three parts: a <strong>Transcription Network (Encoder)</strong> emitting $\mathbf{h}_t$ ($t = 1, \dots, T$), a lightweight <strong>Prediction Network (Predictor)</strong> tracking previously emitted non-blank tokens in state $\mathbf{g}_u$ ($u = 0, \dots, U$), and a <strong>Joint Network (Joiner)</strong> that broadcasts and adds $\mathbf{h}_t$ and $\mathbf{g}_u$, applies a nonlinearity, and projects to the augmented vocabulary (including <code>&lt;blank&gt;</code>).</p>
+<figure id="fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" title="Open full-size figure"><img alt="Figure 6-SVG-2: Side-by-side comparison of 1D CTC path collapse, 2D RNN-T lattice flow, and TDT diagonal frame-skipping" src="../figures_en/svg/svg_v3_v1_07_ctc_rnnt_tdt_lattice.svg" /></a><figcaption>Figure 6-SVG-2: Side-by-side comparison of 1D CTC path collapse, 2D RNN-T lattice flow, and TDT diagonal frame-skipping</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_07_ctc_rnnt_tdt_lattice">Figure 6-SVG-2</a> contrasts 1D CTC collapse, 2D RNN-T horizontal-blank/vertical-label transitions, and TDT diagonal skips that jump across steady frames.</em></p>
+<p>On the 2D $(t, u)$ grid starting at $(1, 0)$, moving right emits <code>&lt;blank&gt;</code> and advances time ($t \to t+1$, probability $\varnothing(t, u)$), while moving up emits target token $y_{u+1}$ on the same frame ($u \to u+1$, probability $y(t, u)$). Multiple upward steps per frame lift CTC's $U \le T$ restriction completely. Unlike CTC, <strong>RNN-T's forward variable $\alpha(t, u)$ measures probability arriving at node $(t, u)$ before emitting from it</strong>, so reaching $(T, U)$ still requires one final exit blank $\varnothing(T, U)$:</p>
+<p id="eq-6-6" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{z}_{t, u} &= \mathbf{W}_{\mathrm{out}}\,\phi\!\bigl(\mathbf{W}_{\mathrm{enc}}\mathbf{h}_t + \mathbf{W}_{\mathrm{pred}}\mathbf{g}_u + \mathbf{b}\bigr), \qquad
+P(k \mid t, u) = \operatorname{Softmax}(\mathbf{z}_{t, u})_k, \\
+\alpha(t, u) &= \alpha(t-1, u)\,\varnothing(t-1, u) + \alpha(t, u-1)\,y(t, u-1), \qquad \alpha(1, 0) = 1, \\
+P_{\mathrm{RNN\text{-}T}}(\mathbf{y} \mid \mathbf{X}) &= \alpha(T, U)\,\varnothing(T, U), \qquad
+1 = P_{\mathrm{RNN\text{-}T}} + \underbrace{\sum_{u=0}^{U-1}\alpha(T, u)\,\varnothing(T, u)}_{P_{\mathrm{incomp}}} + \underbrace{\sum_{t=1}^{T}\sum_{u=0}^{U}\alpha(t, u)\,r_{\mathrm{leak}}(t, u)}_{P_{\mathrm{leak}}}
+\end{aligned} \tag{6-6}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Quick $2 \times 2$ Flow Conservation Check</strong>: Here, $\phi$ is $\tanh$ or ReLU, out-of-bounds $\alpha$ terms are <code>0</code>, and the last equation is the <strong>lattice probability-flow conservation law</strong> checked by <code>codes/kernels/g12_pruned_rnnt_tdt.py::rnnt_forward_lattice</code>. Incomplete exit flow $P_{\mathrm{incomp}}$ exits the final frame before finishing all targets, while off-track leakage $P_{\mathrm{leak}}$ emits wrong symbols ($r_{\mathrm{leak}}(t, u) = 1 - \varnothing(t, u) - y(t, u)$, or $1 - \varnothing(t, U)$ at $u = U$).</p>
+<p>Check a $T = 2, U = 1$ grid with exact edge probabilities:</p>
+<p><code>text
+u=1 ("a") :  (1,1) [a=0.6] -- blank: 0.5 --&gt; (2,1) [a=0.5] -- exit blank: 0.8 --&gt; target 0.40
+                ^  (leak 0.5)                   ^  (leak 0.2)
+              a: 0.6                          a: 0.5
+                |                               |
+u=0 ("")  :  (1,0) [a=1.0] -- blank: 0.4 --&gt; (2,0) [a=0.4] -- incomp blank: 0.2 --&gt; 0.08
+                   (leak 0.0)                      (leak 0.3)
+                t=1 (Frame 1)                   t=2 (Frame 2)</code></p>
+<p>Adding all three outflows: completed target $P_{\mathrm{RNN\text{-}T}} = (0.6 \times 0.5 + 0.4 \times 0.5) \times 0.8 = \mathbf{0.40}$; incomplete exit $P_{\mathrm{incomp}} = 0.4 \times 0.2 = \mathbf{0.08}$; leakage $P_{\mathrm{leak}} = 1.0(0) + 0.6(0.5) + 0.4(0.3) + 0.5(0.2) = \mathbf{0.52}$. Sum: $0.40 + 0.08 + 0.52 = \mathbf{1.00}$ exactly. At inference, always cap vertical emissions per frame (e.g., <code>max_symbols_per_step = 5</code>) to prevent infinite emission loops on noise.</p>
+</blockquote>
+<p><strong>Exact Binary <code>GiB</code> Accounting for the 4D Joiner Memory Wall</strong>. Inference evaluates only one grid cell $(t, u)$ at a time, making streaming RNN-T tiny. <strong>Training</strong>, however, must materialize a <strong>4D Logit Tensor</strong> of shape <code>(B, T, U + 1, V)</code> to compute exact loss and gradients in parallel (<code>1 GiB = 1024^3 = 1,073,741,824 B</code>, FP32 <code>4 B</code> per element):</p>
+<ul>
+<li><strong>Typical English Subword Setup</strong> ($B = 32, T = 300, U = 60 \Rightarrow U+1 = 61, V = 1{,}024$):<ul>
+<li>Total elements $= 32 \times 300 \times 61 \times 1{,}024 = \mathbf{599{,}654{,}400}$.</li>
+<li>Forward 4D logits alone consume $599{,}654{,}400 \times 4 / 1024^3 \approx \mathbf{2.23\ \mathrm{GiB}}$.</li>
+<li>Including backward Log-Softmax activations and gradients (<code>&gt;= 3×</code>), one linear Joiner layer blows past <strong><code>&gt; 6.70 GiB</code></strong>.</li>
+</ul>
+</li>
+<li><strong>Chinese / Multilingual 5,000-Token Setup</strong> (same batch, $V = 5{,}000$):<ul>
+<li>Forward logits surge to $32 \times 300 \times 61 \times 5{,}000 \times 4 / 1024^3 \approx \mathbf{10.91\ \mathrm{GiB}}$, pushing peak training memory above <strong><code>32.7 GiB</code></strong> for the Joiner alone and crashing even high-memory GPUs.</li>
+</ul>
+</li>
+</ul>
+<h3 id="sec-6-4-2">6.4.2 Pruned RNN-T (<code>S = 5</code>): Pruning 95% Zero-Probability Space for a <code>12.2×</code> Memory Cut</h3>
+<p>The breakthrough sits plainly visible in paper figure <strong>PF-26</strong> below. Plotting alignment posteriors across a real $300 \times 61$ lattice reveals extreme sparsity: <strong>over <code>95%</code> of cells carry near-zero probability (deep purple); virtually all probability mass hugs a narrow diagonal ribbon less than <code>5</code> tokens wide at every frame.</strong></p>
+<figure id="fig-pf-26" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-26.png" title="Open full-size figure"><img loading="lazy" alt="Figure PF-26: Original Pruned RNN-T 2D (t, u) alignment posterior heatmaps showing extreme diagonal sparsity" src="../figures/papers/tier1/PF-26.png" /></a><figcaption>Figure PF-26: Original Pruned RNN-T 2D (t, u) alignment posterior heatmaps showing extreme diagonal sparsity</figcaption></figure>
+<p><em>Figure PF-26 (adapted from Kuang et al., <code>arXiv:2206.13236</code>). Vertical axis is label step $u$; horizontal axis is frame $t$. Compared to diffuse early training <code>(a)</code>, converged posteriors <code>(b)</code> collapse tightly along a narrow diagonal band, justifying evaluating the full Joiner strictly inside a width-$S=5$ band.</em></p>
+<p><strong>Pruned RNN-T</strong> (Kuang et al., <code>arXiv:2206.13236</code>, standard in k2 / icefall) exploits this sparsity with a <strong>two-stage pruned training pass</strong>:</p>
+<ol>
+<li><strong>Lightweight Scout (<code>Simple Linear Joiner</code>)</strong>: Project $\mathbf{h}_t$ and $\mathbf{g}_u$ separately to vocabulary size without a nonlinear hidden layer, broadcast-add to obtain rough transitions, and run cheap forward-backward to get coarse posteriors $\gamma_{\mathrm{simple}}(t, u) = \alpha_{\mathrm{simple}}(t, u)\,\beta_{\mathrm{simple}}(t, u)$.</li>
+<li><strong>Monotonic Narrow Band (<code>S = 5</code>) Full Joiner</strong>: At each frame $t$, find a monotonic non-decreasing starting offset $s_{\mathrm{begin}}[t]$ (covering start <code>(0, 0)</code>, end <code>(T-1, U)</code>, and adjacent-frame overlap) so the fixed width-<strong><code>S = 5</code></strong> window $[s_{\mathrm{begin}}[t],\; s_{\mathrm{begin}}[t] + S - 1]$ captures maximum posterior mass, then evaluate the full nonlinear Joiner strictly over <code>(B, T, S, V)</code>:</li>
+</ol>
+<p id="eq-6-7" class="equation-anchor">$$
+s_{\mathrm{begin}}[t] = \arg\max_{s \in [0,\; U+1-S]} \sum_{u = s}^{s + S - 1} \gamma_{\mathrm{simple}}(t, u) \quad \text{s.t. } s_{\mathrm{begin}}[t-1] \le s_{\mathrm{begin}}[t], \qquad
+\mathcal{L}_{\mathrm{pruned}} = \mathcal{L}_{\mathrm{RNN\text{-}T}}^{(\mathrm{band}\ S)} + \lambda_{\mathrm{sim}}\,\mathcal{L}_{\mathrm{simple}} \tag{6-7}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and <code>12.2×</code> Memory Cut</strong>: Here, $S$ is the per-frame label band width (default <code>S = 5</code>), and $\lambda_{\mathrm{sim}}$ (<code>0.5</code>) weights the auxiliary scout loss so it keeps tracking the diagonal. At $U + 1 = 61$, Joiner cells and memory plunge by $(U + 1) / S = 61 / 5 = \mathbf{12.2\times}$: forward memory falls from <code>2.23 GiB</code> to <strong><code>0.183 GiB</code></strong>, and at <code>V = 5,000</code> from <code>10.91 GiB</code> down to <strong><code>0.894 GiB</code></strong>, multiplying throughput with virtually zero WER loss.</p>
+</blockquote>
+<p>One subtle topological invariant must hold: <strong>adjacent bands must remain monotonic and overlapping</strong>. Selecting each frame's peak window independently risks jumping by more than $S$ between $t-1$ and $t$, severing horizontal <code>&lt;blank&gt;</code> edges and zeroing total path likelihood. Kernels <code>compute_pruned_rnnt_bounds</code> and <code>pruned_rnnt_forward</code> in <code>codes/kernels/g12_pruned_rnnt_tdt.py</code> enforce monotonic connectivity and verify on a $T=10, U=7, S=5$ demo that cutting evaluated nodes from <code>80</code> to <code>50</code> (<code>62.5%</code> compute) preserves nearly all target posterior mass.</p>
+<h3 id="sec-6-4-3">6.4.3 TDT Frame-Skipping Decoding and Renormalizing <code>&lt;blank&gt;</code> Without <code>d = 0</code> Against Infinite Loops</h3>
+<p>Pruned RNN-T cures training memory, yet standard RNN-T still wastes inference cycles stepping frame by frame through hundreds of steady vowel and silence frames emitting <code>&lt;blank&gt;</code>.</p>
+<p><strong>Token-and-Duration Transducer (TDT, Xu et al., <code>arXiv:2304.06795</code>)</strong> splits the Joiner output into two conditionally independent heads: a <strong>token head $P_{\mathrm{tok}}(v \mid t, u)$</strong> and a <strong>duration head $P_{\mathrm{dur}}(d \mid t, u)$</strong> over skip steps $d \in \{0, 1, \dots, D_{\max}\}$ (typically $D_{\max} = 4$). Each step emits a token (or <code>&lt;blank&gt;</code>) and predicts how many frames to jump forward diagonally across steady acoustics.</p>
+<p>TDT carries one strict mathematical prohibition: <strong>whenever <code>&lt;blank&gt;</code> is emitted, duration $d = 0$ must be masked out and remaining durations $d \in \{1, \dots, D_{\max}\}$ renormalized.</strong> Allowing <code>&lt;blank&gt;</code> with $d = 0$ leaves both time $t \leftarrow t + 0$ and text $u \leftarrow u + 0$ unchanged, locking greedy decoding in an instant infinite loop at <code>(t, u)</code>. Non-blank tokens may still pick $d = 0$ (emitting multiple subwords on one frame, guarded by <code>max_symbols_per_step</code>):</p>
+<p id="eq-6-8" class="equation-anchor">$$
+\begin{aligned}
+P_{\mathrm{dur}}^{(\varnothing)}(d \mid t, u) &= \frac{\mathbb{I}[d \ge 1]\, w_{\mathrm{dur}}(d \mid t, u)}{\sum_{d'=1}^{D_{\max}} w_{\mathrm{dur}}(d' \mid t, u)}, \qquad
+P(v, d \mid t, u) = P_{\mathrm{tok}}(v \mid t, u)\cdot P_{\mathrm{dur}}^{(v)}(d \mid t, u), \\
+\alpha_{\mathrm{TDT}}(t, u) &= \sum_{d=1}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u)\,P(\varnothing, d \mid t-d, u) + \sum_{d=0}^{D_{\max}} \alpha_{\mathrm{TDT}}(t-d, u-1)\,P(y_u, d \mid t-d, u-1)
+\end{aligned} \tag{6-8}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Quick <code>[4, 3, 1]</code> Check (Kernel <code>G12</code>)</strong>: Here, $w_{\mathrm{dur}}(d \mid t, u) > 0$ are unnormalized positive duration weights ($\exp(\text{logit}_d)$), termination lands at virtual node $\alpha_{\mathrm{TDT}}(T + 1, U)$, and fixing $D_{\max} = 1$ with $d = 0$ for non-blank and $d = 1$ for blank recovers standard RNN-T identically.</p>
+<p>Check <code>codes/kernels/g12_pruned_rnnt_tdt.py::tdt_duration_distribution</code> for $D_{\max} = 2$ and raw weights <strong><code>[4, 3, 1]</code></strong> (sum <code>8</code>):</p>
+<ul>
+<li><strong>Non-blank token</strong>: keeps $d = 0$, normalizing to <strong><code>[4/8, 3/8, 1/8] = [0.500, 0.375, 0.125]</code></strong> (argmax picks $d = 0$, staying to emit again).</li>
+<li><strong><code>&lt;blank&gt;</code> token</strong>: zeros out $d = 0$ to <code>[0, 3, 1]</code> (sum <code>4</code>), renormalizing to <strong><code>[0, 3/4, 1/4] = [0.00, 0.75, 0.25]</code></strong> (argmax automatically shifts to <strong><code>d = 1</code></strong>, advancing time and blocking infinite loops).</li>
+</ul>
+</blockquote>
+<p>On a <code>100</code>-frame, <code>16</code>-word clip, standard RNN-T runs <code>16 + 100 = 116</code> Joiner calls, while TDT ($D_{\max} = 4$) skips roughly <code>4</code> frames per word and strides across silence in <code>~33</code> steps—cutting over <code>70%</code> of Joiner work, accelerating decoding <strong><code>2×–5×</code></strong>, and producing word-level spans naturally.</p>
+<figure id="fig-27" class="book-figure"><a class="figure-original" href="../figures_en/fig27_ch05_rnnt_streaming_latency.png" title="Open full-size figure"><img loading="lazy" alt="Figure 27: Streaming chunk latency-vs-WER trade-off and RNN-T vs. TDT Joiner step-count reduction" src="../figures_en/fig27_ch05_rnnt_streaming_latency.png" /></a><figcaption>Figure 27: Streaming chunk latency-vs-WER trade-off and RNN-T vs. TDT Joiner step-count reduction</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-27">Figure 27</a> plots chunked streaming lookahead vs. accuracy on clean and far-field meetings (left) and quantifies TDT's ($D_{\max}=4$) sharp reduction in Joiner steps relative to standard RNN-T (right).</em></p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?embed=1&amp;tab=rnnt&amp;lang=en&lang=en" data-sim-title="Sim-04 Kernel Lab: CTC Path Collapse and RNN-T / TDT 2D Lattice Dynamic Programming">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Interactive Micro-Simulator: Sim-04 Kernel Lab — CTC Collapse and RNN-T / TDT 2D Lattice Skipping
+      <span class="sim-embed-sub">Load on demand · Switch live between CTC collapse, RNN-T flow conservation, and TDT diagonal jumps; pair with omni_lab.py toy 04</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
+      <a href="../assets/readme/lab/sim04_ctc_rnnt_lattice.html?tab=rnnt&amp;lang=en&lang=en" target="_blank" rel="noopener">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<hr />
+<h2 id="sec-6-5">6.5 AED, Hybrid CTC/AED, CIF, and <code>G13</code> Whisper 30 s Sliding-Window State Machine</h2>
+<p>Frame-synchronous CTC and 2D-lattice transducers excel at monotonic streaming and silence immunity, yet <strong>Attention Encoder-Decoders (AED)</strong> and <strong>Encoder–Projector–LLM</strong> pipelines still command unmatched semantic error correction under heavy accents, background noise, and multilingual code-switching. This section covers hybrid CTC/AED, non-autoregressive CIF, and kernel <code>G13</code>'s full dissection of Whisper's production 30-second sliding-window seek engine.</p>
+<h3 id="sec-6-5-1">6.5.1 Hybrid CTC/AED Joint Scoring, CIF Soft Alignment, and Streaming Chunk Backbones</h3>
+<p>Pure AED (such as vanilla Listen-Attend-Spell or unguarded Whisper) suffers one structural vulnerability: <strong>no hard monotonic time guardrail</strong>. Cross-attention can jump backward freely; across <code>&gt; 10 s</code> of ambient noise or music, the decoder loses acoustic grounding and degenerates into a text-only LM looping frequent training boilerplate (such as <em>"Thank you for watching"</em> or <em>"Subtitles by ..."</em>).</p>
+<figure id="fig-25" class="book-figure"><a class="figure-original" href="../figures_en/fig25_ch05_ctc_vs_aed_wer.png" title="Open full-size figure"><img loading="lazy" alt="Figure 25: Same-protocol Chinese ASR CER comparison and VAD gating impact on long-silence hallucinations" src="../figures_en/fig25_ch05_ctc_vs_aed_wer.png" /></a><figcaption>Figure 25: Same-protocol Chinese ASR CER comparison and VAD gating impact on long-silence hallucinations</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-25">Figure 25</a> compares far-field Chinese meeting CER (left) and shows unguarded AED/LLM-ASR silence hallucination rates surging to <code>50%–80%</code> past <code>10 s</code> of silence, whereas VAD gating or monotonic CTC/RNN-T keeps hallucinations below <code>3%</code> (right).</em></p>
+<p>Production stacks (Watanabe et al., 2017; WeNet, ESPnet, Paraformer) get the best of both worlds through <strong>Hybrid CTC/AED</strong>: encoder output $\mathbf{H} = \mathrm{Enc}_\phi(\mathbf{X})$ feeds both a monotonic CTC head and an autoregressive AED head with weight $\lambda \in [0.2, 0.3]$ during training and rescoring:</p>
+<p id="eq-6-9" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{hybrid}} = \lambda\,\mathcal{L}_{\mathrm{CTC}}(\mathbf{H}, \mathbf{y}) + (1 - \lambda)\,\mathcal{L}_{\mathrm{AED}}(\mathbf{H}, \mathbf{y}), \qquad
+S_{\mathrm{hybrid}}(\mathbf{y} \mid \mathbf{H}) = \lambda\ln P_{\mathrm{CTC}}(\mathbf{y} \mid \mathbf{H}) + (1 - \lambda)\ln P_{\mathrm{AED}}(\mathbf{y} \mid \mathbf{H}) \tag{6-9}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Quick Anti-Loop Check</strong>: Here, $\mathcal{L}_{\mathrm{AED}} = -\sum_{u=1}^U \ln P(y_u \mid \mathbf{y}_{\lt u}, \mathbf{H})$ is autoregressive cross-entropy. Suppose a looping hallucination achieves a higher AED log-score <code>-1.0</code> (vs. <code>-2.0</code> for the true transcript) by attending to the same audio repeatedly, but collapses to <code>-10.0</code> under monotonic CTC (vs. <code>-1.0</code> for the truth). At $\lambda = 0.3$, the true transcript scores $0.3(-1.0) + 0.7(-2.0) = \mathbf{-1.7}$, crushing the loop at $0.3(-10.0) + 0.7(-1.0) = \mathbf{-3.7}$.</p>
+</blockquote>
+<p>For ultra-low-latency non-autoregressive dictation (such as Paraformer), <strong>Continuous Integrate-and-Fire (CIF, <code>arXiv:1905.11235</code>)</strong> offers monotonic soft alignment: each frame predicts weight $\alpha_t \in (0, 1)$ pouring into a cup of threshold $\beta_{\mathrm{cif}} = 1.0$. Whenever accumulated weight reaches <code>1.0</code>, the frame splits into $\alpha_{t,1}$ filling the cup to fire a token-level vector $\mathbf{c}_u$ in parallel and remainder $\alpha_{t,2}$ rolling into the next cup:</p>
+<p id="eq-6-10" class="equation-anchor">$$
+\text{if } a + \alpha_t \ge \beta_{\mathrm{cif}}:\quad
+\alpha_{t,1} = \beta_{\mathrm{cif}} - a, \quad \alpha_{t,2} = \alpha_t - \alpha_{t,1}, \quad
+\mathbf{c}_u = \frac{1}{\beta_{\mathrm{cif}}}\bigl(\mathbf{c}_{\mathrm{acc}} + \alpha_{t,1}\mathbf{h}_t\bigr), \quad
+a \leftarrow \alpha_{t,2}, \quad \mathbf{c}_{\mathrm{acc}} \leftarrow \alpha_{t,2}\mathbf{h}_t \tag{6-10}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Quick 5-Frame Cup Check</strong>: Here, $a$ and $\mathbf{c}_{\mathrm{acc}}$ track accumulated weight and features (starting at <code>0</code>), conserving $\tilde{U}\beta_{\mathrm{cif}} + a_{\mathrm{rem}} = \sum_{t=1}^T \alpha_t$. Scaling threshold <code>1.0</code> by <code>10×</code> to <code>10</code> with weights <code>[4, 4, 5, 4, 3]</code> (sum <code>20</code>): frames 1–2 reach <code>8</code>; frame 3 adds <code>5</code> to hit <strong><code>13 ≥ 10</code></strong>, firing token 1 with <code>2</code> and carrying <code>3</code>; frame 4 reaches <code>7</code>, and frame 5 adds <code>3</code> to hit <code>10</code> exactly, firing token 2 with zero remainder (<code>2</code> tokens total). Always pair CIF with front-end VAD so tiny positive bias during long silence cannot accumulate into ghost characters.</p>
+</blockquote>
+<p>To stream these encoders cleanly, modern stacks replace bidirectional Conformer (<code>arXiv:2005.08100</code>) with <code>8×</code>-subsampled <strong>FastConformer</strong> (<code>arXiv:2305.05084</code>), maintaining high throughput at <code>12.5</code> frames per second.</p>
+<p>Across streaming chunks, encoders persist convolutional and attention caches—as in <strong>Stateful Conformer</strong> (<code>arXiv:2312.17279</code>) and simulated-future-context <strong>CUSIDE</strong> (<code>arXiv:2203.16758</code>)—locking first-token latency to a single ~100 ms chunk without recomputing history. Live decoders also embed an explicit <strong>Three-Rule Endpointer</strong>, committing <code>[final]</code> whenever any of three conditions fires ($\vee$):</p>
+<p id="eq-6-11" class="equation-anchor">$$
+\mathrm{End}(s_{\mathrm{trail}}, h_{\mathrm{sp}}, d_{\mathrm{utt}}) =
+\mathbb{I}\!\bigl[d_{\mathrm{utt}} \ge D_{\mathrm{ep},3}\bigr] \;\vee\;
+\mathbb{I}\!\bigl[\neg h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge D_{\mathrm{ep},1}\bigr] \;\vee\;
+\mathbb{I}\!\bigl[h_{\mathrm{sp}} \wedge s_{\mathrm{trail}} \ge D_{\mathrm{ep},2}\bigr] \tag{6-11}
+$$</p>
+<blockquote>
+<p><strong>Symbol Glossary and Threshold Roles</strong>: Here, $s_{\mathrm{trail}}$ is trailing silence duration, $h_{\mathrm{sp}}$ flags whether at least one real token has been emitted, and $d_{\mathrm{utt}}$ is elapsed utterance duration. Typical production settings pick Rule 1 ($D_{\mathrm{ep},1} = 1.80\ \mathrm{s}$ pre-speech silence) to abort false wakeups, Rule 2 ($D_{\mathrm{ep},2} = 0.45\ \mathrm{s}$ post-speech silence) to tolerate <code>0.30 s</code> mid-sentence breaths while finalizing promptly, and Rule 3 ($D_{\mathrm{ep},3} = 12.0\ \mathrm{s}$ max utterance) to bound chunk caches during monologues.</p>
+</blockquote>
+<figure id="fig-104" class="book-figure"><a class="figure-original" href="../figures_en/fig104_concept_llm_asr_pipeline.png" title="Open full-size figure"><img loading="lazy" alt="Figure 104: End-to-end Encoder-Adaptor-LLM ASR pipeline showing 5-second tensor compression, three adapters, and hotword ITN" src="../figures_en/fig104_concept_llm_asr_pipeline.png" /></a><figcaption>Figure 104: End-to-end Encoder-Adaptor-LLM ASR pipeline showing 5-second tensor compression, three adapters, and hotword ITN</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-104">Figure 104</a> traces <code>5 s</code> of <code>16 kHz</code> speech (<code>80,000</code> samples) through VAD, Mel spectrogram, encoder, and projector down to <code>63</code> LLM tokens paired with auxiliary CTC timestamps and post-ASR ITN.</em></p>
+<p>The <strong>Encoder–Projector–LLM</strong> paradigm (pioneered by <strong>SLAM-ASR</strong> <code>arXiv:2402.08846</code> and <strong>Seed-ASR</strong> <code>arXiv:2407.04675</code>) feeds <code>12.5 Hz</code> audio embeddings straight into an LLM prefix, leveraging world knowledge to fix rare homophones and thick accents.</p>
+<p>Recent open-source work pushes streaming chunk alignment into LLMs via <strong>SpeechLLM-XL</strong> (<code>arXiv:2410.03752</code>) and <strong>NIM4-ASR</strong> (<code>arXiv:2604.18105</code>), while multilingual and Chinese dialect bases converge on Qwen3-ASR and FireRedASR2S (Table 6-2).</p>
+<p>Post-ASR production defenses—including trie-based hotword biasing (<strong>TCPGen</strong> <code>arXiv:2109.00627</code>), silence-attention hallucination projection (<code>arXiv:2609.04561</code>), context-aware <code>DF-ASR ITN</code> distinguishing ranges like <em>"three to five people"</em> from dates, and verbatim clinical transcription—are covered in the text-hygiene and multi-speaker chapters that follow.</p>
+<figure id="fig-svg_arch_ch04_whisper_parakeet_qwen3asr" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" title="Open full-size figure"><img alt="Figure 6-ARCH-1: Architectural comparison across four open-source ASR generations (Whisper, Parakeet-TDT, Granite TurboCTC, and Qwen3-ASR)" src="../figures_en/svg/svg_arch_ch04_whisper_parakeet_qwen3asr.svg" /></a><figcaption>Figure 6-ARCH-1: Architectural comparison across four open-source ASR generations (Whisper, Parakeet-TDT, Granite TurboCTC, and Qwen3-ASR)</figcaption></figure>
+<p><em>Figure 6-ARCH-1 compares four flagship open-source ASR generations across data flow, frame-rate compression, and anti-hallucination guardrails—from 30 s autoregressive blocks to frame-skipping transducers, single-pass TurboCTC, and <code>12.5 Hz</code> LLM-ASR.</em></p>
+<h3 id="sec-6-5-2">6.5.2 <code>G13</code> Whisper 30 s Sliding Timestamps, Seek State Machine, and Three-Gate Temperature Fallback</h3>
+<p><strong>Whisper</strong> (<code>arXiv:2212.04356</code>) locks its encoder input to a <strong><code>30 s</code> Mel window</strong> (<code>N_FRAMES = 3,000</code> frames at <code>100 Hz</code>, subsampled <code>2×</code> to <code>1,500</code> steps) and reserves discrete timestamp tokens <code>&lt;|0.00|&gt;</code> through <code>&lt;|30.00|&gt;</code> at <code>0.02 s</code> (<code>2</code>-frame) resolution. Transcribing hour-long meetings seamlessly without slicing sentences in half, looping forever, or letting one bad window poison the rest requires the <strong>Seek State Machine + Three-Gate Temperature Fallback</strong> modeled in kernel <strong><code>codes/kernels/g13_whisper_seek_window.py</code></strong>.</p>
+<p><strong>Guardrail 1: Three Quality Gates and Temperature Ladder</strong>. Each 30-second window starts at greedy decoding $T_{\mathrm{dec}} = 0.0$ and steps up the ladder $(0.0,\; 0.2,\; 0.4,\; 0.6,\; 0.8,\; 1.0)$ whenever any of three quality gates fires:</p>
+<p id="eq-6-12" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{CR}(\text{text}) &= \frac{\operatorname{len}(\text{UTF-8}(\text{text}))}{\operatorname{len}(\text{zlib}(\text{UTF-8}(\text{text})))} > 2.4, \qquad
+\mathrm{avg\_lp} = \frac{1}{L}\sum_{u=1}^{L} \ln P(y_u \mid \mathbf{y}_{\lt u}, \mathbf{H}) \lt  -1.0, \qquad
+p_{\mathrm{no\_speech}} > 0.6, \\
+\text{Action} &= \begin{cases}
+\text{skip-silence}, & p_{\mathrm{no\_speech}} > 0.6 \;\land\; \mathrm{avg\_lp} \lt  -1.0, \\
+\text{fallback-temp}, & \mathrm{CR} > 2.4 \;\lor\; \mathrm{avg\_lp} \lt  -1.0, \\
+\text{accept}, & \text{otherwise}
+\end{cases}
+\end{aligned} \tag{6-12}
+$$</p>
+<blockquote class="callout callout-symbols">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4.5h10M3 8h7M3 11.5h10"/><circle cx="12.5" cy="8" r="1.4"/></svg><strong>Symbol Glossary</strong>: Here, $\mathrm{CR}$ is the <code>zlib</code> compression ratio (natural prose runs <code>1.0–1.8</code>; repetitive loops compress tightly and spike past <code>2.4</code>), $\mathrm{avg\_lp}$ is mean token log-probability (below <code>-1.0</code> means average confidence under $e^{-1} \approx 36.8\%$), and $p_{\mathrm{no\_speech}}$ is the first-step <code>&lt;|nospeech|&gt;</code> probability.</p>
+</blockquote>
+<p><strong>Guardrail 2: Exact Trace of Three Production Stress Scenarios (Matching Kernel <code>G13</code>)</strong>:</p>
+<ol>
+<li><strong>Scenario A (42 s Half-Sentence Re-Alignment, <code>seek = 2650</code>)</strong>: Consider a <code>42.0 s</code> recording (<code>4,200</code> frames). Window 1 (<code>seek = 0</code>, <code>0.00–30.00 s</code>) emits closed timestamped segments ending at <code>26.50 s</code>, followed by a single unclosed trailing timestamp <code>&lt;|26.50|&gt;</code> and a mid-sentence fragment cut off at <code>30.00 s</code>. Blindly advancing <code>seek += 3000</code> would shred that sentence. The seek machine spots the trailing single timestamp <code>26.50 s</code> (<code>26.50 × 100 = 2650</code> frames), discards the fragment, and advances to <strong><code>seek = 2650</code></strong> so Window 2 transcribes the remaining <code>15.50 s</code> (<code>2650 → 4200</code>) cleanly.</li>
+<li><strong>Scenario B (12× Repetition Loop Triggering <code>CR</code> Fallback and Prompt Cut-Off)</strong>: Suppose greedy decoding ($T_{\mathrm{dec}} = 0.0$) loops one phrase <strong>12 times</strong>. A <code>240</code>-byte looped string compressing to <code>40</code> bytes yields <strong><code>CR = 6.0 &gt; 2.4</code></strong>; on <code>g13_whisper_seek_window.py</code>'s 12× English <code>"Thank you for watching. "</code> demo, <code>CR</code> spikes to <strong><code>7.78</code></strong>. Gate 1 triggers stepped temperature retries (<code>0.0 → 0.2 → 0.4 → 0.6</code>) to break out of the greedy cycle. Crucially, to <strong>block context poisoning</strong>, whenever fallback reaches $T_{\mathrm{dec}} \ge 0.5$ (or recovers from <code>CR &gt; 2.4</code>), the state machine forces <strong><code>condition_on_previous_text = False</code></strong> for the next window so noisy sampled text never contaminates the remaining hour of audio.</li>
+<li><strong>Scenario C (No Closed Segments and <code>&lt;|0.00|&gt;</code> Force-Advance Against $\Delta\mathrm{seek} = 0$ Deadlock)</strong>: Under severe noise, a window may emit plain text without timestamps or one lone <code>&lt;|0.00|&gt;</code> with zero closed pairs, yielding $\Delta\mathrm{seek} = 0$. Without a guard, <code>while seek &lt; total_frames</code> hangs forever at <code>seek = 0</code> burning GPU time. The state machine therefore forces a full-window advance $\Delta\mathrm{seek} = \min(3000,\; N_{\mathrm{total}} - \mathrm{seek})$ whenever no closed segment exists or $\Delta\mathrm{seek} \le 0$, guaranteeing <code>delta_seek &gt; 0</code> strictly. For millisecond word boundaries, follow transcription with <strong>WhisperX</strong> (<code>arXiv:2303.00747</code>) or <code>Qwen3-ForcedAligner</code> (<code>arXiv:2601.21337</code>).</li>
+</ol>
+<p>The table below logs exact outputs from <code>codes/kernels/g13_whisper_seek_window.py::run_demo</code> across all three scenarios:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Stress Scenario / seek_before → seek_after)"><table>
+<thead>
+<tr>
+<th scope="col">Stress Scenario</th>
+<th scope="col"><code>seek_before</code> → <code>seek_after</code></th>
+<th scope="col" style="text-align: right;">$\Delta\mathrm{seek}$ (frames)</th>
+<th scope="col" style="text-align: right;">Final Temp $T_{\mathrm{dec}}$</th>
+<th scope="col">Next-Window Prompt</th>
+<th scope="col">Guardrail Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Scenario A · 42 s Win 1</strong></td>
+<td><code>0</code> → <strong><code>2650</code></strong></td>
+<td style="text-align: right;"><code>2,650</code></td>
+<td style="text-align: right;"><code>0.0</code></td>
+<td><code>True</code> (keep)</td>
+<td>Rewinds to trailing single timestamp <code>&lt;\|26.50\|&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Scenario A · 42 s Win 2</strong></td>
+<td><code>2650</code> → <code>4200</code></td>
+<td style="text-align: right;"><code>1,550</code></td>
+<td style="text-align: right;"><code>0.0</code></td>
+<td><code>True</code> (finish)</td>
+<td>Covers final <code>15.50 s</code> cleanly without split words</td>
+</tr>
+<tr>
+<td><strong>Scenario B · 12× Loop</strong></td>
+<td>4 temp attempts</td>
+<td style="text-align: right;">Per closed seg</td>
+<td style="text-align: right;"><strong><code>0.6</code></strong> (fallback)</td>
+<td><strong><code>False</code> (cut)</strong></td>
+<td><code>CR = 7.78 &gt; 2.4</code> raises temp and blocks context poisoning</td>
+</tr>
+<tr>
+<td><strong>Scenario C · No Closed Seg</strong></td>
+<td><code>0</code> → <strong><code>3000</code></strong></td>
+<td style="text-align: right;"><strong><code>3,000</code></strong> (forced)</td>
+<td style="text-align: right;">Per gates</td>
+<td>Per gates</td>
+<td>Blocks <code>&lt;\|0.00\|&gt;</code> $\Delta\mathrm{seek} = 0$ infinite loop</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-6-5-3">6.5.3 Four Recognition Paradigms and Locked-Benchmark Open-Source ASR Pillars</h3>
+<p>Tables 6-1 and 6-2 summarize all four end-to-end paradigms alongside flagship open-source ASR pillars under <strong>strictly isolated benchmark and hardware protocols</strong> (never mixing H200 9-Set scores with Legacy A100 8-Set scores):</p>
+<p><strong>Table 6-1: Comparison of the Four End-to-End ASR Decoding Paradigms</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Paradigm / Time Alignment)"><table>
+<thead>
+<tr>
+<th scope="col">Paradigm</th>
+<th scope="col">Time Alignment</th>
+<th scope="col">Length Limit and Built-In LM</th>
+<th scope="col">Silence Hallucination Risk</th>
+<th scope="col">Typical Throughput and Latency Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CTC</strong> (<code>G09–G10</code>)</td>
+<td>1D frame-synchronous collapse</td>
+<td>Requires $T \ge U + R$; frame-independent</td>
+<td>Very low (<code>&lt; 3%</code>)</td>
+<td>Ultra-fast single-pass batch ASR and auxiliary alignment head</td>
+</tr>
+<tr>
+<td><strong>RNN-T</strong> (<code>G12</code>)</td>
+<td>2D $(t, u)$ monotonic lattice</td>
+<td>No length cap; built-in predictor</td>
+<td>Very low (cap symbols/frame)</td>
+<td>Ultra-low-latency on-device streaming ASR</td>
+</tr>
+<tr>
+<td><strong>TDT</strong> (<code>G12</code>)</td>
+<td>2D lattice + duration skips $d$</td>
+<td>No length cap; <code>2–5×</code> fewer Joiner steps</td>
+<td>Very low (ban <code>d=0</code> on blank)</td>
+<td>High-throughput streaming/offline ASR with word timestamps</td>
+</tr>
+<tr>
+<td><strong>AED / LLM-ASR</strong> (<code>G13</code>)</td>
+<td>Global cross-attn / prefix concat</td>
+<td>No hard monotonic constraint; richest LM</td>
+<td>High (needs VAD + 3 gates)</td>
+<td>High-accuracy multilingual, dialect, and prompted transcription</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Table 6-2: Open-Source ASR Flagship Pillars Under Locked Benchmark and Hardware Protocols</strong></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Open-Source Pillar (Params and Ref) / Engine Route)"><table>
+<thead>
+<tr>
+<th scope="col">Open-Source Pillar (Params and Ref)</th>
+<th scope="col">Engine Route</th>
+<th scope="col">Locked WER / CER (% $\downarrow$)</th>
+<th scope="col">Throughput $\mathrm{RTFx}$</th>
+<th scope="col">License and Typical Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cohere Transcribe 2</strong> (2B, <code>2612.19230</code>)</td>
+<td>FastConformer + light AED</td>
+<td>H200 9-Set: <strong>4.97</strong> (7-Set <code>4.39</code>)</td>
+<td>$8{,}718\times$ (H200)</td>
+<td>Apache-2.0; 14-language high-accuracy pillar</td>
+</tr>
+<tr>
+<td><strong>Qwen3-ASR-1.7B</strong> (<code>2601.21337</code>)</td>
+<td>AuT 12.5 Hz + LLM</td>
+<td>H200 9-Set: <strong>6.15</strong> (Dec 7-Set <code>5.75</code>; Mid-2026 7-Set <code>5.59</code>)</td>
+<td>$836\times$ (H200)</td>
+<td>Apache-2.0; 30 languages + 22 dialects contextual ASR</td>
+</tr>
+<tr>
+<td><strong>Granite 5.0 TurboCTC</strong> (470M, <code>2609.20104</code>)</td>
+<td>Pyramid Conformer + CTC</td>
+<td>H200 9-Set EN-v1: <code>7.41</code></td>
+<td><strong>$21{,}435\times$</strong> (H200)</td>
+<td>Apache-2.0; single-pass non-autoregressive speed leader</td>
+</tr>
+<tr>
+<td><strong>Parakeet-TDT-0.6B v3</strong> (<code>2509.14128</code>)</td>
+<td>FastConformer + TDT</td>
+<td>H200 9-Set: <code>6.95</code> (7-Set <code>6.38</code>; Legacy A100 8-Set <code>6.32</code>)</td>
+<td>$14{,}320\times$ (H200)</td>
+<td>CC-BY-4.0; 25 European languages frame-skipping streaming</td>
+</tr>
+<tr>
+<td><strong>FireRedASR2S</strong> (<code>2603.10420</code>)</td>
+<td>Encoder + LLM + VAD/Punc</td>
+<td>4-Set Chinese avg CER: <strong>2.89</strong></td>
+<td>—</td>
+<td>Apache-2.0; full-stack Mandarin + 19 Chinese dialects</td>
+</tr>
+<tr>
+<td><strong>Whisper-large-v3</strong> (1.55B, <code>2212.04356</code>)</td>
+<td>30 s fixed-window AED</td>
+<td>Legacy A100 8-Set: <code>7.44</code> (H200 9-Set <code>8.24</code>)</td>
+<td><strong><code>145.5×</code></strong> (A100)</td>
+<td>MIT; 99-language multilingual transcription baseline</td>
+</tr>
+<tr>
+<td><strong>SenseVoice</strong> (<code>2407.04051</code>)</td>
+<td>Non-autoregressive SAN-M + CTC</td>
+<td>50+ languages multi-task (ASR/emotion/events)</td>
+<td><code>~70 ms / 10 s</code> (ms-class / utt)</td>
+<td>Code <strong>MIT</strong> (FunASR weights license); fast multi-task baseline</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-26" class="book-figure"><a class="figure-original" href="../figures_en/fig26_ch05_open_asr_frontier.png" title="Open full-size figure"><img loading="lazy" alt="Figure 26: Open-source ASR Legacy 8-Set accuracy ranking and accuracy-vs-throughput Pareto frontier" src="../figures_en/fig26_ch05_open_asr_frontier.png" /></a><figcaption>Figure 26: Open-source ASR Legacy 8-Set accuracy ranking and accuracy-vs-throughput Pareto frontier</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-26">Figure 26</a> plots the Legacy 8-Set A100 accuracy-throughput Pareto frontier (upper-right is better) while isolating newer H200 9-Set pillars in a separate gray callout box so distinct test suites are never mixed.</em></p>
+<hr />
+<h2 id="sec-6-6">6.6 Failure-Boundary Summary, Chapter Exercises, and Further Reading</h2>
+<h3 id="sec-6-6-1">6.6.1 Chapter Failure-Boundary Summary</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Mechanism (Kernel) / Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Mechanism (Kernel)</th>
+<th scope="col">Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remedy / Alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CTC Min Frames and Spikes (<code>G09</code>)</strong></td>
+<td>When $T \lt  U + R$, valid alignments vanish and loss hits $+\infty$; single-frame spikes lag physical word edges</td>
+<td>Keep subsampling low enough for $T \gg U + R$; use ForcedAligner for exact word boundaries</td>
+</tr>
+<tr>
+<td><strong>CTC Greedy Decoding (<code>G10</code>)</strong></td>
+<td>On 2-frame <code>[0.50, 0.40, 0.10]</code>, greedy emits <code>""</code> (<code>0.25</code>) instead of marginal <code>"a"</code> (<code>0.56</code>)</td>
+<td>Use dual-track <code>(p_blank, p_non_blank)</code> prefix beam search; apply LM only during pruning</td>
+</tr>
+<tr>
+<td><strong>Shallow Fusion and ILME (<code>G11</code>)</strong></td>
+<td>Pure shallow fusion ties at <code>-4.0</code> under source bias; over-subtraction ($\lambda_{\mathrm{ilm}} > \lambda_{\mathrm{ext}}$) lets <code>y3</code> jump to <code>+3.0</code></td>
+<td>Enforce $\lambda_{\mathrm{ilm}} \le \lambda_{\mathrm{ext}}$ and keep <code>OVER_SUBTRACTION_ALARM</code> enabled</td>
+</tr>
+<tr>
+<td><strong>4D RNN-T and TDT (<code>G12</code>)</strong></td>
+<td>Full 4D Joiner eats <code>10.91 GiB</code> forward at <code>V=5,000</code>; unmasked <code>d=0</code> on TDT <code>&lt;blank&gt;</code> loops forever</td>
+<td>Train with Pruned RNN-T (<code>S=5</code>, <code>12.2×</code> cut); zero <code>d=0</code> and renormalize on TDT <code>&lt;blank&gt;</code></td>
+</tr>
+<tr>
+<td><strong>Whisper 30 s Seek (<code>G13</code>)</strong></td>
+<td>Blind <code>3,000</code>-frame steps cut sentences; missing closed segments deadlock at $\Delta\mathrm{seek}=0$; hot fallback poisons context</td>
+<td>Rewind on trailing single timestamp, force-advance if $\Delta\mathrm{seek} \le 0$, cut prompt when $T_{\mathrm{dec}} \ge 0.5$ or <code>CR &gt; 2.4</code></td>
+</tr>
+<tr>
+<td><strong>Unguarded AED / CIF</strong></td>
+<td>Silence <code>&gt; 10 s</code> drives AED hallucinations to <code>50%–80%</code>; positive CIF bias accumulates into ghost tokens</td>
+<td>Gate front-end with neural VAD; add hybrid CTC/AED ($\lambda = 0.3$) and three-rule endpointing</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Handoff to <a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></strong>: We have now built all five core streaming ASR mathematical engines—CTC collapse and dual-track prefix beam search, Bayesian ILME prior subtraction, Pruned RNN-T and TDT frame skipping, and Whisper's 30-second anti-loop seek machine. Next comes the systems question: how do flagship open-source models assemble these algorithms into production checkpoints? Chapter 7 dissects real architectures and <code>config.json</code> specs across Whisper, Parakeet-TDT, SenseVoice, Granite-5.0-TurboCTC, FireRedASR2S, Qwen3-ASR, and Voxtral-Realtime, before Chapters 8–9 tackle hotword biasing, forced alignment, text hygiene, simultaneous speech translation, speaker diarization, and target speaker extraction.</p>
+</blockquote>
+<p><a id="sec-6-6-2"></a></p>
+<h3 id="sec-6-6-2-2">6.6.2 Hands-On Exercises (E06-01 to E06-06)</h3>
+<ol>
+<li><a id="q-e06-01"></a><strong><code>[E06-01 · ★ Basic Calculation]</code> CTC Collapse, Minimum Frames, and 3-Frame Gradient Check (<code>G09</code>)</strong>: Determine the minimum CTC frame count $T_{\min}$ for <code>"letter"</code>. Then modify <code>codes/kernels/g09_ctc_forward_backward.py</code> so <code>T = 3</code> frames emit <code>[0.6, 0.4]</code> over <code>{"&lt;blank&gt;", "a"}</code>; list all 6 valid paths by hand to compute $Z$, middle-frame posterior $\gamma_1(\mathrm{a})$, and exact gradient $\partial \mathcal{L}_{\mathrm{CTC}} / \partial z_{1, \mathrm{a}}$, matching the kernel to <code>&lt; 1e-12</code>.</li>
+<li><a id="q-e06-02"></a><strong><code>[E06-02 · ★ Basic Verification]</code> Dual-Track CTC Prefix Beam and LM Double-Counting Bug (<code>G10</code>)</strong>: Trace <code>(p_blank, p_non_blank)</code> for <code>"a"</code> and <code>"aa"</code> over 3 frames in <code>codes/kernels/g10_ctc_prefix_beam.py</code>. Next, deliberately inject the external LM score into the acoustic recursion states rather than only into pruning, and explain the resulting distortion between short and long prefixes.</li>
+<li><a id="q-e06-03"></a><strong><code>[E06-03 · ★★ Intermediate Derivation]</code> ILME Safety Window and Critical Over-Subtraction Threshold (<code>G11</code>)</strong>: Using <code>y1 / y2 / y3</code> from §6.3.2 with fixed $\lambda_{\mathrm{ext}} = 0.5$, solve analytically for the minimum $\lambda_{\mathrm{ilm}}$ where target term <code>y2</code> beats <code>y1</code> and the critical threshold $\lambda_{\mathrm{ilm}}^*$ where hallucination <code>y3</code> overtakes <code>y2</code>. Verify the safe interval with <code>codes/kernels/g11_shallow_fusion_ilme.py::rescore_hypotheses</code>.</li>
+<li><a id="q-e06-04"></a><strong><code>[E06-04 · ★★ Intermediate Accounting]</code> 4D RNN-T Memory, Pruned Connectivity, and TDT Renormalization (<code>G12</code>)</strong>: Compute forward 4D Joiner memory in strict binary <code>GiB</code> for $B = 64, T = 400, U = 80, V = 4{,}096$ in BF16 (<code>2 B</code>) along with the <code>S = 5</code> Pruned RNN-T compression ratio. Then compute exact non-blank and <code>&lt;blank&gt;</code> skip distributions for TDT weights <code>[5, 2, 2, 1]</code> ($D_{\max} = 3$), and run <code>codes/kernels/g12_pruned_rnnt_tdt.py</code> to verify flow conservation error <code>&lt; 1e-12</code>.</li>
+<li><a id="q-e06-05"></a><strong><code>[E06-05 · ★★ Intermediate Verification]</code> Three-Scenario Whisper 30 s Seek Stress Test (<code>G13</code>)</strong>: Call <code>codes/kernels/g13_whisper_seek_window.py::run_longform_seek_simulation</code> on a synthetic <code>75 s</code> recording with a <code>&lt;|24.80|&gt;</code> split in Window 1, a 10× repetition loop (<code>CR &gt; 2.4</code>) in Window 2, and a noisy segment with no closed timestamps in Window 3. Record <code>seek_before</code>, <code>seek_after</code>, <code>selected_temperature</code>, and <code>condition_after</code> per window, confirming zero $\Delta\mathrm{seek} = 0$ deadlocks.</li>
+<li><a id="q-e06-06"></a><strong><code>[E06-06 · ★★★ System Design]</code> Dual-Mode Real-Time Caption and Offline Bilingual ASR Architecture</strong>: An online education platform needs live captions under <code>300 ms</code> first-token latency with zero silence hallucinations, plus 1-hour offline Chinese-English lecture transcripts with word-level timestamps. Using Tables 6-1 and 6-2 and the five core kernels, design both paths—specifying backbones, decoders, anti-hallucination guardrails, and evaluation protocols.</li>
+</ol>
+<h2 id="h2-further-reading-and-core-references">Further Reading and Core References</h2>
+<ol>
+<li><strong>Hybrid ASR and CTC Foundations</strong>: Mohri, M. et al. (2008), <em>Speech Recognition with Weighted Finite-State Transducers</em> (Springer Handbook); Graves, A. et al. (2006), <em>Connectionist Temporal Classification</em> (ICML 2006); Hannun, A. et al. (2014), <em>First-Pass Large Vocabulary Continuous Speech Recognition using Bi-Directional Recurrent DNNs</em> (CTC Prefix Beam Search).</li>
+<li><strong>External LM Fusion, ILME, and Hotword Biasing</strong>: Meng, Z. et al. (2021), <em>Internal Language Model Estimation for Domain-Adaptive End-to-End Speech Recognition</em> (SLT 2021); Sun, G. et al. (2021), <em>TCPGen</em> (<a href="https://arxiv.org/abs/2109.00627">arXiv:2109.00627</a>).</li>
+<li><strong>RNN-T, Pruned RNN-T, and TDT</strong>: Graves, A. (2012), <em>Sequence Transduction with Recurrent Neural Networks</em> (<a href="https://arxiv.org/abs/1211.3711">arXiv:1211.3711</a>); Kuang, F. et al. (2022), <em>Pruned RNN-T for fast, memory-efficient ASR training</em> (<a href="https://arxiv.org/abs/2206.13236">arXiv:2206.13236</a>); Xu, H. et al. (2023), <em>TDT</em> (<a href="https://arxiv.org/abs/2304.06795">arXiv:2304.06795</a>).</li>
+<li><strong>Hybrid CTC/AED, CIF, and Streaming Chunk Encoders</strong>: Watanabe, S. et al. (2017), <em>Hybrid CTC/Attention Architecture for End-to-End Speech Recognition</em> (IEEE JSTSP); Dong, L. &amp; Xu, B. (2020), <em>CIF</em> (<a href="https://arxiv.org/abs/1905.11235">arXiv:1905.11235</a>); Gulati, A. et al. (2020), <em>Conformer</em> (<a href="https://arxiv.org/abs/2005.08100">arXiv:2005.08100</a>); Rekesh, D. et al. (2023), <em>FastConformer</em> (<a href="https://arxiv.org/abs/2305.05084">arXiv:2305.05084</a>); <em>Stateful Conformer</em> (<a href="https://arxiv.org/abs/2312.17279">arXiv:2312.17279</a>); <em>CUSIDE</em> (<a href="https://arxiv.org/abs/2203.16758">arXiv:2203.16758</a>); <em>SpeechLLM-XL</em> (<a href="https://arxiv.org/abs/2410.03752">arXiv:2410.03752</a>); <em>NIM4-ASR</em> (<a href="https://arxiv.org/abs/2604.18105">arXiv:2604.18105</a>).</li>
+<li><strong>Whisper, Hallucination Defenses, and Open-Source ASR Pillars</strong>: Radford, A. et al. (2022), <em>Whisper</em> (<a href="https://arxiv.org/abs/2212.04356">arXiv:2212.04356</a>); Bain, M. et al. (2023), <em>WhisperX</em> (<a href="https://arxiv.org/abs/2303.00747">arXiv:2303.00747</a>); <em>Careless Whisper</em> (<a href="https://arxiv.org/abs/2402.08021">arXiv:2402.08021</a>); <em>Calm-Whisper</em> (<a href="https://arxiv.org/abs/2505.12969">arXiv:2505.12969</a>); <em>Hallucination Space Projection</em> (<a href="https://arxiv.org/abs/2609.04561">arXiv:2609.04561</a>); <em>DF-ASR ITN</em> (<a href="https://arxiv.org/abs/2609.02901">arXiv:2609.02901</a>); <em>CrisperWhisper</em> (<a href="https://arxiv.org/abs/2408.16589">arXiv:2408.16589</a>); <em>SLAM-ASR</em> (<a href="https://arxiv.org/abs/2402.08846">arXiv:2402.08846</a>); <em>Seed-ASR</em> (<a href="https://arxiv.org/abs/2407.04675">arXiv:2407.04675</a>); <em>FunAudioLLM / SenseVoice</em> (<a href="https://arxiv.org/abs/2407.04051">arXiv:2407.04051</a>); <em>Parakeet-TDT v3</em> (<a href="https://arxiv.org/abs/2509.14128">arXiv:2509.14128</a>); <em>Qwen3-ASR</em> (<a href="https://arxiv.org/abs/2601.21337">arXiv:2601.21337</a>); <em>FireRedASR2S</em> (<a href="https://arxiv.org/abs/2603.10420">arXiv:2603.10420</a>); <em>Granite 5.0 TurboCTC</em> (<a href="https://arxiv.org/abs/2609.20104">arXiv:2609.20104</a>); <em>Cohere Transcribe 2</em> (<a href="https://arxiv.org/abs/2612.19230">arXiv:2612.19230</a>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="05_self-supervised-speech-audio-ssl.html">← Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

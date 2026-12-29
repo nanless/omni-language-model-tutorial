@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="cd6dbbd14765">
+<meta name="tutorial-source-digest" content="98449d552c81">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<title>Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths · Omni &amp; Speech LM Tutorial</title>
+<title>Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers · Omni &amp; Speech LM Tutorial</title>
 <meta name="omni-site-root" content="">
 <meta name="omni-asset-prefix" content="">
 <meta name="omni-repo-root" content="../">
@@ -33,115 +33,220 @@ window.MathJax = {
 <div class="layout">
   <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
     <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
-<p class="brand-sub">2.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
 <details class="sidebar-drawer" open>
 <summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
 <nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
 <div class="sidebar-track-slot" data-sidebar-track-slot>
   <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
     <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="weekend" aria-pressed="false">Fast</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="agent" aria-pressed="false">Agent</button>
-    <button type="button" class="sidebar-track-pill" data-sidebar-track="research" aria-pressed="false">Deep</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
   </div>
   <div class="sidebar-progress" data-sidebar-progress>
     <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
     <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
   </div>
 </div>
-<details class="nav-group" data-group="g1" data-vol="vol1" open>
-<summary class="nav-group-summary"><span class="nav-group-title">1 · Entry &amp; Sound Foundations</span><span class="nav-group-count">4</span></summary>
+<details class="nav-group" data-group="vol0" data-vol="vol0" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
 <ul class="nav-list">
-<li data-ch-id="overview" data-ch-html="00_overview.html" data-tracks="weekend agent research"><a href="00_overview.html">Overview &amp; Navigation</a>
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
 </li>
-<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-tracks="weekend agent research"><a href="00a_quickstart.html" class="active">Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</a>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html" class="active">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
 <ul class="toc-sub">
-<li><a href="#sec-1">1. Hear Sound Break First, Then Set Up Zero-GPU Tooling in 3 Minutes</a></li>
-<li><a href="#h3-step-1-audition-the-3-20-second-cafe">Step 1: Audition the 3.20-Second Cafe Hero Clip &amp; Browser Counterexamples</a></li>
-<li><a href="#h3-step-2-build-venv-in-3-minutes-run-o">Step 2: Build .venv in 3 Minutes &amp; Run omni-lab doctor + toy 01 / 02</a></li>
-<li><a href="#h3-two-back-of-the-envelope-ledgers-why">Two Back-of-the-Envelope Ledgers: Why Speech Isn&#x27;t Just Text</a></li>
-<li><a href="#sec-2">2. Your First Pure-NumPy Lab: Vowels, Mel Spectrograms, RVQ &amp; Latency</a></li>
-<li><a href="#h3-two-quick-formulas-before-you-press-">Two Quick Formulas Before You Press Run</a></li>
-<li><a href="#h3-run-both-commands-sweep-four-knobs-y">Run Both Commands &amp; Sweep Four Knobs Yourself</a></li>
-<li><a href="#sec-3">3. Workbench Verification &amp; Choosing Your Starting Gate</a></li>
+<li><a href="#sec-1">1. Hear Sound Break First, Then Set Up Your Zero-GPU Workbench in Three Minutes</a></li>
+<li><a href="#h3-step-1-audition-the-3-20-second-cafe">Step 1: Audition the 3.20-Second Cafe Hero Clip and Browser Counterexamples</a></li>
+<li><a href="#h3-step-2-build-venv-in-three-minutes-a">Step 2: Build .venv in Three Minutes and Run doctor Plus toy 01 / 02</a></li>
+<li><a href="#sec-2">2. Your First Zero-GPU Audio Prototype: Vowels, Multi-Layer Compression, and Latency Budget</a></li>
+<li><a href="#h3-two-quick-mental-checks-before-runni">Two Quick Mental Checks Before Running Code</a></li>
+<li><a href="#h3-run-the-prototype-sweep-four-knobs-a">Run the Prototype, Sweep Four Knobs, and Audit Your Own WAV</a></li>
+<li><a href="#sec-3">3. Five Local Hardware Tiers and Four Binary-GiB VRAM Formulas</a></li>
+<li><a href="#h3-four-binary-gib-vram-formulas">Four Binary-GiB VRAM Formulas</a></li>
+<li><a href="#h3-five-local-hardware-capability-tiers">Five Local Hardware Capability Tiers</a></li>
+<li><a href="#sec-4">4. Setup FAQs, Readiness Checklist, and Next Steps</a></li>
 </ul>
 </li>
-<li data-ch-id="ch00" data-ch-html="00_math-foundations.html" data-tracks="research"><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations</a>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
 </li>
-<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1: Problem Definition, Rate Mismatch &amp; Six Paradigms</a>
-</li>
-</ul></details>
-<details class="nav-group" data-group="g2" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">2 · Front-Ends &amp; Codecs</span><span class="nav-group-count">2</span></summary>
-<ul class="nav-list">
-<li data-ch-id="ch02" data-ch-html="02_acoustic-frontends-ssl.html" data-tracks="agent research"><a href="02_acoustic-frontends-ssl.html">Chapter 2: Acoustic Front-Ends, SSL Encoders &amp; Projectors</a>
-</li>
-<li data-ch-id="ch03" data-ch-html="03_neural-codecs-tokenizers.html" data-tracks="agent research"><a href="03_neural-codecs-tokenizers.html">Chapter 3: Neural Audio Codecs, Tokenizers &amp; Streaming Vocoders</a>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g3" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">3 · Core Tasks &amp; Omni Backbones</span><span class="nav-group-count">5</span></summary>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch04" data-ch-html="04_asr-translation-speaker.html" data-tracks="agent research"><a href="04_asr-translation-speaker.html">Chapter 4: ASR, Post-ASR Text, Simultaneous Translation &amp; Speaker Intelligence</a>
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
 </li>
-<li data-ch-id="ch05" data-ch-html="05_tts-speech-generation.html" data-tracks="agent research"><a href="05_tts-speech-generation.html">Chapter 5: Text-to-Speech, Voice Cloning, Flow Matching &amp; Conversational Generation</a>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
 </li>
-<li data-ch-id="ch06" data-ch-html="06_multistream-omni-architectures.html" data-tracks="weekend agent research"><a href="06_multistream-omni-architectures.html">Chapter 6: Multi-Stream Autoregressive &amp; Unified Omni Architectures</a>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
 </li>
-<li data-ch-id="ch07" data-ch-html="07_audio-understanding-reasoning.html" data-tracks="research"><a href="07_audio-understanding-reasoning.html">Chapter 7: General Audio Understanding, SER, Reasoning &amp; Interpretability</a>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
 </li>
-<li data-ch-id="ch08" data-ch-html="08_music-sfx-av-generation.html" data-tracks="research"><a href="08_music-sfx-av-generation.html">Chapter 8: Music, SFX, Native Audio-Video Generation &amp; Prompted Separation</a>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g4" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">4 · Full-Duplex &amp; Voice Agents</span><span class="nav-group-count">2</span></summary>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch09" data-ch-html="09_full-duplex-dialogue.html" data-tracks="weekend agent research"><a href="09_full-duplex-dialogue.html">Chapter 9: Full-Duplex Dialogue, Turn-Taking &amp; Interruption</a>
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
 </li>
-<li data-ch-id="ch10" data-ch-html="10_voice-agent-engineering.html" data-tracks="agent research"><a href="10_voice-agent-engineering.html">Chapter 10: End-to-End Voice Agent Engineering &amp; Economics</a>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g5" data-vol="vol1">
-<summary class="nav-group-summary"><span class="nav-group-title">5 · Training, RL &amp; Production</span><span class="nav-group-count">6</span></summary>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch11" data-ch-html="11_data-engineering-and-multimodal-pretraining.html" data-tracks="research"><a href="11_data-engineering-and-multimodal-pretraining.html">Chapter 11: Audio Data Engineering, Dataset Curation &amp; Multimodal Pretraining</a>
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
 </li>
-<li data-ch-id="ch12" data-ch-html="12_multimodal-sft-and-preference.html" data-tracks="research"><a href="12_multimodal-sft-and-preference.html">Chapter 12: Multimodal SFT, Anti-Forgetting Defenses &amp; Offline Preference Alignment</a>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
 </li>
-<li data-ch-id="ch13" data-ch-html="13_audio-reinforcement-learning.html" data-tracks="research"><a href="13_audio-reinforcement-learning.html">Chapter 13: Online Audio Reinforcement Learning, Flow-RL &amp; Full-Duplex Alignment</a>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
 </li>
-<li data-ch-id="ch14" data-ch-html="14_streaming-serving-edge.html" data-tracks="agent research"><a href="14_streaming-serving-edge.html">Chapter 14: Streaming Serving, Distillation, Quantization &amp; Edge</a>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
 </li>
-<li data-ch-id="ch15" data-ch-html="15_evaluation-benchmarks-selection.html" data-tracks="weekend agent research"><a href="15_evaluation-benchmarks-selection.html">Chapter 15: Datasets, Benchmarks, Evaluation Red Lines &amp; Selection</a>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
 </li>
-<li data-ch-id="ch16" data-ch-html="16_safety-watermarking-privacy.html" data-tracks="research"><a href="16_safety-watermarking-privacy.html">Chapter 16: Audio Safety, Forgery Localization, Watermarking &amp; Privacy</a>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
 </li>
 </ul></details>
-<details class="nav-group" data-group="g6" data-vol="vol2">
-<summary class="nav-group-summary"><span class="nav-group-title">6 · Frontiers &amp; Reference Appendices</span><span class="nav-group-count">7</span></summary>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
 <ul class="nav-list">
-<li data-ch-id="ch17" data-ch-html="17_continuous-and-diffusion-audio-lm.html" data-tracks="research"><a href="17_continuous-and-diffusion-audio-lm.html">Chapter 17: Extension I — Tokenizer-Free Continuous &amp; Discrete Diffusion LMs</a>
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
 </li>
-<li data-ch-id="ch18" data-ch-html="18_spatial-array-enhancement-bridge.html" data-tracks="research"><a href="18_spatial-array-enhancement-bridge.html">Chapter 18: Extension II — Spatial Audio, Mic-Array Bridge &amp; Generative SE</a>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
 </li>
-<li data-ch-id="ch19" data-ch-html="19_embodied-av-avatars-gui-agents.html" data-tracks="research"><a href="19_embodied-av-avatars-gui-agents.html">Chapter 19: Extension III — Talking Avatars, Voice-to-GUI &amp; Embodied Audio-VLA</a>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
 </li>
-<li data-ch-id="ch20" data-ch-html="20_clinical-neuro-and-scientific-acoustics.html" data-tracks="research"><a href="20_clinical-neuro-and-scientific-acoustics.html">Chapter 20: Extension IV (Elective) — Clinical Pathology, Neural Speech &amp; Scientific Acoustics</a>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
 </li>
-<li data-ch-id="appendix_a" data-ch-html="21_appendix-symbols-math.html" data-tracks="agent research"><a href="21_appendix-symbols-math.html">Appendix A: Global Notation, Tensor Axis Bridge, Glossary &amp; Numerical Traps</a>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
 </li>
-<li data-ch-id="appendix_b" data-ch-html="22_appendix-guide.html" data-tracks="weekend agent research"><a href="22_appendix-guide.html">Appendix B: Study Paths, Field Map, Fault Triage &amp; Projects</a>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
 </li>
-<li data-ch-id="appendix_c" data-ch-html="23_appendix-advanced-math.html" data-tracks="research"><a href="23_appendix-advanced-math.html">Appendix C: Gate 3 Advanced Math Toolbox (On-Demand)</a>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
 </li>
 </ul></details>
 <div class="sidebar-shortcuts" aria-label="Quick resources">
 <div class="sidebar-shortcuts-title">Quick Shortcuts</div>
 <ul class="nav-list sidebar-shortcut-list">
 <li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
-<li><a href="labs.html">🧪 17 Interactive Labs Hub</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
 <li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
-<li><a href="ex00_math-foundations.html">📝 23 Exercise Workbooks</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
 <li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
 <li><a href="glossary.html">📖 Interactive Glossary</a></li>
 </ul>
@@ -151,39 +256,41 @@ window.MathJax = {
   <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
   <main class="main" id="main-content" tabindex="-1">
     <nav class="breadcrumb" aria-label="Breadcrumb">
-      <span><a href="index.html">Home</a> / Quickstart: 15-Minute Zero-GPU Lab &amp; Study Paths</span>
+      <span><a href="index.html">Home</a> / Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</span>
       <span class="lang-pill">
         <a href="../site/00a_quickstart.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
-        <a href="../dist/omni-lm-tutorial-en.pdf">Download PDF (EN)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
       </span>
     </nav>
     <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
     <div class="content">
-      <h1>Quickstart: Hear Sound Collapse &amp; Run Your First Zero-GPU Lab in 10 Minutes</h1>
+      <h1>Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</h1>
 <blockquote>
-<p><strong>Reading Pace</strong>: 15 min close reading · 5 min listening · 10 min micro-toys &amp; lab</p>
-<p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Already set with Python virtual environments and Transformer sequence math? Run <code>omni_lab.py doctor</code> and <code>toy 01 / 02</code> in Section 1 to train your ears, skim the <code>6,000×</code> length cliff and the four parameter sweeps in <code>first_omni_lab</code>, and jump straight into <a href="01_problem-definition.html">Chapter 1</a>.</p>
+<p><strong>Reading Pace</strong>: 20 min close reading · 5 min listening · 20 min hands-on setup and VRAM budgeting</p>
+<p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Already comfortable with Python virtual environments and inference memory math? Run <code>omni_lab.py doctor</code> and <code>toy 01 / 02</code> in Section 1, check the <code>first_omni_lab</code> parameter table in Section 2, verify the four binary-GiB VRAM formulas in Section 3, and move straight to <a href="00b_sound-io-and-spectrograms.html">00b Sound I/O and Spectrograms</a> or <a href="01_problem-definition.html">Chapter 1</a>.</p>
 </blockquote>
-<p>Beginners rarely stall on speech language models because the math is impenetrable. They stall because they hit a wall of acoustic acronyms before ever hearing what a broken waveform actually sounds like. This quickstart downloads zero checkpoints and skips long proofs to get three concrete wins in ten minutes: a verified zero-GPU environment, firsthand listening to aliasing and metallic quantization on a 3.20-second cafe clip via <code>toy 01 / 02</code>, and your first end-to-end pure-NumPy speech lab with four live knob sweeps.</p>
+<p>Beginners rarely stall on speech language models because the math is impossible. They stall because they spend hours fighting GPU drivers before ever hearing what a broken waveform sounds like, or they cannot tell what fits on their laptop versus a rented GPU. This quickstart skips multi-gigabyte downloads and completes three concrete tasks: audition our 3.20-second cafe Hero Clip and set up a pure-NumPy zero-GPU environment in three minutes; run your first audio mini-prototype and tweak four knobs; and size five local hardware tiers using four exact binary-GiB VRAM formulas.</p>
 <hr />
-<h2 id="sec-1">1. Hear Sound Break First, Then Set Up Zero-GPU Tooling in 3 Minutes</h2>
-<p>Turning everyday speech into tokens a language model can understand—and speak back without awkward pauses—crosses five stages: waveform sampling, time-frequency feature extraction, discrete compression, multimodal backbone reasoning, and waveform synthesis.</p>
+<h2 id="sec-1">1. Hear Sound Break First, Then Set Up Your Zero-GPU Workbench in Three Minutes</h2>
+<p>Turning natural speech into a low-latency spoken reply passes through five linked stages: sampling air pressure into discrete numbers, slicing short frames of energy, compressing them into low-frame-rate discrete codes, feeding them into a multimodal backbone, and converting output codes back into playable air pressure.</p>
 <figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_00a_wave_to_token.svg" title="Open full-size figure"><img alt="How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline" src="../figures_en/svg/svg_00a_wave_to_token.svg" /></a><figcaption>How Sound Becomes LLM Tokens and Speaks Back: 00a Quickstart Overview Pipeline</figcaption></figure>
-<p>Follow the pipeline above from left to right. First, acoustic front-ends and neural codecs squeeze <code>256 kbps</code> raw audio down to a <code>12.5 Hz</code> discrete token stream. Next, native full-duplex processing drops the serial text handoff, pulling first-audio response from <code>1,150 ms</code> down to <code>320 ms</code>. Because a language model emits integer token IDs rather than air pressure, a <strong>vocoder</strong> (or neural codec decoder) sits at the right edge to turn those discrete codes back into playable sound waves (see <a href="03_neural-codecs-tokenizers.html">Chapter 3</a> and <a href="05_tts-speech-generation.html">Chapter 5</a>).</p>
-<h3 id="h3-step-1-audition-the-3-20-second-cafe">Step 1: Audition the 3.20-Second Cafe Hero Clip &amp; Browser Counterexamples</h3>
-<p>One canonical test utterance anchors the entire course: a <strong>3.20-second cafe order</strong> (<code>16 kHz</code> mono PCM16, exported at matched <code>-18 dBFS</code> group gain). Its English Hero Clip says: <em>"Please cancel order forty-two... wait, actually send it to the third-floor cafe."</em> In just over three seconds, that single sentence packs crisp sibilants, spoken digits, and a mid-sentence self-correction.</p>
+<p>Trace the pipeline above from left to right. Acoustic front-ends and low-rate codecs first compress <code>256 kbps</code> raw speech down to a <code>12.5 Hz</code> sequence, and native full-duplex removes serial text handoffs to cut end-to-end first-audio response from <code>1,150 ms</code> down to <code>320 ms</code>. Because output codes are only integers, a <strong>vocoder</strong> or paired waveform decoder turns them back into smooth sound waves (covered in <code>Vol.2 Ch12</code> and <code>Vol.3 Ch17</code>).</p>
+<h3 id="h3-step-1-audition-the-3-20-second-cafe">Step 1: Audition the 3.20-Second Cafe Hero Clip and Browser Counterexamples</h3>
+<p>One shared 3.20-second utterance threads through the entire course: a <code>16 kHz</code> mono 16-bit PCM cafe order exported under matched <code>-18 dBFS</code> group gain. In Mandarin, the speaker asks to cancel order forty-two, pauses with a sharp breathy hiss, and changes their mind to send it to the third-floor cafe. Its parallel English master says <em>"Please cancel order forty-two... wait, actually send it to the third-floor cafe."</em> In barely three seconds, it packs pitch contours, crisp high-frequency sibilants, spoken numbers, and a mid-sentence self-correction pause.</p>
 <blockquote>
-<p><strong>Auditory Contrasts</strong> (lower your headphone or speaker volume before pressing play):</p>
+<p><strong>Auditory Walkthrough</strong> (lower headphone or speaker volume before pressing play; all Mandarin hero mixes share one exact export gain):</p>
 <ul>
-<li><strong>Clean English Hero Clip (<code>3.20 s</code>)</strong>: <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> — listen for the crisp <code>/s/</code> sibilants in <em>"cancel"</em> and <em>"send"</em>, the spoken digits <em>"forty-two"</em>, and the mid-sentence pause.</li>
-<li><strong>Light Cafe Noise Mix (<code>+10 dB</code> SNR)</strong>: <a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">Use the WAV link above to download.</audio> — background restaurant chatter becomes audible while the main voice stays clear.</li>
-<li><strong>Heavy Cafe Noise Mix (<code>+5 dB</code> SNR)</strong>: <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio> — linearly mixed with public-domain restaurant ambience at matched gain; notice how background babble starts masking high-frequency consonants.</li>
+<li><strong>Clean Mandarin Reference (<code>3.20 s</code>)</strong>: <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> — listen for crisp high-frequency sibilants, clear four-tone movement, and the hesitation pause.</li>
+<li><strong>Parallel English Reference (<code>3.20 s</code>)</strong>: <a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">Use the WAV link above to download.</audio> — focus on the sharp <code>/s/</code> onsets in <em>"cancel"</em> and <em>"send"</em> plus the mid-sentence pause.</li>
+<li><strong>Light Cafe Noise Mix (<code>+10 dB</code> SNR)</strong>: <a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">Use the WAV link above to download.</audio> — background chatter enters while every spoken word remains effortless to follow.</li>
+<li><strong>Heavy Cafe Noise Mix (<code>+5 dB</code> SNR)</strong>: <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">Use the WAV link above to download.</audio> — linearly mixed with public-domain restaurant ambience so you hear soft high-frequency consonants get masked.</li>
 </ul>
 </blockquote>
-<p>Next, before installing anything, expand the embedded <strong>Lab 1 Codec Simulator</strong> right below. Drag codebook depth $Q$ from <code>1</code> up to <code>2, 4, 8</code> to hear harsh metallic quantization fade away, then toggle the <strong>Mandarin Four-Tone</strong> counterexample to hear ultra-low bitrates flatten lexical pitch into robotic monotone.</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en&embed=1" data-sim-title="RVQ/FSQ Speech Codec Live Simulator">
+<p>Next, without installing anything, expand <strong>Lab 1</strong> below. Drag compression depth $Q$ from <code>1</code> up to <code>2, 4, 8</code> to hear harsh metallic quantization grit fade away, then toggle the Mandarin four-tone counterexample to hear how overly aggressive compression flattens pitch into robotic speech.</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en&embed=1" data-sim-title="Multi-Layer Speech Codec Live Simulator">
   <div class="sim-embed-bar">
-    <div class="sim-embed-info">Interactive Micro-Simulator: RVQ (Residual Vector Quantization) / FSQ (Finite Scalar Quantization) Speech Codec · Lab 1<span class="sim-embed-sub">Drag codebook depth Q (1 → 8) and toggle the Mandarin four-tone counterexample to hear low-bitrate noise fade and pitch collapse</span></div>
+    <div class="sim-embed-info">Interactive Micro-Simulator: Multi-Layer Discrete Speech Codec · Lab 1<span class="sim-embed-sub">Drag codebook depth Q (1 to 8) and toggle the Mandarin four-tone counterexample to hear quantization grit fade and pitch collapse</span></div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
       <a href="../assets/readme/lab/lab01_mel_rvq_codec.html?lang=en">Open in New Window</a>
@@ -192,312 +299,346 @@ window.MathJax = {
   <div class="sim-embed-stage"></div>
 </div>
 
-<p>To hear conversational dead air and four more production failure modes right away, open <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 (Full-Duplex Barge-In &amp; 1,150 ms vs. 320 ms Latency)</a> and the homepage <a href="../site_en/index.html#course-play">4 Featured A/B Failure Contrasts</a> (all 14 offline browser tools are indexed in <a href="../assets/readme/lab/README_EN.md"><code>assets/readme/lab/README_EN.md</code></a>):</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Homepage Failure Contrast / Where to Listen)"><table>
+<p>You can also open <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4 (Full-Duplex Latency and Barge-In)</a> and the homepage <a href="../site_en/index.html#course-play">four curated failure A/B strips</a> to hear four classic failure modes side by side:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Homepage Contrast / What to Focus On)"><table>
 <thead>
 <tr>
-<th scope="col">Homepage Failure Contrast</th>
-<th scope="col">Where to Listen</th>
+<th scope="col">Homepage Contrast</th>
+<th scope="col">What to Focus On</th>
 <th scope="col">Broken Sound vs. Fixed Sound</th>
-<th scope="col">Theory Chapter</th>
+<th scope="col">Home Volume</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Clip 1 · Hard-Cut Chunk Clicks</strong></td>
-<td>Every <code>0.16 s</code> chunk seam</td>
-<td>Sharp rhythmic <em>"tick, tick"</em> pops at boundaries (<code>16 ms</code> Hann OLA cuts jump amplitude <code>27.2×</code>)</td>
-<td><a href="03_neural-codecs-tokenizers.html#sec-3-5-3">Ch. 3 §3.5.3</a></td>
+<td><strong>Strip 1 · Chunk Seam Clicks</strong></td>
+<td>Every <code>0.16 s</code> boundary beat</td>
+<td>Hard chunk cuts emit sharp <em>"tick, tick"</em> clicks; <code>16 ms</code> overlapping fade cuts boundary jumps <code>27.2x</code></td>
+<td><code>Vol.2 Ch12</code></td>
 </tr>
 <tr>
-<td><strong>Clip 2 · Backchannel vs. Barge-In</strong></td>
-<td>Headphones: left-ear user <em>"uh-huh"</em> vs. real cut-in</td>
-<td>Good system holds dual stream on <em>"uh-huh"</em> and yields in <code>150 ms</code> on barge-in; bad system stutters on every <em>"uh-huh"</em></td>
-<td><a href="09_full-duplex-dialogue.html">Ch. 9</a></td>
+<td><strong>Strip 2 · Backchannel vs. Barge-In</strong></td>
+<td>Headphones: <em>"uh-huh"</em> vs. real cut-in</td>
+<td>Good duplex holds the floor on <em>"uh-huh"</em> and yields in <code>150 ms</code> on real cut-ins; bad gating stops on every murmur</td>
+<td><code>Vol.3 Ch18</code></td>
 </tr>
 <tr>
-<td><strong>Clip 3 · Coarse Vocoder Quantization</strong></td>
-<td>Vowel tails and sibilants</td>
-<td>Full <code>INT4</code> adds constant high-frequency metallic buzz (mixed precision recovers <code>+27.3 dB</code>)</td>
-<td><a href="14_streaming-serving-edge.html">Ch. 14</a></td>
+<td><strong>Strip 3 · Coarse Vocoder Quantization</strong></td>
+<td>Vowel tails and crisp sibilants</td>
+<td>Naive <code>4-bit</code> (<code>INT4</code>) quantization adds continuous metallic buzz; protecting sensitive layers restores <code>+27.3 dB</code></td>
+<td><code>Vol.3 Ch21</code></td>
 </tr>
 <tr>
-<td><strong>Clip 4 · Flattened Lexical Tones</strong></td>
-<td>Four consecutive <code>/ma/</code> syllables</td>
-<td>Pitch contour collapses to a flat line, blurring four distinct Mandarin words into one robotic syllable</td>
-<td><a href="03_neural-codecs-tokenizers.html#sec-3-3-4">Ch. 3 §3.3.4</a></td>
+<td><strong>Strip 4 · Flattened Four Tones</strong></td>
+<td>Four <code>/ma/</code> syllables in sequence</td>
+<td>Pitch contours collapse into one flat line, merging four distinct Mandarin meanings into one robotic tone</td>
+<td><code>Vol.2 Ch12</code></td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Three Recurring Acronyms in Plain English</strong>:</p>
-<ul>
-<li><strong>FSQ (Finite Scalar Quantization)</strong> skips learned lookup tables and rounds each feature axis directly onto a fixed tick-mark grid, preventing dead codes by design.</li>
-<li><strong>OLA (Overlap-Add)</strong> leaves a brief cross-fade zone at each audio chunk seam—fading the outgoing chunk down while fading the incoming chunk up—to erase hard-cut clicks.</li>
-<li><strong>INT4 (4-bit integer quantization)</strong> packs 16-bit floating-point weights into just 16 coarse integer levels to save VRAM, though applying it blindly to sensitive vocoder layers introduces high-frequency electrical buzz.</li>
-</ul>
+<p><strong>Two Everyday Terms in Plain English</strong>: <strong>Overlap-Add (<code>OLA</code>)</strong> leaves a short overlapping fade zone between neighboring audio chunks, fading the previous chunk out while fading the next chunk in to erase rhythmic boundary clicks. <strong>Standard <code>4-bit</code> (<code>INT4</code>) quantization</strong> compresses 16-bit decimal weights down to 16 coarse integer steps and cuts memory roughly fourfold. However, applying it blindly to delicate waveform output layers triggers metallic buzz.</p>
 </blockquote>
-<h3 id="h3-step-2-build-venv-in-3-minutes-run-o">Step 2: Build <code>.venv</code> in 3 Minutes &amp; Run <code>omni-lab doctor</code> + <code>toy 01 / 02</code></h3>
-<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (26 English main chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone workbooks), <code>codes/</code> (pure-NumPy kernels and <code>HB-00</code>–<code>HB-07</code> in <code>codes/chapters/</code>, and 14 standalone audible micro-toys in <code>codes/toys/</code>), <code>assets/audio/v2/</code> and <code>assets/readme/lab/</code> (Audio Pack v2 and 14 browser labs), plus <code>scripts/</code> (<code>omni_lab.py</code> and the local preview server).</p>
-<p>For zero-GPU learning, micro-toys, and all 338 pure-NumPy exercises, <code>pip install -e .</code> installs only the lightweight core dependency (<code>numpy&gt;=1.26</code> from <code>pyproject.toml</code>). Add root <code>requirements.txt</code> (<code>numpy</code>, <code>matplotlib</code>, <code>Markdown</code>, <code>pypdf</code>, <code>pillow</code>, <code>fonttools</code>) only when regenerating figures, building the static site, or exporting PDFs—no PyTorch and no GPU drivers are needed. From the repository root, check that Python is <code>3.10+</code> (<code>3.12+</code> recommended) and run the commands below (on Windows PowerShell, use <code>py -3.12 -m venv .venv</code> and <code>.\.venv\Scripts\python.exe</code>):</p>
+<h3 id="h3-step-2-build-venv-in-three-minutes-a">Step 2: Build <code>.venv</code> in Three Minutes and Run <code>doctor</code> Plus <code>toy 01 / 02</code></h3>
+<p>Only five top-level folders matter day to day: <code>chapters_en/</code> (English chapters; Chinese in <code>chapters/</code>), <code>exercises_en/</code> (standalone exercise workbooks), <code>codes/</code> (pure-NumPy kernels, <code>codes/toys/</code> micro-toys, and <code>HB-00</code>–<code>HB-07</code> handbooks), <code>assets/</code> (bundled audio clips and offline browser tools), and <code>scripts/</code> (the unified <code>omni_lab.py</code> launcher and preview server).</p>
+<p>Running every zero-GPU micro-toy and chapter script requires only Python <code>3.10+</code> (<code>3.12+</code> recommended) and <code>numpy&gt;=1.26</code>—zero PyTorch and zero GPU drivers. Install <code>requirements.txt</code> only if you plan to redraw figures, rebuild the static site, or compile PDFs. From the repository root, run (on Windows PowerShell, substitute <code>py -3.12 -m venv .venv</code> and <code>.\.venv\Scripts\python.exe</code>):</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
-# Optional full zero-GPU publishing stack (figures, static site, PDF):
+# Optional zero-GPU publishing stack (figures, static site, PDF):
 # .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
 </code></pre>
-<p>In seconds, those three <code>omni_lab.py</code> commands verify your setup and turn abstract signal-processing bugs into audible A/B clips:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Command / Input &amp; Role)"><table>
+<p>All three commands finish in seconds on an ordinary CPU and print verified listening metrics:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Command / Target Failure Mode on the 3.20 s Hero Clip)"><table>
 <thead>
 <tr>
 <th scope="col">Command</th>
-<th scope="col">Input &amp; Role</th>
-<th scope="col">Measured Output You Will See &amp; Hear</th>
+<th scope="col">Target Failure Mode on the 3.20 s Hero Clip</th>
+<th scope="col">Measured Result and Listening Cue</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>omni_lab.py doctor</code></td>
-<td>10-second check of Python, NumPy, audio playback, 18 masters, Audio Pack v2, and 14 micro-toys</td>
-<td>Every line prints <code>[PASS]</code>, confirming <code>hero_v2</code> and <code>14/14</code> micro-toys ready in under <code>0.5 s</code></td>
+<td>10-second check of Python, NumPy, players, bundled clips, and micro-toys</td>
+<td>Prints <code>[PASS]</code> across every check in under <code>0.5 s</code></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 01</code></td>
-<td>Demonstrates <strong>undersampling aliasing</strong> and <strong>STFT window smearing</strong> on the 3.20 s cafe Hero Clip</td>
-<td>Naive <code>4×</code> decimation plunges to <strong><code>-1.6 dB</code></strong> SNR (folded metallic artifacts); under matched sparse truncation, <code>32 ms</code> hits the sweet spot at <strong><code>+12.5 dB</code></strong>, <code>4 ms</code> drops to <strong><code>+7.0 dB</code></strong> (frequency blur), and <code>128 ms</code> drops to <strong><code>+10.2 dB</code></strong> (transient smearing raises gap leakage by <code>28%</code>); an unpruned <code>25 ms</code> WOLA window reconstructs cleanly at <strong><code>+101.6 dB</code></strong></td>
+<td>Naive <code>4x</code> decimation aliasing and <code>4 ms / 32 ms / 128 ms</code> window trade-offs</td>
+<td>Naive <code>4x</code> decimation crashes to <strong><code>-1.6 dB</code></strong> SNR (metallic chirps); under matched sparse pruning, <code>32 ms</code> hits <strong><code>+12.5 dB</code></strong>, <code>4 ms</code> drops to <strong><code>+7.0 dB</code></strong> (blurry pitch), and <code>128 ms</code> drops to <strong><code>+10.2 dB</code></strong> (gap leakage <code>0.0164</code>); unpruned <code>25 ms</code> overlap reconstruction hits <strong><code>+101.6 dB</code></strong></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 02</code></td>
-<td>Demonstrates <strong>single-stage RVQ grit</strong> and <strong>hard-cut clicks vs. 50% WOLA</strong> on the same 3.20 s Hero Clip</td>
-<td><code>RVQ Q=1</code> scores just <strong><code>4.6 dB</code></strong> (harsh metallic noise); <code>Q=4</code> climbs to <strong><code>9.8 dB</code></strong> (clear speech); <code>160 ms</code> hard chunks average a <strong><code>0.1038</code></strong> seam jump (audible clicks), while <code>50%</code> overlap <code>sqrt(Hann)</code> WOLA cuts seam jumps <strong><code>4.4×</code></strong> to <strong><code>0.0234</code></strong> (SNR <strong><code>+9.7 dB</code></strong>)</td>
+<td>Single-layer coarse quantization buzz and <code>160 ms</code> hard-cut seam clicks vs. smooth fade</td>
+<td>Single-layer encoding scores <strong><code>4.6 dB</code></strong> (harsh grit) while 4 layers recover to <strong><code>9.8 dB</code></strong>; <code>160 ms</code> hard cuts average a <strong><code>0.1038</code></strong> seam jump (clicks), while <code>50%</code> overlapping cross-fade drops jumps <code>4.4x</code> to <strong><code>0.0234</code></strong> (<code>+9.7 dB</code> SNR)</td>
 </tr>
 </tbody>
 </table></div>
-<p>Every micro-toy exports matched <code>-18 dBFS</code> shared-gain <code>.wav</code> clips—never individually peak-normalized—so your ears compare distortion honestly. Save the outputs to fixed folders, or pass <code>--in your_voice.wav</code> with a 3-second recording of your own voice to hear it break in real time:</p>
+<p>Each micro-toy exports matched <code>-18 dBFS</code> group-gain <code>.wav</code> files so loudness changes never bias your ears. You can even pass your own 3-second mono WAV recording to hear it degrade:</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py toy 01 --out /tmp/toy01
 .venv/bin/python scripts/omni_lab.py toy 02 --out /tmp/toy02 --in your_voice.wav
 </code></pre>
-<p>Put on headphones and listen through <code>/tmp/toy01</code> and <code>/tmp/toy02</code> for four unmistakable signatures. In <code>toy 01</code>, naive <code>4×</code> decimation bends sharp high-frequency sibilants into bizarre low-frequency metallic chirps, while the <code>128 ms</code> window blurs crisp consonants into an underwater echo. In <code>toy 02</code>, <code>RVQ Q=1</code> coats the voice in harsh tinny grit, and <code>160 ms</code> hard chunking injects a steady <em>"tick, tick"</em> click at every seam. Those four artifacts map directly to Chapters 0, 2, 3, and 14. If any setup command fails, check this quick table:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Common Symptom / Likely Cause)"><table>
-<thead>
-<tr>
-<th scope="col">Common Symptom</th>
-<th scope="col">Likely Cause</th>
-<th scope="col">One-Step Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>python3: command not found</code></td>
-<td>Python 3.10+ (3.12+ recommended) missing, or Windows uses a different command name</td>
-<td>Verify <code>python --version &gt;= 3.10</code> (<code>3.12+</code> recommended) or run <code>py -3.12</code></td>
-</tr>
-<tr>
-<td><code>No module named 'codes'</code></td>
-<td>Executed outside the repository root, or <code>-m</code> was omitted</td>
-<td><code>cd</code> back to the folder containing <code>requirements.txt</code> and keep <code>-m</code></td>
-</tr>
-<tr>
-<td>Slow or timed-out <code>pip install</code></td>
-<td>Temporary PyPI index congestion</td>
-<td>Retry or append a mirror such as <code>-i https://pypi.tuna.tsinghua.edu.cn/simple</code></td>
-</tr>
-<tr>
-<td>Cannot import installed <code>numpy</code></td>
-<td>Shell invoked the global system <code>python</code></td>
-<td>Explicitly call <code>.venv/bin/python</code> (<code>.\.venv\Scripts\python.exe</code> on Windows)</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="h3-two-back-of-the-envelope-ledgers-why">Two Back-of-the-Envelope Ledgers: Why Speech Isn't Just Text</h3>
-<p>Before opening a single equation, anchor two numbers in your head. Together they explain why we can neither feed raw waveforms into a standard Transformer nor solve spoken AI with a perfect speech recognizer.</p>
-<p><strong>Ledger 1: The <code>6,000×</code> length cliff for one minute of speech.</strong> One minute of casual conversation yields roughly <code>240</code> text tokens (<code>4 tok/s</code>). Look at how sequence length $N$ and quadratic $O(N^2)$ self-attention cost explode across five acoustic representations of that exact same 60-second mono recording:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Representation of 60 s Spoken Audio / Frame Rate / Bitrate)"><table>
-<thead>
-<tr>
-<th scope="col">Representation of 60 s Spoken Audio</th>
-<th scope="col">Frame Rate / Bitrate</th>
-<th scope="col" style="text-align: right;">60 s Units $N$</th>
-<th scope="col" style="text-align: right;">Length vs. Text</th>
-<th scope="col" style="text-align: right;">Attention $N^2$ Cost</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>24 kHz 16-bit raw waveform</strong> (16 kHz is <code>256 kbps</code>)</td>
-<td><code>384 kbps</code> (<code>24,000</code> samples/s)</td>
-<td style="text-align: right;"><code>1,440,000</code></td>
-<td style="text-align: right;"><code>6,000.0×</code></td>
-<td style="text-align: right;"><code>36,000,000×</code></td>
-</tr>
-<tr>
-<td><strong>100 Hz Log-Mel spectrogram</strong> (<code>10 ms</code> hop)</td>
-<td><code>100</code> frames/s</td>
-<td style="text-align: right;"><code>6,000</code></td>
-<td style="text-align: right;"><code>25.0×</code></td>
-<td style="text-align: right;"><code>625×</code></td>
-</tr>
-<tr>
-<td><strong>50 Hz SSL encoder features</strong> (Whisper / HuBERT tier)</td>
-<td><code>50</code> frames/s</td>
-<td style="text-align: right;"><code>3,000</code></td>
-<td style="text-align: right;"><code>12.5×</code></td>
-<td style="text-align: right;"><code>156.25×</code></td>
-</tr>
-<tr>
-<td><strong>12.5 Hz neural codec steps</strong> (Mimi; 8 flattened streams give <code>6,000</code>)</td>
-<td><code>12.5</code> steps/s (<code>1.1–1.65 kbps</code>)</td>
-<td style="text-align: right;"><code>750</code></td>
-<td style="text-align: right;"><code>3.125×</code></td>
-<td style="text-align: right;"><code>9.77×</code></td>
-</tr>
-<tr>
-<td><strong>Spoken text transcript baseline</strong></td>
-<td><code>~48–60 bps</code> (<code>4 tok/s</code>)</td>
-<td style="text-align: right;"><code>240</code></td>
-<td style="text-align: right;"><code>1.0×</code></td>
-<td style="text-align: right;"><code>1.0×</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>Feeding raw waveforms into full self-attention blows up compute by tens of millions of times. Compressing time down toward <code>50 Hz</code> and <code>12.5 Hz</code> is the entire motivation behind <a href="02_acoustic-frontends-ssl.html">Chapters 2–3</a>.</p>
-<p><strong>Ledger 2: Even with <code>0%</code> transcription error, text alone caps sarcasm accuracy at <code>75%</code>.</strong> Suppose speakers utter literal praise and literal complaints equally often, and use an ironic tone <code>25%</code> of the time to flip the meaning. Even an error-free ASR collapses four distinct real situations into two identical transcripts:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Literal Wording &amp; Spoken Tone / Probability)"><table>
-<thead>
-<tr>
-<th scope="col">Literal Wording &amp; Spoken Tone</th>
-<th scope="col" style="text-align: right;">Probability</th>
-<th scope="col"><code>0%</code> WER Transcript</th>
-<th scope="col">True Intent</th>
-<th scope="col">Best Text-Only Guess</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Complaint + sincere tone</td>
-<td style="text-align: right;"><code>37.5%</code></td>
-<td><code>"That's awful"</code></td>
-<td>Truly upset</td>
-<td>Guess literal upset (right)</td>
-</tr>
-<tr>
-<td>Complaint + playful irony</td>
-<td style="text-align: right;"><code>12.5%</code></td>
-<td><code>"That's awful"</code></td>
-<td>Playful praise</td>
-<td>Tone is gone; guess upset (always wrong)</td>
-</tr>
-<tr>
-<td>Praise + sincere tone</td>
-<td style="text-align: right;"><code>37.5%</code></td>
-<td><code>"That's wonderful"</code></td>
-<td>Truly pleased</td>
-<td>Guess literal pleased (right)</td>
-</tr>
-<tr>
-<td>Praise + sarcastic sigh</td>
-<td style="text-align: right;"><code>12.5%</code></td>
-<td><code>"That's wonderful"</code></td>
-<td>Sarcastic complaint</td>
-<td>Tone is gone; guess pleased (always wrong)</td>
-</tr>
-</tbody>
-</table></div>
-<p>No matter how huge the downstream LLM is, identical text forces it to bet on the majority literal meaning. It misses every single sarcastic utterance, locking accuracy at <code>37.5% + 37.5% = 75%</code>. In information-theoretic terms, stripping prosody at the ASR bottleneck destroys <strong><code>81.13%</code></strong> of the intent information forever (we hear the real clips and prove the exact Shannon bound in <a href="01_problem-definition.html#sec-1-4-3">Chapter 1 §1.4.3</a>).</p>
 <hr />
-<h2 id="sec-2">2. Your First Pure-NumPy Lab: Vowels, Mel Spectrograms, RVQ &amp; Latency</h2>
-<p>Now that your ears have heard aliasing and quantization grit in <code>toy 01 / 02</code>, spend ten minutes running the repository's first full end-to-end pure-NumPy mini-pipeline. One compact script links <strong>four-vowel waveform synthesis → 100 Hz Log-Mel features → temporal pooling → 8-stage RVQ compression → end-to-end TTFA latency budgeting</strong>.</p>
-<p>Five acoustic terms appear below, each with a plain-English meaning. Uncompressed raw digital pressure samples are called <strong>PCM</strong>. Vocal-fold vibration sets the pitch, or <strong>fundamental frequency</strong> $f_0$, while your vocal tract amplifies resonant frequency peaks called <strong>formants</strong> ($F_1, F_2, F_3$) that distinguish <code>/a/</code>, <code>/i/</code>, <code>/u/</code>, and <code>/e/</code>. The <strong>STFT</strong> (short-time Fourier transform) slices audio into short segments of duration <strong>window length</strong>, advancing by <strong>hop stride</strong> each step. A <strong>Log-Mel</strong> spectrogram merges frequency bins on a logarithmic perceptual scale (fine at low pitch, coarse at high pitch). Finally, <strong>RVQ</strong> stacks quantizers so Stage 1 grabs the rough shape and each extra stage fits only what earlier stages missed.</p>
-<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures_en/fig165_concept_quickstart_lab_pipeline.png" title="Open full-size figure"><img loading="lazy" alt="Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison" src="../figures_en/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and RVQ compression to full-duplex TTFA comparison</figcaption></figure>
-<p><a class="fig-ref" href="#fig-165">Figure 165</a> traces all five stages in one view. A <code>40,960</code>-sample waveform (<code>2.56 s @ 16 kHz</code>) becomes a <code>40 × 254</code> <code>100 Hz</code> Log-Mel spectrogram—kept as a fixed reference yardstick <code>ref</code>—pools <code>2×</code> down to <code>127</code> frames at <code>50 Hz</code>, quantizes through <code>Q = 1..8</code> RVQ stages, and compares <code>320 ms</code> native full-duplex latency against the <code>1,150 ms</code> serial cascade.</p>
-<h3 id="h3-two-quick-formulas-before-you-press-">Two Quick Formulas Before You Press Run</h3>
-<p>First, compute <strong>discrete bitrate and nominal frame step</strong>. At <code>16 kHz</code>, a <code>400</code>-sample (<code>25 ms</code>) window and <code>160</code>-sample (<code>10 ms</code>) hop yield <code>100 Hz</code> Mel frames; <code>2×</code> pooling gives a <code>50 Hz</code> token rate. With $V_q = 8$ codebook entries per stage ($\log_2 8 = 3\ \mathrm{bits}$ each):</p>
-<p>$$
-R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}, \qquad
-L_{\mathrm{buf}} = \frac{1}{f_r}.
-$$</p>
-<p>Here $R$ is total bitrate (<code>bps</code>), $f_r$ is token frame rate (<code>50 Hz</code> by default), $Q$ is RVQ depth (<code>1..8</code>), $V_q$ is per-stage codebook size (<code>8</code>), and $L_{\mathrm{buf}}$ is the nominal step between consecutive token frames (<code>20 ms</code>). Plugging $Q = 1, 2, 4, 8$ gives <strong><code>0.15</code>, <code>0.30</code>, <code>0.60</code>, and <code>1.20 kbps</code></strong>—over <code>200×</code> smaller than <code>256 kbps</code> raw PCM.</p>
-<p>Try a quick <strong>10-second industrial division check</strong>. The <code>12.5 Hz</code> streaming codec in Section 1 (such as 8-stage Mimi with <code>2,048</code> entries, or <code>11 bits</code> per stage) runs at $12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bits} = \mathbf{1{,}100\ \mathrm{bps}}$ (<code>1.1 kbps</code>). Dividing standard <code>16 kHz × 16-bit = 256,000 bps</code> raw PCM by <code>1,100 bps</code> gives a compression ratio of $256{,}000 / 1{,}100 \approx \mathbf{233\times}$ (and <strong><code>349×</code></strong> relative to <code>24 kHz × 16-bit = 384,000 bps</code>). That two-hundred-fold compression is what makes raw speech affordable inside a language model.</p>
-<p>It also pays to lock down the <strong>unpadded valid frame count</strong> $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$. Picture a tiny 10-sample ruler ($N=10$, window width $4$, hop $2$). Frame 1 occupies the first <code>4</code> slots, leaving <code>6</code> slots to slide right <code>6 / 2 = 3</code> more times for <code>4</code> frames total:</p>
-<pre><code class="language-text">Sample index:  0  1  2  3  4  5  6  7  8  9
-Frame 1:     [0..3]
-Frame 2:           [2..5]
-Frame 3:                 [4..7]
-Frame 4:                       [6..9]   -&gt; 1 + (10 - 4) / 2 = 4 frames
+<h2 id="sec-2">2. Your First Zero-GPU Audio Prototype: Vowels, Multi-Layer Compression, and Latency Budget</h2>
+<p>Now spend ten minutes running the course's first end-to-end pure-NumPy prototype. One compact CPU script connects <strong>four-vowel synthesis -&gt; 100 Hz spectrogram -&gt; frame pooling -&gt; 8-layer residual compression -&gt; first-audio latency (<code>TTFA</code>) comparison</strong>, letting you see how sampling, frame rate, bitrate, distortion, and delay pull against each other.</p>
+<p>Keep five plain terms in mind before running the script. <strong>PCM</strong> means raw uncompressed pressure samples, while <strong>fundamental frequency ($f_0$)</strong> counts vocal-fold vibrations per second to set perceived pitch. <strong>Formants ($F_1, F_2, F_3$)</strong> are vocal-tract resonances that separate <code>/a/</code>, <code>/i/</code>, <code>/u/</code>, and <code>/e/</code>. Slicing audio into short chunks uses a <strong>window length</strong> and steps forward by a <strong>hop</strong>, while <strong>multi-layer residual compression</strong> uses Layer 1 for the rough outline and extra layers to repair leftover error.</p>
+<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures_en/fig165_concept_quickstart_lab_pipeline.png" title="Open full-size figure"><img loading="lazy" alt="Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and multi-layer compression to full-duplex TTFA comparison" src="../figures_en/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>Figure 165: 15-minute quickstart lab signal flow from vowel waveform through Log-Mel, downsampling, and multi-layer compression to full-duplex TTFA comparison</figcaption></figure>
+<p><a class="fig-ref" href="#fig-165">Figure 165</a> maps every array dimension. A <code>40,960</code>-sample synthetic four-vowel clip (<code>2.56 s</code> at <code>16 kHz</code>) converts into <code>254</code> frames of <code>100 Hz</code> spectrogram (<code>400</code>-sample window, <code>160</code>-sample hop), merges <code>2x</code> down to <code>127</code> frames at <code>50 Hz</code>, evaluates <code>Q = 1..8</code> compression stages, and contrasts <code>1,150 ms</code> classic cascade latency against <code>320 ms</code> native full-duplex response.</p>
+<h3 id="h3-two-quick-mental-checks-before-runni">Two Quick Mental Checks Before Running Code</h3>
+<p>First, check <strong>discrete bitrate and frame cadence</strong>. Merging <code>100 Hz</code> frames by <code>2x</code> yields a <code>50 Hz</code> token rate (one step every <code>1 / 50 = 20 ms</code>). With <code>V_q = 8</code> codes per layer (<code>3</code> bits each), total bitrate is <code>50 * Q * 3 = 150 * Q bps</code>, giving <strong><code>0.15</code>, <code>0.30</code>, <code>0.60</code>, and <code>1.20 kbps</code></strong> for <code>Q = 1, 2, 4, 8</code>—more than <code>200x</code> smaller than <code>256 kbps</code> raw <code>16 kHz</code> audio. Applied to a real <code>12.5 Hz</code> streaming codec (<code>8</code> layers, <code>2,048</code> codes = <code>11</code> bits per layer), total bitrate is <code>12.5 * 8 * 11 = 1,100 bps</code> (<code>1.1 kbps</code>), compressing <code>256 kbps</code> audio by <strong><code>233x</code></strong> and <code>24 kHz</code> (<code>384 kbps</code>) audio by <strong><code>349x</code></strong>.</p>
+<p>Counting unpadded frames is equally intuitive: an array of length $N$ sliced with window $N_{\mathrm{win}}$ and hop $H$ produces $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$ frames. Picture a 10-slot ruler ($N=10$, window <code>4</code>, hop <code>2</code>): Frame 1 occupies slots <code>0..3</code>, leaving <code>6</code> slots for <code>6 / 2 = 3</code> more shifts, or <code>4</code> frames total:</p>
+<pre><code class="language-text">Sample index: 0  1  2  3  4  5  6  7  8  9
+Frame 1:    [0..3]
+Frame 2:          [2..5]
+Frame 3:                [4..7]
+Frame 4:                      [6..9]   -&gt; 1 + (10 - 4) / 2 = 4 frames
 </code></pre>
-<p>Apply that exact count to <code>40,960</code> samples (<code>400</code>-sample window, <code>160</code>-sample hop) and you get <code>254</code> Mel frames. Pooling <code>2×</code> yields <code>127</code> frames with a <code>400 + 160 = 560</code>-sample (<code>35 ms</code>) first group; pooling <code>8×</code> needs <code>400 + 7 × 160 = 1,520</code> samples (<code>95 ms</code>) to emit its very first frame.</p>
-<p>Second, check the <strong>cascade-to-full-duplex latency ratio</strong>:</p>
-<p>$$
-\frac{L_{\mathrm{cascade}}}{L_{\mathrm{duplex}}} = \frac{300 + 200 + 350 + 220 + 80}{80 + 100 + 60 + 80} = \frac{1150}{320} \approx 3.59\times.
-$$</p>
-<p>Here $L_{\mathrm{cascade}}$ sums five serial waits (VAD/EOT <code>300</code>, ASR <code>200</code>, LLM first token <code>350</code>, TTS first packet <code>220</code>, network <code>80 ms</code>), while $L_{\mathrm{duplex}}$ sums four concurrent causal stages (encoding <code>80</code>, dual-stream backbone <code>100</code>, causal vocoding <code>60</code>, network <code>80 ms</code>). The cascade's silence wait alone (<code>300 ms</code>) nearly equals the entire full-duplex round trip (<code>320 ms</code>).</p>
-<h3 id="h3-run-both-commands-sweep-four-knobs-y">Run Both Commands &amp; Sweep Four Knobs Yourself</h3>
-<p>Run these two commands from the repository root. The first exports <code>first_vowel.wav</code> and prints <code>Q = 1, 2, 4, 8</code> bitrates and Mel SNRs; the second reproduces the lighter <code>25 Hz / Q = 1..4</code> configuration from Overview Figure 0:</p>
+<p>Second, check the <strong>first-audio speedup ratio</strong>. A classic serial cascade stacks silence waiting (<code>300 ms</code>), transcription (<code>200 ms</code>), first language-model word (<code>350 ms</code>), first speech packet (<code>220 ms</code>), and network (<code>80 ms</code>) into <strong><code>1,150 ms</code></strong>. Native full-duplex stacks causal encoding (<code>80 ms</code>), dual-stream backbone (<code>100 ms</code>), causal decoding (<code>60 ms</code>), and network (<code>80 ms</code>) into <strong><code>320 ms</code></strong>—a <strong><code>3.59x</code></strong> speedup where the cascade's silence wait alone nearly equals the entire full-duplex turn.</p>
+<h3 id="h3-run-the-prototype-sweep-four-knobs-a">Run the Prototype, Sweep Four Knobs, and Audit Your Own WAV</h3>
+<p>Execute both commands from the repository root (<code>first_omni_lab.py</code> writes <code>first_vowel.wav</code> and prints <code>Q = 1, 2, 4, 8</code> metrics; <code>omni_lab.py run quickstart</code> reproduces Figure 0's <code>25 Hz</code> sweep):</p>
 <pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
 .venv/bin/python scripts/omni_lab.py run quickstart --lang en
 </code></pre>
-<p>The complete source lives in <a href="../codes/chapters/ch00/first_omni_lab.py"><code>codes/chapters/ch00/first_omni_lab.py</code></a>. You can copy and run the 14 lines below directly from the repository root to reproduce every metric:</p>
+<p>The source lives in <a href="../codes/chapters/ch00/first_omni_lab.py"><code>codes/chapters/ch00/first_omni_lab.py</code></a>, and you can call it from Python in 12 lines:</p>
 <pre><code class="language-python">from pathlib import Path
 from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
 
-# 1. Run four-vowel synthesis -&gt; 100 Hz Log-Mel -&gt; 50 Hz pooling -&gt; Q=1..8 RVQ -&gt; TTFA budget
 res = run_first_omni_lab(
     fs=16000, dur=2.56, n_fft=400, hop=160, pool=2,
     bits=3, q_max=8, vad_eot=300.0,
     save_wav_path=Path(&quot;first_vowel.wav&quot;), quiet=True,
 )
-# 2. Print token rate, Q=1/2/4/8 bitrates and Mel SNR, plus the 3.59x full-duplex speedup
 print(f&quot;Token rate: {res['token_rate_hz']:.1f} Hz ({res['token_frames']} frames, first group {res['first_group_ms']:.1f} ms)&quot;)
 for st in res[&quot;stages&quot;]:
     if st[&quot;q&quot;] in (1, 2, 4, 8):
         print(f&quot;Q={st['q']}: {st['bitrate_kbps']:.2f} kbps | Mel SNR={st['mel_snr_db']:.2f} dB&quot;)
 print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {res['duplex_ms']:.0f} ms)&quot;)
 </code></pre>
-<p>With default settings, three patterns jump off the screen. Pooling to <code>50 Hz / 127</code> frames (<code>35.0 ms</code> first group) shrinks the global self-attention matrix to <code>1/4</code> of its <code>100 Hz</code> size. RVQ gains taper off stage by stage—<code>6.86 dB</code> at <code>Q=1</code>, <code>8.99 dB</code> at <code>Q=2</code> (<code>+2.13 dB</code>), <code>12.22 dB</code> at <code>Q=4</code>, and <code>15.19 dB</code> at <code>Q=8</code>—while the nominal frame step stays locked at <code>20.0 ms</code>. Finally, full-duplex beats the cascade by exactly <code>3.59×</code>. Lower your volume and play <code>first_vowel.wav</code> to hear the formant glide across <code>/a/ → /i/ → /u/ → /e/</code> (to hear how RVQ depth changes vocal clarity directly, use Lab 1 above or replay <code>toy 02</code>).</p>
-<p>Now append each of the four flags below to <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab</code> and watch four core system trade-offs happen live:</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Mini-Lab / CLI Flag)"><table>
+<p>Three clear rules jump out immediately: <code>2x</code> pooling (<code>50 Hz</code>, <code>127</code> frames, <code>35.0 ms</code> first-group wait) cuts attention memory to <code>1/4</code>; adding layers brings diminishing SNR gains (<code>6.86 dB</code> at <code>Q=1</code>, <code>8.99 dB</code> at <code>Q=2</code>, <code>12.22 dB</code> at <code>Q=4</code>, <code>15.19 dB</code> at <code>Q=8</code>) at a fixed <code>20.0 ms</code> cadence; and full-duplex beats the cascade by <code>3.59x</code>. Lower your volume and play <code>first_vowel.wav</code> to hear the <code>/a/ -&gt; /i/ -&gt; /u/ -&gt; /e/</code> glide.</p>
+<p>Now append each flag below to <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab</code> to observe four core trade-offs directly:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Mini-Experiment / Flag to Append)"><table>
 <thead>
 <tr>
-<th scope="col">Mini-Lab</th>
-<th scope="col">CLI Flag</th>
-<th scope="col">Observed Shift</th>
-<th scope="col">Underlying Trade-Off &amp; Home Chapter</th>
+<th scope="col">Mini-Experiment</th>
+<th scope="col">Flag to Append</th>
+<th scope="col">Measured Shift</th>
+<th scope="col">Engineering Trade-Off and Home Volume</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Lab A · Single Codebook</strong></td>
+<td><strong>Exp A · Single Layer Only</strong></td>
 <td><code>--q-max 1</code></td>
-<td>Bitrate drops <code>8×</code> (<code>1.20 → 0.15 kbps</code>), SNR plunges <code>-8.33 dB</code> (<code>15.19 → 6.86 dB</code>), step stays <code>20 ms</code></td>
-<td>One stage saves maximal bits but strips timbre and pitch contour (<a href="03_neural-codecs-tokenizers.html#sec-3-2">Ch. 3 §3.2</a>)</td>
+<td>Bitrate drops <code>8x</code> (<code>1.20 -&gt; 0.15 kbps</code>), SNR plunges <code>-8.33 dB</code> (<code>15.19 -&gt; 6.86 dB</code>)</td>
+<td>Extreme compression strips timbre and pitch contour (<code>Vol.2 Ch12</code>)</td>
 </tr>
 <tr>
-<td><strong>Lab B · Squeeze to 12.5 Hz</strong></td>
+<td><strong>Exp B · Squeeze to 12.5 Hz</strong></td>
 <td><code>--pool 8</code></td>
-<td>Frames drop <code>127 → 31</code>, bitrate drops <code>4×</code> (<code>0.30 kbps</code>), SNR dips <code>-2.13 dB</code> (<code>13.06 dB</code>), first group stretches to <code>95 ms</code> (<code>80 ms</code> step)</td>
-<td>Ultra-low frame rates free backbone compute at the cost of longer frame accumulation (<a href="06_multistream-omni-architectures.html#sec-6-1">Ch. 6 §6.1</a>)</td>
+<td>Frames drop <code>127 -&gt; 31</code>, bitrate drops <code>4x</code> (<code>0.30 kbps</code>), SNR dips <code>-2.13 dB</code>, first group grows to <code>95 ms</code></td>
+<td>Lower frame rates slash compute while lengthening initial buffering (<code>Vol.2 Ch12</code>)</td>
 </tr>
 <tr>
-<td><strong>Lab C · Drop 1 Bit/Stage</strong></td>
+<td><strong>Exp C · One Fewer Bit/Layer</strong></td>
 <td><code>--bits 2</code></td>
-<td>Codebook size halves ($V_q = 8 \to 4$), <code>Q=8</code> SNR falls <code>-2.98 dB</code> (<code>12.21 dB</code>), <code>Q=1</code> drops to <code>3.71 dB</code></td>
-<td>Removing one bit halves centroid density and sharpens coarse quantization grit (<a href="03_neural-codecs-tokenizers.html#sec-3-1">Ch. 3 §3.1</a>)</td>
+<td>Codes per layer halve (<code>8 -&gt; 4</code>), <code>Q=8</code> SNR drops <code>-2.98 dB</code> (<code>12.21 dB</code>), <code>Q=1</code> falls to <code>3.71 dB</code></td>
+<td>Coarser steps sharpen audible quantization grit (<code>Vol.2 Ch12</code>)</td>
 </tr>
 <tr>
-<td><strong>Lab D · Conservative Hangover</strong></td>
+<td><strong>Exp D · Longer Silence Wait</strong></td>
 <td><code>--vad-eot 700</code></td>
-<td>Cascade TTFA swells to <code>1,550 ms</code>, full-duplex stays <code>320 ms</code>, speedup widens to <code>4.84×</code></td>
-<td>Longer silence hangovers prevent premature cutoffs yet stall conversation, forcing semantic EOT (<a href="09_full-duplex-dialogue.html#sec-9-2">Ch. 9 §9.2</a>)</td>
+<td>Cascade TTFA swells to <code>1,550 ms</code>, full-duplex holds <code>320 ms</code>, speedup widens to <code>4.84x</code></td>
+<td>Longer silence wait avoids early cutoffs yet stalls dialogue (<code>Vol.3 Ch18</code>)</td>
 </tr>
 </tbody>
 </table></div>
-<hr />
-<h2 id="sec-3">3. Workbench Verification &amp; Choosing Your Starting Gate</h2>
-<p>To scrub every bundled WAV file smoothly and run all 17 interactive browser tools (6 integrated labs + 11 chapter micro-simulators) locally, launch the HTTP <code>206</code> preview server from the repository root and visit <code>http://127.0.0.1:8877/site_en/index.html</code>:</p>
-<pre><code class="language-bash">.venv/bin/python scripts/serve_site.py
+<p>Before moving on, audit the bundled cafe clip—or a 3-second WAV of your own voice—with this <strong>10-line zero-dependency self-recording check</strong>:</p>
+<pre><code class="language-python">import sys, wave, numpy as np
+path = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav&quot;
+with wave.open(path, &quot;rb&quot;) as wf:
+    sr, ch = wf.getframerate(), wf.getnchannels()
+    x = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).reshape(-1, ch) / 32768.0
+mono = x.mean(axis=1)
+rms_dbfs = 20.0 * np.log10(max(float(np.sqrt(np.mean(mono ** 2))), 1e-12))
+peak, clips = float(np.max(np.abs(mono))), int(np.sum(np.abs(mono) &gt;= 0.999))
+print(f&quot;SR={sr} Hz | ch={ch} | dur={len(mono)/sr:.2f} s | RMS={rms_dbfs:.2f} dBFS | peak={peak:.3f} | clips={clips}&quot;)
 </code></pre>
-<p>Before moving into Chapter 0, run these four checks to confirm a clean workbench (see <a href="00_overview.html#sec-3">Overview Section 3</a> for study tracks and <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a> for the complete exercise and audio index):</p>
+<p>On the bundled cafe clip, this prints <code>SR=16000 Hz | ch=1 | dur=3.20 s | RMS=-18.38 dBFS | peak=0.683 | clips=0</code>. If your own recording shows <code>clips &gt; 0</code>, lower your microphone input gain until peaks stay under <code>0.85</code>.</p>
+<hr />
+<h2 id="sec-3">3. Five Local Hardware Tiers and Four Binary-GiB VRAM Formulas</h2>
+<p>Every core experiment in Vol.0 through Vol.7 runs on a CPU laptop. Still, as soon as you want to load open-weight speech recognition, local speech synthesis, or a 7B omni-modal model, one practical question decides your plan: <strong>will it fit in memory, and how many concurrent audio streams can it serve?</strong></p>
+<p>Before sizing any machine, lock down one unit convention (Notation Rule <code>N7</code> in <a href="38_appendix-symbols-math.html">Appendix A</a>). GPU drivers and operating systems allocate memory in <strong>binary gibibytes (<code>GiB</code>)</strong>, where $1\ \mathrm{GiB} = 2^{30} = 1{,}073{,}741{,}824$ bytes, whereas box stickers often quote decimal gigabytes (<code>12 GB</code>, <code>24 GB</code>, and <code>80 GB</code> convert to roughly <code>11.18 GiB</code>, <code>22.35 GiB</code>, and <code>74.51 GiB</code>, though some <code>80 GB</code> datacenter cards expose nearly <code>79.2 GiB</code> in <code>nvidia-smi</code>). Doing every budget in binary <code>GiB</code> prevents surprise out-of-memory crashes.</p>
+<h3 id="h3-four-binary-gib-vram-formulas">Four Binary-GiB VRAM Formulas</h3>
+<p>Let $P = P_B \times 10^9$ be the model parameter count, where $P_B$ is the size in billions of parameters (for example, $P_B = 7$ for a 7B model). Four compact formulas cover standard <code>BF16</code> inference, <code>4-bit</code> (<code>INT4</code>) quantized inference, lightweight parameter-efficient fine-tuning, and exact single-GPU inference budgets with KV cache and runtime headroom.</p>
+<h4 id="h4-formula-1-bf16-inference-weights-and">Formula 1: <code>BF16</code> Inference Weights and Single-Stream Rule of Thumb (<code>2.2 P_B</code>)</h4>
+<p id="eq-0a-1" class="equation-anchor">$$
+M_{\mathrm{wt,bf16}} = \frac{16\,P}{8 \times 2^{30}} \approx 1.86\,P_B\ \mathrm{GiB}, \qquad
+M_{\mathrm{bf16}} \approx 2.2\,P_B\ \mathrm{GiB}. \tag{0a-1}
+$$</p>
+<p>Here, $P$ is total parameter count, $P_B = P / 10^9$ is parameter scale in billions, $M_{\mathrm{wt,bf16}}$ is raw <code>BF16</code> weight memory (<code>16</code> bits per parameter) in binary <code>GiB</code>, and $M_{\mathrm{bf16}}$ adds <code>~18–20%</code> audio front-end and runtime headroom for a quick single-stream estimate. For a 7B model ($P_B = 7$), raw <code>BF16</code> weights already take <strong><code>13.04 GiB</code></strong>—overflowing a <code>12 GB</code> GPU—and the <code>2.2 P_B</code> rule lands near <strong><code>15.4 GiB</code></strong> (matching the exact <code>16.00 GiB</code> single-stream total with KV cache and 1.2x margin below).</p>
+<h4 id="h4-formula-2-standard-4-bit-int4-quanti">Formula 2: Standard <code>4-Bit</code> (<code>INT4</code>) Quantized Inference Rule of Thumb (<code>0.7 P_B</code>)</h4>
+<p id="eq-0a-2" class="equation-anchor">$$
+M_{\mathrm{wt,int4}} = \frac{4\,P}{8 \times 2^{30}} \approx 0.47\,P_B\ \mathrm{GiB}, \qquad
+M_{\mathrm{int4}} \approx 0.7\,P_B\ \mathrm{GiB}. \tag{0a-2}
+$$</p>
+<p>Here, $M_{\mathrm{wt,int4}}$ is raw <code>4-bit</code> quantized weight memory in binary <code>GiB</code>, and $M_{\mathrm{int4}}$ includes group scaling factors, unquantized sensitive audio output layers, and runtime margin. For a 7B model, raw <code>INT4</code> weights drop to <strong><code>3.26 GiB</code></strong> and the <code>0.7 P_B</code> estimate lands near <strong><code>4.9 GiB</code></strong> (exact single-stream total <strong><code>4.27 GiB</code></strong> below), fitting comfortably on a <code>12 GB</code> consumer GPU or a <code>16 GiB</code> Apple Silicon Mac.</p>
+<h4 id="h4-formula-3-lightweight-parameter-effi">Formula 3: Lightweight Parameter-Efficient Fine-Tuning Budget (<code>1.5–3.0 P_B</code>)</h4>
+<p id="eq-0a-3" class="equation-anchor">$$
+M_{\mathrm{ft}} \in [1.5,\, 3.0] \cdot P_B\ \mathrm{GiB}. \tag{0a-3}
+$$</p>
+<p>Here, $M_{\mathrm{ft}}$ is the single-GPU memory range for lightweight parameter-efficient fine-tuning, where base model weights stay frozen and only small adapter layers (<code>&lt; 1%</code> of parameters) are trained. Pairing quantized <code>4-bit</code> base weights with small adapters sits near <strong><code>1.5 P_B</code></strong> (<code>~10.5 GiB</code> for 7B, viable for short clips on <code>12–24 GB</code> GPUs), while frozen <code>BF16</code> base weights plus adapters and checkpointed audio activations sit near <strong><code>2.5–3.0 P_B</code></strong> (<code>~17.5–21.0 GiB</code> for 7B, fitting comfortably on one <code>24 GB</code> GPU). By contrast, full-parameter fine-tuning updates every weight (<code>~16–18 GiB</code> per billion parameters with optimizer states and activations), pushing a 7B model past one <code>80 GB</code> card without multi-GPU sharding (covered in <code>Vol.4 Ch25</code>).</p>
+<h4 id="h4-formula-4-exact-single-gpu-inference">Formula 4: Exact Single-GPU Inference Budget (Weights, KV Cache, Audio Activations, and 1.2x Margin)</h4>
+<p id="eq-0a-4" class="equation-anchor">$$
+M_{\mathrm{kv}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + M_{\mathrm{kv}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0a-4}
+$$</p>
+<p>Here, $M_{\mathrm{kv}}$ is streaming KV-cache memory in binary <code>GiB</code> (the factor of <code>2</code> stores Key and Value tensors), $L_{\mathrm{lyr}}$ is backbone layer count, $n_{\mathrm{kv}}$ is grouped KV heads per layer, $d_{\mathrm{head}}$ is head dimension, $S$ is total sequence length, $B$ is concurrent stream count, and $b_{\mathrm{kv}}$ is KV bit-width (<code>16</code> bits in <code>BF16</code>). Meanwhile, $M_{\mathrm{wt}}$ is weight memory at the chosen precision, $M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ is temporary audio encoding and forward activation workspace (<code>T_aud</code> audio frames, hidden width <code>d_model</code>, workspace factor <code>c_act = 16</code>), $\eta_{\mathrm{oh}} = 1.20$ reserves <code>20%</code> for framework overhead and fragmentation, and $M_{\mathrm{gpu}}$ is usable binary GPU memory.</p>
+<p>Plug in one concrete 7B voice-LLM profile (<code>P_B = 7</code>, <code>L_lyr = 28</code>, <code>n_kv = 4</code>, <code>d_head = 128</code>, <code>d_model = 3,584</code>, <code>S = 4,096</code>, <code>T_aud = 750</code> for 60 seconds at <code>12.5 Hz</code>, <code>16-bit</code> KV/activations, and <code>1.20x</code> margin) to compare five realistic deployments:</p>
+<figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures_en/fig04_ch00_rope_kv_growth.png" title="Open full-size figure"><img loading="lazy" alt="Figure 4: KV-cache memory growth across long audio-text contexts" src="../figures_en/fig04_ch00_rope_kv_growth.png" /></a><figcaption>Figure 4: KV-cache memory growth across long audio-text contexts</figcaption></figure>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Model Size and Inference Setup / Weights)"><table>
+<thead>
+<tr>
+<th scope="col">Model Size and Inference Setup</th>
+<th scope="col" style="text-align: right;">Weights $M_{\mathrm{wt}}$</th>
+<th scope="col" style="text-align: right;">KV Cache $M_{\mathrm{kv}}$</th>
+<th scope="col" style="text-align: right;">Activations $M_{\mathrm{act}}$</th>
+<th scope="col" style="text-align: right;">Total with 1.2x Margin $M_{\mathrm{total}}$</th>
+<th scope="col">Minimum Comfortable Tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1.5B INT4 single stream</strong> ($S=4{,}096$)</td>
+<td style="text-align: right;"><code>0.70 GiB</code></td>
+<td style="text-align: right;"><code>0.11 GiB</code></td>
+<td style="text-align: right;"><code>0.03 GiB</code></td>
+<td style="text-align: right;"><strong><code>1.01 GiB</code></strong></td>
+<td>CPU Laptop / Apple Silicon Mac</td>
+</tr>
+<tr>
+<td><strong>7B INT4 single stream</strong> ($S=4{,}096$)</td>
+<td style="text-align: right;"><code>3.26 GiB</code></td>
+<td style="text-align: right;"><code>0.22 GiB</code></td>
+<td style="text-align: right;"><code>0.08 GiB</code></td>
+<td style="text-align: right;"><strong><code>4.27 GiB</code></strong></td>
+<td>Apple Silicon Mac / 12 GB GPU</td>
+</tr>
+<tr>
+<td><strong>7B BF16 single stream</strong> ($S=4{,}096$)</td>
+<td style="text-align: right;"><code>13.04 GiB</code></td>
+<td style="text-align: right;"><code>0.22 GiB</code></td>
+<td style="text-align: right;"><code>0.08 GiB</code></td>
+<td style="text-align: right;"><strong><code>16.00 GiB</code></strong></td>
+<td>24 GB GPU / 24+ GiB Mac</td>
+</tr>
+<tr>
+<td><strong>7B BF16 8 concurrent streams</strong> ($S=4{,}096$)</td>
+<td style="text-align: right;"><code>13.04 GiB</code></td>
+<td style="text-align: right;"><code>1.75 GiB</code></td>
+<td style="text-align: right;"><code>0.64 GiB</code></td>
+<td style="text-align: right;"><strong><code>18.52 GiB</code></strong></td>
+<td>24 GB GPU</td>
+</tr>
+<tr>
+<td><strong>32B BF16 single stream</strong> ($S=8{,}192$)</td>
+<td style="text-align: right;"><code>59.60 GiB</code></td>
+<td style="text-align: right;"><code>2.00 GiB</code></td>
+<td style="text-align: right;"><code>0.11 GiB</code></td>
+<td style="text-align: right;"><strong><code>74.06 GiB</code></strong></td>
+<td>80 GB Datacenter GPU</td>
+</tr>
+</tbody>
+</table></div>
+<p>One sizing rule stands out immediately: for a single short stream, weight precision decides whether the model loads (<code>7B</code> shrinks from <strong><code>16.00 GiB</code></strong> in <code>BF16</code> to <strong><code>4.27 GiB</code></strong> in <code>INT4</code>); once you serve many concurrent calls or long meetings, stream count $B$ and context length $S$ drive $M_{\mathrm{kv}}$ into the second memory wall.</p>
+<h3 id="h3-five-local-hardware-capability-tiers">Five Local Hardware Capability Tiers</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Hardware Tier (Nominal and Usable Binary Memory) / Zero-GPU Course Labs)"><table>
+<thead>
+<tr>
+<th scope="col">Hardware Tier (Nominal and Usable Binary Memory)</th>
+<th scope="col">Zero-GPU Course Labs</th>
+<th scope="col">Open-Weight Audio Inference Ceiling</th>
+<th scope="col">Fine-Tuning and Training Ceiling</th>
+<th scope="col">Best Stage to Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Tier 1 · CPU Laptop</strong> (<code>16 GiB</code> RAM, no discrete GPU)</td>
+<td>All 36 kernels, micro-toys, and browser tools run in seconds</td>
+<td>Lightweight offline speech recognition and small <code>INT4</code> demos (slow generation)</td>
+<td>Not suited for neural fine-tuning</td>
+<td>Completing Vol.0–Vol.3 concepts and zero-GPU labs</td>
+</tr>
+<tr>
+<td><strong>Tier 2 · Apple Silicon Mac</strong> (<code>16–64 GiB</code> unified memory)</td>
+<td>All zero-GPU labs run smoothly</td>
+<td><code>16 GiB</code> runs <code>1.5B–7B INT4</code>; <code>32–64 GiB</code> runs <code>7B BF16</code> (<code>16.00 GiB</code>) or <code>14B–32B INT4</code> voice prototypes</td>
+<td>Small toy runs only; throughput trails datacenter GPUs</td>
+<td>Personal local development and single-user voice demos</td>
+</tr>
+<tr>
+<td><strong>Tier 3 · 12 GB Entry GPU</strong> (<code>~11.2 GiB</code> usable)</td>
+<td>All zero-GPU labs run smoothly</td>
+<td>Comfortable single-stream <code>7B INT4</code> audio understanding and light voice cascades (<code>4.27 GiB</code> class) plus vocoder</td>
+<td>Small acoustic encoders or quantized lightweight adapter fine-tuning</td>
+<td>Starter deployment and single-stream live demos</td>
+</tr>
+<tr>
+<td><strong>Tier 4 · 24 GB Enthusiast GPU</strong> (<code>~22.4 GiB</code> usable, e.g., RTX 4090 / L4)</td>
+<td>All zero-GPU labs run smoothly</td>
+<td>Comfortable <code>7B BF16</code> single-stream (<code>16.00 GiB</code>) through 8-stream serving (<code>18.52 GiB</code>) and full-duplex prototypes</td>
+<td>Handles <code>7B</code> lightweight parameter-efficient fine-tuning (<code>1.5–3.0 P_B</code>) and stress tests</td>
+<td>Main solo researcher card and small-team prototyping</td>
+</tr>
+<tr>
+<td><strong>Tier 5 · 80 GB Datacenter GPU</strong> (<code>~74.5–79.2 GiB</code> usable, e.g., A800 / H100)</td>
+<td>All zero-GPU labs run smoothly</td>
+<td>Comfortable <code>32B BF16</code> single-stream (<code>74.06 GiB</code>) or high-concurrency <code>7B</code> production serving</td>
+<td>Supports <code>7B</code> full-parameter fine-tuning and alignment runs (large pretraining needs multi-GPU)</td>
+<td>Research training, load testing, and production launch</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Practical Buying Advice</strong>: Never buy or rent an <code>80 GB</code> card before finishing Vol.0. Complete the zero-GPU labs on your existing laptop first, then rent a Tier-4 or Tier-5 cloud GPU by the hour only when you reach real multi-billion fine-tuning or concurrency benchmarks.</p>
+</blockquote>
+<hr />
+<h2 id="sec-4">4. Setup FAQs, Readiness Checklist, and Next Steps</h2>
+<p>Most first-day setup snags fall into four predictable buckets:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Symptom / Most Likely Cause)"><table>
+<thead>
+<tr>
+<th scope="col">Symptom</th>
+<th scope="col">Most Likely Cause</th>
+<th scope="col">Direct Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python3: command not found</code></td>
+<td>Python <code>3.10+</code> is missing from <code>PATH</code>, or Windows exposes <code>py</code></td>
+<td>Check <code>python --version &gt;= 3.10</code>, or run <code>py -3.12 -m venv .venv</code> on Windows</td>
+</tr>
+<tr>
+<td><code>No module named 'codes'</code></td>
+<td>Ran command outside the repository root, or omitted <code>-m</code></td>
+<td><code>cd</code> back to the folder containing <code>pyproject.toml</code> and keep <code>-m</code></td>
+</tr>
+<tr>
+<td><code>No module named 'numpy'</code> after install</td>
+<td>Shell invoked global <code>python</code> instead of <code>.venv</code></td>
+<td>Explicitly call <code>.venv/bin/python</code> (or <code>.\.venv\Scripts\python.exe</code> on Windows)</td>
+</tr>
+<tr>
+<td>Audio progress bar will not scrub</td>
+<td>Opened a local file directly instead of HTTP <code>206</code> preview</td>
+<td>Start <code>.venv/bin/python scripts/serve_site.py</code> and visit <code>http://127.0.0.1:8877/site_en/index.html</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Before leaving this quickstart, run all four readiness commands from the repository root (full exercise listing in <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a>):</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
 .venv/bin/python scripts/omni_lab.py toy 02
@@ -505,21 +646,21 @@ print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms 
 </code></pre>
 <p>Confirm four green lights before turning the page:</p>
 <ul>
-<li><code>omni_lab.py doctor</code> reports <code>[PASS]</code> across the board, and you have heard the 3.20-second cafe Hero Clip alongside its <code>+5 dB</code> noise mix.</li>
-<li><code>toy 01</code> and <code>toy 02</code> exported matched-gain WAV clips, and your ears can tell apart aliasing foldback, <code>128 ms</code> window smearing, <code>RVQ Q=1</code> metallic grit, and <code>160 ms</code> chunk clicks.</li>
-<li><code>first_omni_lab</code> and all four flag sweeps ran cleanly, you heard <code>first_vowel.wav</code>, and the link among frame rate, codebook depth, and latency is concrete.</li>
-<li><code>chapter00_exercises</code> exited with status <code>0</code>, verifying your zero-GPU NumPy environment.</li>
+<li><code>omni_lab.py doctor</code> prints <code>[PASS]</code> on every check, and you have listened to the 3.20-second cafe Hero Clip alongside its <code>+10 dB</code> and <code>+5 dB</code> noise mixes.</li>
+<li><code>toy 01</code> and <code>toy 02</code> exported matched-gain clips, and your ears can tell apart aliasing chirps, wide-window smear, single-layer quantization grit, and hard-cut seam clicks.</li>
+<li><code>first_omni_lab</code>, all four knob sweeps, and the 10-line WAV audit ran cleanly, and you can size your own hardware using Equations <a class="eq-ref" href="#eq-0a-1">(0a-1)</a>–<a class="eq-ref" href="#eq-0a-4">(0a-4)</a>.</li>
+<li><code>chapter00_exercises</code> exited with status <code>0</code>.</li>
 </ul>
-<p>Through <code>toy 01</code>, <code>toy 02</code>, and <code>first_omni_lab</code>, your ears have already met high-frequency foldback, transient smearing, and coarse quantization grit firsthand. <a href="00_math-foundations.html">Chapter 0</a> turns those exact listening observations into a compact mathematical toolkit—using tiny integer checks to lock down sampling, quantization, STFT, causal convolutions, attention, and RoPE. Finish just the first half (Gate 1A, zero complex numbers and zero backprop), and you are ready to step straight into the field map of <a href="01_problem-definition.html">Chapter 1</a>.</p>
+<p>Your environment is ready and your hardware budget is clear. Yet the moment beginners load a real <code>.wav</code> or <code>.ogg</code> file into Python, silent I/O bugs strike immediately—chipmunk pitch shifts, flat-top clipping, transposed stereo axes, and unreadable spectrograms. Next, <a href="00b_sound-io-and-spectrograms.html">00b Sound Physics, Audio I/O Conventions, and Spectrogram Reading</a> turns those headaches into rock-solid habits.</p>
 <hr />
 <blockquote>
-<p>Previous: <a href="00_overview.html">Overview &amp; Course Syllabus</a> | Next: <a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Sequence Attention Foundations</a></p>
+<p>Previous: <a href="00_overview.html">00 Overview: Audience, Prerequisites, and Reading Paths</a> | Next: <a href="00b_sound-io-and-spectrograms.html">00b Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a></p>
 </blockquote>
     </div>
-    <nav class="pager" aria-label="Chapter Pagination"><a href="00_overview.html">← Overview &amp; Navigation</a><a href="00_math-foundations.html">Chapter 0: Just-in-Time Signal, Information &amp; Attention Foundations →</a></nav>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="00_overview.html">← Overview: Audience, Prerequisites, and Reading Paths</a><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks →</a></nav>
     <footer class="footer-meta">
       <div>Information cutoff: 2026-12-25</div>
-      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>cd6dbbd14765</code></div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
     </footer>
   </main>
   </div>

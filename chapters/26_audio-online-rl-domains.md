@@ -566,7 +566,7 @@ $$
 > .venv/bin/python codes/toys/toy15_audio_zoom_and_mgrd_rl.py --verify && .venv/bin/python codes/toys/toy15_audio_zoom_and_mgrd_rl.py --break no_mgrd_gate
 > ```
 >
-> 本章全部习题的详细推导解析、非循环单元测试断言与系统设计大题 **`CAP-26`** 独立收编于《卷七》独立习题册 `ex26`；全部 42 篇音频 RL 文献中其余 26 篇的结构化配方与超参索引表收录于《卷八》[`HB-03`](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)。
+> 本章全部习题的详细推导解析、非循环单元测试断言与系统设计大题 **`CAP-26`** 独立收编于《卷七》独立习题册 `ex26`；全部 42 篇音频 RL 文献中其余 26 篇的结构化配方与超参索引表收录于《卷八》[`HB-03`](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-7)。
 
 <div id="q-e26-01"></div>
 

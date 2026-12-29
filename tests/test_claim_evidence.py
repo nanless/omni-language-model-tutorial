@@ -47,15 +47,15 @@ class ClaimEvidenceTests(unittest.TestCase):
                     self.check_one(row, docs)
 
     def test_cited_passage_changes_require_review_even_when_terms_still_match(self):
-        # Verify mutation detection on live v2 claims whose exact text_sha256 is sealed to current chapters/handbooks.
+        # Verify mutation detection on live v3 claims whose exact text_sha256 is sealed to active handbooks.
         for key, language, before, after in [
-            ("mimi-reconstruction", "zh", "因果", "非因果"),
+            ("mimi-window", "zh", "因果", "非因果"),
+            ("mimi-order", "en", "causal", "non-causal"),
             ("encodec-segments", "en", "EnCodec", "EnCodecV2"),
             ("qwen-axes", "zh", "裁剪", "填充"),
-            ("cpwer-assignment", "en", "cpWER", "cpWER2"),
-            ("rt-truncate", "zh", "幻影上下文", "残留上下文"),
-            ("rtp-pcm", "en", "300–3400 Hz", "200–3400 Hz"),
-            ("dpo-objective", "zh", "成对离线偏好", "成对在线偏好"),
+            ("s3-mel", "zh", "补齐", "截断"),
+            ("gander-generation", "zh", "分层", "平铺"),
+            ("gander-fork", "en", "Cerebellum", "Forebrain"),
         ]:
             with self.subTest(claim=key):
                 row = self.rows[key]
@@ -177,14 +177,16 @@ class ClaimEvidenceTests(unittest.TestCase):
             self.assertIsNone(row["source"])
             with self.assertRaisesRegex(ValueError, "missing primary source"):
                 self.check_one({**self.rows[key], "review": "source_read"})
-        # In v2.0, exercises live in exercises{,_en}/ex15_evaluation-benchmarks-selection.md
+        # In v3.0, the S1/S2 selection exercise (legacy E15-12) lives in ex33_benchmarks-tracks-3-5-cases.md as E33-02,
+        # while evaluation red-line exercises live in ex31_eval-principles-anti-shortcuts.md.
         from pathlib import Path
         root = Path(__file__).resolve().parents[1]
         for folder, terms in [
-            ("exercises", ("E15-12", "S1", "S2")),
-            ("exercises_en", ("E15-12", "S1", "S2")),
+            ("exercises", ("E33-02", "E15-12", "S1", "S2")),
+            ("exercises_en", ("E33-02", "E15-12", "S1", "S2")),
         ]:
-            ex_text = (root / folder / "ex15_evaluation-benchmarks-selection.md").read_text(encoding="utf-8")
+            self.assertTrue((root / folder / "ex31_eval-principles-anti-shortcuts.md").is_file())
+            ex_text = (root / folder / "ex33_benchmarks-tracks-3-5-cases.md").read_text(encoding="utf-8")
             for term in terms:
                 self.assertIn(term, ex_text)
 

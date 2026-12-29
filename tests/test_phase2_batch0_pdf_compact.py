@@ -400,11 +400,27 @@ class TestPhase2Batch0PdfCompact(unittest.TestCase):
 
     def test_open_compact_short_lead_vs_long_methodology_dom_and_zero_normal_bleed(self) -> None:
         # 1. Real baseline chapters (no open-compact) must remain 100% byte-identical through force_open_pdf_details
-        real_ch08 = (ROOT / "chapters/08_music-sfx-av-generation.md").read_text(encoding="utf-8")
-        rendered_ch08 = build_pdf.render_markdown(real_ch08)
+        from scripts.manifest_utils import authored_chapters, load_manifest
+
+        legacy_baseline_path = ROOT / "chapters/08_music-sfx-av-generation.md"
+        if legacy_baseline_path.is_file():
+            baseline_chapter_text = legacy_baseline_path.read_text(encoding="utf-8")
+        else:
+            baseline_chapter_text = ""
+            for ch in authored_chapters(load_manifest(ROOT)):
+                cand_path = ROOT / "chapters" / ch["file"]
+                cand_text = cand_path.read_text(encoding="utf-8")
+                if "open-compact" not in cand_text and "<details" in cand_text:
+                    baseline_chapter_text = cand_text
+                    break
+            self.assertTrue(
+                baseline_chapter_text,
+                "Expected at least one authored chapter with normal <details> and no open-compact",
+            )
+        rendered_baseline = build_pdf.render_markdown(baseline_chapter_text)
         self.assertEqual(
-            build_pdf.force_open_pdf_details(rendered_ch08),
-            build_site.enhance_details(rendered_ch08, force_open=True, pdf_box_classes=True),
+            build_pdf.force_open_pdf_details(rendered_baseline),
+            build_site.enhance_details(rendered_baseline, force_open=True, pdf_box_classes=True),
         )
 
         # 2. Normal exercise hint/solution <details> with bold table caption must NOT get tutorial-compact-short-lead

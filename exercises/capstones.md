@@ -276,7 +276,7 @@ $$
 
 #### 5. 门禁与自评 Rubric
 
-门禁：同报 **`WA`、`UA`、`Macro-F1`**；过 `sarcasm_zh_{sincere,ironic}.wav` 回归；过**反事实遮音**防 TSR 捷径；抽检 `MISHAP-Bench` 开放幻觉。
+门禁：同报 **`WA`、`UA`、`Macro-F1`**；过 [`sarcasm_zh_sincere.wav`](../assets/audio/v2/scenes/sarcasm_zh_sincere.wav) 与 [`sarcasm_zh_ironic.wav`](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) 最小对回归；过**反事实遮音**防 TSR 捷径；抽检 `MISHAP-Bench` 开放幻觉。
 
 <details><summary>100 分自评 Rubric（CAP-05 / 旧 CAP-07）</summary>
 

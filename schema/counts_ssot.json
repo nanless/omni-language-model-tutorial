@@ -3,10 +3,10 @@
   "cutoff_date": "2026-12-25",
   "generated_by": "scripts/sync_counts_ssot.py",
   "documents": {
-    "chapters_zh": 67,
-    "chapters_en": 67,
-    "exercise_books_zh": 60,
-    "exercise_books_en": 60,
+    "chapters_zh": 44,
+    "chapters_en": 44,
+    "exercise_books_zh": 38,
+    "exercise_books_en": 38,
     "capstone_books_zh": 1,
     "capstone_books_en": 1,
     "research_handbooks_zh": 8,
@@ -34,13 +34,13 @@
     "bundled_opus_total": 120
   },
   "interactive_tools": {
-    "active_browser_tools": 18,
+    "active_browser_tools": 14,
     "active_labs": 6,
-    "active_micro_simulators": 12,
+    "active_micro_simulators": 8,
     "has_v2_audio_tools": 7,
-    "has_audio_tools": 9,
-    "html_v2_audio_ref_tools": 9,
-    "redirect_shells": 0,
+    "has_audio_tools": 8,
+    "html_v2_audio_ref_tools": 8,
+    "redirect_shells": 4,
     "total_lab_html_files": 18
   },
   "code_and_workshops": {
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "f702f3ae677f82f93052be7fc0e200e09859f95407904edea275637f76e545ef"
+  "counts_sha256": "3afc6b37843252f8f46625be258d10d58aed5fbd2474d1fbe364f3d82a12db21"
 }

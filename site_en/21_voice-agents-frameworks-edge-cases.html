@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html" class="active">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-notation-quick-referenc">Core Chapter Notation Quick Reference</a></li>
+<li><a href="#sec-21-1">21.1 Deep Dive into Four Real-Time Voice Agent Frameworks and Cancellation Propagation</a></li>
+<li><a href="#sec-21-1-1">21.1.1 Four Orchestration Invariants and &quot;Eight Traffic Lights&quot; Tail-Latency Variance</a></li>
+<li><a href="#sec-21-1-2">21.1.2 LiveKit Agents: WebRTC SFU, Native SIP Convergence, and Six-Step Playback Truncation</a></li>
+<li><a href="#sec-21-1-3">21.1.3 Pipecat: Transport-Agnostic Frame Pipelines and Bidirectional InterruptionFrame Broadcast</a></li>
+<li><a href="#sec-21-1-4">21.1.4 Gander / Omni-Interaction-Agent: Fast Cerebellum, Slow Brain, and the Four-Line TaskLedger Fence</a></li>
+<li><a href="#sec-21-1-5">21.1.5 TEN Framework and the L08 Non-Compete Compliance Red Line</a></li>
+<li><a href="#sec-21-2">21.2 Fast-Slow Dual-Track Reasoning, xgrammar FSM Masking (G29), and SAGA Compensation</a></li>
+<li><a href="#sec-21-2-1">21.2.1 Dual-Track Routing and G29 xgrammar Dual-Set FSM Constrained Decoding</a></li>
+<li><a href="#sec-21-2-2">21.2.2 Asynchronous MCP Scheduling, Two-Stage Fillers, and Incremental Callback Prefill</a></li>
+<li><a href="#sec-21-2-3">21.2.3 Four-Piece Irreversible Write Defense: 500 ms Grace Period and SAGA Compensation</a></li>
+<li><a href="#sec-21-2-4">21.2.4 Empirical Breakdown in Enterprise Voice Agents: $\tau$-Voice and Decision Collapse</a></li>
+<li><a href="#sec-21-3">21.3 Ten Production Edge-Case Failures and the 6-Queue epoch Atomic Flush Protocol</a></li>
+<li><a href="#sec-21-3-1">21.3.1 The 6-Queue epoch_id &lt; 5 ms Atomic Flush Protocol</a></li>
+<li><a href="#sec-21-3-2">21.3.2 played_ms Word-Level Truncation (G29 Check), Case-02 JSON Diff, and the Three-Step Safety Transaction</a></li>
+<li><a href="#sec-21-3-3">21.3.3 Complete Troubleshooting Atlas of Ten Production Edge-Case Failures</a></li>
+<li><a href="#sec-21-4">21.4 Six Cloud Voice-Gateway Primitives and a Permanent Algebraic TCO Model</a></li>
+<li><a href="#sec-21-4-1">21.4.1 Six Durable Primitives of Bidirectional Cloud Voice Gateways</a></li>
+<li><a href="#sec-21-4-2">21.4.2 Six-Component Permanent TCO Equation and Four Dimensionless Economic Levers</a></li>
+<li><a href="#sec-21-5">21.5 [★★ Advanced Reading] &lt; 100 ms Cross-Session Memory and the Four-Tier Stereo QA Loop</a></li>
+<li><a href="#sec-21-6">21.6 Unified 28.0 s Airline Refund-and-Rebooking Stress Test: Four Real-Time Architectures Compared</a></li>
+<li><a href="#sec-21-7">21.7 Failure Boundary Summary, Kernel Reproducibility, and Core Exercises</a></li>
+<li><a href="#sec-21-7-1">21.7.1 Quick Reference of Falsifiable Failure Boundaries</a></li>
+<li><a href="#sec-21-7-2">21.7.2 Zero-GPU Kernel Reproducibility and Exercise Prompts (E21-01 to E21-08)</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/21_voice-agents-frameworks-edge-cases.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</span>
+      <span class="lang-pill">
+        <a href="../site/21_voice-agents-frameworks-edge-cases.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</h1>
+<blockquote>
+<p><strong>Vol.3 Production Role and Reading Roadmap</strong>: The preceding four chapters wired together pluggable streaming vocal interfaces, acoustic physics, lossy-network transport, and full-duplex dialogue architectures. This chapter deploys that voice pipeline into enterprise production. We first dissect four flagship real-time voice agent frameworks and cancellation propagation (§21.1), then pair fast-slow dual-track reasoning with <code>xgrammar</code> FSM constrained decoding and SAGA transaction compensation (§21.2). Next, we establish the 6-queue <code>epoch_id</code> atomic flush protocol and 10 production edge-case failures (§21.3), followed by six timeless cloud voice-gateway primitives and a permanent algebraic TCO model (§21.4). We close with <code>&lt; 100 ms</code> cross-session memory plus a 4-tier stereo QA loop (§21.5), and a unified side-by-side audit of four system architectures on the same <code>28.0 s</code> airline refund-and-rebooking script (§21.6).</p>
+<ul>
+<li><strong>Dual-Track Routing (<code>Skip-to-Delta</code>)</strong>: Backend engineers already comfortable with text LLM function calling and MCP can skim the serial tail-latency law in §21.1.1, then jump straight to cancellation propagation (§21.1.2–§21.1.5), the <code>500 ms</code> grace period with SAGA compensation (§21.2.3), and the 6-queue atomic flush (§21.3). Technical leads scoping an architecture decision can read the permanent TCO equations (§21.4.2) and the 28-second four-way benchmark table (§21.6) first, then circle back to specific failure playbooks.</li>
+<li><strong>Prerequisite Self-Check (3 Questions)</strong>: (1) Why must the wireless last mile use WebRTC UDP with Opus PLC rather than WebSocket TCP (<a href="18_full-duplex-16step-webrtc-svad.html">Vol.3 Chapter 18</a>)? (2) How does the client playback clock <code>played_ms</code> differ from word-level TTS timestamps? (3) Why must asynchronous dialogue summarization never run ahead of barge-in confirmation?</li>
+<li><strong>Time Budget</strong>: Framework scan and 28-second selection table <strong>25 min</strong> | Full derivations and failure atlas <strong>70 min</strong> | Running the <code>G29</code> kernel and stereo forensic listening <strong>30 min</strong>.</li>
+<li><strong>Kernel and Interactive Workbench</strong>: Powered by the zero-GPU pure-NumPy kernel <a href="../codes/kernels/g29_xgrammar_fsm_mask.py"><code>g29_xgrammar_fsm_mask.py</code></a>, paired with stereo field audio <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">duplex_bargein_yield_stereo.wav</a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio>, <a href="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">ch12_aec_echo_bleed.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_aec_echo_bleed.wav" src="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">Use the WAV link above to download.</audio>, and <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en">Lab 4: Real-Time Duplex Latency, Barge-In, and Three-Track TCO Calculator</a>.</li>
+</ul>
+</blockquote>
+<p>A traveler standing in a noisy airport terminal switches to speakerphone and calls an airline voice agent: "Can you check booking K-7-M... oh sorry, K-7-N-4-2? My flight is delayed—how much is the refund fee?" Halfway through the reply, the traveler hears "a 200-yuan fee" and immediately cuts in: "Forget it, just refund the ticket." Less than a second after confirming the refund, a travel companion calls out that rebooking for tomorrow is free, and the caller shouts: "Wait! Do not refund it—rebook me for tomorrow instead!" That 28-second call shatters most demo voice assistants. On $\tau$-Voice (<code>arXiv:2603.13686</code>), an enterprise full-duplex benchmark spanning 278 real-world tickets, text-only reasoning achieves roughly <code>85%</code> <code>pass@1</code>, whereas switching to live speech drops task success to <code>26%–38%</code>. Human error audits reveal an even sharper lesson: <code>79%–90%</code> of failures stem not from misheard phonemes, but from broken state management, stale tool collisions, unrolled playback memory, and uncompensated write side effects.</p>
+<p>The fundamental gulf between a voice agent and a text chatbot is that <strong>time cannot pause, speech already emitted cannot be unsaid, and external side effects run concurrently with acoustic propagation</strong>. In a chat window, waiting <code>3 s</code> for a database query before rendering JSON feels effortless. On a phone call, <code>1.2 s</code> of dead air convinces the caller the line dropped and triggers a repeated prompt. Worse still, if a sudden "Wait!" fails to pierce six audio and inference queues within <code>5 ms</code> and interlock with business transaction locks, the system crashes into a cascading incident: the speaker falls silent, the ticket is already refunded, and the dialogue history insists it read out the confirmation code. This chapter dissects that production chain layer by layer, supplying verifiable equations, state machines, and architecture selection criteria.</p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Full Definitions and Four Audio Evaluation Rules in the Vol.5 Evaluation Chapter)</strong></p>
+<ul>
+<li><strong>Distinguishing the Four "First-X" Latencies</strong>: <code>TTFT</code> marks when the LLM emits its first text token; <code>TTFB</code> marks the first TTS byte (excluding any pre-flushed 44-byte WAV header); <code>TTFA</code> marks the first playable server PCM audio frame; <code>V2V</code> (or <code>TTFP</code>) measures end-to-end physical time from user silence to ear-audible first audio, including network RTT and playback buffering.</li>
+<li><strong>Concurrency and Tail-Latency Reporting</strong>: Always pair <code>P50 / P95 / P99</code> latency with concurrency $C$. Never sum per-hop medians to claim an end-to-end SLA, and never substitute server log timestamps for edge stereo-clocked physical recordings.</li>
+<li><strong>Licensing and Pricing Boundaries</strong>: Open-source frameworks require a four-layer license check across code, weights, data, and non-compete riders. Commercial API rates and GPU rentals decay quarterly; this chapter derives permanent algebraic cost laws, while live pricing resides in Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>.</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-notation-quick-referenc">Core Chapter Notation Quick Reference</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Appears</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$M,\ \alpha,\ f_i,\ m_i,\ \sigma_i$</td>
+<td>Serial hop count, single-hop tail rate, hop-$i$ physical floor, excess median, and log-jitter std</td>
+<td>§21.1.1</td>
+</tr>
+<tr>
+<td>$\Delta L_{\mathrm{eager}},\ p_{\mathrm{res}},\ r_{\mathrm{spec}},\ \kappa_{\mathrm{comp}}$</td>
+<td>Eager-prefill latency gain, false-alarm resume rate, cancel compute ratio, and compute multiplier</td>
+<td>§21.1.1</td>
+</tr>
+<tr>
+<td>$\sigma_j,\ g_j,\ r,\ b_{\mathrm{fork}}$</td>
+<td><code>TaskLedger</code> task state, active main generation, callback generation, and read-only fork flag</td>
+<td>§21.1.4</td>
+</tr>
+<tr>
+<td>$V,\ \mathcal{M}_{\mathrm{CI}},\ \mathcal{S}_{\mathrm{CD}},\ t_{\mathrm{fsm}}$</td>
+<td>Vocabulary size, offline CI bitmask, online CD candidate set, and per-step mask latency</td>
+<td>§21.2.1</td>
+</tr>
+<tr>
+<td>$\rho_{\mathrm{hit}},\ T_{\mathrm{grace}},\ T_{\mathrm{filler}},\ \Delta L_{\mathrm{grace}}$</td>
+<td>Prefix-cache hit rate, write grace window, filler duration, and user-perceived grace overhead</td>
+<td>§21.2.2</td>
+</tr>
+<tr>
+<td>$e_{\mathrm{cur}},\ \tau_{\mathrm{flush}},\ t_{\mathrm{play}},\ \theta_{\mathrm{cov}},\ \eta_{\mathrm{waste}}$</td>
+<td>Monotonic <code>epoch_id</code>, 6-queue flush time, playback clock, heard coverage threshold, and waste ratio</td>
+<td>§21.3.1</td>
+</tr>
+<tr>
+<td>$c_{\mathrm{total}},\ P_{\mathrm{peak}},\ U_{\mathrm{eff}},\ M,\ \xi,\ M^*$</td>
+<td>Full per-minute cost, peak concurrency, tidal utilization, monthly volume, cache miss rate, and breakeven</td>
+<td>§21.4.2</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-21-1">21.1 Deep Dive into Four Real-Time Voice Agent Frameworks and Cancellation Propagation</h2>
+<p>When building an enterprise voice agent, the first architectural choice is not which frontier LLM to call, but which runtime orchestrator welds microphones, echo cancellation, endpointing, streaming inference, tool execution, and speakers into one deterministic state machine. Under live traffic, two physical mechanisms separate crisp conversation from zombie audio leaks: <strong>serial hop tail-latency amplification</strong>, and <strong>leak-free cancellation propagation across every upstream and downstream queue on barge-in</strong>.</p>
+<h3 id="sec-21-1-1">21.1.1 Four Orchestration Invariants and "Eight Traffic Lights" Tail-Latency Variance</h3>
+<p>Regardless of framework choice, every production voice orchestrator must uphold four structural invariants:</p>
+<ol>
+<li><strong>Separated Media Transport Topology</strong>: The client last mile runs WebRTC (UDP, Opus, and PLC) into a Selective Forwarding Unit (SFU) that relays media packets without transcoding. Inside the data center, service hops use WebSocket or gRPC, while PSTN telephony enters through native SIP and RTP gateways.</li>
+<li><strong>Bounded Frame Streams with Backpressure</strong>: Streaming TTS often synthesizes at <code>5×–8×</code> real time ($\mathrm{RTF} \approx 0.12\text{–}0.20$). Without high- and low-watermark backpressure on downstream queues, every user interruption discards seconds of already synthesized and billed audio.</li>
+<li><strong>Strong Cancellation Propagation Consistency</strong>: Once barge-in fires, the orchestrator must atomically cancel in-flight ASR finalization, abort the Thinker token stream, close the TTS stream, drain playback buffers, and reconcile dialogue history against <code>played_ms</code>. One missed hop surfaces <code>200 ms</code> later as stale audio or phantom memory.</li>
+<li><strong>Compliance and Four-Layer License Clearance</strong>: Commercial deployments must audit code, model weights, training data, and commercial non-compete riders before wiring any runtime into core product paths.</li>
+</ol>
+<p>Why do production dashboards show green medians across VAD, ASR, LLM, TTS, and gateway hops—summing to under <code>800 ms</code>—while callers complain that one in three turns stalls near <code>1 s</code>? Picture an 8-hop cascaded pipeline as <strong>eight independent traffic lights</strong> on a morning commute. Even if every intersection clears green <code>95%</code> of the time ($\alpha = 0.05$ tail risk), hitting all eight greens drops to $0.95^8 \approx \mathbf{66.3\%}$. By the complement law, the probability of striking at least one tail hop is:</p>
+<p id="eq-21-1" class="equation-anchor">$$
+P(\text{at least one tail hop}) = 1 - (1 - \alpha)^M \tag{21-1}
+$$</p>
+<p>Here, $\alpha \in (0, 1)$ denotes the single-hop tail probability (<code>P95</code> corresponds to $\alpha = 0.05$), $M$ is the number of independent serial hops, and $P(\text{at least one tail hop})$ represents the end-to-end tail-hit probability. Substituting $M = 8$ and $\alpha = 0.05$ yields a <strong><code>33.7%</code></strong> pipeline tail rate. Compressing the chain to 4 hops via native speech-to-speech cuts that exposure almost in half to <strong><code>18.6%</code></strong>.</p>
+<p>Moreover, network round trips and GPU queue waits are right-skewed and heavy-tailed: fast passes cannot beat physical floor $f_i$, whereas garbage collection or batching contention can stretch a hop <code>2×–3×</code>. Modeling hop $i$ as a shifted log-normal variable $L_i = f_i + m_i \exp(Z_i)$ with $Z_i \sim \mathcal{N}(0, \sigma_i^2)$, subtracting pipeline overlap $\Delta_{\mathrm{ovl}}$, and adding a shared congestion shock $\delta_s$ occurring with probability $p_s$, the end-to-end mean and variance are:</p>
+<p id="eq-21-2" class="equation-anchor">$$
+\begin{aligned}
+\mathbb{E}[L_{\mathrm{V2V}}] &= \sum_{i=1}^{M}\!\left[f_i + m_i \exp\!\left(\frac{\sigma_i^2}{2}\right)\right] - \Delta_{\mathrm{ovl}} + p_s \delta_s, \\
+\operatorname{Var}\!\left(\sum_{i=1}^{M} L_i\right) &= \sum_{i=1}^{M} m_i^2 \bigl(\exp(\sigma_i^2) - 1\bigr)\exp(\sigma_i^2)
+\end{aligned} \tag{21-2}
+$$</p>
+<p>Here, $f_i$, $m_i$, and $\sigma_i$ denote hop $i$'s physical floor latency, excess median, and log-standard deviation; $M$ is the serial hop count; $\Delta_{\mathrm{ovl}}$ represents parallel streaming overlap; and $p_s$ and $\delta_s$ denote the shared congestion probability and penalty (adding $p_s(1 - p_s)\delta_s^2$ to total variance when enabled). Across 6,000 Monte Carlo trials, a typical 8-hop cascade whose per-hop medians sum to <code>785 ms</code> exhibits true <code>P50 / P95 / P99</code> latencies of <code>803 / 928 / 996 ms</code>, meeting an <code>&lt;= 800 ms</code> budget only <code>48.3%</code> of the time. Variance attribution exposes the exact bottleneck: <strong><code>llm_ttft</code> (<code>47.1%</code>) + <code>asr_finalize</code> (<code>19.2%</code>) + <code>vad_eot</code> (<code>16.7%</code>) account for <code>83.0%</code> of total tail variance</strong>, rising to <code>95.3%</code> once <code>tts_ttfb</code> (<code>12.3%</code>) is included.</p>
+<figure id="fig-50" class="book-figure"><a class="figure-original" href="../figures_en/fig50_ch10_v2v_latency_waterfall.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-1: End-to-end V2V latency waterfalls and tail-percentile amplification across cascaded, speculative-optimized, and native S2S pipelines" src="../figures_en/fig50_ch10_v2v_latency_waterfall.png" /></a><figcaption>Figure 21-1: End-to-end V2V latency waterfalls and tail-percentile amplification across cascaded, speculative-optimized, and native S2S pipelines</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-50">Figure 21-1</a> contrasts first-audio waterfalls and heavy tails across standard cascades, eager-optimized cascades, and native S2S. Cutting serial hops and overlapping inference pull the <code>P95/P99</code> tail back inside interactive budgets.</em></p>
+<p>Even within a strict auditable cascade, two overlap techniques shave roughly <code>300 ms</code> immediately. First, <strong>speculative prefill (<code>EagerEndOfTurn</code>)</strong> starts read-only LLM prefill $T_{\mathrm{lead}}$ early when semantic endpointing predicts turn completion, discarding the draft at compute ratio $r_{\mathrm{spec}}$ if the user resumes speaking with probability $p_{\mathrm{res}}$. Second, <strong>short first-clause flushing</strong> forwards the first $N_1 = 4$ LLM words straight to streaming TTS, hiding the remaining $N_{\mathrm{sent}} - N_1$ words behind initial audio playback:</p>
+<p id="eq-21-3" class="equation-anchor">$$
+\Delta L_{\mathrm{eager}} = (1 - p_{\mathrm{res}})\min\!\left(T_{\mathrm{lead}},\, L_{\mathrm{TTFT}}\right), \qquad
+\kappa_{\mathrm{comp}} = 1 + p_{\mathrm{res}}\, r_{\mathrm{spec}}, \qquad
+\Delta L_{\mathrm{chunk}} = \frac{N_{\mathrm{sent}} - N_1}{r_{\mathrm{LLM}}} \tag{21-3}
+$$</p>
+<p>Here, $\Delta L_{\mathrm{eager}}$ denotes net wait-time saved by speculative prefill, $\kappa_{\mathrm{comp}}$ is the resulting compute cost multiplier, $L_{\mathrm{TTFT}}$ is LLM time to first token, $r_{\mathrm{LLM}}$ is output word rate per second, and $\Delta L_{\mathrm{chunk}}$ represents the latency gain from early 4-word clause flushing. With representative production parameters ($L_{\mathrm{TTFT}} = 190\ \mathrm{ms}$, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, $p_{\mathrm{res}} = 0.10$, $r_{\mathrm{spec}} = 0.65$), eager prefill saves <strong><code>144 ms</code></strong> at just <strong><code>6.5%</code></strong> extra compute, and 4-word clause flushing recovers another <strong><code>286 ms</code></strong>. One hard safety rule governs speculative execution: <strong>never fire database writes, SMS triggers, or payment calls before end-of-turn finalizes</strong>.</p>
+<h3 id="sec-21-1-2">21.1.2 <code>LiveKit Agents</code>: WebRTC SFU, Native SIP Convergence, and Six-Step Playback Truncation</h3>
+<p><strong><code>LiveKit Agents</code></strong> (<code>livekit/agents</code>, Apache-2.0) sets the enterprise benchmark for unified WebRTC and carrier-telephony (SIP) voice deployment. Its core design joins the agent worker directly into a low-latency WebRTC SFU room as a first-class participant. The SFU handles edge encryption, bandwidth estimation, and SIP trunk bridging, while <code>AgentSession</code> orchestrates acoustic VAD, semantic turn detection, streaming inference, and synchronized audio playout.</p>
+<figure id="fig-pf-107" class="book-figure book-figure--paper" data-figure-format="svg"><a class="figure-original" href="../figures/papers/tier1/PF-107.svg" title="Open full-size figure"><img alt="Figure 21-2: LiveKit real-time voice agent and distributed SFU media topology (LiveKit Inc., livekit/livekit-docs, MIT)" src="../figures/papers/tier1/PF-107.svg" /></a><figcaption>Figure 21-2: LiveKit real-time voice agent and distributed SFU media topology (LiveKit Inc., livekit/livekit-docs, MIT)</figcaption></figure>
+<p><em>Figure 21-2 (<code>PF-107</code>, MIT license) depicts the decoupled media and worker planes in LiveKit. Client devices attach over UDP/SRTP to the nearest edge SFU while agent workers join dynamically per room, eliminating extra public-internet hops through central media proxies.</em></p>
+<p>Two engineering details define <code>LiveKit Agents</code> in production. First, its <code>Turn Detector</code> spans two clear generations: <code>v1</code> runs text-only semantic endpointing via a <code>Qwen2.5-0.5B-Instruct</code> ONNX model (roughly <code>396 MB</code>, <code>50–160 ms</code> on CPU across 14 languages), whereas <code>v1.1 / v1.1-mini</code> fuses acoustic prosody with text to trim turn-confirmation latency by another <code>15%–34%</code>. Second, it implements a textbook <strong>six-step cancellation and <code>played_ms</code> truncation loop</strong>:</p>
+<ol>
+<li><strong>Cancel the Active Speech Handle</strong>: Once VAD and semantic barge-in confirm an interruption, invoke <code>speech_handle.interrupt()</code> to inject asynchronous cancellation into both the in-flight LLM stream and TTS synthesis stream.</li>
+<li><strong>Flush Queued Output Audio</strong>: Call <code>audio_output.clear_buffer()</code> to discard pending PCM frames before they reach the WebRTC encoder.</li>
+<li><strong>Await Playout Drain</strong>: Run <code>await audio_output.wait_for_playout()</code> so the final fade-out packet exits the audio hardware path cleanly.</li>
+<li><strong>Estimate Physical Played Cursor</strong>: Combine pushed audio duration with wall-clock elapsed time via <code>playedMs = min(pushedMs, max(0, now - segmentStartAt))</code>.</li>
+<li><strong>Truncate History at Word Alignment</strong>: Use <code>TranscriptionSynchronizer</code> with TTS word-level timestamps to strip unheard words, committing only <code>synchronized_transcript</code> marked <code>interrupted: true</code>.</li>
+<li><strong>Synchronize Cloud Realtime Sessions</strong>: When backed by a hosted bidirectional speech model, invoke <code>_rt_session.truncate()</code> so server-side memory discards the same unheard tail.</li>
+</ol>
+<h3 id="sec-21-1-3">21.1.3 <code>Pipecat</code>: Transport-Agnostic Frame Pipelines and Bidirectional <code>InterruptionFrame</code> Broadcast</h3>
+<p>Unlike <code>LiveKit Agents</code>'s tight integration with an SFU room fabric, <strong><code>Pipecat</code></strong> (<code>pipecat-ai/pipecat</code>, BSD-2-Clause) models a voice agent as a <strong>transport-agnostic directed frame pipeline</strong>. Whether audio arrives over WebRTC, WebSocket, Twilio Media Streams, or a local microphone, ingress adapters wrap every event into typed frames (<code>AudioRawFrame</code>, <code>TranscriptionFrame</code>, <code>LLMTextFrame</code>, <code>TTSAudioRawFrame</code>). Each processor node snaps in or out cleanly, making vendor swaps trivial.</p>
+<figure id="fig-pf-108" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-108.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-3: Pipecat voice and multimodal agent frame-pipeline anatomy (Daily / Pipecat Authors, pipecat-ai/docs, BSD-2-Clause)" src="../figures/papers/tier1/PF-108.png" /></a><figcaption>Figure 21-3: Pipecat voice and multimodal agent frame-pipeline anatomy (Daily / Pipecat Authors, pipecat-ai/docs, BSD-2-Clause)</figcaption></figure>
+<p><em>Figure 21-3 (<code>PF-108</code>, BSD-2-Clause license) illustrates Pipecat's modular frame graph. Input transport feeds framed audio through VAD, semantic turn analysis, and STT into the context aggregator, LLM, streaming TTS, and output transport, scheduling control and data frames on prioritized lanes.</em></p>
+<p>Two primitives keep <code>Pipecat</code>'s cancellation propagation deadlock-free. First, data frames carry a <code>Frame.interruptible</code> flag while control metadata (<code>StartFrame</code>, <code>EndFrame</code>, tool ledger frames) remains non-interruptible, ensuring flushes purge stale speech without corrupting session state. Second, <code>Silero VAD</code> works alongside <code>LocalSmartTurnAnalyzerV3</code>—known as <code>Smart-Turn v3</code>, an <code>~8 MB</code> INT8 ONNX model reading 8 seconds of raw prosody across 23 languages in <code>~9–12 ms</code> on fast CPUs, <code>~37 ms</code> on small cores, or <code>~1–5 ms</code> in FP32 on GPU. The moment barge-in triggers, the pipeline broadcasts a high-priority <strong><code>InterruptionFrame</code></strong> on the <code>SystemFrame</code> bypass lane both upstream and downstream. Every node drains local buffers and cancels active coroutines immediately. One production pitfall merits explicit care: always enable a serialization lock on the Context Aggregator so rapid back-to-back utterances never commit two concurrent TTS clauses out of order.</p>
+<h3 id="sec-21-1-4">21.1.4 <code>Gander / Omni-Interaction-Agent</code>: Fast Cerebellum, Slow Brain, and the Four-Line <code>TaskLedger</code> Fence</h3>
+<p>Both preceding frameworks still center on single-brain orchestration. When a business workflow simultaneously demands <strong><code>200–350 ms</code> natural full-duplex barge-in</strong> and <strong><code>2–15 s</code> multi-step cross-system tool planning</strong>, a single model stalls—unable to listen to user corrections while waiting on slow backend calls. The open-source reference architecture <strong><code>Gander / Omni-Interaction-Agent</code></strong> (<code>arXiv:2609.08977</code>, Apache-2.0; line-by-line source walkthrough in <a href="research/04_serving_edge_and_voice_agents.html#sec-4">HB-04 §4</a>) splits the runtime cleanly in two. A streaming <strong>Cerebellum</strong> built on <code>MiniCPM-o 4.5</code> runs on <code>1 s</code> causal audiovisual units with a <code>128 s</code> sliding window to handle live listening, empathy, and fillers, while an asynchronous <strong>Brain</strong> executes multi-step queries, code, and policy decisions (see also the companion link <a href="../figures/papers/tier2/PF-129.png">Gander Brain-Cerebellum runtime diagram</a>).</p>
+<figure id="fig-pf-119" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-119.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-4: Gander (Omni-Interaction-Agent) streaming Thinker-Talker architecture (Omni-Interaction-Gander Team, Apache-2.0)" src="../figures/papers/tier1/PF-119.png" /></a><figcaption>Figure 21-4: Gander (Omni-Interaction-Agent) streaming Thinker-Talker architecture (Omni-Interaction-Gander Team, Apache-2.0)</figcaption></figure>
+<p><em>Figure 21-4 (<code>PF-119</code>, Apache-2.0 license) shows how Gander's streaming Thinker-Talker core consumes audiovisual slices on a fixed clock, emitting turn-control signals while dispatching structured task intents asynchronously to the execution plane.</em></p>
+<p>Each second, the Cerebellum emits one structured causal unit aligning sensory perception, tri-state floor control, and synchronized spoken text tokens:</p>
+<p id="eq-21-4" class="equation-anchor">$$
+\underbrace{[\mathrm{audio}_t]\;[\mathrm{video}_t]}_{\text{1 s perceptual tokens}}\;\underbrace{[\mathrm{control}_t]}_{\in\{\mathrm{listen},\,\mathrm{speak},\,\mathrm{interrupt}\}}\;\underbrace{[\mathrm{text}_{t,1}]\cdots[\mathrm{text}_{t,N_t}]}_{N_t\ \text{tokens},\ N_t \ge 0} \tag{21-4}
+$$</p>
+<p>Here, $[\mathrm{audio}_t]$ and $[\mathrm{video}_t]$ denote the causal audiovisual perceptual tokens for second $t$, $[\mathrm{control}_t]$ represents the tri-state floor-control token (<code>listen</code>, <code>speak</code>, or <code>interrupt</code>), and $[\mathrm{text}_{t,1}\cdots\mathrm{text}_{t,N_t}]$ denotes the $N_t$ synchronized text tokens spoken during that second ($N_t = 0$ during silent listening).</p>
+<figure id="fig-pf-120" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-120.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-5: Gander (Omni-Interaction-Agent) asynchronous task lifecycle and generation management (Omni-Interaction-Gander Team, Apache-2.0)" src="../figures/papers/tier1/PF-120.png" /></a><figcaption>Figure 21-5: Gander (Omni-Interaction-Agent) asynchronous task lifecycle and generation management (Omni-Interaction-Gander Team, Apache-2.0)</figcaption></figure>
+<p><em>Figure 21-5 (<code>PF-120</code>, Apache-2.0 license) maps concurrent task creation, main-goal redirection, read-only forking, and cancellation within one dialogue—the key defense against stale async callbacks after a caller changes intent.</em></p>
+<p>Splitting Brain and Cerebellum introduces a sharp new failure mode: <strong>stale callback crosstalk</strong>. Suppose a caller asks for Tuesday flights, then corrects one second later: "Switch to Wednesday, and also check my baggage allowance." If the Tuesday query finishes three seconds later and the Cerebellum blindly reads out Tuesday's fare, trust collapses instantly. <code>Gander</code> inserts a <strong><code>TaskLedger</code> generation fence</strong> between the two tiers. The Cerebellum manipulates background tasks through just three primitives: <code>task_start</code> (spawns a task at <code>gen = 1</code>), <code>task_send</code> (<code>main</code> redirects the goal and atomically increments <code>gen += 1</code>; <code>fork</code> spawns a read-only side query without bumping <code>gen</code>), and <code>task_resolve</code> (cancels or commits). Every returning async event must pass a four-line admission gate:</p>
+<pre><code class="language-python">def accept_event(event, task):
+    if task.status == &quot;cancelled&quot;:
+        return False  # Task cancelled: drop both main and forked callbacks
+    # Allow read-only forks; main callbacks must match the active generation
+    return event.is_fork or (event.run_gen == task.gen)
+</code></pre>
+<p>Let $\sigma_j$ be task $j$'s lifecycle status, $g_j$ its active main generation, $r$ the callback's execution generation, and $b_{\mathrm{fork}} \in \{0, 1\}$ the read-only fork indicator. The formal admission rule is:</p>
+<p id="eq-21-5" class="equation-anchor">$$
+\mathrm{Accept}(e, j) = \mathbb{I}\!\left[\sigma_j \neq \mathrm{cancelled} \;\land\; \bigl(b_{\mathrm{fork}} = 1 \;\lor\; r = g_j\bigr)\right] \tag{21-5}
+$$</p>
+<p>Here, $\mathbb{I}[\cdot] \in \{0, 1\}$ denotes the indicator function (<code>1</code> admits event $e$ into the Cerebellum playout queue; <code>0</code> drops it silently), $\sigma_j$ is task status, $g_j$ and $r$ are the active and event generations, and $b_{\mathrm{fork}}$ marks read-only side queries. In the Tuesday-to-Wednesday scenario, the late Tuesday response fails $r = 1 \neq g_j = 2$ and vanishes cleanly, the baggage fork passes via $b_{\mathrm{fork}} = 1$, and a global "cancel everything" sets $\sigma_j = \mathrm{cancelled}$ to block all lanes.</p>
+<figure id="fig-119" class="book-figure"><a class="figure-original" href="../figures_en/fig119_concept_gander_dual_brain.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-6: Gander Cerebellum-Brain dual-system asynchronous architecture and TaskLedger generation fence" src="../figures_en/fig119_concept_gander_dual_brain.png" /></a><figcaption>Figure 21-6: Gander Cerebellum-Brain dual-system asynchronous architecture and TaskLedger generation fence</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-119">Figure 21-6</a> summarizes the asynchronous split between the fast Cerebellum (<code>1 s</code> live audiovisual loop and immediate fillers) and the slow Brain (multi-step tool execution), with the <code>TaskLedger</code> generation fence blocking stale callbacks while admitting read-only forks.</em></p>
+<figure id="fig-pf-121" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-121.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-7: Gander (Omni-Interaction-Agent) dual-brain data synthesis and joint training pipeline (Omni-Interaction-Gander Team, Apache-2.0)" src="../figures/papers/tier1/PF-121.png" /></a><figcaption>Figure 21-7: Gander (Omni-Interaction-Agent) dual-brain data synthesis and joint training pipeline (Omni-Interaction-Gander Team, Apache-2.0)</figcaption></figure>
+<p><em>Figure 21-7 (<code>PF-121</code>, Apache-2.0 license) details the synthetic data pipeline that trains Brain-Cerebellum coordination, injecting multi-turn barge-ins, async tool delays, and mid-flight corrections so the Cerebellum naturally bridges tool waits and emits <code>task_send</code> accurately.</em></p>
+<h3 id="sec-21-1-5">21.1.5 <code>TEN Framework</code> and the <code>L08</code> Non-Compete Compliance Red Line</h3>
+<p><strong><code>TEN Framework</code></strong> (<code>TEN-framework/ten-framework</code>) is a polyglot directed-graph engine allowing C++, Go, Python, and Node.js extensions to pass audio and control messages with zero-copy efficiency inside one process graph. Its ecosystem includes <code>TEN-VAD</code> (<code>10 / 16 ms</code> short hops that trim trailing silence latency) and <code>TEN Turn Detection</code> (built on <code>Qwen2.5-7B</code> emitting <code>finished / unfinished / wait</code> states), propagating <code>Interrupt</code>, <code>Audio Flush</code>, and <code>Context Rollback</code> signals along graph edges on barge-in.</p>
+<blockquote>
+<p><strong>Compliance Red Line (<code>L08</code> · <code>Apache-2.0 + Additional Restrictions [Non-OSI]</code>)</strong></p>
+<p>Never treat <code>TEN Framework</code> or <code>TEN-VAD</code> as standard permissive Apache-2.0 software just from the base header. Under our four-layer license ledger <strong><code>L08</code></strong>, its license attaches <strong>Non-OSI Additional Restrictions prohibiting direct competition with Agora's core RTC and real-time engagement services, alongside commercial and edge-distribution constraints</strong>. Any organization shipping real-time audio/video cloud infrastructure, RTC SDKs, or restricted edge binaries must obtain formal legal sign-off before adoption, or build on strictly permissive stacks such as <code>LiveKit Agents [Apache-2.0]</code> / <code>Pipecat [BSD-2-Clause]</code> paired with <code>Silero-VAD [MIT]</code> / <code>FireRedVAD [Apache-2.0]</code>.</p>
+</blockquote>
+<figure id="fig-svg_arch_ch10_voice_agent_livekit_pipecat_ten" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_arch_ch10_voice_agent_livekit_pipecat_ten.svg" title="Open full-size figure"><img alt="Figure 21-SVG-1: Control-plane, media-ingress, and barge-in rollback topology across four production voice agent frameworks" src="../figures_en/svg/svg_arch_ch10_voice_agent_livekit_pipecat_ten.svg" /></a><figcaption>Figure 21-SVG-1: Control-plane, media-ingress, and barge-in rollback topology across four production voice agent frameworks</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_arch_ch10_voice_agent_livekit_pipecat_ten">Figure 21-SVG-1</a> compares edge transport, control-plane scheduling, memory bypasses, and barge-in flushing across LiveKit, Pipecat, TEN, and Kyutai Unmute.</em></p>
+<p>The table below consolidates all four frameworks across six engineering dimensions:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Framework / Media and Topology Model)"><table>
+<thead>
+<tr>
+<th scope="col">Framework</th>
+<th scope="col">Media and Topology Model</th>
+<th scope="col">Cancellation and Rollback Mechanism</th>
+<th scope="col">Built-In Semantic Endpointing</th>
+<th scope="col">Four-Layer License Status</th>
+<th scope="col">Primary Production Fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>LiveKit Agents</code></strong></td>
+<td>WebRTC SFU + native SIP</td>
+<td>6-step <code>interrupt() → clear_buffer → playedMs → TranscriptionSynchronizer</code> loop</td>
+<td><code>Turn Detector v1</code> (text) and <code>v1.1</code> (audio+text)</td>
+<td><strong><code>Apache-2.0</code></strong> (OSI permissive)</td>
+<td>Enterprise WebRTC and inbound/outbound SIP telephony</td>
+</tr>
+<tr>
+<td><strong><code>Pipecat</code></strong></td>
+<td>Transport-agnostic directed frame pipeline</td>
+<td>High-priority bidirectional <code>InterruptionFrame</code> + <code>Frame.interruptible</code></td>
+<td><code>LocalSmartTurnAnalyzerV3</code> (<code>9–12 ms</code> CPU)</td>
+<td><strong><code>BSD-2-Clause</code></strong> (OSI permissive)</td>
+<td>Rapid multi-vendor swaps and flexible prototyping</td>
+</tr>
+<tr>
+<td><strong><code>Gander</code></strong></td>
+<td>Streaming Cerebellum ∥ Async Brain</td>
+<td>4-line <code>TaskLedger</code> generation fence (<code>main</code> bumps <code>gen</code>, <code>fork</code> read-only)</td>
+<td><code>1 s</code> causal units with <code>listen/speak/interrupt</code></td>
+<td><strong><code>Apache-2.0</code></strong> (code; verify base weight license)</td>
+<td>Natural full-duplex speech plus <code>2–15 s</code> complex tools</td>
+</tr>
+<tr>
+<td><strong><code>TEN Framework</code></strong></td>
+<td>Polyglot C++/Go/Python directed graph</td>
+<td>Graph-edge <code>Interrupt + Audio Flush + Context Rollback</code></td>
+<td><code>TEN-VAD (10/16 ms)</code> + <code>TEN Turn Detection</code></td>
+<td><strong><code>L08</code> Non-OSI Rider</strong> (Agora non-compete and distribution limits)</td>
+<td>High-concurrency C++/Go graphs (<strong>legal review required first</strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: Framework cancellation propagation stops stale audio and blocks late read-only callbacks, <strong>but message queues alone cannot undo an external write transaction already committed to a database or payment gateway</strong>. We turn next to structured tool decoding and distributed transaction compensation.</p>
+</blockquote>
+<hr />
+<h2 id="sec-21-2">21.2 Fast-Slow Dual-Track Reasoning, <code>xgrammar</code> FSM Masking (<code>G29</code>), and SAGA Compensation</h2>
+<p>Wiring a voice agent to live enterprise APIs exposes two hazards rarely seen in text chatbots. First is <strong>spoken-prose versus JSON stream collision</strong>: if one stream mixes speech and tool calls carelessly, streaming TTS either reads curly braces aloud or stalls <code>+1,200 ms</code> retrying a missing quote. Second is <strong>verbal regret racing an asynchronous write</strong>: a caller confirms "refund it," then shouts "wait, stop!" half a second later—leaving funds and tickets half-committed unless protected by a grace buffer and compensating transactions.</p>
+<h3 id="sec-21-2-1">21.2.1 Dual-Track Routing and <code>G29</code> <code>xgrammar</code> Dual-Set FSM Constrained Decoding</h3>
+<p>Production systems separate conversational speech from structured JSON tool arguments through three patterns. First, <strong>inline delimiter hard routing</strong> cuts off TTS forwarding the instant <code>&lt;|tool_call|&gt;</code> appears. Second, <strong>parallel dual-brain branching</strong> (as in <code>Gander</code> and <code>VoiceChat</code>, <code>arXiv:2609.21967</code>) lets the Cerebellum speak a stage-1 filler within <code>180 ms</code> while the Brain fills structured arguments. Third, <strong>finite-state machine (FSM) constrained decoding</strong> masks invalid token logits to $-\infty$ at every step, guaranteeing <strong>100% schema-valid JSON with zero syntax retries</strong>.</p>
+<p>Naive FSM masking collapses on latency: modern vocabularies exceed $V \ge 150{,}000$ tokens, so scanning the vocabulary on CPU at every decode step consumes <code>5–20 ms</code> per token and destroys voice budgets. <strong><code>xgrammar</code></strong> (Dong et al., 2024) solves this by splitting each FSM state into an offline <strong>Context-Independent (CI)</strong> set and a tiny online <strong>Context-Dependent (CD)</strong> set. Over <code>99%</code> of tokens depend solely on the current automaton state and precompile at connection setup into compact <code>uint32</code> bitmasks $\mathcal{M}_{\mathrm{CI}}(s)$ unpacked in $O(V/32)$ time. Only the tiny subset $\mathcal{S}_{\mathrm{CD}}(s)$ requiring runtime stack or key-uniqueness checks (such as blocking duplicate JSON keys or premature closing braces) runs online predicates:</p>
+<p id="eq-21-6" class="equation-anchor">$$
+\begin{aligned}
+\mathcal{A}(s, c) &= \mathcal{M}_{\mathrm{CI}}(s) \cup \bigl\{\, v \in \mathcal{S}_{\mathrm{CD}}(s) \;\big|\; g_{\mathrm{CD}}(v, s, c) = 1 \,\bigr\}, \\
+p_{\mathrm{fsm}}(v \mid \mathbf{z}, s, c) &=
+\begin{cases}
+\dfrac{\exp(z_v - z_{\max})}{\sum_{u \in \mathcal{A}(s, c)} \exp(z_u - z_{\max})}, & v \in \mathcal{A}(s, c), \\[8pt]
+0, & v \notin \mathcal{A}(s, c),
+\end{cases}
+\qquad
+t_{\mathrm{fsm}} = t_{\mathrm{bitmask}}(V/32) + |\mathcal{S}_{\mathrm{CD}}(s)| \cdot t_{\mathrm{pred}}
+\end{aligned} \tag{21-6}
+$$</p>
+<p>Here, $s$ and $c$ denote the current FSM state and dynamic context (such as keys already emitted), while $\mathcal{M}_{\mathrm{CI}}(s)$ is the precompiled <code>uint32</code> CI valid bitmask and $\mathcal{S}_{\mathrm{CD}}(s)$ is the small online CD candidate set. The predicate $g_{\mathrm{CD}}(\cdot)$ filters online candidates to form the combined valid set $\mathcal{A}(s, c)$, $\mathbf{z}$ is the raw logit vector with $z_{\max} = \max_{u \in \mathcal{A}} z_u$, and $t_{\mathrm{fsm}}$ represents total per-step masking latency.</p>
+<p><strong>Zero-GPU Kernel Verification (<a href="../codes/kernels/g29_xgrammar_fsm_mask.py"><code>codes/kernels/g29_xgrammar_fsm_mask.py</code></a>)</strong>: We stress-test a 24-token voice-agent JSON grammar where IDs <code>0..16</code> encode valid structural tokens and keys (<code>{</code>, <code>}</code>, <code>:</code>, <code>,</code>, <code>"action"</code>, <code>"target"</code>, <code>"confirm"</code>, <code>"volume"</code>, etc.), while IDs <code>17..23</code> plant seven malformed distractors (<code>}}</code>, <code>,}</code>, <code>::</code>, <code>"unterminated</code>, etc.). At every decoding step, we inject a massive <strong><code>+15.0</code></strong> adversarial logit bias onto all seven malformed tokens—making unmasked sampling fail almost deterministically. Running <code>run_demo()</code> yields exact reproducible outputs:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (G29 Verified Check / Stress-Test Configuration)"><table>
+<thead>
+<tr>
+<th scope="col"><code>G29</code> Verified Check</th>
+<th scope="col">Stress-Test Configuration</th>
+<th scope="col">Measured Output</th>
+<th scope="col">Engineering Takeaway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Adversarial JSON Validity</strong></td>
+<td>8 independent rollouts, <code>min_fields=2</code>, <code>+15.0</code> invalid bias</td>
+<td><strong><code>8 / 8</code> (<code>100.0%</code> valid)</strong></td>
+<td>Malformed token probabilities lock to IEEE-754 <code>0.0</code>, eliminating syntax retries</td>
+</tr>
+<tr>
+<td><strong>Online CD Check Fraction</strong></td>
+<td>6-state FSM (<code>START / EXPECT_KEY / EXPECT_COLON / EXPECT_VAL / AFTER_VAL / DONE</code>)</td>
+<td><strong><code>5.13%</code></strong> (24-token vocab); <code>&lt; 1%</code> at <code>152k</code> vocab</td>
+<td>Nearly all steps hit precompiled <code>uint32</code> bitmasks; steady-state cost <strong><code>&lt; 0.05 ms/step</code></strong></td>
+</tr>
+<tr>
+<td><strong>Sample Rollout (<code>seed=0</code>)</strong></td>
+<td>No duplicate keys, no premature close</td>
+<td><code>{"volume":50,"action":50}</code></td>
+<td>Passes Python <code>json.loads()</code> on the first pass with zero fallback</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Deployment Guardrail: Precompile FSM Bitmasks Before Turn 1</strong>. Although steady-state masking takes <code>&lt; 0.05 ms/step</code>, compiling offline CI bitmasks from scratch for a complex multi-tool enterprise JSON Schema can take <strong><code>80–200 ms</code></strong>. Compiling lazily on the first user turn causes an audible cold-start spike; always precompile and pin the active Top-K tool schemas during server startup or session handshake.</p>
+</blockquote>
+<h3 id="sec-21-2-2">21.2.2 Asynchronous MCP Scheduling, Two-Stage Fillers, and Incremental Callback Prefill</h3>
+<p>Once valid JSON leaves the model, external APIs—flight lookups, shipping trackers, CRM queries—routinely take <code>800 ms</code> to <code>4 s</code>. Production voice agents integrating <strong>MCP (Model Context Protocol)</strong> tools must adopt <strong>non-blocking dual-lane scheduling</strong> with <strong>three delivery primitives</strong>:</p>
+<pre><code class="language-text">Timeline (s)   0.0      0.35                  2.0           2.6         3.0
+               |--------|---------------------|-------------|-----------|
+Lane 1 MCP     [=== query_flight_order (0.0 -&gt; 2.6 s) ===]=&gt; Return(WHEN_IDLE)
+Lane 2 Voice   ..(wait)..[Stage-1 filler: Checking]..[Stage-2 heartbeat]-&gt;[Speak result]
+Lane 3 Risk    --------------------[If risk alert at 1.1 s]==&gt; INTERRUPT immediate cut-in
+</code></pre>
+<p>Each delivery primitive has one crisp contract: <strong><code>INTERRUPT</code></strong> preempts active fillers immediately for fraud alerts or write conflicts; <strong><code>WHEN_IDLE</code></strong> queues normal lookup results until the current filler clause finishes naturally; <strong><code>SILENT</code></strong> logs background CRM notes or telemetry without disturbing speech. To prevent awkward silences beyond <code>1.5 s</code>, emit a semantic stage-1 filler at <code>0.35 s</code> and a progress heartbeat at <code>2.0–3.0 s</code> if the call is still pending.</p>
+<p>When the async tool finally returns JSON, how do we avoid re-prefilling 20 turns and thousands of dialogue tokens from scratch? Following the asynchronous incremental-prefill protocol validated in <code>Full-Duplex-Bench v3</code> (<code>arXiv:2604.04847</code>), keep <code>[Pinned System + Frozen History + Turn k User + Tool Call]</code> byte-identical and append only <code>[Tool Result JSON + Caller Follow-Up]</code> at the tail:</p>
+<p id="eq-21-7" class="equation-anchor">$$
+T_{\mathrm{prefill,inc}} = \frac{(1 - \rho_{\mathrm{hit}})\, L_{\mathrm{hist}} + L_{\mathrm{tool}} + L_{\mathrm{followup}}}{R_{\mathrm{prefill}}} \tag{21-7}
+$$</p>
+<p>Here, $\rho_{\mathrm{hit}} \in [0, 1]$ denotes the prefix-cache hit rate, $L_{\mathrm{hist}}$ is prior conversation length, $L_{\mathrm{tool}}$ and $L_{\mathrm{followup}}$ are token counts for the tool JSON payload and user follow-up, and $R_{\mathrm{prefill}}$ represents effective engine prefill throughput. On a 20-turn, <code>6,000</code>-token call with $\rho_{\mathrm{hit}} = 0.96$ (<code>240</code> uncached history tokens plus <code>280</code> tool/follow-up tokens, totaling <code>520</code> tokens recomputed), secondary TTFT plummets from <code>420 ms</code> to <strong><code>38 ms</code></strong>.</p>
+<h3 id="sec-21-2-3">21.2.3 Four-Piece Irreversible Write Defense: <code>500 ms</code> Grace Period and SAGA Compensation</h3>
+<p>Return to our opening airline refund crisis. Hearing "200-yuan fee," the traveler says "refund it," confirms verbally, and triggers <code>refund_order("K7N42")</code>. Half a second into the transition filler, a friend yells "rebooking is free!" and the caller shouts "Wait, do not refund!" While <code>TaskLedger</code> blocks stale readouts, it cannot recall a refund request that already hit the payment gateway. Protecting <strong>irreversible write operations</strong> (refunds, wire transfers, bookings, record deletions, outbound SMS) requires a <strong>four-piece defense</strong>:</p>
+<ol>
+<li><strong>Two-Phase Verbal State Machine (<code>DRAFT → VOICE_CONFIRM → COMMIT</code>)</strong>: Never jump straight to <code>COMMIT</code> on money, reservations, or external notifications. Step 1 creates a <code>DRAFT</code> record and speaks back key parameters (booking ID, amount, target date); only explicit verbal confirmation advances the state.</li>
+<li><strong>Deterministic Idempotency Key</strong>: Bind every write call to <code>idempotency_key = hash(session_id : turn_gen : call_id)</code> so network retries or repeated "yes, yes" confirmations never double-charge.</li>
+<li><strong><code>500 ms</code> Grace-Period Commit Buffer</strong>: This is voice AI's zero-latency regret airbag. After confirmation, the voice front end immediately speaks a transition phrase lasting $T_{\mathrm{filler}} \approx 800\ \mathrm{ms}$ ("Got it, submitting your refund now..."). Shielded by that playback window, the orchestrator intentionally holds the outbound write HTTP request locally for $T_{\mathrm{grace}} = 500\ \mathrm{ms}$. The extra latency felt by the caller is:
+    <span id="eq-21-8" class="equation-anchor">$$
+   \Delta L_{\mathrm{grace}} = \max\!\bigl(0,\; T_{\mathrm{grace}} - T_{\mathrm{filler}}\bigr) \tag{21-8}
+   $$</span>
+    Here, $T_{\mathrm{grace}}$ denotes the local write-hold grace window, $T_{\mathrm{filler}}$ is the spoken transition filler duration, and $\Delta L_{\mathrm{grace}}$ represents user-perceived delay overhead. Plugging in $T_{\mathrm{grace}} = 500\ \mathrm{ms}$ and $T_{\mathrm{filler}} = 800\ \mathrm{ms}$ yields $\Delta L_{\mathrm{grace}} = \mathbf{0\ \mathrm{ms}}$! Any "Wait!" inside that golden <code>500 ms</code> window triggers a zero-network, zero-side-effect local <code>ABORT</code>.</li>
+<li><strong>SAGA Compensating Transaction</strong>: If regret arrives at <code>800 ms</code>—after the request entered <code>IN_FLIGHT</code> or <code>COMMITTED</code>—never drop the handle and pretend nothing happened. Acquire an exclusive order-fund lock and keep tracking <code>refund_order</code> to terminal status. If the upstream write failed, proceed directly to rebooking; if it succeeded, <strong>automatically execute the paired compensating tool (<code>void_refund / cancel_ticket</code>)</strong> to restore state before rebooking, and speak back the void receipt ID.</li>
+</ol>
+<h3 id="sec-21-2-4">21.2.4 Empirical Breakdown in Enterprise Voice Agents: $\tau$-Voice and Decision Collapse</h3>
+<p>How sharply do these safeguards matter on live enterprise workflows? $\tau$-Voice (<code>arXiv:2603.13686</code>) stress-tested full-duplex agents across 278 airline, retail, and customer-support tickets featuring background noise, spoken self-corrections (<code>"K-7-M—uh no sorry, K-7-N-4-2-P"</code>), sudden interruptions, and mid-call constraint changes under strict company policies.</p>
+<figure id="fig-pf-83" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-83.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-8: Failure attribution and architecture comparison on real-world full-duplex voice tickets in τ-Voice (Ray et al., arXiv:2603.13686, Fig. 3, CC BY 4.0)" src="../figures/papers/tier1/PF-83.png" /></a><figcaption>Figure 21-8: Failure attribution and architecture comparison on real-world full-duplex voice tickets in τ-Voice (Ray et al., arXiv:2603.13686, Fig. 3, CC BY 4.0)</figcaption></figure>
+<p><em>Figure 21-8 (<code>PF-83</code>, <code>arXiv:2603.13686</code> Fig. 3, CC BY 4.0 license) documents the stark gap between text and live voice execution. Rather than acoustic recognition errors, failures concentrate overwhelmingly in unverified tool arguments, skipped confirmation gates after barge-in, and policy state drift.</em></p>
+<p>Synthesizing findings from <code>VoiceAgentBench</code> (<code>arXiv:2510.07978</code>) and <code>Audio2Tool</code> (<code>arXiv:2604.22821</code>) reveals three root layers behind voice tool degradation. First is <strong>spoken self-correction slot poisoning</strong>, where abandoned characters leak into <code>booking_id</code>. Second is <strong>post-barge-in policy amnesia</strong>, where an interruption causes the agent to skip mandatory identity verification or fee disclosures. Third is <strong>missing risk-aware abstention</strong>: under noisy or side-talk ambiguity, agents blindly fire write calls instead of asking a cheap clarification question—confirming why the four-piece write defense and <code>xgrammar</code> masking are non-negotiable.</p>
+<hr />
+<h2 id="sec-21-3">21.3 Ten Production Edge-Case Failures and the 6-Queue <code>epoch</code> Atomic Flush Protocol</h2>
+<p>Frameworks, FSMs, and transaction guards make a quiet lab demo shine. What drags engineering teams into 3 a.m. incident bridges are physical microphone dropouts, browser echo bypasses, stale audio queues, and concurrent memory corruption. This section first establishes the low-level engine that eliminates post-barge-in zombie audio—the <strong>6-queue <code>epoch_id</code> atomic flush protocol</strong>—then verifies <code>played_ms</code> truncation and our three-step safety transaction against <code>G29</code>, and closes with an on-call atlas of <strong>10 production edge-case failures</strong>.</p>
+<h3 id="sec-21-3-1">21.3.1 The 6-Queue <code>epoch_id</code> <code>&lt; 5 ms</code> Atomic Flush Protocol</h3>
+<p>Why do custom voice agents keep sputtering half a second of old speech after a caller interrupts—or blurt out two stray words a full second later? Between microphone and speaker, audio flows through <strong>six asynchronous queues</strong>. Calling sequential <code>queue.clear()</code> under locks creates a classic race condition: right after you empty the playback buffer, a Talker thread finishing frame 14 on the GPU pushes stale audio straight back into the freshly cleared queue.</p>
+<figure id="fig-svg_v3_v3_08_6queue_epoch_flush_28s" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v3_08_6queue_epoch_flush_28s.svg" title="Open full-size figure"><img alt="Figure 21-SVG-2: Monotonic epoch_id atomic flush across six audio and inference queues alongside the 28-second airline rebooking state trace" src="../figures_en/svg/svg_v3_v3_08_6queue_epoch_flush_28s.svg" /></a><figcaption>Figure 21-SVG-2: Monotonic epoch_id atomic flush across six audio and inference queues alongside the 28-second airline rebooking state trace</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v3_08_6queue_epoch_flush_28s">Figure 21-SVG-2</a> illustrates lock-free generation flushing across all six queues (Panel A) alongside four-architecture metrics and compliance notes on the 28-second rebooking scenario (Panel B). Incrementing <code>epoch_id</code> atomically lets every consumer discard stale packets within <code>5 ms</code> without global locks.</em></p>
+<p>The industrial cure is a <strong>monotonic version fence (<code>epoch_id</code> Atomic Flush)</strong>. Each session maintains a 64-bit lock-free atomic integer <code>active_epoch</code>, and every packet traversing all six queues stamps its creation <code>pkt.epoch</code>. Upon confirmed barge-in, the control plane executes one atomic increment <code>e_cur = atomic_fetch_add(&amp;active_epoch, 1) + 1</code>, propagating simultaneously across Q1–Q6:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Queue Tier / Physical Carrier and Frame Granularity)"><table>
+<thead>
+<tr>
+<th scope="col">Queue Tier</th>
+<th scope="col">Physical Carrier and Frame Granularity</th>
+<th scope="col">Instant Action on <code>epoch_id</code> Increment</th>
+<th scope="col">Residual Risk and Guardrail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q1 · Audio Capture Queue</strong></td>
+<td>Mic <code>AudioWorklet</code> / PCM ring buffer (<code>10–20 ms</code>)</td>
+<td><strong>Never flush uplink user speech</strong>; stamp incoming frames with new <code>e_cur</code></td>
+<td>Clearing Q1 clips the caller's first interrupting syllables</td>
+</tr>
+<tr>
+<td><strong>Q2 · AEC Reference Queue</strong></td>
+<td>WebRTC AEC3 far-end playout reference ring</td>
+<td>Lock final fade-out frame as reference tail; zero reference during silence</td>
+<td>Must stay sample-aligned with Q6 to avoid phantom residual echo</td>
+</tr>
+<tr>
+<td><strong>Q3 · Streaming ASR Queue</strong></td>
+<td>Encoder sliding window and incremental caption queue</td>
+<td>Freeze stale utterance state; start fresh endpoint tracking under <code>e_cur</code></td>
+<td>Keep a <code>120 ms</code> pre-roll buffer to protect leading consonants</td>
+</tr>
+<tr>
+<td><strong>Q4 · Thinker Inference Queue</strong></td>
+<td>LLM decode scheduler and cancellation token stream</td>
+<td>Exit decode loop whenever <code>pkt.epoch &lt; e_cur</code>; trigger KV/snapshot rollback</td>
+<td>Bump <code>TaskLedger</code> <code>gen += 1</code> concurrently for in-flight tools</td>
+</tr>
+<tr>
+<td><strong>Q5 · Talker / TTS Queue</strong></td>
+<td>Acoustic codebook queue and neural vocoder chunks</td>
+<td>Zero-copy drop every frame with <code>pkt.epoch &lt; e_cur</code> at dequeue boundary</td>
+<td>Halt downstream synthesis immediately to cap $\eta_{\mathrm{waste}}$</td>
+</tr>
+<tr>
+<td><strong>Q6 · Playout Output Buffer</strong></td>
+<td>Sound-card DMA / WebRTC jitter and playout buffer</td>
+<td>Truncate queued blocks; apply <code>5–10 ms</code> cosine fade-out to active frame</td>
+<td>Report final <code>played_ms</code> to control plane; fade removes click pops</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because atomic increment executes in nanoseconds and downstream consumers check <code>pkt.epoch &lt; active_epoch</code> lock-free at dequeue time, total control-plane flush latency is bounded by atomic propagation plus worst-case consumer wake-up:</p>
+<p id="eq-21-9" class="equation-anchor">$$
+\tau_{\mathrm{flush}} = \tau_{\mathrm{atomic}} + \max_{q \in \{3,4,5,6\}} \tau_{\mathrm{poll},q} + \tau_{\mathrm{fade}} \lt  5\ \mathrm{ms} \quad (\text{control-plane flush},\ \tau_{\mathrm{fade}} \in [5, 10]\ \mathrm{ms}) \tag{21-9}
+$$</p>
+<p>Here, $\tau_{\mathrm{atomic}}$ denotes atomic increment and memory-barrier overhead (sub-microsecond), $\tau_{\mathrm{poll},q}$ is queue-$q$ consumer wake-up latency (<code>&lt; 1–2 ms</code> under event-driven dispatch), and $\tau_{\mathrm{fade}}$ represents the intentional <code>5–10 ms</code> raised-cosine fade-out preventing hard-cut clicks. Distinguish two metrics clearly: <strong>logical queue purge and stale-frame rejection complete atomically in <code>&lt; 5 ms</code></strong>, whereas ear-audible end-to-end stop-speaking latency—adding fade-out, OS/browser hardware buffer drain, and uplink barge-in detection—typically lands in <code>190–290 ms</code>.</p>
+<h3 id="sec-21-3-2">21.3.2 <code>played_ms</code> Word-Level Truncation (<code>G29</code> Check), <code>Case-02</code> JSON Diff, and the Three-Step Safety Transaction</h3>
+<p>Draining all six queues silences the speaker, but leaves <strong>phantom context</strong> poisoned inside server-side history. Because streaming TTS runs <code>5×–8×</code> faster than real time, an <code>8.0 s</code> reply containing a confirmation code finishes synthesizing in <code>1.2 s</code>. If the caller barges in at <code>2.15 s</code> without rolling back history to $t_{\mathrm{play}}$, the next turn insists it already read out the code.</p>
+<p>Depending on transport support, production systems apply <strong>millisecond word-coverage rollback</strong> (keeping a word only when its heard fraction reaches threshold $\theta_{\mathrm{cov}} = 0.5$) or <strong>chunk-level mark rollback</strong> (such as Twilio <code>mark</code> + <code>clear</code>, retaining only fully acknowledged chunks):</p>
+<p id="eq-21-10" class="equation-anchor">$$
+\begin{aligned}
+\mathcal{H}_{\mathrm{ms}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \frac{\max\!\left(0,\,\min(t_{\mathrm{play}}, t_m^{\mathrm{end}}) - t_m^{\mathrm{start}}\right)}{t_m^{\mathrm{end}} - t_m^{\mathrm{start}}} \ge \theta_{\mathrm{cov}} \,\right\}, \\
+\mathcal{H}_{\mathrm{mark}}(t_{\mathrm{play}}) &= \left\{\, m \;\middle|\; \max_{k:\,\mathrm{mark}(k)=\mathrm{mark}(m)} t_k^{\mathrm{end}} \le t_{\mathrm{play}} \,\right\}
+\end{aligned} \tag{21-10}
+$$</p>
+<p>Here, $t_{\mathrm{play}}$ denotes the client playback cursor (<code>played_ms</code>), $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ is word $m$'s acoustic span, $\theta_{\mathrm{cov}} \in (0, 1]$ is the heard-coverage threshold (default <code>0.5</code>), and $\mathcal{H}_{\mathrm{ms}}$ and $\mathcal{H}_{\mathrm{mark}}$ denote the retained word sets under word-level and mark-level rollback. We track over-buffering loss via the <strong>synthesis waste ratio</strong>:</p>
+<p id="eq-21-11" class="equation-anchor">$$
+\eta_{\mathrm{waste}} = \frac{C_{\mathrm{synth}} - C_{\mathrm{heard}}}{C_{\mathrm{heard}}} \tag{21-11}
+$$</p>
+<p>Here, $C_{\mathrm{synth}}$ denotes total synthesized characters (or acoustic frames) and $C_{\mathrm{heard}}$ denotes the portion actually heard per <code>played_ms</code>. Interrupting a <code>24</code>-word (<code>110</code>-character) reply at <code>2.15 s</code> after just <code>6</code> words (<code>34</code> characters) wastes <code>(110 - 34) / 34 = 223.5%</code> of TTS compute. Capping Q5 backpressure at <code>1.0–1.5 s</code> prevents both buffer underruns and runaway waste.</p>
+<p><strong><code>G29</code> Boundary Verification (<a href="../codes/kernels/g29_xgrammar_fsm_mask.py"><code>codes/kernels/g29_xgrammar_fsm_mask.py</code></a>)</strong>: Running <code>truncate_by_played_ms()</code> on the 5-word timeline <code>("Sure", 0, 180)</code>, <code>("turning", 180, 420)</code>, <code>("down", 420, 620)</code>, <code>("bedroom", 620, 920)</code>, <code>("lights", 920, 1180)</code> at $\theta_{\mathrm{cov}} = 0.5$ verifies the exact 1-millisecond threshold:
+- At <code>played_ms = 520.0 ms</code>, word <code>"down"</code> reaches exact coverage <code>(520 - 420) / 200 = 0.50 &gt;= 0.50</code>, retaining <strong><code>["Sure", "turning", "down"]</code></strong> and dropping <code>["bedroom", "lights"]</code>;
+- Just <code>1 ms</code> earlier (<code>played_ms = 519.0 ms</code>), coverage dips to <code>0.495 &lt; 0.50</code>, dropping <code>"down"</code> cleanly to retain <strong><code>["Sure", "turning"]</code></strong> and discard <code>["down", "bedroom", "lights"]</code>.</p>
+<p><strong>Live JSON Diff Walkthrough (<code>Case-02</code>: 22-Word Reply Interrupted After Word 8)</strong>: At <code>turn_id = 14</code>, streaming TTS generates a 22-word reply—"Your flight has now been rebooked for Wednesday at ten AM, your new confirmation code is eight three nine two zero one."—averaging <code>300 ms</code> per word. The caller barges in right after "Wednesday" (<code>played_ms = 2,420 ms</code>): "No, move it to Thursday afternoon!" The 9th word ("at") covers only <code>20 / 300 = 6.7% &lt; 50%</code> and is trimmed, while bumping <code>turn_id = 15</code> rejects stale MCP callbacks:</p>
+<pre><code class="language-diff">--- before_rollback (unrolled: 14 words of phantom context remain)
++++ after_rollback  (word-level truncation at played_ms=2420 ms + turn_id=15 fence)
+ {
+-  &quot;turn_id&quot;: 14,
++  &quot;turn_id&quot;: 15,
+   &quot;messages&quot;: [
+     {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Move my flight to Wednesday morning&quot;},
+-    {&quot;role&quot;: &quot;assistant&quot;,
+-     &quot;content&quot;: &quot;Your flight has now been rebooked for Wednesday at ten AM, your new confirmation code is eight three nine two zero one.&quot;, &quot;truncated&quot;: false}
++    {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;Your flight has now been rebooked for Wednesday&quot;, &quot;truncated&quot;: true, &quot;played_ms&quot;: 2420},
++    {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;No, move it to Thursday afternoon!&quot;}
+   ],
++  &quot;late_mcp_callback&quot;: {
++    &quot;tool&quot;: &quot;issue_boarding_pass&quot;, &quot;call_turn_id&quot;: 14, &quot;idempotency_key&quot;: &quot;bk-14&quot;,
++    &quot;action&quot;: &quot;DROP_STALE_GEN (14 != 15)&quot;
++  }
+ }
+</code></pre>
+<blockquote>
+<p><strong>Stereo Listening Walkthrough (Lower Volume First)</strong>: Put on headphones and listen to <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">duplex_bargein_yield_stereo.wav</a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio> (<code>16 kHz</code> stereo, <code>6.67 s</code>). The left channel carries caller barge-in while the right channel captures the assistant yielding into silence, letting you hear the exact boundary of Q6 fade-out, <code>played_ms</code> reporting, and tail truncation. Watch two field traps: (1) Twilio echoes cleared pending <code>mark</code> events back after <code>clear</code>, so freeze your acknowledged prefix before issuing <code>clear</code>; (2) linear character-count interpolation without word timestamps drifts by <code>150–300 ms</code> across speaking-rate swings.</p>
+</blockquote>
+<p>Across 20–40 turn calls, background summarization and KV-cache eviction also run to prevent memory overflow. If a background summarizer races ahead of barge-in and bakes an unheard confirmation code into a permanent summary, deleting the raw turn later cannot undo the contamination. Production systems must enforce a strict <strong>three-step safety transaction</strong>: <strong>(1) <code>EOT / Barge-In Write Lock</code> (freeze playout and pause compaction) → (2) <code>played_ms</code> Rollback (trim phantom tail, increment generation, advance an irreversible <code>Commit Barrier</code>) → (3) Post-Barrier Compaction and Eviction (run transcript down-conversion, summary updates, and KV eviction strictly behind the <code>Commit Barrier</code>)</strong>.</p>
+<h3 id="sec-21-3-3">21.3.3 Complete Troubleshooting Atlas of Ten Production Edge-Case Failures</h3>
+<p>On web speakerphones, the most notorious "ghost self-barge-in" stems from <strong>Chromium Bug 687574</strong>: wiring an <code>AudioWorklet</code> directly to <code>audioContext.destination</code> hides far-end playout from Chromium's built-in <code>libwebrtc</code> AEC3 (<code>ERLE ≈ 0 dB</code>), letting speaker bleed trip VAD immediately. Underneath, acoustic echo cancellation uses a <strong>Normalized Least Mean Squares (NLMS)</strong> adaptive filter to subtract predicted echo from microphone input $d[n]$ (freezing weights via Geigel double-talk detection during overlap):</p>
+<p id="eq-21-12" class="equation-anchor">$$
+e[n] = d[n] - \mathbf{w}^\top[n]\,\mathbf{x}[n], \qquad
+\mathbf{w}[n+1] = \mathbf{w}[n] + \frac{\mu_{\mathrm{step}}}{\|\mathbf{x}[n]\|_2^2 + \varepsilon}\, e[n]\,\mathbf{x}[n] \tag{21-12}
+$$</p>
+<p>Here, $\mathbf{w}[n]$ denotes the adaptive filter weight vector, $\mathbf{x}[n]$ is the far-end reference vector, $d[n]$ is the microphone signal, $e[n]$ is the echo-cancelled near-end speech residual, $\mu_{\mathrm{step}} \in (0, 2)$ is the step size (typically <code>0.15–0.60</code>), and $\varepsilon$ prevents divide-by-zero in silence. Testing the real double-talk recording <a href="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">ch12_aec_echo_bleed.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_aec_echo_bleed.wav" src="../codes/chapters/ch12/audio/ch12_aec_echo_bleed.wav">Use the WAV link above to download.</audio> (<code>echo_gain = 0.52</code>) shows that severing the AEC reference triggers false self-barge-in on <strong><code>88.1%</code></strong> (<code>59/67</code>) of pure-playback frames. Routing playback through a native WebRTC track or binding <code>MediaStreamAudioDestinationNode</code> to an unmuted <code>&lt;audio&gt;</code> sink drives false self-barge-ins to zero.</p>
+<figure id="fig-svg_ch10_browser_aec_pitfalls" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" title="Open full-size figure"><img alt="Figure 21-SVG-3: Troubleshooting map for browser AEC reference bypass, Bluetooth HFP narrowband clipping, and multi-turn billing blowup" src="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" /></a><figcaption>Figure 21-SVG-3: Troubleshooting map for browser AEC reference bypass, Bluetooth HFP narrowband clipping, and multi-turn billing blowup</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch10_browser_aec_pitfalls">Figure 21-SVG-3</a> summarizes three high-frequency production hazards: browser AEC reference bypass, Bluetooth HFP narrowband fricative loss, and uncapped multi-turn audio billing.</em></p>
+<p>The table below distills <strong>10 production edge-case failures</strong> into an actionable on-call and architecture-review reference:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Edge Case / Field Symptom)"><table>
+<thead>
+<tr>
+<th scope="col">Edge Case</th>
+<th scope="col">Field Symptom</th>
+<th scope="col">Root Cause and Quantified Impact</th>
+<th scope="col">Permanent Engineering Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Edge 01 · Mic Dropout</strong></td>
+<td>Mid-call dead silence triggering false hang-up</td>
+<td>Bluetooth swap, iOS route change, or USB disconnect yields all-zero uplink frames</td>
+<td>Detect sustained zero-variance frames, send <code>mic_lost</code>, keep session alive <code>15 s</code>, prompt reconnect</td>
+</tr>
+<tr>
+<td><strong>Edge 02 · Echo Bleed</strong></td>
+<td>Works on headphones, self-interrupts on speakerphone</td>
+<td>Chromium Bug 687574 drops AEC reference (<code>88.1%</code> false triggers) or <code>62.5 ppm</code> clock drift</td>
+<td>Route via native WebRTC track or unmuted <code>&lt;audio&gt;</code> sink; freeze NLMS on double-talk + ASRC</td>
+</tr>
+<tr>
+<td><strong>Edge 03 · Tool Timeout Stall</strong></td>
+<td><code>&gt; 3 s</code> dead air followed by stale callback crosstalk</td>
+<td>Blocking calls or missing generation fence let late replies play after user pivot</td>
+<td>Async MCP + <code>0.35 s</code> / <code>2.5 s</code> fillers + <code>TaskLedger</code> <code>gen += 1</code> fence + timeout fallback script</td>
+</tr>
+<tr>
+<td><strong>Edge 04 · Rapid Multi-Barge-In</strong></td>
+<td>Duplicate speech or scrambled history after 3 quick cut-ins</td>
+<td>Missing queue epochs and concurrent TTS history writes race across threads</td>
+<td>Atomic <code>epoch_id</code> purge across Q3–Q6 in <code>&lt; 5 ms</code> + serialized Context Aggregator write lock</td>
+</tr>
+<tr>
+<td><strong>Edge 05 · Silence Hallucination</strong></td>
+<td>AC hum or TV causes phantom "Thank you for watching"</td>
+<td>Hardware AGC noise pumping saturates acoustic VAD and triggers Whisper hallucinations</td>
+<td>Gate upstream with 3-class <code>mVAD</code> (FireRedVAD speech/music split) and <code>FlexDuo Idle</code> filtering</td>
+</tr>
+<tr>
+<td><strong>Edge 06 · Dialect and Digit Entry</strong></td>
+<td>Phone <code>"F/S"</code>, <code>"15/16"</code>, and booking codes misheard</td>
+<td>PSTN G.711 and Bluetooth HFP CVSD <code>3.4 kHz</code> brick wall leaves <strong><code>0%</code></strong> of <code>4–8 kHz</code> fricatives</td>
+<td>Negotiate wideband G.722/Opus; collect digits via <strong>RFC 4733</strong> out-of-band DTMF with readback</td>
+</tr>
+<tr>
+<td><strong>Edge 07 · Jitter and Reordering</strong></td>
+<td>Full signal bars yet <code>600 ms</code> freezes then fast-forward bursts</td>
+<td>Corporate firewall blocks UDP, silently falling back to <strong><code>TURN over TCP</code></strong> and TCP RTO HOL</td>
+<td>Monitor ICE candidate type and alert on TCP fallback; enforce WebRTC UDP + Opus FEC/DRED + PLC</td>
+</tr>
+<tr>
+<td><strong>Edge 08 · Dual-Track State Drift</strong></td>
+<td>Agent claims it read a code, or turns swap roles</td>
+<td>Background compaction and KV eviction race ahead of <code>played_ms</code> rollback</td>
+<td>Enforce 3-step transaction: EOT lock → <code>played_ms</code> Commit Barrier → post-barrier compaction</td>
+</tr>
+<tr>
+<td><strong>Edge 09 · Irreversible Write Regret</strong></td>
+<td>Caller yells "Wait, stop!" yet refund still commits</td>
+<td>Missing confirmation state, idempotency key, grace window, and compensation</td>
+<td><code>DRAFT → VOICE_CONFIRM → COMMIT</code> + idempotency key + <code>500 ms</code> grace buffer + SAGA rollback</td>
+</tr>
+<tr>
+<td><strong>Edge 10 · Long-Call Context Overflow</strong></td>
+<td>Latency doubles and cost jumps <code>3.5×–8×</code> past 20 turns</td>
+<td>Dynamic timestamps at prompt head break prefix cache, exposing $O(K^2)$ audio re-billing</td>
+<td>Pin static prefix + <code>Session Affinity</code> routing + three-tier frozen-slot sliding compaction</td>
+</tr>
+</tbody>
+</table></div>
+<p>To hear <strong>Edge 06</strong> and <a class="fig-ref" href="#fig-svg_ch10_browser_aec_pitfalls">Figure 21-SVG-3</a> directly, the table below mounts the <strong><code>ch12</code></strong> shared-gain HFP/PSTN narrowband degradation bench (<code>16 kHz</code> mono, <code>2.56 s</code>, locked export gain <strong><code>0.883139</code></strong>). Please <strong>lower your volume before playback</strong>, anchor your ear on the <code>16 kHz</code> wideband reference in row 1, and switch to the narrowband tracks to hear <code>&gt; 3.4 kHz</code> fricatives vanish:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Audio File (ch12 Shared-Gain Suite) / Bandwidth and Metric (ch12/audio/MANIFEST.json))"><table>
+<thead>
+<tr>
+<th scope="col">Audio File (<code>ch12</code> Shared-Gain Suite)</th>
+<th scope="col">Bandwidth and Metric (<code>ch12/audio/MANIFEST.json</code>)</th>
+<th scope="col">Narrowband Degradation Listening Focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch12/audio/ch12_clean_16k_wideband.wav">ch12_clean_16k_wideband.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_clean_16k_wideband.wav" src="../codes/chapters/ch12/audio/ch12_clean_16k_wideband.wav">Use the WAV link above to download.</audio></td>
+<td><code>16 kHz</code> wideband ref / <code>4.4–6.8 kHz</code> fricative share <code>15.63%</code></td>
+<td><strong>Wideband baseline</strong>: Real Mandarin female speech (<code>RMS = -20.74 dBFS</code>) with crisp high-band sibilants</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav">ch12_bluetooth_hfp_cvsd_8k.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_bluetooth_hfp_cvsd_8k.wav" src="../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav">Use the WAV link above to download.</audio></td>
+<td>HFP 1.5 CVSD (<code>300–3,400 Hz</code>) / <code>0.0%</code> fricative survival</td>
+<td><strong>Bluetooth hands-free loss</strong>: <code>SNR = 5.12 dB</code>; brick-wall cutoff strips sibilants and adds gritty CVSD slope-overload noise</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav">ch12_pstn_g711_mulaw_3k4.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch12_pstn_g711_mulaw_3k4.wav" src="../codes/chapters/ch12/audio/ch12_pstn_g711_mulaw_3k4.wav">Use the WAV link above to download.</audio></td>
+<td>PSTN G.711 $\mu$-law (<code>300–3,400 Hz</code>) / <code>0.0%</code> fricative survival</td>
+<td><strong>PSTN narrowband loss</strong>: <code>SNR = 4.93 dB</code>; cleaner quiet segments than CVSD, yet <code>&gt; 3.4 kHz</code> fricatives still vanish completely</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-21-4">21.4 Six Cloud Voice-Gateway Primitives and a Permanent Algebraic TCO Model</h2>
+<p>Commercial voice API schemas, active model IDs, and per-minute price sheets shift every quarter. Respecting four-layer half-life isolation so core chapters stay durable, this section <strong>avoids hard-coding transient vendor pricing or short-lived API model strings</strong>. Instead, it distills the <strong>six durable protocol primitives</strong> shared by all cloud bidirectional voice gateways and establishes a <strong>permanent algebraic TCO model</strong> into which you can plug any quarter's live rates. Concrete JSON payloads for OpenAI Realtime GA and Gemini Live live in Layer-2 <a href="research/04_serving_edge_and_voice_agents.html#sec-1-4">HB-04</a>, while live pricing, GPU rentals, and <code>10 / 100 / 1,000</code>-stream spreadsheets live in Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a> and <a href="../ecosystem/sunset-calendar.md"><code>ecosystem/sunset-calendar.md</code></a>.</p>
+<h3 id="sec-21-4-1">21.4.1 Six Durable Primitives of Bidirectional Cloud Voice Gateways</h3>
+<p>No matter which cloud provider backs the realtime socket, every client gateway drives the exact same <strong>six-primitive state machine</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Abstract Primitive / Direction)"><table>
+<thead>
+<tr>
+<th scope="col">Abstract Primitive</th>
+<th scope="col">Direction</th>
+<th scope="col">Core Engineering Responsibility and Invariant</th>
+<th scope="col">Common Implementation Trap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Session and Endpointing Negotiation</strong></td>
+<td>Bidirectional</td>
+<td>Lock sample rate, codec, acoustic VAD vs semantic EOT sensitivity, and barge-in policy</td>
+<td>Mismatched output sample rate causes local resampling distortion or pitch shift</td>
+</tr>
+<tr>
+<td><strong>2. Bidirectional Continuous Media Stream</strong></td>
+<td>Full-duplex</td>
+<td>Push <code>20 ms</code> uplink frames continuously; receive incremental audio plus synced transcripts</td>
+<td>Treating transcript completion timestamp as audio playout completion (ignoring buffers)</td>
+</tr>
+<tr>
+<td><strong>3. Server-Side Barge-In Event</strong></td>
+<td>Downlink control</td>
+<td>Emit interruption signal the instant server detects user onset during playout</td>
+<td>Relying solely on server events adds half an RTT; pair with local client VAD mute</td>
+</tr>
+<tr>
+<td><strong>4. Client <code>played_ms</code> Truncation Sync</strong></td>
+<td>Uplink state</td>
+<td>Report exact milliseconds heard so server deletes unheard phantom tail from history</td>
+<td><strong>WebRTC tracks media progress natively; WebSocket must explicitly send <code>cancel + truncate(played_ms)</code></strong></td>
+</tr>
+<tr>
+<td><strong>5. In-Flight Async Tool Cancellation</strong></td>
+<td>Bidirectional</td>
+<td>Abort pending tool calls or discard stale outputs when caller pivots mid-flight</td>
+<td>Network lag lets write calls beat cancel packets; keep idempotency keys and locks backend-side</td>
+</tr>
+<tr>
+<td><strong>6. Graceful Session Migration Notice</strong></td>
+<td>Downlink warning</td>
+<td>Warn before max connection duration hits, letting client reconnect on a sentence pause</td>
+<td>Ignoring notices causes abrupt mid-sentence drops and lost turn state</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-21-4-2">21.4.2 Six-Component Permanent TCO Equation and Four Dimensionless Economic Levers</h3>
+<p>Teams routinely estimate voice agent costs by multiplying text token prices by word counts, only to see live bills arrive an order of magnitude higher. Whether you deploy a streaming cascade, hosted realtime model, or self-hosted GPU cluster, <strong>all-in per-minute cost $c_{\mathrm{total}}$</strong> is always the sum of six structural terms:</p>
+<p id="eq-21-13" class="equation-anchor">$$
+\begin{aligned}
+c_{\mathrm{total}}(M) &= c_{\mathrm{ASR}} + c_{\mathrm{Thinker}} + c_{\mathrm{Talker/TTS}} + c_{\mathrm{RTC/TURN}} + c_{\mathrm{HA\_floor}}(M) + c_{\mathrm{MLOps}}(M), \\
+M &\approx P_{\mathrm{peak}} \cdot U_{\mathrm{eff}} \cdot 43{,}800
+\end{aligned} \tag{21-13}
+$$</p>
+<p>Here, $c_{\mathrm{ASR}}$, $c_{\mathrm{Thinker}}$, $c_{\mathrm{Talker/TTS}}$ (scaled by interruption waste $1 + \eta_{\mathrm{waste}}$), and $c_{\mathrm{RTC/TURN}}$ denote per-minute marginal costs for recognition, reasoning, synthesis, and RTC/SIP transport. The fixed terms $c_{\mathrm{HA\_floor}}(M)$ and $c_{\mathrm{MLOps}}(M)$ amortize multi-zone high-availability hardware floors and dedicated MLOps staffing over monthly volume $M$. Finally, $P_{\mathrm{peak}}$ is peak evening concurrency, $U_{\mathrm{eff}}$ is diurnal tidal utilization, and <code>43,800</code> is mean minutes per calendar month (<code>365 × 24 × 60 / 12</code>).</p>
+<p><a class="eq-ref" href="#eq-21-13">Equation (21-13)</a> exposes four timeless economic laws:</p>
+<ol>
+<li><strong>Diurnal Tidal Utilization Trap ($U_{\mathrm{eff}} \approx 30\%\text{–}35\%$)</strong>: Contact-center traffic swings <code>3:1–5:1</code> between daytime peaks and overnight lulls, leaving hot-standby GPUs idle at night. Sizing self-hosted per-minute cost at <code>100%</code> utilization understates true cost by roughly <strong><code>3×</code></strong>.</li>
+<li><strong>Multi-Turn $O(K^2)$ Audio Prefix Compounding and Cache Miss Rate $\xi$</strong>: Under token-billed realtime APIs or uncached self-hosting, each turn adds $\Delta_{\mathrm{hist}} = \delta_{\mathrm{in}} + \delta_{\mathrm{out}}$ audio tokens to history. Over $K$ turns, repeated history replay grows quadratically:
+    <span id="eq-21-14" class="equation-anchor">$$
+   C_{\mathrm{audio}}(K;\,\xi) = \frac{1}{10^6}\!\left[ K\bigl(\delta_{\mathrm{in}} p_{\mathrm{in}} + \delta_{\mathrm{out}} p_{\mathrm{out}}\bigr) + \frac{K(K-1)}{2}\,\Delta_{\mathrm{hist}}\,\Bigl((1-\xi)p_{\mathrm{cac}} + \xi\, p_{\mathrm{in}}\Bigr) \right] \tag{21-14}
+   $$</span>
+    Here, $K$ denotes total turns, $\delta_{\mathrm{in}}$ and $\delta_{\mathrm{out}}$ are new input and output audio tokens per turn, $p_{\mathrm{in}}$, $p_{\mathrm{cac}}$, and $p_{\mathrm{out}}$ represent per-million-token prices for uncached input, cached input, and output, and $\xi \in [0, 1]$ is the prefix-cache miss rate (<code>0</code> for full hit, <code>1</code> for full bust). Placing a live timestamp at the start of the system prompt flips $\xi: 0 \to 1$, spiking a 10-turn call <strong><code>3.5×</code></strong> and a 25-turn call nearly <strong><code>8×</code></strong>.</li>
+<li><strong>Sliding-Window Capping Flattens Quadratic Slope</strong>: Pairing the §21.3.2 <code>Commit Barrier</code> with transcript down-conversion once history hits ceiling $W_{\mathrm{trig}}$ (at turn $K_c = \lfloor(W_{\mathrm{trig}} - P_0) / \Delta_{\mathrm{hist}}\rfloor + 1$) bounds cumulative replayed tokens linearly (cutting 40-turn total cost by roughly <code>32%</code>):
+    <span id="eq-21-15" class="equation-anchor">$$
+   I_{\mathrm{hist}}^{\mathrm{comp}}(K) \le \frac{K_c(K_c - 1)}{2}\,\Delta_{\mathrm{hist}} + (K - K_c)\,(W_{\mathrm{trig}} - P_0), \qquad K > K_c \tag{21-15}
+   $$</span>
+    Here, $I_{\mathrm{hist}}^{\mathrm{comp}}(K)$ denotes the capped cumulative history-token upper bound, $P_0$ is static system-prompt length, and $K_c$ is the first turn triggering compaction.</li>
+<li><strong>Self-Hosted GPU Bandwidth Wall, Structural Loss Floor, and Breakeven Volume $M^*$</strong>: Let $C_{\mathrm{GPU}}$ be hourly GPU cost, $K_{\max}(\mathrm{SLA})$ per-GPU live concurrency under SLA, $N_{\mathrm{HA}}$ minimum high-availability GPU count (monthly hardware floor $H_{\mathrm{HA}} = 730 N_{\mathrm{HA}} C_{\mathrm{GPU}}$), $F_{\mathrm{ops}}$ monthly MLOps overhead, and $c_{\mathrm{comp}} = C_{\mathrm{GPU}} / \bigl(60 K_{\max}(\mathrm{SLA}) U_{\mathrm{eff}}\bigr)$ variable compute cost. Compared against cloud API rate $c_{\mathrm{API}}$, self-hosted per-minute cost and breakeven volume $M^*$ satisfy:
+    <span id="eq-21-16" class="equation-anchor">$$
+   \begin{aligned}
+   c_{\mathrm{self}}(M) &= \max\!\left(c_{\mathrm{comp}},\; \frac{H_{\mathrm{HA}}}{M}\right) + c_{\mathrm{trans}} + \frac{F_{\mathrm{ops}}}{M}, \\
+   M^* &= \max\!\left(\frac{F_{\mathrm{ops}}}{c_{\mathrm{API}} - c_{\mathrm{comp}} - c_{\mathrm{trans}}},\; \frac{F_{\mathrm{ops}} + H_{\mathrm{HA}}}{c_{\mathrm{API}} - c_{\mathrm{trans}}}\right), \qquad c_{\mathrm{API}} > c_{\mathrm{comp}} + c_{\mathrm{trans}}
+   \end{aligned} \tag{21-16}
+   $$</span>
+    Here, $c_{\mathrm{trans}}$ denotes transport and TURN relay cost per minute, and $M^*$ represents the monthly call volume where self-hosting breaks even with cloud APIs. Whenever $c_{\mathrm{API}} \le c_{\mathrm{comp}} + c_{\mathrm{trans}}$—such as an unquantized FP16 full-duplex model holding only <code>4–5</code> calls per GPU—the denominator turns non-positive ($M^* = +\infty$), creating a <strong>structural loss floor</strong> where scaling volume only deepens losses. Only heterogeneous pool separation (light GPUs for ASR/TTS plus quantized large-VRAM GPUs for Thinker) lifts $K_{\max}(\mathrm{SLA})$ by an order of magnitude so volume beyond $M^*$ unlocks real savings.</li>
+</ol>
+<figure id="fig-52" class="book-figure"><a class="figure-original" href="../figures_en/fig52_ch10_quadratic_billing_curves.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing" src="../figures_en/fig52_ch10_quadratic_billing_curves.png" /></a><figcaption>Figure 21-9: Dimensionless billing curve shapes across dialogue turns — uncached O(K²) climb vs high-hit cached near-linear slope vs flat per-second billing</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-52">Figure 21-9</a> visualizes how three billing models diverge across turns: cache-busted audio climbs quadratically, high-hit prefix caching with sliding caps flattens the slope, and per-second billing stays turn-invariant. Plug current API rates and GPU rentals into Layer-4 <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a> or Lab 4 below to compute live <code>10 / 100 / 1,000</code>-stream budgets.</em></p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;lang=en&lang=en" data-sim-title="Lab 4 Interactive Micro-Simulator: Voice Agent Three-Track TCO Calculator and Dual-GPU HA Breakeven">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Lab 4 Voice Agent Latency, Barge-In, and Three-Track TCO Calculator (scroll to Panel 04)
+      <span class="sim-embed-sub">Adjust monthly minutes M, turn count K, prefix-cache miss rate ξ, and per-GPU concurrency to inspect O(K²) compounding and self-host breakeven</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a class="btn-link" href="../assets/readme/lab/lab04_duplex_latency_bargein.html?lang=en" target="_blank" rel="noopener">Open Fullscreen</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<hr />
+<h2 id="sec-21-5">21.5 <code>[★★ Advanced Reading]</code> <code>&lt; 100 ms</code> Cross-Session Memory and the Four-Tier Stereo QA Loop</h2>
+<p>Once single-call orchestration and unit economics are sound, two engineering pillars sustain enterprise retention: <strong>sub-100 ms persistent cross-session memory</strong> and <strong>four-tier automated voice QA that eliminates server-side blind spots</strong>. Empirical findings in <em>Mind the Gap!</em> (<code>arXiv:2502.15919</code>) confirm that static text evaluations fail to predict live call experience; release gates must combine noisy packet-loss simulation with stereo physical recordings.</p>
+<figure id="fig-121" class="book-figure"><a class="figure-original" href="../figures_en/fig121_concept_voice_agent_4tier_qa.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-10: Four-tier automated Voice Agent QA pyramid and stereo forensic regression loop" src="../figures_en/fig121_concept_voice_agent_4tier_qa.png" /></a><figcaption>Figure 21-10: Four-tier automated Voice Agent QA pyramid and stereo forensic regression loop</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-121">Figure 21-10</a> organizes voice QA into four tiers: zero-API-cost text and synthetic-audio CI on every commit at the base, adversarial noise and packet-loss simulation in the middle, and edge stereo-clocked physical forensics feeding regression fixtures at the apex.</em></p>
+<p>For cross-session recall—whether backed by vector stores (Mem0), temporal knowledge graphs (Zep/Graphiti, <code>arXiv:2501.13956</code>), or paged hierarchical memory (Letta, <code>arXiv:2310.08560</code>)—never wait until the caller finishes speaking to launch a <code>150+ ms</code> blocking database lookup. A standard <code>&lt; 100 ms</code> pipeline chains four techniques. First, <strong>ringing-time pre-warming</strong> loads caller profiles and open tickets by caller ID before pickup. Second, <strong>edge KV preference slots</strong> fetch speaking rate, language, and preferred greeting in <code>&lt; 5 ms</code>. Third, <strong>asynchronous post-turn extraction</strong> mines structured facts after hang-up or between turns off the hot path. Fourth, <strong>partial-ASR speculative prefetch</strong> fires concurrent lookups <code>450 ms</code> early on stable partial transcripts so hot-path reads hit local memory in <code>~1 ms</code>, shrinking mean memory wait from <code>155 ms</code> to <strong><code>24 ms</code></strong> at <code>85%</code> prefetch hit rate.</p>
+<p>At the retrieval frontier, transcription-free speech retrieval (<code>VoiceAgentRAG</code> <code>arXiv:2603.02206</code>, <code>SpeechRAG</code> <code>arXiv:2412.16500</code>, and <code>WavRAG</code> <code>arXiv:2502.14727</code>) indexes acoustic semantics directly without a text funnel. Always respect biometric compliance boundaries: extracting speaker embeddings to recognize returning callers invokes GDPR, EU AI Act, and BIPA protections requiring explicit consent, cascaded embedding deletion, and synthetic-voice disclosure (detailed in the Vol.4 safety chapter).</p>
+<p>For end-to-end observability, server-side OpenTelemetry traces stop the moment the last audio chunk leaves the backend, remaining completely blind to public-internet jitter, client jitter buffers, and OS audio rendering. Release acceptance must record a single-clock edge stereo forensic track—left channel <code>Ch0</code> for uplink caller audio, right channel <code>Ch1</code> for downlink rendered playback—and measure true physical latency $L_{\mathrm{V2V}}^{\mathrm{true}}$, server blind-spot gap $\Delta_{\mathrm{blind}} = L_{\mathrm{V2V}}^{\mathrm{true}} - L_{\mathrm{V2V}}^{\mathrm{OTel}}$ (commonly <code>~110 ms</code> of hidden buffering), and physical barge-in stop time $T_{\mathrm{barge}}^{\mathrm{true}}$. Score backchannel false-stop rate $\mathrm{FSR}_{\mathrm{bc}}$ separately from true barge-in recall $\mathrm{TPR}_{\mathrm{bi}}$ so teams cannot game "zero false stops" by cranking VAD thresholds sky-high.</p>
+<hr />
+<h2 id="sec-21-6">21.6 Unified <code>28.0 s</code> Airline Refund-and-Rebooking Stress Test: Four Real-Time Architectures Compared</h2>
+<p>To ground architectural trade-offs in concrete engineering numbers rather than slogans, let us run one identical <strong><code>28.0 s</code> multi-turn airline stress script</strong> packed with four production hazards through all four mainstream architectures:</p>
+<ul>
+<li><strong>Act 1 (<code>0.0–5.0 s</code> · Speakerphone Echo + Anxious Self-Correction)</strong>: Caller on terminal speakerphone: "Check booking K-7-M... oh sorry, K-7-N-4-2, my flight is delayed—what is the refund fee?" (clearly anxious tone over boarding announcements);</li>
+<li><strong>Act 2 (<code>5.0–10.5 s</code> · <code>900 ms</code> Async Query + <code>8.2 s</code> Backchannel Hold)</strong>: Fires read-only MCP <code>query_order("K7N42")</code> (<code>900 ms</code>), speaks a filler, then answers "Refund fee is 200 yuan, but rebooking for tomorrow before 5 p.m. is free"; caller murmurs "uh-huh" (<code>260 ms</code>) at <code>8.2 s</code>;</li>
+<li><strong>Act 3 (<code>10.5–16.0 s</code> · Mid-Sentence Barge-In + Irreversible Write)</strong>: Hearing only "200 yuan" (<code>played_ms = 1,100 ms</code>, missing "rebooking is free"), caller cuts in: "200 is too much, just refund it to my card!" Verbal confirmation triggers <code>refund_order("K7N42")</code> (<code>1,500 ms</code> downstream);</li>
+<li><strong>Act 4 (<code>16.0–28.0 s</code> · <code>IN_FLIGHT</code> Regret Pivot + SAGA Compensation + Audit)</strong>: At <code>800 ms</code> into <code>IN_FLIGHT</code>, a friend speaks up and the caller shouts: "Wait! Rebooking is free? Do not refund—rebook me for tomorrow!"</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Evaluation Dimension / Option 1 · Modern Streaming Cascade(AEC3 + ASR + sVAD + LLM + TTS))"><table>
+<thead>
+<tr>
+<th scope="col">Evaluation Dimension</th>
+<th scope="col">Option 1 · Modern Streaming Cascade<br>(<code>AEC3 + ASR + sVAD + LLM + TTS</code>)</th>
+<th scope="col">Option 2 · Half-Duplex Native Understanding<br>(<code>Thinker + Pluggable Streaming TTS</code>)</th>
+<th scope="col">Option 3 · End-to-End Full-Duplex<br>(<code>Moshi / PersonaPlex / MiniCPM-o</code>)</th>
+<th scope="col">Option 4 · Brain-Cerebellum Dual-Track<br>(<code>Gander</code> Cerebellum ∥ Async Brain)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Act 1: First Audio (P50 / P95) and Self-Correction</strong></td>
+<td><code>460 / 680 ms</code> (5 levers + EagerEOT); ASR recovers <code>K7N42</code>, but <strong>text funnel strips anxious prosody and PA noise</strong></td>
+<td><code>360 / 560 ms</code> (drops ASR finalize hop); linear AEC into Thinker <strong>keeps empathy with zero Speech Tax</strong></td>
+<td><code>215 / 320 ms</code> fastest; tightly coupled <code>Moshi</code> carries Speech Tax and highest spelling-error risk on <code>K-7-N-4-2</code></td>
+<td>Cerebellum responds in <code>240 / 380 ms</code> with empathy while forwarding cleaned booking ID to Brain</td>
+</tr>
+<tr>
+<td><strong>Act 2: Tool Latency (<code>900 ms</code>) and <code>"uh-huh"</code> Backchannel</strong></td>
+<td><code>xgrammar</code> FSM <code>&lt; 0.05 ms/step</code>, filler at <code>350 ms</code>; total <code>~1.05 s</code>; sVAD tags <code>OVERLAP_BC</code> without stopping</td>
+<td>Same pinned <code>xgrammar</code> and async MCP (<code>~1.05 s</code>); requires Chunked Prefill so return does not stall</td>
+<td><code>Moshi / PersonaPlex</code> lack stable native async tool calls (beat stalls); most natural <code>"uh-huh"</code> handling (<code>~98%</code>)</td>
+<td>Brain executes <code>900 ms</code> lookup cleanly while Cerebellum handles <code>"uh-huh"</code> smoothly and reads result</td>
+</tr>
+<tr>
+<td><strong>Act 3: Mid-Sentence Barge-In and <code>played_ms</code> Cut</strong></td>
+<td>6-queue <code>epoch += 1</code> stops audio in <code>190–290 ms</code>; cuts cleanly at "200 yuan" so next turn flags missed "free rebook"</td>
+<td>Shares 6-queue flush and word truncation, plus <code>&lt; 15 ms</code> GPU 5-step KV/DeltaNet rollback</td>
+<td><code>Moshi</code> yields implicitly via <code>&lt;PAD&gt;</code> (<code>200–280 ms</code>), lacking explicit word cut and risking micro self-listening drift</td>
+<td>Sub-second Cerebellum slice cut + 6-queue stop in <code>200–280 ms</code>; <code>TaskLedger</code> bumps <code>gen</code> against crosstalk</td>
+</tr>
+<tr>
+<td><strong>Act 4: Regret Pivot, Error Rate, and SAGA Rollback</strong></td>
+<td>Full <code>500 ms</code> grace window + fund mutex + SAGA void-then-rebook; <strong>lowest order error and full literal audit</strong></td>
+<td>Identical deterministic write locks and SAGA compensation, plus prosody-aware calming speech from Thinker</td>
+<td>Unsafe to wire directly to irreversible writes (<code>IN_FLIGHT</code> regret causes high error); needs external orchestration</td>
+<td>Slow Brain owns write locks, idempotency keys, and SAGA rollback while Cerebellum speaks void receipt (<strong>near Option 1 accuracy</strong>)</td>
+</tr>
+<tr>
+<td><strong>Relative Cost Multiplier and Compliance Sovereignty</strong></td>
+<td><strong>Baseline <code>1.0×</code></strong> (cheapest heterogeneous pools, full PCM + text audit, zero data egress)</td>
+<td><strong><code>1.3×–1.8×</code></strong> (audio prefix uses <code>3–4×</code> prefill, capped by frozen slots, full private hosting)</td>
+<td><strong><code>2.2×–4.0×</code></strong> (<code>80 ms</code> persistent frames lock VRAM; per-GPU concurrency is <code>1/3–1/4</code> of cascade)</td>
+<td><strong><code>1.5×–2.2×</code></strong> (light GPU pins Cerebellum + elastic Brain scaling; balances full-duplex UX and auditability)</td>
+</tr>
+<tr>
+<td><strong>Final Selection Verdict</strong></td>
+<td><strong>Top pick for strict-compliance finance/airline desks and dialect/hotword outbound calls</strong></td>
+<td><strong>Best overall balance when paralinguistic empathy and strict tool control both matter</strong></td>
+<td><strong>Top pick for companionship and language tutoring with minimal tools and ultra-low latency</strong></td>
+<td><strong>Next-generation flagship for complex multi-step tickets and long asynchronous workflows</strong></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Where Hosted Realtime APIs Fit (Managed Variant of Option 4)</strong>: Early teams under <code>&lt; 20</code> peak concurrent calls validating an MVP in days can connect to a hosted bidirectional Realtime API over WebRTC (<code>320–550 ms</code> first audio, zero dual-GPU HA floor). Keep four limits explicit: (1) no private rare-entity hotword tree injection; (2) the <code>500 ms</code> grace period and SAGA compensation must still live in your own backend webhooks; (3) WebSocket integrations must explicitly emit <code>cancel + truncate(played_ms)</code>; (4) once volume crosses $M^*$ or finance/healthcare residency rules apply, migrate via <a class="eq-ref" href="#eq-21-16">Eq. (21-16)</a> to private Options 1, 2, or 4.</p>
+</blockquote>
+<figure id="fig-53" class="book-figure"><a class="figure-original" href="../figures_en/fig53_ch10_selfhost_breakeven_scale.png" title="Open full-size figure"><img loading="lazy" alt="Figure 21-11: Self-hosted GPU disaggregated batching breakeven curve across monthly call volume and per-GPU concurrency gains" src="../figures_en/fig53_ch10_selfhost_breakeven_scale.png" /></a><figcaption>Figure 21-11: Self-hosted GPU disaggregated batching breakeven curve across monthly call volume and per-GPU concurrency gains</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-53">Figure 21-11</a> contrasts the unquantized full-duplex structural loss floor against disaggregated batching crossing breakeven $M^*$, providing a quantitative roadmap from hosted APIs to private GPU fleets.</em></p>
+<hr />
+<h2 id="sec-21-7">21.7 Failure Boundary Summary, Kernel Reproducibility, and Core Exercises</h2>
+<h3 id="sec-21-7-1">21.7.1 Quick Reference of Falsifiable Failure Boundaries</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Core Mechanism / One-Sentence Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Core Mechanism</th>
+<th scope="col">One-Sentence Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remediation or Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Summing Per-Hop Medians for SLA</strong></td>
+<td>An 8-hop cascade summing to <code>785 ms</code> hits <code>996 ms</code> <code>P99</code> and meets <code>&lt;= 800 ms</code> only <code>48.3%</code> of calls</td>
+<td>Simulate with Eqs. <a class="eq-ref" href="#eq-21-1">(21-1)</a>–<a class="eq-ref" href="#eq-21-2">(21-2)</a> and stereo forensics; cut the top 3 hops driving <code>83.0%</code> of variance</td>
+</tr>
+<tr>
+<td><strong>Uncompiled <code>xgrammar</code> FSM</strong></td>
+<td>Lazy first-turn schema compilation injects an <code>80–200 ms</code> cold-start latency spike</td>
+<td>Precompile and pin Top-K schema bitmasks at startup/handshake for <code>&lt; 0.05 ms/step</code> steady state</td>
+</tr>
+<tr>
+<td><strong><code>TaskLedger</code> Alone on Writes</strong></td>
+<td>Generation fences drop stale readouts but cannot undo an <code>IN_FLIGHT</code> or committed refund</td>
+<td>Layer <code>DRAFT → VOICE_CONFIRM → COMMIT</code>, idempotency keys, <code>500 ms</code> grace buffer, and SAGA</td>
+</tr>
+<tr>
+<td><strong>Locking <code>queue.clear()</code> Without Epochs</strong></td>
+<td>Concurrent GPU Talker threads push stale frames back into cleared playout buffers</td>
+<td>Stamp <code>pkt.epoch</code> across Q1–Q6, bump atomically for lock-free drop, and add <code>5–10 ms</code> cosine fade</td>
+</tr>
+<tr>
+<td><strong>Background Summary Before <code>played_ms</code></strong></td>
+<td>Unheard confirmation codes baked into summaries poison memory irreversibly</td>
+<td>Enforce EOT lock → <code>played_ms</code> Commit Barrier → post-barrier compaction and eviction</td>
+</tr>
+<tr>
+<td><strong>Deploying <code>TEN</code> Without <code>L08</code> Review</strong></td>
+<td>Non-OSI non-compete and distribution riders expose commercial RTC/edge products to legal risk</td>
+<td>Obtain legal clearance upfront or switch to <code>LiveKit (Apache-2.0)</code> / <code>Pipecat (BSD-2-Clause)</code></td>
+</tr>
+<tr>
+<td><strong>Dynamic Timestamps in System Prefix</strong></td>
+<td>Prefix-hash mismatch flips $\xi = 1$, inflating 10-turn audio billing <code>3.5×</code></td>
+<td>Pin static system prefix + <code>Session Affinity</code> routing + sliding-window cap (Eq. <code>21-15</code>)</td>
+</tr>
+<tr>
+<td><strong>Self-Hosting Below Breakeven $M^*$</strong></td>
+<td>Diurnal $U_{\mathrm{eff}} \approx 35\%$ and dual-GPU HA floor make low-volume self-hosting pricier than APIs</td>
+<td>Start on hosted APIs; migrate to heterogeneous self-hosted pools past $M^*$ (see <a href="../ecosystem/pricing-and-tco.md"><code>ecosystem/pricing-and-tco.md</code></a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-21-7-2">21.7.2 Zero-GPU Kernel Reproducibility and Exercise Prompts (E21-01 to E21-08)</h3>
+<blockquote>
+<p><strong>One-Line CPU Verification (Reproduces This Chapter's <code>G29</code> Kernel in Under a Second)</strong>:</p>
+<p><code>bash
+.venv/bin/python -c "import json; from codes.kernels import g29_xgrammar_fsm_mask as g; print(json.dumps(g.run_demo(), indent=2, ensure_ascii=False))"</code></p>
+<p>Running this command reproduces <code>8/8 (100%)</code> valid JSON under <code>+15.0</code> adversarial logit bias, <code>5.13%</code> online CD predicate share, and the 1-millisecond boundary keeping <code>"down"</code> at <code>520 ms</code> versus trimming it at <code>519 ms</code>. Full step-by-step solutions and non-circular assertions live in Vol.7 standalone workbook <code>ex21</code>.</p>
+</blockquote>
+<div id="q-e21-01"></div>
+
+<ol>
+<li><strong><code>E21-01</code> (Traffic-Light Tail Probability and Correlation)</strong>: A 6-hop voice agent meets <code>P95</code> per hop ($\alpha = 0.05$). Compute the probability of hitting at least one tail hop under independence, and explain how positive covariance across two hops sharing a gateway shifts true tail risk relative to <a class="eq-ref" href="#eq-21-1">Eq. (21-1)</a>.</li>
+</ol>
+<div id="q-e21-02"></div>
+
+<ol start="2">
+<li><strong><code>E21-02</code> (Speculative Prefill Trade-Off)</strong>: Given $L_{\mathrm{TTFT}} = 220\ \mathrm{ms}$, $T_{\mathrm{lead}} = 180\ \mathrm{ms}$, and $r_{\mathrm{spec}} = 0.70$, calculate net latency savings and compute multiplier at false-alarm rates $p_{\mathrm{res}} = 0.10$ and $p_{\mathrm{res}} = 0.40$, and explain why write tools must stay disabled during speculation.</li>
+</ol>
+<div id="q-e21-03"></div>
+
+<ol start="3">
+<li><strong><code>E21-03</code> (<code>G29</code> Dual-Set Bitmasks and Deadlock Protection)</strong>: Inspect <a href="../codes/kernels/g29_xgrammar_fsm_mask.py"><code>g29_xgrammar_fsm_mask.py</code></a> and explain why <code>EXPECT_KEY</code> and <code>AFTER_VAL</code> require online CD predicates while <code>EXPECT_COLON</code> uses pure offline CI bitmasks; predict how the FSM fails if <code>min_fields = 5</code> exceeds the four defined keys.</li>
+</ol>
+<div id="q-e21-04"></div>
+
+<ol start="4">
+<li><strong><code>E21-04</code> (<code>TaskLedger</code> Generation-Fence Trace)</strong>: A traveler requests Tuesday flights (<code>gen=1</code>), pivots to "Wednesday and check weather" (<code>main</code> increment plus <code>fork</code>), and then yells "cancel rebooking but tell me the weather." Evaluate <a class="eq-ref" href="#eq-21-5">Eq. (21-5)</a> on each callback and note how <code>status == "cancelled"</code> affects forked queries.</li>
+</ol>
+<div id="q-e21-05"></div>
+
+<ol start="5">
+<li><strong><code>E21-05</code> (<code>500 ms</code> Grace Buffer and SAGA State Machine)</strong>: Compute user-perceived latency overhead from <a class="eq-ref" href="#eq-21-8">Eq. (21-8)</a> when a transition filler lasts only <code>320 ms</code> under a <code>500 ms</code> grace period, and draft a SAGA compensating state-transition table for a "charged-but-unticketed" partial commit.</li>
+</ol>
+<div id="q-e21-06"></div>
+
+<ol start="6">
+<li><strong><code>E21-06</code> (6-Queue <code>epoch_id</code> Flush and <code>played_ms</code> Boundary)</strong>: Identify the sole queue among Q1–Q6 that must never clear its data on barge-in and explain why; hand-compute retained and dropped words on the <code>g29</code> 5-word timeline at <code>played_ms = 770 ms</code> with $\theta_{\mathrm{cov}} = 0.5$.</li>
+</ol>
+<div id="q-e21-07"></div>
+
+<ol start="7">
+<li><strong><code>E21-07</code> ($O(K^2)$ Cache Busting and Structural Loss Floor)</strong>: Using <a class="eq-ref" href="#eq-21-14">Eq. (21-14)</a> with cached input priced at <code>1/10</code> of uncached input, $K = 20$, and $\delta_{\mathrm{in}} = \delta_{\mathrm{out}}$, derive the input-cost multiplier when $\xi$ jumps from <code>0</code> to <code>1</code>; then use <a class="eq-ref" href="#eq-21-16">Eq. (21-16)</a> to derive the minimum per-GPU concurrency below which $M^* = +\infty$.</li>
+</ol>
+<div id="q-e21-08"></div>
+
+<ol start="8">
+<li><strong><code>E21-08</code> (28-Second Scenario Selection Review)</strong>: Replace the §21.6 airline script with a medical follow-up outbound call requiring strict HIPAA local hosting, slow elderly dialect speech, high empathy, and no financial writes. Select one architecture from the four options and specify three mandatory launch-acceptance gates.</li>
+</ol>
+<blockquote>
+<p><strong>Cross-Chapter Handoff → Chapter 22</strong>: This chapter locked down application-level 6-queue atomic flushing, constrained dual-track decoding, and SAGA compensation—while proving via variance attribution that <code>83.0%</code> of voice tail-latency jitter lives inside GPU inference and audio encoders. The next chapter (<a href="22_streaming-serving-quant-rollback.html">Vol.3 Chapter 22</a>) opens the serving engine hood, building from the Roofline memory wall through <code>E → P → D</code> disaggregated serving, kernels <code>G30</code>–<code>G32</code>, <code>&lt; 15 ms</code> DeltaNet snapshot rollback, and four mandatory audio quantization probes.</p>
+</blockquote>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Voice Agent Benchmarks and Dual-Brain Orchestration</strong>: Ray et al. (2026), <em>$\tau$-Voice: Benchmarking Full-Duplex Voice Agents on Real-World Domains</em> (<code>arXiv:2603.13686</code>); Gander Team (2026), <em>Multimodal Duplex Interaction Agent</em> (<code>arXiv:2609.08977</code>); NemotronLabs (2026), <em>VoiceChat</em> (<code>arXiv:2609.21967</code>); <em>VoiceAgentBench</em> (<code>arXiv:2510.07978</code>); <em>Audio2Tool</em> (<code>arXiv:2604.22821</code>); <em>Full-Duplex-Bench v3</em> (<code>arXiv:2604.04847</code>); <em>Mind the Gap!</em> (<code>arXiv:2502.15919</code>).</li>
+<li><strong>Constrained Decoding and Full-Duplex Dialogue Frontiers</strong>: Dong, Y. et al. (2024), <em>XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models</em>; Défossez, A. et al. (2024), <em>Moshi</em> (<code>arXiv:2410.00037</code>); NVIDIA ADLR (2026), <em>PersonaPlex</em> (<code>arXiv:2602.06053</code>); OpenBMB (2026), <em>MiniCPM-o 4.5</em> (<code>arXiv:2604.27393</code>); <em>Self-Listening</em> (<code>arXiv:2609.05592</code>); Lu, J. et al. (2026), <em>A Survey of Full-Duplex Spoken Dialogue Systems</em> (<code>arXiv:2606.19453</code>).</li>
+<li><strong>Orchestration Frameworks, Transport, and Front-End Standards</strong>: LiveKit Agents (<code>livekit/agents</code>, Apache-2.0); Pipecat (<code>pipecat-ai/pipecat</code>, BSD-2-Clause) &amp; Smart-Turn v3; TEN Framework (<code>Apache-2.0 + Additional Restrictions [Non-OSI]</code>); Kyutai Unmute (<code>arXiv:2509.08753</code>); IETF RFC 6716 (Opus) &amp; RFC 4733 (DTMF); ITU-T G.711; Chromium Issue 687574 (WebAudio AEC Bypass); DTLN-aec (<code>arXiv:2010.14337</code>).</li>
+<li><strong>Persistent Memory and Direct Speech Retrieval</strong>: Zep / Graphiti (<code>arXiv:2501.13956</code>); MemGPT / Letta (<code>arXiv:2310.08560</code>); VoiceAgentRAG (<code>arXiv:2603.02206</code>); SpeechRAG (<code>arXiv:2412.16500</code>); WavRAG (<code>arXiv:2502.14727</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="20_full-duplex-bypass-ssm-frontiers.html">← Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

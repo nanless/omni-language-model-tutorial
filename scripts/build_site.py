@@ -406,7 +406,42 @@ def write_site_runtime_data_js(
     counts_payload["flat"] = build_ssot_count_map(counts_raw, manifest=manifest)
     pdf_raw = load_pdf_manifest(root=root)
     pdf_payload = dict(pdf_raw) if isinstance(pdf_raw, dict) else {}
-    pdf_payload.setdefault("mode", pdf_delivery_mode(manifest))
+    delivery_mode = pdf_delivery_mode(manifest)
+    if delivery_mode == "release-manifest":
+        pdf_payload["mode"] = "release-manifest"
+    else:
+        pdf_payload.setdefault("mode", delivery_mode)
+    if is_v3_active(manifest) and delivery_mode == "release-manifest":
+        lang_code = "en" if english else "zh"
+        existing_vols = [v for v in (pdf_payload.get("volumes") or []) if isinstance(v, dict)]
+        covered = {
+            str(v.get("volume") or "")
+            for v in existing_vols
+            if str(v.get("lang") or "").lower() == lang_code and v.get("role") != "compat_default"
+        }
+        v3_vols = active_architecture(manifest).get("pdf_volumes") or {}
+        for vkey, vspec in v3_vols.items():
+            if not isinstance(vspec, dict) or vkey in covered:
+                continue
+            slug = str(vspec.get("slug") or vkey).strip()
+            stem = "omni-lm-tutorial-en" if english else "omni-lm-tutorial"
+            fname = f"{stem}-{slug}.pdf"
+            vtitle = str(vspec.get("title_en" if english else "title_zh") or vkey)
+            existing_vols.append(
+                {
+                    "id": f"{lang_code}-{slug}",
+                    "file": fname,
+                    "path": f"dist/{fname}",
+                    "lang": lang_code,
+                    "volume": vkey,
+                    "slug": slug,
+                    "role": "volume",
+                    "title": vtitle,
+                    "release_url": f"{DEFAULT_RELEASES_URL}/latest/download/{fname}",
+                }
+            )
+        pdf_payload["volumes"] = existing_vols
+        pdf_payload["count"] = len(existing_vols)
     if english:
         counts_payload = _strip_cjk_runtime(counts_payload)  # type: ignore[assignment]
         sanitized_vols = []
@@ -497,10 +532,22 @@ def _collect_v3_extra_pages(
     v3 = v3_architecture(manifest)
     pages: list[dict] = []
     seen_out: set[str] = set()
-    for list_key, section_kind in (("ecosystem_pages", "ecosystem"), ("extension_pages", "extensions")):
-        raw_list = v3.get(list_key)
-        if not isinstance(raw_list, list):
-            continue
+    eco_specs: list[str] = [
+        x for x in (v3.get("ecosystem_pages") or []) if isinstance(x, str) and x.strip()
+    ]
+    if is_v3_active(manifest):
+        eco_dir = Path(root) / "ecosystem"
+        if eco_dir.is_dir():
+            for md_p in sorted(eco_dir.glob("*.md")):
+                if md_p.name.endswith("_EN.md"):
+                    continue
+                rel_p = f"ecosystem/{md_p.name}"
+                if rel_p not in eco_specs:
+                    eco_specs.append(rel_p)
+    ext_specs: list[str] = [
+        x for x in (v3.get("extension_pages") or []) if isinstance(x, str) and x.strip()
+    ]
+    for raw_list, section_kind in ((eco_specs, "ecosystem"), (ext_specs, "extensions")):
         for rel_spec in raw_list:
             if not isinstance(rel_spec, str) or not rel_spec.strip():
                 continue
@@ -1536,7 +1583,7 @@ WEB_MATH_FIT_JS = """(function () {
     for (const {c, svg} of items) {
       const anchor = c.closest(".equation-anchor");
       const pair = anchor && measureLabeledEquation(svg);
-      if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(anchor.id)) continue;
+      if (!pair || !pair.tblSvg || !/^eq-(?:[0-9]+[a-z]?|[ABC]|S[0-9]+|H[0-9]+)-[0-9]+[a-z]?$/.test(anchor.id)) continue;
       const width = c.clientWidth;
       if (width < 48 || c.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
       const oldWidth = svg.style.width;
@@ -1985,6 +2032,8 @@ def rewrite_links_for_site(
     chapter_map = {ch["file"]: chapter_site_html(ch) for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
     exercise_map = {ex["file"]: ex["html"] for ex in authored_exercise_docs(manifest)}
+    if is_v3_active(manifest) and "capstones.md" not in exercise_map and (ROOT / "exercises" / "capstones.md").is_file():
+        exercise_map["capstones.md"] = "capstones.html"
     extra_pages_map: dict[str, str] = {}
     v3 = v3_architecture(manifest)
     for key in ("ecosystem_pages", "extension_pages"):
@@ -1992,6 +2041,13 @@ def rewrite_links_for_site(
             if isinstance(item, str) and item.endswith(".md"):
                 norm_item = item.replace("\\", "/").lstrip("/")
                 extra_pages_map[norm_item] = norm_item[:-3] + ".html"
+    if is_v3_active(manifest):
+        eco_dir = ROOT / "ecosystem"
+        if eco_dir.is_dir():
+            for md_p in sorted(eco_dir.glob("*.md")):
+                if not md_p.name.endswith("_EN.md"):
+                    rel_p = f"ecosystem/{md_p.name}"
+                    extra_pages_map.setdefault(rel_p, rel_p[:-3] + ".html")
 
     rel_dir_clean = str(page_rel_dir or "").replace("\\", "/").strip("/")
     if not rel_dir_clean and in_research:
@@ -2195,7 +2251,17 @@ def render_sidebar(
             vol_chapters = [chapters_by_id[cid] for cid in (vol_spec.get("chapters") or []) if cid in chapters_by_id]
             vol_hbs = [handbooks_by_id[hid] for hid in (vol_spec.get("research_handbooks") or []) if hid in handbooks_by_id]
             has_ex_books = bool(vol_spec.get("include_exercise_books")) and bool(ex_docs)
-            item_count = len(vol_chapters) + len(vol_hbs) + (len(ex_docs) if has_ex_books else 0)
+            has_standalone_capstones = (
+                bool(vol_spec.get("include_capstones"))
+                and "capstones.html" not in ex_by_html
+                and (ROOT / "exercises" / "capstones.md").is_file()
+            )
+            item_count = (
+                len(vol_chapters)
+                + len(vol_hbs)
+                + (len(ex_docs) if has_ex_books else 0)
+                + (1 if has_standalone_capstones else 0)
+            )
             if item_count == 0:
                 continue
 
@@ -2210,6 +2276,8 @@ def render_sidebar(
                         is_group_open = True
                         break
             if not is_group_open and has_ex_books and active_ex is not None:
+                is_group_open = True
+            if not is_group_open and has_standalone_capstones and (not in_research) and current_html == "capstones.html":
                 is_group_open = True
 
             open_attr = " open" if is_group_open else ""
@@ -2268,6 +2336,13 @@ def render_sidebar(
                         f'<li data-ch-id="{escape(ex["id"])}" data-ch-html="{escape(ex["html"])}" data-vol="{escape(vol_slug)}">'
                         f'<a href="{prefix}{escape(ex["html"])}"{cls}>{escape(short_lbl)}</a></li>'
                     )
+            if has_standalone_capstones:
+                cap_active = (not in_research) and (current_html == "capstones.html")
+                cap_cls = ' class="active"' if cap_active else ""
+                parts_html.append(
+                    f'<li data-ch-id="capstones" data-ch-html="capstones.html" data-vol="{escape(vol_slug)}">'
+                    f'<a href="{prefix}capstones.html"{cap_cls}>系统设计大题全集（CAP-01～CAP-16）</a></li>'
+                )
             parts_html.append("</ul></details>")
     else:
         for group_id, label_zh, _label_en, ch_ids in SIDEBAR_GROUPS:
@@ -2536,8 +2611,21 @@ def render_topbar(
         )
 
     lab_items: list[str] = []
-    full_labs = [lab for lab in manifest.get("browser_labs", []) if lab.get("authored") is not False]
-    micro_sims = [sim for sim in manifest.get("micro_simulators", []) if sim.get("authored") is not False]
+    retired_names = (
+        {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        if is_v3_active(manifest)
+        else set()
+    )
+    full_labs = [
+        lab
+        for lab in manifest.get("browser_labs", [])
+        if lab.get("authored") is not False and Path(str(lab.get("file") or "")).name not in retired_names
+    ]
+    micro_sims = [
+        sim
+        for sim in manifest.get("micro_simulators", [])
+        if sim.get("authored") is not False and Path(str(sim.get("file") or "")).name not in retired_names
+    ]
     grp_style_first = (
         "padding:4px 9px 3px;font-size:11px;font-weight:700;letter-spacing:.04em;"
         "color:var(--ink-3);text-transform:uppercase;"
@@ -2659,6 +2747,9 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research" / hb["file"])
     if is_v3_active(manifest):
+        cap_p = base / "exercises" / "capstones.md"
+        if cap_p.is_file() and cap_p not in paths:
+            paths.append(cap_p)
         for ep in _collect_v3_extra_pages(manifest, english=False, root=base):
             paths.append(ep["src_path"])
     audio_v2_manifest = base / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
@@ -5711,9 +5802,39 @@ MICRO_TOYS_SPEC: tuple[dict[str, str], ...] = (
 )
 
 
-def load_micro_toys_metadata(*, root: Path = ROOT) -> list[dict[str, str]]:
+def load_micro_toys_metadata(*, manifest: dict | None = None, root: Path = ROOT) -> list[dict[str, str]]:
     out: list[dict[str, str]] = []
     toys_dir = root / "codes" / "toys"
+    spec_by_file = {item["file"]: item for item in MICRO_TOYS_SPEC}
+    if manifest is not None and is_v3_active(manifest) and isinstance(manifest.get("micro_toys"), list):
+        ch_by_id = {str(ch["id"]): chapter_site_html(ch) for ch in authored_chapters(manifest)}
+        for item in manifest["micro_toys"]:
+            if not isinstance(item, dict) or not item.get("authored", True):
+                continue
+            fname = Path(str(item.get("file") or "")).name
+            if not fname:
+                continue
+            base_rec = dict(spec_by_file.get(fname, {}))
+            m_num = re.search(r"(\d{2})", str(item.get("id") or fname))
+            num = base_rec.get("num") or (m_num.group(1) if m_num else "00")
+            raw_ch = str(item.get("chapter") or "").split("/")[0].strip()
+            ch_href = ch_by_id.get(raw_ch) or base_rec.get("ch") or "00_overview.html"
+            ch_lbl = raw_ch.replace("ch", "Ch ") if raw_ch.startswith("ch") else (base_rec.get("ch_lbl") or "正文")
+            p = toys_dir / fname
+            line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
+            out.append(
+                {
+                    "num": num,
+                    "file": fname,
+                    "ch": ch_href,
+                    "ch_lbl": ch_lbl,
+                    "title_zh": str(item.get("title_zh") or base_rec.get("title_zh") or fname),
+                    "title_en": str(item.get("title_en") or base_rec.get("title_en") or fname),
+                    "lines": str(line_count),
+                }
+            )
+        if out:
+            return out
     for item in MICRO_TOYS_SPEC:
         p = toys_dir / item["file"]
         line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
@@ -5802,7 +5923,7 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
             f"</div></article>"
         )
 
-    toys = load_micro_toys_metadata(root=ROOT)
+    toys = load_micro_toys_metadata(manifest=manifest, root=ROOT)
     toy_cards_html: list[str] = []
     for t in toys:
         cmd = f".venv/bin/python scripts/omni_lab.py toy {t['num']}"
@@ -6499,6 +6620,42 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             )
             (tmp_dir / ex_html_name).write_text(page_html, encoding="utf-8")
             ex_built += 1
+
+        # 3b. Standalone Unified System-Design Capstones (exercises/capstones.md -> site/capstones.html)
+        cap_md_path = ROOT / "exercises" / "capstones.md"
+        if (is_v3_active(manifest) or include_v3_pages) and cap_md_path.is_file() and not (tmp_dir / "capstones.html").is_file():
+            cap_raw_md = cap_md_path.read_text(encoding="utf-8")
+            cap_title = _extract_md_title(cap_raw_md, "Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）")
+            cap_body = render_markdown(cap_raw_md)
+            cap_body = rewrite_links_for_site(cap_body, manifest, in_research=False)
+            cap_body, cap_toc = enhance_body_html(cap_body, english=False)
+            cap_sidebar = render_sidebar(manifest, "capstones.html", cap_toc, in_research=False)
+            cap_en_rel = (
+                "../site_en/capstones.html"
+                if (ROOT / "exercises_en" / "capstones.md").is_file()
+                else "../site_en/index.html"
+            )
+            cap_page_html = render_page(
+                title=cap_title,
+                body_html=cap_body,
+                sidebar_html=cap_sidebar,
+                breadcrumb_label=f"系统设计大题 / {cap_title}",
+                digest=digest,
+                en_counterpart_rel=cap_en_rel,
+                in_research=False,
+                site_title=manifest["short_title_zh"],
+                topbar_html=render_topbar(
+                    manifest,
+                    "capstones.html",
+                    in_research=False,
+                    counterpart_rel=cap_en_rel,
+                    english=False,
+                ),
+                cutoff_date=cutoff,
+                manifest=manifest,
+                current_html="capstones.html",
+            )
+            (tmp_dir / "capstones.html").write_text(cap_page_html, encoding="utf-8")
 
         # 4. Layer-2 Research Handbooks (depth=1 under site/research/)
         for hb in handbooks:

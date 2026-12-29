@@ -30,10 +30,17 @@ from codes.chapters.ch00.io_contracts import strict_json_loads
 from scripts import quality_check
 from scripts.build_markdown_helpers import _math_ranges, code_block_ranges, render_markdown
 from scripts.manifest_utils import (
+    active_volume_keys,
     authored_chapters,
+    authored_exercise_docs,
+    authored_labs,
+    authored_micro_simulators,
     authored_research,
     edition_cutoff_date,
+    is_v3_active,
     load_manifest,
+    pdf_delivery_mode,
+    retired_lab_redirects,
     workflow_stage,
 )
 
@@ -162,7 +169,7 @@ class TestCourseHomeAndLabRegressions(unittest.TestCase):
 
         self.assertIn("离线 MathJax", zh)
         self.assertIn("零 CDN", zh)
-        self.assertIn("bundle offline MathJax SVG", en)
+        self.assertIn("offline MathJax", en)
         self.assertIn("zero CDN dependency", en)
 
         # A refreshed edition may retain earlier observation and paper dates.
@@ -240,29 +247,57 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         en_md = (CHAPTERS_EN / "00a_quickstart.md").read_text(encoding="utf-8")
         zh_blocks = re.findall(r"```python\r?\n(.*?)```", zh_md, re.S)
         en_blocks = re.findall(r"```python\r?\n(.*?)```", en_md, re.S)
-        self.assertEqual(len(zh_blocks), 1)
-        self.assertEqual(len(en_blocks), 1)
+        self.assertEqual(len(zh_blocks), 2)
+        self.assertEqual(len(en_blocks), 2)
+        self.assertEqual(zh_blocks[0], en_blocks[0])
+        self.assertEqual(zh_blocks[1], en_blocks[1])
 
-        for label, code in (("ZH", zh_blocks[0]), ("EN", en_blocks[0])):
-            proc = subprocess.run(
-                [sys.executable, "-c", code],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=True,
-            )
-            out = proc.stdout
-            for expected in (
-                "Q=1", "6.86 dB",
-                "Q=2", "8.99 dB",
-                "Q=4", "12.22 dB",
-                "Q=8", "15.19 dB",
-                "1150 ms",
-                "320 ms",
-                "3.59x",
-            ):
-                self.assertIn(expected, out, f"[{label}] Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
+        wav_out = ROOT / "first_vowel.wav"
+        existed_before = wav_out.exists()
+        try:
+            for label, code in (("ZH", zh_blocks[0]), ("EN", en_blocks[0])):
+                proc = subprocess.run(
+                    [sys.executable, "-c", code],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=True,
+                )
+                out = proc.stdout
+                for expected in (
+                    "Q=1", "6.86 dB",
+                    "Q=2", "8.99 dB",
+                    "Q=4", "12.22 dB",
+                    "Q=8", "15.19 dB",
+                    "1150 ms",
+                    "320 ms",
+                    "3.59x",
+                ):
+                    self.assertIn(expected, out, f"[{label}] Missing expected quickstart output {expected!r}\nFull stdout:\n{out}")
+
+            for label, code in (("ZH", zh_blocks[1]), ("EN", en_blocks[1])):
+                proc = subprocess.run(
+                    [sys.executable, "-c", code],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=True,
+                )
+                out = proc.stdout
+                for expected in (
+                    "SR=16000 Hz",
+                    "ch=1",
+                    "dur=3.20 s",
+                    "RMS=-18.38 dBFS",
+                    "peak=0.683",
+                    "clips=0",
+                ):
+                    self.assertIn(expected, out, f"[{label}] Missing expected WAV audit output {expected!r}\nFull stdout:\n{out}")
+        finally:
+            if not existed_before and wav_out.exists():
+                wav_out.unlink()
 
     def test_26_zh_and_26_en_chapters_parity_and_whole_book_hygiene(self) -> None:
         from scripts.manifest_utils import quality_floors
@@ -397,34 +432,68 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         self.assertGreaterEqual(len(handbooks), floors["min_research_handbooks"])
 
         ids = [ch["id"] for ch in chapters]
+        by_id = {ch["id"]: ch for ch in chapters}
         self.assertNotIn("ch10a", ids)
         idx_09 = ids.index("ch09")
         self.assertEqual(ids[idx_09 : idx_09 + 6], ["ch09", "ch10", "ch11", "ch12", "ch13", "ch14"])
 
-        ch09 = chapters[idx_09]
-        self.assertEqual(ch09["file"], "09_full-duplex-dialogue.md")
-        self.assertEqual(ch09["html"], "09_full-duplex-dialogue.html")
-        self.assertEqual(ch09["topic_no"], 9)
+        figs_by_id = {f["id"]: f for f in manifest["figures"]}
+        if is_v3_active(manifest):
+            self.assertEqual(len(chapters), 44)
+            self.assertEqual(len(handbooks), 8)
+            ex_docs = authored_exercise_docs(manifest)
+            self.assertEqual(len(ex_docs), 39)
+            self.assertEqual(sum(1 for e in ex_docs if str(e["file"]).startswith("ex")), 38)
+            self.assertIn("capstones.md", {e["file"] for e in ex_docs})
+            self.assertEqual(len(authored_labs(manifest)), 6)
+            self.assertEqual(len(authored_micro_simulators(manifest)), 8)
+            self.assertEqual(len(retired_lab_redirects(manifest)), 4)
+            self.assertEqual(len(active_volume_keys(manifest)), 9)
+            self.assertEqual(pdf_delivery_mode(manifest), "release-manifest")
 
-        ch10 = chapters[idx_09 + 1]
-        self.assertEqual(ch10["file"], "10_voice-agent-engineering.md")
-        self.assertEqual(ch10["html"], "10_voice-agent-engineering.html")
+            ch09 = by_id["ch09"]
+            self.assertEqual(ch09["file"], "09_speaker-diarization-tse-avsr.md")
+            self.assertEqual(ch09["html"], "09_speaker-diarization-tse-avsr.html")
+            self.assertEqual(ch09["topic_no"], 9)
 
-        ch11 = chapters[idx_09 + 2]
-        self.assertEqual(ch11["file"], "11_data-engineering-and-multimodal-pretraining.md")
-        self.assertEqual(ch11["html"], "11_data-engineering-and-multimodal-pretraining.html")
-        self.assertEqual(ch11["gate"], "Gate 2b")
+            self.assertEqual(by_id["ch10"]["file"], "10_general-audio-sed-music-lalm.md")
+            self.assertEqual(by_id["ch11"]["file"], "11_paralinguistics-emotion-asa.md")
+            self.assertEqual(by_id["ch18"]["file"], "18_full-duplex-16step-webrtc-svad.md")
+            self.assertEqual(by_id["ch21"]["file"], "21_voice-agents-frameworks-edge-cases.md")
+            ch23 = by_id["ch23"]
+            self.assertEqual(ch23["file"], "23_data-pipelines-omni-pretraining.md")
+            self.assertEqual(ch23["html"], "23_data-pipelines-omni-pretraining.html")
+            self.assertEqual(ch23["gate"], "Gate 2b")
+
+            for fid in ("fig54", "fig55", "fig122"):
+                self.assertEqual(
+                    figs_by_id[fid]["chapter"],
+                    "23_data-pipelines-omni-pretraining.md",
+                )
+        else:
+            ch09 = chapters[idx_09]
+            self.assertEqual(ch09["file"], "09_full-duplex-dialogue.md")
+            self.assertEqual(ch09["html"], "09_full-duplex-dialogue.html")
+            self.assertEqual(ch09["topic_no"], 9)
+
+            ch10 = chapters[idx_09 + 1]
+            self.assertEqual(ch10["file"], "10_voice-agent-engineering.md")
+            self.assertEqual(ch10["html"], "10_voice-agent-engineering.html")
+
+            ch11 = chapters[idx_09 + 2]
+            self.assertEqual(ch11["file"], "11_data-engineering-and-multimodal-pretraining.md")
+            self.assertEqual(ch11["html"], "11_data-engineering-and-multimodal-pretraining.html")
+            self.assertEqual(ch11["gate"], "Gate 2b")
+
+            for fid in ("fig54", "fig55", "fig122"):
+                self.assertEqual(
+                    figs_by_id[fid]["chapter"],
+                    "11_data-engineering-and-multimodal-pretraining.md",
+                )
 
         self.assertEqual(handbooks[-1]["id"], "hb07")
         self.assertEqual(handbooks[-1]["file"], "07_capstone_voice_agent_and_omni_sft.md")
         self.assertEqual(handbooks[-1]["html"], "07_capstone_voice_agent_and_omni_sft.html")
-
-        figs_by_id = {f["id"]: f for f in manifest["figures"]}
-        for fid in ("fig54", "fig55", "fig122"):
-            self.assertEqual(
-                figs_by_id[fid]["chapter"],
-                "11_data-engineering-and-multimodal-pretraining.md",
-            )
 
         self.assertEqual(len(manifest["denylisted_arxiv_ids"]), 21)
         self.assertEqual(set(manifest["denylisted_arxiv_ids"]), set(quality_check.DENYLISTED_ARXIV_IDS))
@@ -455,9 +524,15 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         self.assertEqual(l1_bw["fault_code"], "HFP_OR_PSTN_NARROWBAND")
 
     def test_ch12_references_cite_geng_arxiv_2609_26823(self) -> None:
+        manifest = load_manifest()
+        serving_file = (
+            "22_streaming-serving-quant-rollback.md"
+            if is_v3_active(manifest)
+            else "14_streaming-serving-edge.md"
+        )
         for path in (
-            CHAPTERS_ZH / "14_streaming-serving-edge.md",
-            CHAPTERS_EN / "14_streaming-serving-edge.md",
+            CHAPTERS_ZH / serving_file,
+            CHAPTERS_EN / serving_file,
         ):
             text = path.read_text(encoding="utf-8")
             matching_lines = [
@@ -472,15 +547,28 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
             )
 
     def test_ch11_zh_e11_11_pinned_cosines_and_eviction_boundary(self) -> None:
-        text = (
-            (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
-            + "\n"
-            + (ROOT / "exercises" / "ex09_full-duplex-dialogue.md").read_text(encoding="utf-8")
-        )
-        m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
-        self.assertIsNotNone(m)
-        sec = m.group(0)
-        self.assertRegex(sec, r"第\s*`?64`?\s*步[^\n]*15\s*槽[^\n]*第\s*`?79`?\s*步[^\n]*逐出")
+        manifest = load_manifest()
+        if is_v3_active(manifest):
+            text = (
+                (CHAPTERS_ZH / "19_full-duplex-parallel-tdm-continuous.md").read_text(encoding="utf-8")
+                + "\n"
+                + (ROOT / "exercises" / "ex19_full-duplex-parallel-tdm-continuous.md").read_text(encoding="utf-8")
+            )
+            m = re.search(r'<a id="e19-04"></a>.*?(?=<a id="e19-05"></a>|\Z)', text, re.S)
+            self.assertIsNotNone(m)
+            sec = m.group(0)
+            self.assertIn("E09-11", sec)
+            self.assertRegex(sec, r"t\s*=\s*64\.\.79[^\n]*逐出")
+        else:
+            text = (
+                (CHAPTERS_ZH / "09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+                + "\n"
+                + (ROOT / "exercises" / "ex09_full-duplex-dialogue.md").read_text(encoding="utf-8")
+            )
+            m = re.search(r'<a id="e09-11"></a>.*?(?=<a id="e09-12"></a>|\Z)', text, re.S)
+            self.assertIsNotNone(m)
+            sec = m.group(0)
+            self.assertRegex(sec, r"第\s*`?64`?\s*步[^\n]*15\s*槽[^\n]*第\s*`?79`?\s*步[^\n]*逐出")
         self.assertRegex(sec, r"t\s*=\s*80,\s*239|80、239")
         self.assertIn("0.865233", sec)
         self.assertIn("0.877110", sec)
@@ -491,29 +579,45 @@ class TestQuickstartAndParityRegressions(unittest.TestCase):
         self.assertNotIn("稳居 $0.87$ 以上", sec)
 
     def test_ch17_en_e17_10_and_e17_11_explicit_meter_to_cm_conversions(self) -> None:
-        text = (
-            (CHAPTERS_EN / "19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
-            + "\n"
-            + (ROOT / "exercises_en" / "ex19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
-        )
-        m10 = re.search(r'<a id="e19-10"></a>.*?(?=<details><summary>Extended|<a id="e19-|\Z)', text, re.S)
-        m11 = re.search(r'<a id="e19-11"></a>.*?(?=<a id="e19-12"></a>|\Z)', text, re.S)
-        self.assertIsNotNone(m10)
-        self.assertIsNotNone(m11)
-        sec10 = m10.group(0)
-        sec11 = m11.group(0)
-        self.assertIn(r"0.35\ \mathrm{m/s}", sec10)
-        self.assertIn(r"2.5\ \mathrm{m/s^2}", sec10)
-        self.assertIn(r"2d_{\mathrm{clear}}/a_{\mathrm{brake}} = 0.12", sec10)
-        self.assertIn(r"0.35^2/(2\times 2.5)", sec10)
-        self.assertIn(r"\mathbf{2.45\ \mathrm{cm}}", sec10)
-        self.assertIn(r"4.725\ \mathrm{cm}", sec10)
-        self.assertIn("33.425 cm", sec10)
-        self.assertIn("50.925 cm", sec10)
-        self.assertIn("0.35 m/s", sec11)
-        self.assertIn("320.0 ms", sec11)
-        self.assertIn(r"0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}", sec11)
-        self.assertNotIn("0.112 cm", sec11)
+        manifest = load_manifest()
+        if is_v3_active(manifest):
+            ch_text = (CHAPTERS_EN / "37_elective-spatial-arrays-avatars-embodied.md").read_text(encoding="utf-8")
+            ex_text = (ROOT / "exercises_en" / "ex37_elective-spatial-arrays-avatars-embodied.md").read_text(encoding="utf-8")
+            text = ch_text + "\n" + ex_text
+            self.assertIn(r"0.35\ \mathrm{m/s}", ch_text)
+            self.assertIn(r"2.5\ \mathrm{m/s^2}", ch_text)
+            self.assertIn("2.45 cm", ch_text)
+            self.assertIn("33.43 cm", ch_text)
+            self.assertIn("4.725 cm", ex_text)
+            self.assertIn("50.925 cm", ex_text)
+            self.assertIn("320 ms", ch_text)
+            self.assertIn("11.2 cm", ch_text)
+            self.assertIn("0.35 m/s", ch_text)
+            self.assertNotIn("0.112 cm", text)
+        else:
+            text = (
+                (CHAPTERS_EN / "19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+                + "\n"
+                + (ROOT / "exercises_en" / "ex19_embodied-av-avatars-gui-agents.md").read_text(encoding="utf-8")
+            )
+            m10 = re.search(r'<a id="e19-10"></a>.*?(?=<details><summary>Extended|<a id="e19-|\Z)', text, re.S)
+            m11 = re.search(r'<a id="e19-11"></a>.*?(?=<a id="e19-12"></a>|\Z)', text, re.S)
+            self.assertIsNotNone(m10)
+            self.assertIsNotNone(m11)
+            sec10 = m10.group(0)
+            sec11 = m11.group(0)
+            self.assertIn(r"0.35\ \mathrm{m/s}", sec10)
+            self.assertIn(r"2.5\ \mathrm{m/s^2}", sec10)
+            self.assertIn(r"2d_{\mathrm{clear}}/a_{\mathrm{brake}} = 0.12", sec10)
+            self.assertIn(r"0.35^2/(2\times 2.5)", sec10)
+            self.assertIn(r"\mathbf{2.45\ \mathrm{cm}}", sec10)
+            self.assertIn(r"4.725\ \mathrm{cm}", sec10)
+            self.assertIn("33.425 cm", sec10)
+            self.assertIn("50.925 cm", sec10)
+            self.assertIn("0.35 m/s", sec11)
+            self.assertIn("320.0 ms", sec11)
+            self.assertIn(r"0.35\times 0.320 = \mathbf{11.20\ \mathrm{cm}}", sec11)
+            self.assertNotIn("0.112 cm", sec11)
 
 
 if __name__ == "__main__":

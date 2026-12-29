@@ -73,6 +73,11 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         self.assertGreaterEqual(gl["counts"]["terms"], 151)
         self.assertGreaterEqual(gl["counts"]["symbols_ssot"], 113)
         self.assertGreaterEqual(gl["counts"]["collisions"], 16)
+        self.assertEqual(gl["counts"]["rules"], 9)
+        if manifest_utils.is_v3_active(manifest):
+            self.assertEqual(gl["counts"]["symbols"], 137)
+            self.assertGreaterEqual(gl["counts"]["collisions"], 30)
+            self.assertEqual(gl["collisions"][0]["url"], "38_appendix-symbols-math.html#sec-38-3")
         self.assertGreaterEqual(len(gl["labs_lookup"]), expected_min_labs)
         self.assertEqual(gl["counts"]["labs"], len(gl["labs_lookup"]))
 
@@ -86,10 +91,15 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
             self.assertTrue(str(lab_entry.get("url_zh", "")).startswith("../"))
             self.assertTrue(str(lab_entry.get("url_en", "")).endswith("?lang=en"))
 
-        # English glossary bundle also exposes zero-CJK labs_lookup
+        # English glossary bundle also exposes zero-CJK labs_lookup and Appendix A parity
         gl_en = sdb.parse_glossary_bundle_data_en(manifest, root=ROOT)
         self.assertIn("labs_lookup", gl_en)
         self.assertEqual(len(gl_en["labs_lookup"]), len(gl["labs_lookup"]))
+        self.assertEqual(gl_en["counts"]["rules"], gl["counts"]["rules"])
+        self.assertEqual(gl_en["counts"]["symbols"], gl["counts"]["symbols"])
+        self.assertEqual(gl_en["counts"]["collisions"], gl["counts"]["collisions"])
+        if manifest_utils.is_v3_active(manifest):
+            self.assertEqual(gl_en["collisions"][0]["url"], "38_appendix-symbols-math.html#sec-38-3")
         self.assertIsNone(
             CJK_RE.search(json.dumps(gl_en["labs_lookup"], ensure_ascii=False)),
             "EN OMNI_GLOSSARY_DATA.labs_lookup must contain zero CJK characters",
@@ -198,6 +208,8 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         for req_topic in ("evaluation", "duplex", "serving", "agent"):
             self.assertIn(req_topic, ch_links["by_topic"], f"chapter_links.by_topic missing {req_topic!r}")
             self.assertTrue(ch_links["by_topic"][req_topic].endswith(".html"))
+        if manifest_utils.is_v3_active(manifest):
+            self.assertEqual(ch_links["by_topic"]["evaluation"], "31_eval-principles-anti-shortcuts.html")
 
     def test_serialized_window_bundles_expose_ecosystem_and_glossary_fields(self) -> None:
         manifest = _load_manifest()
@@ -333,6 +345,7 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
             }
             console.log(JSON.stringify(out));
             """
+            active_ex_id = "E01-01" if manifest_utils.is_v3_active(manifest) else "E00-07"
             mandatory_queries = [
                 "为什么语音模型听不出反讽",
                 "CTC 为什么要有 blank",
@@ -345,7 +358,7 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
                 "全双工打断",
                 "每分钟多少钱",
                 "商用许可红绿灯",
-                "E00-07",
+                active_ex_id,
                 "HB-07",
                 "Lab 1",
             ]
@@ -395,7 +408,7 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
             # Verify all 6 quick pills + exact IDs hit >= 1 with accurate Top-1
             for pill in ("听不出反讽", "CTC blank", "4-bit 电流声", "全双工打断", "每分钟多少钱", "商用许可红绿灯"):
                 self.assertGreaterEqual(results[pill]["total"], 1, f"Quick pill {pill!r} returned 0 hits")
-            self.assertEqual(results["E00-07"]["top1"]["id"], "ex:E00-07")
+            self.assertEqual(results[active_ex_id]["top1"]["id"], f"ex:{active_ex_id}")
             self.assertEqual(results["HB-07"]["top1"]["kind"], "handbook_section")
             self.assertEqual(results["Lab 1"]["top1"]["id"], "lab:lab01")
 

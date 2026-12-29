@@ -1,4 +1,4 @@
-# Algorithm & Domain Coverage Matrix (COVERAGE_EN.md)
+# Algorithm and Domain Coverage Matrix (COVERAGE_EN.md)
 
 🌐 [简体中文](COVERAGE.md) ｜ **English**
 

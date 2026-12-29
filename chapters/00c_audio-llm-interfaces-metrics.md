@@ -23,6 +23,8 @@
 - **真诚夸奖版（`1.22 s`）**：[sarcasm_zh_sincere.wav](../assets/audio/v2/scenes/sarcasm_zh_sincere.wav) —— 语速干脆利落，基频中位数高达 **`302.6 Hz`**，音高跨度活跃明亮，一听就是由衷称赞。
 - **冷嘲反讽版（`3.14 s`）**：[sarcasm_zh_ironic.wav](../assets/audio/v2/scenes/sarcasm_zh_ironic.wav) —— 句首带有明显气声叹息，整句拉长到原来的 `2.58×`，中间夹着 `360 ms` 冷场停顿，基频中位数猛压到 **`139.1 Hz`**，听觉语义彻底翻转为挖苦吐槽。
 
+英文原句 *"Oh great, you really nailed it!"* 也会出现完全一致的声学翻转：[sarcasm_en_sincere.wav](../assets/audio/v2/scenes/sarcasm_en_sincere.wav)（`1.24 s`，明亮音高 `245.4 Hz`）对照 [sarcasm_en_ironic.wav](../assets/audio/v2/scenes/sarcasm_en_ironic.wav)（`3.40 s`，低平音高 `108.8 Hz` 并夹带 `380 ms` 停顿）。
+
 ![语音转成纯文字时副语言信息沿途流失的漏斗示意图](../figures/svg/svg_ch01_dpi_prosody_funnel.svg)
 
 如上图所示，只要系统在半路把声波强行坍缩成纯文字字符串，语速拉长、叹气气音、停顿比例与低沉音高这四条关键证据就在转写那一刻被彻底抹平了。即便后面接上参数量再大的纯文本大语言模型，它面对两份一模一样的字符串也只能按字面大概率猜“赞扬”——如果日常交流里有 `25%` 的反讽句，纯文本判断的准确率理论上就封顶在 `75%`（完整信息论证明见[卷一第 1 章 §1.4.3](01_problem-definition.md#sec-1-4-3)）。
@@ -207,7 +209,7 @@ $$
 | **`Q1`** | 为什么 `16 kHz` 就够听清人声，音乐却要用 `48 kHz`？ | 采样率决定最高频率上限 $f_s / 2$：`16 kHz` 的 `8 kHz` 上限已够罩住汉语齿擦音，而乐器泛音与空间空气感延伸到 `15～20 kHz` 以上。 | 本卷 [`00b §1`](00b_sound-io-and-spectrograms.md#sec-1) · [卷一第 2 章](02_audio-io-physics-classical-features.md) |
 | **`Q2`** | 直接拿切片 `x[::3]` 把 `48 kHz` 降成 `16 kHz` 行不行？ | 不行；省去抗混叠过滤会把 `8 kHz` 以上高频能量不可逆地折返成低频金属怪音，必须走规范重采样函数。 | 本卷 [`00b §1`](00b_sound-io-and-spectrograms.md#sec-1) · `toy 01` |
 | **`Q3`** | 手机录音听着明明没破音，为什么混完噪声就突然炸裂？ | 人声爆破音瞬时尖峰比平均响度高 `9～15 dB`，叠加或整数相加超过 `1.0` 天花板会触发平顶硬削波，需留余量并先转浮点。 | 本卷 [`00b §1–2`](00b_sound-io-and-spectrograms.md#sec-2) · `rb_t0_08` |
-| **`Q4`** | 为什么同一段文件在不同库里读出来维度恰好相反？ | `soundfile` 与 `scipy` 习惯 `(N, C)`（时间在前），`torchaudio` 固定 `(C, N)`（通道在前），跨库衔接必须显式校验并转置。 | 本卷 [`00b §2`](00b_sound-io-and-spectrograms.md#sec-2) · [附录 A](21_appendix-symbols-math.md) |
+| **`Q4`** | 为什么同一段文件在不同库里读出来维度恰好相反？ | `soundfile` 与 `scipy` 习惯 `(N, C)`（时间在前），`torchaudio` 固定 `(C, N)`（通道在前），跨库衔接必须显式校验并转置。 | 本卷 [`00b §2`](00b_sound-io-and-spectrograms.md#sec-2) · [附录 A](38_appendix-symbols-math.md) |
 | **`Q5`** | 语音前端为什么大家总爱用 `25 ms` 窗长和 `10 ms` 帧移？ | `25 ms` 刚好能在抓稳元音谐波纹路与不把爆破音抹糊之间取得折中，`10 ms` 步进则保证每秒 `100` 帧平滑衔接不丢字。 | 本卷 [`00b §5`](00b_sound-io-and-spectrograms.md#sec-5) · [卷一第 2 章](02_audio-io-physics-classical-features.md) |
 
 ### 第二组（`Q6–Q10`）：音频进模型、反讽盲区与“语音税”

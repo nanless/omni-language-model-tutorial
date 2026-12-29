@@ -3454,15 +3454,46 @@ def build_search_index_payload(
             entries.append(rec_ov)
             counts["chapter_section"] += 1
 
-    # 1b. Standalone exercise workbooks (exercises/ or exercises_en/ -> site/exXX_*.html#eXX-YY)
+    # 1b. Standalone exercise workbooks (exercises/ or exercises_en/ -> site/exXX_*.html#eXX-YY & capstones.html)
+    from scripts.manifest_utils import (
+        active_architecture as _active_architecture,
+        authored_exercise_docs as _authored_exercise_docs,
+        exercise_doc_path as _exercise_doc_path,
+        is_v3_active as _is_v3_active,
+    )
+
     _ex_cjk_strip_re = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
+    ex_docs_list = _authored_exercise_docs(manifest)
+    if not ex_docs_list:
+        ex_docs_list = [
+            eb
+            for eb in (_active_architecture(manifest).get("exercise_books") or [])
+            if isinstance(eb, dict) and eb.get("authored", True)
+        ]
     ex_books_meta: dict[str, dict[str, Any]] = {}
-    for eb in (manifest.get("v2_architecture") or {}).get("exercise_books") or []:
+    for eb in ex_docs_list:
         if isinstance(eb, dict) and eb.get("file"):
             ex_books_meta[Path(str(eb["file"])).stem] = eb
     ex_dir = (root / "exercises_en") if (english and (root / "exercises_en").is_dir()) else (root / "exercises")
-    if ex_dir.is_dir():
-        for ex_md in sorted(ex_dir.glob("ex*.md")):
+    ex_md_paths: list[Path] = []
+    if ex_docs_list:
+        seen_ex_md: set[Path] = set()
+        for eb in ex_docs_list:
+            p = _exercise_doc_path(eb, english=english, root=root)
+            if p.is_file() and p not in seen_ex_md:
+                seen_ex_md.add(p)
+                ex_md_paths.append(p)
+        if _is_v3_active(manifest):
+            cap_p = ex_dir / "capstones.md"
+            if cap_p.is_file() and cap_p not in seen_ex_md:
+                seen_ex_md.add(cap_p)
+                ex_md_paths.append(cap_p)
+    elif ex_dir.is_dir():
+        ex_md_paths = sorted(ex_dir.glob("ex*.md"))
+        if _is_v3_active(manifest) and (ex_dir / "capstones.md").is_file():
+            ex_md_paths.append(ex_dir / "capstones.md")
+    if ex_md_paths:
+        for ex_md in ex_md_paths:
             m_num = re.match(r"^ex(\d{2})_", ex_md.name, re.IGNORECASE)
             ch_num = int(m_num.group(1)) if m_num else None
             built_ex_rel = f"{ex_md.stem}.html"
@@ -3590,7 +3621,7 @@ def build_search_index_payload(
                     pending_cap_id = ""
                     pending_cap_code = ""
                     continue
-                h4_m = re.match(r"^####\s+(E\d{2}[a-z]?-\d{2})\b(.*)$", stripped_ln, re.IGNORECASE)
+                h4_m = re.match(r"^#{3,4}\s+(E\d{2}[a-z]?-\d{2})\b(.*)$", stripped_ln, re.IGNORECASE)
                 if h4_m:
                     _flush_md_exercise()
                     pending_cap_id = ""
@@ -4364,18 +4395,30 @@ def verify_search_assets(
     if payload.get("index_sha256") != expected_index_sha:
         errs.append("[site_search] index_sha256 mismatch (integrity check failed)")
 
-    # Coverage thresholds
-    if counts.get("chapter_section", 0) < MIN_CHAPTERS:
+    # Coverage thresholds (manifest-driven across v2 & v3)
+    from scripts.manifest_utils import is_v3_active as _is_v3_active, quality_floors as _quality_floors
+
+    floors = _quality_floors(manifest)
+    v3_floors = (manifest.get("v3_architecture") or {}).get("quality_floors_v3")
+    if _is_v3_active(manifest) and isinstance(v3_floors, dict):
+        for fk, fv in v3_floors.items():
+            if isinstance(fv, int) and not isinstance(fv, bool):
+                floors[fk] = fv
+    min_chapters_req = int(floors.get("min_chapters", MIN_CHAPTERS))
+    min_exercises_req = int(floors.get("min_exercises", MIN_EXERCISES))
+    min_handbooks_req = int(floors.get("min_research_handbooks", MIN_HANDBOOKS))
+
+    if counts.get("chapter_section", 0) < min_chapters_req:
         errs.append(
-            f"[site_search] chapter_section count {counts.get('chapter_section', 0)} < {MIN_CHAPTERS}"
+            f"[site_search] chapter_section count {counts.get('chapter_section', 0)} < {min_chapters_req}"
         )
     if counts.get("glossary", 0) < MIN_GLOSSARY_TERMS:
         errs.append(f"[site_search] glossary count {counts.get('glossary', 0)} < {MIN_GLOSSARY_TERMS}")
-    if counts.get("exercise", 0) < MIN_EXERCISES:
-        errs.append(f"[site_search] exercise count {counts.get('exercise', 0)} < {MIN_EXERCISES}")
-    if counts.get("handbook_section", 0) < MIN_HANDBOOKS:
+    if counts.get("exercise", 0) < min_exercises_req:
+        errs.append(f"[site_search] exercise count {counts.get('exercise', 0)} < {min_exercises_req}")
+    if counts.get("handbook_section", 0) < min_handbooks_req:
         errs.append(
-            f"[site_search] handbook_section count {counts.get('handbook_section', 0)} < {MIN_HANDBOOKS}"
+            f"[site_search] handbook_section count {counts.get('handbook_section', 0)} < {min_handbooks_req}"
         )
     expected_min_labs = min_active_labs(manifest, root=root)
     if counts.get("lab", 0) < expected_min_labs:

@@ -5,6 +5,7 @@
 > **Estimated Reading Budget**: Quick scan of the 7 bypass/SSM architectures plus 5 frontier breakthroughs `30 min` | Deep read of Specimen `#17`, state-space ring-snapshot memory ledger, and 14-architecture decision tree `70–80 min` | Interactive testing of barge-in policies and double-buffer swap logic `25 min`.
 >
 > **Dual-Track Reading Path (`Skip-to-Delta`)**:
+>
 > - *Algorithm engineers upgrading an existing LLM to full-duplex with zero text degradation and modest compute*: Focus on §20.1.1 (`Freeze-Omni` frozen bypass flagship), §20.1.5 (`Fun-Audio-Chat` dual-resolution DRSR and Specimen `#17` template analysis), and §20.2.4 (`AdaptDuplex` zero-retrain logit bias tuning).
 > - *Systems architects planning long-call memory ceilings, enterprise selection, and next-generation multimodal pipelines*: Prioritize §20.1.7 (constant-memory SSM/hybrid-linear attention and `500 ms` ring-snapshot rollback), §20.2 (five native frontier breakthroughs), §20.3 (`MoshiVis` live audiovisual cross-attention), and the 14-system selection ledger and decision tree in §20.4.
 >

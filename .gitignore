@@ -14,12 +14,15 @@ build/
 .site-en-build-*
 .report-*
 .publish-backup-*
-# 合订 HTML 是中间产物（重跑 build_pdf.py / build_pdf_en.py 即再生），不入库；PDF 是发布件，入库
+# 合订 HTML 是中间产物（重跑 build_pdf.py / build_pdf_en.py 即再生），不入库
+# v3.0 (S2) 九卷 PDF 二进制改由 GitHub Releases 分发，仅保留 dist/PDF_MANIFEST.json 入库
 dist/combined.html
 dist/combined_en.html
 dist/combined-*.html
 dist/printed-*.pdf
 dist/validated-*.pdf
+dist/omni-lm-tutorial*.pdf
+!dist/PDF_MANIFEST.json
 # 第三方源码只按需获取到本地，不纳入本仓库
 codes/chapters/ch00/upstream/_downloads/
 codes/vendor/

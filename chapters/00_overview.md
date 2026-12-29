@@ -34,7 +34,7 @@
 
 > 图 0 中栏曲线来自受控合成元音，仅用于隔离码率与失真趋势；真实模型同口径榜单见卷五第 31 章与[生态与选型工作台](../site/ecosystem.html#tab-sota)。
 
-全书谈论端到端语音往返延迟（V2V）统一采用下表三档口径（尾延迟拆解见卷三第 19 章与[附录 B](22_appendix-guide.md#sec-22-3)）：
+全书谈论端到端语音往返延迟（V2V）统一采用下表三档口径（尾延迟拆解见[卷三第 19 章](19_full-duplex-parallel-tdm-continuous.md)与[附录 B](39_appendix-triage-and-review.md#sec-39-3)）：
 
 | 延迟档位 | 代表总延迟 | 直观体感与系统形态 | 主要展开章节 |
 |---|---|---|---|
@@ -42,7 +42,7 @@
 | **优化投机级联** | `370～410 ms` | 配合语义判停、语言模型抢跑与流式发声显著提速 | `00c`、卷一第 1 章、卷三第 19 章 |
 | **原生全双工端到端** | 机内 `240 ms`，含网络 `320 ms` | 打电话式边听边说，贴近人类约 `200 ms` 接话节拍 | 图 0、`00a`、`00c`、卷一第 1 章、卷三第 18～19 章 |
 
-> **3.20 秒咖啡馆订单母源预览**（播放前调低音量）：试听 [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（*“请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。”*，`16 kHz` 单声道 `3.20 s`），同时覆盖四声、齿擦音“嘶”、数字与句中反悔，将贯穿全书后续实验。
+> **3.20 秒咖啡馆订单母源预览**（播放前调低音量）：试听贯穿全书的共享母源——中文版 [hero_zh_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav)（*“请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。”*）与英文平行版 [hero_en_cafe_clean_3200ms.wav](../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav)（`16 kHz` 单声道 `3.20 s`），同时覆盖声调变化、齿擦音“嘶”、数字与句中反悔，将贯穿全书后续实验。
 
 ---
 
@@ -58,13 +58,13 @@
 |---|---|---|---|
 | **Vol.0 · 导引卷** | 零基础 4 小时通关：课程导读、硬件显存与环境配置、声音读写与语谱图排障、音频入模型接口与 20 问索引 | [导读](00_overview.md) · [`00a`](00a_quickstart.md) · [`00b`](00b_sound-io-and-spectrograms.md) · [`00c`](00c_audio-llm-interfaces-metrics.md) | 零基础必读；资深音频工程师可跳过 `00b` |
 | **Vol.1 · 感知与识别卷（Ch01–Ch09）** | 问题定义、数字音频封装与时钟漂移、降噪/回声消除/唤醒/VAD、连续编码器、自监督表征、流式与旗舰 ASR、强制对齐与同传、说话人分离与唇读 | [第 1 章](01_problem-definition.md) · [第 2 章](02_audio-io-physics-classical-features.md) · [第 3 章](03_front-end-enhancement-aec-kws-vad.md) · [第 4 章](04_continuous-audio-encoders-alignment.md) · [第 5 章](05_self-supervised-speech-audio-ssl.md) · [第 6 章](06_streaming-asr-core-algorithms.md) · [第 7 章](07_flagship-asr-architectures.md) · [第 8 章](08_asr-engineering-alignment-and-st.md) · [第 9 章](09_speaker-diarization-tse-avsr.md) | 仅做架构选型者可跳推导，只读第 1 章与各章结论表 |
-| **Vol.2 · 理解、副语言与主干卷（Ch10–Ch16）** | 通用音频理解、情绪反讽副语言、神经编解码与全模态多流主干架构、声学推理与机理可解释性 | 卷二第 10～16 章（含全模态主干、音频理解与推理） | 纯传统识别或合成研发可先略过可解释性小节 |
-| **Vol.3 · 语音输出、双工与服务卷（Ch17–Ch22）** | 流式语音合成与发声、全双工实时打断、语音智能体工程与低延迟流式部署量化 | 卷三第 17～22 章（含流式语音输出、全双工与在线服务） | 离线音频分析读者可按需跳过双工与在线服务 |
-| **Vol.4 · 预训练、微调与安全卷（Ch23–Ch28）** | 大规模音频数据治理、多模态预训练、监督微调、偏好与在线强化学习对齐、水印安全合规 | 卷四第 23～28 章（含数据工程、微调对齐与安全） | 仅调接口做应用的工程师可跳过训练章节 |
-| **Vol.5 · 语料、基准与评测卷（Ch29–Ch34）** | 音频语料体系、四条评测红线、定量基准剖析与跨模型难例签收流程 | 卷五第 29～34 章（含四条红线与多模型难例剖析） | 建议所有读者通读四条评测红线，榜单按需查阅 |
-| **Vol.6 · 选修扩展卷（Ch35–Ch37）** | 连续与扩散声学生成模型、音乐音效与指令分离、空间声场阵列与具身音视频交互 | 卷六第 35～37 章（专题选修） | 全卷均为专题选修，首遍阅读可直接跳过 |
-| **Vol.7 · 习题册与参考附录卷** | 分章独立习题全解、系统设计大题、全局符号轴序表（附录 A）、排障树（附录 B）与高阶证明（附录 C） | [附录 A](21_appendix-symbols-math.md) · [附录 B](22_appendix-guide.md) · [附录 C](23_appendix-advanced-math.md) · [`exercises/`](../exercises/) | 作为工具书随查随练，不需要从头通读 |
-| **Vol.8 · 源码手册与实战营卷** | `HB-00`–`HB-07` 源码解读、多卡训练配置、复现指南与零 GPU 分级实战营 | [`HB-00`–`HB-07`](../codes/chapters/ch00/research/README.md) · [`workshops/`](../workshops/README.md) | 准备落地代码或复现项目时按模块精读 |
+| **Vol.2 · 理解、副语言与主干卷（Ch10–Ch16）** | 通用音频理解、情绪反讽副语言、全模态多流主干架构、声学推理与机理可解释性 | [第 10 章](10_general-audio-sed-music-lalm.md) · [第 11 章](11_paralinguistics-emotion-asa.md) · [第 12 章](12_omni-backbone-tmrope-deltanet.md) · [第 13 章](13_omni-thinker-architectures-part1.md) · [第 14 章](14_omni-thinker-architectures-part2.md) · [第 15 章](15_acoustic-reasoning-long-memory.md) · [第 16 章](16_mechanistic-interp-audiosae-steer.md) | 纯传统识别或合成研发可先略过可解释性小节 |
+| **Vol.3 · 语音输出、双工与服务卷（Ch17–Ch22）** | 流式语音输出与编解码、全双工实时打断、语音智能体工程与低延迟流式部署量化 | [第 17 章](17_pluggable-speech-output-codecs.md) · [第 18 章](18_full-duplex-16step-webrtc-svad.md) · [第 19 章](19_full-duplex-parallel-tdm-continuous.md) · [第 20 章](20_full-duplex-bypass-ssm-frontiers.md) · [第 21 章](21_voice-agents-frameworks-edge-cases.md) · [第 22 章](22_streaming-serving-quant-rollback.md) | 离线音频分析读者可按需跳过双工与在线服务 |
+| **Vol.4 · 预训练、微调与安全卷（Ch23–Ch28）** | 大规模音频数据治理、多模态预训练、监督微调、偏好与在线强化学习对齐、水印安全合规 | [第 23 章](23_data-pipelines-omni-pretraining.md) · [第 24 章](24_multimodal-sft-offline-preference.md) · [第 25 章](25_audio-online-rl-optimizers.md) · [第 26 章](26_audio-online-rl-domains.md) · [第 27 章](27_audio-llm-safety-guardrails.md) · [第 28 章](28_forgery-localization-watermarks.md) | 仅调接口做应用的工程师可跳过训练章节 |
+| **Vol.5 · 语料、基准与评测卷（Ch29–Ch34）** | 音频语料体系、四条评测红线、定量基准剖析与跨模型难例签收流程 | [第 29 章](29_corpora-asr-dialects-speaker.md) · [第 30 章](30_corpora-understanding-annotations.md) · [第 31 章](31_eval-principles-anti-shortcuts.md) · [第 32 章](32_benchmarks-tracks-1-2-cases.md) · [第 33 章](33_benchmarks-tracks-3-5-cases.md) · [第 34 章](34_benchmarks-tracks-6-7-hardcases.md) | 建议所有读者通读四条评测红线，榜单按需查阅 |
+| **Vol.6 · 选修扩展卷（Ch35–Ch37）** | 连续与扩散声学生成模型、音乐音效与指令分离、空间声场阵列与具身音视频交互 | [第 35 章](35_elective-modern-acoustic-generation.md) · [第 36 章](36_elective-music-sfx-av-separation.md) · [第 37 章](37_elective-spatial-arrays-avatars-embodied.md) | 全卷均为专题选修，首遍阅读可直接跳过 |
+| **Vol.7 · 习题册与参考附录卷** | 38 册分章独立习题全解、16 道系统设计大题、全局符号轴序表（附录 A）、排障树（附录 B）与高阶证明（附录 C） | [附录 A](38_appendix-symbols-math.md) · [附录 B](39_appendix-triage-and-review.md) · [附录 C](40_appendix-advanced-math.md) · [38 册题解](../exercises/README.md) · [16 道 CAP](../exercises/capstones.md#cap-01) | 作为工具书随查随练，不需要从头通读 |
+| **Vol.8 · 源码手册与实战营卷** | 8 册源码手册（`HB-00`–`HB-07`）、多卡训练配置、复现指南与 5 营零 GPU 实战营 | [HB-00](../codes/chapters/ch00/research/README.md) · [HB-01](../codes/chapters/ch00/research/01_codecs_and_tokenizers.md#sec-1) · [HB-02](../codes/chapters/ch00/research/02_asr_tts_and_omni_models.md#sec-1) · [HB-03](../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md#sec-1) · [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-1) · [HB-05](../codes/chapters/ch00/research/05_exercises_audio_and_labs.md#sec-1) · [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-0) · [HB-07](../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-1) · [5 营实战](../workshops/README.md) | 准备落地代码或复现项目时按模块精读 |
 | **Layer-4 · 活体生态与网站延伸** | 季度商业定价与自建成本曲线、API 退市日历、季度选型红绿灯及跨学科延伸专题 | [`ecosystem/`](../ecosystem/README.md) · [`docs/extensions/`](../docs/extensions/README.md) | 仅在线与仓库维护，不编入印刷分卷，决策前现查 |
 
 ---
@@ -79,11 +79,11 @@
 
 ### 路径一（Track 1）：零基础与实时语音助手构建路径（目标：4 周做出可听实时助手）
 
-前 4 小时顺读 **Vol.0 全部 4 篇轻章**（`00_overview` → `00a` → `00b` → `00c`）打通听觉直觉与排障；接着按主线读 **Vol.1**（[第 1～3 章](01_problem-definition.md)前端门控与[第 6～8 章](06_streaming-asr-core-algorithms.md)流式听写）、**Vol.2**（多流理解与主干骨架）、**Vol.3**（流式发声、全双工打断、语音智能体与低延迟部署）及 **Vol.5**（四条评测红线），最后在 **Vol.8** 跑通语音智能体轻量实战营。**可跳过**：**Vol.4**（预训练与强化学习对齐）、**Vol.6**（前沿选修）、正文 `[★★]` 进阶节与 **Vol.7** [附录 C](23_appendix-advanced-math.md)。
+前 4 小时顺读 **Vol.0 全部 4 篇轻章**（`00_overview` → `00a` → `00b` → `00c`）打通听觉直觉与排障；接着按主线读 **Vol.1**（[第 1～3 章](01_problem-definition.md)前端门控与[第 6～8 章](06_streaming-asr-core-algorithms.md)流式听写）、**Vol.2**（[第 10～14 章](10_general-audio-sed-music-lalm.md)多流理解与主干骨架）、**Vol.3**（[第 17～22 章](17_pluggable-speech-output-codecs.md)流式发声、全双工打断、语音智能体与低延迟部署）及 **Vol.5**（[第 31 章](31_eval-principles-anti-shortcuts.md)四条评测红线），最后在 **Vol.8** 跑通语音智能体轻量实战营。**可跳过**：**Vol.4**（预训练与强化学习对齐）、**Vol.6**（前沿选修）、正文 `[★★]` 进阶节与 **Vol.7** [附录 C](40_appendix-advanced-math.md)。
 
 ### 路径二（Track 2）：微调、数据、评测与选型路径（目标：1～2 周定方案并落地数据与微调）
 
-精读 **Vol.0** 的[导读](00_overview.md)、[`00a` 显存账](00a_quickstart.md)与 [`00c` 接口、路线和度量尺](00c_audio-llm-interfaces-metrics.md)；随后聚焦 **Vol.1** 关键增量（[第 1 章](01_problem-definition.md)、[第 4 章](04_continuous-audio-encoders-alignment.md)编码器对齐与[第 8～9 章](08_asr-engineering-alignment-and-st.md)工程排障与分离）、**Vol.4**（音频数据治理、轻量参数微调、在线对齐与安全合规）和 **Vol.5**（四条评测红线与基准剖析），再对照 **Layer-4** [`pricing-and-tco.md`](../ecosystem/pricing-and-tco.md)、[`quarterly-selection.md`](../ecosystem/quarterly-selection.md) 与 [`sunset-calendar.md`](../ecosystem/sunset-calendar.md) 核算成本与接口退市时间。**可跳过**：`00b` 基础读写入门、**Vol.6** 选修专题与[附录 C](23_appendix-advanced-math.md)。
+精读 **Vol.0** 的[导读](00_overview.md)、[`00a` 显存账](00a_quickstart.md)与 [`00c` 接口、路线和度量尺](00c_audio-llm-interfaces-metrics.md)；随后聚焦 **Vol.1** 关键增量（[第 1 章](01_problem-definition.md)、[第 4 章](04_continuous-audio-encoders-alignment.md)编码器对齐与[第 8～9 章](08_asr-engineering-alignment-and-st.md)工程排障与分离）、**Vol.4**（[第 23～28 章](23_data-pipelines-omni-pretraining.md)音频数据治理、轻量参数微调、在线对齐与安全合规）和 **Vol.5**（[第 29～34 章](29_corpora-asr-dialects-speaker.md)四条评测红线与基准剖析），再对照 **Layer-4** [`pricing-and-tco.md`](../ecosystem/pricing-and-tco.md)、[`quarterly-selection.md`](../ecosystem/quarterly-selection.md) 与 [`sunset-calendar.md`](../ecosystem/sunset-calendar.md) 核算成本与接口退市时间。**可跳过**：`00b` 基础读写入门、**Vol.6** 选修专题与[附录 C](40_appendix-advanced-math.md)。
 
 ### 路径三（Track 3）：全栈算法研究与复现路径（目标：2～4 周补齐音频与全模态全栈）
 

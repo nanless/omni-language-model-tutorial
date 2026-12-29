@@ -31,11 +31,12 @@ class SitePublication(unittest.TestCase):
         for module in (home, home_en):
             template = (module.SOURCE / "index.html").read_text(encoding="utf-8")
             self.assertIn("#course-tracks", template)
+            self.assertIn('href="00_overview.html"', template)
             module.validate_fragment_links(template)
+            mutated = template.replace('href="00_overview.html"', 'href="00_overview.html#sec-0-6"', 1)
+            self.assertNotEqual(mutated, template)
             with self.assertRaisesRegex(ValueError, "sec-0-6"):
-                module.validate_fragment_links(
-                    template.replace('href="00_math-foundations.html"', 'href="00_math-foundations.html#sec-0-6"', 1)
-                )
+                module.validate_fragment_links(mutated)
 
     def test_bundle_stays_within_upload(self):
         with TemporaryDirectory() as tmp:
@@ -65,7 +66,7 @@ class SitePublication(unittest.TestCase):
         active = spec["active_redirects"]
         in_page = spec["in_page_fragment_redirects"]
         self.assertEqual(build_site.LEGACY_HTML_REDIRECTS, active_legacy_html_redirects())
-        self.assertEqual(len(build_site.LEGACY_HTML_REDIRECTS), 28)
+        self.assertEqual(len(build_site.LEGACY_HTML_REDIRECTS), 73)
         target_anchors: dict[str, set[str]] = {}
         for entry in active.values():
             target_anchors.setdefault(entry["default"], set())
@@ -93,19 +94,19 @@ class SitePublication(unittest.TestCase):
                     extra_js = render_in_page_fragment_redirect_script(target_html, in_page) if target_html in in_page else ""
                     (root / site / target_html).write_text(f"<h1>Lesson</h1>{anchor_tags}{extra_js}", encoding="utf-8")
             self.assertGreater(stage_pages.check_bundle(root), 0)
-            probe_old = "10a_data-engineering-and-multimodal-pretraining.html"
+            probe_old = "ex03_neural-codecs-tokenizers.html"
             other_old = "18_multilingual-clinical-bioacoustics.html"
             for site in ("site", "site_en"):
                 with self.subTest(site=site):
                     old = root / site / probe_old
                     original = old.read_bytes()
                     old.unlink()
-                    with self.assertRaisesRegex(ValueError, f"Missing legacy redirect: {site}/10a_"):
+                    with self.assertRaisesRegex(ValueError, f"Missing legacy redirect: {site}/ex03_"):
                         stage_pages.check_bundle(root)
                     # The wrong chapter exists, so simple href checks still succeed.
                     old.write_bytes((root / site / other_old).read_bytes())
                     self.assertGreater(stage_pages.check_links(root), 0)
-                    with self.assertRaisesRegex(ValueError, f"Incorrect legacy redirect: {site}/10a_"):
+                    with self.assertRaisesRegex(ValueError, f"Incorrect legacy redirect: {site}/ex03_"):
                         stage_pages.check_bundle(root)
                     old.write_bytes(original)
                     # Removing a mapped DOM anchor on target_html must also fail check_bundle.
@@ -255,10 +256,18 @@ class PrintPublication(unittest.TestCase):
                             (build_site.ROOT / directory / t_html).read_text(encoding="utf-8")
                         )
                     self.assertIn(t_anchor, dom_cache[key], f"{directory}/{t_html} missing #{t_anchor} (from {old})")
-        data_sec = chapter_section_prefix(chapter_by_code_pkg("ch09"))
-        m = build_site.legacy_fragments("10a_data-engineering-and-multimodal-pretraining.html")
-        self.assertEqual(m["sec-10a-1"], f"sec-{data_sec}-1")
-        self.assertNotIn("sec-10a-999", m)
+        data_html = chapter_by_code_pkg("ch09")["file"].replace(".md", ".html")
+        self.assertEqual(
+            spec["active_redirects"]["10a_data-engineering-and-multimodal-pretraining.html"]["default"],
+            data_html,
+        )
+        m_ex03 = build_site.legacy_fragments("ex03_neural-codecs-tokenizers.html")
+        self.assertEqual(m_ex03["e03-01"], "e17-01")
+        self.assertEqual(m_ex03["cap-03"], "capstones.html#cap-06")
+        self.assertNotIn("e03-999", m_ex03)
+        m_ch16 = build_site.legacy_fragments("16_safety-watermarking-privacy.html")
+        self.assertEqual(m_ch16["e16-01"], "ex27_audio-llm-safety-guardrails.html#e27-01")
+        self.assertNotIn("e16-999", m_ch16)
 
 
 class ComparisonTests(unittest.TestCase):

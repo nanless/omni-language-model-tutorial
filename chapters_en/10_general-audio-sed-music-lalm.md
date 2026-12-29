@@ -158,6 +158,8 @@ Sound Event Detection (SED) outputs a frame-level probability trajectory $p_{t,c
 
 When training data supplies only clip-level multi-label ground truth $y_c \in \{0, 1\}$, weakly supervised SED becomes **Multiple Instance Learning (MIL)**. Each clip is a "bag" and its $T$ frames are "instances." If $y_c = 0$, every frame should approach `0`. If $y_c = 1$, at least one contiguous span truly contains class $c$ while surrounding background frames should stay `0`. Everything hinges on the **temporal pooling operator $\hat{y}_c = \mathcal{P}(p_{1,c}, \dots, p_{T,c})$**, because its backward gradient distribution determines whether the network learns sharp event boundaries.
 
+Lower your volume first and audition the bundled polyphonic multi-label clip [ch07_scene_rain_plus_chime.wav](../codes/chapters/ch07/audio/ch07_scene_rain_plus_chime.wav) (`16 kHz` WAV, `2.40 s`, `-19.64 dBFS` RMS, shared export gain `0.55`). Steady broadband rainfall overlaps Bach piano chords continuously, illustrating why clip-level co-occurrence tags cannot substitute for frame-level boundaries.
+
 <a name="sec-10-2-2"></a>
 
 ### 10.2.2 Four Temporal Pooling Operators and Gradient Focusing
@@ -180,6 +182,7 @@ Here, $p_{t,c} \in [0, 1]$ is frame-$t$ probability for class $c$, $T$ is total 
 > **Quick Mental Check: Why Linear Softmax Localizes Better Than Mean Pooling**
 >
 > Consider a 4-frame clip with two candidate frame predictions for class $c$: smeared Group A `[0.5, 0.5, 0.0, 0.0]` and sharp Group B `[0.8, 0.2, 0.0, 0.0]`.
+>
 > - **Mean pooling**: Group A scores $(0.5 + 0.5)/4 = \mathbf{0.25}$ and Group B scores $(0.8 + 0.2)/4 = \mathbf{0.25}$. Both clips look identical, and every frame—including the `0.0` silence frames—receives the exact same positive gradient $1/4$.
 > - **Linear Softmax pooling**: Group A gives $(0.25 + 0.25) / 1.0 = \mathbf{0.50}$, while Group B gives $(0.64 + 0.04) / 1.0 = \mathbf{0.68}$—a `+0.18` lead for the sharper peak. Better yet, the partial derivative on the `p = 0.8` frame scales with $2p - \hat{y} = 1.6 - 0.68 = +0.92$, while the derivative on the `p = 0.0` silent frame is $0 - 0.68 = -0.68$, actively pushing silent background frames down to carve clean boundaries.
 
@@ -235,6 +238,7 @@ DCASE standardizes two complementary evaluation operating points:
 > **15-Second Counterexample: How Frame `mAP` Hides Fragmentation and Boundary Collapse**
 >
 > Suppose a true alarm lasts `[2.0, 4.0] s` (`2.0 s` total). Compare two flawed detectors: Model A emits four fragmented `0.3 s` bursts at `[2.1, 2.4]`, `[2.6, 2.9]`, `[3.1, 3.4]`, and `[3.6, 3.9] s`; Model B spills into surrounding silence with one wide box `[1.5, 4.5] s` (`3.0 s` total).
+>
 > - **Frame-level view**: Model A covers `1.2 s` total for `60%` frame recall and `100%` frame precision; Model B hits `100%` frame recall and `66.7%` frame precision. Both look respectable under frame metrics.
 > - **`PSDS1` view ($\rho_{\mathrm{DTC}} = 0.7,\ \rho_{\mathrm{GTC}} = 0.7$)**: First, Model A's four fragments cover only `1.2 / 2.0 = 0.60 < 0.70` of the true span, failing GTC for **0 TP (total miss)**. Second, Model B's `3.0 s` box achieves only `2.0 / 3.0 = 0.667 < 0.70` purity, failing DTC right away for **1 FP and 0 TP**. Both models score identically zero under `PSDS1`.
 
@@ -330,6 +334,8 @@ $$
 $$
 
 Here, $\mathbf{a}_{A\to B}[t]$ and $\mathbf{a}_{B\to A}[t]$ are frame-$t$ encoder states for the forward and reversed clips across $T$ frames. **10-second integer check**: let Clip 1 emit `(2, 0)` then `(0, 2)`, and let Clip 2 emit `(0, 2)` then `(2, 0)`. Global mean pooling maps both clips to **`(1, 1)`** with exact cosine **`1.0`**, so no text query can tell cause from effect. Preserving temporal order as flattened sequences `(2, 0, 0, 2)` and `(0, 2, 2, 0)` drops their dot product to **`0`**—completely orthogonal. That is why causal audio QA cannot rely on one pooled `CLAP` vector and must feed order-preserving frame sequences into a language model.
+
+Lower your volume first and audition the bundled temporal-order pair [ch07_temporal_order_ab_vs_ba.wav](../codes/chapters/ch07/audio/ch07_temporal_order_ab_vs_ba.wav) (`16 kHz` WAV, `2.40 s`, `-18.28 dBFS` RMS, shared export gain `0.55`). Its first half plays male-then-female speech (`A → B`) and its second half flips to female-then-male (`B → A`), making the order unmistakable by ear yet indistinguishable under global mean pooling.
 
 Before moving to general audio language models, however, we need to examine the acoustic domain with the strictest frequency geometry and temporal-grid demands of all: music understanding.
 

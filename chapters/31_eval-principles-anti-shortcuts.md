@@ -413,6 +413,20 @@ $$
 
 *图 31-7 归纳了声学评测中四条核心分布偏移轴（说话人个体、麦克风硬件与声道、房间混响与环境噪、录音站点与人群结构），说明为何仅靠随机切分无法检验真实泛化，必须结合三隔离划分与类内正交消除 $\mathbf{P}_\perp$ 封堵设备捷径。*
 
+**红线四声调伪影与临床/工业/生物声学跨域评测 9 段随仓试听对照（试听前请先调低音量）**：承接 §31.1.2 红线四声调探针与图 31-7 的四条域偏移轴，下表集中挂载 `codes/chapters/ch19/audio/` 中 `9` 段 `16 kHz / 2.56 s` 随仓对照音频，每组内部保持显式共享导出增益；其中两段呼吸音仅作声学机理教学演示，不作临床诊断依据，更多跨学科理论背景见网站延伸专题。
+
+| 探针类别 | 随仓音频与共享增益组 | 声学特征与评测防捷径要点 |
+|---|---|---|
+| 声调伪影（红线四） | [ch19_mandarin_4tones_clean.wav](../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav)（`tonal_f0_collapse`，增益 `0.563`） | 真实声道滤出普通话四声 `/ma/`（55/35/214/51），作为声调与基频 $f_0$ 基准锚点 |
+| 声调伪影（红线四） | [ch19_mandarin_4tones_collapsed.wav](../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav)（同组共享增益 `0.563`） | 粗语义量化将四声基频压平至恒定 `~192 Hz`；单看拼音或宽带指标易漏检声调塌平 |
+| 临床语音（口吃阻塞） | [ch19_stutter_block_prolong.wav](../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav)（`accessibility_atypical`，增益 `1.095`） | 含 `0.46～1.71 s` 长达 `1.25 s` 静音声门阻塞（`-54.1 dBFS`）与拖长音；默认短窗 VAD 极易误切句末 |
+| 临床语音（构音障碍） | [ch19_dysarthric_slurred.wav](../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav)（同组共享增益 `1.095`） | 语速放慢 `1.55×`、共振峰向央元音集中且带轻微震颤；仅测流利成人集易掩盖长尾失效 |
+| 临床呼吸（干咳爆破） | [ch19_respiratory_dry_cough.wav](../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav)（`clinical_respiratory`，增益 `0.917`） | `0.14/0.90/1.66 s` 三记宽带短爆破（超额峰度 `33.25`，谱平坦度 `0.454`）；须与采集设备底噪严格隔离 |
+| 临床呼吸（哮鸣窄带） | [ch19_respiratory_wheeze.wav](../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav)（同组共享增益 `0.917`） | 连续 `~450 Hz` 单音调气道振荡（超额峰度 `-0.45`，音调峰谷比 `75.7 dB`）；易遭降噪误伤或设备频响混杂 |
+| 工业轴承（健康基线） | [ch19_bearing_healthy.wav](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav)（`industrial_bearing`，增益 `1.037`） | CWRU SKF 6205 健康轴承真声（`97.mat`）：稳态旋转，`107.3 Hz` 外圈通过频率 `BPFO` 包络 SNR 仅 `8.0 dB` |
+| 工业轴承（外圈故障） | [ch19_bearing_fault_bpfo.wav](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav)（同组共享增益 `1.037`） | CWRU 外圈故障真声（`135.mat`）：`107.3 Hz` `BPFO` 包络 SNR 升至 `52.0 dB`（峰度 `3.70`）；常规语音梅尔前端易误判 |
+| 生物声学（高频鸣禽） | [ch19_birdsong_fm_chirp.wav](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav)（`bioacoustic_highfreq`，增益 `1.000`） | 野生夜莺近场真声：`90.0%` 能量位于 `4 kHz` 以上高频调频带；低采窄带语音前端会导致严重频带截断 |
+
 <a name="sec-31-4-2"></a>
 
 ### 31.4.2 `AR-01`～`AR-08` 八大反捷径工程铁律
@@ -583,7 +597,7 @@ def check_release_gate(base: dict, cand: dict) -> tuple[bool, list[str]]:
     return (len(reasons) == 0), reasons
 ```
 
-当团队在私有业务 MVP 之外需要横向对齐公开社区榜单时，建议直接采用两套分工明确的开源容器化评测引擎，避免重复造轮子引入口径漂移（一键复现命令与 30 条暗坑详单归口实战手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)）：
+当团队在私有业务 MVP 之外需要横向对齐公开社区榜单时，建议直接采用两套分工明确的开源容器化评测引擎，避免重复造轮子引入口径漂移（一键复现命令与 30 条暗坑详单归口实战手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1-3)）：
 
 ![图 31-9（31-SVG-3）：全模态音频评测统一门禁、四层许可与容器化回归闭环架构](../figures/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
 
@@ -673,4 +687,4 @@ def check_release_gate(base: dict, cand: dict) -> tuple[bool, list[str]]:
 1. **声学客观质量与响度国际标准**：Le Roux, J. et al. (2019). *SDR — Half-Baked or Well Done?* (ICASSP 2019); Taal, C. H. et al. (2011). *An Algorithm for Intelligibility Prediction of Time-Frequency Weighted Noisy Speech (STOI)* (IEEE TASLP); ITU-R BS.1770-4 (*Algorithms to Measure Audio Programme Loudness*) & ITU-R BS.1534-3 (*MUSHRA*).
 2. **分布距离、代理指标与盲听统计**：Kilgour, K. et al. (2019). *Fréchet Audio Distance* (`arXiv:1812.08466`); Gui, A. et al. (2024). *Adapting Fréchet Audio Distance for Generative Music Evaluation (`fadtk`)* (`arXiv:2311.01616`); Minixhofer, C. et al. (2025). *TTSDS2* (`arXiv:2506.19441`); Bisani, M. & Ney, H. (2004). *Bootstrap Estimates for Confidence Intervals in ASR Performance Evaluation* (ICASSP).
 3. **自动裁判偏置、反捷径与设备去混杂**：Manakul, P. et al. (2025). *AudioJudge* (`arXiv:2507.12705`); *LALM-as-a-Judge* (`arXiv:2602.04796`); Xiong, J. et al. (2026). *DEAF* (`arXiv:2603.18048`); Yang, C.-K. et al. (2025). *SAKURA* (`arXiv:2505.13237`); Coppock, H. et al. (2024). *Audio-based COVID-19 detection confounding audit* (Nature Machine Intelligence); Geng, M. et al. (2026). *Qwen2-Audio Quantization* (`arXiv:2609.26823`).
-4. **统一评测容器与可复现工具链**：Shi, J. et al. (2024). *VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music* (`arXiv:2412.17667`); 完整公开基准与许可锁表统一归档于 `schema/datasets_benchmarks_ssot.json` 与实战手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md).
+4. **统一评测容器与可复现工具链**：Shi, J. et al. (2024). *VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music* (`arXiv:2412.17667`); 完整公开基准与许可锁表统一归档于 `schema/datasets_benchmarks_ssot.json` 与实战手册 [`HB-06`](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-1).

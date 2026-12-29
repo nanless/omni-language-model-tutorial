@@ -301,6 +301,13 @@ Here $\phi_m = 2\pi m / N$ is the circular phase of sample $m$ inside the period
 
 Running `run_demo()` in [`codes/kernels/g01_stft_cola_ola.py`](../codes/kernels/g01_stft_cola_ola.py) verifies this directly: at 75% overlap (**`N = 16, H = 4`**), the periodic window (`periodic=True`) holds steady-state $W_2[n]$ locked at **`1.500000`** (ripple $< 10^{-12}$, `2 ulp`). Switching to a symmetric window (`periodic=False`) causes steady-state $W_2[n]$ to oscillate between **`1.4026`** (exact `1.402627`) and **`1.4099`** (exact `1.409873`), leaving a nonzero ripple of **`0.007246`** that violates strict COLA (at `N = 4, H = 1`, the symmetric mean drops further to `1.125`). With the periodic window, `g01` WOLA round-trip reconstruction at both `N = 16, H = 4` and `N = 256, H = 64` keeps max absolute error at float64 machine precision ($< 10^{-12}$, `2 ulp`).
 
+Lower your volume first and compare the bundled `16 kHz` clean Mandarin female reference against its Hann-window STFT-to-iSTFT COLA reconstruction under shared export gain `0.6` to verify click-free round-trip transparency:
+
+| Bundled Audio Track (`16 kHz` WAV, Shared Gain `0.6`) | Duration | RMS / Peak (dBFS) | Listening Focus |
+|---|---:|---:|---|
+| [ch02_vowel_clean.wav](../codes/chapters/ch02/audio/ch02_vowel_clean.wav) | `2.02 s` | `-22.71` / `-6.60` | Clean real Mandarin female speech anchor (`zh_female_clean.wav`) |
+| [ch02_stft_cola_recon.wav](../codes/chapters/ch02/audio/ch02_stft_cola_recon.wav) | `2.02 s` | `-22.71` / `-6.60` | Hann-window STFT-to-iSTFT reconstruction, bit-identical and click-free |
+
 <details>
 <summary>Proof (T3 Poisson Summation): Necessary and Sufficient Frequency Condition for Squared COLA</summary>
 
@@ -327,6 +334,8 @@ Human hearing is nonlinear in both frequency and loudness: we resolve `100 → 2
 ### 2.4.1 Dual Irreversibility and HTK versus Slaney Scale Definitions
 
 Remember one physical fact about Log-Mel features: they are a **doubly irreversible one-way street**. Squaring magnitude $\lvert X[k, \ell] \rvert^2$ discards all phase, and multiplying by a wide matrix $\mathbf{W}_{\mathrm{mel}}$ collapses hundreds of FFT bins into `80` or `128` channels—an underdetermined system. For a tiny $2 \times 5$ matrix $\mathbf{W}_{\mathrm{mel}} = \begin{bmatrix} 0 & 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 1 & 0 \end{bmatrix}$, a normal power slice $\mathbf{p} = [0, 3, 5, 5, 2]^\top$ and one corrupted by a loud `99` whistle $\mathbf{p}' = [0, 3, 2, 8, 99]^\top$ produce the exact same output **`[3, 10]`**. Recovering audio from Mel features therefore requires a neural vocoder (Vol.2 Ch.12 / Vol.3 Ch.17) to hallucinate plausible phase and fine spectrum. Also remember: Mel projection compresses frequency only, leaving frame rate $f_s / H$ untouched.
+
+Lower your volume first and compare two bundled Mel pseudo-inverse reconstructions exported at shared gain `0.6`: the 40-band HTK Mel pseudo-inverse with Griffin-Lim phase recovery ([ch02_mel_40bin_inv.wav](../codes/chapters/ch02/audio/ch02_mel_40bin_inv.wav)) preserves core vowel structure and intelligibility, whereas the coarse 8-band counterexample ([ch02_mel_8bin_coarse.wav](../codes/chapters/ch02/audio/ch02_mel_8bin_coarse.wav)) severely smears formants and harmonics across overly wide bands.
 
 ![Figure 2: Periodic Hann squared NOLA vs. 75% COLA envelope, 40-channel HTK Mel filterbank, and log-Mel spectrogram](../figures_en/fig02_ch00_stft_cola_mel.png)
 
@@ -380,6 +389,10 @@ Applying [`codes/kernels/g02_mel_filterbank_diag.py`](../codes/kernels/g02_mel_f
 Two engineering lessons stand out immediately. First, at `N_fft = 400` ($\Delta f = 40\ \mathrm{Hz}$), HTK's logarithmic low end squeezes Band 0 down to **`27.89 Hz < 40 Hz`**, knocking out **`4` dead bands at `[0, 3, 6, 13]`**; Slaney's linear low end widens Band 0 to **`46.77 Hz > 40 Hz`**, achieving **`0` dead bands**.
 
 Second, even zero-padding HTK to `N_fft = 1024` eliminates dead bands without fixing spectral tilt: unit-peak weights ($\gamma_m = 1$) ignore widening high-frequency bases, leaving a **`9.09×` (`+9.5868 dB`, about `+9.59 dB`)** continuous area ratio between top and bottom octiles and imposing a `+8.24 dB` to `+9.28 dB` high-frequency tilt on flat white noise. Slaney equal-area normalization zeros out continuous tilt to **`0.00 dB`**, explaining why Whisper and modern pipelines lock both training and C++/ONNX inference strictly to Slaney Mel filters.
+
+![Figure 9: HTK versus Slaney Mel frequency warp comparison and 40-band equal-peak versus equal-area white-noise gain tilt](../figures_en/fig09_ch02_htk_vs_slaney_mel.png)
+
+Figure 9 quantifies both conventions on a 40-band Mel filterbank: the left panel marks Slaney's `1.0 kHz` linear-to-log breakpoint, while the right panel shows that mixing equal-peak HTK with equal-area Slaney injects a `10.76 dB` high-frequency white-noise gain tilt at Band 39 (`10.86 dB` vs. `0.10 dB`).
 
 <a name="sec-2-4-3"></a>
 
@@ -585,7 +598,11 @@ Here $l$ indexes layers, $p_l^{\mathrm{left}}$ is causal left padding (equivalen
 
 ![Figure 3: Multi-stage convolutional receptive field and stride scaling across seven audio front-ends](../figures_en/fig03_ch00_conv_rf_scaling.png)
 
-Figures 145 and 3 highlight a crucial streaming distinction: **historical receptive field is not streaming wait latency**. Strictly causal convolutions look backward using tiny ring buffers, so Mimi's `178.3 ms` history adds zero future wait; minimum framing latency is governed solely by total stride: $1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$. Downstream causal scaled dot-product attention, GQA reuse, and 1D/3D RoPE / TMRoPE are detailed in [Appendix A](21_appendix-symbols-math.md) and Vol.2 Ch.12–13.
+Figures 145 and 3 highlight a crucial streaming distinction: **historical receptive field is not streaming wait latency**. Strictly causal convolutions look backward using tiny ring buffers, so Mimi's `178.3 ms` history adds zero future wait; minimum framing latency is governed solely by total stride: $1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$. Lower your volume first and compare the bundled shared-gain (`0.6`) temporal stride pair—`50 Hz` (`20 ms` hop) block-average reconstruction ([ch02_stride_50hz.wav](../codes/chapters/ch02/audio/ch02_stride_50hz.wav)) versus the coarse `12.5 Hz` (`80 ms` hop) counterexample ([ch02_stride_12hz.wav](../codes/chapters/ch02/audio/ch02_stride_12hz.wav))—to hear how wide temporal strides smear consonant onsets and transients. Downstream causal scaled dot-product attention, GQA reuse, and 1D/3D RoPE / TMRoPE are detailed in [Appendix A](38_appendix-symbols-math.md) and Vol.2 Ch.12–13.
+
+![Figure 90: Causal self-attention masking, grouped-query attention (GQA), and incremental KV-cache reuse](../figures_en/fig90_concept_causal_gqa.png)
+
+Figure 90 previews the decoder primitives downstream of the causal convolutional stem: a lower-triangular causal mask blocks future frames on the left, grouped-query sharing compresses KV memory by `4×` (eight query heads sharing two KV groups) in the middle, and incremental KV-cache reuse cuts per-step decoding from $O(t^2)$ to $O(t)$ on the right.
 
 ---
 
@@ -607,6 +624,10 @@ We have traced sound across its entire pre-neural journey: digital packaging, ha
 | [`g04_pitch_yin_cmndf.py`](../codes/kernels/g04_pitch_yin_cmndf.py) | YIN pitch $f_0$ and bounded CMNDF trough search | `125 Hz` error `0.0047 Hz`, `200 Hz` error `0.0130 Hz` (lag denoted $k_{\mathrm{lag}}$) | Tonal octave jumps and unvoiced loop overruns |
 | [`g05_cepstrum_lpc_mfcc.py`](../codes/kernels/g05_cepstrum_lpc_mfcc.py) | Real cepstrum, Levinson–Durbin LPC, orthogonal MFCC | AR(1) `r=[4,2]` gives `a1=-0.5, E1=3.0`; `13×40` DCT-II orthogonality error $< 10^{-12}$ (`5 ulp`) | Classical feature scale drift and unstable all-pole filters |
 | `omni_lab.py toy 01 / 03` | Aliasing foldback, window uncertainty, Mandarin tone flattening | `4×` raw decimation artifacts; flattened $f_0$ loses lexical tones | Slicing-based downsampling and low-bitrate tonal collapse |
+
+![Figure 88: Nine-volume hardcover learning roadmap and Thinker-First main track](../figures_en/fig88_concept_gate_roadmap.png)
+
+Figure 88 places this acoustic front-end chapter within the nine-volume layout and charts three reader tracks—foundational learners, algorithm researchers, and real-time voice engineers—into perception, the Thinker backbone, duplex systems, and hands-on workshops.
 
 <a id="sec-2-7-2"></a>
 <a name="sec-2-7-2"></a>

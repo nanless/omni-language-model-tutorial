@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html" class="active">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+<ul class="toc-sub">
+<li><a href="#sec-1">1. Sampling Rate, Bit Depth, and Hard Clipping</a></li>
+<li><a href="#h3-sampling-rate-and-the-nyquist-limit">Sampling Rate and the Nyquist Limit</a></li>
+<li><a href="#h3-bit-depth-quantization-noise-and-har">Bit Depth, Quantization Noise, and Hard Clipping</a></li>
+<li><a href="#sec-2">2. Audio I/O Conventions and the Shape Trap</a></li>
+<li><a href="#sec-3">3. dBFS and SNR Loudness Intuition: Why Audio Comparisons Need Shared Gain</a></li>
+<li><a href="#sec-4">4. Twelve Real-Source Listening Contrasts</a></li>
+<li><a href="#h3-four-focused-a-b-listening-drills">Four Focused A/B Listening Drills</a></li>
+<li><a href="#sec-5">5. Spectrogram Reading and Four Visual Fingerprints</a></li>
+<li><a href="#h3-interactive-check-sim-01-and-toy-01-">Interactive Check: Sim-01 and toy 01 --break</a></li>
+<li><a href="#sec-6">6. One-Page Reference: Six Common Audio Failure Checks</a></li>
+<li><a href="#h3-runnable-18-line-pre-flight-audit-sc">Runnable 18-Line Pre-Flight Audit Script</a></li>
+</ul>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/00b_sound-io-and-spectrograms.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</span>
+      <span class="lang-pill">
+        <a href="../site/00b_sound-io-and-spectrograms.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</h1>
+<blockquote>
+<p><strong>Reading Pace</strong>: 25 min close reading · 10 min listening (<code>12</code> real-source clips) · 10 min interactive check</p>
+<p><strong>Zero-Complex-Math Promise</strong>: This chapter uses zero complex exponentials and zero Fourier integrals. Every concept rests on physical intuition, clean Python array habits, and visual spectrogram cues. Formal time-frequency and resampling derivations wait on demand in <code>Vol.1 Ch02</code>.</p>
+</blockquote>
+<p>Half of the bugs that ruin speech-AI prototypes never happen inside the neural network at all. They happen in the ten lines of code that read a <code>.wav</code> or <code>.ogg</code> file off disk, reshape its channel axis, resample its clock, or scale its amplitude. Feeding <code>48 kHz</code> audio into a <code>16 kHz</code> model turns speech into slow-motion distortion; handing an <code>(N, C)</code> array to a <code>(C, N)</code> loader silently scrambles stereo channels; leaving <code>int16</code> unscaled blows activations into <code>NaN</code>.</p>
+<p>This chapter builds three habits you can use immediately: first, understand sampling rate, bit depth, <code>dBFS</code>, <code>SNR</code>, and <code>(N, C)</code> vs. <code>(C, N)</code> arrays without confusion; second, train your ears on twelve gain-matched real-source contrasts; third, recognize four visual fingerprints on any speech spectrogram and keep a one-page six-point checklist beside your editor.</p>
+<hr />
+<h2 id="sec-1">1. Sampling Rate, Bit Depth, and Hard Clipping</h2>
+<p>Sound begins as rapid air-pressure fluctuations moving a microphone diaphragm. A microphone turns that continuous pressure wave into voltage, and an Analog-to-Digital Converter (<code>ADC</code>) freezes it into numbers along two axes: <strong>time</strong> (how many snapshots per second we record, the <strong>sampling rate</strong> $f_s$) and <strong>amplitude</strong> (how many discrete vertical levels represent each height, the <strong>bit depth</strong> $B_{\mathrm{bit}}$).</p>
+<h3 id="h3-sampling-rate-and-the-nyquist-limit">Sampling Rate and the Nyquist Limit</h3>
+<p>The sampling rate $f_s$ (in hertz, <code>Hz</code>) sets the highest sound frequency a recording can capture cleanly. Just as filming a fast-spinning ceiling fan at too low a frame rate makes the blades appear to spin backward, sampling high-frequency sound too sparsely folds that energy into false low-pitched metallic tones called <strong>aliasing</strong>. The Nyquist ceiling $f_{\mathrm{Nyq}}$ and maximum safe input frequency $f_{\max}$ obey one simple rule:</p>
+<p id="eq-0b-1" class="equation-anchor">$$
+f_{\mathrm{Nyq}} = \frac{f_s}{2}, \qquad f_{\max} \lt  f_{\mathrm{Nyq}}. \tag{0b-1}
+$$</p>
+<p>Here, $f_s$ is the sampling rate (<code>Hz</code>), $f_{\mathrm{Nyq}}$ is the highest frequency representable without ambiguity (<code>Hz</code>), and $f_{\max}$ is the highest frequency remaining in the audio after anti-aliasing low-pass filtering. Four standard sampling rates cover almost every speech and audio system. Telephony at <code>8 kHz</code> caps at <code>4 kHz</code> (words stay intelligible, yet crisp <code>/s/</code> sounds feel dull), while <code>16 kHz</code> is the workhorse standard for speech recognition (<code>8 kHz</code> ceiling preserves crisp sibilants). Higher rates of <code>24 kHz</code> power modern neural codecs and speech synthesis, and <code>48 kHz</code> carries live real-time calls, music, and studio ambience (<code>Vol.1 Ch02</code> covers resampling and hardware clock drift in depth).</p>
+<figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures_en/fig01_ch00_sampling_aliasing.png" title="Open full-size figure"><img loading="lazy" alt="Figure 1: Sampling rate, Nyquist ceiling, and high-frequency aliasing foldback" src="../figures_en/fig01_ch00_sampling_aliasing.png" /></a><figcaption>Figure 1: Sampling rate, Nyquist ceiling, and high-frequency aliasing foldback</figcaption></figure>
+<p>Always downsample using a proper anti-aliasing resampler (<code>scipy.signal.resample_poly</code>, <code>soxr</code>, or <code>torchaudio.functional.resample</code>), never plain Python slicing like <code>x[::3]</code>. Remember also that upsampling <code>8 kHz</code> telephone speech to <code>16 kHz</code> never restores missing high frequencies—it only leaves an empty black void above <code>4 kHz</code>.</p>
+<h3 id="h3-bit-depth-quantization-noise-and-har">Bit Depth, Quantization Noise, and Hard Clipping</h3>
+<p>While sampling rate governs horizontal time resolution, <strong>bit depth</strong> $B_{\mathrm{bit}}$ governs vertical amplitude resolution. Standard <code>16-bit</code> signed integers (<code>int16</code>) divide voltage into $2^{16} = 65{,}536$ steps from <code>-32,768</code> to <code>+32,767</code>; dividing by <code>32768.0</code> maps them into <code>[-1.0, +1.0]</code> floats for neural models. Each extra bit lowers ideal uniform quantization noise by about <code>6.02 dB</code>:</p>
+<p id="eq-0b-2" class="equation-anchor">$$
+\mathrm{SQNR}_{\max} \approx 6.02\,B_{\mathrm{bit}} + 1.76\ \mathrm{dB}. \tag{0b-2}
+$$</p>
+<p>Here, $\mathrm{SQNR}_{\max}$ is the theoretical full-scale signal-to-quantization-noise ceiling (<code>dB</code>), and $B_{\mathrm{bit}}$ is the bit depth per sample (<code>16</code> bits gives <code>~98.1 dB</code>, whereas <code>6</code> bits plunges to <code>~37.9 dB</code> with obvious grainy hiss). Even at <code>16-bit</code> precision, human speech still clips easily because sudden plosives like <code>/p/</code>, <code>/t/</code>, and <code>/k/</code> spike <code>9–15 dB</code> above average sentence loudness (high <strong>crest factor</strong>). Pushing recording gain too high slices those peaks flat against <code>+1.0</code> or <code>-1.0</code>, creating harsh crackling <strong>hard clipping</strong>.</p>
+<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch00_quant_clipping.svg" title="Open full-size figure"><img alt="Quantization step noise and hard-clipping flat tops" src="../figures_en/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>Quantization step noise and hard-clipping flat tops</figcaption></figure>
+<p>As shown above, too few bits add grainy sandpaper hiss during quiet tails, while excessive gain flattens wave peaks and sprays harsh noise across the spectrum. Leaving generous headroom during recording prevents both defects.</p>
+<hr />
+<h2 id="sec-2">2. Audio I/O Conventions and the Shape Trap</h2>
+<p>Major Python audio libraries disagree on three basics: <strong>axis order</strong> (<code>(N, C)</code> vs. <code>(C, N)</code>), <strong>numeric scaling</strong> (<code>int16</code> vs. <code>[-1.0, 1.0]</code> float), and <strong>silent resampling</strong>. Mixing two libraries without explicit checks is the fastest way to break a pipeline without raising a single Python exception.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Python Library / Function / Default Returned Shape)"><table>
+<thead>
+<tr>
+<th scope="col">Python Library / Function</th>
+<th scope="col">Default Returned Shape</th>
+<th scope="col">Default Dtype and Range</th>
+<th scope="col">Silent Pitfall to Catch</th>
+<th scope="col">Recommended Normalization Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>wave</code> (Python stdlib) + NumPy</td>
+<td>Interleaved <code>1D</code> bytes -&gt; <code>(N, C)</code></td>
+<td><code>int16</code> (<code>-32768..32767</code>)</td>
+<td>Forgetting <code>.reshape(-1, ch)</code> scrambles stereo timing</td>
+<td>Cast to <code>float32</code>, divide by <code>32768.0</code>, then average channels</td>
+</tr>
+<tr>
+<td><code>scipy.io.wavfile.read</code></td>
+<td><code>(N,)</code> mono, <code>(N, C)</code> multi-channel</td>
+<td>Native dtype (often <code>int16</code>)</td>
+<td>Summing two <code>int16</code> channels before casting overflows</td>
+<td>Cast to <code>float32</code> in <code>[-1, 1]</code> before mixing</td>
+</tr>
+<tr>
+<td><code>soundfile.read</code></td>
+<td><code>(N,)</code> or <code>(N, C)</code> (<code>always_2d=True</code>)</td>
+<td><code>float64</code> in <code>[-1.0, 1.0]</code></td>
+<td>Does not resample <code>48 kHz</code> files automatically</td>
+<td>Request <code>dtype="float32"</code> and assert expected <code>sr</code></td>
+</tr>
+<tr>
+<td><code>torchaudio.load</code></td>
+<td>Always <code>(C, N)</code> (channels first!)</td>
+<td><code>float32</code> in <code>[-1.0, 1.0]</code></td>
+<td>Transposed relative to <code>soundfile</code>; easy silent swap</td>
+<td>Annotate axis order and transpose explicitly via <code>.T</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Watch out for one classic stereo bug: calling <code>.reshape(2, 48000)</code> on a <code>(48000, 2)</code> interleaved array does <strong>not</strong> separate left and right channels—it jams alternating left-right samples at <code>2x</code> speed into each half with zero Python error! Always use <code>.T</code> (or <code>.swapaxes(0, 1)</code>).</p>
+<p>In zero-GPU learning, Python's built-in <code>wave</code> module plus <code>numpy</code> builds a clean defensive loader that checks bit width, prevents <code>int16</code> overflow, downmixes safely, and prints peak, loudness, and clipping rate:</p>
+<pre><code class="language-python">import wave
+import numpy as np
+
+def load_wav_checked(path: str) -&gt; tuple[np.ndarray, int]:
+    with wave.open(path, &quot;rb&quot;) as wf:
+        sr, ch, sw = wf.getframerate(), wf.getnchannels(), wf.getsampwidth()
+        raw = wf.readframes(wf.getnframes())
+    if sw != 2:
+        raise ValueError(f&quot;Expected 16-bit PCM (sampwidth=2), got sampwidth={sw}&quot;)
+    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    if ch &gt; 1:
+        x = x.reshape(-1, ch).mean(axis=1)  # Cast to float32 before averaging channels
+    peak = float(np.max(np.abs(x))) if x.size else 0.0
+    rms = float(np.sqrt(np.mean(x ** 2))) if x.size else 0.0
+    dbfs = 20.0 * np.log10(max(rms, 1e-12))
+    clip_pct = 100.0 * float(np.mean(np.abs(x) &gt;= 0.999)) if x.size else 0.0
+    print(f&quot;sr={sr}Hz, dur={len(x)/sr:.2f}s, ch={ch}-&gt;1, peak={peak:.3f}, RMS={dbfs:.1f} dBFS, clip={clip_pct:.2f}%&quot;)
+    return x, sr
+</code></pre>
+<p>Printing that one-line health summary at the entry of every preprocessing script catches over half of mysterious accuracy drops immediately. Note also that if left and right stereo channels are inverted in phase, naive averaging cancels the voice out—whenever downmixing drops energy by more than <code>6 dB</code>, keep a single clean channel instead of boosting volume.</p>
+<figure id="fig-140" class="book-figure"><a class="figure-original" href="../figures_en/fig140_concept_tensor_axis_bridge.png" title="Open full-size figure"><img loading="lazy" alt="Figure 140: Cross-library audio and feature tensor axis bridge" src="../figures_en/fig140_concept_tensor_axis_bridge.png" /></a><figcaption>Figure 140: Cross-library audio and feature tensor axis bridge</figcaption></figure>
+<p>Two more invisible defects sneak into raw recordings: <strong>DC offset</strong> (the whole waveform sits slightly above or below <code>0.0</code>, burning a bright <code>0 Hz</code> line and causing edit clicks—fix it with <code>x = x - np.mean(x)</code>) and <strong>long leading/trailing silence</strong> (wasting sequence budget and triggering silence hallucinations). Check stereo correlation, DC offset, and silence percentage with this quick 12-line helper:</p>
+<pre><code class="language-python">def extra_io_health(x_stereo_or_mono: np.ndarray, sr: int) -&gt; None:
+    if x_stereo_or_mono.ndim == 2 and x_stereo_or_mono.shape[1] == 2:
+        l_ch, r_ch = x_stereo_or_mono[:, 0], x_stereo_or_mono[:, 1]
+        corr = float(np.corrcoef(l_ch, r_ch)[0, 1]) if np.std(l_ch) &gt; 1e-8 and np.std(r_ch) &gt; 1e-8 else 0.0
+        print(f&quot;stereo corr={corr:+.2f} (check phase inversion if below -0.5)&quot;)
+        x = 0.5 * (l_ch + r_ch)
+    else:
+        x = x_stereo_or_mono.reshape(-1)
+    dc = float(np.mean(x))
+    frame_len = max(1, int(0.02 * sr))
+    n_fr = len(x) // frame_len
+    fr_rms = np.sqrt(np.mean(x[: n_fr * frame_len].reshape(n_fr, frame_len) ** 2, axis=1))
+    sil_pct = 100.0 * float(np.mean(fr_rms &lt; 10.0 ** (-45.0 / 20.0)))
+    print(f&quot;dc_offset={dc:+.4f}, silence(&lt;-45 dBFS)={sil_pct:.1f}%&quot;)
+</code></pre>
+<p>Whenever <code>abs(dc_offset) &gt; 0.01</code>, subtract the mean first; whenever <code>stereo corr &lt; -0.5</code>, pick one channel rather than summing; whenever silence exceeds <code>40%</code>, trim long dead margins before feeding downstream models.</p>
+<hr />
+<h2 id="sec-3">3. <code>dBFS</code> and <code>SNR</code> Loudness Intuition: Why Audio Comparisons Need Shared Gain</h2>
+<p>The health check above printed <code>RMS = -18.0 dBFS</code>. Beginners often wonder why digital loudness is negative—and whether <code>-12 dBFS</code> is louder or quieter than <code>-24 dBFS</code>.</p>
+<p><strong><code>dBFS</code> (decibels relative to full scale)</strong> sets the maximum unclipped digital amplitude (<code>1.0</code> in normalized float) to <code>0 dBFS</code>. Because every safe sample stays below <code>1.0</code>, its logarithm is negative: numbers closer to <code>0</code> are louder, and more negative numbers are quieter. Root-mean-square amplitude $x_{\mathrm{rms}}$ and effective loudness $L_{\mathrm{dBFS}}$ are:</p>
+<p id="eq-0b-3" class="equation-anchor">$$
+x_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n=0}^{N-1} x[n]^2}, \qquad
+L_{\mathrm{dBFS}} = 20 \log_{10}\!\bigl(\max(x_{\mathrm{rms}}, 10^{-12})\bigr). \tag{0b-3}
+$$</p>
+<p>Here, $x[n]$ is the $n$-th normalized sample in <code>[-1, +1]</code>, $N$ is the total sample count, $x_{\mathrm{rms}}$ is root-mean-square amplitude, and $L_{\mathrm{dBFS}}$ is effective digital loudness (<code>dBFS</code>). Three anchor points cover daily work: <strong><code>-18 dBFS</code></strong> is the comfortable speech working target (loud and clear with <code>18 dB</code> headroom for sudden plosives); dropping <strong><code>6 dB</code></strong> halves linear amplitude; and levels below <strong><code>-45 dBFS</code></strong> generally represent background room silence.</p>
+<p>Our second loudness scale is <strong>Signal-to-Noise Ratio (<code>SNR</code>)</strong>, measuring how many times stronger the desired clean speech $s[n]$ is than background noise or reconstruction error $v[n]$:</p>
+<p id="eq-0b-4" class="equation-anchor">$$
+\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\left(\frac{\sum_{n=0}^{N-1} s[n]^2}{\sum_{n=0}^{N-1} v[n]^2}\right). \tag{0b-4}
+$$</p>
+<p>Here, $s[n]$ is the clean target signal, $v[n]$ is the noise or distortion error ($\hat{s}[n] - s[n]$), and $\mathrm{SNR}_{\mathrm{dB}}$ is expressed in decibels (<code>dB</code>). Notice the factor of <code>10</code> on squared power versus <code>20</code> on amplitude. Map five everyday values straight to your ears:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (SNR Tier / Speech-to-Noise Power Ratio)"><table>
+<thead>
+<tr>
+<th scope="col">SNR Tier</th>
+<th scope="col" style="text-align: right;">Speech-to-Noise Power Ratio</th>
+<th scope="col">Real-World Feel</th>
+<th scope="col">Impact on Speech Models</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>+20 dB</code> and above</strong></td>
+<td style="text-align: right;"><code>100x</code> speech power</td>
+<td>Quiet indoor close microphone</td>
+<td>Almost zero noise degradation</td>
+</tr>
+<tr>
+<td><strong><code>+10 dB</code></strong></td>
+<td style="text-align: right;"><code>10x</code> speech power</td>
+<td>Light cafe or air-conditioner hum (<code>00a</code> <code>+10 dB</code> mix)</td>
+<td>Fully intelligible; subtle breathiness masked</td>
+</tr>
+<tr>
+<td><strong><code>+5 dB</code></strong></td>
+<td style="text-align: right;"><code>3.16x</code> speech power</td>
+<td>Busy restaurant or subway (<code>00a</code> <code>+5 dB</code> mix)</td>
+<td>Crisp high consonants fade; error rates rise clearly</td>
+</tr>
+<tr>
+<td><strong><code>0 dB</code></strong></td>
+<td style="text-align: right;"><code>1 : 1</code> equal power</td>
+<td>Competing talkers or wind noise</td>
+<td>Recognition degrades heavily without front-end enhancement</td>
+</tr>
+<tr>
+<td><strong><code>&lt; 0 dB</code></strong> (negative)</td>
+<td style="text-align: right;">Noise exceeds speech</td>
+<td>Severe aliasing (<code>toy 01</code> <code>-1.6 dB</code>) or heavy masking</td>
+<td>Noticeable artifacts, dropped words, or total failure</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Fair Comparison Rule — Shared Group Export Gain</strong>: When comparing clean vs. degraded audio or Model A vs. Model B, compute one single scaling gain from the reference clip (targeting roughly <code>-18 dBFS</code> while capping peaks safely) and apply that exact multiplier to every clip in the group. Peak-normalizing each file separately makes noisy or clipped versions sound artificially louder and misleads human listeners.</p>
+</blockquote>
+<hr />
+<h2 id="sec-4">4. Twelve Real-Source Listening Contrasts</h2>
+<p>Theory only sticks once your ears recognize every artifact in two seconds. Our repository bundles <strong>twelve gain-matched real-source contrasts (<code>rb_t0_01</code> through <code>rb_t0_12</code>, shared export gain <code>0.955112</code>)</strong> under <code>assets/audio/real_bench/part1/</code>, derived from verified Public Domain LibriVox recordings and a CC BY 3.0 Mandarin four-tone clip.</p>
+<p>Try a ten-minute blind drill: <strong>hide the right column first</strong>, lower your volume, play <code>rb_t0_01</code> through <code>rb_t0_12</code> in order, and jot down which clips sound muffled, harsh, gritty, blurry, or tonal—then compare your notes against the verified table below.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Clip ID and Audio Link / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Clip ID and Audio Link</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col">Exact Acoustic Condition</th>
+<th scope="col">Listening Cue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_01.ogg"><code>rb_t0_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_01.ogg" src="../assets/audio/real_bench/part1/rb_t0_01.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong>Baseline <code>16 kHz</code> clean Mandarin female speech</strong> (LibriVox, Public Domain)</td>
+<td>Clean anchor: crisp sibilants, natural breath, and clear tone movement</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_02.ogg"><code>rb_t0_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_02.ogg" src="../assets/audio/real_bench/part1/rb_t0_02.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong><code>8 kHz</code> anti-aliased bandlimited speech</strong> (telephone bandwidth)</td>
+<td>Clean roll-off above <code>4 kHz</code>: warm/dull like a landline, zero metallic chirps</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_03.ogg"><code>rb_t0_03.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_03.ogg" src="../assets/audio/real_bench/part1/rb_t0_03.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong>Naive <code>4x</code> decimation aliasing</strong> (no anti-aliasing filter)</td>
+<td>Compare with <code>rb_t0_02</code>: adds harsh, foreign metallic chirps folded downward</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_04.ogg"><code>rb_t0_04.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_04.ogg" src="../assets/audio/real_bench/part1/rb_t0_04.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong><code>6-bit</code> uniform quantization noise</strong> (<code>64</code> amplitude steps)</td>
+<td>Audible sandpaper hiss riding underneath quiet syllables and tails</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_05.ogg"><code>rb_t0_05.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_05.ogg" src="../assets/audio/real_bench/part1/rb_t0_05.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong><code>8 ms</code> narrow-window reconstruction</strong></td>
+<td>Crisp consonant attacks, slightly rough vowels (sharp time, coarse pitch)</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_06.ogg"><code>rb_t0_06.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_06.ogg" src="../assets/audio/real_bench/part1/rb_t0_06.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong><code>64 ms</code> wide-window reconstruction</strong></td>
+<td>Smooth harmonics, softened fast consonants with faint pre-echo smear</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_07.ogg"><code>rb_t0_07.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_07.ogg" src="../assets/audio/real_bench/part1/rb_t0_07.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong><code>16</code>-band coarse Mel bottleneck reconstruction</strong></td>
+<td>Hollow, muffled voice—<code>16</code> bands are far too coarse for clear vowel formants</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_08.ogg"><code>rb_t0_08.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_08.ogg" src="../assets/audio/real_bench/part1/rb_t0_08.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>3.77 s</code></td>
+<td><strong>ADC hard-clipping distortion</strong></td>
+<td>Aggressive crackling rasp whenever loud vowels and plosives hit <code>0 dBFS</code></td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_09.ogg"><code>rb_t0_09.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_09.ogg" src="../assets/audio/real_bench/part1/rb_t0_09.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>5.37 s</code></td>
+<td><strong>Leading/trailing silence floor and speech onset boundary</strong></td>
+<td>Distinct quiet room floor before onset and after release (endpointing cue)</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_10.ogg"><code>rb_t0_10.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_10.ogg" src="../assets/audio/real_bench/part1/rb_t0_10.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.13 s</code></td>
+<td><strong>Fast speaking rate English reading</strong> (LibriVox, Public Domain)</td>
+<td>Dense rapid syllables with brief gaps, stressing short-time resolution</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_11.ogg"><code>rb_t0_11.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_11.ogg" src="../assets/audio/real_bench/part1/rb_t0_11.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.59 s</code></td>
+<td><strong>Slow speaking rate English reading</strong> (LibriVox, Public Domain)</td>
+<td>Long vowel holds and generous pauses, exposing premature silence cutoffs</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t0_12.ogg"><code>rb_t0_12.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_12.ogg" src="../assets/audio/real_bench/part1/rb_t0_12.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.45 s</code></td>
+<td><strong>Mandarin four tones (<code>mā, má, mǎ, mà</code>) pitch contour</strong> (CC BY 3.0)</td>
+<td>High-level, rising, dipping, and steep falling pitch trajectories</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-four-focused-a-b-listening-drills">Four Focused A/B Listening Drills</h3>
+<ol>
+<li><strong>Clean Bandlimiting vs. Aliasing (<code>rb_t0_01 -&gt; 02 -&gt; 03</code>)</strong>: <code>rb_t0_02</code> merely loses sparkle above <code>4 kHz</code>, whereas <code>rb_t0_03</code> injects harsh metallic chirps—training your ear to spot missing anti-alias filters in one second.</li>
+<li><strong>Quantization Hiss vs. Hard Clipping (<code>rb_t0_01 -&gt; 04 -&gt; 08</code>)</strong>: Quantization hiss (<code>rb_t0_04</code>) stands out during <strong>quiet</strong> tails, whereas hard clipping (<code>rb_t0_08</code>) explodes during <strong>loud</strong> peaks.</li>
+<li><strong>Window Width and Mel Bands (<code>rb_t0_05 -&gt; 06 -&gt; 07</code>)</strong>: Toggle between <code>8 ms</code> (<code>05</code>) and <code>64 ms</code> (<code>06</code>) to feel the time-frequency seesaw directly, then hear why <code>16</code> Mel bands (<code>07</code>) sound hollow compared with <code>80–128</code> bands.</li>
+<li><strong>Speaking Pace and Lexical Tone (<code>rb_t0_09 -&gt; 10 -&gt; 11 -&gt; 12</code>)</strong>: Compare rapid speech (<code>10</code>) against slow pausing speech (<code>11</code>) to feel why fixed-millisecond silence thresholds fail across speakers.</li>
+</ol>
+<hr />
+<h2 id="sec-5">5. Spectrogram Reading and Four Visual Fingerprints</h2>
+<p>A raw waveform plot only tells you <em>when</em> someone spoke and <em>how loud</em> they were. A <strong>spectrogram</strong> unfolds that <code>1D</code> wave into a <code>2D</code> heat map: <strong>time runs left to right</strong>, <strong>frequency runs bottom to top</strong>, and <strong>brightness shows energy strength</strong>.</p>
+<p>You need zero complex integrals to understand why speech systems default to a <strong><code>25 ms</code> window</strong> and <strong><code>10 ms</code> hop</strong> (<code>400</code> and <code>160</code> samples at <code>16 kHz</code>). Human vocal folds vibrate roughly <code>85–300</code> times per second (<code>3.3–11.8 ms</code> per cycle): a <code>25 ms</code> window captures <code>2–7</code> full cycles (clear pitch lines) without blurring syllables, while a <code>10 ms</code> hop (<code>100</code> frames/second) catches rapid <code>/p, t, k/</code> bursts smoothly. Shorter windows blur pitch; wider windows smear sudden attacks.</p>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures_en/fig02_ch00_stft_cola_mel.png" title="Open full-size figure"><img loading="lazy" alt="Figure 2: Time-frequency window trade-off and Log-Mel spectrogram view" src="../figures_en/fig02_ch00_stft_cola_mel.png" /></a><figcaption>Figure 2: Time-frequency window trade-off and Log-Mel spectrogram view</figcaption></figure>
+<p>Learn four visual fingerprints and you can read almost any speech spectrogram in ten seconds:</p>
+<ol>
+<li><strong>Fingerprint 1 — Stacked horizontal stripes and bright thick bands (vowels, pitch, and tone)</strong>: Voiced vowels create evenly spaced parallel horizontal lines (bottom line is $f_0$, harmonics sit above it), brightened along two or three wandering vocal-tract formant ribbons. On <code>rb_t0_12.ogg</code>, those stripes trace flat, rising, dipping, and falling tones; if they collapse into a rigid horizontal line, pitch was over-compressed.</li>
+<li><strong>Fingerprint 2 — Upper-frequency cloud patches at <code>4–8 kHz</code> (fricatives and sibilants)</strong>: Sounds like <code>/s/</code>, <code>/sh/</code>, and <code>/f/</code> create random wideband noise clouds in the upper half with no horizontal stripes. If everything above <code>4 kHz</code> is pitch black, your audio was squeezed into <code>8 kHz</code> telephone bandwidth.</li>
+<li><strong>Fingerprint 3 — Razor-thin full-height vertical lines (plosives and claps)</strong>: Sudden bursts like <code>/p, t, k/</code> fire energy across every frequency in a few milliseconds. If those crisp needles blur sideways into soft fog, your analysis window is too wide (such as <code>128 ms</code>).</li>
+<li><strong>Fingerprint 4 — Unnatural ruler-straight lines (four classic pipeline failures)</strong>: Natural voices never draw rigid geometric lines. Watch for a knife-flat black ceiling at <code>4 kHz</code> (upsampled <code>8 kHz</code> audio), full-height crackling spikes during loud vowels (hard clipping), a rigid horizontal bar at <code>50/60 Hz</code> and multiples (power-line hum), or a blazing line glued to <code>0 Hz</code> (unremoved DC offset).</li>
+</ol>
+<h3 id="h3-interactive-check-sim-01-and-toy-01-">Interactive Check: Sim-01 and <code>toy 01 --break</code></h3>
+<p>Expand <strong>Sim-01 (<code>tab=a</code>)</strong> below to lower the sampling rate, watch high-frequency tones fold backward across the Nyquist line, and switch tabs to compare narrow versus wide windows:</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&tab=a&lang=en" data-sim-title="Sim-01: Sampling Aliasing and Window Trade-Off">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">Interactive Micro-Simulator: Sampling Aliasing and Window Trade-Off · Sim-01<span class="sim-embed-sub">Drag frequency past f_s/2 to see aliasing foldback, then compare 4 ms vs. 32 ms vs. 128 ms windows</span></div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?tab=a&lang=en">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<p>Then trigger the exact same failures from your terminal on the 3.20-second cafe clip:</p>
+<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py toy 01 --break
+</code></pre>
+<p>Terminal output confirms every visual clue quantitatively: naive <code>4x</code> decimation crashes to <strong><code>-1.6 dB</code></strong> SNR; under matched sparse pruning, <code>32 ms</code> hits <strong><code>+12.5 dB</code></strong>, <code>4 ms</code> drops to <strong><code>+7.0 dB</code></strong> (<code>250 Hz</code> coarse frequency bins), and <code>128 ms</code> leaks transient energy into silent gaps (<code>gap RMS = 0.0164</code>, SNR <strong><code>+10.2 dB</code></strong>), while unpruned <code>25 ms</code> overlap reconstruction reaches <strong><code>+101.6 dB</code></strong>.</p>
+<hr />
+<h2 id="sec-6">6. One-Page Reference: Six Common Audio Failure Checks</h2>
+<p>Before retraining a model or blaming a checkpoint when audio accuracy suddenly drops, spend 30 seconds running your files through these six checks:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Failure Mode / What You Hear)"><table>
+<thead>
+<tr>
+<th scope="col">Failure Mode</th>
+<th scope="col">What You Hear</th>
+<th scope="col">Waveform / Spectrogram Clue</th>
+<th scope="col">10-Second Check</th>
+<th scope="col">Standard Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Sample-rate mismatch</strong></td>
+<td>Chipmunk speed-up or slow-motion deep voice</td>
+<td>Entire spectrogram stretches vertically; duration scales</td>
+<td>Compare file <code>sr</code> against model expectation (<code>16</code> or <code>24 kHz</code>)</td>
+<td>Resample properly with anti-aliasing; never rewrite only the header</td>
+</tr>
+<tr>
+<td><strong>2. Naive decimation aliasing</strong></td>
+<td>Muffled highs plus harsh metallic chirps (<code>rb_t0_03</code>)</td>
+<td>Missing highs with inverted downward diagonal stripes</td>
+<td>Inspect code for <code>x[::k]</code> or bare subsampling</td>
+<td>Replace with filtered polyphase resampling (<code>resample_poly</code>)</td>
+</tr>
+<tr>
+<td><strong>3. Amplitude scaling or hard clipping</strong></td>
+<td>Crackling peaks (<code>rb_t0_08</code>), <code>NaN</code> scores, or dead silence</td>
+<td>Flat-top peaks <code>&gt;= 0.999</code>, values <code>&gt; 1.0</code>, or RMS <code>&lt; -60 dBFS</code></td>
+<td>Check <code>dtype</code>, <code>max(abs(x))</code>, and <code>RMS dBFS</code></td>
+<td>Divide <code>int16</code> once by <code>32768.0</code>; target <code>-18 dBFS</code> RMS and peak <code>&lt;= 0.85</code></td>
+</tr>
+<tr>
+<td><strong>4. Shape or phase trap</strong></td>
+<td>Tiny <code>2</code>-frame noise burst, <code>2x</code> glitch, or hollow mono mix</td>
+<td>Duration shrinks to milliseconds, or mono sum drops <code>&gt; 6 dB</code></td>
+<td>Print <code>x.shape</code> (<code>(N, C)</code> vs. <code>(C, N)</code>) and audition each channel</td>
+<td>Transpose explicitly with <code>.T</code>, never <code>.reshape()</code>; keep one channel if inverted</td>
+</tr>
+<tr>
+<td><strong>5. DC offset or long silence</strong></td>
+<td>Faint edit clicks, silence hallucinations, or dead-flat line</td>
+<td>Bright <code>0 Hz</code> bottom line or multi-second flat margins (<code>rb_t0_09</code>)</td>
+<td>Check <code>abs(mean(x)) &gt; 1e-3</code> and low-RMS silence share</td>
+<td>Subtract mean (<code>x -= x.mean()</code>); trim long dead margins</td>
+</tr>
+<tr>
+<td><strong>6. Window, feature, or seam mismatch</strong></td>
+<td>Blurry attacks, rhythmic <em>"tick, tick"</em> seams, or watery highs</td>
+<td>Smeared vertical bursts, periodic seam needles, or empty Mel bins</td>
+<td>Verify <code>25 ms / 10 ms</code> framing, Mel config (<code>Vol.1 Ch02</code>), and seam jump</td>
+<td>Match upstream front-end settings and use <code>50%</code> overlapping cross-fade smoothing</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-runnable-18-line-pre-flight-audit-sc">Runnable 18-Line Pre-Flight Audit Script</h3>
+<p>Keep this pure-NumPy checker handy whenever you ingest a new dataset or debug a flaky voice endpoint:</p>
+<pre><code class="language-python">import wave, numpy as np
+
+def audit_wav_six_checks(path: str, expected_sr: int = 16000) -&gt; dict[str, object]:
+    with wave.open(path, &quot;rb&quot;) as wf:
+        sr, ch, sw = wf.getframerate(), wf.getnchannels(), wf.getsampwidth()
+        raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16)
+    wav_cn = raw.reshape(-1, ch).T.astype(np.float32) / 32768.0
+    x = wav_cn.mean(axis=0)
+    rms = float(np.sqrt(np.mean(x ** 2)))
+    rms_dbfs = 20.0 * np.log10(max(rms, 1e-12))
+    peak, dc = float(np.max(np.abs(x))), float(np.abs(np.mean(x)))
+    clip_cnt = int(np.sum(np.abs(x) &gt;= 0.999))
+    spec = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
+    freqs = np.fft.rfftfreq(len(x), 1.0 / sr)
+    hf_ratio = float(spec[freqs &gt;= 4000].sum() / max(spec.sum(), 1e-12))
+    max_step = float(np.max(np.abs(np.diff(x)))) if len(x) &gt; 1 else 0.0
+    return {
+        &quot;sr_ok&quot;: sr == expected_sr, &quot;shape_cn&quot;: wav_cn.shape, &quot;rms_dbfs&quot;: round(rms_dbfs, 2),
+        &quot;peak&quot;: round(peak, 3), &quot;clip_cnt&quot;: clip_cnt, &quot;dc_offset&quot;: round(dc, 5),
+        &quot;hf_above_4k_ratio&quot;: round(hf_ratio, 4), &quot;max_sample_jump&quot;: round(max_step, 4),
+    }
+</code></pre>
+<p>Run <code>audit_wav_six_checks("assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav")</code> to verify every flag in milliseconds (<code>sr_ok=True</code>, <code>rms_dbfs=-18.38</code>, <code>peak=0.683</code>, <code>clip_cnt=0</code>, healthy energy above <code>4 kHz</code>). If <code>hf_above_4k_ratio</code> suddenly plunges near <code>0.0001</code>, someone fed you upsampled <code>8 kHz</code> telephone audio.</p>
+<p>You can now read, audit, hear, and inspect raw sound cleanly. One final bridge remains in Vol.0: how do we connect continuous sound to a Large Language Model without exploding memory or stripping away spoken tone? Turn to <a href="00c_audio-llm-interfaces-metrics.html">00c Interfacing Audio with LLMs</a>.</p>
+<hr />
+<blockquote>
+<p>Previous: <a href="00a_quickstart.html">00a Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a> | Next: <a href="00c_audio-llm-interfaces-metrics.html">00c Interfacing Audio with LLMs, Metrics, and 20-Question Index</a></p>
+</blockquote>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="00a_quickstart.html">← Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

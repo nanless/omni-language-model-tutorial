@@ -60,6 +60,7 @@ from scripts.manifest_utils import (
     pdf_delivery_mode,
     quality_floors,
     retired_lab_redirects,
+    v3_architecture,
     valid_figure_host_dirs,
     volume_pdf_gates,
 )
@@ -76,6 +77,19 @@ PDF_VOLUME_EXTRA_FLOORS: dict[str, dict[str, int]] = {
 VALID_PDF_CHECK_MODES: tuple[str, ...] = ("auto", "local", "release-manifest")
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def effective_quality_floors(manifest: dict | None = None) -> dict[str, int]:
+    """Return active quality floors (merging v3_architecture.quality_floors_v3 when v3 is active)."""
+    data = load_manifest() if manifest is None else manifest
+    merged = dict(quality_floors(data))
+    if is_v3_active(data):
+        v3_floors = v3_architecture(data).get("quality_floors_v3")
+        if isinstance(v3_floors, dict):
+            for k, v in v3_floors.items():
+                if isinstance(v, int) and not isinstance(v, bool):
+                    merged[k] = v
+    return merged
 
 
 def resolve_pdf_mode(manifest: dict, pdf_mode: str = "auto") -> str:
@@ -208,14 +222,17 @@ MD_EN_FIG_RE = re.compile(r"\.\./figures_en/([A-Za-z0-9_.-]+\.png)")
 UNCONVERTED_ZH_FIG_PATH_RE = re.compile(r"\.\./figures/(?!papers/)")
 UNCONVERTED_HB_ZH_FIG_PATH_RE = re.compile(r"\.\./\.\./\.\./\.\./figures/(?!papers/)")
 MD_PAPER_FIG_RE = re.compile(
-    r"(?:\.\./)+figures/papers/((?:PF|pf)-[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
+    r"(?:\.\./)+figures/papers/((?:[A-Za-z0-9_-]+/)*(?:PF|pf)-[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
     re.I,
 )
 MD_PAPER_FIG_ANY_RE = re.compile(
-    r"(?:\.\./)+figures/papers/([A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
+    r"(?:\.\./)+figures/papers/((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:png|jpg|jpeg|webp|svg))",
     re.I,
 )
-PAPER_FIG_SVG_PATH_RE = re.compile(r"^(?:\.\./)+figures/papers/([A-Za-z0-9_.-]+\.svg)$", re.I)
+PAPER_FIG_SVG_PATH_RE = re.compile(
+    r"^(?:\.\./)+figures/papers/((?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.svg)$",
+    re.I,
+)
 MD_ZH_SVG_RE = re.compile(r"\.\./figures/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_EN_SVG_RE = re.compile(r"\.\./figures_en/svg/([A-Za-z0-9_.-]+\.svg)")
 MD_ANY_FIG_SVG_RE = re.compile(r"\.\./figures(?:_en)?/[^\s)\"']*\.svg")
@@ -271,19 +288,29 @@ def load_paper_figures_registry(root: Path = ROOT) -> dict[str, dict]:
         for entry in figures:
             if not isinstance(entry, dict):
                 continue
-            raw_ref = str(entry.get("file") or entry.get("path") or "").strip()
+            raw_ref = str(entry.get("file") or entry.get("path") or "").strip().replace("\\", "/")
             if not raw_ref:
                 continue
-            fname = Path(raw_ref).name
-            if fname:
+            rel_key = raw_ref[len("figures/papers/"):] if raw_ref.startswith("figures/papers/") else raw_ref.lstrip("/")
+            if rel_key:
+                registry[rel_key] = entry
+            fname = Path(rel_key).name
+            if fname and fname not in registry:
                 registry[fname] = entry
     return registry
 
 
 def extract_paper_figure_refs(text: str) -> list[str]:
-    """Extract ordered ``PF-*`` paper-figure filenames referenced outside fenced code blocks."""
+    """Extract ordered ``PF-*`` paper-figure paths referenced outside fenced code blocks."""
     masked = mask_fenced_code(text)
     return MD_PAPER_FIG_RE.findall(masked)
+
+
+def _paper_figure_disk_path(rel_ref: str, entry: dict, root: Path) -> Path:
+    raw = str(entry.get("file") or entry.get("path") or rel_ref).strip().replace("\\", "/")
+    if raw.startswith("figures/papers/"):
+        return Path(root) / raw
+    return Path(root) / "figures" / "papers" / raw.lstrip("/")
 
 
 def validate_paper_figure_refs(
@@ -296,16 +323,17 @@ def validate_paper_figure_refs(
 ) -> list[str]:
     """Verify every ``../figures/papers/...`` reference is registered and present on disk."""
     all_refs = MD_PAPER_FIG_ANY_RE.findall(masked_text)
-    for fname in all_refs:
-        if fname not in paper_registry:
+    for rel_ref in all_refs:
+        entry = paper_registry.get(rel_ref) or paper_registry.get(Path(rel_ref).name)
+        if entry is None:
             errors.append(
-                f"Unregistered paper figure reference in {display}: figures/papers/{fname}"
+                f"Unregistered paper figure reference in {display}: figures/papers/{rel_ref}"
             )
             continue
-        fpath = Path(root) / "figures" / "papers" / fname
+        fpath = _paper_figure_disk_path(rel_ref, entry, root)
         if not fpath.is_file():
             errors.append(
-                f"Missing paper figure file on disk for {display}: figures/papers/{fname}"
+                f"Missing paper figure file on disk for {display}: figures/papers/{rel_ref}"
             )
     return MD_PAPER_FIG_RE.findall(masked_text)
 
@@ -320,15 +348,15 @@ def is_registered_paper_svg(
     m = PAPER_FIG_SVG_PATH_RE.fullmatch(svg_ref)
     if not m:
         return False, None
-    fname = m.group(1)
-    entry = paper_registry.get(fname)
+    rel_ref = m.group(1)
+    entry = paper_registry.get(rel_ref) or paper_registry.get(Path(rel_ref).name)
     if entry is None:
-        return False, f"unregistered paper SVG figures/papers/{fname}"
+        return False, f"unregistered paper SVG figures/papers/{rel_ref}"
     fmt = str(entry.get("format") or "svg").strip().lower()
     if fmt != "svg":
-        return False, f"paper figure figures/papers/{fname} has non-svg format={fmt!r}"
-    if not (Path(root) / "figures" / "papers" / fname).is_file():
-        return False, f"missing paper SVG file figures/papers/{fname}"
+        return False, f"paper figure figures/papers/{rel_ref} has non-svg format={fmt!r}"
+    if not _paper_figure_disk_path(rel_ref, entry, root).is_file():
+        return False, f"missing paper SVG file figures/papers/{rel_ref}"
     return True, None
 
 # Legacy synthetic WAVs superseded by Audio Pack v2 (retained on disk for backward compatibility).
@@ -454,7 +482,7 @@ def validate_monotonic_equation_tags(
             prev_k, prev_sub = k, sub
 
 
-_SINGLE_TAG_ITEM_RE = re.compile(r"^(\d+[a-z]?)-(\d+)([a-z]?)$")
+_SINGLE_TAG_ITEM_RE = re.compile(r"^((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+)([a-z]?)$")
 
 
 def validate_chapter_equation_tags(
@@ -550,9 +578,10 @@ LOCKFILE_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
     "commit_verified_date",
 )
 
-TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?)-(\d+)([a-z]?)\}")
+TAG_RE = re.compile(r"\\tag\{((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+)([a-z]?)\}")
 ALL_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
 EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"[^>]*></a>')
+CAPSTONE_ANCHOR_RE = re.compile(r'<a\s+id="(cap-\d{2}[a-z]?)"[^>]*></a>')
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
 AUTOPLAY_ATTR_RE = re.compile(r"<(?:audio|video)\b[^>]*\bautoplay\b", re.I)
 FULL_GIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -943,7 +972,7 @@ class SiteDomInspector(HTMLParser):
             self.figure_ids.add(elem_id)
         if t == "figure" and re.fullmatch(r"fig-pf-[A-Za-z0-9_-]+", elem_id, re.I):
             self.paper_figure_ids.add(elem_id)
-        if re.fullmatch(r"eq-\d+[a-z]?-\d+[a-z]?", elem_id):
+        if re.fullmatch(r"eq-(?:\d+[a-z]?|[abc]|s\d+|h\d+)-\d+[a-z]?", elem_id, re.I):
             self.equation_ids.add(elem_id)
 
         if "data-ssot-count" in attr_map and (attr_map.get("data-ssot-count") or "").strip():
@@ -1024,8 +1053,8 @@ class SiteDomInspector(HTMLParser):
                     chunks.append(data)
 
 
-def load_counts_ssot_flat(root: Path = ROOT) -> dict[str, int]:
-    """Flatten integer count keys from ``schema/counts_ssot.json`` for ``data-ssot-count`` checks."""
+def load_counts_ssot_flat(root: Path = ROOT, manifest: dict | None = None) -> dict[str, int]:
+    """Flatten integer count keys & semantic aliases from ``schema/counts_ssot.json``."""
     ssot_path = Path(root) / "schema" / "counts_ssot.json"
     if not ssot_path.is_file():
         return {}
@@ -1053,6 +1082,8 @@ def load_counts_ssot_flat(root: Path = ROOT) -> dict[str, int]:
     for leaf, vals in leaf_counts.items():
         if len(vals) == 1 and leaf not in flat:
             flat[leaf] = vals[0]
+    for alias, val in build_site.build_ssot_count_map(data, manifest=manifest).items():
+        flat.setdefault(alias, val)
     return flat
 
 
@@ -1130,11 +1161,12 @@ def check_legacy_redirects(
     *,
     english: bool,
     redirect_spec: dict | None = None,
+    manifest: dict | None = None,
 ) -> None:
     """Old bookmarks have no inbound links, so validate every redirect and fragment target independently."""
     from scripts.legacy_redirects import verify_site_legacy_redirects
 
-    verify_site_legacy_redirects(site_dir, errors, english=english, spec=redirect_spec)
+    verify_site_legacy_redirects(site_dir, errors, english=english, spec=redirect_spec, manifest=manifest)
 
 
 def verify_site_contract(
@@ -1150,7 +1182,7 @@ def verify_site_contract(
     root: Path = ROOT,
 ) -> None:
     """Enforce manifest-driven HTML, accessibility, audio, offline, and anchor contracts for a built site."""
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     min_eq_anchors = (
         floors["min_equations"] if expected_min_eq_anchors is None else expected_min_eq_anchors
     )
@@ -1196,6 +1228,19 @@ def verify_site_contract(
             hb_hits = extract_markdown_wav_links(hb_path, hb_path.read_text(encoding="utf-8"), root=root)
             expected_md_wav_refs += len(hb_hits)
             referenced_wav_rels.update(hb_hits)
+    if is_v3_active(manifest):
+        ex_doc_files = {exercise_doc_path(d, english=is_en_site, root=root).resolve() for d in exercise_docs}
+        cap_md = (root / ("exercises_en" if is_en_site else "exercises") / "capstones.md")
+        if cap_md.is_file() and cap_md.resolve() not in ex_doc_files:
+            cap_hits = extract_markdown_wav_links(cap_md, cap_md.read_text(encoding="utf-8"), root=root)
+            expected_md_wav_refs += len(cap_hits)
+            referenced_wav_rels.update(cap_hits)
+        for ep in build_site._collect_v3_extra_pages(manifest, english=is_en_site, root=root):
+            ep_path = ep["src_path"]
+            if ep_path.is_file():
+                ep_hits = extract_markdown_wav_links(ep_path, ep_path.read_text(encoding="utf-8"), root=root)
+                expected_md_wav_refs += len(ep_hits)
+                referenced_wav_rels.update(ep_hits)
 
     if check_audio_wav_inventory:
         ref_synth_wavs = {r for r in referenced_wav_rels if r.startswith("codes/chapters/") and r.endswith(".wav")}
@@ -1403,14 +1448,17 @@ def verify_site_contract(
         expected_pages.append(site_dir / "research" / hb["html"])
 
     if site_dir.is_dir():
-        check_legacy_redirects(site_dir, errors, english=is_en_site)
-        legacy_redirects = set(build_site.LEGACY_HTML_REDIRECTS)
+        from scripts.legacy_redirects import load_redirect_spec
+
+        redirect_spec = load_redirect_spec(manifest=manifest)
+        check_legacy_redirects(site_dir, errors, english=is_en_site, redirect_spec=redirect_spec, manifest=manifest)
+        legacy_redirects = set(redirect_spec["active_redirects"])
         standalone_pages = {"index.html", "00_overview.html", "labs.html", "ecosystem.html", "glossary.html"}
         if (site_dir / "architectures.html").is_file():
             standalone_pages.add("architectures.html")
-        if (site_dir / "capstones.html").is_file() or is_v3_active(manifest):
-            if (site_dir / "capstones.html").is_file():
-                standalone_pages.add("capstones.html")
+        cap_src_exists = (root / ("exercises_en" if is_en_site else "exercises") / "capstones.md").is_file()
+        if (site_dir / "capstones.html").is_file() or (is_v3_active(manifest) and cap_src_exists):
+            standalone_pages.add("capstones.html")
         arch_cfg = active_architecture(manifest)
         for key in ("extension_pages", "ecosystem_pages"):
             raw_list = arch_cfg.get(key) if isinstance(arch_cfg, dict) else None
@@ -1455,7 +1503,7 @@ def verify_site_contract(
         + [site_dir / sp for sp in sorted(standalone_pages - expected_ch_names) if (site_dir / sp).is_file()]
         + extra_subdir_pages
     )
-    counts_ssot_flat = load_counts_ssot_flat(root=root)
+    counts_ssot_flat = load_counts_ssot_flat(root=root, manifest=manifest)
 
     total_audio_tags = 0
     inline_audio_sample_tags = 0
@@ -1830,6 +1878,12 @@ def verify_pdf_release_manifest(
         errors.append(
             f"{disp}: missing active {target_lang.upper()} volume entries: {missing_vols}"
         )
+    if is_v3_active(manifest):
+        min_pdf_vols = int(effective_quality_floors(manifest).get("min_pdf_volumes", len(active_vols)))
+        if len(covered_target_vols) < min_pdf_vols:
+            errors.append(
+                f"{disp}: active {target_lang.upper()} volume count={len(covered_target_vols)} < min_pdf_volumes={min_pdf_vols}"
+            )
     return len(volumes)
 
 
@@ -2045,7 +2099,7 @@ def check_chapters(
     strict_deep_links: bool = True,
     deep_link_stats: dict[str, int] | None = None,
 ) -> tuple[int, int]:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     chapters = authored_chapters(manifest)
     exercise_docs = authored_exercise_docs(manifest)
     research = authored_research(manifest)
@@ -2073,9 +2127,13 @@ def check_chapters(
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
+    v3_active = is_v3_active(manifest)
+    capstones_zh_path = root / "exercises" / "capstones.md"
     if exercise_docs:
         exercises_dir = root / "exercises"
         expected_ex_files = {exercise_doc_path(doc, english=False, root=root).name for doc in exercise_docs}
+        if v3_active and capstones_zh_path.is_file():
+            expected_ex_files.add("capstones.md")
         actual_ex_files = (
             {p.name for p in exercises_dir.glob("*.md") if p.name != "README.md"}
             if exercises_dir.is_dir()
@@ -2089,6 +2147,14 @@ def check_chapters(
                 f"(actual={len(actual_ex_files)}, expected={len(expected_ex_files)}, "
                 f"missing={missing[:5]}, extra={extra[:5]})"
             )
+        if v3_active and "min_exercise_books" in floors:
+            non_cap_books = [
+                d for d in exercise_docs if exercise_doc_path(d, english=False, root=root).name != "capstones.md"
+            ]
+            if len(non_cap_books) < floors["min_exercise_books"]:
+                errors.append(
+                    f"Expected >= {floors['min_exercise_books']} authored v3 exercise workbooks, got {len(non_cap_books)}"
+                )
 
     research_dir = root / "codes" / "chapters" / "ch00" / "research"
     expected_rs_files = {hb["file"] for hb in research}
@@ -2249,6 +2315,36 @@ def check_chapters(
             )
         )
 
+    # Validate standalone exercises/capstones.md in v3 when not already listed in exercise_docs.
+    if v3_active and capstones_zh_path.is_file():
+        ex_doc_paths = {exercise_doc_path(d, english=False, root=root).resolve() for d in exercise_docs}
+        cap_text = capstones_zh_path.read_text(encoding="utf-8")
+        cap_anchors = CAPSTONE_ANCHOR_RE.findall(cap_text)
+        min_caps = int(floors.get("min_capstones", 0))
+        if min_caps and len(set(cap_anchors)) < min_caps:
+            errors.append(
+                f"Expected >= {min_caps} unique cap-XX anchors in exercises/capstones.md, got {len(set(cap_anchors))}"
+            )
+        if capstones_zh_path.resolve() not in ex_doc_paths:
+            cap_display = "exercises/capstones.md"
+            referenced_fig_names.update(MD_ZH_FIG_RE.findall(cap_text))
+            validate_paper_figure_refs(
+                mask_fenced_code(cap_text), cap_display, paper_registry, errors, root=root
+            )
+            check_markdown_hygiene(capstones_zh_path, cap_text, cap_display, deny_arxiv_re, retired_re, errors)
+            _merge_dl_stats(
+                check_handbook_and_ecosystem_anchors(
+                    capstones_zh_path,
+                    cap_text,
+                    cap_display,
+                    hb_anchors,
+                    dl_errors,
+                    valid_ecosystem_tabs=eco_tabs,
+                    ex_anchors=ex_anchors,
+                    require_exercise_fragment=False,
+                )
+            )
+
     # Scan additional valid figure host dirs (e.g. docs/extensions/, ecosystem/) so relocated PNGs are never false orphans.
     for host_rel in valid_figure_host_dirs(manifest):
         if host_rel in {"chapters/", "exercises/"}:
@@ -2347,7 +2443,7 @@ def check_chapters(
 
 
 def check_figures(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     figs = authored_figures(manifest)
     if len(figs) < floors["min_figures"]:
         errors.append(
@@ -2357,7 +2453,7 @@ def check_figures(manifest: dict, errors: list[str], *, root: Path = ROOT) -> No
 
 
 def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     labs = authored_labs(manifest)
     sims = authored_micro_simulators(manifest)
     retired_redirects = retired_lab_redirects(manifest)
@@ -2448,7 +2544,7 @@ def check_labs(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
 
 
 def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> int:
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     min_pinned = floors["min_lockfile_pinned"]
     lock_path = root / "codes" / "chapters" / "ch00" / "SOURCES.lock.json"
     fetcher_path = root / "codes" / "chapters" / "ch00" / "upstream" / "fetch_upstreams.py"
@@ -2526,7 +2622,7 @@ def check_lockfile(manifest: dict, errors: list[str], *, root: Path = ROOT) -> i
 
 def check_site(manifest: dict, errors: list[str], *, root: Path = ROOT) -> None:
     expected_digest = build_site.site_source_digest(manifest)
-    floors = quality_floors(manifest)
+    floors = effective_quality_floors(manifest)
     verify_site_contract(
         root / "site",
         manifest,

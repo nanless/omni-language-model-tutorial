@@ -5,6 +5,7 @@
 > **Estimated Reading Time**: **65–75 minutes** for a full close read and verification across all seven factory config specimens. Architects who already know the Chapter 12 primitives and need rapid selection guidance can skip the routine field overview in §13.1, review its three production pitfalls first, and trace the "3-Second Skeleton Anchor Cards" across §13.2–§13.8 to map the engineering boundaries of dual-brain MoE and low-frame-rate flagships in **30 minutes**.
 >
 > **Dual-Track Navigation (`Skip-to-Delta`)**:
+>
 > - *Algorithm and systems engineers planning private on-premise deployment*: Read §13.1 ("Seven Golden Fields of a Hugging Face `config.json`") carefully to eliminate three silent failure traps—`hidden_size` vs. `head_dim` decoupling, renamed audio placeholder keys, and lingering `use_cache: false` flags—then jump straight to §13.2 (four generations of Qwen dual-brain MoE) and §13.7 (LongCat and Ming sparse routing).
 > - *Readers grounded in text LLMs and ASR seeking the frontier landscape*: Use the 6-step deep dive on `Qwen3-Omni` in §13.2 as your structural yardstick. Then track only the single architectural delta each subsequent family operates on across §13.3–§13.8: 30-minute long-context curricula, frozen continuous inputs with native search tools, 32:1 discrete patch folding, frame-wise dual-stream addition, and modality-specific routing.
 >

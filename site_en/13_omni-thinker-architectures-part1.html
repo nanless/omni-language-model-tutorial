@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html" class="active">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+<ul class="toc-sub">
+<li><a href="#sec-13-1">13.1 Reading a Hugging Face config.json in Three Minutes: The Seven Golden Fields</a></li>
+<li><a href="#sec-13-1-1">13.1.1 Translating Config Fields into Memory and Duration with Two Hand Equations</a></li>
+<li><a href="#sec-13-1-2">13.1.2 Three High-Frequency Production Pitfalls Exposed by Real Specimens</a></li>
+<li><a href="#sec-13-2">13.2 Four Generations of Dual-Brain Sparse MoE: Qwen2.5-Omni to Qwen3.8-Omni-Flash</a></li>
+<li><a href="#sec-13-2-1">13.2.1 Anchor Model Six-Step Deep Dive: Qwen3-Omni and Cross-Generation Deltas</a></li>
+<li><a href="#sec-13-3">13.3 30-Minute Long-Window Understanding and On-Demand Slow Thinking: Audio Flamingo 3 and AF-Next</a></li>
+<li><a href="#sec-13-3-1">13.3.1 Unified Encoding, Sliding-Window Memory, and the Five-Stage Curriculum</a></li>
+<li><a href="#sec-13-3-2">13.3.2 Specimen #10 Audit and Non-Commercial License Boundary</a></li>
+<li><a href="#sec-13-4">13.4 Frozen Continuous Inputs and Native Voice Search: Step-Audio 2 and Step-Audio-R1.5</a></li>
+<li><a href="#sec-13-4-1">13.4.1 Specimen #13 Vocabulary Ledger and the 1.356T Three-Stage Curriculum</a></li>
+<li><a href="#sec-13-4-2">13.4.2 Reasoning Lineage Delta: Step-Audio-R1.5 and the Verifiable-Reward Trap</a></li>
+<li><a href="#sec-13-5">13.5 32:1 Discrete Patch Folding and 100M-Hour In-Context Learning: MiMo-Audio</a></li>
+<li><a href="#sec-13-5-1">13.5.1 Fixing a Classic Misreading: 1,024× or 16× Attention Reduction?</a></li>
+<li><a href="#sec-13-5-2">13.5.2 Specimen #15 and Tokenizer Audit Plus 100M-Hour Audio ICL Emergence</a></li>
+<li><a href="#sec-13-6">13.6 Dual-Head Backbone with Frame-Wise Continuous-Plus-Discrete Addition: Kimi-Audio</a></li>
+<li><a href="#sec-13-6-1">13.6.1 Frame-Wise Addition Mechanics and Specimen #14 Verification</a></li>
+<li><a href="#sec-13-7">13.7 Ultra-Large Sparse MoE Flagships: LongCat-Flash-Omni and the Ming-Omni Family</a></li>
+<li><a href="#sec-13-7-1">13.7.1 Sparse Activation Ratios and the Memory-Compute Asymmetry Law</a></li>
+<li><a href="#sec-13-7-2">13.7.2 LongCat-Flash-Omni: 560B/27B Zero-Computation Experts and Six-Stage Curriculum</a></li>
+<li><a href="#sec-13-7-3">13.7.3 Ming-Omni and Ming-Flash-Omni: Modality-Specific MoE Routers and MingTok</a></li>
+<li><a href="#sec-13-8">13.8 Hybrid Linear Audio MoE and Closed Commercial Coordinates: ZONOS3-Small, GPT-4o, and Gemini Live</a></li>
+<li><a href="#sec-13-8-1">13.8.1 ZONOS3-Small: Open 3:1 Gated DeltaNet + Latent MoE Reference</a></li>
+<li><a href="#sec-13-8-2">13.8.2 Closed Commercial Coordinates: Verified Facts vs. Undisclosed Boundaries</a></li>
+<li><a href="#sec-13-9">13.9 Chapter Review Questions and Practice Exercises</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/13_omni-thinker-architectures-part1.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</span>
+      <span class="lang-pill">
+        <a href="../site/13_omni-thinker-architectures-part1.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</h1>
+<blockquote>
+<p><strong>Estimated Reading Time</strong>: <strong>65–75 minutes</strong> for a full close read and verification across all seven factory config specimens. Architects who already know the Chapter 12 primitives and need rapid selection guidance can skip the routine field overview in §13.1, review its three production pitfalls first, and trace the "3-Second Skeleton Anchor Cards" across §13.2–§13.8 to map the engineering boundaries of dual-brain MoE and low-frame-rate flagships in <strong>30 minutes</strong>.</p>
+<p><strong>Dual-Track Navigation (<code>Skip-to-Delta</code>)</strong>:</p>
+<ul>
+<li><em>Algorithm and systems engineers planning private on-premise deployment</em>: Read §13.1 ("Seven Golden Fields of a Hugging Face <code>config.json</code>") carefully to eliminate three silent failure traps—<code>hidden_size</code> vs. <code>head_dim</code> decoupling, renamed audio placeholder keys, and lingering <code>use_cache: false</code> flags—then jump straight to §13.2 (four generations of Qwen dual-brain MoE) and §13.7 (LongCat and Ming sparse routing).</li>
+<li><em>Readers grounded in text LLMs and ASR seeking the frontier landscape</em>: Use the 6-step deep dive on <code>Qwen3-Omni</code> in §13.2 as your structural yardstick. Then track only the single architectural delta each subsequent family operates on across §13.3–§13.8: 30-minute long-context curricula, frozen continuous inputs with native search tools, 32:1 discrete patch folding, frame-wise dual-stream addition, and modality-specific routing.</li>
+</ul>
+<p><strong>Prerequisites and Hands-On Entry</strong>: Chapter 12 unpacked the six core components of an omni-modal backbone: multi-rate frontends, vocabulary stitching, interleaved masks, 3D positional encodings, sparse routing, and hybrid linear attention. In production, however, no single checkpoint maximizes memory efficiency, zero modality tax, ultra-long context, and millisecond latency simultaneously. This chapter dissects <strong>dual-brain sparse MoE, long-window understanding, frozen continuous encoders with tool use, high-ratio discrete folding, and 100B+ sparse routing</strong> against seven factory configs bundled in this repository: <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a>, <a href="../assets/configs/specimens/02_qwen2_5_omni_config.json"><code>02_qwen2_5_omni_config.json</code></a>, <a href="../assets/configs/specimens/10_audio_flamingo_3_config.json"><code>10_audio_flamingo_3_config.json</code></a>, <a href="../assets/configs/specimens/13_step_audio_2_mini_config.json"><code>13_step_audio_2_mini_config.json</code></a>, <a href="../assets/configs/specimens/14_kimi_audio_7b_config.json"><code>14_kimi_audio_7b_config.json</code></a>, <a href="../assets/configs/specimens/15_mimo_audio_7b_config.json"><code>15_mimo_audio_7b_config.json</code></a>, and <a href="../assets/configs/specimens/15_mimo_audio_7b_tokenizer_config.json"><code>15_mimo_audio_7b_tokenizer_config.json</code></a>. Chapter 14 moves to edge-lightweight designs, physical anti-forgetting isolation, and single-stream evolution, closing with a 15-model, 12-field master comparison and a six-scenario decision tree.</p>
+</blockquote>
+<p>Before deploying an open-weight omni-modal model, teams often spend days reading technical report summaries while ignoring the tiny <code>config.json</code> sitting in the repository root. Yet production outages erupt right inside that file. Send a <code>Qwen2.5-Omni</code> <code>&lt;|AUDIO|&gt;</code> placeholder string to <code>Qwen3-Omni</code>—which expects <code>&lt;|audio_pad|&gt;</code>—and inference runs with zero exceptions while the model turns completely deaf because acoustic embeddings never land in any placeholder slot. Launch <code>Audio Flamingo 3</code> without overriding the leftover <code>use_cache: false</code> flag in its config, and long-utterance decoding silently slows down by <code>5–10×</code>.</p>
+<p>Rather than listing model names up front, this chapter hands you an X-ray ruler in three minutes. By reading seven golden fields from any Hugging Face <code>config.json</code>, you can calculate exact KV-cache memory cost, frame clock, context horizon, and deployment hazards before downloading tens of gigabytes of weights.</p>
+<hr />
+<h2 id="sec-13-1">13.1 Reading a Hugging Face <code>config.json</code> in Three Minutes: The Seven Golden Fields</h2>
+<p>When you open an open-weight omni-modal <code>config.json</code>, do not get distracted by a hundred serialized defaults. Seven fields govern whether a checkpoint fits on your GPU, runs fast, and actually hears audio.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (No. / Exact JSON Field)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">No.</th>
+<th scope="col" style="text-align: left;">Exact JSON Field</th>
+<th scope="col" style="text-align: left;">Physical Meaning at a Glance</th>
+<th scope="col" style="text-align: left;">Engineering Conclusion Derived Directly from the Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;"><code>hidden_size</code> (with <code>head_dim</code>)</td>
+<td style="text-align: left;">Residual stream width $d_{\mathrm{model}}$ and per-head dimension $d_h$</td>
+<td style="text-align: left;">Sets per-layer weight size and projector target dimension; <strong>always check for an explicit <code>head_dim</code></strong> instead of assuming $d_h = d_{\mathrm{model}} / n_q$</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;"><code>num_hidden_layers</code></td>
+<td style="text-align: left;">Total Transformer or hybrid linear backbone layers $L_{\mathrm{lyr}}$</td>
+<td style="text-align: left;">Scales KV-cache footprint and serial decoding latency floor linearly; in dual-brain models, <code>accept_hidden_layer</code> sets which layer feeds the Talker</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;"><code>num_key_value_heads</code></td>
+<td style="text-align: left;">Grouped-query attention (GQA) KV head count $n_{\mathrm{kv}}$</td>
+<td style="text-align: left;">Defines the long-audio memory cliff; compressing from MHA ($n_{\mathrm{kv}}=n_q$) to GQA ($n_{\mathrm{kv}}=4$) cuts KV memory by <code>7×</code> to <code>8×</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;"><code>vocab_size</code></td>
+<td style="text-align: left;">Text or joint audio-text vocabulary size $V$</td>
+<td style="text-align: left;">Comparing against the base text LLM exposes injected discrete audio codebooks; dictates <code>lm_head</code> weight size and training logit spikes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>5</strong></td>
+<td style="text-align: left;"><code>audio_token_id</code> (or <code>audio_token_index</code>)</td>
+<td style="text-align: left;">Integer ID of the audio feature replacement slot</td>
+<td style="text-align: left;">Governs whether prompt templates connect to the forward pass; <strong>cross-generation key or ID drift silently deafens the model</strong></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;"><code>rope_theta</code> (with <code>rope_scaling</code>)</td>
+<td style="text-align: left;">Rotary positional base $B_{\mathrm{rope}}$ and multidimensional allocation</td>
+<td style="text-align: left;">Determines whether audio-video time axes wrap around after a few seconds or stay unambiguous for over a hundred hours</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>7</strong></td>
+<td style="text-align: left;"><code>use_cache</code></td>
+<td style="text-align: left;">Whether autoregressive decoding enables KV caching by default</td>
+<td style="text-align: left;">Must be <code>true</code> in serving; leftover <code>false</code> from training exports forces full-prefix recomputation on every token and craters throughput</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-13-1-1">13.1.1 Translating Config Fields into Memory and Duration with Two Hand Equations</h3>
+<p>With those seven fields in hand, two physical formulas suffice for a paper-and-pencil deployment audit. The first computes the KV-cache memory cost per multimodal token in the backbone:</p>
+<p id="eq-13-1" class="equation-anchor">$$
+M_{\mathrm{kv}} = 2\, L_{\mathrm{lyr}}\, n_{\mathrm{kv}}\, d_h\, b_{\mathrm{dtype}} \tag{13-1}
+$$</p>
+<p>Here, $M_{\mathrm{kv}}$ is the KV-cache footprint in bytes per multimodal token, and the factor <code>2</code> accounts for separate Key and Value tensors. The counts $L_{\mathrm{lyr}}$ and $n_{\mathrm{kv}}$ come directly from <code>num_hidden_layers</code> and <code>num_key_value_heads</code>, while $d_h$ comes from an explicit <code>head_dim</code> field—falling back to <code>hidden_size / num_attention_heads</code> only when <code>head_dim</code> is omitted—and $b_{\mathrm{dtype}}$ is bytes per element (<code>2</code> for <code>bfloat16</code>/<code>float16</code>, <code>4</code> for <code>float32</code>).</p>
+<p>Let us run a quick check on specimen <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> to dodge the industry's most common <strong><code>hidden_size</code> vs. <code>head_dim</code> decoupling trap</strong>. Inside <code>thinker_config.text_config</code>, four deceptively familiar numbers appear: <code>hidden_size = 2048</code>, <code>num_attention_heads = 32</code>, <code>num_key_value_heads = 4</code>, and <code>num_hidden_layers = 48</code>. Yet right above them sits <code>"head_dim": 128</code>. Assuming <code>2048 / 32 = 64</code> cuts your KV estimate in half. In reality, Qwen3 MoE projects queries up to $32 \times 128 = 4096$, giving an exact BF16 per-token KV cost via <a class="eq-ref" href="#eq-13-1">Equation (13-1)</a>:</p>
+<p id="eq-13-2" class="equation-anchor">$$
+M_{\mathrm{kv}}^{\mathrm{Qwen3}} = 2 \times 48 \times 4 \times 128 \times 2\ \mathrm{B} = 98{,}304\ \mathrm{B} = 96\ \mathrm{KiB/tok} \tag{13-2}
+$$</p>
+<p>In <a class="eq-ref" href="#eq-13-2">Equation (13-2)</a>, $M_{\mathrm{kv}}^{\mathrm{Qwen3}}$ denotes the per-token KV footprint of the <code>Qwen3-Omni</code> Thinker backbone, and <code>98,304 B</code> equals <code>96 KiB</code> under binary <code>1 KiB = 1,024 B</code>. Multiplying this unit rate settles capacity planning immediately. Ten minutes (<code>600 s</code>) of audio at <code>12.5 Hz</code> produces <code>7,500</code> audio tokens costing only <code>7,500 × 96 KiB ≈ 703.1 MiB</code>, which fits effortlessly on one GPU. Add <code>2 fps</code> video at <code>256</code> visual tokens per frame, however, and ten minutes of video alone hits <code>307,200</code> tokens (<code>28.13 GiB</code> of KV for one stream), explaining why long video calls require historical visual KV eviction.</p>
+<p>The second formula estimates the longest phase-wrap-free physical period along the time axis of a 3D rotary encoding from <code>rope_theta</code> and the time tick duration:</p>
+<p id="eq-13-3" class="equation-anchor">$$
+\lambda_{\max}^{\mathrm{sec}} = 2\pi\, B_{\mathrm{rope}}^{\,2 j_{\max} / d_h}\, \Delta t_{\mathrm{tick}} \tag{13-3}
+$$</p>
+<p>Here, $\lambda_{\max}^{\mathrm{sec}}$ is the physical period in seconds of the slowest rotary channel assigned to the time axis, and $B_{\mathrm{rope}}$ is <code>rope_theta</code>. The index $j_{\max} \in \{0, \dots, d_h/2 - 1\}$ is the largest channel index allocated to time $T$, $d_h$ is the head dimension, and $\Delta t_{\mathrm{tick}}$ is physical seconds per position grid step (<code>1 / position_id_per_seconds</code>).</p>
+<p>Plugging in two real specimens immediately exposes a massive architectural shift. Specimen <code>#02</code> (<code>Qwen2.5-Omni</code>) uses contiguous <code>mrope_section = [16, 24, 24]</code>, capping the time axis at $j_{\max}=15$. With $B_{\mathrm{rope}}=10^6$ and <code>position_id_per_seconds=25</code> (<code>0.04 s/step</code>), its slowest time channel wraps every <code>6.40 s</code>. Specimen <code>#01</code> (<code>Qwen3-Omni</code>) switches to interleaved <code>[24, 20, 20]</code>, granting time the slowest trailing channels up to $j_{\max}=63$. Paired with <code>position_id_per_seconds=13</code> (<code>~76.9 ms/step</code>), the maximum period expands to <strong><code>108.19</code> hours</strong> (<code>112.52</code> hours at a nominal <code>80 ms</code> step). Two lines of JSON predict hour-scale audio-visual alignment stability before a single experiment runs.</p>
+<p>The table below aligns all six core model specimens analyzed in this chapter—alongside the <code>#15</code> tokenizer config—across the seven golden fields for direct side-by-side auditing:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Specimen &amp; Model / hidden_size / head_dim)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Specimen &amp; Model</th>
+<th scope="col" style="text-align: center;"><code>hidden_size</code> / <code>head_dim</code></th>
+<th scope="col" style="text-align: center;"><code>L</code> / <code>n_kv</code> (BF16 KV)</th>
+<th scope="col" style="text-align: center;"><code>vocab_size</code></th>
+<th scope="col" style="text-align: center;">Audio Slot / Boundary IDs</th>
+<th scope="col" style="text-align: center;"><code>rope_theta</code> / <code>max_pos</code></th>
+<th scope="col" style="text-align: left;"><code>use_cache</code> &amp; Verified Pitfall</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>#01</code> Qwen3-Omni</strong></td>
+<td style="text-align: center;"><code>2048</code> / <strong><code>128</code></strong></td>
+<td style="text-align: center;"><code>48</code> / <code>4</code> (<strong><code>96 KiB</code></strong>)</td>
+<td style="text-align: center;"><code>152,064</code></td>
+<td style="text-align: center;"><code>audio_token_id: 151675</code></td>
+<td style="text-align: center;"><code>1e6</code> / <code>65,536</code></td>
+<td style="text-align: left;"><code>true</code>; renamed slot key; compute KV with <code>head_dim=128</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>#02</code> Qwen2.5-Omni</strong></td>
+<td style="text-align: center;"><code>3584</code> / <code>128</code></td>
+<td style="text-align: center;"><code>28</code> / <code>4</code> (<code>56 KiB</code>)</td>
+<td style="text-align: center;"><code>152,064</code></td>
+<td style="text-align: center;"><code>audio_token_index: 151646</code></td>
+<td style="text-align: center;"><code>1e6</code> / <code>32,768</code></td>
+<td style="text-align: left;"><code>true</code>; contiguous <code>[16,24,24]</code> caps time wavelength at <code>6.40 s</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>#10</code> Audio Flamingo 3</strong></td>
+<td style="text-align: center;"><code>3584</code> / <code>128</code></td>
+<td style="text-align: center;"><code>28</code> / <code>4</code> (<code>56 KiB</code>)</td>
+<td style="text-align: center;"><code>151,672</code></td>
+<td style="text-align: center;"><code>audio_token_id: 151669</code></td>
+<td style="text-align: center;"><code>1e6</code> / <code>32,768</code></td>
+<td style="text-align: left;"><strong><code>false</code></strong> + <code>float32</code>; failing to override slows inference <code>5–10×</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>#13</code> Step-Audio-2-mini</strong></td>
+<td style="text-align: center;"><code>3584</code> / <code>128</code></td>
+<td style="text-align: center;"><code>28</code> / <code>4</code> (<code>56 KiB</code>)</td>
+<td style="text-align: center;"><strong><code>158,720</code></strong></td>
+<td style="text-align: center;">No standalone slot key (custom forward)</td>
+<td style="text-align: center;"><code>1e6</code> / <code>16,384</code></td>
+<td style="text-align: left;">Needs <code>auto_map</code>; vocab expanded by <code>+6,656</code> audio slots</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>#14</code> Kimi-Audio-7B</strong></td>
+<td style="text-align: center;"><code>3584</code> / <code>128</code></td>
+<td style="text-align: center;"><code>28</code> / <code>4</code> (<code>56 KiB</code>)</td>
+<td style="text-align: center;"><strong><code>168,448</code></strong></td>
+<td style="text-align: center;"><code>media_begin/end: 151661/151663</code></td>
+<td style="text-align: center;"><code>1e6</code> / <code>8,192</code></td>
+<td style="text-align: left;"><code>true</code>; <strong>no top-level <code>model_type</code></strong>; requires remote code</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>#15</code> MiMo-Audio-7B</strong></td>
+<td style="text-align: center;"><code>4096</code> / <code>128</code></td>
+<td style="text-align: center;"><code>36</code> / <code>8</code> (<strong><code>144 KiB</code></strong>)</td>
+<td style="text-align: center;"><code>151,680</code></td>
+<td style="text-align: center;"><code>&lt;\|sosp\|&gt;/&lt;\|eosp\|&gt;: 151665/151666</code></td>
+<td style="text-align: center;"><code>6.4e5</code> / <strong><code>8,192</code></strong></td>
+<td style="text-align: left;"><code>true</code>; tokenizer states <code>131,072</code>, but positional cap is <code>8,192</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-13-1-2">13.1.2 Three High-Frequency Production Pitfalls Exposed by Real Specimens</h3>
+<p>Auditing these factory configs prevents three subtle deployment failures before code ever hits staging:</p>
+<ol>
+<li><strong>Silent placeholder and template renaming (Specimens <code>#01</code> vs. <code>#02</code>)</strong>: Comparing <a href="../assets/configs/specimens/02_qwen2_5_omni_config.json"><code>02_qwen2_5_omni_config.json</code></a> against <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> reveals a complete ID shift. <code>Qwen2.5-Omni</code> uses <code>audio_token_index: 151646</code> with start/end boundaries <code>151647 / 151648</code>, whereas <code>Qwen3-Omni</code> renames the key to <code>audio_token_id: 151675</code>, shifts boundaries to <code>151669 / 151670</code>, and changes the chat template marker from <code>&lt;|AUDIO|&gt;</code> to <code>&lt;|audio_pad|&gt;</code>. If a legacy string builder still injects <code>&lt;|AUDIO|&gt;</code>, the tokenizer splits it into plain subwords without error. Forward routing finds zero <code>151675</code> slots, silently discards the acoustic encoder output, and leaves the model guessing blindly.</li>
+<li><strong>Leftover <code>use_cache: false</code> stealth slowdown (Specimen <code>#10</code>)</strong>: Line 78 of <a href="../assets/configs/specimens/10_audio_flamingo_3_config.json"><code>10_audio_flamingo_3_config.json</code></a> explicitly stores <code>"use_cache": false</code> inside <code>text_config</code> alongside a top-level <code>"dtype": "float32"</code>. This artifact leaks out when weights are exported straight from a gradient-checkpointed training run. Unless serving code explicitly overrides <code>use_cache=True</code> and <code>torch_dtype=torch.bfloat16</code>, memory doubles and every generated word re-encodes the entire 10-minute audio prefix from scratch, cutting decode speed by <code>5–10×</code>.</li>
+<li><strong>Missing top-level <code>model_type</code> load crash (Specimen <code>#14</code>)</strong>: Inspecting <a href="../assets/configs/specimens/14_kimi_audio_7b_config.json"><code>14_kimi_audio_7b_config.json</code></a> shows only <code>architectures</code> and <code>auto_map</code> at the root—no standard Hugging Face <code>model_type</code> key exists. Calling default <code>AutoConfig.from_pretrained()</code> without <code>trust_remote_code=True</code> immediately fails with <code>ValueError: Unrecognized model</code>.</li>
+</ol>
+<p>Armed with this seven-field X-ray card, we now put all eight frontier flagship families in Part 1 onto the dissection table. To avoid repeating identical boilerplate across checkpoints, we run the full <strong>six-step deep dive</strong> on our anchor lineage—four generations of <strong>Qwen-Omni</strong>—and then anchor every subsequent family with a single "3-Second Skeleton Anchor Card," focusing strictly on the core architectural delta it introduces.</p>
+<hr />
+<h2 id="sec-13-2">13.2 Four Generations of Dual-Brain Sparse MoE: Qwen2.5-Omni to Qwen3.8-Omni-Flash</h2>
+<p>Among open-weight omni-modal backbones, Alibaba's <code>Qwen-Omni</code> lineage stands out for iterating systematically across four documented generations: <code>Qwen2.5-Omni</code> (<code>arXiv:2503.20215</code>), <code>Qwen3-Omni</code> (<code>arXiv:2509.17765</code>), <code>Qwen3.5-Omni</code> (<code>arXiv:2604.15804</code>), and <code>Qwen3.8-Omni-Flash</code> (<code>arXiv:2609.25611</code>). Tracing each surgical upgrade across these four checkpoints illuminates almost every engineering trade-off behind modern dual-brain sparse MoE architectures.</p>
+<figure id="fig-svg_v3_v2_07_qwen_omni_evolution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v2_07_qwen_omni_evolution.svg" title="Open full-size figure"><img alt="Figure 13-1 Four-generation Qwen-Omni architectural evolution from 2.5 to 3.8-Omni-Flash: from 25 Hz dense dual-brain to 6.25 Hz spatial hearing and hybrid linear MoE" src="../figures_en/svg/svg_v3_v2_07_qwen_omni_evolution.svg" /></a><figcaption>Figure 13-1 Four-generation Qwen-Omni architectural evolution from 2.5 to 3.8-Omni-Flash: from 25 Hz dense dual-brain to 6.25 Hz spatial hearing and hybrid linear MoE</figcaption></figure>
+<p><em>Figure 13-1 maps four generations of structural upgrades: the audio frontend evolves from 25 Hz Whisper to 12.5 Hz AuT, 6.25 Hz 16× AuT, and parallel Spatial AuT; the backbone scales from 7B dense to 30B-A3B MoE and 3:1 Gated DeltaNet hybrid MoE; the Talker decouples into a multi-codebook causal vocoder reaching 48 kHz.</em></p>
+<h3 id="sec-13-2-1">13.2.1 Anchor Model Six-Step Deep Dive: Qwen3-Omni and Cross-Generation Deltas</h3>
+<figure id="fig-pf-08" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-08.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-2 Qwen3-Omni Thinker-Talker dual-brain sparse MoE, AuT audio encoder, and multi-codebook streaming speech architecture (PF-08)" src="../figures/papers/tier1/PF-08.png" /></a><figcaption>Figure 13-2 Qwen3-Omni Thinker-Talker dual-brain sparse MoE, AuT audio encoder, and multi-codebook streaming speech architecture (PF-08)</figcaption></figure>
+<p><em>Figure 13-2 from Xu et al. (<code>arXiv:2509.17765</code>, Fig. 2, CC BY 4.0, PF-08) illustrates how Qwen3-Omni routes text, vision, and audio into a unified Thinker MoE backbone, then feeds mid-layer hidden states plus discrete text tokens to an independent Talker and 5-layer MTP residual codebook predictor.</em></p>
+<p><strong>Step 1: Input and four-generation acoustic encoding (from <code>25 Hz</code> hard chunks to <code>6.25 Hz</code> general and spatial dual branches).</strong> The first evolutionary axis continuously relaxes the three-way tension among lower frame rate, broader general-audio hearing, and tighter streaming latency:</p>
+<ul>
+<li><strong><code>Qwen2.5-Omni</code> (<code>7B</code> dense)</strong>: Uses a modified Whisper-large-v3 encoder (<code>32L, d=1280, 20H, 128-mel</code>), slicing audio into hard <code>2 s</code> chunks (<code>n_window=100</code>) and downsampling <code>2×</code> to <strong><code>25 Hz</code></strong> before projecting to <code>3584</code> dimensions. While it validates block-interleaved audio-video processing, the hard <code>2 s</code> window sets a rigid latency floor, and Whisper's speech-centric pretraining limits complex acoustic scene and music fidelity.</li>
+<li><strong><code>Qwen3-Omni</code> (<code>30B-A3B</code> MoE)</strong>: Retires Whisper completely and pretrains a fresh <strong>AuT (Audio Transformer)</strong> encoder from scratch on <strong><code>20M</code> hours</strong> of supervised audio covering speech, environmental sound, and music. Its stem stacks <strong>three stride-2 2D convolutions</strong> (<code>8×</code> subsampling, <code>downsample_hidden_size=480</code>) to compress <code>100 Hz</code> <code>128-mel</code> spectrograms directly to <strong><code>12.5 Hz</code> (<code>80 ms/frame</code>)</strong> at <code>2048</code> dimensions. Dynamic block attention (<code>n_window=50</code> in training, <code>n_window_infer=800</code> covering <code>1–8 s</code> at inference) balances low streaming latency with long-window offline accuracy.</li>
+<li><strong><code>Qwen3.5-Omni</code></strong>: Doubles AuT pretraining scale to <strong><code>40M</code> hours</strong> (with over <code>100M</code> hours of joint audio-video pretraining) and deepens the frontend stem to <strong>four stride-2 2D convolutions (<code>16×</code> subsampling)</strong>, halving the audio rate again to <strong><code>6.25 Hz</code> (<code>160 ms/frame</code>)</strong>. As shown in Figure 13-3, this extra compression lets a single <code>256k</code> context window hold over <strong><code>10</code> hours</strong> of continuous audio or <strong><code>400 s</code></strong> of 720P 1 FPS video, alongside 10-language speech synthesis.</li>
+<li><strong><code>Qwen3.8-Omni-Flash</code></strong>: Pairs the <code>6.25 Hz</code> general AuT with a parallel multi-channel <strong><code>Spatial AuT</code></strong> encoder that injects inter-channel phase and level cues for sound-source localization, alongside explicit timestamp alignment and a <strong><code>48 kHz</code></strong> causal <code>Code2Wav</code> output branch. Provenance deserves strict care here: <code>arXiv:2609.25611</code> states that the Thinker inherits the <code>Qwen3.8-Next</code> sparse MoE hybrid backbone (Gated DeltaNet plus Qwen Sparse Attention, pretrained at <code>256K</code> and extended to <code>1M</code>) without printing an explicit total parameter count in the paper body. Repository cross-source ledgers record that base backbone at <code>125B</code> total / <code>6B</code> active parameters plus a <code>51.2B</code> lookup <code>Engram</code> module; technical citations should keep primary paper facts and cross-source ledger figures clearly separated.</li>
+</ul>
+<figure id="fig-pf-67" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-67.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-3 Qwen3.5-Omni 4-layer 16× subsampling 6.25 Hz AuT audio encoder (PF-67)" src="../figures/papers/tier1/PF-67.png" /></a><figcaption>Figure 13-3 Qwen3.5-Omni 4-layer 16× subsampling 6.25 Hz AuT audio encoder (PF-67)</figcaption></figure>
+<p><em>Figure 13-3 from Qwen Team (<code>arXiv:2604.15804</code>, Fig. 3, CC BY 4.0, PF-67) shows how four stride-2 2D convolutions compress 100 Hz Mel spectrograms by 16× down to 6.25 Hz, sharply expanding single-window long-audio capacity.</em></p>
+<p><strong>Step 2: Thinker-Talker dual-brain decoupling, <code>detach()</code> gradient firewall, and exact <code>ARIA</code> placement.</strong> Training a single dense backbone to predict text subwords and multi-codebook acoustic tokens simultaneously creates severe gradient interference. Local high-frequency acoustic reconstruction pulls shared weights away from deep semantic reasoning, inflicting a heavy "modality tax" on text intelligence. Every Qwen-Omni generation therefore separates <strong>Thinker (reasoning and text)</strong> from <strong>Talker (speech synthesis and prosody)</strong>, progressively tightening the firewall across generations:</p>
+<ul>
+<li><code>Qwen2.5-Omni</code> passes final-layer Thinker hidden states directly into a <code>24L</code> dense Talker, followed by a <code>22L</code> diffusion flow-matching DiT and a <code>BigVGAN</code> vocoder.</li>
+<li><code>Qwen3-Omni</code> upgrades Thinker to a <code>48L</code> sparse MoE (<code>128</code> experts, top-<code>8</code> active, <code>~3.3B</code> active parameters). Specimen <code>#01</code> pins <strong><code>accept_hidden_layer: 24</code></strong>—the exact midpoint of 48 layers—to tap multimodal representations that retain rich paralinguistics before final-layer vocabulary projection squashes acoustic cues. These states combine with Thinker's discrete text tokens across a <strong><code>detach()</code></strong> gradient stop into a standalone <code>20L</code> sparse MoE Talker (<code>128</code> experts, top-<code>6</code> active, <code>3B-A0.3B</code>). Talker predicts codebook 0, a lightweight <code>5L</code> multi-token <strong><code>Code Predictor</code></strong> (<code>num_code_groups: 16</code>) fills residual codebooks 1–15 within the same frame, and a strictly causal conv-plus-sliding-window <code>Code2Wav</code> synthesizes waveforms directly, retiring multi-step DiT diffusion.</li>
+<li><code>Qwen3.5-Omni</code> adopts a <strong><code>3:1</code> hybrid Gated DeltaNet + full-attention sparse MoE</strong> Thinker (three constant-state linear layers per full GQA layer), shrinking long-call KV growth by roughly three quarters. Note the exact architectural boundary: <strong><code>ARIA</code> (Adaptive Rate Interleaved Alignment) belongs strictly to the Talker streaming synthesis side</strong> to pace text progression against speech codebooks; it does not alter the Thinker understanding encoder.</li>
+</ul>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Generation / Audio Encoder &amp; Frame Rate)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Generation</th>
+<th scope="col" style="text-align: left;">Audio Encoder &amp; Frame Rate</th>
+<th scope="col" style="text-align: left;">Thinker Backbone &amp; Window</th>
+<th scope="col" style="text-align: left;">Positional Encoding &amp; Talker Path</th>
+<th scope="col" style="text-align: left;">Output Rate &amp; Public Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen2.5-Omni</code></strong></td>
+<td style="text-align: left;">Modified Whisper, <code>2 s</code> chunks (<code>25 Hz</code>)</td>
+<td style="text-align: left;"><code>7B</code> dense (<code>32K</code> window)</td>
+<td style="text-align: left;">Contiguous <code>[16,24,24]</code>; <code>24L</code> Talker + DiT + BigVGAN</td>
+<td style="text-align: left;"><code>24 kHz</code>; open Apache-2.0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen3-Omni</code></strong></td>
+<td style="text-align: left;"><code>AuT</code> <code>20M h</code>, <code>8×</code> 3-layer Conv2D (<code>12.5 Hz</code>)</td>
+<td style="text-align: left;"><code>30B-A3B</code> MoE (<code>64K</code> window)</td>
+<td style="text-align: left;">Interleaved <code>[24,20,20]</code>; <code>accept_hidden_layer=24</code> + <code>5L</code> MTP + Code2Wav</td>
+<td style="text-align: left;"><code>24 kHz</code>; audio-only <code>C=1</code> first packet <code>234 ms</code>; Apache-2.0</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen3.5-Omni</code></strong></td>
+<td style="text-align: left;"><code>AuT</code> <code>40M h</code>, <code>16×</code> 4-layer Conv2D (<code>6.25 Hz</code>)</td>
+<td style="text-align: left;"><code>3:1</code> GDN hybrid MoE (<code>256K</code> window)</td>
+<td style="text-align: left;">Interleaved 3D TMRoPE; Talker integrates <code>ARIA</code> adaptive alignment</td>
+<td style="text-align: left;"><code>24 kHz</code> (10-lang TTS); <code>&gt;10 h</code> audio and <code>400 s</code> 720P video</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen3.8-Omni-Flash</code></strong></td>
+<td style="text-align: left;"><code>6.25 Hz</code> <code>AuT</code> + parallel <code>Spatial AuT</code></td>
+<td style="text-align: left;"><code>Qwen3.8-Next</code> hybrid MoE + GDN + QSA (<code>1M</code> window)</td>
+<td style="text-align: left;">Explicit timestamps; 5-stage Talker + causal Code2Wav</td>
+<td style="text-align: left;"><strong><code>48 kHz</code></strong> audio; 6/12/20 s audio <code>RTF 0.1538</code>; closed API</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-pf-123" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-123.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-4 Qwen3.8-Omni-Flash-Realtime and Qwen-Live-Harness real-time interactive pipeline (PF-123)" src="../figures/papers/tier1/PF-123.png" /></a><figcaption>Figure 13-4 Qwen3.8-Omni-Flash-Realtime and Qwen-Live-Harness real-time interactive pipeline (PF-123)</figcaption></figure>
+<p><em>Figure 13-4 from Qwen Team (<code>arXiv:2609.25611</code>, Fig. 3, CC BY 4.0, PF-123) depicts the closed-loop real-time agent pipeline coupling 6.25 Hz AuT, Spatial AuT, the hybrid sparse Thinker, and 48 kHz causal Code2Wav.</em></p>
+<p><strong>Step 3: Multi-stage training curriculum (why naive end-to-end training fails).</strong> Unfreezing a randomly initialized audio encoder, visual projector, text LLM, and Talker on step 1 destroys the model. Large initial gradient norms from the acoustic and visual branches scramble the pretrained residual stream, collapsing text instruction following while high-rate visual tokens starve MoE router balance. Every generation therefore unfreezes parameters in disciplined stages:</p>
+<ul>
+<li><code>Qwen2.5-Omni</code> follows three stages: Stage 1 freezes the text LLM to align audio/vision encoders and projectors; Stage 2 unfreezes all weights over roughly <strong><code>1.2T</code></strong> multimodal tokens (<code>~800B</code> image-text, <code>~300B</code> audio-text, <code>~100B</code> audio-video); Stage 3 extends context to <code>32k</code>, followed by instruction SFT and independent Talker optimization.</li>
+<li><code>Qwen3-Omni</code> pretrains AuT on <code>20M</code> hours first, runs balanced early omni pretraining over <code>~2T</code> tokens with text replay and load-balancing loss (<code>router_aux_loss_coef: 0.001</code>), and then forks into three specialized checkpoints: <strong><code>Instruct</code></strong> (general dual-brain dialogue), <strong><code>Thinking</code></strong> (Thinker-only slow reasoning via GSPO reinforcement learning), and <strong><code>Captioner</code></strong> (fine-grained audio description).</li>
+<li><code>Qwen3.8-Omni-Flash</code> follows native <code>256K</code> hybrid pretraining with two post-training stages: <strong>Multi-Teacher Distillation</strong> aggregating vision, audio, reasoning, and tool-use teachers, followed by unified multimodal RL and <code>1M</code>-context extension. Talker runs a separate five-stage training pipeline, though the closed technical report omits per-stage learning rates and batch sizes.</li>
+</ul>
+<p><strong>Step 4: Streaming latency circuit and strict <code>234 ms</code> measurement boundary.</strong> Replacing diffusion DiT with causal <code>Code2Wav</code> dramatically compresses first-packet audio latency. In Table 2 of the <code>Qwen3-Omni</code> report, audio-only single-concurrency (<code>C=1</code>) cold-start first-packet latency totals <strong><code>234 ms</code></strong> across five serial stages: <code>72 ms</code> for AuT encoding, <code>88 ms</code> for Thinker's first token, <code>57 ms</code> for Talker's first semantic code, <code>14 ms</code> for the <code>5L</code> Code Predictor to emit 15 residual codebooks, and <code>3 ms</code> for <code>Code2Wav</code> synthesis.</p>
+<p>Mark one strict guardrail beside that headline figure: <strong><code>234 ms</code> applies strictly to audio-only input at concurrency <code>C=1</code></strong>. Raising concurrency to <code>C=4</code> or <code>C=6</code> pushes first-packet latency up to <strong><code>728 ms</code></strong> and <strong><code>1,172 ms</code></strong> due to queuing and memory-bandwidth contention, and adding video frames layers ViT encoding and visual prefill directly on top. For comparison, <code>Qwen3.8-Omni-Flash</code> (Tables 9–10) measures <code>TTFT 591–618 ms</code>, <code>TTFC 978–1,026 ms</code>, and real-time factor <strong><code>RTF 0.1538</code></strong> on 6 s, 12 s, and 20 s pure-audio inputs—well below the <code>1.0</code> real-time ceiling.</p>
+<p><strong>Step 5: Specimen <code>#01</code> vs. <code>#02</code> field-by-field diff and upsampling audit.</strong> Comparing <a href="../assets/configs/specimens/02_qwen2_5_omni_config.json"><code>02_qwen2_5_omni_config.json</code></a> with <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> verifies every architectural change straight from serialized JSON:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Config Dimension / Specimen #02: Qwen2.5-Omni-7B)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Config Dimension</th>
+<th scope="col" style="text-align: left;">Specimen <code>#02</code>: <code>Qwen2.5-Omni-7B</code></th>
+<th scope="col" style="text-align: left;">Specimen <code>#01</code>: <code>Qwen3-Omni-30B-A3B-Instruct</code></th>
+<th scope="col" style="text-align: left;">Engineering Impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Audio stem &amp; rate</strong></td>
+<td style="text-align: left;"><code>qwen2_5_omni_audio_encoder</code>, <code>n_window=100</code> (<code>25 Hz</code>)</td>
+<td style="text-align: left;"><code>qwen3_omni_moe_audio_encoder</code>, <code>n_window=50, n_window_infer=800</code> (<code>12.5 Hz</code>)</td>
+<td style="text-align: left;">Halves token rate, cuts attention area <code>4×</code>, enables dynamic windows</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Thinker backbone</strong></td>
+<td style="text-align: left;">Dense <code>28L, d=3584, 28Q/4KV</code>, <code>intermediate=18944</code></td>
+<td style="text-align: left;">MoE <code>48L, d=2048, 32Q/4KV, head_dim=128</code>, <code>128</code> experts top-<code>8</code></td>
+<td style="text-align: left;"><code>~3.3B</code> active per step; must use <code>head_dim=128</code> (<code>96 KiB/tok</code> KV)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Context &amp; RoPE</strong></td>
+<td style="text-align: left;"><code>max_pos=32768</code>, contiguous <code>[16,24,24]</code>, <code>pos/s=25</code></td>
+<td style="text-align: left;"><code>max_pos=65536</code>, interleaved <code>[24,20,20]</code>, <code>pos/s=13</code></td>
+<td style="text-align: left;">Slowest time wavelength grows from <code>6.40 s</code> to <code>108.19 h</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Audio slot &amp; bounds</strong></td>
+<td style="text-align: left;"><code>audio_token_index=151646</code>, bounds <code>151647 / 151648</code></td>
+<td style="text-align: left;"><code>audio_token_id=151675</code>, bounds <code>151669 / 151670</code></td>
+<td style="text-align: left;">Both key name and IDs changed; old templates silently deafen model</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Thinker-to-Talker bridge</strong></td>
+<td style="text-align: left;">Final hidden state to <code>24L</code> dense Talker (<code>vocab=8448</code>)</td>
+<td style="text-align: left;"><code>accept_hidden_layer=24</code> to <code>20L</code> MoE Talker (<code>128E/top-6</code>) + <code>5L</code> MTP</td>
+<td style="text-align: left;">Mid-layer tap preserves prosody and semantics while blocking gradients</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Waveform backend</strong></td>
+<td style="text-align: left;"><code>token2wav</code>: <code>22L</code> DiT (<code>dim=1024</code>) + <code>BigVGAN</code> (<code>80-mel</code>)</td>
+<td style="text-align: left;"><code>code2wav</code>: <code>8L</code> causal Transformer (<code>sliding_window=72</code>) + upsampling conv</td>
+<td style="text-align: left;">Removes multi-step diffusion; vocoder first packet drops to <code>3 ms</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>We can also cross-check the exact waveform sample rate from <code>code2wav_config</code> inside specimen <code>#01</code>, which lists <code>upsample_rates = [8, 5, 4, 3]</code> and <code>upsampling_ratios = [2, 2]</code>:</p>
+<p id="eq-13-4" class="equation-anchor">$$
+f_{\mathrm{wav}} = f_{\mathrm{codec}} \cdot \prod_{m} u_m \cdot \prod_{r} v_r = 12.5 \times (8 \times 5 \times 4 \times 3) \times (2 \times 2) = 12.5 \times 1{,}920 = 24{,}000\ \mathrm{Hz} \tag{13-4}
+$$</p>
+<p>Here, $f_{\mathrm{wav}}$ is the final waveform sample rate, $f_{\mathrm{codec}} = 12.5\ \mathrm{Hz}$ is the <code>16</code>-codebook frame clock, $u_m \in \{8,5,4,3\}$ are the four transposed-convolution upsampling factors, and $v_r \in \{2,2\}$ are two front feature-upsampling ratios. Their product <code>1,920</code> maps <code>12.5 Hz</code> discrete codes cleanly to <code>24 kHz</code> speech.</p>
+<p><strong>Step 6: Falsifiable failure boundaries and single <code>1×A800-80GB</code> guardrails.</strong> Although <code>Qwen3-Omni</code> activates only <code>~3.3B</code> parameters per step, loading the full <code>30B</code> Thinker, <code>3B</code> Talker, and encoders in BF16 consumes roughly <strong><code>70 GiB</code></strong> of static weights, starving KV cache on a single <code>1×A800-80GB</code> GPU. A compact memory budget equation exposes the hard ceiling:</p>
+<p id="eq-13-5" class="equation-anchor">$$
+M_{\mathrm{a800}}^{\mathrm{rem}} = 80\ \mathrm{GiB} - M_{\mathrm{weights}}(\mathrm{quant}, \mathrm{talker}) - M_{\mathrm{act}} \tag{13-5}
+$$</p>
+<p>In <a class="eq-ref" href="#eq-13-5">Equation (13-5)</a>, $M_{\mathrm{a800}}^{\mathrm{rem}}$ denotes the memory left for concurrent KV caches on an <code>80 GiB</code> GPU, $M_{\mathrm{weights}}$ is static weight memory under a chosen quantization and Talker state, and $M_{\mathrm{act}}$ is transient encoder and activation workspace (typically <code>4–6 GiB</code>). Full BF16 leaves under <code>6 GiB</code>, triggering OOM on long video or modest concurrency. For pure understanding jobs, calling <code>disable_talker()</code> immediately reclaims about <strong><code>10 GiB</code></strong>. Quantizing the Thinker backbone with <strong><code>W4A16 Marlin</code></strong> on Ampere <code>sm_80</code> compresses weights to roughly <strong><code>19.5 GiB</code></strong>, freeing over <strong><code>54 GiB</code></strong> for dozens of concurrent long-audio streams. Because <code>sm_80</code> lacks native FP8 tensor cores, never force native FP8 quantization on A800 hardware.</p>
+<hr />
+<h2 id="sec-13-3">13.3 30-Minute Long-Window Understanding and On-Demand Slow Thinking: Audio Flamingo 3 and AF-Next</h2>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · Audio Flamingo 3 / AF-Next (<code>arXiv:2507.08128</code> / <code>arXiv:2604.10905</code>)</strong>: <code>128-Mel → AF-Whisper (32L, d=1280, 50 Hz) → stride=2 pooling (25 Hz) + GELU MLP → Qwen2.5-7B (28L, d=3584, 28Q/4KV) + optional think LoRA (10 min in AF3, 30 min via sequence parallelism in AF-Next)</code>.</p>
+</blockquote>
+<p>While <code>Qwen-Omni</code> optimizes general dual-brain live interaction, NVIDIA ADLR's <code>Audio Flamingo</code> lineage tackles a different extreme: half-hour podcasts, interviews, and dense multi-event acoustic scene reasoning. The first two generations (<code>AF1</code>, <code>arXiv:2402.01831</code>; <code>AF2</code>, <code>arXiv:2503.03983</code>) injected audio into frozen language models via gated cross-attention (Gated XATTN-Dense). Cross-attention protects the text backbone, yet it prevents fine-grained acoustic frames and text tokens from attending freely across every layer and struggles with mixed long-form speech and ambient scenes.</p>
+<p><code>Audio Flamingo 3</code> (<code>AF3</code>) and <code>Audio Flamingo Next</code> (<code>AF-Next</code>) execute one clean architectural surgery: <strong>retire gated cross-attention, train a unified all-audio <code>AF-Whisper</code> encoder wired straight into the LLM prefix, and tame 10–30 minute reasoning through a five-stage curriculum plus sequence parallelism and an optional thinking adapter</strong>.</p>
+<figure id="fig-pf-12" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-12.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-5 Audio Flamingo 3 unified AF-Whisper encoder, sliding-window long-audio fusion, and multi-stage training architecture (PF-12)" src="../figures/papers/tier1/PF-12.png" /></a><figcaption>Figure 13-5 Audio Flamingo 3 unified AF-Whisper encoder, sliding-window long-audio fusion, and multi-stage training architecture (PF-12)</figcaption></figure>
+<p><em>Figure 13-5 from Goel et al. (<code>arXiv:2507.08128</code>, Fig. 2, CC BY 4.0, PF-12) shows AF3 replacing cross-attention with a unified audio encoder, 2× strided pooling, and an MLP projector feeding Qwen2.5-7B, plus an optional thinking adapter toggling fast answers and slow reasoning.</em></p>
+<h3 id="sec-13-3-1">13.3.1 Unified Encoding, Sliding-Window Memory, and the Five-Stage Curriculum</h3>
+<p>At the frontend, <code>AF3</code> adopts the Whisper-large-v3 geometry (<code>32L</code>, <code>d=1280</code>, <code>20</code> heads, <code>128-mel</code>) but retrains it jointly on speech, environmental sounds, and music to build <strong><code>AF-Whisper</code></strong> (<code>50 Hz</code>). A <code>stride=2</code> temporal pooling layer halves the rate to <strong><code>25 Hz</code></strong> (<code>750</code> tokens per <code>30 s</code> window), followed by a two-layer <code>GELU</code> MLP projecting into <code>Qwen2.5-7B</code>'s <code>3584</code>-dimensional residual stream. Note this distinction carefully: <code>AF3</code> uses <code>stride=2</code> pooling plus MLP rather than 4-frame channel stacking.</p>
+<p>Clips exceeding <code>30 s</code> are sliced into contiguous <code>30 s</code> windows, encoded in parallel by <code>AF-Whisper</code>, and spliced deterministically back into the backbone sequence, reaching <code>10 min</code> natively in <code>AF3</code>. As illustrated in Figure 13-6, <code>AF-Next</code> adds <strong>Sequence Parallelism</strong> across GPUs during training and inference to split long-sequence activation memory, pushing single-pass understanding to <strong><code>30 min</code></strong> while weaving explicit timestamps into reasoning chains to anchor multi-event answers. At <code>25 Hz</code>, total audio tokens for duration $D$ seconds follow:</p>
+<p id="eq-13-6" class="equation-anchor">$$
+N_{\mathrm{af}}(D) = \left\lceil \frac{D}{30} \right\rceil \cdot 750 \approx 25\, D \tag{13-6}
+$$</p>
+<p>Here, $N_{\mathrm{af}}(D)$ is the post-pooling audio token count for a $D$-second clip sliced in <code>30 s</code> windows. Ten minutes (<code>600 s</code>) yields <code>20 × 750 = 15,000</code> audio tokens, fitting comfortably inside specimen <code>#10</code>'s <code>max_position_embeddings = 32,768</code>. Thirty minutes (<code>1,800 s</code>) jumps to <code>45,000</code> audio tokens, exceeding single-GPU <code>80 GiB</code> training activation limits and directly explaining why <code>AF-Next</code> introduces sequence parallelism. On public reasoning benchmarks, <code>AF-Next</code> reaches <strong><code>75.76%</code> on <code>MMAU</code></strong>, <strong><code>63.0%</code> on <code>MMAR</code></strong>, and <strong><code>58.7%</code> on <code>MMAU-Pro</code></strong>.</p>
+<figure id="fig-pf-41" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-41.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-6 Audio Flamingo Next 30-minute long-audio sequence parallelism and timestamp-grounded slow reasoning architecture (PF-41)" src="../figures/papers/tier1/PF-41.png" /></a><figcaption>Figure 13-6 Audio Flamingo Next 30-minute long-audio sequence parallelism and timestamp-grounded slow reasoning architecture (PF-41)</figcaption></figure>
+<p><em>Figure 13-6 from Ghosh et al. (<code>arXiv:2604.10905</code>, Fig. 3, CC BY 4.0, PF-41) illustrates AF-Next scaling multi-window encoding to 30 minutes via sequence parallelism while grounding hybrid fast/slow reasoning with explicit timestamps.</em></p>
+<p>Why not skip short clips and train directly on 10–30 minute recordings from scratch? Across tens of thousands of tokens per sample, early alignment gradients get diluted across thousands of background frames, preventing the projector from converging. <code>AF3</code> therefore separates alignment, skill breadth, length scaling, and reasoning into a five-stage curriculum:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Training Stage / Primary Objective &amp; Corpus)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">Training Stage</th>
+<th scope="col" style="text-align: left;">Primary Objective &amp; Corpus</th>
+<th scope="col" style="text-align: left;">Trainable Modules &amp; Freeze Policy</th>
+<th scope="col" style="text-align: left;">Engineering Bottleneck Solved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>Stage 1</strong></td>
+<td style="text-align: left;">Short-audio alignment (speech, soundscapes, music)</td>
+<td style="text-align: left;">MLP projector only (<code>AF-Whisper</code> and <code>Qwen2.5-7B</code> frozen)</td>
+<td style="text-align: left;">Prevents random-projector gradients from distorting LLM residual norms</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Stage 2</strong></td>
+<td style="text-align: left;">Unified all-audio encoder and projector tuning</td>
+<td style="text-align: left;">Unfreeze <code>AF-Whisper</code> + MLP (LLM remains frozen)</td>
+<td style="text-align: left;">Reshapes speech-biased Whisper weights into general acoustic features</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Stage 3</strong></td>
+<td style="text-align: left;">Full-skill auditory instruction tuning (<code>AudioSkills-XL ~10M</code>)</td>
+<td style="text-align: left;">Unfreeze adapter and LLM backbone jointly</td>
+<td style="text-align: left;">Builds open-ended QA over speech, music, and complex audio scenes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Stage 4</strong></td>
+<td style="text-align: left;">Long-window scaling (<code>LongAudio-XL 10 min</code>) + <code>AF-Think</code></td>
+<td style="text-align: left;">Long-window SFT + optional <code>think/</code> LoRA (<code>50%</code> empty think)</td>
+<td style="text-align: left;">Breaks the <code>30 s</code> ceiling while stopping overthinking on simple queries</td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>Stage 5</strong></td>
+<td style="text-align: left;">Multi-turn, multi-audio dialogue (<code>AF-Chat</code>) &amp; voice commands</td>
+<td style="text-align: left;">Multi-turn interaction alignment</td>
+<td style="text-align: left;">Supports sequential multi-clip uploads and cross-turn acoustic memory</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-13-3-2">13.3.2 Specimen <code>#10</code> Audit and Non-Commercial License Boundary</h3>
+<p>Inspecting <a href="../assets/configs/specimens/10_audio_flamingo_3_config.json"><code>10_audio_flamingo_3_config.json</code></a> confirms four decisive engineering facts:</p>
+<ul>
+<li><strong>Exact layer specs</strong>: <code>audio_config</code> specifies <code>num_mel_bins: 128</code>, <code>max_source_positions: 1500</code>, <code>hidden_size: 1280</code>, <code>num_hidden_layers: 32</code>, and <code>num_attention_heads: 20</code>. <code>text_config</code> pins <code>model_type: "qwen2"</code>, <code>28L</code>, <code>hidden_size: 3584</code>, <code>28Q/4KV</code>, <code>rope_theta: 1000000.0</code>, <code>vocab_size: 151672</code>, and <code>audio_token_id: 151669</code>.</li>
+<li><strong>Two mandatory serving overrides</strong>: Root <code>"dtype": "float32"</code> and <code>text_config</code> <code>"use_cache": false</code> both ship in the factory JSON. Always override them to BF16 and <code>use_cache=True</code> at load time.</li>
+<li><strong>Conservative thinking-LoRA scaling</strong>: The standalone <code>think/</code> adapter uses <code>r=64, lora_alpha=16</code>, giving a scaling factor $\alpha/r = 0.25$. Compared to <code>Phi-4-Multimodal</code>'s $\alpha/r = 2.0$ in Chapter 14, this step size is <code>8×</code> more conservative—deliberately nudging reasoning pathways on demand without disrupting the pretrained hearing core.</li>
+<li><strong>Capability and license boundaries</strong>: <code>AF3</code> is an understanding and multi-turn QA model with no built-in real-time Talker. Its Hugging Face weights carry the <strong><code>NVIDIA OneWay Noncommercial License</code> <code>[Non-Commercial]</code></strong>, requiring formal licensing review before commercial deployment.</li>
+</ul>
+<hr />
+<h2 id="sec-13-4">13.4 Frozen Continuous Inputs and Native Voice Search: Step-Audio 2 and Step-Audio-R1.5</h2>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · Step-Audio 2 (<code>arXiv:2507.16632</code>, <code>v2-mini</code> Apache-2.0)</strong>: <code>128-Mel → frozen 25 Hz continuous encoder (32L, d=1280) → 2× conv adapter (12.5 Hz) → Qwen2.5-7B expanded by +6.6K audio output tokens (vocab=158,720) + native Web/Audio Search tool blocks → Flow Matching synthesis</code>.</p>
+</blockquote>
+<p>Almost every team entering omni-modal modeling faces one recurring fork: <strong>should audio enter the LLM as discrete codec tokens or as continuous acoustic features?</strong> The abrupt six-month pivot by StepFun's <code>Step-Audio</code> team offers the industry's cleanest controlled experiment.</p>
+<p>First-generation <code>Step-Audio</code> (<code>arXiv:2502.11946</code>) committed to <strong>dual discrete inputs</strong>, interleaving a <code>16.7 Hz</code> semantic codebook (<code>1,024</code> entries) and a <code>25 Hz</code> acoustic codebook (<code>4,096</code> entries) in a <code>2:3</code> ratio inside a <code>130B</code> LLM. Production tests soon exposed two structural drawbacks: input-side quantization permanently erased faint ambient cues and subtle prosody, while dual codebooks bloated sequence lengths and crowded the vocabulary. In <strong><code>Step-Audio 2</code></strong> (<code>arXiv:2507.16632</code>), the team reversed course completely on the input side: <strong>drop discrete audio inputs, feed a frozen <code>25 Hz</code> continuous encoder downsampled <code>2×</code> to <code>12.5 Hz</code>, expand the output vocabulary by roughly <code>+6.6K</code> discrete speech tokens, and compile external Web Search and Audio Search blocks natively into the dialogue stream</strong>.</p>
+<h3 id="sec-13-4-1">13.4.1 Specimen <code>#13</code> Vocabulary Ledger and the <code>1.356T</code> Three-Stage Curriculum</h3>
+<p>Opening <a href="../assets/configs/specimens/13_step_audio_2_mini_config.json"><code>13_step_audio_2_mini_config.json</code></a> reveals the entire single-backbone "continuous-in, discrete-out" blueprint in twenty lines:</p>
+<pre><code class="language-json">{
+  &quot;model_type&quot;: &quot;step_audio_2&quot;,
+  &quot;text_config&quot;: {
+    &quot;hidden_size&quot;: 3584,
+    &quot;intermediate_size&quot;: 18944,
+    &quot;num_attention_heads&quot;: 28,
+    &quot;num_key_value_heads&quot;: 4,
+    &quot;num_hidden_layers&quot;: 28,
+    &quot;max_position_embeddings&quot;: 16384,
+    &quot;vocab_size&quot;: 158720,
+    &quot;rope_theta&quot;: 1000000.0
+  },
+  &quot;audio_encoder_config&quot;: {
+    &quot;n_mels&quot;: 128,
+    &quot;n_audio_ctx&quot;: 1500,
+    &quot;n_audio_state&quot;: 1280,
+    &quot;n_audio_head&quot;: 20,
+    &quot;n_audio_layer&quot;: 32,
+    &quot;n_codebook_size&quot;: 4096,
+    &quot;llm_dim&quot;: 3584,
+    &quot;kernel_size&quot;: 3,
+    &quot;adapter_stride&quot;: 2
+  }
+}
+</code></pre>
+<p>Checking this specimen against §13.1 exposes every design choice immediately. <code>text_config</code> matches standard <code>Qwen2.5-7B</code> (<code>28L, d=3584, 28Q/4KV</code>, base vocabulary <code>152,064</code>), yet <code>vocab_size</code> expands to <code>158,720</code>. The net discrete audio expansion is exact:</p>
+<p id="eq-13-7" class="equation-anchor">$$
+\Delta V_{\mathrm{aud}} = V_{\mathrm{ext}} - V_{\mathrm{base}} = 158{,}720 - 152{,}064 = 6{,}656 \tag{13-7}
+$$</p>
+<p>Here, $V_{\mathrm{ext}}$ is the expanded joint output vocabulary, $V_{\mathrm{base}} = 152{,}064$ is the original text vocabulary, and $\Delta V_{\mathrm{aud}} = 6{,}656$ matches the paper's <code>~6.6K</code> discrete speech tokens and control slots. On the input side, <code>n_mels=128, n_audio_layer=32, n_audio_state=1280</code> connects to <code>kernel_size=3, adapter_stride=2</code>, compressing <code>25 Hz</code> continuous states to <code>12.5 Hz</code> at <code>llm_dim=3584</code>. Notice <code>max_position_embeddings: 16384</code> as well: <code>v2-mini</code> ships with a <code>16K</code> window (<code>~20 min</code> theoretical audio at <code>12.5 Hz</code>), markedly shorter than <code>Qwen3-Omni</code>'s <code>64K</code> horizon.</p>
+<p>Why cannot a single backbone with <code>+6,656</code> newly appended audio output embeddings train end-to-end in one shot? Randomly initialized audio embeddings generate large early cross-entropy gradients that rapidly distort pretrained text embeddings if everything unfreezes at once. <code>Step-Audio 2</code> therefore runs a tightly metered <strong><code>1.356T</code>-token three-stage pretraining</strong> and post-training schedule:</p>
+<ol>
+<li><strong>Stage 1 (<code>100B</code> tokens · adapter cold start)</strong>: Freeze both the audio encoder and the text LLM, training only the <code>2×</code> convolutional adapter on large-scale ASR so continuous acoustics map cleanly into text space.</li>
+<li><strong>Stage 2 (<code>256B</code> tokens · balanced vocabulary expansion)</strong>: Append the <code>+6.6K</code> discrete audio output tokens while keeping the audio encoder frozen, training the LLM and expanded head on a strict <code>1:1</code> mix of <strong><code>128B</code> text + <code>128B</code> speech</strong> tokens to protect linguistic intelligence.</li>
+<li><strong>Stage 3 (scaling to <code>1.356T</code> tokens · full multi-task continual pretraining)</strong>: Mix over <strong><code>8M</code> hours</strong> of diverse speech and dialogue data to unify audio understanding, interleaved voice generation, and tool-call emission. Multi-task SFT and PPO/GRPO follow, teaching the model to invoke <strong>Web Search</strong> when asked about live news or <strong>Audio Search</strong> to fetch reference voices and sound clips for its downstream Flow Matching vocoder.</li>
+</ol>
+<h3 id="sec-13-4-2">13.4.2 Reasoning Lineage Delta: Step-Audio-R1.5 and the Verifiable-Reward Trap</h3>
+<p>Extending the same frozen continuous frontend into deep acoustic reasoning produced <code>Step-Audio-R1</code> (<code>arXiv:2511.15848</code>) and <strong><code>Step-Audio-R1.5</code></strong> (<code>arXiv:2604.25719</code>, paper CC BY 4.0, weights closed). <code>Step-Audio-R1.5</code> pairs a frozen <code>Qwen2</code> audio encoder (<code>25 Hz → 12.5 Hz</code> via <code>2×</code> downsampling) with a <code>Qwen2.5-32B</code> backbone and highlights a crucial post-training lesson: <strong>relying solely on reinforcement learning with verifiable multiple-choice rewards (RLVR) turns a conversational model into a rigid test-taking robot</strong>.</p>
+<p>To break that collapse, <code>Step-Audio-R1.5</code> follows audio-centric mid-training and cold-start SFT with fine-grained <strong>Rubric-based RLHF</strong>, preserving multi-hop acoustic accuracy alongside natural open-ended dialogue. Under its published evaluation protocol, it achieves <code>77.9%</code> on <code>MMAU</code>, <code>79.03%</code> on <code>MMSU</code>, and <code>98.3%</code> on <code>Big-Bench Audio S2T</code>. The structural trade-off stays clear: freezing the input encoder cuts training memory and reduces overfitting, yet caps low-level acoustic adaptation to rare dialects or specialized industrial sounds.</p>
+<hr />
+<h2 id="sec-13-5">13.5 32:1 Discrete Patch Folding and 100M-Hour In-Context Learning: MiMo-Audio</h2>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · MiMo-Audio-7B (<code>arXiv:2512.23808</code>, MIT)</strong>: <code>24 kHz waveform → MiMo-Audio-Tokenizer (1.2B, 25 Hz × 8-RVQ = 200 tok/s) → 6L Patch Encoder (4 frames × 8 codes = 32:1 → 6.25 Hz) → MiMo-7B (36L, d=4096, 32Q/8KV) → 16L Patch Decoder delayed unfolding</code>.</p>
+</blockquote>
+<p>If <code>Step-Audio 2</code> walked away from discrete audio inputs, is the multi-codebook discrete route dead? Xiaomi's <strong><code>MiMo-Audio</code></strong> (<code>arXiv:2512.23808</code>, MIT) mounts a formidable counterargument. Multi-codebook discrete streams suffer primarily from sequence explosion: <code>25 Hz</code> audio with <code>8</code> residual vector quantization (RVQ) layers flattens to <code>200</code> tokens per second, or <code>12,000</code> tokens per minute, crushing quadratic Transformer attention.</p>
+<p><code>MiMo-Audio</code>'s surgical innovation is a hierarchical <strong>Patch-LLM folding architecture</strong> (Figure 13-7). A <code>1.2B</code> tokenizer trained on <code>10M</code> hours outputs a <code>25 Hz × 8-RVQ</code> stream into a <strong><code>6</code>-layer Patch Encoder</strong> (<code>local_dim=1024, local_ffn_dim=4096, local_attn_heads=64</code>), which folds every <code>4</code> consecutive frames (<code>group_size=4</code>) across all <code>8</code> codebooks (<code>4 × 8 = 32</code> discrete codes) into <strong>one <code>6.25 Hz</code> (<code>160 ms</code>) patch vector</strong> for the <code>36</code>-layer <code>MiMo-7B</code> backbone. On output, a symmetric <strong><code>16</code>-layer Patch Decoder</strong> unfolds each backbone patch back into <code>25 Hz × 8-RVQ</code> codes using a staggered <code>0-1-2-3-4-5-6-7</code> delay pattern.</p>
+<figure id="fig-pf-05" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-05.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-7 MiMo-Audio 32:1 discrete patch folding across Patch Encoder, Main LLM, and Patch Decoder (PF-05)" src="../figures/papers/tier1/PF-05.png" /></a><figcaption>Figure 13-7 MiMo-Audio 32:1 discrete patch folding across Patch Encoder, Main LLM, and Patch Decoder (PF-05)</figcaption></figure>
+<p><em>Figure 13-7 from Core Team et al. (<code>arXiv:2512.23808</code>, Fig. 3, CC BY 4.0, PF-05) traces 25 Hz 8-RVQ audio folding through the 6-layer Patch Encoder into 6.25 Hz main-LLM patches and unfolding via the 16-layer delayed Patch Decoder.</em></p>
+<h3 id="sec-13-5-1">13.5.1 Fixing a Classic Misreading: <code>1,024×</code> or <code>16×</code> Attention Reduction?</h3>
+<p>Industry commentary frequently repeats a half-true slogan: "<code>MiMo-Audio</code>'s <code>32:1</code> folding cuts backbone attention compute by <code>1,024×</code>." Without naming the exact baseline, that headline seriously skews compute budgets. Writing quadratic self-attention ratios under both baselines clears up the confusion immediately:</p>
+<p id="eq-13-8" class="equation-anchor">$$
+R_{\mathrm{attn}}^{\mathrm{flat}} = (G \cdot Q)^2 = (4 \times 8)^2 = 1{,}024\times, \qquad R_{\mathrm{attn}}^{\mathrm{frame}} = G^2 = 4^2 = 16\times \tag{13-8}
+$$</p>
+<p>Here, $G = 4$ is frames per patch (<code>group_size</code>) and $Q = 8$ is parallel RVQ channels per frame (<code>audio_channels</code>). The ratio $R_{\mathrm{attn}}^{\mathrm{flat}}$ compares against a naive 1D stream flattening all <code>8</code> codebooks to <code>200 tok/s</code>, whereas $R_{\mathrm{attn}}^{\mathrm{frame}}$ compares against frame-level <code>25 Hz</code> sequences that sum same-frame codebook embeddings before entering the LLM.</p>
+<p><a class="eq-ref" href="#eq-13-8">Equation (13-8)</a> settles the debate cleanly: <strong><code>1,024×</code> holds only against a flattened <code>200 tok/s</code> 1D sequence</strong>. Relative to standard <code>25 Hz</code> continuous or frame-summed backbones like <code>Qwen2.5-Omni</code> or <code>Audio Flamingo 3</code>, folding <code>25 Hz</code> to <code>6.25 Hz</code> reduces backbone attention area by <strong><code>16×</code></strong> (and <strong><code>4×</code></strong> relative to <code>12.5 Hz</code> backbones), while still incurring local compute inside the <code>6L</code> Patch Encoder and <code>16L</code> Patch Decoder.</p>
+<h3 id="sec-13-5-2">13.5.2 Specimen <code>#15</code> and Tokenizer Audit Plus 100M-Hour Audio ICL Emergence</h3>
+<p>Inspecting <a href="../assets/configs/specimens/15_mimo_audio_7b_config.json"><code>15_mimo_audio_7b_config.json</code></a> alongside <a href="../assets/configs/specimens/15_mimo_audio_7b_tokenizer_config.json"><code>15_mimo_audio_7b_tokenizer_config.json</code></a> reveals four gritty implementation details:</p>
+<ul>
+<li><strong>Asymmetric pyramid codebooks</strong>: <code>config.json</code> sets <code>"speech_vocab_size": "1025-1025-129-129-129-129-129-129"</code> and <code>"speech_zeroemb_idx": "1024-1024-128-128-128-128-128-128"</code>. The 8 channels are not uniform: the first two semantic layers allocate <code>1,024</code> active codes plus an empty slot (<code>1024</code>), while the remaining six acoustic residual layers shrink to <code>128</code> active codes plus an empty slot (<code>128</code>), paired with <code>"empty_loss_weight": 0.01</code> so padding slots do not dilute acoustic gradients.</li>
+<li><strong>Backbone and delay fields</strong>: Although <code>model_type</code> reads <code>"qwen2"</code>, the custom backbone configures <code>36L</code>, <code>hidden_size: 4096</code>, <code>intermediate_size: 11008</code>, <code>32Q/8KV</code>, <code>head_dim: 128</code>, <code>rope_theta: 640000</code>, and <code>vocab_size: 151680</code>. It explicitly enables <code>add_input_local_transformer: true</code>, <code>input_full_attention: true</code> (bidirectional attention within each patch), and <code>delay_pattern: "0-1-2-3-4-5-6-7"</code>.</li>
+<li><strong>Control tokens and context-limit mismatch</strong>: <code>tokenizer_config.json</code> registers eight consecutive audio control tokens across IDs <code>151665–151672</code>: <code>&lt;|sosp|&gt;</code>, <code>&lt;|eosp|&gt;</code>, <code>&lt;|empty|&gt;</code>, <code>&lt;|Human|&gt;</code>, <code>&lt;|SpeechLM|&gt;</code>, <code>&lt;|sostm|&gt;</code>, <code>&lt;|eostm|&gt;</code>, and <code>&lt;|eot|&gt;</code>. Crucially, <strong><code>tokenizer_config.json</code> declares <code>"model_max_length": 131072</code>, whereas <code>config.json</code> sets <code>"max_position_embeddings"</code> to <code>8192</code></strong>. Trusting the tokenizer's <code>131K</code> label without configuring RoPE extrapolation degrades attention sharply past <code>8,192</code> steps.</li>
+<li><strong>100M-hour Audio ICL emergence</strong>: High <code>6.25 Hz</code> throughput enabled pretraining past <strong><code>100M</code> hours</strong> of audio in two stages—<strong>PT-S1 comprehension-first</strong> (computing cross-entropy only on text slots so early discrete audio prediction cannot derail the backbone) followed by <strong>PT-S2 joint audio-text pretraining</strong>—then SFT with dual-side <code>&lt;think&gt;</code> reasoning (<code>MMAU 74.90%</code>). This scale reliably unlocks GPT-3-style <strong>Audio In-Context Learning</strong> on the <code>Base</code> model: one or two demonstration clips in the prompt enable zero-fine-tuning voice conversion and style transfer. The falsifiable boundary is equally crisp: coarse <code>160 ms</code> patches restrict temporal precision on rapid millisecond transients, and the 100M-hour pretraining bar puts from-scratch reproduction out of reach for small teams.</li>
+</ul>
+<hr />
+<h2 id="sec-13-6">13.6 Dual-Head Backbone with Frame-Wise Continuous-Plus-Discrete Addition: Kimi-Audio</h2>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · Kimi-Audio-7B (<code>arXiv:2504.18425</code>, MIT)</strong>: <code>[Continuous Whisper-v3 4× downsampled to 12.5 Hz (input_dim=5120)] + [Discrete GLM-4-Voice 12.5 Hz / 16,384 VQ lookup] added frame-wise → Qwen2.5-7B shared lower layers (L0–L21) → parallel dual Transformer heads (Text 152,064 / Audio 16,896, 6L, delay=6) → Chunk-wise Flow Matching (~300 ms)</code>.</p>
+</blockquote>
+<p>The previous two sections illustrate opposite trade-offs. <code>Step-Audio 2</code> preserves acoustic detail through pure continuous inputs but separates input and output spaces; <code>MiMo-Audio</code> unifies discrete scaling via patch folding but absorbs input quantization loss. Moonshot AI's <strong><code>Kimi-Audio</code></strong> (<code>arXiv:2504.18425</code>; per <code>README.md#License</code>, Qwen2.5 derivatives follow Apache-2.0 while core original code follows MIT) strikes an inventive middle path: <strong>sum continuous acoustic embeddings and discrete semantic tokens frame by frame at the input, then fork the upper backbone into parallel text and audio Transformer heads</strong>.</p>
+<figure id="fig-pf-115" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-115.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-8 Kimi-Audio continuous-plus-discrete dual-path input fusion, shared lower layers, and parallel dual Transformer heads (PF-115)" src="../figures/papers/tier1/PF-115.png" /></a><figcaption>Figure 13-8 Kimi-Audio continuous-plus-discrete dual-path input fusion, shared lower layers, and parallel dual Transformer heads (PF-115)</figcaption></figure>
+<p><em>Figure 13-8 from Moonshot AI Kimi-Audio Team (<code>MoonshotAI/Kimi-Audio</code>, cited under <code>README.md#License</code> MIT notice, PF-115) shows continuous Whisper vectors and discrete semantic token embeddings summed at each 12.5 Hz frame before entering shared layers and parallel Text/Audio heads.</em></p>
+<h3 id="sec-13-6-1">13.6.1 Frame-Wise Addition Mechanics and Specimen <code>#14</code> Verification</h3>
+<p>Once both branches align onto the same <strong><code>12.5 Hz</code> (<code>80 ms/frame</code>)</strong> grid, the composite input vector fed to the backbone at step $t$ is simply:</p>
+<p id="eq-13-9" class="equation-anchor">$$
+\mathbf{x}_t = \mathrm{Proj}_{4\times}\!\big(\mathrm{Concat}(\mathbf{h}_{4t}^{\mathrm{whisp}}, \dots, \mathbf{h}_{4t+3}^{\mathrm{whisp}})\big) + \mathbf{E}_{\mathrm{vq}}\!\big[z_t^{\mathrm{sem}}\big] \in \mathbb{R}^{3584} \tag{13-9}
+$$</p>
+<p>Here, $\mathbf{h}_{4t..4t+3}^{\mathrm{whisp}} \in \mathbb{R}^{1280}$ are four adjacent <code>50 Hz</code> <code>Whisper-large-v3</code> hidden vectors concatenated to dimension <code>4 × 1280 = 5120</code> and projected by $\mathrm{Proj}_{4\times}$ to <code>3584</code>. The index $z_t^{\mathrm{sem}}$ is a reused <code>GLM-4-Voice</code> (<code>12.5 Hz / 16,384</code>) supervised semantic code embedded via $\mathbf{E}_{\mathrm{vq}}[\cdot]$. Frame-wise addition keeps sequence length strictly unchanged while pairing Whisper's rich ambient and paralinguistic cues with an input anchor aligned directly to the <code>12.5 Hz</code> output codebook.</p>
+<p>Checking <a href="../assets/configs/specimens/14_kimi_audio_7b_config.json"><code>14_kimi_audio_7b_config.json</code></a> confirms every structural number in the paper:</p>
+<ul>
+<li><strong>Input fusion and exact fork layer</strong>: The JSON sets <code>"use_whisper_feature": true</code> and <code>"kimia_adaptor_input_dim": 5120</code> (<code>4 × 1280</code>) feeding a <code>28</code>-layer <code>Qwen2.5-7B</code> base (<code>hidden_size: 3584</code>, <code>intermediate_size: 18944</code>, <code>28Q/4KV</code>, <code>rope_theta: 1e6</code>). Layers <code>0–21</code> stay shared; at <strong><code>kimia_mimo_transformer_from_layer_index: 21</code></strong>, an independent <strong><code>kimia_mimo_layers: 6</code></strong> audio decoding branch forks in parallel with <strong><code>kimia_mimo_audiodelaytokens: 6</code></strong> (<code>6 × 80 ms = 480 ms</code> text lead so the audio head previews upcoming words before speaking).</li>
+<li><strong>Partitioned vocabulary offsets</strong>: Text output uses <code>kimia_text_output_vocab: 152064</code> (matching <code>kimia_token_offset: 152064</code>), while audio output uses <code>kimia_audio_output_vocab: 16896</code> (<code>16,384</code> semantic codes plus <code>num_audio_special_tokens: 512</code>). The shared embedding table holds <code>vocab_size: 168448</code> (<code>152,064 + 16,384</code>, with the 512 special audio slots extending the audio head to <code>16,896</code>), and audio boundaries sit at <code>kimia_media_begin: 151661</code> and <code>kimia_media_end: 151663</code>.</li>
+<li><strong>Three engineering caveats</strong>: First, as warned in §13.1.2, specimen <code>#14</code> omits top-level <code>model_type</code>, requiring <code>trust_remote_code=True</code>. Second, <code>max_position_embeddings: 8192</code> caps native single-turn audio near <code>10 min</code>, ruling out hour-long recordings without chunking. Third, pretraining spans over <strong><code>13M</code> hours</strong> of unimodal, ASR/TTS, and interleaved audio-text data followed by SFT and chunk-wise Flow Matching (<code>~300 ms</code> chunks); maintaining dual Whisper and VQ frontends adds serving memory overhead, and the backbone carries no native vision branch.</li>
+</ul>
+<p>To contrast all three input paradigms side by side, the table below tracks a single <strong><code>4.0 s</code> utterance (<code>B=1</code>)</strong> through four architectures right up to the LLM entry tensor:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Representative Model / Raw Feature / Code Shape (4.0 s))"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Representative Model</th>
+<th scope="col" style="text-align: left;">Raw Feature / Code Shape (<code>4.0 s</code>)</th>
+<th scope="col" style="text-align: left;">Frontend Transform &amp; Folding</th>
+<th scope="col" style="text-align: center;">Exact LLM Entry Tensor <code>(B, T, D)</code></th>
+<th scope="col" style="text-align: center;">Effective Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen3-Omni</code></strong></td>
+<td style="text-align: left;"><code>128-Mel</code> <code>(1, 128, 400)</code> @ <code>100 Hz</code></td>
+<td style="text-align: left;"><code>AuT</code> 3-layer Conv2D (<code>8×</code>) + <code>32L</code> Transformer</td>
+<td style="text-align: center;"><code>(1, 50, 2048)</code></td>
+<td style="text-align: center;"><code>12.5 Hz</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Step-Audio-2-mini</code></strong></td>
+<td style="text-align: left;"><code>128-Mel</code> <code>(1, 128, 400)</code> @ <code>100 Hz</code></td>
+<td style="text-align: left;">Frozen <code>25 Hz</code> continuous encoder + <code>stride=2</code> conv adapter</td>
+<td style="text-align: center;"><code>(1, 50, 3584)</code></td>
+<td style="text-align: center;"><code>12.5 Hz</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Kimi-Audio-7B</code></strong></td>
+<td style="text-align: left;">Whisper <code>50 Hz</code> <code>(1, 200, 1280)</code> + VQ <code>(1, 50)</code></td>
+<td style="text-align: left;">Continuous <code>4×</code> concat <code>5120 → 3584</code> added to VQ embedding</td>
+<td style="text-align: center;"><code>(1, 50, 3584)</code></td>
+<td style="text-align: center;"><code>12.5 Hz</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>MiMo-Audio-7B</code></strong></td>
+<td style="text-align: left;"><code>8-RVQ</code> <code>(1, 100, 8)</code> @ <code>25 Hz</code> (<code>800</code> flat codes)</td>
+<td style="text-align: left;"><code>6L</code> Patch Encoder folding <code>4</code> frames × <code>8</code> codes (<code>32:1</code>)</td>
+<td style="text-align: center;"><strong><code>(1, 25, 4096)</code></strong></td>
+<td style="text-align: center;"><strong><code>6.25 Hz</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-13-7">13.7 Ultra-Large Sparse MoE Flagships: LongCat-Flash-Omni and the Ming-Omni Family</h2>
+<p>The models across §13.2–§13.6 activate roughly <code>3B</code> to <code>8B</code> parameters per step, serving single-GPU and small-cluster deployments well. Pushing to the cloud extreme raises a harder systems question: <strong>how do 100B-to-560B sparse Mixture-of-Experts (MoE) architectures combine broad multimodal world knowledge with low per-token FLOPs?</strong> This section compares two major open-weight sparse flagships: <strong><code>LongCat-Flash-Omni</code></strong> (<code>560B</code> total / <code>27B</code> active, MIT) and <strong><code>Ming-Omni / Ming-Flash-Omni</code></strong> (modality-specific MoE routing).</p>
+<h3 id="sec-13-7-1">13.7.1 Sparse Activation Ratios and the Memory-Compute Asymmetry Law</h3>
+<p>One concise formula captures the physical trade-off governing every sparse MoE deployment:</p>
+<p id="eq-13-10" class="equation-anchor">$$
+\eta_{\mathrm{act}} = \frac{P_{\mathrm{act}}}{P_{\mathrm{total}}}, \qquad M_{\mathrm{static}} \approx P_{\mathrm{total}} \cdot b_{\mathrm{dtype}} \tag{13-10}
+$$</p>
+<p>Here, $\eta_{\mathrm{act}}$ is the per-token activation fraction, $P_{\mathrm{act}}$ is active parameters multiplied per step, $P_{\mathrm{total}}$ is total static parameters across all experts, and $M_{\mathrm{static}}$ is the static weight memory floor excluding KV caches and activations.</p>
+<figure id="fig-23" class="book-figure"><a class="figure-original" href="../figures_en/fig23_ch04_moe_active_params.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-9 Comparison of total parameters versus active parameters per token across sparse MoE omni-modal models" src="../figures_en/fig23_ch04_moe_active_params.png" /></a><figcaption>Figure 13-9 Comparison of total parameters versus active parameters per token across sparse MoE omni-modal models</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-23">Figure 13-9</a> contrasts total static weights against per-step active parameters across sparse omni-modal models: active parameters govern compute speed, whereas total parameters lock in multi-GPU memory procurement.</em></p>
+<p><a class="eq-ref" href="#eq-13-10">Equation (13-10)</a> and <a class="fig-ref" href="#fig-23">Figure 13-9</a> expose MoE's double-edged sword: <strong>FLOPs scale with $P_{\mathrm{act}}$, but GPU count scales rigidly with $P_{\mathrm{total}}$</strong>. <code>Qwen3-Omni</code> activates roughly <code>11%</code> (<code>3.3B / 30B</code>), <code>Ming-Flash-Omni</code> activates <code>6.1%</code> (<code>6.1B / 100B</code>), <code>ZONOS3-Small</code> activates <code>6.4%</code> (<code>3.9B / 61B</code>), and <code>LongCat-Flash-Omni</code> pushes activation down to <strong><code>4.8%</code></strong> (<code>27B / 560B</code>)—matching a 27B dense model in FLOPs while storing 560B parameters of knowledge.</p>
+<p>Teams building self-hosted MoE clusters must also budget for the <strong>Expert Parallelism (EP) communication tax</strong>. When experts span <code>8</code> or <code>16</code> GPUs, top-$K$ routing requires All-to-All collectives to dispatch hidden states across cards and gather results back. Under concurrent live speech traffic, hot-expert congestion on a single GPU stalls the entire All-to-All barrier—the exact systems motive behind zero-computation experts in <code>LongCat-Flash-Omni</code> and modality-specific routers in <code>Ming-Omni</code>.</p>
+<h3 id="sec-13-7-2">13.7.2 LongCat-Flash-Omni: 560B/27B Zero-Computation Experts and Six-Stage Curriculum</h3>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · LongCat-Flash-Omni (<code>arXiv:2511.00279</code>, MIT)</strong>: <code>Efficient audio-visual perception encoders → LongCat-Flash ScMoE (560B total / 27B active, with zero-computation experts) → six-stage progressive multimodal curriculum → real-time audio-visual understanding and voice dialogue</code>.</p>
+</blockquote>
+<p>Meituan's open-weight <strong><code>LongCat-Flash-Omni</code></strong> (<code>arXiv:2511.00279</code>, <strong>MIT</strong> code and weights) ranks among the largest open omni-modal sparse flagships. As shown in Figure 13-10, it introduces two sharp architectural mechanisms:</p>
+<figure id="fig-pf-127" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-127.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-10 LongCat-Flash-Omni 560B total / 27B active Shortcut-Connected MoE (ScMoE) omni-modal architecture (PF-127)" src="../figures/papers/tier1/PF-127.png" /></a><figcaption>Figure 13-10 LongCat-Flash-Omni 560B total / 27B active Shortcut-Connected MoE (ScMoE) omni-modal architecture (PF-127)</figcaption></figure>
+<p><em>Figure 13-10 from Meituan LongCat Team (<code>meituan-longcat/LongCat-Flash-Omni</code>, MIT, PF-127) outlines how audio and visual encoders feed the 560B/27B Shortcut-Connected MoE (ScMoE) backbone paired with live speech generation.</em></p>
+<p>First, it pairs <strong><code>Shortcut-Connected MoE (ScMoE)</code> with Zero-Computation Experts</strong>. Standard MoE forces every token through $K$ heavy FFN experts in every layer. Yet minute-long audio and video streams are packed with silence, steady ambient hum, and redundant frames that do not justify heavy FFN compute. By reserving identity-like zero-computation slots in the expert pool, the router diverts trivial multimodal tokens along shortcut paths and concentrates the <code>27B</code> active compute budget on semantic pivots, speaker turns, and hard reasoning steps.</p>
+<p>Second, it stabilizes 560B multimodal routing via a <strong>six-stage progressive curriculum</strong>—advancing from a text base through perception alignment, modality expansion, long-context scaling, joint omni pretraining, multi-task SFT, and live interaction preference tuning. On public omni benchmarks, <code>LongCat-Flash-Omni</code> reports <strong><code>61.38%</code> on <code>OmniBench</code></strong>, <strong><code>60.89%</code> on <code>WorldSense</code></strong>, and <strong><code>78.2%</code> on <code>Video-MME</code> (with native audio)</strong>. Record the evidence boundaries honestly: granular per-layer encoder widths, stage learning rates, and per-SKU latency tables are not fully disclosed in public summaries. Moreover, <code>560B</code> weights exceed <code>1.1 TiB</code> in BF16—even under 4-bit quantization, deployment demands an <code>8×A800/H800</code> cluster with expert parallelism.</p>
+<h3 id="sec-13-7-3">13.7.3 Ming-Omni and Ming-Flash-Omni: Modality-Specific MoE Routers and MingTok</h3>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · Ming-Omni / Ming-Flash-Omni (<code>arXiv:2506.09344</code> / <code>arXiv:2510.24821</code>)</strong>: <code>Whisper-style audio frontend (128-Mel → Conv1d+MLP ~25 Hz) + dynamic vision → Ling-lite (16.8B/2.8B) or Ling-Flash-2.0 (100B/6.1B) with modality-specific MoE routers → frozen Thinker driving parallel audio and image generation heads</code>.</p>
+</blockquote>
+<p>When text, audio, and video share a single linear MoE router, <strong>high-volume modalities drown out low-volume ones</strong>. In an audio-visual stream where visual tokens exceed <code>90%</code> of sequence length, a shared gate quickly skews toward visual statistics and destabilizes text and speech expert assignment. Ant Group's inclusionAI team attacks this bottleneck directly in <strong><code>Ming-Omni</code></strong> (<code>arXiv:2506.09344</code>) and <strong><code>Ming-Flash-Omni</code></strong> (<code>arXiv:2510.24821</code>).</p>
+<figure id="fig-pf-38" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-38.png" title="Open full-size figure"><img loading="lazy" alt="Figure 13-11 Ming-Omni modality-specific MoE routers and frozen-backbone parallel generation heads (PF-38)" src="../figures/papers/tier1/PF-38.png" /></a><figcaption>Figure 13-11 Ming-Omni modality-specific MoE routers and frozen-backbone parallel generation heads (PF-38)</figcaption></figure>
+<p><em>Figure 13-11 from AI et al. (<code>arXiv:2506.09344</code>, Fig. 2, CC BY 4.0, PF-38) shows separate gating routers for text, audio, and vision eliminating cross-modal expert crowding, followed by Stage 2 parallel training of generation heads on a frozen Thinker.</em></p>
+<p>As Figure 13-11 details, the Ming family builds around three clean pillars:</p>
+<ol>
+<li><strong>Two-tier capacity ladder</strong>: First-generation <strong><code>Ming-Omni</code></strong> runs on <code>Ling-lite</code> (<strong><code>16.8B</code> total / <code>~2.8B</code> active</strong>), fitting 1–2 GPUs; <strong><code>Ming-Flash-Omni</code></strong> scales up to <code>Ling-Flash-2.0</code> (<strong><code>100B</code> total / <code>6.1B</code> active</strong>), boosting complex audio-visual reasoning while keeping per-step FLOPs modest.</li>
+<li><strong>Modality-specific routers</strong>: All modalities share the underlying expert pool, yet text, audio, and vision each own a dedicated gating matrix $\mathbf{W}_g^{(m)}$ and per-modality load-balancing loss. Visual floods can no longer crowd out speech routing while shared experts still transfer cross-modal semantics.</li>
+<li><strong>Frozen-backbone generation and <code>MingTok</code> extension</strong>: Stage 1 runs <code>8K → 24K</code> multimodal pretraining, SFT, and <code>D-GRPO / U-DPO</code> alignment. Stage 2 <strong>freezes the entire Ling Thinker</strong> and trains a BPE speech generation head and a DiT image head in parallel, guaranteeing zero regression in understanding. Extending this line, <strong><code>Ming-UniAudio / MingTok-Audio</code></strong> (<code>arXiv:2511.05516</code>, MIT code / Apache-2.0 weights) introduces a unified <strong><code>50 Hz</code> continuous speech representation (<code>MingTok</code>)</strong> supporting understanding, generation, and editing (reporting Seed-EN reconstruction PESQ <code>4.04</code>, SIM <code>0.96</code>, and STOI <code>0.98</code>; the source table omits a narrowband/wideband PESQ suffix). Engineering boundaries remain clear: the <code>100B</code> variant requires multi-GPU memory, and its native <code>24K</code> context window trails million-token architectures on hour-long audio.</li>
+</ol>
+<hr />
+<h2 id="sec-13-8">13.8 Hybrid Linear Audio MoE and Closed Commercial Coordinates: ZONOS3-Small, GPT-4o, and Gemini Live</h2>
+<p>Before closing Part 1, we add two vital reference coordinates: <strong><code>ZONOS3-Small</code></strong>, an open-weight model uniting <code>Gated DeltaNet</code> hybrid linear attention with <code>Latent MoE</code>, and the commercial closed-API yardsticks <strong><code>GPT-4o / gpt-realtime-2.1</code></strong> and <strong><code>Gemini 1.5 / 2.5 / 3.1·4 Live</code></strong>.</p>
+<h3 id="sec-13-8-1">13.8.1 ZONOS3-Small: Open <code>3:1</code> Gated DeltaNet + Latent MoE Reference</h3>
+<blockquote>
+<p><strong>3-Second Skeleton Anchor Card · ZONOS3-Small (<code>Zyphra/ZONOS3-Small</code>, Apache-2.0)</strong>: <code>16L context-compression encoder (2× reference / 8× understanding) + ZAC 1 (15 fps, 10 cb, 44.1 kHz) → 48L (36L Gated DeltaNet + 12L Global Attn) Latent MoE (61B total / 3.9B active, 256 experts top-8) + 40,960 SuperBPE</code>.</p>
+</blockquote>
+<p>Zyphra's open-weight <strong><code>ZONOS3-Small</code></strong> (Apache-2.0) gives systems engineers a transparent open checkpoint combining hybrid linear attention with latent sparse routing. Four architectural choices stand out:</p>
+<figure id="fig-svg_ch06_gated_deltanet" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch06_gated_deltanet.svg" title="Open full-size figure"><img alt="Figure 13-12 Interleaved 3:1 Gated DeltaNet hybrid linear attention and full global attention backbone" src="../figures_en/svg/svg_ch06_gated_deltanet.svg" /></a><figcaption>Figure 13-12 Interleaved 3:1 Gated DeltaNet hybrid linear attention and full global attention backbone</figcaption></figure>
+<p><em>Figure 13-12 illustrates the 3:1 hybrid block pattern: three constant-state Gated DeltaNet linear layers handle routine long-range stream memory before one full global-attention layer serves as a high-precision retrieval anchor.</em></p>
+<ul>
+<li><strong>Latent-space MoE routing</strong>: Total weights reach <code>61B</code> with <strong><code>3.9B</code> active</strong> (<code>256</code> experts, top-<code>8</code>), yet gating projections run inside a compressed <strong><code>640</code>-dimensional latent space</strong> rather than the full <code>2560</code>-dimensional residual stream, trimming routing memory bandwidth on high-rate audio.</li>
+<li><strong><code>3:1</code> Gated DeltaNet hybrid backbone</strong>: Its <code>48</code> layers interleave <strong><code>36</code> Gated DeltaNet layers</strong> (<code>12</code> Q/K heads, <code>24</code> V heads) with <strong><code>12</code> Global Attention layers</strong> plus Attention Residuals, operationalizing the constant-state scratchpad plus full-attention anchor derived in Chapter 12.</li>
+<li><strong>Full-band <code>44.1 kHz</code> codec and dual-rate input compression</strong>: Output runs on <code>Zyphra Audio Codec 1 (ZAC 1)</code> (<code>15 fps</code>, <code>10</code> codebooks, native <code>44.1 kHz</code>). Input passes through a <code>16L</code> Transformer encoder switching compression by task: <code>2×</code> preserves voiceprint detail for reference cloning (up to <code>240 s</code> across clips), while <code>8×</code> accelerates ASR and general understanding by <code>1.29×</code>.</li>
+<li><strong>Transparent pretraining recipe</strong>: Built on a <code>40,960</code>-token SuperBPE vocabulary, it trained with a hybrid <code>Muon + AdamW</code> optimizer and Warmup-Stable-Decay (<code>20%</code> final decay) for <strong><code>269,000</code> steps × <code>12M</code> tokens/step (<code>~3.23T</code> tokens)</strong> spanning <code>35%</code> text and <code>100+</code> spoken languages. Note the disclosure boundary: single-GPU latency profiles and per-loss weights are omitted from the public model card, and edge targets require smaller sibling checkpoints.</li>
+</ul>
+<p>The asymptotic KV-memory savings of this <code>3:1</code> hybrid ratio on long streams follow directly:</p>
+<p id="eq-13-11" class="equation-anchor">$$
+\gamma_{\mathrm{kv}}^{\mathrm{hybrid}} = \frac{L_{\mathrm{attn}}}{L_{\mathrm{attn}} + L_{\mathrm{gdn}}} = \frac{12}{12 + 36} = \frac{1}{4} = 25\% \tag{13-11}
+$$</p>
+<p>Here, $\gamma_{\mathrm{kv}}^{\mathrm{hybrid}}$ is the fraction of linearly growing sequence-length KV cache relative to a pure full-attention backbone of identical depth, with $L_{\mathrm{attn}} = 12$ full-attention layers and $L_{\mathrm{gdn}} = 36$ constant-state Gated DeltaNet layers. Across tens of minutes of continuous audio, linearly growing KV memory drops by <strong><code>75%</code></strong>, while the <code>12</code> full-attention layers preserve sharp long-range coreference and speaker identity recall.</p>
+<h3 id="sec-13-8-2">13.8.2 Closed Commercial Coordinates: Verified Facts vs. Undisclosed Boundaries</h3>
+<p>Production architecture reviews inevitably benchmark self-hosted clusters against commercial real-time APIs. To separate verified facts from rumor, the table below isolates <strong>primary published measurements</strong> from <strong>undisclosed internals</strong>. Live API pricing and deprecation calendars shift monthly and therefore live exclusively in Layer-4 ecosystem ledgers rather than textbook prose.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Closed Commercial System &amp; Primary Source / Verified Public Capabilities &amp; Protocol Facts)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Closed Commercial System &amp; Primary Source</th>
+<th scope="col" style="text-align: left;">Verified Public Capabilities &amp; Protocol Facts</th>
+<th scope="col" style="text-align: left;">Strict Boundary: Undisclosed Internals</th>
+<th scope="col" style="text-align: left;">Measured Ceiling &amp; Production Constraints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>GPT-4o</code> (<code>arXiv:2410.21276</code>) &amp; live <code>gpt-realtime-2.1</code></strong></td>
+<td style="text-align: left;">System Card confirms one end-to-end multimodal network rather than an ASR+LLM+TTS cascade; measured mean speech latency <strong><code>320 ms</code></strong> (min <strong><code>232 ms</code></strong>); native paralinguistics, expressive prosody, and live tool calling; active API sits at <code>gpt-realtime-2.1</code></td>
+<td style="text-align: left;">Audio encoder topology, internal frame rate, dual-brain vs. single-stream structure, total/active parameters, training corpus, and hyperparameters remain <strong>undisclosed</strong></td>
+<td style="text-align: left;">Cannot attach private acoustic hotword trees; external audio transit conflicts with financial/medical data residency; long multi-turn calls compound prefix billing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Gemini 1.5</code> (<code>arXiv:2403.05530</code>), <code>Gemini 2.5</code> (<code>arXiv:2507.06261</code>) &amp; <code>Gemini 3.1 / 4 Live</code></strong></td>
+<td style="text-align: left;">Sparse MoE backbone with <code>1M–2M</code> context; public API audio rate is <strong><code>32 tok/s</code></strong> (Live streaming baseline <strong><code>25 tok/s</code></strong>); <code>1.5</code> ingests <strong><code>9.5 h</code></strong> audio natively; <code>Gemini 4 Live</code> reports <code>~0.39 s</code> first-audio latency, with Live dialogue and <code>translate</code> as separate models</td>
+<td style="text-align: left;">Acoustic encoder design, multimodal routing mix, internal audio vocoder, and full post-training recipe remain <strong>undisclosed</strong></td>
+<td style="text-align: left;">On <code>BLAB</code> (<code>arXiv:2505.03054</code>), second-level event localization over <code>51 min</code> average recordings still scores just <strong><code>3.02</code> F1</strong>—long context capacity does not guarantee second-level precision</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 10-second mental check verifies <code>Gemini 1.5</code>'s <code>9.5 h</code> audio window:</p>
+<p id="eq-13-12" class="equation-anchor">$$
+N_{\mathrm{gem}} = 9.5 \times 3{,}600\ \mathrm{s} \times 32\ \mathrm{tok/s} = 1{,}094{,}400\ \mathrm{tok} \approx 1.09\mathrm{M}\ \mathrm{tok} \tag{13-12}
+$$</p>
+<p>Here, $N_{\mathrm{gem}}$ is total context tokens consumed by 9.5 hours of audio at the published <code>32 tok/s</code> rate. That simple product reinforces a unifying physical law across the entire book: whether via <code>AuT 6.25 Hz</code>, <code>MiMo 32:1</code> patches, or million-token commercial streams, backbone evolution consistently strives to <strong>spend the lowest frame rate that preserves critical acoustic and paralinguistic detail, trading token economy for longer memory and lower latency</strong>.</p>
+<p>Choosing between commercial APIs and self-hosted clusters ultimately hinges on three long-term operational levers beyond raw latency. First is <strong>prefix control and version pinning</strong>: open Thinkers allow private lexicon injection and immutable weight hashes, eliminating silent behavior drift. Second is <strong>data sovereignty</strong>: financial contact centers, clinical consultations, and enterprise meetings often forbid audio leaving local infrastructure, making self-hosted <code>Qwen3-Omni</code>, <code>Step-Audio 2</code>, <code>MiMo-Audio</code>, or <code>LongCat-Flash-Omni</code> mandatory. Third is <strong>concurrency economics</strong>: low-traffic prototypes save fixed GPU rent on APIs, whereas hundreds of concurrent 15-minute calls quickly make compounding multi-turn audio prefix billing costlier than owned clusters.</p>
+<p>The summary table below consolidates all eight Part 1 frontier families so you can snap them seamlessly onto Part 2's edge and single-stream lineages:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Part 1 Frontier Family / Core Architectural Delta)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Part 1 Frontier Family</th>
+<th scope="col" style="text-align: left;">Core Architectural Delta</th>
+<th scope="col" style="text-align: center;">Typical Active / Total Params</th>
+<th scope="col" style="text-align: center;">Audio Input Rate</th>
+<th scope="col" style="text-align: left;">Typical GPU / Cluster Tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>Qwen-Omni</code> (4 Gens)</strong></td>
+<td style="text-align: left;">Thinker-Talker decoupling + <code>AuT</code> <code>12.5→6.25 Hz</code> + <code>Spatial AuT</code> + <code>3:1</code> GDN</td>
+<td style="text-align: center;"><code>3.3B / 30B</code> (<code>3</code>) to hybrid MoE</td>
+<td style="text-align: center;"><code>25 → 12.5 → 6.25 Hz</code></td>
+<td style="text-align: left;">Single <code>A800</code> (<code>W4A16</code> or <code>disable_talker</code>) to multi-GPU</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Audio Flamingo 3 / Next</code></strong></td>
+<td style="text-align: left;">Replaces XATTN with <code>AF-Whisper</code> + 30 min SP + optional <code>&lt;think&gt;</code> LoRA</td>
+<td style="text-align: center;"><code>~8B</code> dense</td>
+<td style="text-align: center;"><code>25 Hz</code></td>
+<td style="text-align: left;">Single <code>24–80 GiB</code> (multi-GPU SP for 30 min)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Step-Audio 2 / R1.5</code></strong></td>
+<td style="text-align: left;">Frozen continuous input + <code>+6.6K</code> audio output + native Search + Rubric RLHF</td>
+<td style="text-align: center;"><code>~8B</code> (mini) / <code>~33B</code> (R1.5)</td>
+<td style="text-align: center;"><code>12.5 Hz</code></td>
+<td style="text-align: left;">Single <code>24–80 GiB</code> (<code>R1.5</code> weights closed)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>MiMo-Audio</code></strong></td>
+<td style="text-align: left;"><code>32:1</code> discrete patch folding + 100M-hour zero-shot Audio ICL</td>
+<td style="text-align: center;"><code>~8.2B</code> dense</td>
+<td style="text-align: center;"><code>6.25 Hz</code></td>
+<td style="text-align: left;">Single <code>24–80 GiB</code> (<code>8,192</code> pos cap)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Kimi-Audio</code></strong></td>
+<td style="text-align: left;">Frame-wise Whisper + VQ addition + shared <code>L0–L21</code> &amp; parallel dual heads</td>
+<td style="text-align: center;"><code>~7B+</code> dense</td>
+<td style="text-align: center;"><code>12.5 Hz</code></td>
+<td style="text-align: left;">Single <code>24–80 GiB</code> (audio-only, no vision)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>LongCat-Flash-Omni</code></strong></td>
+<td style="text-align: left;"><code>560B/27B</code> ScMoE with zero-computation experts + 6-stage curriculum</td>
+<td style="text-align: center;"><code>27B / 560B</code></td>
+<td style="text-align: center;">Multi-stream AV</td>
+<td style="text-align: left;"><code>8×A800/H800</code> expert-parallel cluster</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Ming-Omni / Flash</code></strong></td>
+<td style="text-align: left;">Modality-specific MoE routers + Stage 2 frozen Thinker + <code>MingTok</code></td>
+<td style="text-align: center;"><code>2.8B/16.8B</code> or <code>6.1B/100B</code></td>
+<td style="text-align: center;"><code>~25 Hz</code> (<code>MingTok 50 Hz</code>)</td>
+<td style="text-align: left;">2-GPU to multi-GPU cluster (<code>24K</code> native window)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>ZONOS3-Small</code> &amp; Closed</strong></td>
+<td style="text-align: left;"><code>61B/3.9B</code> Latent MoE + <code>3:1</code> GDN; <code>GPT-4o / Gemini Live</code> yardsticks</td>
+<td style="text-align: center;"><code>3.9B / 61B</code> (closed undisclosed)</td>
+<td style="text-align: center;"><code>15 fps</code> / <code>25–32 tok/s</code></td>
+<td style="text-align: left;">Multi-GPU open cluster or cloud live API</td>
+</tr>
+</tbody>
+</table></div>
+<p>We have now dissected the heavyweight frontier: dual-brain sparse MoE, 30-minute long-window curricula, frozen continuous search agents, 32:1 patch folding, dual-path addition, and 100B+ sparse routing. Most engineering teams, however, do not own an <code>8×A800</code> cluster. They operate on a single <code>24 GiB</code> card, a smartphone with <code>2–3 GiB</code> of spare memory, or a strict business mandate forbidding even <code>0.1%</code> text regression. <a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a> brings the same specimen-level rigor to edge, isolated-LoRA, and single-stream families, culminating in the full 15-model master ledger and six-scenario decision tree.</p>
+<hr />
+<h2 id="sec-13-9">13.9 Chapter Review Questions and Practice Exercises</h2>
+<blockquote>
+<p>These exercises test <code>config.json</code> reverse-engineering, KV and frame-rate arithmetic, attention-reduction baselines, multi-stage training stability, and sparse MoE deployment sizing. Complete worked solutions and numeric checks reside in Vol.6 workbook <code>ex13</code>.</p>
+</blockquote>
+<ul>
+<li><a id="q-e13-01"></a><strong><code>E13-01</code> (<code>hidden_size</code> vs. <code>head_dim</code> KV accounting)</strong>: Open <a href="../assets/configs/specimens/01_qwen3_omni_config.json"><code>01_qwen3_omni_config.json</code></a> and <a href="../assets/configs/specimens/02_qwen2_5_omni_config.json"><code>02_qwen2_5_omni_config.json</code></a>. Compute the exact BF16 per-token Thinker KV footprint (<code>KiB/tok</code>) for both generations, then find the ratio of total pure-audio KV memory for a <code>15 min</code> clip (<code>25 Hz</code> in <code>Qwen2.5</code> vs. <code>12.5 Hz</code> in <code>Qwen3</code>).</li>
+<li><a id="q-e13-02"></a><strong><code>E13-02</code> (Three real-config production failure triage cases)</strong>: An inference script loads <code>Qwen3-Omni</code>, <code>Audio Flamingo 3</code>, and <code>Kimi-Audio-7B</code> in turn, producing three failures: (1) <code>Qwen3-Omni</code> runs without errors yet answers completely off-topic; (2) <code>Audio Flamingo 3</code> answers accurately but decodes <code>7×</code> slower than comparable 7B models; (3) <code>Kimi-Audio-7B</code> crashes at init with <code>Unrecognized model</code>. Cite exact field names from specimens <code>#01/#02/#10/#14</code> to diagnose each root cause and give the minimal code fix.</li>
+<li><a id="q-e13-03"></a><strong><code>E13-03</code> (<code>MiMo-Audio</code> attention-baseline critique and context hazard)</strong>: A design review claims: "<code>MiMo-Audio</code>'s <code>32:1</code> folding cuts self-attention compute <code>1,024×</code> compared to <code>Qwen2.5-Omni (25 Hz)</code>, and its <code>131,072</code> tokenizer length handles 5-hour single clips natively." Using <a class="eq-ref" href="#eq-13-8">Equation (13-8)</a> and specimen <code>#15</code> plus its <code>tokenizer_config.json</code>, refute both errors and supply the verified numbers.</li>
+<li><a id="q-e13-04"></a><strong><code>E13-04</code> (Vocabulary expansion and multi-stage anti-pollution reasoning)</strong>: Compare <a href="../assets/configs/specimens/13_step_audio_2_mini_config.json"><code>13_step_audio_2_mini_config.json</code></a> against <a href="../assets/configs/specimens/14_kimi_audio_7b_config.json"><code>14_kimi_audio_7b_config.json</code></a>. Calculate how many audio slots each adds beyond base <code>Qwen2.5-7B</code>, and explain why <code>Step-Audio 2</code> enforces a <code>1:1</code> mix (<code>128B</code> text + <code>128B</code> audio) in Stage 2 while keeping the audio encoder frozen.</li>
+<li><a id="q-e13-05"></a><strong><code>E13-05</code> (Single <code>1×A800-80GB</code> capacity engineering)</strong>: A team plans to serve <code>Qwen3-Omni-30B-A3B-Instruct</code> on one <code>1×A800-80GB (sm_80)</code> for 12 concurrent QA streams (<code>8 min</code> calls outputting structured JSON text only, no speech synthesis). Using §13.1 and §13.2 memory equations, explain why default BF16 full loading OOMs, and specify two mandatory optimizations—including why native FP8 must not be enabled on <code>sm_80</code>.</li>
+<li><a id="q-e13-06"></a><strong><code>E13-06</code> (Long-audio localization vs. raw window size)</strong>: A pipeline must extract second-level ad-break timestamps and summaries from thousands of <code>45 min</code> podcasts daily. Evaluate the context capacity and published localization boundaries of <code>Audio Flamingo Next</code>, <code>Qwen3.5-Omni</code>, and closed <code>Gemini 1.5/2.5</code>, explaining why a million-token window alone does not guarantee accurate second-level localization.</li>
+</ul>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Four Generations of Qwen-Omni Dual-Brain Sparse MoE</strong>: Xu, J. et al. (2025), <em>Qwen2.5-Omni Technical Report</em> (<code>arXiv:2503.20215</code>); Xu, J. et al. (2025), <em>Qwen3-Omni Technical Report</em> (<code>arXiv:2509.17765</code>); Qwen Team (2026), <em>Qwen3.5-Omni Technical Report</em> (<code>arXiv:2604.15804</code>); Qwen Team (2026), <em>Qwen3.8-Omni: Towards Native Omni-Modal Agents</em> (<code>arXiv:2609.25611</code>).</li>
+<li><strong>Long-Audio Understanding and On-Demand Slow Thinking</strong>: Kong, Z. et al. (2024), <em>Audio Flamingo</em> (<code>arXiv:2402.01831</code>); Ghosh, S. et al. (2025), <em>Audio Flamingo 2</em> (<code>arXiv:2503.03983</code>); Goel, A. et al. (2025), <em>Audio Flamingo 3: Advancing Audio Intelligence with Fully Open Large Audio Language Models</em> (<code>arXiv:2507.08128</code>); Ghosh, S. et al. (2026), <em>Audio Flamingo Next</em> (<code>arXiv:2604.10905</code>).</li>
+<li><strong>Continuous vs. Discrete Pivots, Patch Folding, and Dual-Path Fusion</strong>: Huang, A. et al. (2025), <em>Step-Audio</em> (<code>arXiv:2502.11946</code>); Wu, B. et al. (2025), <em>Step-Audio 2 Technical Report</em> (<code>arXiv:2507.16632</code>); StepFun Audio Team (2025), <em>Step-Audio-R1 Technical Report</em> (<code>arXiv:2511.15848</code>); StepFun Audio Team (2026), <em>Step-Audio-R1.5 Technical Report</em> (<code>arXiv:2604.25719</code>); Core Team et al. (2025), <em>MiMo-Audio: Audio Language Models are Few-Shot Learners</em> (<code>arXiv:2512.23808</code>); Ding, D. et al. (2025), <em>Kimi-Audio Technical Report</em> (<code>arXiv:2504.18425</code>).</li>
+<li><strong>Ultra-Large Sparse MoE and Hybrid Linear References</strong>: Meituan LongCat Team (2025), <em>LongCat-Flash-Omni Technical Report</em> (<code>arXiv:2511.00279</code>); InclusionAI (2025), <em>Ming-Omni</em> (<code>arXiv:2506.09344</code>); InclusionAI (2025), <em>Ming-Flash-Omni</em> (<code>arXiv:2510.24821</code>); InclusionAI (2025), <em>Ming-UniAudio</em> (<code>arXiv:2511.05516</code>); Zyphra (2026), <em>ZONOS3-Small Model Card</em> (<code>Zyphra/ZONOS3-Small</code>).</li>
+<li><strong>Closed Commercial Coordinates and Long-Audio Localization</strong>: OpenAI (2024), <em>GPT-4o System Card</em> (<code>arXiv:2410.21276</code>); Gemini Team (2024), <em>Gemini 1.5</em> (<code>arXiv:2403.05530</code>); Gemini Team (2025), <em>Gemini 2.5</em> (<code>arXiv:2507.06261</code>); Ahia, O. et al. (2025), <em>BLAB: Brutally Long Audio Bench</em> (<code>arXiv:2505.03054</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="12_omni-backbone-tmrope-deltanet.html">← Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

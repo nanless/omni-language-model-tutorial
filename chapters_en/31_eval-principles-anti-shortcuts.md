@@ -413,6 +413,20 @@ A quick 2D example proves why within-class subtraction matters. Let the true lab
 
 *Figure 31-7 maps the four core acoustic shift axes—speaker identity, microphone hardware and channel, room reverberation and noise, and recording site demographics—showing why random splits cannot test true generalization without three-axis isolation and within-class projection $\mathbf{P}_\perp$.*
 
+**Nine Bundled Listening Probes for Red Line 4 and Domain-Shift Audits (lower playback volume first).** Bridging §31.1.2's tonal artifact probe and the four shift axes in Figure 31-7, the table below mounts `9` bundled `16 kHz / 2.56 s` WAV clips from `codes/chapters/ch19/audio/`. Each group shares one explicit export gain. The two respiratory clips demonstrate acoustic mechanisms only and are not clinical diagnostic recordings; extended domain details live in the online extension page.
+
+| Probe Category | Bundled Audio and Shared-Gain Group | Acoustic Signature and Anti-Shortcut Check |
+|---|---|---|
+| Tonal artifact (Red Line 4) | [ch19_mandarin_4tones_clean.wav](../codes/chapters/ch19/audio/ch19_mandarin_4tones_clean.wav) (`tonal_f0_collapse`, gain `0.563`) | Real vocal-tract Mandarin four-tone `/ma/` quartet (55/35/214/51), serving as the pitch $f_0$ anchor |
+| Tonal artifact (Red Line 4) | [ch19_mandarin_4tones_collapsed.wav](../codes/chapters/ch19/audio/ch19_mandarin_4tones_collapsed.wav) (same shared gain `0.563`) | Coarse semantic quantization flattens all four tones to constant `~192 Hz`; phoneme metrics alone miss pitch collapse |
+| Clinical speech (stutter block) | [ch19_stutter_block_prolong.wav](../codes/chapters/ch19/audio/ch19_stutter_block_prolong.wav) (`accessibility_atypical`, gain `1.095`) | Features a `1.25 s` silent glottal block across `0.46–1.71 s` (`-54.1 dBFS`) plus prolongation; default short-window VAD cuts early |
+| Clinical speech (dysarthria) | [ch19_dysarthric_slurred.wav](../codes/chapters/ch19/audio/ch19_dysarthric_slurred.wav) (same shared gain `1.095`) | Slowed `1.55×` articulation with centralized schwa-biased formants and mild tremor; fluent-adult suites hide this tail collapse |
+| Clinical respiratory (dry cough) | [ch19_respiratory_dry_cough.wav](../codes/chapters/ch19/audio/ch19_respiratory_dry_cough.wav) (`clinical_respiratory`, gain `0.917`) | Three staccato broadband bursts at `0.14/0.90/1.66 s` (excess kurtosis `33.25`, flatness `0.454`); isolate from device noise floors |
+| Clinical respiratory (wheeze) | [ch19_respiratory_wheeze.wav](../codes/chapters/ch19/audio/ch19_respiratory_wheeze.wav) (same shared gain `0.917`) | Continuous `~450 Hz` monophonic airway oscillation (kurtosis `-0.45`, tonal peak-to-median `75.7 dB`); vulnerable to denoiser erasure and mic bias |
+| Industrial bearing (healthy) | [ch19_bearing_healthy.wav](../codes/chapters/ch19/audio/ch19_bearing_healthy.wav) (`industrial_bearing`, gain `1.037`) | Real CWRU SKF 6205 healthy bearing (`97.mat`): steady rotation with only `8.0 dB` envelope SNR at `107.3 Hz` `BPFO` |
+| Industrial bearing (outer fault) | [ch19_bearing_fault_bpfo.wav](../codes/chapters/ch19/audio/ch19_bearing_fault_bpfo.wav) (same shared gain `1.037`) | Real CWRU outer-race fault (`135.mat`): `107.3 Hz` `BPFO` envelope SNR jumps to `52.0 dB` (kurtosis `3.70`); speech mel front-ends blur impulses |
+| Bioacoustics (high-freq bird) | [ch19_birdsong_fm_chirp.wav](../codes/chapters/ch19/audio/ch19_birdsong_fm_chirp.wav) (`bioacoustic_highfreq`, gain `1.000`) | Real wild nightingale recording with `90.0%` energy above `4 kHz`; narrowband speech front-ends truncate or alias high-frequency chirps |
+
 <a name="sec-31-4-2"></a>
 
 ### 31.4.2 The `AR-01`–`AR-08` Anti-Shortcut Engineering Rules
@@ -583,7 +597,7 @@ def check_release_gate(base: dict, cand: dict) -> tuple[bool, list[str]]:
     return (len(reasons) == 0), reasons
 ```
 
-When benchmarking against public leaderboards alongside your private MVP, adopt two complementary containerized engines rather than writing ad-hoc scripts that drift in preprocessing (full CLI commands and 30 errata notes live in handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)):
+When benchmarking against public leaderboards alongside your private MVP, adopt two complementary containerized engines rather than writing ad-hoc scripts that drift in preprocessing (full CLI commands and 30 errata notes live in handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1-3)):
 
 ![Figure 31-9 (31-SVG-3): Unified omni-modal evaluation gate, four-layer license veto, and containerized regression loop](../figures_en/svg/svg_arch_hb06_eval_license_4layer_gate.svg)
 
@@ -673,4 +687,4 @@ When benchmarking against public leaderboards alongside your private MVP, adopt 
 1. **Objective Acoustic Quality and International Loudness Standards**: Le Roux, J. et al. (2019), *SDR — Half-Baked or Well Done?* (ICASSP 2019); Taal, C. H. et al. (2011), *An Algorithm for Intelligibility Prediction of Time-Frequency Weighted Noisy Speech (STOI)* (IEEE TASLP); ITU-R BS.1770-4 (*Algorithms to Measure Audio Programme Loudness*) and ITU-R BS.1534-3 (*MUSHRA*).
 2. **Distribution Distances, Perceptual Proxies, and Blind-Arena Statistics**: Kilgour, K. et al. (2019), *Fréchet Audio Distance* (`arXiv:1812.08466`); Gui, A. et al. (2024), *Adapting Fréchet Audio Distance for Generative Music Evaluation (`fadtk`)* (`arXiv:2311.01616`); Minixhofer, C. et al. (2025), *TTSDS2* (`arXiv:2506.19441`); Bisani, M. and Ney, H. (2004), *Bootstrap Estimates for Confidence Intervals in ASR Performance Evaluation* (ICASSP).
 3. **Automated Judge Bias, Anti-Shortcut Audits, and Device Deconfounding**: Manakul, P. et al. (2025), *AudioJudge* (`arXiv:2507.12705`); *LALM-as-a-Judge* (`arXiv:2602.04796`); Xiong, J. et al. (2026), *DEAF* (`arXiv:2603.18048`); Yang, C.-K. et al. (2025), *SAKURA* (`arXiv:2505.13237`); Coppock, H. et al. (2024), *Audio-based COVID-19 detection confounding audit* (Nature Machine Intelligence); Geng, M. et al. (2026), *Qwen2-Audio Quantization* (`arXiv:2609.26823`).
-4. **Unified Evaluation Containers and Reproducible Toolchains**: Shi, J. et al. (2024), *VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music* (`arXiv:2412.17667`); the complete public benchmark and license ledger lives in `schema/datasets_benchmarks_ssot.json` and handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md).
+4. **Unified Evaluation Containers and Reproducible Toolchains**: Shi, J. et al. (2024), *VERSA: A Versatile Evaluation Toolkit for Speech, Audio, and Music* (`arXiv:2412.17667`); the complete public benchmark and license ledger lives in `schema/datasets_benchmarks_ssot.json` and handbook [`HB-06`](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-1).

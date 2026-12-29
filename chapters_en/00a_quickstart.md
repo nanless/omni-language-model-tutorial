@@ -177,7 +177,7 @@ On the bundled cafe clip, this prints `SR=16000 Hz | ch=1 | dur=3.20 s | RMS=-18
 
 Every core experiment in Vol.0 through Vol.7 runs on a CPU laptop. Still, as soon as you want to load open-weight speech recognition, local speech synthesis, or a 7B omni-modal model, one practical question decides your plan: **will it fit in memory, and how many concurrent audio streams can it serve?**
 
-Before sizing any machine, lock down one unit convention (Notation Rule `N7` in [Appendix A](21_appendix-symbols-math.md)). GPU drivers and operating systems allocate memory in **binary gibibytes (`GiB`)**, where $1\ \mathrm{GiB} = 2^{30} = 1{,}073{,}741{,}824$ bytes, whereas box stickers often quote decimal gigabytes (`12 GB`, `24 GB`, and `80 GB` convert to roughly `11.18 GiB`, `22.35 GiB`, and `74.51 GiB`, though some `80 GB` datacenter cards expose nearly `79.2 GiB` in `nvidia-smi`). Doing every budget in binary `GiB` prevents surprise out-of-memory crashes.
+Before sizing any machine, lock down one unit convention (Notation Rule `N7` in [Appendix A](38_appendix-symbols-math.md)). GPU drivers and operating systems allocate memory in **binary gibibytes (`GiB`)**, where $1\ \mathrm{GiB} = 2^{30} = 1{,}073{,}741{,}824$ bytes, whereas box stickers often quote decimal gigabytes (`12 GB`, `24 GB`, and `80 GB` convert to roughly `11.18 GiB`, `22.35 GiB`, and `74.51 GiB`, though some `80 GB` datacenter cards expose nearly `79.2 GiB` in `nvidia-smi`). Doing every budget in binary `GiB` prevents surprise out-of-memory crashes.
 
 ### Four Binary-GiB VRAM Formulas
 

@@ -131,7 +131,9 @@ def _is_v2_manifest() -> bool:
     if not manifest_path.is_file():
         return False
     try:
-        return bool(strict_json_loads(manifest_path.read_bytes()).get("v2_architecture"))
+        data = strict_json_loads(manifest_path.read_bytes())
+        v3 = data.get("v3_architecture")
+        return bool(data.get("v2_architecture") or (isinstance(v3, dict) and v3.get("active") is True))
     except Exception:
         return False
 

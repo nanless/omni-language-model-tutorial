@@ -10,7 +10,7 @@
 | 137 条权威符号（[§A.2](#sec-38-2)） | 6 组符号速查 + 12 组 Tier C 局部消歧 | `Lab 2` / [交互词典](../site/glossary.html) |
 | 30 条红队防撞（[§A.3](#sec-38-3)） | 30 项必锁红线与跨章易混补遗 | 图 140 / `sync_ssot_artifacts.py` |
 | 11 旗舰与 9 级贯通（[§A.4](#sec-38-4)） | `N9` 基础表、11 旗舰与 Case-10 第一部分 | `Lab 6` / [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) |
-| 90 命名空间与 20 式（[§A.5](#sec-38-5)、[§A.6](#sec-38-6)） | 式 (A-1) ～ 式 (A-20) 与正则防撞证明 | [`ex21_appendix-symbols-math.md`](../exercises/ex21_appendix-symbols-math.md)（v3 完整题解将于卷七 `ex01..ex38` 合龙） |
+| 90 命名空间与 20 式（[§A.5](#sec-38-5)、[§A.6](#sec-38-6)） | 式 (A-1) ～ 式 (A-20) 与正则防撞证明 | [卷七习题总索引](../exercises/README.md) · `omni_lab.py check appendix_a` |
 
 ---
 
@@ -614,13 +614,17 @@ $$\begin{bmatrix} W_{\mathrm{FOA}} \\ Y \\ Z \\ X \end{bmatrix}_{\mathrm{AmbiX}}
 
 式中：$W_{\mathrm{FOA}},Y,Z,X$ 为 AmbiX 四通道，$W_{\mathrm{FuMa}}$ 为旧 FuMa 压力通道，$d_{\mathrm{mic}}$ 为阵元距，$(\phi,\theta_{\mathrm{el}})$ 为方位/俯仰角，$c_{\mathrm{snd}}\approx 343\ \mathrm{m/s}$，$f_s$ 为采样率，$\Delta t_{\mathrm{tdoa}}$ 与 $k_{\mathrm{lag}}$ 为时差与离散滞后；此处水平线阵沿 $y$ 轴放置、宽边正前方 $+x$ 轴为 $\phi=0^\circ$（与第 37 章坐标系一致）；一般任意阵元矢量 $\Delta\mathbf{p}$ 则为 $\Delta\mathbf{p}^\top\mathbf{u}(\phi,\theta_{\mathrm{el}})/c_{\mathrm{snd}}$（$\mathbf{u}$ 为单位来波方向矢量）。
 
+![图 83：附录 A 十五类数值与口径陷阱真实失效率总览、帧移 RTF 排队积压与偶数级数 FSQ 死码率攀升](../figures/fig83_appa_numerical_traps_error.png)
+
+*图 83 将前文 30 条红队符号与式 (A-1) ～ 式 (A-20) 对应的 15 类数值与口径陷阱按真实失效量级分组汇总，右侧重点剖开两类无报错暗伤：流式 RTF 误除 `320 ms` 窗长而非 `80 ms` 帧移会在 10 秒内积压 `2,500.0 ms` 延迟，而偶数级数 FSQ（$L = 4$）漏做预平移会令 4D 码本死码率攀升至 `68.4%`。*
+
 ---
 
 <a id="sec-38-6"></a>
 
 ## A.6 双语术语词典单源与配套数值陷阱复算题库
 
-全书双语术语单源托管于 **[交互词典](../site/glossary.html)** 与 **[`docs/glossary.md`](../docs/glossary.md)**；配套 **15 道零 GPU 数值陷阱练习**由 [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) 实现，题干与解析暂见 [`ex21_appendix-symbols-math.md`](../exercises/ex21_appendix-symbols-math.md)（v3 完整题解将于卷七 `ex01..ex38` 合龙）：
+全书双语术语单源托管于 **[交互词典](../site/glossary.html)** 与 **[`docs/glossary.md`](../docs/glossary.md)**；配套 **15 道零 GPU 数值陷阱练习**由 [`numerical_traps.py`](../codes/chapters/appendix_a/core/numerical_traps.py) 与 [`verify_appendix_a.py`](../codes/chapters/appendix_a/verify_appendix_a.py) 驱动校验，全书 38 册独立习题册与 16 道系统设计大题总入口见 [`exercises/README.md`](../exercises/README.md) 与 [`capstones.md`](../exercises/capstones.md#cap-01)：
 
 ```bash
 .venv/bin/python scripts/omni_lab.py run appendix_a

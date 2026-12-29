@@ -754,11 +754,21 @@ def stage(directory: Path) -> None:
         shutil.copytree(ROOT / item, directory / item)
     patterns = (
         "requirements.txt", "THIRD_PARTY.md", "LICENSE", "LICENSE-DOCS",
+        "AGENTS.md", "AGENTS_EN.md", "docs/README.md",
         *(f"docs/{stem}.md" for stem in GUIDES),
         "scripts/review_evidence.py", "scripts/paper_readings.py", "scripts/benchmark_evidence.py",
-        "scripts/review_benchmark_cells.py", "reports/catalog_readings.tsv", "reports/benchmark_sources.json",
+        "scripts/review_benchmark_cells.py", "scripts/verify_arxiv_ids.py",
+        "reports/catalog_readings.tsv", "reports/benchmark_sources.json",
         "reports/benchmark_followup.tsv", "reports/reference_titles.json", "reports/paper_readings.tsv",
         "reports/claim_readings.json", "reports/upstream_readings.json",
+        "reports/bilingual_readings.json", "reports/bilingual_conditions.tsv",
+        "reports/quant_part1_data.json", "reports/quant_part2_data.json",
+        "reports/carbon_phase2_chapter_mapping_2026-12-21.json",
+        "reports/phase2_conservation_baseline_2996be9.json",
+        "reports/phase2_conservation_batch2.json", "reports/phase2_conservation_batch3.json",
+        "reports/phase2_conservation_batch5.json",
+        "reports/phase2_batch2_approved_deltas.json", "reports/phase2_batch3_approved_deltas.json",
+        "reports/phase2_batch5_approved_deltas.json",
         "scripts/__init__.py", "scripts/learning_path.py", "scripts/listening_panel.py",
         "scripts/audit_audio_inventory.py", "scripts/replay_duplex.py", "reports/replay_duplex.json",
         "assets/audio/audio_peaks.json",
@@ -774,6 +784,8 @@ def stage(directory: Path) -> None:
         "scripts/style_lint.py", "scripts/build_markdown_helpers.py", "scripts/shared_content_render.py", "scripts/manifest_utils.py",
         "scripts/site_search.py", "scripts/legacy_redirects.json", "scripts/legacy_redirects.py",
         "schema/symbols_ssot.json", "schema/glossary_ssot.json", "schema/architectures_ssot.json",
+        "schema/counts_ssot.json", "schema/datasets_benchmarks_ssot.json",
+        "schema/arxiv_verified_allowlist.json", "schema/exercise_registry_v3.json",
         "docs/maintainers/denylist-and-governance.md",
         "figures/papers/MANIFEST.json",
         "assets/audio/real_bench/MANIFEST_REAL.json",
@@ -782,6 +794,9 @@ def stage(directory: Path) -> None:
         "docs/extensions/*.md",
         "exercises/*.md", "exercises_en/*.md",
         "codes/__init__.py", "reports/snapshots/2026-12.json",
+        "codes/kernels/README*.md", "codes/kernels/**/*.py",
+        "codes/omni_mini/*.py",
+        "codes/recipes/README*.md", "codes/recipes/*.py",
         "codes/toys/README*.md", "codes/toys/__init__.py", "codes/toys/toy*.py",
         "workshops/README*.md", "workshops/__init__.py", "workshops/conftest.py",
         "workshops/*/__init__.py", "workshops/*/*/*.py", "workshops/*/*/*.yaml",
@@ -817,7 +832,7 @@ def stage(directory: Path) -> None:
 
     dynamic_asset_specs = (
         ("figures/papers/**/*", True),
-        ("assets/audio/real_bench/*.ogg", False),
+        ("assets/audio/real_bench/**/*.ogg", False),
         ("assets/annotations/specimens/**/*", False),
         ("assets/configs/specimens/**/*", False),
         ("assets/eval_recipes/**/*", False),
@@ -872,6 +887,17 @@ def stage(directory: Path) -> None:
                 '<a href="../../../../site_en/index.html">English Site</a>',
             )
         )
+    reports_dir = directory / "reports"
+    if reports_dir.is_dir():
+        dir_indexes.append(
+            (
+                reports_dir,
+                "reports/",
+                '<a href="../docs/evidence-review.html">证据台账导航</a> · '
+                '<a href="../site/index.html">中文课程站</a> · '
+                '<a href="../site_en/index.html">English Site</a>',
+            )
+        )
     for target_dir, rel_label, nav_links in dir_indexes:
         files = sorted(
             p.relative_to(target_dir).as_posix()
@@ -922,9 +948,16 @@ def stage(directory: Path) -> None:
             render_guide_html(stem, base_dir=directory), encoding="utf-8"
         )
     for site in ("site", "site_en"):
+        ex_dir = "exercises_en" if site == "site_en" else "exercises"
         for f in (directory / site).rglob("*.html"):
             data = f.read_text(encoding="utf-8")
             rendered = guide_links(data)
+            if f.parent == directory / site and f.name.startswith("ex"):
+                rendered = re.sub(
+                    r'href="README\.md(?=["?#])',
+                    f'href="../{ex_dir}/README.md',
+                    rendered,
+                )
             if data != rendered:
                 f.write_text(rendered, encoding="utf-8")
     (directory / "index.html").write_text(ROOT_INDEX_HTML, encoding="utf-8")

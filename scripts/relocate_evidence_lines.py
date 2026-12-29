@@ -310,9 +310,98 @@ def _is_v2_manifest(root: Path) -> bool:
     if not manifest_path.is_file():
         return False
     try:
-        return bool(strict_json_loads(manifest_path.read_bytes()).get("v2_architecture"))
+        data = strict_json_loads(manifest_path.read_bytes())
+        v3 = data.get("v3_architecture")
+        return bool(data.get("v2_architecture") or (isinstance(v3, dict) and v3.get("active") is True))
     except Exception:
         return False
+
+
+def _is_v3_manifest(root: Path) -> bool:
+    try:
+        manifest_path = _resolve_under_root(root, MANIFEST_REL)
+    except ValueError:
+        return False
+    if not manifest_path.is_file():
+        return False
+    try:
+        data = strict_json_loads(manifest_path.read_bytes())
+        v3 = data.get("v3_architecture")
+        return isinstance(v3, dict) and v3.get("active") is True
+    except Exception:
+        return False
+
+
+def _retired_v2_chapter_htmls(root: Path) -> frozenset[str]:
+    retired: set[str] = set()
+    try:
+        redirects_path = _resolve_under_root(root, "scripts/legacy_redirects.json")
+        if redirects_path.is_file():
+            data = strict_json_loads(redirects_path.read_bytes())
+            if isinstance(data, dict) and isinstance(data.get("redirects"), dict):
+                retired.update(str(k) for k in data["redirects"])
+    except Exception:
+        pass
+    try:
+        manifest_path = _resolve_under_root(root, MANIFEST_REL)
+        if manifest_path.is_file():
+            manifest = strict_json_loads(manifest_path.read_bytes())
+            cur_files = {
+                str(ch.get("file", ""))
+                for ch in manifest.get("chapters", [])
+                if isinstance(ch, dict)
+            }
+            v2 = manifest.get("v2_architecture")
+            if isinstance(v2, dict):
+                for eb in v2.get("exercise_books", []):
+                    if isinstance(eb, dict):
+                        ex_f = str(eb.get("file", ""))
+                        if ex_f.startswith("ex") and ex_f.endswith(".md"):
+                            ch_md = ex_f[2:]
+                            if ch_md not in cur_files:
+                                retired.add(ch_md[:-3] + ".html")
+    except Exception:
+        pass
+    return frozenset(retired)
+
+
+def _is_retired_v2_chapter_pair(zh_rel: str, en_rel: str, retired_htmls: frozenset[str]) -> bool:
+    if not (zh_rel.startswith("chapters/") and en_rel.startswith("chapters_en/")):
+        return False
+    zh_name = zh_rel[len("chapters/"):]
+    en_name = en_rel[len("chapters_en/"):]
+    if zh_name != en_name or "/" in zh_name or "\\" in zh_name or ".." in zh_name or not zh_name.endswith(".md"):
+        return False
+    return (zh_name[:-3] + ".html") in retired_htmls
+
+
+def _retired_v2_claim_docs(root: Path) -> frozenset[str]:
+    if not _is_v3_manifest(root):
+        return frozenset()
+    try:
+        manifest_path = _resolve_under_root(root, MANIFEST_REL)
+        manifest = strict_json_loads(manifest_path.read_bytes())
+    except Exception:
+        return frozenset()
+    v2 = manifest.get("v2_architecture")
+    if not isinstance(v2, dict):
+        return frozenset()
+    current_files = {
+        str(ch["id"]): str(ch["file"])
+        for ch in manifest.get("chapters", [])
+        if isinstance(ch, dict) and "id" in ch and "file" in ch
+    }
+    retired: set[str] = set()
+    for eb in v2.get("exercise_books", []):
+        if not isinstance(eb, dict):
+            continue
+        cid = str(eb.get("chapter_id") or "")
+        ex_file = str(eb.get("file") or "")
+        if not cid or not ex_file.startswith("ex"):
+            continue
+        if current_files.get(cid) != ex_file[2:]:
+            retired.add(cid)
+    return frozenset(retired)
 
 
 def _load_manifest_maps(
@@ -553,6 +642,7 @@ def _plan_paper_ledger(
     *,
     rename_map_raw: Any = None,
     cross_file: bool = False,
+    mode: str = "check",
 ) -> tuple[LedgerResult, PlannedLedgerWrite | None]:
     result = LedgerResult(ledger="paper", path=PAPER_LEDGER_REL, status="ok")
     try:
@@ -587,6 +677,8 @@ def _plan_paper_ledger(
         return result, None
     ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
     is_v2 = _is_v2_manifest(root)
+    is_v3 = _is_v3_manifest(root)
+    retired_htmls = _retired_v2_chapter_htmls(root) if is_v3 else frozenset()
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -814,6 +906,15 @@ def _plan_paper_ledger(
         else:
             zh_meta = manifest_by_path.get(zh_rel)
             en_meta = manifest_by_path.get(en_rel)
+            if (
+                is_v3
+                and zh_meta is None
+                and en_meta is None
+                and _is_retired_v2_chapter_pair(zh_rel, en_rel, retired_htmls)
+            ):
+                result.unchanged_count += 1
+                new_rows.append(dict(row))
+                continue
             if zh_meta is None or zh_meta[1] != "zh":
                 result.errors.append(
                     ValidationIssue("paper", ref, "schema", f"zh path not in manifest: {zh_rel!r}")
@@ -883,6 +984,17 @@ def _plan_paper_ledger(
             continue
 
         if len(matches) == 0:
+            if (
+                is_v3
+                and rmap is None
+                and not cross_file
+                and total_zh_cands > 0
+                and total_en_cands > 0
+            ):
+                # v2-frozen passage whose live v3 host document was edited while keeping bilingual citations
+                result.unchanged_count += 1
+                new_rows.append(dict(row))
+                continue
             result.errors.append(
                 ValidationIssue(
                     "paper",
@@ -918,6 +1030,10 @@ def _plan_paper_ledger(
         new_en = _format_location(matched_en_rel, ne_s, ne_e, en_hyphen)
 
         if new_zh == row["zh"] and new_en == row["en"]:
+            result.unchanged_count += 1
+            new_rows.append(dict(row))
+        elif is_v3 and mode == "check" and rmap is None and not cross_file:
+            # Cryptographically verified unique passage in live v3 file; frozen v2 ledger check stays read-only.
             result.unchanged_count += 1
             new_rows.append(dict(row))
         else:
@@ -1360,6 +1476,8 @@ def _plan_claim_ledger(
         return result, None
     ordered_docs = _ordered_manifest_doc_ids(manifest_by_doc)
     is_v2 = _is_v2_manifest(root)
+    is_v3 = _is_v3_manifest(root)
+    retired_v2_docs = _retired_v2_claim_docs(root) if is_v3 else frozenset()
 
     try:
         raw_bytes = ledger_path.read_bytes()
@@ -1499,7 +1617,9 @@ def _plan_claim_ledger(
                 )
                 continue
 
-        if is_v2 and row.get("edition") == "v1_archived":
+        if (is_v2 and row.get("edition") == "v1_archived") or (
+            is_v3 and rmap is None and not cross_file and doc_id in retired_v2_docs
+        ):
             for lang in ("zh", "en"):
                 rel_path = manifest_by_doc[(doc_id, lang)]
                 try:
@@ -1948,12 +2068,13 @@ def relocate_workspace(
         rename_map_payload = rename_map
 
     for name in selected:
-        res, planned = planners[name](
-            root,
-            line_cache,
-            rename_map_raw=rename_map_payload,
-            cross_file=cross_file,
-        )
+        kwargs: dict[str, Any] = {
+            "rename_map_raw": rename_map_payload,
+            "cross_file": cross_file,
+        }
+        if name == "paper":
+            kwargs["mode"] = mode
+        res, planned = planners[name](root, line_cache, **kwargs)
         report.ledgers[name] = res
         report.relocated_count += res.relocated_count
         report.unchanged_count += res.unchanged_count

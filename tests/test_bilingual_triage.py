@@ -97,41 +97,75 @@ class ReadingRoutes(unittest.TestCase):
 
     def test_six_paradigms_map_to_the_same_owners_in_both_editions(self):
         import re
-        owners = [[4, 5, 10], [2, 7], [3, 6], [6, 9], [6, 9, 14], [5, 17]]
+        # v3.0 44-chapter owning chapters for the six omni/speech paradigms in Ch.01
+        owners = [[6, 8, 17, 19], [4, 10, 11], [12, 25], [12, 13, 18], [12, 13, 18, 21], [17, 35]]
+        parsed_by_lang = {}
         for dirname, titles in [
             ("chapters", ("深入主讲章节", "深入主责章节")),
-            ("chapters_en", ("Home Chapters", "Owning Chapters")),
+            ("chapters_en", ("Primary Deep-Dive Chapters", "Home Chapters", "Owning Chapters")),
         ]:
             lines = next((self.root / dirname).glob("01_*.md")).read_text(encoding="utf-8").splitlines()
             row, = [line for line in lines if any(line.startswith(f"| **{t}**") for t in titles)]
-            self.assertEqual([[int(n) for n in re.findall(r"\d+", cell)] for cell in row.split("|")[2:-1]],
-                             owners)
+            cells = []
+            for cell in row.split("|")[2:-1]:
+                # Strip markdown link targets and English "Vol.N" prefixes so only chapter numbers remain.
+                plain = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", cell)
+                plain = re.sub(r"\bVol\.\s*\d+", "", plain)
+                cells.append([int(n) for n in re.findall(r"\d+", plain)])
+            self.assertEqual(cells, owners)
+            parsed_by_lang[dirname] = cells
+        self.assertEqual(parsed_by_lang["chapters"], parsed_by_lang["chapters_en"])
 
     def test_lab_references_include_their_kernel_owners_and_real_tab_order(self):
         import re
+        from scripts.manifest_utils import is_v3_active, load_manifest
+
         labs = self.root / "assets/readme/lab"
         html = next(labs.glob("lab05_*.html")).read_text(encoding="utf-8")
         names = re.findall(r'role="tab"[^>]+data-tab="(\w+)"', html)
         self.assertEqual(names, ["wer", "grpo", "gspo", "diffro"])
+
+        manifest = load_manifest()
+        pkg_to_v3_nums: dict[str, set[int]] = {}
+        for ch in manifest["chapters"]:
+            m = re.match(r"(\d+)_", ch["file"])
+            if m:
+                pkg = ch.get("code_pkg") or ch["id"]
+                pkg_to_v3_nums.setdefault(pkg, set()).add(int(m.group(1)))
+        # Legacy physical package -> v2 chapter numbers retained in HB-05 lab table cross-references
+        pkg_to_v2_num = {
+            "ch02": 2, "ch03": 3, "ch04": 6, "ch08": 8, "ch10": 13,
+            "ch11": 9, "ch12": 10, "ch13": 14, "ch15": 18, "ch19": 20,
+        }
+
+        bilingual_sigs: dict[str, list[tuple[list[str], set[int]]]] = {}
         for dirname in ("research", "research_en"):
             handbooks = self.root / "codes/chapters/ch00" / dirname
             source = next(handbooks.glob("05_*.md")).read_text(encoding="utf-8")
             rows = [line.split("|") for line in source.splitlines() if line.startswith("| **Lab ")]
             self.assertEqual(len(rows), 6)
+            sigs = []
             for row in rows:
-                from scripts.manifest_utils import load_manifest
-                pkg_to_num = {
-                    ch.get("code_pkg", ch["id"]): int(re.match(r"(\d+)", ch["file"]).group(1))
-                    for ch in load_manifest()["chapters"]
-                    if re.match(r"\d+_", ch["file"])
-                }
-                owners = {pkg_to_num.get(f"ch{int(n):02d}", int(n)) for n in re.findall(r"ch(\d+)/core/", row[-2])}
+                kernel_relpaths = re.findall(r"ch\d+/core/[A-Za-z0-9_]+\.py", row[-2])
+                self.assertTrue(kernel_relpaths, row[1])
+                for rel in kernel_relpaths:
+                    self.assertTrue((self.root / "codes/chapters" / rel).is_file(), f"Missing kernel {rel}")
+                pkgs = [f"ch{int(n):02d}" for n in re.findall(r"ch(\d+)/core/", row[-2])]
                 references = {int(n) for n in re.findall(r"\d+", row[3])}
-                self.assertTrue(owners and owners <= references, row[1])
+                if is_v3_active(manifest):
+                    v2_owners = {pkg_to_v2_num.get(p, int(p[2:])) for p in pkgs}
+                    v3_hit = all(bool(pkg_to_v3_nums.get(p, set()) & references) for p in pkgs)
+                    self.assertTrue(v3_hit or (v2_owners and v2_owners <= references), row[1])
+                else:
+                    owners = {next(iter(pkg_to_v3_nums.get(p, {int(p[2:])}))) for p in pkgs}
+                    self.assertTrue(owners and owners <= references, row[1])
+                sigs.append((kernel_relpaths, references))
+            bilingual_sigs[dirname] = sigs
             tabs = re.split(r"Tab [1-4]", rows[4][4])[1:]
             self.assertEqual(len(tabs), 4)
             for name, entry in zip(names, tabs):
                 self.assertIn(name, entry.lower())
+        self.assertEqual(bilingual_sigs["research"], bilingual_sigs["research_en"])
 
     def test_stale_chapter_ranges_cannot_return(self):
         for lang in ("", "_en"):

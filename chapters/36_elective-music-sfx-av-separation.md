@@ -357,7 +357,7 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})} \cdot \frac{r_v}{r_a}
 | V2A Foley 代表架构 | 视觉同步与融合机制 | 物理因果与工程边界 |
 |---|---|---|
 | **MMAudio**（`arXiv:2412.15322`，1.0B） | MM-DiT OT-CFM + `8 FPS` CLIP + `25 FPS` Synchformer + `Scaled-RoPE` | 开源卡点标杆，H100 `<2 s`；MIT 代码但默认权重非商 |
-| **AudioX**（多模态自适应融合 MAF） | 统一 Anything-to-Audio DiT，以 MAF 同时融接文本、视频、图像、参考音频与音乐 | 支持跨模态参考迁移；四层许可存在复合传染（[HB-06 L19](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)），商用须换洁净 VAE 与语料重训 |
+| **AudioX**（多模态自适应融合 MAF） | 统一 Anything-to-Audio DiT，以 MAF 同时融接文本、视频、图像、参考音频与音乐 | 支持跨模态参考迁移；四层许可存在复合传染（[HB-06 L19](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3)），商用须换洁净 VAE 与语料重训 |
 | **ThinkSound**（`arXiv:2506.21448`，1.3B） | MLLM 思维链写分镜声学剧本 + 交互流匹配 DiT | 减少复杂多事件画面漏配与倒序；非商研究许可 |
 | **HunyuanVideo-Foley**（`arXiv:2508.16930`） | `48 kHz` DAC-VAE + 混合 DiT + SigLIP-2 + ATST-Frame `REPA` | 全频带高频质感强；采用前须核查地域与 MAU 条款 |
 | **StemCue**（`arXiv:2612.17710`） | 帧级发声/静音分轨控制注入视频配音流匹配 | 解锁画外音与多声源精准起停剪辑 |
@@ -531,7 +531,7 @@ $$\Delta Q_{\mathrm{Bo}k} = \mathbb{E}\!\left[Q_{j^*} - \bar{Q}\right] \approx \
 | **长曲结构与母带工序** | 4 分钟立体声完整歌曲 | 开环 `2.5 ms/小节` 偏置至 96 小节漂移 `276 ms`；`12.5 Hz` 对 `160 BPM` 三十二分音符碰撞 `37.5%` | 切用“规划 LM/符号总谱 + 分块 DiT”；发行前做 `-14 LUFS` / `-1 dBTP` / `<120 Hz` 归中 |
 | **V2A Foley 与原生 JAVG** | 单镜头跨模态音画生成 | 只看 `|DeSync|` 放过 `+80 ms` 声超前；视觉 `54×` token 淹没音频梯度；反物理提示屈服视觉先验 | 带符号按 ITU-R `[-125, +45] ms` 验窗；配 `Scaled-RoPE` + $\lambda_a$ + Audio Sink |
 | **Meta SAM Audio 分离** | 离线多模态后期分轨 | `1 ms` 相移即令 `250 Hz` SI-SDR 归零；`Best-of-8` 耗 `256 NFE` 难实时；$\rho\to 0$ 重排失效 | 实时降噪交阵列/流式增强；后期叠式 `(36-19)` 守恒并配 SAJ + 真人盲听 |
-| **四层许可洁净度** | 开源权重商用落地 | 代码标 MIT/Apache-2.0，但若内嵌非商 VAE、非商风格编码器或含 BBC SFX 语料即触发传染 | 立项前按[生态看板 · 许可矩阵](../site/ecosystem.html#tab-license)与 [HB-06 L19](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) 四层排雷 |
+| **四层许可洁净度** | 开源权重商用落地 | 代码标 MIT/Apache-2.0，但若内嵌非商 VAE、非商风格编码器或含 BBC SFX 语料即触发传染 | 立项前按[生态看板 · 许可矩阵](../site/ecosystem.html#tab-license)与 [HB-06 L19](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-3) 四层排雷 |
 
 <a name="sec-36-5-2"></a>
 

@@ -170,12 +170,24 @@ $$
 > **20 秒口算：z-norm 如何瞬间翻转跨性别情绪误判？**
 >
 > 设男声 A 天生低沉，平时说话基频均值 $\mu_A = 100\ \mathrm{Hz}$、标准差 $\sigma_A = 10\ \mathrm{Hz}$；今天他情绪高度激动，基频冲到 **`130 Hz`**。再设女声 B 平静基频均值 $\mu_B = 220\ \mathrm{Hz}$、标准差 $\sigma_B = 20\ \mathrm{Hz}$；今天她情绪低落，基频降到 **`180 Hz`**。
+>
 > - **不做 z-norm（看绝对值）**：`180 Hz > 130 Hz`！分类器看着裸数字，把低落的女声判得比暴怒的男声“更兴奋”，结论彻底颠倒。
 > - **执行说话人级 z-norm**：男声 A 的标准分 $z_A = (130 - 100) / 10 = \mathbf{+3.0\sigma}$（罕见剧烈高唤醒！）；女声 B 的标准分 $z_B = (180 - 220) / 20 = \mathbf{-2.0\sigma}$（显著低落！）。两人的真实情绪状态瞬间归位。在线上流式通话中，只需利用开场前 `5～10 s` 中性寒暄（或滑动指数均值更新）建立个体基线，免重训即可挽回超过 **`15 pp`** 的跨语料掉点（仓内实验 `E07-08` 将裸迁移 `UA 0.70` 恢复至 **`0.88`**，源码见 [`codes/chapters/ch07/chapter07_experiments.py`](../codes/chapters/ch07/chapter07_experiments.py)）。
 
 ![图 37：仅看转写文本的情感中性坍塌、联合声学韵律后的混淆矩阵恢复与效价—唤醒度连续情感空间](../figures/fig37_ch07_ser_prosody_confusion.png)
 
 *图 37 展示纯文本与声学联合的分类混淆矩阵对比：丢弃韵律仅读文字时，约四成高兴、愤怒与悲伤样本全部塌缩进“中性黑洞”；补回经校准的基频、能量与语速线索后，四类召回率齐刷刷恢复至 `84%～87%`。*
+
+> **随仓 6 联试听：韵律基频/语速对照与 SER 三态情绪听诊（播放前请先调低音量；两子组分别锁死组内共享导出增益）**
+
+| 随仓对照音轨（`16 kHz` WAV） | 组别与增益 | 时长 | RMS（dBFS） | 韵律与 SER 听辨焦点 |
+|---|---|---:|---:|---|
+| [ch06_prosody_neutral.wav](../codes/chapters/ch06/audio/ch06_prosody_neutral.wav) | 韵律 `0.885` | `2.40 s` | `-18.78` | 中性英语女声基线（`1.00×` 语速，`f0 ≈ 200.0 Hz`，平稳调型） |
+| [ch06_prosody_happy_high_f0.wav](../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav) | 韵律 `0.885` | `1.92 s` | `-17.77` | 明快表现力语调（`1.25×` 快语速、宽音域起伏与明亮共振峰） |
+| [ch06_prosody_sad_slow.wav](../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav) | 韵律 `0.885` | `3.20 s` | `-22.88` | 低沉缓慢语调（`0.75×` 慢语速、`f0 ≈ 92.5 Hz`、暗淡低能量包络） |
+| [ch07_ser_calm_slow.wav](../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav) | SER `0.55` | `2.40 s` | `-21.79` | 低唤醒平静人声（慢语速、低稳基频与柔和副语言过渡） |
+| [ch07_ser_excited_fast.wav](../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav) | SER `0.55` | `2.40 s` | `-17.93` | 高唤醒激动人声（快语速、大跨度音域与高动态能量峰值） |
+| [ch07_ser_hesitant_pause.wav](../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav) | SER `0.55` | `2.40 s` | `-24.85` | 犹豫停顿对话人声（显著句间停顿与语调起伏，避免 VAD 粗暴截断） |
 
 <a name="sec-11-2-3"></a>
 

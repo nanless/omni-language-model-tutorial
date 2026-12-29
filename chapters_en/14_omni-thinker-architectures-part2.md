@@ -5,6 +5,7 @@
 > **Estimated Reading Time**: **60–70 minutes** for a complete read covering all four edge/streaming config specimens and the 15-model master ledger. Engineers who completed Chapter 13 and need an immediate single-GPU, mobile, or zero-forgetting choice can scan each section's "3-Second Skeleton Anchor Card," focus on §14.2 (`MiniCPM-o 4.5` TDM), §14.3 (`Phi-4-Multimodal` isolated LoRA), §14.7 (`Voxtral` causal sliding window), and §14.8 (15-model master ledger and six-scenario decision tree) to lock in a design within **28 minutes**.
 >
 > **Dual-Track Navigation (`Skip-to-Delta`)**:
+>
 > - *Mobile, laptop, and single `24 GiB` edge deployment engineers*: Focus on §14.2 (`MiniCPM-o 4.5` `10 Hz + 1 Hz` audio-video TDM), §14.4 (`Gemma 3n/4` `6.25 tok/s + MatFormer + PLE` and `LFM2.5 → LFM3-Audio-2B`), and §14.7 (`Voxtral-Mini-4B-Realtime` `750`-frame rolling causal window).
 > - *Text-LLM engineers guarding against voice-induced text degradation*: Prioritize §14.3 (`Phi-4-Multimodal` frozen backbone plus modality-exclusive `MoLoRA` at strict `0%` text regression), §14.6 (`LLaMA-Omni`'s classic `VoiceBench` modality-tax warning), and §14.7 (`DeSTA2.5-Audio` self-generated alignment cutting forgetting to `-3.57%`).
 >
@@ -352,6 +353,7 @@ For teams attaching speech understanding to an existing domain-tuned text LLM fo
 ### 14.7.3 Voxtral Mini 3B and Voxtral-Mini-4B-Realtime: 40-Minute Long Window vs. `750`-Frame Causal Sliding Window
 
 > **3-Second Skeleton Anchor Card · Two Voxtral Generations (`arXiv:2507.13264` / `arXiv:2602.11298`, Apache-2.0)**:
+>
 > - Offline `Voxtral Mini 3B` (`~4.7B` total with encoder): `Whisper-v3 (50 Hz) → 4× GELU MLP (12.5 Hz) → 30L Llama-style LM (128K window, 40 min inside 32K + native voice JSON function calling)`;
 > - Streaming `Voxtral-Mini-4B-Realtime` (`~4.4B` total): `2L causal conv + 32L causal sliding-window encoder (sliding_window=750 frames / 15 s) → 4× (12.5 Hz) → 26L sliding-window LM (sliding_window=8192) + runtime delay conditioning`.
 

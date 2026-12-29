@@ -732,7 +732,7 @@ $$\mathbf{Y} = \mathbf{X}\mathbf{W}^\top = \bigl(\mathbf{X}\mathbf{S}^{-1}\bigr)
 
 ### C.7.2 附录 C 进阶习题题干（E38-01 ～ E38-06）
 
-> 以下为附录 C 全部 6 道进阶证明与数值核验题干；完整分步解答与非循环机器断言物理隔离于独立习题册 [`ex38_appendix-advanced-math.md`](../exercises/ex38_appendix-advanced-math.md)。
+> 以下为附录 C 全部 6 道进阶证明与数值核验题干；完整分步解答与非循环机器断言物理隔离于独立习题册 [`ex38_appendix-advanced-math.md`](../exercises/ex38_appendix-advanced-math.md#e38-01)。
 
 <a id="q-e38-01"></a>
 

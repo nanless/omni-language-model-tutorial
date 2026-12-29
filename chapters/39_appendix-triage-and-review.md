@@ -11,7 +11,7 @@
 | 8 类高频生产崩溃速查总表（[§B.3](#sec-39-3)） | 式 `(B-1)` ～ `(B-8)` | 图 B-3 ～ 图 B-6、`Lab 4` | `codes/kernels/g01..g40_*.py`、`toy01..18` |
 | 四步急救协议与 Case-10 实录（[§B.4](#sec-39-4)） | 式 `(B-1)`、`(B-2)`、`(B-6)` | 随仓双声道与擦音 WAV | `cascade_triage.py`、`workshops/01..05/` |
 | 30 问论文与系统评审清单（[§B.5](#sec-39-5)） | 式 `(B-4)`、`(B-5)`、`(B-8)` | 图 B-7、`Sim-12` | `codes/recipes/eval_bench.py --mode dry-run` |
-| 跨章综合诊断题库与校验（[§B.6](#sec-39-6)） | 式 `(B-1)` ～ `(B-8)` | — | [`ex22_appendix-guide.md`](../exercises/ex22_appendix-guide.md) |
+| 跨章综合诊断题库与校验（[§B.6](#sec-39-6)） | 式 `(B-1)` ～ `(B-8)` | — | [卷七习题总索引](../exercises/README.md) · `omni_lab.py check appendix_b` |
 
 ---
 
@@ -26,7 +26,7 @@
 | Guided Track | 适用读者 | 核心必读路径与配套动手 | 首遍可跳过 | 预计周期与产出 |
 |---|---|---|---|---|
 | **Track 1 · 14 天入门主线（`Omni-Mini`）** | 零基础跨行、本科生、产品与架构速览 | [`Vol.0`](00_overview.md)（`00`–`00c`）→ [`Ch 01`](01_problem-definition.md)–[`03`](03_front-end-enhancement-aec-kws-vad.md)、[`Ch 06`](06_streaming-asr-core-algorithms.md) → [`Ch 10`](10_general-audio-sed-music-lalm.md)–[`13`](13_omni-thinker-architectures-part1.md) → [`Ch 17`](17_pluggable-speech-output-codecs.md)–[`18`](18_full-duplex-16step-webrtc-svad.md) → [`Ch 31`](31_eval-principles-anti-shortcuts.md)；配 6 站接力与 `toy01..18` | `[★★]` 进阶节、`Vol.4` RL 推导、`Vol.6` 选修与附录 C | `14 天` 跑通可听崩塌微玩具，独立看懂全模态图纸与评测红线 |
-| **Track 2 · 实时语音系统与 Serving 实战轨** | 后端、RTC、NLP 转语音、端侧与推理工程师 | [`00a`](00a_quickstart.md)–[`00c`](00c_audio-llm-interfaces-metrics.md) → [`Ch 02`](02_audio-io-physics-classical-features.md)–[`03`](03_front-end-enhancement-aec-kws-vad.md) → [`Ch 06`](06_streaming-asr-core-algorithms.md)–[`09`](09_speaker-diarization-tse-avsr.md) → [`Ch 12`](12_omni-backbone-tmrope-deltanet.md) → [`Ch 17`](17_pluggable-speech-output-codecs.md)–[`22`](22_streaming-serving-quant-rollback.md) → 本附录 [§B.3](#sec-39-3) → [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 与 5 营实战 | 离散扩散完整证明与语料抓取细节 | `2～3 周` 落地亚 `400 ms` WebRTC Agent、量化门禁与线上排障闭环 |
+| **Track 2 · 实时语音系统与 Serving 实战轨** | 后端、RTC、NLP 转语音、端侧与推理工程师 | [`00a`](00a_quickstart.md)–[`00c`](00c_audio-llm-interfaces-metrics.md) → [`Ch 02`](02_audio-io-physics-classical-features.md)–[`03`](03_front-end-enhancement-aec-kws-vad.md) → [`Ch 06`](06_streaming-asr-core-algorithms.md)–[`09`](09_speaker-diarization-tse-avsr.md) → [`Ch 12`](12_omni-backbone-tmrope-deltanet.md) → [`Ch 17`](17_pluggable-speech-output-codecs.md)–[`22`](22_streaming-serving-quant-rollback.md) → 本附录 [§B.3](#sec-39-3) → [`HB-04`](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-1) 与 5 营实战 | 离散扩散完整证明与语料抓取细节 | `2～3 周` 落地亚 `400 ms` WebRTC Agent、量化门禁与线上排障闭环 |
 | **Track 3 · 算法研究与前沿深研轨** | 研一/博士生、语音与全模态算法研究员 | `Vol.1`–`Vol.5` 主干全读（深耕 [`Ch 11`](11_paralinguistics-emotion-asa.md)–[`16`](16_mechanistic-interp-audiosae-steer.md)、[`Ch 23`](23_data-pipelines-omni-pretraining.md)–[`28`](28_forgery-localization-watermarks.md)、[`Ch 29`](29_corpora-asr-dialects-speaker.md)–[`34`](34_benchmarks-tracks-6-7-hardcases.md)）→ [`Vol.6`](35_elective-modern-acoustic-generation.md)（Ch 35–37）→ 附录 C → `Vol.8`（`HB-00`–`HB-07`） | `Vol.6` 三章选修可按方向单选主攻 | `6～12 周` 完成从定理证明、`G01`–`G40` 核对拍到 A800 复现闭环 |
 
 > **纯文本 NLP 转语音必防四条思维陷阱**：① **归一化幻影**：单边清洗可造出数十百分点幽灵 WER，干净 WER 也遮蔽声调与情感崩塌（[Ch 31](31_eval-principles-anti-shortcuts.md)、`toy14`）；② **窗长虚报实时率**：流式 $\mathrm{RTF}_{\mathrm{hop}}$ 须按帧移 $D_{\mathrm{hop}}$ 而非窗长 $D_{\mathrm{win}}$ 归一化（[Ch 22](22_streaming-serving-quant-rollback.md)）；③ **速率显存鸿沟**：`50 Hz` 双流 15 分钟纯 GQA KV 单路即达 `5.49 GiB`（[Ch 12](12_omni-backbone-tmrope-deltanet.md)、式 `(B-3)`）；④ **语音税与遗忘**：音频微调不混入 `15%～50%` 纯文本回放 $\rho_{\mathrm{txt}}$ 或解耦主干，纯文本推理将显著滑坡（[Ch 23](23_data-pipelines-omni-pretraining.md)、[Ch 24](24_multimodal-sft-offline-preference.md)）。
@@ -80,7 +80,7 @@
 
 </details>
 
-> **Layer-4 活体生态与入门精读单源入口**：实时商业报价、季度选型与退市日历归口 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md)、[`ecosystem/quarterly-selection.md`](../ecosystem/quarterly-selection.md)、[`ecosystem/sunset-calendar.md`](../ecosystem/sunset-calendar.md) 及 **[全景生态看板](../site/ecosystem.html#tab-wizard)**；269 项语料基准机器库托管于 `schema/datasets_benchmarks_ssot.json`，四层许可总账见 **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)**。入门精读 5 篇最小起点：`HuBERT`（`2106.07447`）、`FSQ`（`2309.15505`）、`Mimi / Moshi`（`2410.00037`）、`Qwen2.5-Omni`（`2503.20215`）与 `Gander`（`2609.08977`）。
+> **Layer-4 活体生态与入门精读单源入口**：实时商业报价、季度选型与退市日历归口 [`ecosystem/pricing-and-tco.md`](../ecosystem/pricing-and-tco.md)、[`ecosystem/quarterly-selection.md`](../ecosystem/quarterly-selection.md)、[`ecosystem/sunset-calendar.md`](../ecosystem/sunset-calendar.md) 及 **[全景生态看板](../site/ecosystem.html#tab-wizard)**；269 项语料基准机器库托管于 `schema/datasets_benchmarks_ssot.json`，四层许可总账见 **[HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3)**。入门精读 5 篇最小起点：`HuBERT`（`2106.07447`）、`FSQ`（`2309.15505`）、`Mimi / Moshi`（`2410.00037`）、`Qwen2.5-Omni`（`2503.20215`）与 `Gander`（`2609.08977`）。
 
 <div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab05_grpo_diffro_alignment.html?embed=1" data-sim-title="Lab 5 互动微模拟器：GRPO/GSPO 零方差死组与单指标 WER 刷分实验">
   <div class="sim-embed-bar">
@@ -304,7 +304,7 @@ $$
 | **⑤-A OOM 与堵车** | 32 路发 `120 s` 音频全卡 `P99` 飙或 OOM | 未做 `E → P → D` 分离；混算 `GB` 与 `GiB`（差 `7.37%`） | 按式 `(B-3)` 核 KV 与峰值；查分块 Prefill 开关 | 启 `E → P → D`、分块 Prefill、SM 切分与 `12.5 Hz` | [Ch 22](22_streaming-serving-quant-rollback.md)、式 `(B-3)` |
 | **⑤-B Prefix 失效错串** | 账单涨 `5～6×`，或偶发跨租户串台 | 动态时间戳击穿缓存触 $O(K^2)$；浮点哈希不稳漏 `tenant_id` | 查 `cached_tokens`（`< 40%`）与键隔离；`g31` | 冻结静态前缀；改 `tenant_id` + `int16` PCM BLAKE3 键 | [Ch 22](22_streaming-serving-quant-rollback.md)、[Ch 21](21_voice-agents-frameworks-edge-cases.md) |
 | **⑤-C DeltaNet 漂移** | 打断后 `3:1` 混合主干冒旧指令回声 | 仅切 8L GQA KV，未回滚 24L 不可逆 DeltaNet 态 $\mathbf{S}_t$ | 检线性态范数与回滚一致度；`toy 18` 与 `g21` | 每 `500 ms` 留 `8` 快照（`96 MiB/路`），5 步恢复重放 | [Ch 12](12_omni-backbone-tmrope-deltanet.md)、[Ch 22](22_streaming-serving-quant-rollback.md) |
-| **⑤-D 积压与量化蜂鸣** | 离线 `RTF=0.31` 上线积压；擦音蜂鸣 | 误除窗长；`sm_80` 强启 FP8 降速；声码器 INT4 击穿 `Snake` | 按帧移重算 $\mathrm{RTF}_{\mathrm{hop}}$；`toy 10` 及 4 探针 | 锁 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$、`sm_80` BF16/Marlin、声码器末层 FP16/32 | [Ch 22](22_streaming-serving-quant-rollback.md)、[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) |
+| **⑤-D 积压与量化蜂鸣** | 离线 `RTF=0.31` 上线积压；擦音蜂鸣 | 误除窗长；`sm_80` 强启 FP8 降速；声码器 INT4 击穿 `Snake` | 按帧移重算 $\mathrm{RTF}_{\mathrm{hop}}$；`toy 10` 及 4 探针 | 锁 $\mathrm{RTF}_{\mathrm{hop}} < 0.70$、`sm_80` BF16/Marlin、声码器末层 FP16/32 | [Ch 22](22_streaming-serving-quant-rollback.md)、[HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-5) |
 
 ![图 B-5：E→P→D 三阶段分离、BLAKE3 Prefix Caching 与 DeltaNet 环形快照回滚视图](../figures/svg/svg_v3_v3_09_epd_prefix_rollback.svg)
 
@@ -364,7 +364,7 @@ $$
 #### 实录一（L1 抢占）：蓝牙 HFP `3.4 kHz` 截断并发 WebRTC AEC Bug 687574
 
 - **报警与实听**：网页蓝牙客服并发自打断 `60%`、ASR 识别助手台词、`/s, f, sh/` 错字飙升与延迟超 `1.5 s`；随仓对比 [`duplex_echo_self_interrupt_stereo.wav`](../assets/audio/v2/scenes/duplex_echo_self_interrupt_stereo.wav) 与 [`ch12_bluetooth_hfp_cvsd_8k.wav`](../codes/chapters/ch12/audio/ch12_bluetooth_hfp_cvsd_8k.wav)。
-- **三步定位与闭环**：依次执行 `omni_lab.py run C01 --trace`、`ffprobe -show_streams edge.wav` 与 `omni_lab.py run E22-01,E22-02 --trace`。沿**图 B-1**执行 L1 抢占并代入式 `(B-1)` 得 $\mathrm{ERLE} = 3.0\ \mathrm{dB}$（WebAudio 直连 `destination` 绕过 AEC3）且 HFP 降档 `8 kHz` 截断擦音；按 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) 经 `MediaStreamAudioDestinationNode` 绑 DOM `<audio>` 恢复 `24 dB` ERLE，提示切机身麦 + A2DP 并混入 `8 kHz` 增强，四灯归零。
+- **三步定位与闭环**：依次执行 `omni_lab.py run C01 --trace`、`ffprobe -show_streams edge.wav` 与 `omni_lab.py run E22-01,E22-02 --trace`。沿**图 B-1**执行 L1 抢占并代入式 `(B-1)` 得 $\mathrm{ERLE} = 3.0\ \mathrm{dB}$（WebAudio 直连 `destination` 绕过 AEC3）且 HFP 降档 `8 kHz` 截断擦音；按 [HB-04](../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md#sec-7-3) 经 `MediaStreamAudioDestinationNode` 绑 DOM `<audio>` 恢复 `24 dB` ERLE，提示切机身麦 + A2DP 并混入 `8 kHz` 增强，四灯归零。
 
 #### 实录二（L2–L3 并发）：Mimi/Moshi `N9` 轴序绞碎并发单边归一化幽灵 WER
 
@@ -411,7 +411,7 @@ $$
 | **`R-07` 声学条件与字幕** | 己方开字幕（`w/ sub`）或长思考，却与纯音频基线同列 | 请明示信噪比、声道及字幕/热词/思考开关，并在主表中将纯音频与字幕辅助结果彻底分栏。 | [Ch 31](31_eval-principles-anti-shortcuts.md) |
 | **`R-08` 同条件基线解码** | 自测开浅融合或重打分，基线仅贪婪解码且未标明 | 请确认全部基线采用一致解码策略与后处理；若挂外部语言模型，请补充无外挂 LM 的同条件消融。 | [Ch 06](06_streaming-asr-core-algorithms.md)、[Ch 31](31_eval-principles-anti-shortcuts.md) |
 | **`R-09` 聚合与不确定度** | 未写微/宏平均，单种子 `< 0.5 pp` 差距宣称 SOTA | 请注明微平均或宏平均，并补至少 3 个种子的均值标准差，或配对 Bootstrap 95% 置信区间。 | [Ch 31](31_eval-principles-anti-shortcuts.md) |
-| **`R-10` 一手出处与配置** | 二次转引无源数字、API 缺快照日期或配置不符 | 请为基线补一手出处与 API 调用日期，并核对公开配置文件的层数、帧率与词表大小与正文一致。 | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) |
+| **`R-10` 一手出处与配置** | 二次转引无源数字、API 缺快照日期或配置不符 | 请为基线补一手出处与 API 调用日期，并核对公开配置文件的层数、帧率与词表大小与正文一致。 | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-4) |
 
 ### B.5.3 组三（`R-11`–`R-15`）：因果前瞻、帧移 `RTF` 与实时延迟口径
 
@@ -441,7 +441,7 @@ $$
 
 | 编号与核查项 | 一票否决红线（Veto Threshold） | 审稿人追问模板 | 锚点 |
 |---|---|---|---|
-| **`R-16` 四层许可与 Non-OSI** | 仅代码 MIT 而权重/框架含竞业条款却标“完全商用” | 请按代码、权重、数据与依赖四层分别列出确切许可证，并明标所有 Non-OSI 或附加商业限制。 | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) |
+| **`R-16` 四层许可与 Non-OSI** | 仅代码 MIT 而权重/框架含竞业条款却标“完全商用” | 请按代码、权重、数据与依赖四层分别列出确切许可证，并明标所有 Non-OSI 或附加商业限制。 | [HB-06](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3) |
 | **`R-17` 微架构与异构量化** | 跨代显卡或不同位宽混比，或声码器全 INT4 隐瞒退化 | 请写明精确 GPU SKU、量化精度与后端，并补声码器末层保护策略及四项声学量化退化探针。 | [Ch 22](22_streaming-serving-quant-rollback.md) |
 | **`R-18` 参数与二进制显存** | MoE 仅报活跃参回避全显存，或混用 `GB` 虚降门槛 | 请分项列各子系统参数（总/活跃参），并按二进制 `GiB` 闭合式 `(B-3)` 长会话显存账。 | [Ch 12](12_omni-backbone-tmrope-deltanet.md)、式 `(B-3)` |
 | **`R-19` 防遗忘与打包隔离** | 仅报语音涨幅隐瞒纯文本大跌，或打包跨样本泄漏 | 请补微调前后同套纯文本基准分差与回放占比 $\rho_{\mathrm{txt}}$，并确认打包启用 `cu_seqlens` 与 TMRoPE 复位。 | [Ch 23](23_data-pipelines-omni-pretraining.md)、[Ch 24](24_multimodal-sft-offline-preference.md) |
@@ -473,7 +473,7 @@ $$
 
 ## B.6 配套跨章综合诊断题库与统一校验入口
 
-本附录配套的全部 **12 道零 GPU 跨章综合诊断题（`E22-01`–`E22-12`）** 与 **8 张值班排障卡（`C01`–`C08`）** 由 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 驱动并接入 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py)。完整题干与解析暂见 [`ex22_appendix-guide.md`](../exercises/ex22_appendix-guide.md)（v3 全书 `38` 册独立题解与 `420` 题将于卷七 `ex01`–`ex38` 合龙）。
+本附录配套的全部 **12 道零 GPU 跨章综合诊断题（`E22-01`–`E22-12`）** 与 **8 张值班排障卡（`C01`–`C08`）** 由 [`cascade_triage.py`](../codes/chapters/appendix_b/core/cascade_triage.py) 驱动并接入 [`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py)。全书 38 册独立习题册与 16 道系统设计大题总入口见 [`exercises/README.md`](../exercises/README.md) 与 [`capstones.md`](../exercises/capstones.md#cap-01)，附录 B 配套复算与校验可直接通过下方命令运行。
 
 ```bash
 .venv/bin/python scripts/omni_lab.py run appendix_b

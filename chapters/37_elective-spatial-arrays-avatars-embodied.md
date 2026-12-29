@@ -679,7 +679,7 @@ $$\mathrm{LLR}_{\mathrm{fused}}(t) = \sum_{c \in \{g, v, s\}} \left(\ln\frac{p_c
 
 ### 37.5.2 本章核心练习题干（`E37-01`～`E37-11`，共 11 题）
 
-> 本章 **11 道零 GPU 核心题**完整解析与校验脚本收口于配套习题卷（兼容 `omni_lab.py check ch18` / `check ch19`、原习题册 [`ex18`](../exercises/ex18_spatial-array-enhancement-bridge.md) / [`ex19`](../exercises/ex19_embodied-av-avatars-gui-agents.md) 与系统大题 [`CAP-19`](../exercises/ex19_embodied-av-avatars-gui-agents.md#cap-19)）；实操可执行 `omni_lab.py toy 11` / `toy 12` 及 `codes/kernels/g40_gcc_phat_mvdr_foa.py`。
+> 本章 **11 道零 GPU 核心题（`E37-01`～`E37-11`）** 完整解析与校验脚本收口于卷七独立习题册 [`ex37_elective-spatial-arrays-avatars-embodied.md`](../exercises/ex37_elective-spatial-arrays-avatars-embodied.md#e37-01) 与系统设计大题 [`CAP-16`](../exercises/capstones.md#cap-16)（兼容 `omni_lab.py check ch18` / `check ch19`）；实操可执行 `omni_lab.py toy 11` / `toy 12` 及 `codes/kernels/g40_gcc_phat_mvdr_foa.py`。
 
 <a id="q-e37-01"></a>
 

@@ -59,15 +59,31 @@ class MatchedInputs(unittest.TestCase):
 
 class ReaderRoutes(unittest.TestCase):
     def test_chapter_labels_and_track_b_destinations(self):
+        manifest = json.loads((ROOT / "scripts/book_manifest.json").read_text(encoding="utf-8"))
+        v3_chapter_files = [ch["file"] for ch in manifest["chapters"]]
+        self.assertEqual(len(v3_chapter_files), 44)
         for suffix, readme in [("", "README.md"), ("_en", "README_EN.md")]:
             intro = (ROOT / readme).read_text(encoding="utf-8")
             template = (ROOT / f"scripts/course_home{suffix}/index.html").read_text(encoding="utf-8")
-            for number, path in re.findall(r"\[(\d+)\]\(chapters(?:_en)?/(\d+)_", intro):
+            ch_dir = "chapters_en" if suffix else "chapters"
+            # Match chapter-numbered links like `[01 Problem Definition](chapters_en/01_...)`
+            # while ignoring aggregate counts like `[34 core chapters in Vol.1–Vol.5](chapters_en/01_...)`.
+            for number, path in re.findall(rf"\[(\d{{2}})(?:\s+(?!core\s+chapters\b)[^\]]*)?\]\({ch_dir}/(\d{{2}})_", intro):
                 self.assertEqual(int(number), int(path))
-            track = next(line for line in intro.splitlines() if line.startswith("- **Track B"))
-            for anchor in ("#sec-3-3-4", "#sec-4-2-5", "#sec-4-3"):
-                self.assertIn(anchor + ")", track)
-            # v2.0 course_home provides the unified 3-track guided cards (weekend / agent / research)
+            # v3.0 README exposes 3 study tracks (Track 1 / Track 2 / Track 3) and all 44 main chapters
+            for track_idx, required_links in (
+                (1, ("00_overview.md", "01_problem-definition.md", "10_general-audio-sed-music-lalm.md", "17_pluggable-speech-output-codecs.md", "31_eval-principles-anti-shortcuts.md")),
+                (2, ("00a_quickstart.md", "00c_audio-llm-interfaces-metrics.md", "04_continuous-audio-encoders-alignment.md", "23_data-pipelines-omni-pretraining.md", "29_corpora-asr-dialects-speaker.md")),
+                (3, ("01_problem-definition.md", "35_elective-modern-acoustic-generation.md", "40_appendix-advanced-math.md")),
+            ):
+                track = next(
+                    line for line in intro.splitlines() if f"Track {track_idx}" in line and line.startswith("|")
+                )
+                for target in required_links:
+                    self.assertIn(f"({ch_dir}/{target})", track)
+            for ch_file in v3_chapter_files:
+                self.assertIn(f"({ch_dir}/{ch_file})", intro)
+            # course_home provides the unified 3-track guided cards (weekend / agent / research)
             for track_id in ("weekend", "agent", "research"):
                 self.assertIn(f'data-track-card="{track_id}"', template)
                 self.assertIn(f'data-start-track="{track_id}"', template)

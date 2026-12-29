@@ -200,7 +200,7 @@ The table below lists exact tensor contracts for the seven core targets and our 
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$, `0..65535` (8D FSQ `[4]*8`) | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **Repo Zero-GPU Kernel (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`** (aligned to delay matrix) | Arbitrary $Q$ | `(T_wav,)` | Configurable |
 
-Use [Appendix A §21.2](../../../../chapters_en/21_appendix-symbols-math.md#sec-21-2) after unpacking the wrapper. IDs below reference [the source lock](../SOURCES.lock.json).
+Use [Appendix A §A.4](../../../../chapters_en/38_appendix-symbols-math.md#sec-38-4) after unpacking the wrapper. IDs below reference [the source lock](../SOURCES.lock.json).
 
 | Boundary | What to keep |
 |---|---|

@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="cc703185b466">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">3.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音、频谱与语音大模型入门</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">导读：适用人群、前置知识说明与全书阅读路线</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">声音物理、音频读写规范、语谱图判读与六类常见故障排查</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学基础、前端门控、自监督表征、语音识别与多说话人处理</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">第 5 章 · 八类自监督语音与通用音频表征学习</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">第 6 章 · 流式语音识别核心算法与解码引擎</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">第 7 章 · 主流语音识别架构剖析与前沿演进</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 流式语音输出、全双工实时交互、语音智能体与流式推理服务</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 多模态预训练、监督微调、在线强化学习与音频安全</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 音频语料体系、评测基准与多模型难例剖析</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">第 30 章 · 通用声景、音乐、副语言、全双工、安全语料及 12 类工业标注</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 选修扩展：声学生成模型、音乐分离与空间具身交互</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 分章习题全解、系统设计案例与数学工程附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与 11 旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html" class="active">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 源码解析、模型配置、复现指南与实战手册</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html" class="active">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/ex22_streaming-serving-quant-rollback.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 独立习题册 / 配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</span>
+      <span class="lang-pill">
+        <a href="../site_en/ex22_streaming-serving-quant-rollback.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</h1>
+<blockquote>
+<p>本分册归属《卷七》，为 <a href="22_streaming-serving-quant-rollback.html">第 22 章</a> 的配套纯题解，收录全部 <strong>12</strong> 道零 GPU 练习（<code>E22-01</code>～<code>E22-12</code>），与章尾 <a href="22_streaming-serving-quant-rollback.html#q-e22-01"><code>q-e22-01</code></a>～<a href="22_streaming-serving-quant-rollback.html#q-e22-08"><code>q-e22-08</code></a> 逐项对应。统一复现入口：<code>python3 scripts/omni_lab.py run &lt;CLI_ID&gt; --trace</code>。</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（题号 / 难度与题型）"><table>
+<thead>
+<tr>
+<th scope="col">题号</th>
+<th scope="col">难度与题型</th>
+<th scope="col">CLI ID</th>
+<th scope="col">正文思考题</th>
+<th scope="col">核心能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#e22-01"><code>E22-01</code></a></td>
+<td>T1 · 手算+复核</td>
+<td><code>E14-01</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-01"><code>q-e22-01</code></a></td>
+<td>Roofline 算术强度与跨硬件拐点</td>
+</tr>
+<tr>
+<td><a href="#e22-02"><code>E22-02</code></a></td>
+<td>T2 · 手算+复核</td>
+<td><code>E14-02</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-01"><code>q-e22-01</code></a>、<a href="22_streaming-serving-quant-rollback.html#q-e22-05"><code>q-e22-05</code></a></td>
+<td>HBM3 带宽墙与单卡实时并发上限</td>
+</tr>
+<tr>
+<td><a href="#e22-03"><code>E22-03</code></a></td>
+<td>T2 · 手算+复核</td>
+<td><code>E14-03</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-05"><code>q-e22-05</code></a></td>
+<td>双流 Thinker–Talker 二进制显存总账</td>
+</tr>
+<tr>
+<td><a href="#e22-04"><code>E22-04</code></a></td>
+<td>T1 · 手算+填空</td>
+<td><code>E14-04</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-02"><code>q-e22-02</code></a>、<a href="22_streaming-serving-quant-rollback.html#q-e22-06"><code>q-e22-06</code></a></td>
+<td>帧移 RTF、延迟雪球与 ASG 投机解码</td>
+</tr>
+<tr>
+<td><a href="#e22-05"><code>E22-05</code></a></td>
+<td>T1 · 手算+复核</td>
+<td><code>E14-05</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-03"><code>q-e22-03</code></a></td>
+<td>解耦 Serving 提速与跨阶段 IPC 带宽</td>
+</tr>
+<tr>
+<td><a href="#e22-06"><code>E22-06</code></a></td>
+<td>T2 · 手算+复核</td>
+<td><code>E14-06</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-03"><code>q-e22-03</code></a></td>
+<td><code>VoxServe</code> 132-SM 空间切分与吞吐</td>
+</tr>
+<tr>
+<td><a href="#e22-07"><code>E22-07</code></a></td>
+<td>T3 · 仿真+填空</td>
+<td><code>E14-07</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-07"><code>q-e22-07</code></a></td>
+<td>均匀量化与逐通道离群通道挽救</td>
+</tr>
+<tr>
+<td><a href="#e22-08"><code>E22-08</code></a></td>
+<td>T3 · 仿真+手算</td>
+<td><code>E14-10</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-07"><code>q-e22-07</code></a></td>
+<td>声码器 INT4 <code>Snake</code> 悬崖与 <code>T-Mimi</code></td>
+</tr>
+<tr>
+<td><a href="#e22-09"><code>E22-09</code></a></td>
+<td>T4 · 零 GPU 优化</td>
+<td><code>E14-11</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-07"><code>q-e22-07</code></a></td>
+<td>Hessian 灵敏度与动态规划混合精度</td>
+</tr>
+<tr>
+<td><a href="#e22-10"><code>E22-10</code></a></td>
+<td>T3 · 仿真+手算</td>
+<td><code>E14-17</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-08"><code>q-e22-08</code></a></td>
+<td>端侧滑窗 KV 驱逐与 RoPE 后缀左移</td>
+</tr>
+<tr>
+<td><a href="#e22-11"><code>E22-11</code></a></td>
+<td>T3 · V3 内核</td>
+<td><code>V3-E22-11</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-04"><code>q-e22-04</code></a></td>
+<td><code>G30</code> 安全在线 Softmax 与零 NaN 防护</td>
+</tr>
+<tr>
+<td><a href="#e22-12"><code>E22-12</code></a></td>
+<td>T4 · V3 内核</td>
+<td><code>V3-E22-12</code></td>
+<td><a href="22_streaming-serving-quant-rollback.html#q-e22-05"><code>q-e22-05</code></a>、<a href="22_streaming-serving-quant-rollback.html#q-e22-06"><code>q-e22-06</code></a></td>
+<td><code>G31/G32</code> DeltaNet 快照与无损投机采样</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="e22-01"></a></p>
+<h3 id="h3-e22-01-roofline-算术强度与跨硬件拐点核算">E22-01 · Roofline 算术强度与跨硬件拐点核算</h3>
+<p><code>[T1 热身 · 手算与复核]</code> ｜ <code>python3 scripts/omni_lab.py run E14-01 --trace</code></p>
+<p><strong>题干</strong>：按 <a href="22_streaming-serving-quant-rollback.html#sec-22-1">§22.1</a> 式 <code>(22-1)</code>～<code>(22-2)</code> 计算 <code>1×A800-80GB</code>（BF16 <code>312 TFLOPS / 2.039 TB/s</code>）、<code>H100 SXM</code>（FP16 <code>989</code> / FP8 <code>1979 TFLOPS</code>，<code>3.35 TB/s</code>）、<code>RTX 4090</code> 与 <code>M4 Max</code> 的拐点 $I^*$，再核算 $4096 \times 4096$ FP16 线性层在 $M \in \{1, 32, 2048\}$ 下的算术强度与利用率。</p>
+<p id="eq-S22-1" class="equation-anchor">$$
+I^* = \frac{P_{\max}}{B_{\mathrm{HBM}}}, \qquad I(M) = \frac{M}{1 + 2 M / d} \tag{S22-1}
+$$</p>
+<p>式中：$P_{\max}$ 为峰值算力，$B_{\mathrm{HBM}}$ 为显存带宽，$M = B \cdot S_{\mathrm{step}}$ 为单步总 token 数，$d = 4096$ 为方阵维数。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>拐点：<code>A800</code> BF16 <code>153.02 FLOP/B</code>；<code>H100</code> FP16/FP8 <strong><code>295.22 / 590.75 FLOP/B</code></strong>；脚本同测 <code>RTX 4090</code> <strong><code>163.89 / 327.68 FLOP/B</code></strong>、<code>M4 Max</code> <strong><code>59.34 FLOP/B</code></strong>。</li>
+<li>算术强度：$M = 1$ 得 <strong><code>0.9995 FLOP/B</code></strong>（<code>H100</code> 利用率 <code>0.339%</code>、<code>4090</code> <strong><code>0.61%</code></strong>、<code>M4 Max</code> <strong><code>1.684%</code></strong>，带宽受限）；$M = 32$ 得 <strong><code>31.508 FLOP/B</code></strong>；$M = 2048$ 得 <strong><code>1024.0 FLOP/B</code></strong>（利用率 <strong><code>100.0%</code></strong>，算力受限）。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：计算线性层访存量时不要漏计权重读入与输出写回，否则 Prefill 强度会虚高一倍。</p>
+<p><a id="e22-02"></a></p>
+<h3 id="h3-e22-02-hbm3-带宽墙下的单卡实时并发上限">E22-02 · HBM3 带宽墙下的单卡实时并发上限</h3>
+<p><code>[T2 推导 · 手算与复核]</code> ｜ <code>python3 scripts/omni_lab.py run E14-02 --trace</code></p>
+<p><strong>题干</strong>：32 层、8 KV 头、$d_k = 128$ 主干跑在单卡 H100（$3.35\ \mathrm{TB/s}, \eta_{\mathrm{bw}} = 0.75$）。按式 <code>(22-3)</code> 与 <code>(22-8)</code> 求单 token FP16 KV，并算三工况的 $C = 1$ 单步耗时与带宽上限：① 7.6B FP16、<code>12.5 Hz</code>、8K；② 3.3B MoE FP8、<code>12.5 Hz</code>、8K；③ 7.6B FP16、<code>50 Hz</code> 双轨、60K。</p>
+<p id="eq-S22-2" class="equation-anchor">$$
+K_{\mathrm{tok}} = 2 L_{\mathrm{lyr}} n_{\mathrm{kv}} d_k b_{\mathrm{dtype}}, \qquad C_{\max}^{\mathrm{BW}} = \left\lfloor \frac{\eta_{\mathrm{bw}} B_{\mathrm{HBM}} / f_r - W_{\mathrm{bytes}}}{S \cdot K_{\mathrm{tok}}} \right\rfloor \tag{S22-2}
+$$</p>
+<p>式中：$L_{\mathrm{lyr}}$ 为层数，$n_{\mathrm{kv}}$ 为 KV 头数，$b_{\mathrm{dtype}}$ 为元素字节数，$W_{\mathrm{bytes}}$ 为权重读取字节，$f_r$ 为帧率，$S$ 为上下文长。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>单 token KV 为 <strong><code>128.0 KiB</code></strong>（FP8 <code>64.0 KiB</code>），有效带宽 <strong><code>2512.5 GB/s</code></strong>。</li>
+<li>① 单步 <strong><code>6.477 ms</code></strong>、上限 <strong><code>173</code> 路</strong>；② 单步 <strong><code>1.527 ms</code></strong>、纯带宽上限 <strong><code>368</code> 路</strong>（80 GiB 容量先卡在约 <code>96</code> 路）；③ <code>20 ms</code> 周期叠加 60K 上下文，上限跌至 <strong><code>4</code> 路</strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：实际并发上限须取带宽与容量两者的较小值，避免把纯带宽上限当作单卡实装路数。</p>
+<p><a id="e22-03"></a></p>
+<h3 id="h3-e22-03-双流-thinker-talker-二进制显存总账">E22-03 · 双流 Thinker–Talker 二进制显存总账</h3>
+<p><code>[T2 推导 · 手算与复核]</code> ｜ <code>python3 scripts/omni_lab.py run E14-03 --trace</code></p>
+<p><strong>题干</strong>：按二进制 <code>MiB / GiB</code> 核算 9B 端侧栈：Thinker 8B <code>Q4_K_M</code>（<code>0.56 B/param</code>，36L/8KV/$d_k=128$/$S=8192$），Talker 0.35B（20L/4KV/$d_k=64$/$S=2048$）、编码器 0.45B 与声码器 0.20B 保 FP16，FP16 KV，缓冲 <code>2560 MiB</code>；并算 10 分钟音频在 <code>12.5 Hz</code> 单双工及 <code>50 Hz</code> 单工下的 token 数。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>Thinker 权重 <code>4.172 GiB</code> + 其余 FP16 <code>1.863 GiB</code> = <strong><code>6.035 GiB</code></strong>，声码器 <code>0.373 GiB</code> 仅占 <strong><code>6.17%</code></strong>。</li>
+<li>Thinker KV <strong><code>1152.0 MiB</code></strong>（误差 <code>0.0</code>），Talker KV <strong><code>40.0 MiB</code></strong>，总显存 <strong><code>9.699 GiB</code></strong>（稳落 <code>12 GiB</code>）。10 分钟 token 数依次为 <strong><code>7,500 / 15,000 / 30,000</code></strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：显存容量核算不要混用十进制 <code>10^9 B</code> 与二进制 <code>2^30 B</code>，否则会产生超过 <code>7%</code> 的系统偏差。</p>
+<p><a id="e22-04"></a></p>
+<h3 id="h3-e22-04-帧移归一化-rtf-wav-头陷阱与-asg-投机解码">E22-04 · 帧移归一化 RTF、WAV 头陷阱与 ASG 投机解码</h3>
+<p><code>[T1 热身 · 手算与填空]</code> ｜ <code>python3 scripts/omni_lab.py run E14-04 --trace</code> ｜ 填空：<code>check E14-04</code></p>
+<p><strong>题干</strong>：WAV 头 <code>14.0 ms</code> 抵达，首帧 PCM 实于 <code>218.0 ms</code> 抵达；8 块 $D_{\mathrm{hop}} = 80.0\ \mathrm{ms}$ 耗时 <code>[62, 68, 66, 146, 62, 60, 60, 60] ms</code>。按式 <code>(22-4)</code> 与 <code>(22-11)</code> 求静默差、RTF、$\mathrm{Jitter}_{\mathrm{MAD}}$、零/<code>45 ms</code> 缓冲迟到数，及 $K = 4, \gamma_{\mathrm{cost}} = 0.12$ 下精确（$\bar{\alpha}_{\mathrm{acc}} = 0.35$）与 ASG（<code>0.78</code>）加速比。</p>
+<p id="eq-S22-3" class="equation-anchor">$$
+S_{\mathrm{spec}} = \frac{1 - \bar{\alpha}_{\mathrm{acc}}^{K + 1}}{(1 - \bar{\alpha}_{\mathrm{acc}})(1 + K\,\gamma_{\mathrm{cost}})} \tag{S22-3}
+$$</p>
+<p>式中：$\bar{\alpha}_{\mathrm{acc}}$ 为平均接受率，$K$ 为草稿步数，$\gamma_{\mathrm{cost}}$ 为草稿相对验证的单步耗时比。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>虚假静默差 <strong><code>204.0 ms</code></strong>；均耗时 <code>73.0 ms</code>，$\mathrm{RTF} = \mathbf{0.9125}$、$\mathrm{RTFx} = \mathbf{1.096\times}$、$\mathrm{Jitter}_{\mathrm{MAD}} = \mathbf{20.408\ \mathrm{ms}}$。零缓冲下迟到 <strong><code>3</code> 块</strong>（停顿 <code>1</code> 次共 <strong><code>40.0 ms</code></strong>），加 <code>45 ms</code> 缓冲全清零。</li>
+<li>验证分母 <code>1.48</code>；精确匹配加速 <strong><code>1.034×</code></strong>，ASG 归组校验跃升至 <strong><code>2.185×</code></strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：监控流式首包应统计首帧可播 PCM 的 <code>TTFA</code>，避免把 44 字节 WAV 头的 <code>TTFB</code> 当作真实响应。</p>
+<p><a id="e22-05"></a></p>
+<h3 id="h3-e22-05-解耦-serving-提速与跨阶段隐状态-ipc-带宽">E22-05 · 解耦 Serving 提速与跨阶段隐状态 IPC 带宽</h3>
+<p><code>[T1 热身 · 手算与复核]</code> ｜ <code>python3 scripts/omni_lab.py run E14-05 --trace</code></p>
+<p><strong>题干</strong>：核验 <code>vLLM-Omni</code> 首包 <code>426,078 → 1,164 ms</code> 降幅、Qwen3-TTS <code>15,513 → 64 ms</code> 提速与 <code>SGLang-Omni</code> $\mathrm{RTF} = 0.0513$ 的 RTFx；再按 <a href="22_streaming-serving-quant-rollback.html#sec-22-2">§22.2</a> 式 <code>(22-5)</code> 算 32 路 <code>12.5 Hz</code> 4096 维 FP16 隐状态与 <code>int32</code> ID 的带宽比（对照 64 路 <code>25 Hz</code> 3584 维 BF16）。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>首包降幅 <strong><code>99.73%</code></strong>、TTS 提速 <strong><code>242.39×</code></strong>、<code>SGLang-Omni</code> $\mathrm{RTFx} = \mathbf{19.49\times}$。</li>
+<li>32 路隐状态带宽 <strong><code>3.277 MB/s</code></strong> vs ID <strong><code>1.6 KB/s</code></strong>，膨胀比精确 <strong><code>2048.0×</code></strong>；64 路 <code>25 Hz</code> 3584 维 BF16 带宽为 <code>11.47 MB/s</code>（膨胀 <code>1792.0×</code>）。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：跨阶段传递连续隐状态带宽高出三个数量级，需走共享内存或 RDMA 零拷贝通道。</p>
+<p><a id="e22-06"></a></p>
+<h3 id="h3-e22-06-voxserve-132-sm-空间切分与-slo-吞吐">E22-06 · <code>VoxServe</code> 132-SM 空间切分与 SLO 吞吐</h3>
+<p><code>[T2 推导 · 手算与复核]</code> ｜ <code>python3 scripts/omni_lab.py run E14-06 --trace</code></p>
+<p><strong>题干</strong>：按式 <code>(22-6)</code> 设 $S_{\mathrm{tot}} = 132, R_{\mathrm{LM}}^0 = 58.8, \beta_{\mathrm{LM}} = 0.55, R_{\mathrm{cod}}^0 = 160.0, \beta_{\mathrm{cod}} = 0.82$，异步/同步 $\eta_{\mathrm{host}} = 1.0 / 0.78$，$\eta_{\mathrm{urg}} = 0.97$（99% 为 90% 的 <code>0.917×</code>），对比 <code>132/0</code>、<code>116/16</code> 与 <code>100/32</code> 异步/同步吞吐。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li><code>132/0</code> 为 <strong><code>42.00 / 30.24 req/s</code></strong>；<code>116/16</code> 因声码器 SM 饥饿跌至 <strong><code>27.50 req/s</code></strong>。</li>
+<li><code>100/32</code> 异步达最优 <strong><code>48.56 / 44.53 req/s</code></strong>（99% 较无切分升 <strong><code>47.3%</code></strong>）；同步宿主循环因气泡降至 <strong><code>37.87 / 34.73 req/s</code></strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：单卡 SM 切分受短板限制，过度倾斜语言主干而饿死声码器会导致整卡吞吐反低于串行。</p>
+<p><a id="e22-07"></a></p>
+<h3 id="h3-e22-07-均匀量化与每通道离群通道挽救">E22-07 · 均匀量化与每通道离群通道挽救</h3>
+<p><code>[T3 实验 · 仿真与填空]</code> ｜ <code>python3 scripts/omni_lab.py run E14-07 --trace</code> ｜ 填空：<code>check E14-07</code></p>
+<p><strong>题干</strong>：按 <a href="22_streaming-serving-quant-rollback.html#sec-22-4">§22.4</a> 式 <code>(22-12)</code>（种子 <code>1207</code>）核验：① 4096 点正弦波 INT8/INT4 对照 $6.02 B + 1.76\ \mathrm{dB}$；② 2048 点 ReLU 对称与非对称 INT4；③ 含 <code>12×</code> 离群通道权重的逐张量与逐通道 INT4。</p>
+<p id="eq-S22-4" class="equation-anchor">$$
+\Delta_{\mathrm{sym}} = \frac{\max \lvert \mathbf{X} \rvert}{2^{B-1} - 1}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10 \log_{10}\frac{\lVert \mathbf{X} \rVert_F^2}{\lVert \mathbf{X} - \widehat{\mathbf{X}} \rVert_F^2} \tag{S22-4}
+$$</p>
+<p>式中：$B$ 为位宽，$\Delta_{\mathrm{sym}}$ 为对称步长，$\widehat{\mathbf{X}}$ 为反量化张量。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>正弦波 INT8 理论 <strong><code>49.93 dB</code></strong>、实测 <strong><code>49.95 dB</code></strong>，INT4 <strong><code>25.09 dB</code></strong>。</li>
+<li>ReLU 对称 <code>17.63 dB</code> → 非对称 <strong><code>24.31 dB</code></strong>（<code>+6.68 dB</code>）；离群权重逐张量 <code>7.25 dB</code> → 逐通道 <strong><code>18.92 dB</code></strong>（<strong><code>+11.66 dB</code></strong>）。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：逐张量量化中单条离群通道即可把普通通道全部压进零死区，使语音高频擦音丢失。</p>
+<p><a id="e22-08"></a></p>
+<h3 id="h3-e22-08-声码器全-int4-snake-悬崖与-t-mimi-混合">E22-08 · 声码器全 INT4 <code>Snake</code> 悬崖与 <code>T-Mimi</code> 混合精度</h3>
+<p><code>[T3 实验 · 仿真与手算]</code> ｜ <code>python3 scripts/omni_lab.py run E14-10 --trace</code></p>
+<p><strong>题干</strong>：按式 <code>(22-14)</code> 对 $\alpha_{\mathrm{snk}} = 5.0$ 声码器对比内层 INT8 加尾层 FP32、全 INT8 与全 INT4 的 SI-SDR 及 $\ge 3.5\ \mathrm{kHz}$ 杂散比；另算 <code>T-Mimi</code> 每 <code>80 ms</code> 块 <code>4.4 ms</code>（CNN-Mimi <code>42.1 ms</code>）的 RTF 与提速比。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>内层 INT8 加末层 FP32 达 <strong><code>41.54 dB</code></strong> SI-SDR（高频杂散 <strong><code>-23.19 dB</code></strong>）；全 INT8 降为 <strong><code>37.33 dB</code></strong>；全 INT4 跌至 <strong><code>12.45 dB</code></strong>、杂散飙至 <strong><code>+6.37 dB</code></strong>（恶化 <code>+29.56 dB</code>）。</li>
+<li><code>T-Mimi</code> $\mathrm{RTF} = \mathbf{0.055}$（<code>18.2×</code> 实时），较 CNN-Mimi 提速 <strong><code>9.57×</code></strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：声码器权重占比极小，不应为节省少量显存对其强行实施全 INT4 量化。</p>
+<p><a id="e22-09"></a></p>
+<h3 id="h3-e22-09-二阶-hessian-灵敏度与动态规划混合精度分配">E22-09 · 二阶 Hessian 灵敏度与动态规划混合精度分配</h3>
+<p><code>[T4 系统 · 零 GPU 优化]</code> ｜ <code>python3 scripts/omni_lab.py run E14-11 --trace</code></p>
+<p><strong>题干</strong>：按式 <code>(22-13)</code> 对 4 层等长网络（曲率 <code>[1, 2, 80, 2000]</code>）在平均位宽 <code>8.0 bit</code>、候选 <code>{4, 8, 16}</code> 下求最优混合精度组合，并与均匀 8-bit 对照总扰动。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<p>32 组可行解中 <strong><code>[4, 4, 8, 16]</code></strong> 最优，总损失扰动 <strong><code>0.408216</code></strong>；均匀 8-bit 扰动 <strong><code>0.77091</code></strong>，同等体积下扰动降低 <strong><code>1.89×</code></strong>。</p>
+</details>
+<p><strong>易错点</strong>：均匀 8-bit 会浪费低曲率层位宽，同时无法保护曲率高千倍的敏感尾部层。</p>
+<p><a id="e22-10"></a></p>
+<h3 id="h3-e22-10-端侧滑窗-kv-滞回驱逐与-rope-后缀左移">E22-10 · 端侧滑窗 KV 滞回驱逐与 RoPE 后缀左移</h3>
+<p><code>[T3 实验 · 仿真与手算]</code> ｜ <code>python3 scripts/omni_lab.py run E14-17 --trace</code></p>
+<p><strong>题干</strong>：永久锚点 $N_{\mathrm{keep}} = 256$、水位 <code>4000 / 3500</code>，连续输入 45 个 100-token 单元，求驱逐次数、累计丢弃量与终态 $n_{\mathrm{past}}$；再以种子 <code>1217</code> 按 <a href="22_streaming-serving-quant-rollback.html#sec-22-5">§22.5</a> 式 <code>(22-17)</code> 验证 $m = 3850, n = 3610, N_{\mathrm{disc}} = 600$ 的平移误差与漏移畸变。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li>第 38 与第 44 单元各触发 1 次驱逐（共 <strong><code>2</code> 次</strong>，累计丢弃 <strong><code>1200</code></strong> token），第 45 单元后终态 $n_{\mathrm{past}} = \mathbf{3556}$。</li>
+<li>同步左移后内积误差 <strong><code>4.09e-13</code></strong>；漏移旋转角度则触发相位空洞畸变 <strong><code>2.6508</code></strong>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：滑窗驱逐后必须同步对幸存键做 <code>-N_disc</code> 逆旋转，否则相对距离错乱会引发长对话乱码。</p>
+<p><a id="e22-11"></a></p>
+<h3 id="h3-e22-11-flashattention-安全在线-softmax-与">E22-11 · FlashAttention 安全在线 Softmax 与全 <code>-inf</code> 零 NaN</h3>
+<p><code>[T3 实验 · V3 内核实跑]</code> ｜ <code>python3 scripts/omni_lab.py run V3-E22-11 --trace</code></p>
+<p><strong>题干</strong>：按 <a href="22_streaming-serving-quant-rollback.html#sec-22-3">§22.3</a> 式 <code>(22-7)</code> 对 $\mathbf{s} = [0, \ln 2, 0, \ln 4]$ 与 $\mathbf{v} = [10, 20, 30, 40]$ 按 <code>block_size = 2</code> 手算在线 Softmax 递推表，并运行 <a href="../codes/kernels/g30_flash_online_softmax.py"><code>g30_flash_online_softmax.py</code></a> 核验分块等价精度与全 <code>-inf</code> 掩码行零 NaN 防护。</p>
+<p id="eq-S22-5" class="equation-anchor">$$
+m_{\mathrm{new}} = \max(m_{\mathrm{prev}}, m_{\mathrm{blk}}), \qquad \alpha_{\mathrm{scale}} = e^{m_{\mathrm{prev}} - m_{\mathrm{new}}}, \qquad \ell_{\mathrm{new}} = \alpha_{\mathrm{scale}} \ell_{\mathrm{prev}} + \sum_{j \in \mathcal{B}} e^{s_j - m_{\mathrm{new}}} \tag{S22-5}
+$$</p>
+<p>式中：$m_{\mathrm{prev}}, m_{\mathrm{blk}}$ 为历史与当前块最大值，$\alpha_{\mathrm{scale}}$ 为缩放系数，$\ell_{\mathrm{new}}$ 为累积归一化分母。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li><strong>纯整数锚点</strong>：块 1 得 $m_1 = \ln 2, \ell_1 = 1.5, \mathrm{acc}_1 = 25$；块 2 得 $m_2 = \ln 4, \alpha_{\mathrm{scale}} = 0.5$，更新 $\ell_2 = 0.75 + 1.25 = 2.0$、$\mathrm{acc}_2 = 12.5 + 47.5 = 60.0$，精确输出 $60.0 / 2.0 = \mathbf{30.0}$（<code>mental_math_abs_err = 0.0</code>）。</li>
+<li><strong>分块与空行防护</strong>：<code>(24, 16)</code> 分块与全量精确注意力最大差 <strong><code>4.9960e-16</code></strong>（<code>flash_exact_parity = True</code>）；全 <code>-inf</code> 掩码行经有限性守卫后 <strong><code>all_inf_row_nan_count = 0</code></strong>、<code>all_inf_row_norm = 0.0</code>。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：遇到全 <code>-inf</code> 因果掩码行时直接计算 <code>m_prev - m_new</code> 会产生 NaN，须先判定有限性再做差。</p>
+<p><a id="e22-12"></a></p>
+<h3 id="h3-e22-12-prefix-kv-deltanet-8-快照回滚与投机解">E22-12 · Prefix KV、DeltaNet 8 快照回滚与投机解码无损边缘</h3>
+<p><code>[T4 系统 · V3 内核实跑]</code> ｜ <code>python3 scripts/omni_lab.py run V3-E22-12 --trace</code></p>
+<p><strong>题干</strong>：联合 <a href="../codes/kernels/g31_paged_prefix_async_prefill.py"><code>g31_paged_prefix_async_prefill.py</code></a> 与 <a href="../codes/kernels/g32_speculative_exact_sample.py"><code>g32_speculative_exact_sample.py</code></a> 核验：① Prefix KV 释放零泄漏；② <code>24L DeltaNet</code>（$H = 16, d = 128$, BF16）8 份快照显存与步 24 退回步 19 的状态误差；③ $p = [0.5, 0.3, 0.2], q = [0.2, 0.6, 0.2]$ 的无损投机采样（式 <code>(22-8)</code>～<code>(22-11)</code>）。</p>
+<p id="eq-S22-6" class="equation-anchor">$$
+\mathrm{VRAM}_{\mathrm{snap}} = N_{\mathrm{snap}} L_{\mathrm{lin}} H d^2 b_{\mathrm{dtype}}, \qquad P_{\mathrm{out}}(x) = \min(p(x), q(x)) + (1 - \bar{\alpha}_{\mathrm{acc}})\,p_{\mathrm{res}}(x) = p(x) \tag{S22-6}
+$$</p>
+<p>式中：$N_{\mathrm{snap}}$ 为每路快照数，$L_{\mathrm{lin}}$ 为线性层数，$H$ 为线性注意力头数，$d$ 为状态维度，$b_{\mathrm{dtype}}$ 为单元素字节数，$p, q$ 为目标与草稿分布，$\bar{\alpha}_{\mathrm{acc}}$ 为平均接受率，$p_{\mathrm{res}}$ 为归一残差分布。</p>
+<details class="tutorial-disclosure">
+<summary>展开详解与数值验算</summary>
+<ol>
+<li><strong>Prefix 与 DeltaNet 回滚</strong>：<code>prefix_cache_zero_leak = True</code>；每路 8 份快照精确 <strong><code>96.0 MiB</code></strong>，32 路合计 <strong><code>3.00 GiB</code></strong>（改 FP32 则为 <code>6.00 GiB</code>）；从步 16 快照重放 3 步至步 19，实测 <strong><code>deltanet_rollback_max_err = 0.0</code></strong>。</li>
+<li><strong>无损投机边缘</strong>：总接受率 $\bar{\alpha}_{\mathrm{acc}} = \mathbf{0.7}$、$p_{\mathrm{res}} = [1, 0, 0]$，边缘误差 <strong><code>0.0</code></strong>；$\gamma = 4$ 期望每轮产出 <strong><code>2.7731</code></strong> token。</li>
+</ol>
+</details>
+<p><strong>易错点</strong>：DeltaNet 遗忘门不可逆须靠定期快照回滚，投机拒绝后须从残差分布 $p_{\mathrm{res}}$ 重采才能保持无偏。</p>
+<hr />
+<h2 id="h2-正文章尾思考题补充点拨">正文章尾思考题补充点拨</h2>
+<ul>
+<li><strong><a href="22_streaming-serving-quant-rollback.html#q-e22-02"><code>q-e22-02</code></a>（延迟雪球与最小抖动缓冲增量）</strong>：8 块 <code>80 ms</code> 帧移耗时 <code>[65, 70, 155, 62, 60, 58, 60, 60] ms</code>，均耗时 <code>73.75 ms</code>，平均 $\mathrm{RTF} = 73.75 / 80 = \mathbf{0.9219}$。按 <code>0</code>-based 零起播缓冲（第 <code>0</code> 块 <code>65 ms</code> 起播、第 $i$ 块死线 $65 + 80i\ \mathrm{ms}$），各块相对死线偏移为 <code>[0, -10, +65, +47, +27, +5, -15, -35] ms</code>，第 <code>2</code>～<code>5</code> 块连续迟到，最大迟到量为 <strong><code>+65 ms</code></strong>；故消除全部断音所需最小客户端抖动缓冲增量为 <strong><code>65 ms</code></strong>。</li>
+<li><strong><a href="22_streaming-serving-quant-rollback.html#q-e22-04"><code>q-e22-04</code></a>（<code>G30</code> 差异参数手算与零 <code>RuntimeWarning</code> 防护）</strong>：对 $\mathbf{s} = [0, \ln 2, \ln 2, \ln 8], \mathbf{v} = [12, 24, 36, 48]$ 按 <code>block_size = 2</code> 分块递推：块 1 得 $m_1 = \ln 2, \ell_1 = 0.5 + 1 = 1.5, \mathrm{acc}_1 = 0.5 \times 12 + 24 = 30$；块 2 得 $m_2 = \ln 8, \alpha_{\mathrm{scale}} = e^{\ln 2 - \ln 8} = 0.25$，更新 $\ell_2 = 0.25 \times 1.5 + 0.25 + 1 = 1.625$（<code>13/8</code>）、$\mathrm{acc}_2 = 0.25 \times 30 + 0.25 \times 36 + 48 = 64.5$（<code>129/2</code>），最终精确输出 $64.5 / 1.625 = \mathbf{516 / 13 \approx 39.692}$。<a href="../codes/kernels/g30_flash_online_softmax.py"><code>g30_flash_online_softmax.py</code></a> 在减最大值前用 <code>np.isfinite</code> 拦截全 <code>-inf</code> 掩码行并将缩放与指数项置 <code>0.0</code>，从根源消除 <code>(-inf) - (-inf)</code> 触发的 <code>RuntimeWarning</code> 与 <code>NaN</code>。</li>
+<li><strong><a href="22_streaming-serving-quant-rollback.html#q-e22-05"><code>q-e22-05</code></a>（<code>G31</code> 32 路全 GQA 与 DeltaNet FP32 快照对账）</strong>：32 层、$n_{\mathrm{kv}} = 8, d_k = 128$、FP8（<code>1 B</code>）单 Token KV 为 $2 \times 32 \times 8 \times 128 \times 1 = 64\ \mathrm{KiB}$，<code>49,152</code> Token 单路精确 $49{,}152 \times 64\ \mathrm{KiB} / 2^{20} = \mathbf{3.000\ GiB}$（32 路 <code>96.00 GiB</code>）；<code>24L DeltaNet</code>（$H = 16, d = 128$, BF16）8 份快照精确 <strong><code>96.00 MiB/路</code></strong>（32 路 <code>3.00 GiB</code>），若改 <code>FP32</code>（<code>4 B</code>）则翻倍为 <strong><code>192.00 MiB/路</code></strong>（32 路 <strong><code>6.00 GiB</code></strong>）。</li>
+<li><strong><a href="22_streaming-serving-quant-rollback.html#q-e22-06"><code>q-e22-06</code></a>（无损投机验证与最低接受率门槛）</strong>：$p = [0.6, 0.2, 0.2], q = [0.3, 0.5, 0.2]$ 得 $\alpha(x) = [1.0, 0.4, 1.0]$、$\bar{\alpha}_{\mathrm{acc}} = \mathbf{0.7}$、$p_{\mathrm{res}} = [1, 0, 0]$，满足 $P_{\mathrm{out}} = p$。当 $\gamma = 4, \gamma_{\mathrm{cost}} = 0.15$ 时，令 $(1 + \bar{\alpha} + \bar{\alpha}^2 + \bar{\alpha}^3 + \bar{\alpha}^4) / 1.6 > 1$，解得净加速门槛 $\bar{\alpha}_{\mathrm{acc}} > \mathbf{0.380}$（精确 <code>0.37995</code>）。</li>
+<li><strong><a href="22_streaming-serving-quant-rollback.html#q-e22-08"><code>q-e22-08</code></a>（端侧选型与 RoPE 左移证明）</strong>：<code>8 GiB</code> 统一内存笔记本推荐 <code>llama.cpp / MLX</code>（Thinker <code>Q4_K_M</code>、编码器与声码器保 FP16），Android 旗舰机推荐 <code>ExecuTorch / ONNX Runtime Mobile</code>（主干 <code>W4A16</code>、声码器 <code>FP16/INT8</code> 防金属音）。由旋转矩阵正交性 $\mathbf{R}_a^\top \mathbf{R}_b = \mathbf{R}_{b-a}$，同步左移 $N_{\mathrm{disc}} = 600$ 后新相对距离不变，注意力内积严格保真。</li>
+</ul>
+    </div>
+    <nav class="pager" aria-label="习题册翻页"><a href="ex21_voice-agents-frameworks-edge-cases.html">← 独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

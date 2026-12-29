@@ -127,6 +127,53 @@ def upstream_rows(lock, ledger):
     return rows
 
 
+def _is_v3_active(manifest: dict | None) -> bool:
+    if not isinstance(manifest, dict):
+        return False
+    v3 = manifest.get("v3_architecture")
+    return isinstance(v3, dict) and v3.get("active") is True
+
+
+def _retired_v2_claim_docs(manifest: dict | None) -> frozenset[str]:
+    """Return v2 chapter doc_ids whose physical v2 chapter files were retired/renumbered in v3.0."""
+    if not _is_v3_active(manifest):
+        return frozenset()
+    v2 = manifest.get("v2_architecture")
+    if not isinstance(v2, dict):
+        return frozenset()
+    current_files = {
+        str(ch["id"]): str(ch["file"])
+        for ch in manifest.get("chapters", [])
+        if isinstance(ch, dict) and "id" in ch and "file" in ch
+    }
+    retired: set[str] = set()
+    for eb in v2.get("exercise_books", []):
+        if not isinstance(eb, dict):
+            continue
+        cid = str(eb.get("chapter_id") or "")
+        ex_file = str(eb.get("file") or "")
+        if not cid or not ex_file.startswith("ex"):
+            continue
+        old_ch_file = ex_file[2:]
+        cur_ch_file = current_files.get(cid)
+        if cur_ch_file != old_ch_file:
+            retired.add(cid)
+    return frozenset(retired)
+
+
+def _load_verified_allowlist() -> frozenset[str]:
+    path = ROOT / "schema/arxiv_verified_allowlist.json"
+    if not path.is_file():
+        return frozenset()
+    data = strict_json_loads(path.read_bytes())
+    verified = data.get("verified_ids") if isinstance(data, dict) else None
+    if isinstance(verified, dict):
+        return frozenset(str(k) for k in verified)
+    if isinstance(verified, list):
+        return frozenset(str(k) for k in verified)
+    return frozenset()
+
+
 def documents(manifest):
     for key, folder in (("chapters", Path("chapters")), ("research_handbooks", CH00 / "research")):
         for doc in manifest[key]:
@@ -134,7 +181,7 @@ def documents(manifest):
                 base = folder if language == "zh" else folder.with_name(folder.name + "_en")
                 path = base / doc["file"]
                 yield (doc["id"], language), (path.as_posix(), (ROOT / path).read_text(encoding="utf-8").splitlines())
-    if manifest.get("v2_architecture"):
+    if manifest.get("v2_architecture") or _is_v3_active(manifest):
         titles_path = ROOT / "reports/reference_titles.json"
         if titles_path.is_file():
             title_lines = titles_path.read_text(encoding="utf-8").splitlines()
@@ -235,8 +282,21 @@ def reading_digest(row):
     return sha256(encoded.encode("utf-8")).hexdigest()
 
 
-def claim_rows(ledger, docs, titles, repos=None):
+def claim_rows(ledger, docs, titles, repos=None, *, v2_archived_docs=None):
     date.fromisoformat(ledger["recorded_on"])
+    if v2_archived_docs is None and ("v1_archive", "zh") in docs:
+        manifest_path = ROOT / "scripts/book_manifest.json"
+        if manifest_path.is_file():
+            live_manifest = read_json("scripts/book_manifest.json")
+            candidate_retired = _retired_v2_claim_docs(live_manifest)
+            if candidate_retired and any(
+                (cid, "zh") in docs
+                and docs[(cid, "zh")][0]
+                == f"chapters/{next(c['file'] for c in live_manifest['chapters'] if c['id'] == cid)}"
+                for cid in candidate_retired
+                if any(c["id"] == cid for c in live_manifest.get("chapters", []))
+            ):
+                v2_archived_docs = candidate_retired
     claims = {}
     body = {}
     for row in ledger["claims"]:
@@ -282,6 +342,7 @@ def claim_rows(ledger, docs, titles, repos=None):
             require(isinstance(digests, dict) and set(digests) == {"zh", "en"},
                     f"{key}: missing bilingual text digests")
         is_v1_archived = row.get("edition") == "v1_archived"
+        is_v2_archived = bool(v2_archived_docs and row["document"] in v2_archived_docs)
         locations = []
         for lang in ("zh", "en"):
             path, lines = docs[row["document"], lang]
@@ -296,14 +357,15 @@ def claim_rows(ledger, docs, titles, repos=None):
                     versions = {v for base, v in ARXIV.findall(line) if base == ref[1] and v}
                     require(not versions or versions == {ref[2]}, f"{key}: conflicting version in {path}:{i}")
                 matching.append((i, line))
-            if is_v1_archived:
+            if is_v1_archived or is_v2_archived:
                 if digests:
                     require(isinstance(digests[lang], str) and re.fullmatch(r"[0-9a-f]{64}", digests[lang]),
                             f"{key}: invalid archived text_sha256 for {lang}")
                 if len(matching) == 1 and (not digests or sha256(matching[0][1].encode("utf-8")).hexdigest() == digests[lang]):
                     locations.append(f"{path}:{matching[0][0]}")
                 else:
-                    locations.append(f"{path}#v1-archived")
+                    tag = "v1-archived" if is_v1_archived else "v2-archived"
+                    locations.append(f"{path}#{tag}")
                 continue
             require(matching, f"{key}: cannot locate {terms} in {path}")
             require(len(matching) == 1, f"{key}: ambiguous location in {path}: {[i for i, _ in matching]}")
@@ -388,8 +450,16 @@ def coverage(docs, hits, claims):
     )
 
 
-def check_title_index(hits, titles, *, allow_archived_titles=False):
-    if allow_archived_titles:
+def check_title_index(hits, titles, *, allow_archived_titles=False, verified_allowlist=None):
+    if verified_allowlist is not None:
+        allowed_ids = set(titles) | set(verified_allowlist)
+        prose_hits = {
+            base for base, rows in hits.items()
+            if any(r["context"] != "code" for r in rows)
+        }
+        require(prose_hits <= allowed_ids and all(t.strip() for t in titles.values()),
+                f"unindexed arXiv references in chapters: {sorted(prose_hits - allowed_ids)}")
+    elif allow_archived_titles:
         require(set(hits) <= set(titles) and all(t.strip() for t in titles.values()),
                 f"unindexed arXiv references in chapters: {sorted(set(hits) - set(titles))}")
     else:
@@ -416,17 +486,30 @@ def main():
             result = repos if args.list_upstreams else repos[args.upstream]
         else:
             manifest = read_json("scripts/book_manifest.json")
+            v3_active = _is_v3_active(manifest)
             docs = dict(documents(manifest))
             hits = index_references(docs, set(manifest["denylisted_arxiv_ids"]))
             titles = read_json("reports/reference_titles.json")
-            check_title_index(hits, titles, allow_archived_titles=bool(manifest.get("v2_architecture")))
+            allowlist = _load_verified_allowlist() if v3_active else None
+            check_title_index(
+                hits,
+                titles,
+                allow_archived_titles=bool(manifest.get("v2_architecture") or v3_active),
+                verified_allowlist=allowlist,
+            )
             ledger = read_json("reports/claim_readings.json")
             require(ledger.get("schema") == 2, "expected claim ledger schema 2")
-            claims = claim_rows(ledger, docs, titles, repos)
+            claims = claim_rows(
+                ledger,
+                docs,
+                titles,
+                repos,
+                v2_archived_docs=_retired_v2_claim_docs(manifest) if v3_active else None,
+            )
             from scripts.paper_readings import load_readings
             primary_ids = {ARXIV.fullmatch(r["reference"])[1] for r in claims.values()
                            if r["reference"] and r["review"] == "source_read"}
-            extra = load_readings(docs, titles, primary_ids)
+            extra = load_readings(docs, titles, primary_ids, v3_mode=v3_active)
             if args.reference:
                 result = lookup(args.reference, titles, hits, claims)
                 ref = ARXIV.fullmatch(result["reference"])
@@ -443,7 +526,8 @@ def main():
             elif args.coverage:
                 result = coverage(docs, hits, claims)
                 for base, reading in extra.items():
-                    result["papers"][base]["paper_reading"] = reading
+                    if base in result["papers"]:
+                        result["papers"][base]["paper_reading"] = reading
                 result["counts"]["additional_readings"] = Counter(r["verdict_at_review"] for r in extra.values())
             else:
                 result = dict(offline_consistency="ok", upstreams=len(repos),

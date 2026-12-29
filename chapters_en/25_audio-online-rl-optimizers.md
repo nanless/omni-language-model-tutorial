@@ -400,6 +400,13 @@ Here, $\varepsilon_{\mathrm{GSPO}}$ denotes the sequence-level clip radius, whic
 
 *Figure 25-6(a) shows just two MoE expert jumps creating sharp `3.28` and `3.22` token spikes; panel (b) shows sequence geometric averaging compressing the entire trajectory smoothly back near `1.14`, enabling stable sparse-MoE convergence with a `4e-4` clip window.*
 
+To hear the acoustic contrast between high-temperature token-level variance collapse and sequence-level GSPO smoothing, the table below mounts the **`ch10`** shared-gain listening pair (`16 kHz` mono, `2.56 s`, real expressive English speech master, locked export gain **`0.844665`**). Please **lower your volume before playback**:
+
+| Audio File (`ch10` Shared-Gain Pair) | Frame $f_0$ Delta `RMS` | Listening Focus (GRPO High-Temp Collapse vs GSPO Smooth Alignment) |
+|---|---|---|
+| [ch10_grpo_collapse_high_temp_jitter.wav](../codes/chapters/ch10/audio/ch10_grpo_collapse_high_temp_jitter.wav) | `105.04 Hz` (`1.05×` rougher) | **GRPO high-temp collapse**: `40 ms` pitch/tempo warble and amplitude flutter with `64 ms` triple stutter repeats at `0.86–1.06 s` and `1.62–1.82 s` |
+| [ch10_gspo_aligned_smooth_speech.wav](../codes/chapters/ch10/audio/ch10_gspo_aligned_smooth_speech.wav) | `99.89 Hz` (baseline) | **GSPO smooth control**: Clean expressive speech control preserving fluent prosody with zero frame-level routing jitter or stutter repeats |
+
 These four core optimizers handle over ninety percent of production audio RL deployments, yet all four rely on **hard clipping**—once a ratio crosses threshold, its gradient drops abruptly to zero. When you want rare exploratory tokens to retain bounded gradients or want negative advantages to decay smoothly faster than positive ones, two continuous-gating frontier variants enter the picture. First-time readers may skip §25.4 and jump straight to §25.5.
 
 ---

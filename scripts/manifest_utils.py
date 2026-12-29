@@ -94,13 +94,19 @@ def workflow_stage(manifest: dict | None = None) -> str:
 
 
 def quality_floors(manifest: dict | None = None) -> dict[str, int]:
-    data = manifest or load_manifest()
+    data = load_manifest() if manifest is None else manifest
     raw = data.get("quality_floors")
     merged = dict(DEFAULT_QUALITY_FLOORS)
     if isinstance(raw, dict):
         for key, value in raw.items():
             if isinstance(value, int) and not isinstance(value, bool):
                 merged[key] = value
+    if is_v3_active(data):
+        v3_raw = v3_architecture(data).get("quality_floors_v3")
+        if isinstance(v3_raw, dict):
+            for key, value in v3_raw.items():
+                if isinstance(value, int) and not isinstance(value, bool):
+                    merged[key] = value
     return merged
 
 
@@ -169,7 +175,10 @@ def pdf_delivery_mode(manifest: dict | None = None) -> str:
 
 
 def pdf_volumes(manifest: dict | None = None) -> dict[str, dict]:
-    vols = v2_architecture(manifest).get("pdf_volumes")
+    data = load_manifest() if manifest is None else manifest
+    vols = active_architecture(data).get("pdf_volumes")
+    if not isinstance(vols, dict) or not vols:
+        vols = v2_architecture(data).get("pdf_volumes")
     return vols if isinstance(vols, dict) else {}
 
 
@@ -260,10 +269,13 @@ def v3_equation_prefix_regex() -> re.Pattern[str]:
 
 
 def authored_exercise_docs(manifest: dict | None = None) -> list[dict]:
-    """Return authored standalone exercise-book entries from `v2_architecture.exercise_books`."""
-    data = manifest or load_manifest()
-    arch = data.get("v2_architecture")
+    """Return authored standalone exercise-book entries from the active architecture (v3 or v2)."""
+    data = load_manifest() if manifest is None else manifest
+    arch = active_architecture(data)
     raw_books = arch.get("exercise_books") if isinstance(arch, dict) else None
+    if not isinstance(raw_books, list):
+        v2_arch = v2_architecture(data)
+        raw_books = v2_arch.get("exercise_books") if isinstance(v2_arch, dict) else None
     if not isinstance(raw_books, list):
         raw_books = data.get("exercise_books", [])
     if not isinstance(raw_books, list):

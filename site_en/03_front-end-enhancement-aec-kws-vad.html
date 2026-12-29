@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html" class="active">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+<ul class="toc-sub">
+<li><a href="#h3-chapter-core-symbol-quick-reference">Chapter Core Symbol Quick Reference</a></li>
+<li><a href="#sec-3-1">3.1 Acoustic Denoising Foundations: Spectral Subtraction, Wiener Filtering, and Musical Noise Diagnostics</a></li>
+<li><a href="#sec-3-1-1">3.1.1 Short-Time Additive Observation Model and the Noisy-Phase Assumption</a></li>
+<li><a href="#sec-3-1-2">3.1.2 Generalized Power Spectral Subtraction and the Physics of Musical Noise</a></li>
+<li><a href="#sec-3-1-3">3.1.3 MMSE Wiener Filtering, Hand Anchors, and G06 Diagnostic Measurements</a></li>
+<li><a href="#sec-3-2">3.2 Modern Neural Enhancement and the Post-AEC Dual-Path Bifurcation Contract</a></li>
+<li><a href="#sec-3-2-1">3.2.1 Six-Step Problem Chain: From Single-Path Artifacts to Post-AEC Dual-Path Bifurcation</a></li>
+<li><a href="#sec-3-2-2">3.2.2 The DeepFilterNet Trilogy: Coarse ERB Envelopes and Low-Frequency Complex Deep Filtering</a></li>
+<li><a href="#sec-3-2-3">3.2.3 Ultra-Light Edge Causal Enhancement (GTCRN) and Three Generations of Neural AEC</a></li>
+<li><a href="#sec-3-3">3.3 Keyword Spotting (KWS) and the 0.5 s Pre-Roll Ring-Buffer Handoff</a></li>
+<li><a href="#sec-3-3-1">3.3.1 DET Trade-Offs and False Alarms per Hour (FA/h) Accounting</a></li>
+<li><a href="#sec-3-3-2">3.3.2 Four Lightweight On-Device KWS Architectures and a Commercial Reference</a></li>
+<li><a href="#sec-3-3-3">3.3.3 The 0.5 s Pre-Roll Ring Buffer and One-Shot Seamless Handoff Contract</a></li>
+<li><a href="#sec-3-4">3.4 Multi-Tier Acoustic VAD, the G07 Four-State Schmitt Hysteresis FSM, and Semantic Endpointing</a></li>
+<li><a href="#sec-3-4-1">3.4.1 From Energy &quot;Clap-Switches&quot; to Neural Human-Speech Gatekeepers</a></li>
+<li><a href="#sec-3-4-2">3.4.2 Four Production Acoustic VADs and Open-Source License Audit</a></li>
+<li><a href="#sec-3-4-3">3.4.3 The G07 Four-State Schmitt Hysteresis FSM and 12-Frame Hand Trace</a></li>
+<li><a href="#sec-3-4-4">3.4.4 Three-Tier Endpoint Defense and Evolution to Semantic Turn Detection (Smart-Turn v3 and LiveKit Turn Detector)</a></li>
+<li><a href="#sec-3-5">3.5 Failure-Boundary Ledger, Front-End Selection Matrix, and Companion Exercises</a></li>
+<li><a href="#sec-3-5-1">3.5.1 Chapter Core Failure-Boundary Ledger</a></li>
+<li><a href="#sec-3-5-2">3.5.2 Front-End Gating Selection Matrix Across Four Deployment Profiles</a></li>
+<li><a href="#h3-companion-chapter-exercises-e03-01-e">Companion Chapter Exercises (E03-01 – E03-06)</a></li>
+<li><a href="#h2-primary-sources-and-further-reading">Primary Sources and Further Reading</a></li>
+</ul>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/03_front-end-enhancement-aec-kws-vad.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</span>
+      <span class="lang-pill">
+        <a href="../site/03_front-end-enhancement-aec-kws-vad.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</h1>
+<blockquote>
+<p><strong>Reading Pace</strong>: 40–50 min close reading from scratch; ~18 min fast track for engineers familiar with audio front-ends or ASR.</p>
+<p><strong>Skip-to-Audio-Delta (for LLM Engineers)</strong>: Engineers moving straight from text LLMs often assume you can feed raw mic audio directly into an encoder. This chapter dissects four indispensable front-end gates. First, <strong>classical denoising and musical noise</strong> (§3.1) show why heavy oversubtraction drives noise-only kurtosis up to <code>150.36</code> and creates water-droplet artifacts. Second, <strong>post-AEC dual-path bifurcation</strong> (§3.2) explains why single-path denoising causes <code>SE-ASR Mismatch</code> and deafens omni models to sirens, alongside DeepFilterNet and neural AEC. Third, <strong>keyword spotting and the <code>0.5 s</code> pre-roll handoff</strong> (§3.3) fix one-shot command clipping with a <code>15.63 KiB</code> ring buffer. Fourth, <strong>multi-tier acoustic VAD, the four-state Schmitt FSM, and semantic endpointing</strong> (§3.4) show why energy thresholds fail on keyboards and how three-tier defense feeds full-duplex dialogue.</p>
+<p><strong>Prerequisites and Hands-On Entry</strong>: <a href="02_audio-io-physics-classical-features.html">Chapter 2</a> already covered audio containers, capture-playback clock drift (SRO) compensation, STFT, and log-Mel spectrograms. Starting directly from clean aligned time–frequency frames, we focus completely on the four gates standing ahead of the encoder. Run offline pure-NumPy kernels <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> and <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a>, audition <code>.venv/bin/python scripts/omni_lab.py toy 07</code>, and adjust live endpoint budgets in <a href="#sec-3-4-4">§3.4</a>. Multi-speaker separation and target-speaker extraction backbones (<code>MossFormer2</code>, <code>TF-GridNet</code>) reside in <a href="09_speaker-diarization-tse-avsr.html">Vol.1 Ch.9</a>; full-duplex dual-stream barge-in and rollback reside in Vol.3 Ch.18.</p>
+</blockquote>
+<p>Clean studio speech is a laboratory fiction. Microphones in real meeting rooms, living rooms, and cars simultaneously capture steady HVAC hum, room reverberation, loudspeaker echo, keystrokes, and background chatter. Without front-end gating, a large language model burns GPU attention on tens of minutes of silence per hour and mistakes its own loudspeaker playback for new user commands, looping endlessly into self-interruption. Yet aggressive, indiscriminate denoising strips away every non-speech cue—leaving an omni-modal model deaf to smoke alarms, shattering glass, and soft sighs. This chapter follows the physical signal chain through denoising, post-AEC dual-path bifurcation, wake-word pre-roll buffering, and multi-tier endpointing to balance both sides cleanly.</p>
+<h3 id="h3-chapter-core-symbol-quick-reference">Chapter Core Symbol Quick Reference</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Role)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Role</th>
+<th scope="col">Typical Range / Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Y[k,\ell], S[k,\ell], D[k,\ell]$</td>
+<td>Complex STFT spectra of noisy speech, clean target speech, and additive noise</td>
+<td>Bin $k$, frame $\ell$</td>
+</tr>
+<tr>
+<td>$\lambda_s[k,\ell], \lambda_d[k,\ell]$</td>
+<td>Estimated target-speech and background-noise power spectral densities</td>
+<td>Non-negative linear power</td>
+</tr>
+<tr>
+<td>$\gamma[k,\ell], \xi[k,\ell], G[k,\ell]$</td>
+<td>A posteriori SNR, a priori SNR, and real/complex time–frequency gain</td>
+<td>$G \in [0, 1]$, dimensionless</td>
+</tr>
+<tr>
+<td>$\alpha_{\mathrm{os}}, \beta_{\mathrm{fl}}, \alpha_{\mathrm{dd}}$</td>
+<td>Spectral oversubtraction factor, spectral floor, and decision-directed smoothing</td>
+<td>$\alpha_{\mathrm{os}} \ge 1$, $\alpha_{\mathrm{dd}} \approx 0.92$</td>
+</tr>
+<tr>
+<td>$X_{\mathrm{far}}[k,\ell], \hat{E}[k,\ell], \eta_{\mathrm{wet}}$</td>
+<td>Far-end loudspeaker reference spectrum, estimated echo, and wet-mix ratio</td>
+<td>$\eta_{\mathrm{wet}} \in [0, 1]$</td>
+</tr>
+<tr>
+<td>$\mathrm{FAR}, \mathrm{FRR}, \mathrm{FA/h}$</td>
+<td>Wake-word false-alarm rate, false-reject rate, and false alarms per hour</td>
+<td>Production target $\le 0.1\ \mathrm{FA/h}$</td>
+</tr>
+<tr>
+<td>$p_t, \theta_{\mathrm{on}}, \theta_{\mathrm{off}}$</td>
+<td>Frame speech posterior probability, Schmitt onset threshold, and release threshold</td>
+<td>$0 \le \theta_{\mathrm{off}} \lt  \theta_{\mathrm{on}} \le 1$</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-svg_v3_v1_02_front_gate_aec_bifurcation" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_02_front_gate_aec_bifurcation.svg" title="Open full-size figure"><img alt="Figure 3-SVG-1: Speech front-end gating pipeline and post-AEC dual-path bifurcation contract" src="../figures_en/svg/svg_v3_v1_02_front_gate_aec_bifurcation.svg" /></a><figcaption>Figure 3-SVG-1: Speech front-end gating pipeline and post-AEC dual-path bifurcation contract</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_02_front_gate_aec_bifurcation">Figure 3-SVG-1</a> maps all four front-end gates: audio exits capture and SRO alignment, passes reference-aligned linear plus neural AEC to strip self-echo, and immediately bifurcates into Path A (dry or lightly mixed for encoders to preserve scene cues and crisp consonants) and Path B (heavily denoised strictly for KWS and acoustic VAD).</em></p>
+<hr />
+<h2 id="sec-3-1">3.1 Acoustic Denoising Foundations: Spectral Subtraction, Wiener Filtering, and Musical Noise Diagnostics</h2>
+<p>Before tackling neural speech enhancement, we need the two foundational rules of time–frequency gain denoising: power spectral subtraction and minimum mean-square error (MMSE) Wiener filtering. Both still serve as ultra-low-power first-stage denoisers on Bluetooth DSPs, and both expose a universal physical trade-off: any amplitude suppression built on finite noise estimates balances <strong>residual noise variance</strong> against <strong>speech distortion</strong>.</p>
+<h3 id="sec-3-1-1">3.1.1 Short-Time Additive Observation Model and the Noisy-Phase Assumption</h3>
+<p>Under an anechoic single-microphone model, noisy speech is $y[n] = s[n] + d[n]$, where target speech $s[n]$ and noise $d[n]$ are zero-mean and statistically independent. Applying Chapter 2's linear periodic-Hann STFT maps time-domain addition into complex addition at every time–frequency cell $[k, \ell]$:</p>
+<p id="eq-3-1" class="equation-anchor">$$
+Y[k,\ell] = S[k,\ell] + D[k,\ell] = \lvert Y[k,\ell] \rvert e^{\mathrm{j}\phi_Y[k,\ell]}
+\tag{3-1}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $k \in \{0,\dots,N_{\mathrm{fft}}/2\}$ is the one-sided FFT bin index and $\ell$ is the frame index; $Y[k,\ell], S[k,\ell], D[k,\ell] \in \mathbb{C}$ are the noisy, clean, and noise complex spectra; $\lvert Y[k,\ell] \rvert$ and $\phi_Y[k,\ell]$ are observed magnitude and phase.</p>
+</blockquote>
+<p>Classical single-channel denoisers rely on one key approximation: <strong>estimate only the clean magnitude $\lvert \hat{S}[k,\ell] \rvert$ and reuse the noisy phase $\phi_Y[k,\ell]$ during ISTFT</strong>, i.e., $\hat{S}[k,\ell] = G[k,\ell]\,Y[k,\ell]$. Above <code>+6 dB</code> SNR, human ears tolerate mild phase perturbations well. Below <code>0 dB</code>, however, noise vectors pull $\phi_Y[k,\ell]$ far off target; even an oracle non-negative real gain $G[k,\ell]$ leaves rough, hoarse distortion—the exact physical motivation behind complex deep filtering in <code>DeepFilterNet</code> (§3.2).</p>
+<h3 id="sec-3-1-2">3.1.2 Generalized Power Spectral Subtraction and the Physics of Musical Noise</h3>
+<p>When speech and noise are independent, cross terms vanish in expectation so $\mathbb{E}[\lvert Y[k,\ell] \rvert^2] = \lambda_s[k,\ell] + \lambda_d[k,\ell]$. The simplest denoising idea estimates average noise power $\hat{\lambda}_d[k]$ during pauses and subtracts it from every frame. Yet instantaneous noise power $\lvert D[k,\ell] \rvert^2$ fluctuates wildly around its mean—under complex Gaussian noise, it follows an exponential distribution whose standard deviation equals its mean. Naive subtraction $\lvert Y \rvert^2 - \hat{\lambda}_d$ therefore leaves isolated positive peaks wherever noise spikes above average and negative values wherever it dips below.</p>
+<p>To clamp those random peaks, Berouti introduced generalized power spectral subtraction with an oversubtraction factor $\alpha_{\mathrm{os}}$ and a spectral floor $\beta_{\mathrm{fl}}$, applying the resulting real gain back to the noisy complex spectrum:</p>
+<p id="eq-3-2" class="equation-anchor">$$
+\lvert \hat{S}[k,\ell] \rvert^2 = \max\!\left(\lvert Y[k,\ell] \rvert^2 - \alpha_{\mathrm{os}}\,\hat{\lambda}_d[k],\; \beta_{\mathrm{fl}}\,\hat{\lambda}_d[k]\right), \qquad
+G_{\mathrm{ss}}[k,\ell] = \sqrt{\frac{\lvert \hat{S}[k,\ell] \rvert^2}{\max(\lvert Y[k,\ell] \rvert^2,\; \varepsilon)}}
+\tag{3-2}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $\hat{\lambda}_d[k]$ is the noise power estimate at bin $k$ from leading noise-only frames, and $\alpha_{\mathrm{os}} \ge 1$ is the oversubtraction factor (higher values zero out more noise spikes but eat weak speech harmonics). The spectral floor $\beta_{\mathrm{fl}} \in [0, 0.1]$ preserves a smooth, faint noise bed to mask isolated peaks, while $\varepsilon > 0$ is a tiny float64 floor preventing division by zero (below $10^{-12}$ in <code>G06</code>).</p>
+<p><strong>15-Second Exponential Tail Check</strong>: In noise-only frames, complex Gaussian bin power $Z = \lvert D[k,\ell] \rvert^2$ is exponential with mean $\lambda_d$, so its tail probability is exactly $P(Z > \alpha_{\mathrm{os}}\lambda_d) = e^{-\alpha_{\mathrm{os}}}$. Without oversubtraction ($\alpha_{\mathrm{os}} = 1$), $e^{-1} \approx \mathbf{36.8\%}$ of noise cells survive positive; cranking $\alpha_{\mathrm{os}} = 3$ wipes out <code>95.0%</code> of cells yet leaves $e^{-3} \approx \mathbf{5.0\%}$ standing as tall, isolated spikes. That heavy-tailed "mostly zero, scattered tall peaks" pattern creates audible warbling tones.</p>
+</blockquote>
+<p>Cranking oversubtraction high while disabling the spectral floor ($\alpha_{\mathrm{os}} = 3.0, \beta_{\mathrm{fl}} = 0.0$) triggers a counterintuitive artifact: almost every noise-only cell hits zero, while rare long-tail peaks poke above $3\hat{\lambda}_d$ at random frequencies from frame to frame. After ISTFT overlap-add, those isolated bright speckles turn into <code>10–30 ms</code> chirping bursts—<strong>musical noise</strong>. Besides fatiguing human listeners, musical noise plants fake high-frequency bursts on the spectrogram that trick downstream ASR and VAD into mistaking noise for voiceless consonants.</p>
+<h3 id="sec-3-1-3">3.1.3 MMSE Wiener Filtering, Hand Anchors, and <code>G06</code> Diagnostic Measurements</h3>
+<p>Instead of hard-clipping subtracted power, we can choose the optimal linear gain $G[k,\ell]$ minimizing mean-square spectral error $\mathbb{E}[\lvert S[k,\ell] - G[k,\ell]Y[k,\ell] \rvert^2]$. Expanding the square with $\mathbb{E}[S D^*] = 0$ and setting the derivative to zero yields the classic frequency-domain <strong>Wiener gain</strong>:</p>
+<p id="eq-3-3" class="equation-anchor">$$
+G_{\mathrm{Wiener}}(\xi) = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}, \qquad
+\xi[k,\ell] \triangleq \frac{\lambda_s[k,\ell]}{\lambda_d[k,\ell]}
+\tag{3-3}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $\xi[k,\ell] \ge 0$ is the <strong>a priori SNR</strong> (ratio of true clean speech power to noise power), and $G_{\mathrm{Wiener}}(\xi) \in [0, 1)$ is the optimal real amplitude scaling factor.</p>
+<p><strong>Quick Anchor Mental Check</strong>: Two integer ratios capture Wiener behavior immediately. When speech power is <code>3×</code> noise ($\xi = 3$, about $+4.77\ \mathrm{dB}$), $G(3) = 3 / (1 + 3) = \mathbf{3/4 = 0.75}$ (retaining <code>75%</code> amplitude); at equal power ($\xi = 1$, <code>0 dB</code>), $G(1) = 1 / (1 + 1) = \mathbf{1/2 = 0.50}$ (halving amplitude). Checking limits: silence $\xi \to 0$ drives $G \to 0$, while clean high-SNR frames $\xi \to \infty$ pass through nearly untouched with $G \to 1$.</p>
+</blockquote>
+<details class="tutorial-disclosure details-proof tutorial-solution" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>Derivation: Minimum Mean-Square Error Solution for Frequency-Domain Wiener Gain (Eq. 3-3)</summary>
+<p>Fix one time–frequency cell and drop $[k,\ell]$. Define $J(G) = \mathbb{E}[\lvert S - G(S + D) \rvert^2]$. Because $S$ and $D$ are zero-mean and independent, cross-expectation vanishes:</p>
+<p>$$
+J(G) = \mathbb{E}\!\left[\lvert (1 - G)S - G D \rvert^2\right]
+= (1 - G)^2 \lambda_s + G^2 \lambda_d
+$$</p>
+<p>Differentiating with respect to real gain $G$ and setting to zero gives:</p>
+<p>$$
+\frac{\mathrm{d} J}{\mathrm{d} G} = -2(1 - G)\lambda_s + 2 G \lambda_d = 0
+\implies G^* = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}
+$$</p>
+<p>Since $\mathrm{d}^2 J / \mathrm{d} G^2 = 2(\lambda_s + \lambda_d) > 0$, $G^*$ is the unique global minimum.</p>
+</details>
+<p>At inference time, true speech power $\lambda_s[k,\ell]$ is unknown. Replacing it with instantaneous a posteriori SNR $\gamma[k,\ell] = \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k]$ via $\hat{\xi}_{\mathrm{inst}} = \max(\gamma - 1, 0)$ still tracks frame-by-frame noise spikes and breeds musical noise. Ephraim and Malah's <strong>Decision-Directed (DD)</strong> recursion solves this cleanly by heavily weighting the previous frame's enhanced speech estimate with $\alpha_{\mathrm{dd}} \in [0.92, 0.98]$ and mixing in only a tiny slice of the instantaneous estimate:</p>
+<p id="eq-3-4" class="equation-anchor">$$
+\hat{\xi}[k,\ell] = \max\!\left(
+\alpha_{\mathrm{dd}}\,\frac{\lvert \hat{S}[k,\ell-1] \rvert^2}{\hat{\lambda}_d[k]}
++ (1 - \alpha_{\mathrm{dd}})\,\max\!\left(\gamma[k,\ell] - 1,\; 0\right),\;
+\xi_{\min}
+\right)
+\tag{3-4}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $\gamma[k,\ell] = \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k]$ is a posteriori SNR; $\lvert \hat{S}[k,\ell-1] \rvert^2 = G^2[k,\ell-1]\lvert Y[k,\ell-1] \rvert^2$ is the prior frame's enhanced speech power; $\alpha_{\mathrm{dd}} \in [0, 1)$ is the recursive smoothing weight; and $\xi_{\min} > 0$ is a lower bound (<code>1e-4</code> in <code>G06</code>).</p>
+</blockquote>
+<p>Temporal recursion suppresses musical noise decisively: a one-frame random spike carries only $(1 - \alpha_{\mathrm{dd}}) = 8\%$ weight and gets smoothed away, while sustained vowels build high a priori SNR rapidly. Running <code>run_demo()</code> in <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> on a <code>10.50 dB</code> noisy multi-harmonic signal (first <code>640</code> samples noise-only, <code>N_fft=256, hop=64</code>) quantifies all three strategies side by side:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Enhancement Strategy (G06, Input SNR 10.50 dB) / Key Parameters)"><table>
+<thead>
+<tr>
+<th scope="col">Enhancement Strategy (<code>G06</code>, Input SNR <code>10.50 dB</code>)</th>
+<th scope="col">Key Parameters</th>
+<th scope="col" style="text-align: right;">Speech Output SNR</th>
+<th scope="col" style="text-align: right;">Noise Floor-Hit Rate</th>
+<th scope="col" style="text-align: right;">Noise Spectral Kurtosis</th>
+<th scope="col">Auditory and Engineering Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Oversubtracted Spectral Sub (no floor)</td>
+<td>$\alpha_{\mathrm{os}}=3.0,\ \beta_{\mathrm{fl}}=0.0$</td>
+<td style="text-align: right;"><code>18.04 dB</code></td>
+<td style="text-align: right;"><code>86.14%</code></td>
+<td style="text-align: right;"><strong><code>150.36</code></strong></td>
+<td>Extreme isolated spikes; harsh musical noise</td>
+</tr>
+<tr>
+<td>Mild Spectral Sub (with floor)</td>
+<td>$\alpha_{\mathrm{os}}=1.2,\ \beta_{\mathrm{fl}}=0.02$</td>
+<td style="text-align: right;"><code>14.35 dB</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">Low spike residue</td>
+<td>Milder distortion, modest denoising depth</td>
+</tr>
+<tr>
+<td>Decision-Directed Wiener (DD-Wiener)</td>
+<td>$\alpha_{\mathrm{dd}}=0.92,\ G_{\min}=0.05$</td>
+<td style="text-align: right;"><strong><code>18.76 dB</code></strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong><code>55.16</code></strong></td>
+<td>Higher SNR; musical-noise kurtosis cut nearly two-thirds</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Noise spectral kurtosis</strong> is an incisive probe for musical noise: smooth suppressed noise stays low-kurtosis, whereas zeroing <code>86.14%</code> of cells while leaving scattered tail spikes drives kurtosis to <code>150.36</code>. DD smoothing still carries a crisp failure boundary: when a user abruptly utters an onset plosive (<code>/p/, /t/, /k/</code>), high inertia ($\alpha_{\mathrm{dd}} = 0.92$) lags by 1–2 frames and slightly dulls the attack. Worse, at low SNR or under reverberation and loudspeaker echo, static noise estimates $\hat{\lambda}_d[k]$ break down—and even generative speech enhancers hit a phoneme-hallucination cliff between <code>-10 dB</code> and <code>0 dB</code> (<a class="fig-ref" href="#fig-162">Figure 162</a>), motivating modern neural enhancement and post-AEC bifurcation.</p>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" title="Open full-size figure"><img loading="lazy" alt="Figure 162: Low-SNR speech enhancement phoneme hallucination cliff and multi-dimensional URGENT evaluation profile" src="../figures_en/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>Figure 162: Low-SNR speech enhancement phoneme hallucination cliff and multi-dimensional URGENT evaluation profile</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-162">Figure 162</a> illustrates the real cost of aggressive enhancement at low SNR: below <code>0 dB</code>, generative enhancers trying to reconstruct missing spectral regions rapidly trigger phoneme hallucinations, reminding engineers to bound suppression depth and distortion.</em></p>
+<hr />
+<h2 id="sec-3-2">3.2 Modern Neural Enhancement and the Post-AEC Dual-Path Bifurcation Contract</h2>
+<p>Deep neural networks have pushed single-channel speech enhancement to impressive human-listening quality. Yet engineering teams who drop a top-scoring neural denoiser directly ahead of ASR or an omni-modal model repeatedly witness a paradox: <em>"cleaner to human ears, worse word error rate for the machine."</em> Solving that paradox requires zooming out from a single denoiser to a system-level front-end contract.</p>
+<h3 id="sec-3-2-1">3.2.1 Six-Step Problem Chain: From Single-Path Artifacts to Post-AEC Dual-Path Bifurcation</h3>
+<p>Six tight engineering steps explain why production voice systems converge on <strong>post-AEC dual-path bifurcation</strong>:</p>
+<p>First comes the <strong>field anomaly</strong>: teams place a high-PESQ/DNSMOS single-channel neural denoiser straight between microphone and ASR, only to watch ASR word error rate rise in mild noise while omni-modal recall on door knocks, laughter, and sirens collapses.</p>
+<p>Second is <strong>processing-distortion mismatch (<code>SE-ASR Mismatch</code>)</strong>. Empirical studies using Orthogonal Projection Decomposition (<code>arXiv:2201.06685</code>, <code>arXiv:2404.14860</code>) show that neural denoisers leave tiny <strong>over-suppression holes</strong> (erasing high-frequency fricatives <code>/s/, /sh/, /f/</code>) and <strong>synthetic harmonic artifacts</strong>. Modern end-to-end ASR and omni encoders already handle real background noise from millions of noisy training hours, yet have never seen a specific denoiser's nonlinear artifacts. Mixing back a fraction of raw noisy audio (<strong>Observation Adding</strong>) routinely creates a U-shaped WER curve that dips below pure enhanced output (<a class="fig-ref" href="#fig-69">Figure 69</a>).</p>
+<figure id="fig-69" class="book-figure"><a class="figure-original" href="../figures_en/fig69_ch14_se_asr_opd_oa.png" title="Open full-size figure"><img loading="lazy" alt="Figure 69: SE-ASR mismatch paradox showing orthogonal projection decomposition and U-shaped WER curve under observation adding" src="../figures_en/fig69_ch14_se_asr_opd_oa.png" /></a><figcaption>Figure 69: SE-ASR mismatch paradox showing orthogonal projection decomposition and U-shaped WER curve under observation adding</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-69">Figure 69</a> quantifies why single-path heavy denoising hurts ASR: pure enhanced speech reduces noise but adds processing artifacts; blending back raw observation boosts Signal-to-Artifact Ratio (SAR) and minimizes WER at an intermediate wet mix, motivating the dual-path contract below.</em></p>
+<p>Third is <strong>omni-modal scene deafness</strong>. Telephony denoisers aim solely to keep close-talk speech and erase everything else. Embodied agents, in-car cabins, and omni assistants, however, must hear crying babies, fire alarms, music, and off-screen sounds. Single-path heavy denoising blindfolds half of an omni model's ears before inference even starts.</p>
+<p>Fourth is <strong>full-duplex echo coupling and clock-drift unlock</strong>. While an assistant speaks through its loudspeaker, room reflections feed high-energy echo straight back into the microphone. Without Acoustic Echo Cancellation (AEC), even a <code>45 ms</code> nonlinearly clipped echo causes self-interruption loops; furthermore, tens of <code>ppm</code> capture–playback clock drift (SRO) on USB mics or Bluetooth speakers unlocks pure linear filters within minutes, leaking harsh metallic echo.</p>
+<p>Fifth is the <strong>architectural fix—Post-AEC Dual-Path Bifurcation</strong>. The one universal, non-negotiable front-end stage is <strong>AEC (linear adaptive filtering + neural residual echo suppression)</strong>, because self-playback is never external world information. Immediately after the AEC exit, split the audio into two isolated paths:</p>
+<ul>
+<li><strong>Path A (Omni Primary Perception Path, dry or conservatively wet-mixed)</strong>: Takes the post-AEC near-end signal straight through—or blends a mild wet weight $\eta_{\mathrm{wet}} \in [0, 0.3]$—preserving acoustic scenes, sighs, fricatives, and room cues for omni encoders (AuT, Whisper) and sound-event detectors.</li>
+<li><strong>Path B (Heavy-Denoised Gating and Human-Listening Path)</strong>: Passes through strong neural denoising (DeepFilterNet3 or GTCRN) to strip steady and impulsive background noise strictly for far-field KWS, acoustic VAD, human call monitoring, and tiny edge command recognizers.</li>
+</ul>
+<p>One linear wet-mix equation controls Path A's suppression-versus-distortion knob (mirroring DeepFilterNet3's <code>atten_lim_db</code> cap):</p>
+<p id="eq-3-5" class="equation-anchor">$$
+Y_{\mathrm{A}}[k,\ell] = \left(1 - \eta_{\mathrm{wet}}\right)\, Y_{\mathrm{aec}}[k,\ell] + \eta_{\mathrm{wet}}\, \hat{S}_{\mathrm{se}}[k,\ell], \qquad
+Y_{\mathrm{B}}[k,\ell] = \hat{S}_{\mathrm{se}}[k,\ell]
+\tag{3-5}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $Y_{\mathrm{aec}}[k,\ell]$ is the near-end spectrum after linear plus neural AEC strips far-end echo; $\hat{S}_{\mathrm{se}}[k,\ell]$ is the heavily enhanced speech spectrum; and $\eta_{\mathrm{wet}} \in [0, 1]$ sets Path A's wet mix—typically <code>0.0</code> (lossless passthrough) for omni scene understanding, or tuned to <code>0.2–0.3</code> for extreme-noise speech-only ASR.</p>
+</blockquote>
+<p>Sixth is <strong>scope discipline</strong>. This section covers single-channel and reference-assisted front-end gating; multi-talker blind speech separation and target-speaker extraction (<code>MossFormer2</code> <code>arXiv:2312.11825</code>, <code>TF-GridNet</code> <code>arXiv:2211.12433</code>) belong exclusively in <a href="09_speaker-diarization-tse-avsr.html">Vol.1 Ch.9</a>. Check <a class="fig-ref" href="#fig-svg_v3_v1_02_front_gate_aec_bifurcation">Figure 3-SVG-1</a> above to trace exact A/B branch placement.</p>
+<h3 id="sec-3-2-2">3.2.2 The DeepFilterNet Trilogy: Coarse ERB Envelopes and Low-Frequency Complex Deep Filtering</h3>
+<p>For real-time full-band (<code>48 kHz</code>) single-channel enhancement, the <strong>DeepFilterNet</strong> trilogy (<code>DF1 arXiv:2110.05588</code>, <code>DF2 arXiv:2205.05474</code>, <code>DF3 arXiv:2305.08227</code>) defines the modern engineering blueprint. It attacks two full-band bottlenecks simultaneously: predicting complex masks across all <code>481</code> bins (<code>20 ms</code> window at <code>48 kHz</code>) costs too much CPU, while speech energy and periodic harmonics live mostly below <code>5 kHz</code>—above <code>5 kHz</code>, aperiodic fricatives need only a coarse magnitude envelope.</p>
+<p>DeepFilterNet splits enhancement into <strong>two hybrid stages</strong> (original paper Figure <code>PF-57</code> below). Stage 1 predicts coarse real gains $G_{\mathrm{erb}}[\ell, b]$ across <code>32</code> Equivalent Rectangular Bandwidth (ERB) bands to suppress global noise and produce coarse spectrum $Y_G[\ell, k]$. Stage 2 predicts order-$N$ (typically <code>N = 5</code>) <strong>complex multi-frame Deep Filtering weights</strong> $w^{\mathrm{DF}}_{i}[\ell, k]$ only over the periodic low-frequency subband (<code>0–4.8 kHz</code>, roughly the first <code>96</code> bins), linearly combining neighboring frames to repair pitch phase and clear inter-harmonic noise:</p>
+<p id="eq-3-6" class="equation-anchor">$$
+Y_{\mathrm{DF}}[\ell, k] = \sum_{i = 0}^{N - 1} w^{\mathrm{DF}}_{i}[\ell, k] \cdot Y_{G}[\ell - i + l_{\mathrm{df}},\; k], \qquad
+0 \le k \lt  k_{\mathrm{df}}
+\tag{3-6}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: Following global <code>N1</code> notation, $\ell$ indexes time frames and $k$ indexes frequency bins (matching $(k, f)$ in original Figure <code>PF-57</code>). Here $Y_G$ is the Stage-1 ERB-enhanced complex spectrum, and $w^{\mathrm{DF}}_i \in \mathbb{C}$ are the $N$-tap complex filter weights predicted by the DF decoder. Local lookahead is $l_{\mathrm{df}} \in \{0, 1, 2\}$, and $k_{\mathrm{df}}$ is the low-band cutoff (<code>96</code> bins, or <code>4.8 kHz</code> at <code>48 kHz</code>), above which $Y_G$ passes directly to concatenation and <code>ISTFT</code>.</p>
+</blockquote>
+<figure id="fig-pf-57" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-57.png" title="Open full-size figure"><img loading="lazy" alt="Figure 3-PF-57: Original DeepFilterNet two-stage hybrid speech enhancement architecture (CC BY-SA 4.0 unmodified)" src="../figures/papers/tier1/PF-57.png" /></a><figcaption>Figure 3-PF-57: Original DeepFilterNet two-stage hybrid speech enhancement architecture (CC BY-SA 4.0 unmodified)</figcaption></figure>
+<p><em>Figure 3-PF-57 is adapted verbatim from Schröter et al. (<code>arXiv:2305.08227</code>, Fig. 1; license <code>CC BY-SA 4.0</code>, preserved unaltered on its original white background). The upper orange branch runs Stage 1 (ERB features → shared encoder → ERB decoder → real gains $G_{\mathrm{erb}}$); the lower green branch runs Stage 2 (low-band complex features → DF decoder → multi-frame complex weights $w^{\mathrm{DF}}$) before concatenation and <code>ISTFT</code>.</em></p>
+<p>Rather than simply scaling parameters, the three papers iterate across full-band feasibility, embedded speed, and perceptual fidelity:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Version and Citation / Core Architectural Evolution)"><table>
+<thead>
+<tr>
+<th scope="col">Version and Citation</th>
+<th scope="col">Core Architectural Evolution</th>
+<th scope="col">Lookahead and Algorithmic Delay</th>
+<th scope="col">Engineering Role and Highlights</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DeepFilterNet 1</strong> (<code>arXiv:2110.05588</code>)</td>
+<td>Introduced two-stage <code>ERB + low-band complex DF</code> with dual separate decoders</td>
+<td><code>40 ms</code> (<code>20 ms</code> window + <code>2</code>-frame lookahead)</td>
+<td>Proved <code>48 kHz</code> full-band real-time execution on a single desktop CPU core</td>
+</tr>
+<tr>
+<td><strong>DeepFilterNet 2</strong> (<code>arXiv:2205.05474</code>)</td>
+<td>Unified shared encoder, trimmed GRU/conv channels, grouped linear layers</td>
+<td><code>20–40 ms</code> (configurable lookahead)</td>
+<td>Major speedup and RAM cut for Raspberry Pi and embedded edge targets</td>
+</tr>
+<tr>
+<td><strong>DeepFilterNet 3</strong> (<code>arXiv:2305.08227</code>)</td>
+<td>Upgraded multi-frame DF, multi-resolution perceptual loss, <code>atten_lim_db</code> cap</td>
+<td><code>20–40 ms</code> (<code>10 ms</code> hop)</td>
+<td>Cuts over-suppression and metallic ringing; strong Path-B workhorse</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pay special attention to DeepFilterNet 3's <code>atten_lim_db</code> knob (e.g., capping maximum noise reduction at <code>12 dB</code> or <code>18 dB</code>): leaving a gentle, natural noise bed prevents harsh <code>-60 dB</code> vacuum gating that clips trailing syllables and shocks downstream classifiers.</p>
+<h3 id="sec-3-2-3">3.2.3 Ultra-Light Edge Causal Enhancement (GTCRN) and Three Generations of Neural AEC</h3>
+<p>On smartphones, earbuds, and microphone-array DSPs, even DeepFilterNet2's millions of parameters can exceed memory budgets. <strong>GTCRN</strong> (Grouped Temporal Convolutional Recurrent Network, Rong et al., ICASSP 2024) pushes ultra-light causal enhancement to an extreme. Combining subband extraction, <strong>Grouped Temporal Convolutions (GTConv)</strong>, and Dual-Path Grouped RNNs (DPGRNN) across frequency and time, it delivers strictly causal <code>16 kHz</code> enhancement in under <strong><code>50 K</code></strong> parameters (<code>~33 M MACs/s</code>)—ideal for Path-B preprocessing right ahead of edge KWS and VAD.</p>
+<p>Yet no single-channel denoiser knows what the device's own loudspeaker is playing; it faithfully treats loudspeaker speech echo as "clean human voice." Removing echo requires feeding the far-end playback reference $X_{\mathrm{far}}[k,\ell]$ explicitly into an <strong>Acoustic Echo Cancellation (AEC)</strong> module.</p>
+<p>Classical linear AEC (such as Partitioned Block Frequency-Domain Adaptive Filtering, PBFDAF; see <code>codes/kernels/g26_pbfdaf_aec_dtd.py</code>) cancels most direct and early-reflection echo linearly, yet amplifier clipping, plastic enclosure resonance, and speaker nonlinearities still leave <code>-15</code> to <code>-10 dB</code> of residual echo. Production front-ends therefore pair <strong>linear AEC + neural residual suppression</strong> or <strong>end-to-end aligned neural AEC</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Neural AEC Lineage / Core Alignment and Modeling Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">Neural AEC Lineage</th>
+<th scope="col">Core Alignment and Modeling Mechanism</th>
+<th scope="col">Key Pain Point Solved</th>
+<th scope="col">Engineering Operating Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DTLN-aec</strong> (<code>arXiv:2010.14337</code>)</td>
+<td>Dual-signal transform two-core LSTM: Core 1 masks STFT magnitude with reference; Core 2 refines waveform/phase in learned time space</td>
+<td>Compact two-stage skeleton clearing linear and nonlinear residual echo; easy quantization</td>
+<td>Lacks explicit large-delay alignment; degrades once reference lag drifts tens of ms</td>
+</tr>
+<tr>
+<td><strong>Align-CRUSE</strong> (Interspeech 2022)</td>
+<td>Embeds <strong>implicit attention delay alignment</strong> at the bottleneck of a causal U-Net (CRUSE) over mic and far-end features</td>
+<td>Drops external delay estimators; absorbs dynamic Bluetooth/driver buffer jitter</td>
+<td>Attention cost scales with max supported lag; bound search window carefully</td>
+</tr>
+<tr>
+<td><strong>Align-ULCNet</strong> (<code>arXiv:2410.13620</code>)</td>
+<td>Explicit frame-level cross-correlation delay alignment + ultra-low-complexity two-stage complex network (ULCNet)</td>
+<td>High ERLE and clean near-end double-talk preservation at tiny compute and footprint</td>
+<td>Sustained clock drift (<code>&gt;50 ppm</code>) still requires outer SRO resampling</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Real-Bench Auditory Diagnostics (<code>real_bench</code> group <code>rb_t8</code>, shared export gain <code>0.794476</code>)</strong>: Lower your playback volume and audition six verified front-end degradation clips under <code>assets/audio/real_bench/part1/</code>. Each clip is generated from public-domain human speech with controlled room acoustics, echo, and clock drift, exported under one locked gain so loudness never deceives your ear:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Audition Sample (Shared Gain 0.794476) / Duration)"><table>
+<thead>
+<tr>
+<th scope="col">Audition Sample (Shared Gain <code>0.794476</code>)</th>
+<th scope="col" style="text-align: right;">Duration</th>
+<th scope="col">Physical Degradation Condition and Listening Diagnostic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_01.ogg"><code>rb_t8_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_01.ogg" src="../assets/audio/real_bench/part1/rb_t8_01.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.20 s</code></td>
+<td><strong>Close-talk clean anchor</strong>: zero reverb, zero echo, crisp sibilants—baseline reference</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_02.ogg"><code>rb_t8_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_02.ogg" src="../assets/audio/real_bench/part1/rb_t8_02.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.55 s</code></td>
+<td><strong>Moderate meeting-room reverb</strong> (<code>RT60 = 0.50 s</code>, <code>DRR = +3 dB</code>): mild tail spread, clear intelligibility</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_03.ogg"><code>rb_t8_03.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_03.ogg" src="../assets/audio/real_bench/part1/rb_t8_03.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.75 s</code></td>
+<td><strong>Far-field heavy reverb</strong> (<code>RT60 = 1.10 s</code>, <code>DRR = -3 dB</code>): reflections overpower direct sound, blurring syllables</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_04.ogg"><code>rb_t8_04.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_04.ogg" src="../assets/audio/real_bench/part1/rb_t8_04.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.20 s</code></td>
+<td><strong>Double-talk uncancelled echo</strong> (<code>45 ms</code> far-end leak): overlapping voices trigger instant self-barge-in</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_05.ogg"><code>rb_t8_05.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_05.ogg" src="../assets/audio/real_bench/part1/rb_t8_05.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.20 s</code></td>
+<td><strong>Nonlinear residual echo</strong> (<code>-12 dB</code> residue): main echo gone, harsh nonlinear tail requires neural RES</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t8_06.ogg"><code>rb_t8_06.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_06.ogg" src="../assets/audio/real_bench/part1/rb_t8_06.ogg">Use the OGG audio link above to download.</audio></td>
+<td style="text-align: right;"><code>4.51 s</code></td>
+<td><strong><code>62.5 ppm</code> SRO clock-drift unlock</strong>: phase slip unlocks linear filter, making echo swell periodically</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures_en/fig150_concept_aec_loop_vap_heatmap.png" title="Open full-size figure"><img loading="lazy" alt="Figure 150: Acoustic echo cancellation feedback loop and future voice activity projection heatmap" src="../figures_en/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>Figure 150: Acoustic echo cancellation feedback loop and future voice activity projection heatmap</figcaption></figure>
+<p><em>The left half of <a class="fig-ref" href="#fig-150">Figure 150</a> maps the physical acoustic loop from loudspeaker through room impulse response back into the mic alongside linear/neural AEC cancellation; the right half previews continuous Voice Activity Projection (VAP) developed in Vol.3 Ch.18.</em></p>
+<p>Hearing <code>rb_t8_04</code> through <code>rb_t8_06</code> makes the pipeline order unmistakable: lock capture–playback clocks first (SRO), strip far-end echo via linear plus neural AEC second, and bifurcate immediately into Paths A and B third so downstream KWS and VAD never chase self-echo.</p>
+<hr />
+<h2 id="sec-3-3">3.3 Keyword Spotting (KWS) and the 0.5 s Pre-Roll Ring-Buffer Handoff</h2>
+<p>On smart speakers, car cabins, earbuds, and standby phones, microphones listen 24/7, yet keeping a cloud LLM open continuously wastes battery, bandwidth, and privacy. Devices therefore run an ultra-low-power on-device watchdog—<strong>Keyword Spotting (KWS)</strong>—that listens locally for a wake phrase (such as <em>"Hey Assistant"</em>) and wakes the full voice stack only upon detection.</p>
+<h3 id="sec-3-3-1">3.3.1 DET Trade-Offs and False Alarms per Hour (<code>FA/h</code>) Accounting</h3>
+<p>Reporting plain classification accuracy for KWS is a rookie trap. Across 24 hours of real living-room audio, nobody says the wake word more than <code>99.9%</code> of the time—an all-negative dummy model scores over <code>99.9%</code> accuracy. Production KWS instead evaluates <strong>Detection Error Trade-off (DET) curves</strong>, plotting <strong>False Reject Rate (<code>FRR</code>)</strong> against <strong>False Alarms per Hour (<code>FA/h</code>)</strong> or frame-level False Alarm Rate (<code>FAR</code>):</p>
+<p id="eq-3-7" class="equation-anchor">$$
+\mathrm{FRR}(\tau) = \frac{N_{\mathrm{FN}}(\tau)}{N_{\mathrm{pos}}}, \qquad
+\mathrm{FAR}(\tau) = \frac{N_{\mathrm{FP}}(\tau)}{N_{\mathrm{neg}}}, \qquad
+\mathrm{FA/h}(\tau) = \frac{N_{\mathrm{FP,event}}(\tau)}{T_{\mathrm{hours}}}
+\tag{3-7}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $\tau \in (0, 1)$ is the wake-word confidence threshold; $N_{\mathrm{pos}}$ is ground-truth wake-word occurrences and $N_{\mathrm{FN}}(\tau)$ is missed detections; $N_{\mathrm{neg}}$ is negative test windows; and $N_{\mathrm{FP,event}}(\tau)$ counts distinct false-wake events after cooldown debouncing (merging triggers within <code>1–2 s</code>) over $T_{\mathrm{hours}}$ hours of negative audio.</p>
+<p><strong>15-Second Baseline Check</strong>: A <code>100 Hz</code> streaming KWS (<code>10 ms</code> hop) makes $3{,}600 \times 100 = \mathbf{360{,}000}$ frame decisions every hour. Even a seemingly tiny <code>0.01%</code> ($10^{-4}$) frame-level FAR would fire $360{,}000 \times 10^{-4} = \mathbf{36}$ false wakes per hour without smoothing and cooldown—lighting up the speaker every two minutes overnight! Consumer hardware typically targets <strong><code>&lt;= 0.05–0.1 FA/h</code></strong> (at most one false wake every 10–20 hours) at <code>2%–5%</code> <code>FRR</code>, backed by cloud second-pass verification to drive user-visible false triggers near zero.</p>
+</blockquote>
+<h3 id="sec-3-3-2">3.3.2 Four Lightweight On-Device KWS Architectures and a Commercial Reference</h3>
+<p>Always-on KWS runs on tens-of-MHz MCUs, DSPs, or efficiency cores inside tens to hundreds of <code>KiB</code> of SRAM. Architectural design revolves around maximizing frequency formant discrimination and temporal context per MAC, yielding four open lineages plus one commercial baseline:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (System Lineage / Core Backbone and Efficiency Trick)"><table>
+<thead>
+<tr>
+<th scope="col">System Lineage</th>
+<th scope="col">Core Backbone and Efficiency Trick</th>
+<th scope="col">Params / Compute</th>
+<th scope="col">Strengths and Typical Use Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BC-ResNet</strong> (Kim et al., Interspeech 2021)</td>
+<td><strong>Broadcasted Residual Blocks</strong>: 2D frequency depthwise conv → average across frequency to 1D time conv → broadcast back to 2D residual</td>
+<td><code>9 K–320 K</code> params; huge 2D MAC reduction</td>
+<td>Pareto-optimal accuracy vs. compute on Speech Commands and noise</td>
+</tr>
+<tr>
+<td><strong>MatchboxNet</strong> (Majumdar &amp; Ginsburg, Interspeech 2020)</td>
+<td>Stacked 1D Time-Channel Separable Convolutions (TCSConv), streamlined from QuartzNet</td>
+<td><code>77 K–140 K</code> params; pure 1D ops for NPU/DSP</td>
+<td>Regular ops with zero tensor reshaping; clean TensorRT / TFLite Micro export</td>
+</tr>
+<tr>
+<td><strong>WeKws</strong> (Wang et al., 2022)</td>
+<td>Streaming <strong>DFSMN / MDTC</strong> backbone + <strong>Max-Pooling loss</strong> backpropagating positive gradients only at peak wake-word frame</td>
+<td><code>&lt; 300 K</code> params; native frame-by-frame low latency</td>
+<td>Eliminates forced frame alignment; locks cleanly onto wake-word trailing syllable</td>
+</tr>
+<tr>
+<td><strong>openWakeWord</strong> (Open-source toolkit)</td>
+<td>Frozen shared speech-embedding backbone + tiny custom FC/RNN head per wake word, cold-started via TTS data</td>
+<td>Tens of thousands of params per head; multi-word sharing</td>
+<td>Ideal for open-source smart home and rapid user-defined wake phrases</td>
+</tr>
+<tr>
+<td><strong>Porcupine</strong> (Picovoice, commercial closed reference)</td>
+<td>Proprietary ultra-light on-device engine with multilingual custom wake-word compilation (weights closed; reference baseline only)</td>
+<td>Vendor-rated real-time low-RAM on Cortex-M MCUs</td>
+<td>Cross-platform offline commercial KWS; requires commercial license</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two architectural insights separate top performers. First, <strong>BC-ResNet's 2D-to-1D broadcast folding</strong>: on a <code>(C, F, T)</code> Mel tensor, full 2D temporal depthwise convolution costs $O(C \cdot F \cdot T \cdot k_t)$. BC-ResNet runs lightweight local 2D conv along frequency, pools along frequency into <code>(C, 1, T)</code>, runs wide-receptive-field 1D temporal conv once, and broadcasts back to <code>(C, F, T)</code>—cutting temporal compute roughly $F$-fold. Second, <strong>WeKws's Max-Pooling loss</strong> computes binary cross-entropy solely on the peak score $p_{\max} = \max_{t \in \mathcal{W}} p_t$ inside each wake-word span $\mathcal{W}$, letting the model self-align onto the distinct trailing syllable without brittle forced alignments while cutting mid-phrase false triggers.</p>
+<p>Audition negative sample <a href="../assets/audio/real_bench/part1/rb_t8_07.ogg"><code>rb_t8_07.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_07.ogg" src="../assets/audio/real_bench/part1/rb_t8_07.ogg">Use the OGG audio link above to download.</audio> (<code>4.13 s</code>, everyday speech with confusable near-homophones in <code>+8 dB</code> cafe babble, same shared gain) to hear why KWS training sets must heavily weight confusable hard negatives and background chatter rather than plain white noise.</p>
+<h3 id="sec-3-3-3">3.3.3 The 0.5 s Pre-Roll Ring Buffer and One-Shot Seamless Handoff Contract</h3>
+<p>Real users rarely pause for a chime after saying a wake word; they speak <strong>one-shot commands</strong> seamlessly, like <em>"Hey Assistant will it rain in Beijing tomorrow?"</em> Here lurks a classic timing bug: smoothing and debounce push physical wake detection $t_{\mathrm{trig}}$ roughly <code>120–250 ms</code> <em>past</em> the actual end of the wake word—by then, the user has already spoken <em>"will it"</em>! Opening the upstream stream only at $t_{\mathrm{trig}}$ truncates the command into <em>"...rain in Beijing tomorrow?"</em></p>
+<p>The standard engineering primitive fixing both one-shot clipping and cloud second-pass verification is a fixed-size <strong>Pre-Roll Ring Buffer</strong> fed continuously by the capture thread with zero dynamic allocation. Once KWS fires at $t_{\mathrm{trig}}$, the device atomically rewinds its read pointer to flush the wake word plus a <strong><code>0.5 s</code> leading pre-roll</strong>, seamlessly followed by live audio:</p>
+<p id="eq-3-8" class="equation-anchor">$$
+B_{\mathrm{ring}} = \left(T_{\mathrm{pre}} + T_{\mathrm{kw}} + T_{\mathrm{la,kws}}\right) \cdot f_s \cdot b_{\mathrm{sample}}, \qquad
+n_{\mathrm{send,0}} = \left(n_{\mathrm{trig}} - \left\lfloor (T_{\mathrm{pre}} + T_{\mathrm{kw}})\, f_s \right\rfloor\right) \bmod N_{\mathrm{cap}}
+\tag{3-8}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $T_{\mathrm{pre}}$ is leading context duration (<code>0.5 s</code> standard, giving acoustic onset breathing room and noise context for cloud re-verification), $T_{\mathrm{kw}}$ is max wake-word duration (<code>~1.0 s</code>), and $T_{\mathrm{la,kws}}$ is KWS confirmation lag (<code>0.15–0.25 s</code>). Sample rate is $f_s$ (<code>16,000 Hz</code>), bytes per sample is $b_{\mathrm{sample}}$ (<code>2 B</code> for 16-bit PCM), $N_{\mathrm{cap}}$ is ring capacity in samples, and $n_{\mathrm{send,0}}$ is the handoff read pointer.</p>
+<p><strong>15-Second SRAM Budget</strong>: At <code>16 kHz / 16-bit</code> mono, the <code>0.5 s</code> pre-roll itself costs only $0.5 \times 16{,}000 \times 2 = \mathbf{16{,}000\ B \approx 15.63\ KiB}$. Including a <code>1.0 s</code> wake word and <code>0.25 s</code> lag (<code>1.75 s</code> total), the entire ring buffer occupies just $1.75 \times 32{,}000 = 56{,}000\ B \approx \mathbf{54.69\ KiB}$—fitting effortlessly inside embedded SRAM. Watch two handoff details: buffer <strong>Path A (post-AEC clean near-end)</strong> rather than heavily denoised Path B so KWS artifacts never reach the cloud omni backbone, and tag replayed packets with timestamp offsets so the server performs a <code>100–200 ms</code> <strong>burst catch-up</strong> to live time without adding permanent latency.</p>
+</blockquote>
+<hr />
+<figure id="fig-svg_ch10_browser_aec_pitfalls" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" title="Open full-size figure"><img alt="Figure 3-SVG-AEC: On-device browser and Bluetooth AEC reference alignment and capture-playback timing pitfalls" src="../figures_en/svg/svg_ch10_browser_aec_pitfalls.svg" /></a><figcaption>Figure 3-SVG-AEC: On-device browser and Bluetooth AEC reference alignment and capture-playback timing pitfalls</figcaption></figure>
+<p><em>Figure 3-SVG-AEC summarizes reference-signal offset, disabled hardware AEC, and Bluetooth HFP narrowband fallback traps—always run physical loopback verification on target capture drivers before shipping wake-word and pre-roll handoffs.</em></p>
+<h2 id="sec-3-4">3.4 Multi-Tier Acoustic VAD, the G07 Four-State Schmitt Hysteresis FSM, and Semantic Endpointing</h2>
+<p>Once a channel wakes or joins a call, the system faces its highest-frequency decision: <strong>has the user started speaking, and have they finished?</strong> Endpointing is the #1 latency and UX bottleneck in cascaded voice agents—cut too early and the assistant rudely interrupts mid-breath; wait too long and every crisp command stalls for over a second.</p>
+<h3 id="sec-3-4-1">3.4.1 From Energy "Clap-Switches" to Neural Human-Speech Gatekeepers</h3>
+<p>Legacy telecom detectors (classic WebRTC GMM-VAD and energy/zero-crossing thresholds) behave like hallway <strong>sound-activated clap switches</strong>: whenever short-time energy spikes above the noise floor, the light turns on. That works in a quiet booth, yet fails immediately in real offices and homes: mechanical keyboards, ceramic mugs, coughs, and claps carry huge energy and trigger false speech segments—causing ASR models like Whisper to hallucinate phrases such as <em>"Thanks for watching!"</em> over pure noise—while soft voiceless fricatives and trailing syllables fall below threshold and get clipped off.</p>
+<p>Modern <strong>Neural Acoustic VAD</strong> replaces raw loudness with speech-specific structure: lightweight time–frequency conv/recurrent nets inspect harmonic pitch combs, formant tracks, and syllabic modulation to emit calibrated frame-level human-speech posteriors $p_t = P(\text{human speech} \mid \mathbf{x}_{1:t}) \in [0, 1]$. Audition two matched <code>rb_t8</code> samples side by side:</p>
+<ul>
+<li><a href="../assets/audio/real_bench/part1/rb_t8_08.ogg"><code>rb_t8_08.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_08.ogg" src="../assets/audio/real_bench/part1/rb_t8_08.ogg">Use the OGG audio link above to download.</audio> (<code>4.66 s</code>): clean speech with soft onsets/offsets and a <strong><code>250 ms</code> mid-utterance pause</strong>, testing whether the state machine preserves weak edges and bridges brief breaths;</li>
+<li><a href="../assets/audio/real_bench/part1/rb_t8_09.ogg"><code>rb_t8_09.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_09.ogg" src="../assets/audio/real_bench/part1/rb_t8_09.ogg">Use the OGG audio link above to download.</audio> (<code>4.51 s</code>): <strong>keyboard typing, coughs, and handclaps</strong>—high-energy non-speech transients that trip energy VADs completely while a neural gatekeeper must stay silent.</li>
+</ul>
+<h3 id="sec-3-4-2">3.4.2 Four Production Acoustic VADs and Open-Source License Audit</h3>
+<p>Four open-weight acoustic VADs dominate production deployments, each with distinct backbone trade-offs, stride granularity, and legal boundaries. Always verify upstream licenses before selection—specifically, <strong><code>TEN-VAD</code> is NOT under a standard OSI open-source license, but under <code>Apache-2.0 + Additional Restrictions</code> (<code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and competition with Agora)</strong>, requiring formal legal clearance prior to commercial deployment rather than being treated as plain <code>Apache-2.0</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Production Acoustic VAD / Core Backbone and Output Classes)"><table>
+<thead>
+<tr>
+<th scope="col">Production Acoustic VAD</th>
+<th scope="col">Core Backbone and Output Classes</th>
+<th scope="col">Stride / Typical Latency</th>
+<th scope="col">License and Compliance Boundary</th>
+<th scope="col">Key Strengths and Trade-Offs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Silero-VAD</strong></td>
+<td>STFT + Conv/LSTM (<code>~2 MiB</code> ONNX/JIT, tiny single-core CPU load)</td>
+<td><code>32 ms</code> (<code>512</code> samples @ <code>16 kHz</code>)</td>
+<td><strong><code>MIT</code></strong> (commercially permissive)</td>
+<td>Maturest ecosystem and plug-and-play ease; coarser boundary tightness in fast barge-in or harsh non-stationary noise</td>
+</tr>
+<tr>
+<td><strong>TEN-VAD</strong></td>
+<td>Ultra-light low-latency time–frequency neural detector built for live full-duplex</td>
+<td><code>10 ms</code> / <code>16 ms</code> fine stride</td>
+<td><strong><code>Apache-2.0 + Additional Restrictions</code></strong> (<code>L08</code> non-OSI: prohibits terminal/edge-device deployment and competition with Agora)*</td>
+<td>Razor-tight onset/offset boundaries and rapid barge-in; requires strict <code>L08</code> Non-OSI legal review and isolation</td>
+</tr>
+<tr>
+<td><strong>FireRedVAD</strong> (<code>arXiv:2603.10420</code>)</td>
+<td>Lightweight <strong>DFSMN</strong> (<code>~0.6 M</code> params), streaming VAD + <strong>mVAD 3-class (speech / singing / music-noise)</strong></td>
+<td><code>10 ms</code> hop, <code>~160 ms</code> typical endpoint wait</td>
+<td><code>Apache-2.0</code> (per repo notice)</td>
+<td>3-class mVAD eliminates false wakes from in-car radio and background singing; unified streaming/offline API</td>
+</tr>
+<tr>
+<td><strong>FSMN-VAD</strong> (Deep-FSMN 2018 / FunASR 2023)</td>
+<td>Feedforward Sequential Memory Network replacing RNN recurrence with finite memory blocks</td>
+<td><code>10 ms</code> hop, bounded lookahead</td>
+<td><code>MIT</code> (FunASR repo)</td>
+<td>Zero recurrence gives very high throughput and rock-solid long Mandarin segmentation; coarser micro-segment edges in severe noise</td>
+</tr>
+</tbody>
+</table></div>
+<p>*Compliance red line: <code>TEN-VAD</code>'s upstream repository attaches <code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and competition with Agora onto <code>Apache-2.0</code>, making it <strong><code>Apache-2.0 + Additional Restrictions</code> (<code>L08</code> Non-OSI)</strong>. Never abbreviate or treat it as plain <code>Apache-2.0</code>.</p>
+<p>When benchmarking acoustic VADs, watch one often-missed confounder: <strong>window length and hop-grid ($H$) alignment</strong>. Kumar et al.'s noise benchmark (<code>arXiv:2610.14607</code>) mixes LibriSpeech speech with 9 noise categories from <code>-5 dB</code> to <code>+20 dB</code> and maps sample-exact forced-alignment ground truth onto a shared hop grid $H$ to compute <code>AUC</code>, <code>AP</code>, and <code>F1@0.5</code>. Inspect the original benchmark pipeline online at <a href="../figures/papers/tier2/PF-56.png">PF-56: Window-Size VAD Noise Benchmark Pipeline (arXiv:2610.14607 Fig. 1, Tier-2 link)</a>. Comparing <code>10 ms</code> and <code>32 ms</code> models on mismatched label grids skews F1 systematically; fair benchmarks must evaluate all detectors against one identical sample-level reference grid.</p>
+<h3 id="sec-3-4-3">3.4.3 The <code>G07</code> Four-State Schmitt Hysteresis FSM and 12-Frame Hand Trace</h3>
+<p>Can you simply threshold neural probabilities with <code>if p_t &gt;= 0.5: speech</code>? No. During fricatives, coarticulation, and breaths, $p_t$ jitters rapidly across <code>0.40–0.55</code>; a single threshold chops one sentence into seven fragments (<strong>chatter</strong>) while clipping weak consonant onsets.</p>
+<p>Production pipelines eliminate chatter using an electronic <strong>Schmitt Trigger dual-threshold hysteresis</strong> inside an explicit <strong>four-state finite state machine (4-State FSM)</strong>: <code>SILENCE</code>, <code>MAYBE_SPEECH</code>, <code>SPEECH</code>, and <code>HANGOVER</code>. A high onset threshold $\theta_{\mathrm{on}}$ and lower release threshold $\theta_{\mathrm{off}}$ ($\theta_{\mathrm{off}} \lt  \theta_{\mathrm{on}}$) carve out a hysteresis deadband of width $\theta_{\mathrm{on}} - \theta_{\mathrm{off}}$:</p>
+<p id="eq-3-9" class="equation-anchor">$$
+S_t =
+\begin{cases}
+\mathrm{SPEECH}, & S_{t-1} \in \{\mathrm{SILENCE},\, \mathrm{MAYBE}\} \;\land\; p_t \ge \theta_{\mathrm{on}} \;\land\; c_{\mathrm{sp}} + 1 \ge N_{\mathrm{sp}}, \\
+\mathrm{MAYBE}, & S_{t-1} \in \{\mathrm{SILENCE},\, \mathrm{MAYBE}\} \;\land\; p_t \ge \theta_{\mathrm{on}} \;\land\; c_{\mathrm{sp}} + 1 \lt  N_{\mathrm{sp}}, \\
+\mathrm{SILENCE}, & S_{t-1} = \mathrm{MAYBE} \;\land\; p_t \lt  \theta_{\mathrm{on}}, \\
+\mathrm{SPEECH}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \ge \theta_{\mathrm{off}}, \\
+\mathrm{SILENCE}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \lt  \theta_{\mathrm{off}} \;\land\; c_{\mathrm{sil}} + 1 \ge N_{\mathrm{sil}}, \\
+\mathrm{HANGOVER}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \lt  \theta_{\mathrm{off}} \;\land\; c_{\mathrm{sil}} + 1 \lt  N_{\mathrm{sil}}
+\end{cases}
+\tag{3-9}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $S_t$ is the state after frame $t$ ($\mathrm{MAYBE}$ abbreviates <code>MAYBE_SPEECH</code>); $p_t \in [0, 1]$ is frame speech probability; $\theta_{\mathrm{on}}$ gates onset entry/confirmation while $\theta_{\mathrm{off}}$ sustains active speech or recovers from hangover; $c_{\mathrm{sp}}$ and $c_{\mathrm{sil}}$ count consecutive active and silent frames; $N_{\mathrm{sp}}$ (<code>min_speech_frames</code>) rejects brief impulsive clicks; and $N_{\mathrm{sil}}$ (<code>min_silence_frames</code>) bridges brief mid-sentence pauses before closing a turn.</p>
+</blockquote>
+<p>Once <code>HANGOVER</code> accumulates $N_{\mathrm{sil}}$ low frames, the FSM closes raw speech span $[s_{\mathrm{onset}},\, t_{\mathrm{last}} + 1)$—rewinding the end strictly to the <strong>last active frame</strong> $t_{\mathrm{last}}$ rather than including trailing silence. Every raw span then receives symmetric padding $N_{\mathrm{pad}}$ (<code>pad_frames</code>) with adjacent/overlapping spans merged to protect quiet plosive attacks and trailing breaths:</p>
+<p id="eq-3-10" class="equation-anchor">$$
+[\tilde{s}_m,\, \tilde{e}_m) = \left[\max(0,\, s_m - N_{\mathrm{pad}}),\; \min(T,\, e_m + N_{\mathrm{pad}})\right), \qquad
+[\tilde{s}_{m-1},\, \tilde{e}_{m-1}) \cup [\tilde{s}_m,\, \tilde{e}_m) \;\text{if}\; \tilde{s}_m \le \tilde{e}_{m-1}
+\tag{3-10}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $[s_m, e_m)$ is the $m$-th raw half-open speech span, and $[\tilde{s}_m, \tilde{e}_m)$ is the padded output clamped to $[0, T]$; whenever $\tilde{s}_m \le \tilde{e}_{m-1}$, consecutive spans merge into $[\tilde{s}_{m-1},\, \max(\tilde{e}_{m-1},\, \tilde{e}_m))$.</p>
+</blockquote>
+<figure id="fig-159" class="book-figure"><a class="figure-original" href="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" title="Open full-size figure"><img loading="lazy" alt="Figure 159: Single-threshold VAD chatter vs. Schmitt hysteresis hangover and empty feasible latency region" src="../figures_en/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>Figure 159: Single-threshold VAD chatter vs. Schmitt hysteresis hangover and empty feasible latency region</figcaption></figure>
+<p><em>The left panel of <a class="fig-ref" href="#fig-159">Figure 159</a> contrasts single-threshold fragmentation against smooth Schmitt hysteresis protection; the right panel shows the acoustic ceiling—protecting a <code>400 ms</code> mid-sentence thinking pause while staying under a <code>500 ms</code> response budget leaves an empty feasible region for pure acoustic timers, driving the move to semantic endpointing.</em></p>
+<p><strong>Exact 12-Frame Hand Trace (matches <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a>)</strong>: Set $\theta_{\mathrm{on}} = 0.50$, $\theta_{\mathrm{off}} = 0.35$, $N_{\mathrm{sp}} = 2$, $N_{\mathrm{sil}} = 2$, and $N_{\mathrm{pad}} = 1$, and trace <code>p = [0.10, 0.72, 0.12, 0.65, 0.78, 0.42, 0.20, 0.68, 0.55, 0.15, 0.10, 0.08]</code>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (Frame / Prob)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Frame $t$</th>
+<th scope="col" style="text-align: right;">Prob $p_t$</th>
+<th scope="col">Threshold Check</th>
+<th scope="col">New State $S_t$</th>
+<th scope="col">Counters and Segment Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>0.10</code></td>
+<td>$\lt  0.50$</td>
+<td><code>SILENCE</code></td>
+<td>Initial silence</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>0.72</code></td>
+<td>$\ge 0.50$</td>
+<td><code>MAYBE_SPEECH</code></td>
+<td>Transient spike enters trial: <code>onset=1, sp=1 &lt; 2</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>0.12</code></td>
+<td>$\lt  0.50$</td>
+<td><code>SILENCE</code></td>
+<td><strong>1-frame click rejected</strong>; reset <code>onset</code>, <code>sp=0</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>0.65</code></td>
+<td>$\ge 0.50$</td>
+<td><code>MAYBE_SPEECH</code></td>
+<td>True speech onset: <code>onset=3, sp=1</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;"><code>0.78</code></td>
+<td>$\ge 0.50$</td>
+<td><code>SPEECH</code></td>
+<td><code>sp=2 &gt;= 2</code> confirmed; <code>last_active=4</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>5</code></td>
+<td style="text-align: right;"><code>0.42</code></td>
+<td>$\in [0.35, 0.50)$</td>
+<td><code>SPEECH</code></td>
+<td><strong>Inside deadband ($\ge \theta_{\mathrm{off}}$): weak syllable kept</strong>, <code>last_active=5</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>6</code></td>
+<td style="text-align: right;"><code>0.20</code></td>
+<td>$\lt  0.35$</td>
+<td><code>HANGOVER</code></td>
+<td>Short mid-sentence pause: <code>sil=1 &lt; 2</code> (hold turn)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>7</code></td>
+<td style="text-align: right;"><code>0.68</code></td>
+<td>$\ge 0.35$</td>
+<td><code>SPEECH</code></td>
+<td><strong>Seamless recovery from hangover</strong>; <code>sil=0</code>, <code>last_active=7</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>8</code></td>
+<td style="text-align: right;"><code>0.55</code></td>
+<td>$\ge 0.35$</td>
+<td><code>SPEECH</code></td>
+<td>Sustained speech; <code>last_active=8</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>9</code></td>
+<td style="text-align: right;"><code>0.15</code></td>
+<td>$\lt  0.35$</td>
+<td><code>HANGOVER</code></td>
+<td>Trailing silence starts: <code>sil=1 &lt; 2</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>10</code></td>
+<td style="text-align: right;"><code>0.10</code></td>
+<td>$\lt  0.35$</td>
+<td><code>SILENCE</code></td>
+<td><code>sil=2 &gt;= 2</code> closes raw span <strong><code>[3, 9)</code></strong> (<code>last_active+1=9</code>)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>11</code></td>
+<td style="text-align: right;"><code>0.08</code></td>
+<td>$\lt  0.50$</td>
+<td><code>SILENCE</code></td>
+<td>Remains silent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Applying <code>pad_frames = 1</code> to raw span <code>[3, 9)</code> outputs <strong><code>[(2, 10)]</code></strong>. Twelve frames exercise every safeguard: Frame 1's click is rejected, Frame 5's <code>0.42</code> weak syllable survives inside the hysteresis band, and Frame 6's pause bridges cleanly without splitting the utterance. Running <code>g07_vad_schmitt_fsm.py</code>'s built-in 32-frame <code>run_demo()</code> ($\theta_{\mathrm{on}}=0.50, \theta_{\mathrm{off}}=0.35, N_{\mathrm{sp}}=3, N_{\mathrm{sil}}=5, N_{\mathrm{pad}}=1$) likewise rejects two-frame impulse <code>[3, 4]</code>, preserves weak frames <code>[13, 14]</code>, bridges pause <code>[15, 17]</code>, and emits one raw span <code>[8, 22)</code> and padded span <code>[7, 23)</code> (<code>SILENCE=12, MAYBE_SPEECH=4, SPEECH=9, HANGOVER=7</code>).</p>
+<h3 id="sec-3-4-4">3.4.4 Three-Tier Endpoint Defense and Evolution to Semantic Turn Detection (<code>Smart-Turn v3</code> and <code>LiveKit Turn Detector</code>)</h3>
+<p>Even a perfectly tuned acoustic VAD hits one unbreakable physical ceiling: <strong>acoustic VAD measures only how long lips stayed closed, not whether the thought is finished</strong>. Suppose a user says: <em>"Book me a flight tomorrow afternoon to... (600 ms pause thinking of the airport) ...Shanghai Hongqiao."</em> Setting <code>min_silence_frames</code> to <code>300 ms</code> barges in rudely after <em>"to"</em>; stretching it to <code>1,200 ms</code> forces every crisp command (<em>"Turn on the AC"</em>) to stall awkwardly for <code>1.2 s</code>.</p>
+<p>Modern Voice Agents therefore deploy a <strong>three-tier acoustic–prosodic–semantic defense</strong> that flexes hangover duration dynamically at tiny compute cost:</p>
+<ul>
+<li><strong>Tier 1 · Acoustic VAD (<code>10–32 ms</code> cadence)</strong>: Silero-VAD, FireRedVAD, or FSMN-VAD acts as the millisecond sentinel, dropping silence, spotting speech onset and barge-in, and raising candidate pause triggers.</li>
+<li><strong>Tier 2 · End-to-End Acoustic–Prosodic Turn Classifier (<code>Smart-Turn v3</code>)</strong>: Once Tier 1 sees a brief pause (<code>150–200 ms</code>), without waiting for ASR text, a Whisper-Tiny-based classifier inspects the last few seconds of audio (<code>Smart-Turn v3</code> INT8 weights are only <code>~8 MiB</code>, FP32 <code>~32 MiB</code>, running in ~10+ ms on CPU across multiple languages). Falling pitch closure versus flat/rising suspense and trailing deceleration immediately yield acoustic completion probability $p_{\mathrm{turn}}^{\mathrm{ac}}$.</li>
+<li><strong>Tier 3 · Text–Semantic Turn Predictor (<code>LiveKit Turn Detector v1 → v1.1</code>)</strong>: In streaming ASR cascades or semi-cascades, a tiny causal LM reads the latest partial transcript (evolving from English-only <code>v1</code> to multilingual <code>v1.1</code> supporting Chinese and over ten languages) to score syntactic completion $p_{\mathrm{turn}}^{\mathrm{sem}}$. Incomplete fragments like <em>"Could you check..."</em> score near zero, stretching hangover from <code>300 ms</code> to <code>1,500 ms</code>; complete imperatives like <em>"Turn on the living room light"</em> fire immediately in <code>150–200 ms</code>.</li>
+</ul>
+<p>Combining both signals into a single dynamic hangover mapping gives code simultaneous control over both interruptions and snappiness:</p>
+<p id="eq-3-11" class="equation-anchor">$$
+T_{\mathrm{hang,dyn}} = T_{\mathrm{min}} + \left(1 - p_{\mathrm{eou}}\right)\,\left(T_{\mathrm{max}} - T_{\mathrm{min}}\right), \qquad
+p_{\mathrm{eou}} = w_{\mathrm{ac}}\, p_{\mathrm{turn}}^{\mathrm{ac}} + (1 - w_{\mathrm{ac}})\, p_{\mathrm{turn}}^{\mathrm{sem}}
+\tag{3-11}
+$$</p>
+<blockquote>
+<p><strong>Symbol quick guide</strong>: $p_{\mathrm{eou}} \in [0, 1]$ blends acoustic-prosodic completion $p_{\mathrm{turn}}^{\mathrm{ac}}$ and semantic completion $p_{\mathrm{turn}}^{\mathrm{sem}}$ via weight $w_{\mathrm{ac}} \in [0, 1]$ ($w_{\mathrm{ac}} = 1$ in audio-only setups); $T_{\mathrm{min}}$ and $T_{\mathrm{max}}$ bound allowed hangover (e.g., <code>160 ms</code> to <code>1,400 ms</code>). A crisp finished command ($p_{\mathrm{eou}} = 0.95$) commits in <code>222 ms</code>, while a mid-sentence stall ($p_{\mathrm{eou}} = 0.10$) patiently holds for <code>1,276 ms</code>.</p>
+</blockquote>
+<figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures_en/fig47_ch09_vad_vs_eot_roc.png" title="Open full-size figure"><img loading="lazy" alt="Figure 47: Acoustic silence-timer VAD versus prosodic and semantic end-of-turn ROC and latency trade-off curves" src="../figures_en/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>Figure 47: Acoustic silence-timer VAD versus prosodic and semantic end-of-turn ROC and latency trade-off curves</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-47">Figure 47</a> compares fixed acoustic timers against prosodic/semantic EOT prediction along the Pareto frontier: at equal premature-interruption rates, three-tier defense shaves hundreds of milliseconds off average turn latency, handing that budget straight back to LLM generation.</em></p>
+<p>In native full-duplex models, discrete turn-cutting evolves further into continuous dual-stream anticipation—predicting both speakers' upcoming activity while talking (as in Voice Activity Projection <code>VAP</code> <code>arXiv:2205.09812</code>, <code>TurnGPT</code> <code>arXiv:2010.10874</code>, and native dual-stream models). Full-duplex overlap classification, backchannel hold, and barge-in rollback are developed systematically in <strong>Vol.3 Ch.18</strong>.</p>
+<blockquote>
+<p><strong>Interactive Lab and 10-Second Audible Counterexample</strong>: Expand <strong>Lab 4</strong> below, drag the <code>VAD Silence Wait</code> slider, or click the <code>FireRedVAD (0.6M DFSMN · 160 ms)</code> preset to watch endpointing dominate cascaded latency. Then run <code>.venv/bin/python scripts/omni_lab.py toy 07</code> (<a href="../codes/toys/toy07_duplex_collision.py"><code>codes/toys/toy07_duplex_collision.py</code></a>) to hear naive energy VAD rudely ducking an assistant to <code>4%</code> volume on a polite <em>"mm-hmm"</em> backchannel versus multi-feature backchannel holding.</p>
+</blockquote>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;tab=vad_aec&amp;lang=en&lang=en" data-sim-title="Lab 4 · End-to-End Voice Latency Breakdown, VAD Endpointing, and Duplex Barge-In Lab">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Lab 4 Front-End Gating and Full-Duplex Latency Lab — VAD Wait, AEC Echo, and Cascade vs. Duplex Budgets
+      <span class="sim-embed-sub">Load on demand · Drag VAD silence wait, toggle the FireRedVAD preset and noisy-cafe mode, and quantify endpointing's share of Time-to-First-Audio</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Lab</button>
+      <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html?tab=vad_aec&amp;lang=en&lang=en" target="_blank" rel="noopener">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<hr />
+<h2 id="sec-3-5">3.5 Failure-Boundary Ledger, Front-End Selection Matrix, and Companion Exercises</h2>
+<h3 id="sec-3-5-1">3.5.1 Chapter Core Failure-Boundary Ledger</h3>
+<p>The table below summarizes falsifiable failure lines and remediation steps across all four front-end gates. Every statistics-driven front-end must pair dual-path isolation with explicit license screening.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Front-End Gate / One-Sentence Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Front-End Gate</th>
+<th scope="col">One-Sentence Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Diagnostics and Remediation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Oversubtraction and real masks</strong></td>
+<td>At $\alpha_{\mathrm{os}}=3.0, \beta_{\mathrm{fl}}=0$, noise kurtosis spikes to <code>150.36</code> with harsh musical noise; below <code>0 dB</code>, noisy phase caps quality</td>
+<td>Switch to DD-Wiener or complex deep filtering (DeepFilterNet3) with bounded <code>atten_lim_db</code></td>
+</tr>
+<tr>
+<td><strong>Blind single-path neural SE</strong></td>
+<td>Putting heavy denoising directly ahead of encoders causes <code>SE-ASR Mismatch</code> and blinds omni models to sirens and sighs</td>
+<td>Enforce <strong>Post-AEC Dual-Path Bifurcation</strong>: dry/mild Path A for encoders, heavy Path B for VAD/KWS</td>
+</tr>
+<tr>
+<td><strong>Linear AEC without SRO sync</strong></td>
+<td><code>62.5 ppm</code> clock drift unlocks linear adaptive filters within seconds to minutes, leaking periodic self-interrupting echo</td>
+<td>Compensate SRO upstream, then cascade neural residual echo suppression (Align-CRUSE / Align-ULCNet)</td>
+</tr>
+<tr>
+<td><strong>KWS handoff without pre-roll</strong></td>
+<td>Opening upstream audio only after <code>120–250 ms</code> wake lag clips the opening words of one-shot commands</td>
+<td>Maintain a <code>0.5 s</code> (<code>15.63 KiB</code>) to <code>1.75 s</code> (<code>54.69 KiB</code>) Path-A ring buffer with burst catch-up</td>
+</tr>
+<tr>
+<td><strong>Energy VAD and license oversight</strong></td>
+<td>Energy gates false-fire on keys/coughs and single thresholds shatter weak syllables; shipping <code>TEN-VAD</code> as plain <code>Apache-2.0</code> creates legal exposure</td>
+<td>Pair neural speech posteriors + 4-state Schmitt FSM + semantic EOT; audit <code>TEN-VAD</code>'s <strong><code>L08</code> non-OSI restrictions</strong> (explicitly prohibiting terminal/edge-device deployment and competition with Agora)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-3-5-2">3.5.2 Front-End Gating Selection Matrix Across Four Deployment Profiles</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Deployment Scenario / AEC and Dual-Path Setup)"><table>
+<thead>
+<tr>
+<th scope="col">Deployment Scenario</th>
+<th scope="col">AEC and Dual-Path Setup</th>
+<th scope="col">KWS and Pre-Roll Plan</th>
+<th scope="col">Acoustic and Semantic Endpoint Stack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Live Omni Voice Agent (Mobile / Web)</strong></td>
+<td>Linear AEC + Align-ULCNet or hardware AEC; dry Path A ($\eta_{\mathrm{wet}}=0$) to omni encoder</td>
+<td>Push-to-talk or optional edge WeKws + <code>0.5 s</code> Path-A pre-roll</td>
+<td>Silero-VAD / FireRedVAD (legal review before <code>TEN-VAD</code>) + Smart-Turn v3 + LiveKit Turn Detector v1.1</td>
+</tr>
+<tr>
+<td><strong>Smart Speaker / Car Cabin (Always-On Far-Field)</strong></td>
+<td>Mic-array beamforming (Vol.6) + SRO sync + neural AEC; A/B bifurcation</td>
+<td>Edge BC-ResNet / WeKws (<code>&lt;= 0.1 FA/h</code>) + <code>1.75 s</code> ring buffer + cloud re-verify</td>
+<td>Path B via DeepFilterNet3/GTCRN into FireRedVAD (mVAD rejects cabin music and singing)</td>
+</tr>
+<tr>
+<td><strong>Offline Meeting / Podcast Transcription</strong></td>
+<td>No live AEC needed (pre-recorded)</td>
+<td>No KWS needed</td>
+<td>Batch FSMN-VAD or FireRedVAD with 4-state hysteresis and symmetric padding</td>
+</tr>
+<tr>
+<td><strong>Ultra-Low-Power Wearable / MCU Commands</strong></td>
+<td>Single-core lightweight linear AEC or half-duplex switching</td>
+<td>MatchboxNet / BC-ResNet (<code>&lt; 100 K</code> params) + <code>55 KiB</code> static SRAM ring</td>
+<td>Ultra-light causal GTCRN (<code>&lt; 50 K</code> params) + tiny neural VAD + local fixed vocabulary</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Handoff to Vol.1 Ch.4</strong>: Past these four front-end gates, audio has shed loudspeaker echo and dead silence while keeping Path A's full acoustic fidelity intact, arriving cleanly at the encoder entrance as aligned <code>100 Hz</code> Mel frames. Next, <a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a> opens the "auditory cortex" of ASR and omni models: comparing <code>Conformer</code>, <code>Cache-Aware FastConformer</code>, <code>Zipformer</code>, and three generations of <code>AuT</code> dynamic-window encoders compressing <code>100 Hz</code> frames into <code>25 / 12.5 / 6.25 Hz</code> representations, and solving residual-stream norm calibration into Pre-RMSNorm LLMs.</p>
+</blockquote>
+<hr />
+<h3 id="h3-companion-chapter-exercises-e03-01-e">Companion Chapter Exercises (E03-01 – E03-06)</h3>
+<blockquote>
+<p>These six tiered exercises cover every core derivation and front-end engineering ledger in this chapter. Pure-NumPy reference code lives in <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> and <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a>; complete worked solutions appear in the Vol.7 standalone exercise workbook.</p>
+</blockquote>
+<ul>
+<li><a id="q-e03-01"></a><strong>E03-01 (Tier 1 · Wiener Gain and SNR Monotonicity)</strong>: Using <a class="eq-ref" href="#eq-3-3">Equation (3-3)</a>, $G(\xi) = \xi / (1 + \xi)$, hand-calculate gains and input dB values $10\log_{10}\xi$ ($\xi > 0$) at $\xi \in \{0, 0.25, 1, 3, 9\}$, explain why $\xi = 1$ (<code>0 dB</code>) attenuates amplitude to <code>0.5</code> rather than <code>0</code>, and verify with <code>g06_spectral_wiener_se.wiener_gain</code>.</li>
+<li><a id="q-e03-02"></a><strong>E03-02 (Tier 2 · Oversubtraction Musical-Noise Kurtosis vs. DD Smoothing)</strong>: Run <code>spectral_subtraction_enhance</code> and <code>wiener_enhance_signal</code> in <code>codes/kernels/g06_spectral_wiener_se.py</code> across $\alpha_{\mathrm{os}} \in \{1.0, 1.5, 2.5, 3.0\}$ at both $\beta_{\mathrm{fl}} = 0.0$ and $\beta_{\mathrm{fl}} = 0.02$. Record speech output SNR, noise floor-hit rate, and residual kurtosis, explaining via exponential tails why raising $\beta_{\mathrm{fl}}$ cuts kurtosis at the expense of noise-floor suppression depth.</li>
+<li><a id="q-e03-03"></a><strong>E03-03 (Tier 2 · Post-AEC Dual-Path Bifurcation and Wet-Mix Boundaries)</strong>: An automotive omni voice assistant handles command ASR, external ambulance siren alerts, and far-field wake-word detection concurrently. Sketch the post-AEC Path A/B signal graph, justify settings for Path A's $\eta_{\mathrm{wet}}$ and DeepFilterNet3's <code>atten_lim_db</code>, and design an offline controlled experiment capable of falsifying the claim that single-path heavy denoising is lossless.</li>
+<li><a id="q-e03-04"></a><strong>E03-04 (Tier 2 · Wake-Word <code>FA/h</code> and Pre-Roll Ring-Buffer Memory)</strong>: A <code>16 kHz / 16-bit</code> dual-channel smart speaker runs a <code>100 Hz</code> KWS limited to at most <code>2</code> false wakes over a <code>24</code>-hour living-room test, supporting up to a <code>1.2 s</code> wake word, <code>0.20 s</code> detection lag, and <code>0.5 s</code> pre-roll for one-shot commands. Calculate the <code>FA/h</code> ceiling, exact binary ring-buffer bytes (<code>KiB</code>) for mono and dual-channel capture, and explain why pre-roll must buffer Path A rather than Path B.</li>
+<li><a id="q-e03-05"></a><strong>E03-05 (Tier 2 · <code>G07</code> Four-State Schmitt FSM Trace)</strong>: On the 12-frame sequence <code>[0.10, 0.72, 0.12, 0.65, 0.78, 0.42, 0.20, 0.68, 0.55, 0.15, 0.10, 0.08]</code>, first verify output <code>[(2, 10)]</code> under $\theta_{\mathrm{on}}=0.50, \theta_{\mathrm{off}}=0.35, N_{\mathrm{sp}}=2, N_{\mathrm{sil}}=2, N_{\mathrm{pad}}=1$; then re-trace by hand in single-threshold mode ($\theta_{\mathrm{on}}=\theta_{\mathrm{off}}=0.50, N_{\mathrm{sp}}=1, N_{\mathrm{sil}}=1, N_{\mathrm{pad}}=0$), compare segment fragmentation, and check with <code>g07_vad_schmitt_fsm.schmitt_vad_fsm</code>.</li>
+<li><a id="q-e03-06"></a><strong>E03-06 (Tier 3 · Three-Tier Endpoint Budget and License Compliance Brief)</strong>: Using <a class="eq-ref" href="#eq-3-11">Equation (3-11)</a> with <code>10 ms</code> VAD stride, <code>T_min = 160 ms</code>, <code>T_max = 1,400 ms</code>, and <code>w_ac = 0.4</code>, compute dynamic hangover for a crisp command ($p_{\mathrm{turn}}^{\mathrm{ac}} = 0.90, p_{\mathrm{turn}}^{\mathrm{sem}} = 0.95$) versus a mid-sentence hesitation ($p_{\mathrm{turn}}^{\mathrm{ac}} = 0.25, p_{\mathrm{turn}}^{\mathrm{sem}} = 0.10$). Then draft a concise (&lt; 150-word) selection and license compliance brief covering Silero-VAD, TEN-VAD, FireRedVAD, and FSMN-VAD for a commercial startup.</li>
+</ul>
+<hr />
+<h2 id="h2-primary-sources-and-further-reading">Primary Sources and Further Reading</h2>
+<ol>
+<li><strong>Classical Enhancement and Processing Distortions</strong>: Boll, S. F. (1979), <em>Suppression of Acoustic Noise in Speech Using Spectral Subtraction</em>, IEEE TASSP; Ephraim, Y. &amp; Malah, D. (1984), <em>Speech Enhancement Using a Minimum Mean-Square Error Short-Time Spectral Amplitude Estimator</em>, IEEE TASSP; Iwamoto, K. et al. (2022), <em>How Bad Are Artifacts?: Analyzing the Impact of Speech Enhancement Errors on ASR</em> (<a href="https://arxiv.org/abs/2201.06685">arXiv:2201.06685</a>); Sato, H. et al. (2024), <em>Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance</em> (<a href="https://arxiv.org/abs/2404.14860">arXiv:2404.14860</a>).</li>
+<li><strong>Modern Neural Speech Enhancement and Lightweight Models</strong>: Schröter, H. et al. (2022), <em>DeepFilterNet</em> (<a href="https://arxiv.org/abs/2110.05588">arXiv:2110.05588</a>); Schröter, H. et al. (2022), <em>DeepFilterNet2</em> (<a href="https://arxiv.org/abs/2205.05474">arXiv:2205.05474</a>); Schröter, H. et al. (2023), <em>DeepFilterNet: Perceptually Motivated Real-Time Speech Enhancement</em> (<a href="https://arxiv.org/abs/2305.08227">arXiv:2305.08227</a>); Rong, X. et al. (2024), <em>GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources</em>, ICASSP 2024; <em>Ultra-Low Latency Speech Enhancement - A Comprehensive Study</em> (<a href="https://arxiv.org/abs/2409.10358">arXiv:2409.10358</a>). Multi-speaker separation references: MossFormer2 (<a href="https://arxiv.org/abs/2312.11825">arXiv:2312.11825</a>); TF-GridNet (<a href="https://arxiv.org/abs/2211.12433">arXiv:2211.12433</a>).</li>
+<li><strong>Neural Acoustic Echo Cancellation (AEC)</strong>: Cutler, R. et al. (2021), <em>ICASSP 2021 Acoustic Echo Cancellation Challenge</em> (<a href="https://arxiv.org/abs/2009.04972">arXiv:2009.04972</a>); Westhausen, N. L. &amp; Meyer, B. T. (2021), <em>Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network (DTLN-aec)</em> (<a href="https://arxiv.org/abs/2010.14337">arXiv:2010.14337</a>); Braun, S. et al. (2022), <em>Align-CRUSE: Neural Acoustic Echo Cancellation with Implicit Alignment</em>, Interspeech 2022; <em>Align-ULCNet</em> (<a href="https://arxiv.org/abs/2410.13620">arXiv:2410.13620</a>).</li>
+<li><strong>On-Device Keyword Spotting (KWS)</strong>: Majumdar, S. &amp; Ginsburg, B. (2020), <em>MatchboxNet: 1D Time-Channel Separable Convolutional Neural Network Architecture for Speech Commands Recognition</em>, Interspeech 2020; Kim, B. et al. (2021), <em>Broadcasted Residual Learning for Efficient Keyword Spotting (BC-ResNet)</em>, Interspeech 2021; Wang, J. et al. (2022), <em>WeKws: A Production-First Keyword Spotting Toolkit</em>; openWakeWord open-source project and Picovoice Porcupine official documentation.</li>
+<li><strong>Acoustic VAD and Semantic Turn Detection</strong>: Zhang, S. et al. (2018), <em>Deep-FSMN for Large Vocabulary Continuous Speech Recognition</em>, ICASSP 2018; Gao, Z. et al. (2023), <em>FunASR: A Fundamental End-to-End Speech Recognition Toolkit</em>, Interspeech 2023; Xu, K. et al. (2026), <em>FireRedASR2S</em> (<a href="https://arxiv.org/abs/2603.10420">arXiv:2603.10420</a>); Kumar, A. et al. (2026), <em>Window Size Matters: Benchmarking Voice Activity Detectors in Noise</em> (<a href="https://arxiv.org/abs/2610.14607">arXiv:2610.14607</a>); Ekstedt, E. &amp; Skantze, G. (2020/2022), <em>TurnGPT</em> (<a href="https://arxiv.org/abs/2010.10874">arXiv:2010.10874</a>) and <em>Voice Activity Projection (VAP)</em> (<a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a>); Silero-VAD, TEN-VAD, Smart-Turn v3, and LiveKit Turn Detector official repositories.</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="02_audio-io-physics-classical-features.html">← Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

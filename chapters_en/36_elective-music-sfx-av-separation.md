@@ -385,7 +385,7 @@ Long streaming synthesis faces a second hazard: Softmax normalization forces sil
 | V2A Foley Representative | Visual Sync and Fusion Mechanism | Physical Causality and Engineering Boundaries |
 |---|---|---|
 | **MMAudio** (`arXiv:2412.15322`, 1.0B) | MM-DiT OT-CFM + `8 FPS` CLIP + `25 FPS` Synchformer + `Scaled-RoPE` | Open-source timing benchmark, `<2 s` on H100; MIT code but non-commercial default weights |
-| **AudioX** (Multimodal Adaptive Fusion, MAF) | Unified Anything-to-Audio DiT fusing text, video, image, reference audio, and music | Supports cross-modal reference transfer; four-layer license contamination ([HB-06 L19](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)) requires clean VAE and data retraining for commercial use |
+| **AudioX** (Multimodal Adaptive Fusion, MAF) | Unified Anything-to-Audio DiT fusing text, video, image, reference audio, and music | Supports cross-modal reference transfer; four-layer license contamination ([HB-06 L19](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3-3)) requires clean VAE and data retraining for commercial use |
 | **ThinkSound** (`arXiv:2506.21448`, 1.3B) | MLLM chain-of-thought acoustic storyboard + interactive flow-matching DiT | Cuts dropped or swapped events in busy scenes; non-commercial research license |
 | **HunyuanVideo-Foley** (`arXiv:2508.16930`) | `48 kHz` DAC-VAE + hybrid DiT + SigLIP-2 + ATST-Frame `REPA` | Crisp full-band high-frequency detail; verify regional and MAU license terms before deployment |
 | **StemCue** (`arXiv:2612.17710`) | Frame-level active/silent stem control injected into V2A flow matching | Unlocks off-screen cues and precise multi-source start-stop editing |
@@ -571,7 +571,7 @@ When validating generative separators in production, pair four complementary rul
 | **Long-form song and mastering** | 4-minute full stereo songs | Open-loop `2.5 ms/bar` bias drifts `276 ms` by bar 96; `12.5 Hz` collides `37.5%` on `160 BPM` 32nd notes | Pair planning LM or score with chunked DiT; master to `-14 LUFS`, `-1 dBTP`, `<120 Hz` mono bass |
 | **V2A Foley and native JAVG** | Single-shot audiovisual synthesis | Unsigned `|DeSync|` misses `+80 ms` early audio; `54×` video tokens drown audio; anti-physics prompts bow to vision | Check signed ITU-R `[-125, +45] ms`; add `Scaled-RoPE`, $\lambda_a$, and Audio Sink |
 | **Meta SAM Audio separation** | Offline multimodal stem separation | `1 ms` shift zeros `250 Hz` SI-SDR; `Best-of-8` (`256 NFE`) misses real-time; $\rho\to 0$ collapses reranking | Route live `<50 ms` denoising to arrays/streaming SE; add Eq. `(36-19)`, SAJ, and human blind checks |
-| **Four-layer license hygiene** | Commercial deployment of open weights | MIT/Apache-2.0 code still fails commercial audit if bundling non-commercial VAE, style encoder, or BBC SFX data | Audit all four layers via [Ecosystem License Matrix](../site_en/ecosystem.html#tab-license) and [HB-06 L19](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) |
+| **Four-layer license hygiene** | Commercial deployment of open weights | MIT/Apache-2.0 code still fails commercial audit if bundling non-commercial VAE, style encoder, or BBC SFX data | Audit all four layers via [Ecosystem License Matrix](../site_en/ecosystem.html#tab-license) and [HB-06 L19](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md#sec-3-3) |
 
 <a name="sec-36-5-2"></a>
 

@@ -295,7 +295,131 @@
   }
   section.sim-module.mod-b { border-top-color: var(--ochre); }
   section.sim-module.mod-c { border-top-color: var(--ok); }
+  section.sim-module.mod-mel-rf { border-top-color: var(--lab-teal, var(--ok)); }
   section.sim-module[hidden] { display: none !important; }
+  /* Merged Sim-02 (Mel Filterbank & Causal Dilated Conv RF) styles */
+  #melFbCanvas { aspect-ratio: 840 / 260; }
+  #melTiltCanvas { aspect-ratio: 840 / 235; }
+  #rfTreeCanvas { aspect-ratio: 840 / 270; }
+  .subtab-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.75rem;
+    padding: 0.48rem 0.7rem;
+    margin: 0 0 0.85rem;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.45rem;
+  }
+  .subtab-btn[aria-selected="true"] {
+    background: var(--lab-teal, var(--ok));
+    border-color: var(--lab-teal, var(--ok));
+    color: var(--lab-on-accent);
+  }
+  .panel-view[hidden] { display: none !important; }
+  .mrf-control-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin: 0.5rem 0;
+  }
+  .mrf-layer-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    margin: 0.55rem 0;
+  }
+  .mrf-layer-row {
+    display: grid;
+    grid-template-columns: 3.2rem repeat(3, minmax(0, 1fr)) 2.3rem;
+    gap: 0.4rem;
+    align-items: center;
+    padding: 0.38rem 0.52rem;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.36rem;
+    font-size: 0.84rem;
+  }
+  .mrf-layer-idx {
+    font-family: var(--lab-font-mono);
+    font-weight: 720;
+    color: var(--lab-teal, var(--ok));
+  }
+  .mrf-layer-field {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    min-width: 0;
+  }
+  .mrf-layer-field label {
+    font-family: var(--lab-font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .mrf-layer-field input[type="number"],
+  select.lab-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 30px;
+    padding: 0.18rem 0.36rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    color: var(--ink);
+    font-family: var(--lab-font-mono);
+    font-size: 0.82rem;
+  }
+  .btn-del {
+    min-height: 30px;
+    padding: 0.14rem 0.36rem;
+    font-size: 0.8rem;
+    color: var(--lab-red, var(--b));
+    border-color: var(--lab-red-border, var(--b));
+    background: var(--lab-red-soft, var(--alert-bg));
+  }
+  .btn-del:hover:not(:disabled) {
+    background: var(--lab-red, var(--b));
+    color: var(--lab-on-accent);
+    border-color: var(--lab-red, var(--b));
+  }
+  .formula-pill {
+    display: inline-block;
+    font-family: var(--lab-font-mono);
+    font-size: 0.78rem;
+    padding: 0.14rem 0.48rem;
+    border-radius: 0.28rem;
+    background: var(--stone);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .mrf-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-bottom: 0.45rem;
+  }
+  .mod-mel-rf details {
+    margin-top: 0.72rem;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    padding: 0.56rem 0.85rem;
+    font-size: 0.86rem;
+  }
+  .mod-mel-rf summary {
+    cursor: pointer;
+    font-weight: 660;
+    color: var(--lab-teal, var(--ok));
+  }
+  @media (max-width: 720px) {
+    .mrf-control-grid { grid-template-columns: 1fr; }
+    .mrf-layer-row { grid-template-columns: 2.7rem repeat(3, minmax(0, 1fr)) 2.1rem; }
+  }
 
   .mod-head {
     display: flex;
@@ -654,10 +778,11 @@
 
   <div class="module-bar" id="moduleBar" role="region" aria-label="模块切换与全局工具" data-aria-zh="模块切换与全局工具" data-aria-en="Module Switcher and Global Tools">
     <div class="tab-group" id="tabGroup" role="tablist" aria-label="模拟器模块" data-aria-zh="模拟器模块" data-aria-en="Simulator Modules">
-      <button id="tabBtnAll" type="button" role="tab" aria-selected="true" class="is-active" data-tab="all" data-i18n="tabAll">三合一总览</button>
+      <button id="tabBtnAll" type="button" role="tab" aria-selected="true" class="is-active" data-tab="all" data-i18n="tabAll">四合一总览</button>
       <button id="tabBtnA" type="button" role="tab" aria-selected="false" data-tab="a" data-i18n="tabA">A · 采样混叠与真 FFT</button>
       <button id="tabBtnB" type="button" role="tab" aria-selected="false" data-tab="b" data-i18n="tabB">B · STFT 窗长权衡</button>
       <button id="tabBtnC" type="button" role="tab" aria-selected="false" data-tab="c" data-i18n="tabC">C · RoPE 复平面旋转</button>
+      <button id="tabBtnMelRf" type="button" role="tab" aria-selected="false" data-tab="mel_rf" aria-controls="modMelRf" data-i18n="tabMelRf">D · 梅尔滤波与卷积感受野</button>
     </div>
     <div class="bar-tools">
       <button id="embedLangBtn" type="button" class="btn-subtle" hidden>EN</button>
@@ -1012,6 +1137,330 @@
         <div id="diagC" class="diag-box" aria-live="polite"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ==================== MODULE D (MERGED SIM-02): MEL FILTERBANK & CAUSAL CONV RF ==================== -->
+  <section id="modMelRf" class="sim-module mod-mel-rf" aria-labelledby="modMelRf-h">
+    <div class="mod-head">
+      <div class="mod-head-main">
+        <h2 id="modMelRf-h"><span class="mod-tag" data-i18n="mrf_modTag">模块 D · 原 Sim-02</span><span data-i18n="mrf_modTitle">HTK vs Slaney 梅尔滤波器组与因果扩张卷积感受野实验室</span></h2>
+        <p class="sub" data-i18n="mrf_modSub">精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。</p>
+      </div>
+      <button id="resetMelRfBtn" type="button" class="btn-subtle" data-i18n="mrf_btnReset">复位模块 D</button>
+    </div>
+
+    <div class="subtab-bar" role="tablist" aria-label="前端子模块切换" data-aria-zh="前端子模块切换" data-aria-en="Front-end sub-module tabs" id="melRfSubtabBar">
+      <div class="tab-group">
+        <button type="button" role="tab" id="tab-mel" class="subtab-btn" aria-selected="true" aria-controls="panel-mel" data-i18n="mrf_tabMel">子页 1 · HTK vs Slaney 梅尔滤波器组</button>
+        <button type="button" role="tab" id="tab-rf" class="subtab-btn" aria-selected="false" aria-controls="panel-rf" data-i18n="mrf_tabRf">子页 2 · 因果扩张卷积感受野与步长</button>
+      </div>
+      <span class="formula-pill" data-i18n="mrf_tierMeta">ch02/core/{stft_mel,receptive_field}.py</span>
+    </div>
+
+    <!-- SUB-PANEL 1: HTK vs SLANEY MEL FILTERBANK -->
+    <div id="panel-mel" class="panel-view" role="tabpanel" aria-labelledby="tab-mel">
+      <div class="grid-two">
+        <div class="ctrl-card" style="margin:0">
+          <h3 id="mel-ctrl-h" data-i18n="mrf_melCtrlH">01 / 配置 STFT 与梅尔滤波器组参数</h3>
+          <div class="preset-bar" role="group" aria-label="梅尔预设" data-aria-zh="梅尔预设" data-aria-en="Mel filterbank presets">
+            <button type="button" class="preset-btn" data-mel-preset="whisper80" aria-pressed="true" data-i18n="mrf_mpWhisper80">标准 80-Mel (16 kHz / 512)</button>
+            <button type="button" class="preset-btn" data-mel-preset="qwen128" aria-pressed="false" data-i18n="mrf_mpQwen128">Whisper-v3 / AuT 128-Mel (400)</button>
+            <button type="button" class="preset-btn" data-mel-preset="classic40" aria-pressed="false" data-i18n="mrf_mpClassic40">经典 40-Mel (16 kHz / 400)</button>
+            <button type="button" class="preset-btn" data-mel-preset="wide24k" aria-pressed="false" data-i18n="mrf_mpWide24k">宽带 80-Mel (24 kHz / 1024)</button>
+          </div>
+
+          <div class="mrf-control-grid">
+            <div class="slider-block" style="margin:0">
+              <div class="slider-head">
+                <label for="srSelect" data-i18n="mrf_lblSr">采样率 f_s</label>
+                <output id="srOut">16000 Hz</output>
+              </div>
+              <select id="srSelect" class="lab-select">
+                <option value="8000">8000 Hz (Nyquist 4 kHz)</option>
+                <option value="16000" selected>16000 Hz (Nyquist 8 kHz)</option>
+                <option value="24000">24000 Hz (Nyquist 12 kHz)</option>
+                <option value="48000">48000 Hz (Nyquist 24 kHz)</option>
+              </select>
+            </div>
+            <div class="slider-block" style="margin:0">
+              <div class="slider-head">
+                <label for="nfftSelect" data-i18n="mrf_lblNfft">FFT 点数 N_fft</label>
+                <output id="nfftOut">512 (257 bins)</output>
+              </div>
+              <select id="nfftSelect" class="lab-select">
+                <option value="256">256 (129 bins)</option>
+                <option value="400">400 (201 bins)</option>
+                <option value="512" selected>512 (257 bins)</option>
+                <option value="1024">1024 (513 bins)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="nMelsRange" data-i18n="mrf_lblNMels">梅尔通道数 B_mel</label>
+              <output id="nMelsOut">80</output>
+            </div>
+            <input id="nMelsRange" type="range" min="16" max="128" step="4" value="80">
+            <p class="slider-hint" data-i18n="mrf_hintNMels">通道越多低频越密；若某窄低频三角未落入任何 FFT bin，将产生零响应死带（空滤波器）。</p>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="fMinRange" data-i18n="mrf_lblFMin">最低频率 f_min</label>
+              <output id="fMinOut">0 Hz</output>
+            </div>
+            <input id="fMinRange" type="range" min="0" max="500" step="20" value="0">
+          </div>
+
+          <label class="toggle">
+            <input id="areaNormToggle" type="checkbox" checked>
+            <span data-i18n="mrf_areaNormLbl">启用 Slaney 单位面积归一化 2 / (f_{m+2} − f_m)（librosa 默认；取消勾选可观察高频能量倾斜回归）</span>
+          </label>
+          <label class="toggle">
+            <input id="deadBandCeToggle" type="checkbox">
+            <span data-i18n="mrf_deadBandCeLbl">关键反例：小 FFT (256 点) + 高通道 (128 Mel) 触发低频 FFT 频点不足与空滤波器死带</span>
+          </label>
+        </div>
+
+        <div class="ctrl-card" style="margin:0">
+          <h3 id="mel-stat-h" data-i18n="mrf_melStatH">02 / 精确数值对照：1 kHz 锚点、白噪声倾斜比与死带检查</h3>
+          <div class="kpi-grid cols-4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kHtkTilt">HTK 白噪声高/低频比</p>
+              <p class="kpi-val" id="outHtkTilt">—</p>
+              <p class="kpi-sub" data-i18n="mrf_kHtkTiltSub">顶 1/4 带均值 ÷ 底 1/4</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kSlaTilt">Slaney 白噪声高/低频比</p>
+              <p class="kpi-val" id="outSlaTilt">—</p>
+              <p class="kpi-sub" id="outSlaTiltSub">单位面积归一化</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kBelow1k">1 kHz 以下中心数</p>
+              <p class="kpi-val" id="outBelow1k">—</p>
+              <p class="kpi-sub" data-i18n="mrf_kBelow1kSub">HTK vs Slaney 线性段</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kDead">空滤波器死带数</p>
+              <p class="kpi-val" id="outDead">—</p>
+              <p class="kpi-sub" data-i18n="mrf_kDeadSub">行和 = 0 的三角形</p>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-row">
+              <span data-i18n="mrf_mHtk1k">HTK(1000 Hz)</span>
+              <div class="meter"><span id="barHtk1k" style="width:35%"></span></div>
+              <output id="outHtk1k">999.99 Mel</output>
+            </div>
+            <p class="metric-gloss" id="glossMelScale"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-row">
+              <span data-i18n="mrf_mDf">FFT 频点间隔 Δf</span>
+              <div class="meter ok"><span id="barDf" style="width:40%"></span></div>
+              <output id="outDf">31.25 Hz</output>
+            </div>
+            <p class="metric-gloss" id="glossDf"></p>
+          </div>
+
+          <div id="melExplainBox" class="note-box" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="viz-card" style="margin-top:0.75rem">
+        <div class="mrf-section-head">
+          <h3 id="mel-viz-h" style="margin:0" data-i18n="mrf_melVizH">03 / 三角滤波器组响应与白噪声能量倾斜可视化</h3>
+          <span id="melBadge" class="formula-pill">fs=16000 · N_fft=512 · B_mel=80</span>
+        </div>
+        <div class="viz-wrap">
+          <p class="viz-cap" data-i18n="mrf_capFb">(a) HTK（青绿实线 · 单位峰值）vs Slaney（砖红虚线 · 面积归一化后按自身峰值缩放到同轴对照）三角滤波器组与 1 kHz 拐点</p>
+          <div class="canvas-scroll">
+            <canvas id="melFbCanvas" width="840" height="260" role="img" aria-label="HTK 与 Slaney 梅尔三角滤波器组响应图" data-aria-zh="HTK 与 Slaney 梅尔三角滤波器组响应图" data-aria-en="HTK vs Slaney triangular Mel filterbank response"></canvas>
+          </div>
+        </div>
+        <div class="viz-wrap">
+          <p class="viz-cap" data-i18n="mrf_capTilt">(b) 左：白噪声平坦功率谱 P[k]=1 通过各通道后的行和能量（相对第 0 非零通道归一）；右：Hz → 归一化 Mel 刻度映射曲线</p>
+          <div class="canvas-scroll">
+            <canvas id="melTiltCanvas" width="840" height="235" role="img" aria-label="白噪声通道能量倾斜与 Mel 刻度映射曲线" data-aria-zh="白噪声通道能量倾斜与 Mel 刻度映射曲线" data-aria-en="White-noise band energy tilt and normalized Mel warp curve"></canvas>
+          </div>
+        </div>
+
+        <details>
+          <summary data-i18n="mrf_melMathSum">展开查看精确公式（对齐 ch00/core/math_foundations.py 与 ch02/core/stft_mel.py）</summary>
+          <div id="melMathBody" style="margin-top:0.5rem;line-height:1.62"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- SUB-PANEL 2: CAUSAL DILATED CONV RECEPTIVE FIELD -->
+    <div id="panel-rf" class="panel-view" role="tabpanel" aria-labelledby="tab-rf" hidden>
+      <div class="grid-two">
+        <div class="ctrl-card" style="margin:0">
+          <h3 id="rf-ctrl-h" data-i18n="mrf_rfCtrlH">01 / 选择语音编码器预设或自定义 Conv1D 扩张栈</h3>
+          <div class="preset-bar" role="group" aria-label="编码器感受野预设" data-aria-zh="编码器感受野预设" data-aria-en="Encoder receptive-field presets">
+            <button type="button" class="preset-btn" data-rf-preset="qwen3_omni_aut" aria-pressed="true">Qwen3-Omni AuT (3×2, 8×)</button>
+            <button type="button" class="preset-btn" data-rf-preset="voxtral_realtime" aria-pressed="false">Voxtral Realtime (Causal 2L)</button>
+            <button type="button" class="preset-btn" data-rf-preset="wav2vec2" aria-pressed="false">wav2vec 2.0 (7L Raw PCM)</button>
+            <button type="button" class="preset-btn" data-rf-preset="whisper" aria-pressed="false">Whisper Stem (2L Mel)</button>
+            <button type="button" class="preset-btn" data-rf-preset="sensevoice_lfr" aria-pressed="false">SenseVoice LFR (7/6)</button>
+            <button type="button" class="preset-btn" data-rf-preset="wavenet_dilated" aria-pressed="false" data-i18n="mrf_rpWavenet">WaveNet 扩张因果栈 (d=1..16)</button>
+          </div>
+
+          <div class="mrf-control-grid">
+            <div class="slider-block" style="margin:0">
+              <div class="slider-head">
+                <label for="padModeSelect" data-i18n="mrf_lblPadMode">填充模式 Padding</label>
+                <output id="padModeOut">centered</output>
+              </div>
+              <select id="padModeSelect" class="lab-select">
+                <option value="causal" data-i18n="mrf_optCausal">causal (p_L = (k-1)d, 右前瞻=0)</option>
+                <option value="centered" selected data-i18n="mrf_optCentered">centered (p_L = floor((k-1)d/2))</option>
+                <option value="valid" data-i18n="mrf_optValid">valid (p_L = 0, 无填充)</option>
+              </select>
+            </div>
+            <div class="slider-block" style="margin:0">
+              <div class="slider-head">
+                <label for="domainSelect" data-i18n="mrf_lblDomain">输入域换算</label>
+                <output id="domainOut">100 Hz Mel</output>
+              </div>
+              <select id="domainSelect" class="lab-select">
+                <option value="mel_100hz" selected>100 Hz Mel (win=400, hop=160 @ 16kHz)</option>
+                <option value="waveform">16 kHz Raw PCM (0.0625 ms/sample)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label for="outIdxRange" data-i18n="mrf_lblOutIdx">查询输出帧索引 t（精确区间 [n_min(t), n_max(t)]）</label>
+              <output id="outIdxOut">t = 2</output>
+            </div>
+            <input id="outIdxRange" type="range" min="0" max="8" step="1" value="2">
+          </div>
+
+          <div class="actions" style="margin-top:0.45rem">
+            <button type="button" id="addLayerBtn" class="btn-subtle" data-i18n="mrf_btnAddLayer">+ 新增卷积层</button>
+            <button type="button" id="doubleDilBtn" class="btn-subtle" data-i18n="mrf_btnDoubleDil">应用指数扩张 d=1,2,4,…</button>
+          </div>
+
+          <div id="layerEditor" class="mrf-layer-editor" aria-label="逐层卷积参数编辑器" data-aria-zh="逐层卷积参数编辑器" data-aria-en="Per-layer convolution parameter editor"></div>
+
+          <label class="toggle">
+            <input id="lookaheadCeToggle" type="checkbox">
+            <span data-i18n="mrf_lookaheadCeLbl">关键反例：将 Voxtral Realtime 因果主干误设为 centered 填充，观察右侧未来帧偷看延迟从 0 ms 跃升为 20 ms</span>
+          </label>
+        </div>
+
+        <div class="ctrl-card" style="margin:0">
+          <h3 id="rf-stat-h" data-i18n="mrf_rfStatH">02 / 精确输出步长、感受野、输入跨度与前瞻延迟</h3>
+          <div class="kpi-grid cols-4" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kStride">累计步长 S_L</p>
+              <p class="kpi-val" id="outStride">—</p>
+              <p class="kpi-sub" id="outFrameRate">—</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kRf">精确感受野 R_L</p>
+              <p class="kpi-val" id="outRf">—</p>
+              <p class="kpi-sub" id="outRfMs">—</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kLookahead">右侧前瞻帧/点</p>
+              <p class="kpi-val" id="outLookahead">—</p>
+              <p class="kpi-sub" id="outLookaheadMs">—</p>
+            </div>
+            <div class="kpi-card">
+              <p class="kpi-label" data-i18n="mrf_kSpan">输出帧 t 输入区间</p>
+              <p class="kpi-val" id="outSpan">—</p>
+              <p class="kpi-sub" id="outLeftPad">—</p>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-row">
+              <span data-i18n="mrf_mWavRf">波形等效感受野</span>
+              <div class="meter"><span id="barWavRf" style="width:45%"></span></div>
+              <output id="outWavRf">—</output>
+            </div>
+            <p class="metric-gloss" id="glossWavRf"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-row">
+              <span data-i18n="mrf_mCausalStatus">流式因果合规</span>
+              <div class="meter ok" id="meterCausal"><span id="barCausal" style="width:100%"></span></div>
+              <output id="outCausal">—</output>
+            </div>
+            <p class="metric-gloss" id="glossCausal"></p>
+          </div>
+
+          <div id="rfExplainBox" class="note-box" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="viz-card" style="margin-top:0.75rem">
+        <div class="mrf-section-head">
+          <h3 id="rf-viz-h" style="margin:0" data-i18n="mrf_rfVizH">03 / 逐层感受野展开树与右侧前瞻可视化</h3>
+          <span id="rfBadge" class="formula-pill">S_L=8 · R_L=15 · right_lookahead=7</span>
+        </div>
+        <div class="viz-wrap">
+          <p class="viz-cap" data-i18n="mrf_capRfTree">自底向上展示输入层至第 L 层的感受野覆盖跨度：青绿区为历史与当前因果域 (≤ S_L·t)，砖红区为非因果未来前瞻偷看区 (&gt; S_L·t)</p>
+          <div class="canvas-scroll">
+            <canvas id="rfTreeCanvas" width="840" height="270" role="img" aria-label="逐层感受野展开树与右侧前瞻可视化" data-aria-zh="逐层感受野展开树与右侧前瞻可视化" data-aria-en="Layer-by-layer receptive field tree and future lookahead zone"></canvas>
+          </div>
+        </div>
+
+        <h3 style="margin-top:0.85rem" data-i18n="mrf_rfTableH">逐层步长、累计感受野与左/右填充明细表</h3>
+        <table id="rfTable" class="lab-table" aria-label="逐层感受野明细表" data-aria-zh="逐层感受野明细表" data-aria-en="Per-layer receptive field breakdown table">
+          <thead>
+            <tr>
+              <th data-i18n="mrf_thLayer">层号 l</th>
+              <th data-i18n="mrf_thKsd">(k, s, d)</th>
+              <th data-i18n="mrf_thSpan">有效核跨度 (k−1)d</th>
+              <th data-i18n="mrf_thCumS">累计步长 S_l</th>
+              <th data-i18n="mrf_thCumR">累计感受野 R_l</th>
+              <th data-i18n="mrf_thEffL">累计左填充 / 右前瞻</th>
+            </tr>
+          </thead>
+          <tbody id="rfTableBody"></tbody>
+        </table>
+
+        <details>
+          <summary data-i18n="mrf_rfMathSum">展开查看精确递推公式（对齐 ch00/core/math_foundations.py 与 ch02/core/receptive_field.py）</summary>
+          <div id="rfMathBody" style="margin-top:0.5rem;line-height:1.62"></div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Audio Pack v2 Audition Strip (migrated verbatim from Sim-02, zero loss) -->
+    <section class="v2-audio-strip" style="margin-top:0.9rem" aria-labelledby="v2-audio-h">
+      <div class="v2-audio-head">
+        <h3 id="v2-audio-h" class="v2-audio-title" data-i18n="mrf_v2Title">🎧 真实人声对比听诊条（Audio Pack v2 · 高频擦音与梅尔前端）</h3>
+        <span class="v2-audio-badge">Audio Pack v2 · 16 kHz PCM16</span>
+      </div>
+      <div class="vol-warn" style="margin:.35rem 0 .45rem" data-i18n="mrf_v2VolWarn">🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload="none"）。</div>
+      <p class="v2-audio-desc" data-i18n="mrf_v2Desc">对比密集高频擦音与咖啡馆噪声混合语音：体会为什么 HTK 单位峰在 4–8 kHz 宽频带会成倍放大擦音/白噪能量，而 Slaney 单位面积归一化可保持频谱斜率平坦。</p>
+      <div class="v2-audio-grid">
+        <div class="v2-audio-item">
+          <p class="v2-audio-cap" data-i18n="mrf_v2SibZhCap">1. 中文密集齿擦音（4–8 kHz 占比 35.7%）</p>
+          <p class="v2-audio-meta" data-i18n="mrf_v2SibZhMeta">「四十四只石狮子守在十字街头……」集中检验梅尔高频区权重差异。</p>
+          <audio controls preload="none" src="../../audio/v2/scenes/broadcast_sibilant_zh.wav" aria-label="中文密集齿擦音" data-aria-zh="中文密集齿擦音" data-aria-en="Dense Mandarin sibilant speech clip"></audio>
+        </div>
+        <div class="v2-audio-item">
+          <p class="v2-audio-cap" data-i18n="mrf_v2SibEnCap">2. 英文密集齿擦音（4–8 kHz 占比 22.7%）</p>
+          <p class="v2-audio-meta" data-i18n="mrf_v2SibEnMeta">"Sixty-six crisp silver scissors swiftly slice silky satin sheets..."</p>
+          <audio controls preload="none" src="../../audio/v2/scenes/broadcast_sibilant_en.wav" aria-label="英文密集齿擦音" data-aria-zh="英文密集齿擦音" data-aria-en="Dense English sibilant speech clip"></audio>
+        </div>
+        <div class="v2-audio-item">
+          <p class="v2-audio-cap" data-i18n="mrf_v2CafeCap">3. 3.20 s 咖啡馆 +10 dB SNR 真人声混音</p>
+          <p class="v2-audio-meta" data-i18n="mrf_v2CafeMeta">含持续宽带背景杂音，对照观察前端滤波与因果卷积感受野的抗噪窗口。</p>
+          <audio controls preload="none" src="../../audio/v2/hero/hero_cafe_mix_snr10db.wav" aria-label="咖啡馆 +10 dB 真人声混音" data-aria-zh="咖啡馆 +10 dB 真人声混音" data-aria-en="3.20 s cafe speech mixture at +10 dB SNR"></audio>
+        </div>
+      </div>
+    </section>
   </section>
 
   <footer class="page-footer">
@@ -1457,6 +1906,191 @@ const Sim01Core = (function () {
 })();
 </script>
 
+<script id="sim02-core">
+const Sim02 = (function () {
+  "use strict";
+  const SLANEY_F_SP = 200.0 / 3.0;
+  const SLANEY_MIN_LOG_HZ = 1000.0;
+  const SLANEY_MIN_LOG_MEL = SLANEY_MIN_LOG_HZ / SLANEY_F_SP;
+  const SLANEY_LOGSTEP = Math.log(6.4) / 27.0;
+
+  function hzToMelHtk(freqHz) { return 2595.0 * Math.log10(1.0 + Number(freqHz) / 700.0); }
+  function melToHzHtk(mel) { return 700.0 * (Math.pow(10.0, Number(mel) / 2595.0) - 1.0); }
+  function hzToMelSlaney(freqHz) {
+    const f = Number(freqHz);
+    if (!Number.isFinite(f) || f < 0.0) throw new RangeError("freqHz must be finite and >= 0");
+    if (f < SLANEY_MIN_LOG_HZ) return f / SLANEY_F_SP;
+    return SLANEY_MIN_LOG_MEL + Math.log(f / SLANEY_MIN_LOG_HZ) / SLANEY_LOGSTEP;
+  }
+  function melToHzSlaney(mel) {
+    const m = Number(mel);
+    if (!Number.isFinite(m) || m < 0.0) throw new RangeError("mel must be finite and >= 0");
+    if (m < SLANEY_MIN_LOG_MEL) return m * SLANEY_F_SP;
+    return SLANEY_MIN_LOG_HZ * Math.exp(SLANEY_LOGSTEP * (m - SLANEY_MIN_LOG_MEL));
+  }
+  function linspace(start, stop, num) {
+    const n = Math.max(1, Math.round(num));
+    const out = new Float64Array(n);
+    if (n === 1) { out[0] = start; return out; }
+    const step = (stop - start) / (n - 1);
+    for (let i = 0; i < n; i++) out[i] = i === n - 1 ? stop : start + i * step;
+    return out;
+  }
+  function melFilterbankHtk(sampleRate, nFft, nMels = 80, fMin = 0.0, fMax = null) {
+    const sr = Number(sampleRate);
+    const fmax = fMax === null || fMax === undefined ? sr / 2.0 : Number(fMax);
+    const nBins = Math.floor(nFft / 2) + 1;
+    const freqs = linspace(0.0, sr / 2.0, nBins);
+    const melPts = linspace(hzToMelHtk(fMin), hzToMelHtk(fmax), nMels + 2);
+    const hzPts = new Float64Array(nMels + 2);
+    for (let i = 0; i < nMels + 2; i++) hzPts[i] = melToHzHtk(melPts[i]);
+    const fb = new Array(nMels);
+    for (let m = 0; m < nMels; m++) {
+      const left = hzPts[m], center = hzPts[m + 1], right = hzPts[m + 2];
+      const upDen = Math.max(center - left, 1e-12);
+      const downDen = Math.max(right - center, 1e-12);
+      const row = new Float64Array(nBins);
+      for (let k = 0; k < nBins; k++) {
+        row[k] = Math.max(0.0, Math.min((freqs[k] - left) / upDen, (right - freqs[k]) / downDen));
+      }
+      fb[m] = row;
+    }
+    return { fb, freqs, hzPts };
+  }
+  function melFilterbankSlaney(sampleRate, nFft, nMels = 80, fMin = 0.0, fMax = null, areaNorm = true) {
+    const sr = Number(sampleRate);
+    const fmax = fMax === null || fMax === undefined ? sr / 2.0 : Number(fMax);
+    const nBins = Math.floor(nFft / 2) + 1;
+    const freqs = linspace(0.0, sr / 2.0, nBins);
+    const melPts = linspace(hzToMelSlaney(fMin), hzToMelSlaney(fmax), nMels + 2);
+    const hzPts = new Float64Array(nMels + 2);
+    for (let i = 0; i < nMels + 2; i++) hzPts[i] = melToHzSlaney(melPts[i]);
+    const fb = new Array(nMels);
+    for (let m = 0; m < nMels; m++) {
+      const left = hzPts[m], center = hzPts[m + 1], right = hzPts[m + 2];
+      const upDen = Math.max(center - left, 1e-12);
+      const downDen = Math.max(right - center, 1e-12);
+      const scale = areaNorm ? (2.0 / Math.max(right - left, 1e-12)) : 1.0;
+      const row = new Float64Array(nBins);
+      for (let k = 0; k < nBins; k++) {
+        row[k] = Math.max(0.0, Math.min((freqs[k] - left) / upDen, (right - freqs[k]) / downDen)) * scale;
+      }
+      fb[m] = row;
+    }
+    return { fb, freqs, hzPts };
+  }
+  function compareHtkSlaney(sampleRate = 16000, nFft = 512, nMels = 80, fMin = 0.0, fMax = null, areaNorm = true) {
+    const sr = Number(sampleRate);
+    const fmax = fMax === null || fMax === undefined ? sr / 2.0 : Number(fMax);
+    const htk = melFilterbankHtk(sr, nFft, nMels, fMin, fmax);
+    const slaney = melFilterbankSlaney(sr, nFft, nMels, fMin, fmax, areaNorm);
+    const htkCentersHz = new Float64Array(nMels), slaneyCentersHz = new Float64Array(nMels);
+    const htkRowSums = new Float64Array(nMels), slaneyRowSums = new Float64Array(nMels);
+    let htkBelow1k = 0, slaneyBelow1k = 0, htkDead = 0, slaneyDead = 0;
+    for (let m = 0; m < nMels; m++) {
+      htkCentersHz[m] = htk.hzPts[m + 1]; slaneyCentersHz[m] = slaney.hzPts[m + 1];
+      if (htkCentersHz[m] < 1000.0) htkBelow1k++;
+      if (slaneyCentersHz[m] < 1000.0) slaneyBelow1k++;
+      let sh = 0.0, ss = 0.0;
+      for (let k = 0; k < htk.freqs.length; k++) { sh += htk.fb[m][k]; ss += slaney.fb[m][k]; }
+      htkRowSums[m] = sh; slaneyRowSums[m] = ss;
+      if (sh <= 1e-12) htkDead++;
+      if (ss <= 1e-12) slaneyDead++;
+    }
+    const q = Math.max(1, Math.floor(nMels / 4));
+    let hLo = 0, hHi = 0, sLo = 0, sHi = 0;
+    for (let i = 0; i < q; i++) {
+      hLo += htkRowSums[i]; hHi += htkRowSums[nMels - q + i];
+      sLo += slaneyRowSums[i]; sHi += slaneyRowSums[nMels - q + i];
+    }
+    return {
+      sampleRate: sr, nFft, nMels, fMin, fMax: fmax, areaNorm,
+      freqs: htk.freqs, fbHtk: htk.fb, fbSlaney: slaney.fb,
+      htkCentersHz, slaneyCentersHz, htkBelow1kHz: htkBelow1k, slaneyBelow1kHz: slaneyBelow1k,
+      htk1kHzMel: hzToMelHtk(1000.0), slaney1kHzMel: hzToMelSlaney(1000.0),
+      htkRowSums, slaneyRowSums,
+      htkWhiteNoiseHiLoRatio: (hHi / q) / Math.max(hLo / q, 1e-12),
+      slaneyWhiteNoiseHiLoRatio: (sHi / q) / Math.max(sLo / q, 1e-12),
+      htkDeadBands: htkDead, slaneyDeadBands: slaneyDead, dfHz: sr / nFft
+    };
+  }
+  function conv1dReceptiveField(layers) {
+    let rf = 1, cumStride = 1;
+    for (let i = 0; i < layers.length; i++) {
+      const [k, s, d] = layers[i];
+      rf = rf + (k - 1) * d * cumStride;
+      cumStride *= s;
+    }
+    return { cumStride, receptiveField: rf };
+  }
+  function analyzeConv1dChain(layers, mode = "causal") {
+    let rf = 1, cumStride = 1, leftPadEff = 0;
+    const layerRfs = [], layerStrides = [], layerLeftPads = [], layerRightLookaheads = [];
+    for (let i = 0; i < layers.length; i++) {
+      const [k, s, d] = layers[i];
+      const span = (k - 1) * d;
+      const pLeft = mode === "causal" ? span : (mode === "centered" ? Math.floor(span / 2) : 0);
+      rf = rf + span * cumStride;
+      leftPadEff = leftPadEff + pLeft * cumStride;
+      cumStride *= s;
+      const la = Math.max(0, (rf - 1) - leftPadEff);
+      layerRfs.push(rf); layerStrides.push(cumStride); layerLeftPads.push(leftPadEff); layerRightLookaheads.push(la);
+    }
+    const rightLookahead = Math.max(0, (rf - 1) - leftPadEff);
+    return {
+      mode, layers: layers.map(x => [x[0], x[1], x[2]]),
+      cumStride, receptiveField: rf, leftPadEffective: leftPadEff, rightLookahead,
+      layerRfs, layerStrides, layerLeftPads, layerRightLookaheads,
+      inputInterval(outIndex) {
+        const nMin = cumStride * outIndex - leftPadEff;
+        return [nMin, nMin + rf - 1];
+      }
+    };
+  }
+  function melRfToWaveformSamples(rfMelFrames, stftWin = 400, stftHop = 160) {
+    return stftWin + (rfMelFrames - 1) * stftHop;
+  }
+  const RF_PRESETS = {
+    qwen3_omni_aut: {
+      domain: "mel_100hz", mode: "centered", layers: [[3, 2, 1], [3, 2, 1], [3, 2, 1]], exitStack: 1,
+      zhNote: "Qwen3-Omni AuT：3 层 Conv2D 8× 降采样至 12.5 Hz（80 ms/帧），感受野 15 Mel 帧 = 165 ms，居中填充引入 7 帧（70 ms）卷积前瞻。",
+      enNote: "Qwen3-Omni AuT: 3x Conv2D 8x downsampling to 12.5 Hz (80 ms/frame), 15 Mel-frame RF (165 ms), centered padding adds 7 frames (70 ms) conv lookahead."
+    },
+    voxtral_realtime: {
+      domain: "mel_100hz", mode: "causal", layers: [[3, 1, 1], [3, 2, 1]], exitStack: 4,
+      zhNote: "Voxtral Realtime（arXiv:2602.11298）：2 层严格因果主干出 50 Hz（5 Mel 帧 = 1,040 样本 = 65.0 ms 感受野，右侧前瞻 0 ms），经 32L 15 s 因果注意力后 4× 帧拼接出 12.5 Hz。",
+      enNote: "Voxtral Realtime (arXiv:2602.11298): 2L strictly causal stem at 50 Hz (5 Mel frames = 1,040 samples = 65.0 ms RF, 0 ms lookahead), then 32L 15 s causal attn + 4x frame-stack to 12.5 Hz."
+    },
+    wav2vec2: {
+      domain: "waveform", mode: "valid", layers: [[10, 5, 1], [3, 2, 1], [3, 2, 1], [3, 2, 1], [3, 2, 1], [2, 2, 1], [2, 2, 1]], exitStack: 1,
+      zhNote: "wav2vec 2.0 / HuBERT / WavLM：7 层无填充 Raw PCM 卷积（16 kHz），累计步长 S=320（20 ms / 50 Hz），感受野 R=400 样本（25 ms），重叠溢出 80 样本（5 ms）。",
+      enNote: "wav2vec 2.0 / HuBERT / WavLM: 7-layer valid raw-PCM CNN at 16 kHz; cum stride S=320 (20 ms / 50 Hz), RF=400 samples (25 ms), 80-sample (5 ms) overlap beyond nominal hop."
+    },
+    whisper: {
+      domain: "mel_100hz", mode: "centered", layers: [[3, 1, 1], [3, 2, 1]], exitStack: 1,
+      zhNote: "Whisper Encoder：100 Hz Mel 接 2 层居中 Conv1D 降至 50 Hz（20 ms/帧），卷积感受野 5 Mel 帧 = 65 ms（前瞻 20 ms），后接 30 s 双向 Transformer。",
+      enNote: "Whisper Encoder: 100 Hz Mel -> 2L centered Conv1D to 50 Hz (20 ms/frame), 5 Mel-frame RF (65 ms, 20 ms conv lookahead) + 30 s bidirectional Transformer."
+    },
+    sensevoice_lfr: {
+      domain: "mel_100hz", mode: "centered", layers: [[7, 6, 1]], exitStack: 1,
+      zhNote: "SenseVoice LFR (m=7, n=6)：单层跨步拼接 7 帧 80D Fbank（560D），步长 6（16.67 Hz / 60 ms），感受野 7 Mel 帧 = 85 ms，居中右侧前瞻 3 帧（30 ms）。",
+      enNote: "SenseVoice LFR (m=7, n=6): stacks 7 Fbank frames (560D) with stride 6 (16.67 Hz / 60 ms), 7 Mel-frame RF (85 ms), centered right lookahead 3 frames (30 ms)."
+    },
+    wavenet_dilated: {
+      domain: "mel_100hz", mode: "causal", layers: [[3, 1, 1], [3, 1, 2], [3, 1, 4], [3, 1, 8], [3, 1, 16]], exitStack: 1,
+      zhNote: "WaveNet / TCN 指数扩张因果栈（k=3, s=1, d=1,2,4,8,16）：步长保持 1（100 Hz 不降采样），仅 5 层即把感受野指数拉宽至 63 Mel 帧（645 ms），且严格保持 0 ms 未来前瞻！",
+      enNote: "WaveNet / TCN exponentially dilated causal stack (k=3, s=1, d=1,2,4,8,16): stride stays 1 (100 Hz), expanding RF exponentially to 63 Mel frames (645 ms) in 5 layers with strictly 0 ms future lookahead!"
+    }
+  };
+  return {
+    SLANEY_F_SP, SLANEY_MIN_LOG_HZ, SLANEY_MIN_LOG_MEL, SLANEY_LOGSTEP,
+    hzToMelHtk, melToHzHtk, hzToMelSlaney, melToHzSlaney,
+    melFilterbankHtk, melFilterbankSlaney, compareHtkSlaney,
+    conv1dReceptiveField, analyzeConv1dChain, melRfToWaveformSamples, RF_PRESETS
+  };
+})();
+if (typeof window !== "undefined") window.Sim02 = Sim02;
+</script>
 <script id="sim01-ui">
 (function () {
   "use strict";
@@ -1484,10 +2118,81 @@ const Sim01Core = (function () {
       heroTitle: "采样混叠真 FFT、STFT 窗长权衡与 RoPE 复平面旋转",
       heroSubPre: "本页零外部依赖、离线运行。所有曲线与热力图均由真实 Cooley-Tukey Radix-2 FFT、均匀量化器、周期 Hann STFT 与正交旋转矩阵实时算得，参数口径严格对齐 ",
       heroSubPost: "。",
-      tabAll: "三合一总览",
+      tabAll: "四合一总览",
       tabA: "A · 采样混叠与真 FFT",
       tabB: "B · STFT 窗长权衡",
       tabC: "C · RoPE 复平面旋转",
+      tabMelRf: "D · 梅尔滤波与卷积感受野",
+      mrf_modTag: "模块 D · 原 Sim-02",
+      mrf_modTitle: "HTK vs Slaney 梅尔滤波器组与因果扩张卷积感受野实验室",
+      mrf_modSub: "精确复刻第 2 章两套底层前端计算核：(1) HTK 单位峰 vs Slaney 单位面积梅尔三角滤波器组及其白噪声高频倾斜效应；(2) 多层 Conv1D（含因果 / 居中 / 有效填充与空洞扩张）的累计步长、精确感受野、波形样本换算与右侧算法前瞻延迟。",
+      mrf_btnReset: "复位模块 D",
+      mrf_tabMel: "子页 1 · HTK vs Slaney 梅尔滤波器组",
+      mrf_tabRf: "子页 2 · 因果扩张卷积感受野与步长",
+      mrf_tierMeta: "ch02/core/{stft_mel,receptive_field}.py",
+      mrf_melCtrlH: "01 / 配置 STFT 与梅尔滤波器组参数",
+      mrf_mpWhisper80: "标准 80-Mel (16 kHz / 512)",
+      mrf_mpQwen128: "Whisper-v3 / AuT 128-Mel (400)",
+      mrf_mpClassic40: "经典 40-Mel (16 kHz / 400)",
+      mrf_mpWide24k: "宽带 80-Mel (24 kHz / 1024)",
+      mrf_lblSr: "采样率 f_s",
+      mrf_lblNfft: "FFT 点数 N_fft",
+      mrf_lblNMels: "梅尔通道数 B_mel",
+      mrf_hintNMels: "通道越多低频越密；若某窄低频三角未落入任何 FFT bin，将产生零响应死带（空滤波器）。",
+      mrf_lblFMin: "最低频率 f_min",
+      mrf_areaNormLbl: "启用 Slaney 单位面积归一化 2 / (f_{m+2} − f_m)（librosa 默认；取消勾选可观察高频能量倾斜回归）",
+      mrf_deadBandCeLbl: "关键反例：小 FFT (256 点) + 高通道 (128 Mel) 触发低频 FFT 频点不足与空滤波器死带",
+      mrf_melStatH: "02 / 精确数值对照：1 kHz 锚点、白噪声倾斜比与死带检查",
+      mrf_kHtkTilt: "HTK 白噪声高/低频比",
+      mrf_kHtkTiltSub: "顶 1/4 带均值 ÷ 底 1/4",
+      mrf_kSlaTilt: "Slaney 白噪声高/低频比",
+      mrf_kBelow1k: "1 kHz 以下中心数",
+      mrf_kBelow1kSub: "HTK vs Slaney 线性段",
+      mrf_kDead: "空滤波器死带数",
+      mrf_kDeadSub: "行和 = 0 的三角形",
+      mrf_mHtk1k: "HTK(1000 Hz)",
+      mrf_mDf: "FFT 频点间隔 Δf",
+      mrf_melVizH: "03 / 三角滤波器组响应与白噪声能量倾斜可视化",
+      mrf_capFb: "(a) HTK（青绿实线 · 单位峰值）vs Slaney（砖红虚线 · 面积归一化后按自身峰值缩放到同轴对照）三角滤波器组与 1 kHz 拐点",
+      mrf_capTilt: "(b) 左：白噪声平坦功率谱 P[k]=1 通过各通道后的行和能量（相对第 0 非零通道归一）；右：Hz → 归一化 Mel 刻度映射曲线",
+      mrf_melMathSum: "展开查看精确公式（对齐 ch00/core/math_foundations.py 与 ch02/core/stft_mel.py）",
+      mrf_rfCtrlH: "01 / 选择语音编码器预设或自定义 Conv1D 扩张栈",
+      mrf_rpWavenet: "WaveNet 扩张因果栈 (d=1..16)",
+      mrf_lblPadMode: "填充模式 Padding",
+      mrf_optCausal: "causal (p_L = (k-1)d, 右前瞻=0)",
+      mrf_optCentered: "centered (p_L = floor((k-1)d/2))",
+      mrf_optValid: "valid (p_L = 0, 无填充)",
+      mrf_lblDomain: "输入域换算",
+      mrf_lblOutIdx: "查询输出帧索引 t（精确区间 [n_min(t), n_max(t)]）",
+      mrf_btnAddLayer: "+ 新增卷积层",
+      mrf_btnDoubleDil: "应用指数扩张 d=1,2,4,…",
+      mrf_lookaheadCeLbl: "关键反例：将 Voxtral Realtime 因果主干误设为 centered 填充，观察右侧未来帧偷看延迟从 0 ms 跃升为 20 ms",
+      mrf_rfStatH: "02 / 精确输出步长、感受野、输入跨度与前瞻延迟",
+      mrf_kStride: "累计步长 S_L",
+      mrf_kRf: "精确感受野 R_L",
+      mrf_kLookahead: "右侧前瞻帧/点",
+      mrf_kSpan: "输出帧 t 输入区间",
+      mrf_mWavRf: "波形等效感受野",
+      mrf_mCausalStatus: "流式因果合规",
+      mrf_rfVizH: "03 / 逐层感受野展开树与右侧前瞻可视化",
+      mrf_capRfTree: "自底向上展示输入层至第 L 层的感受野覆盖跨度：青绿区为历史与当前因果域 (≤ S_L·t)，砖红区为非因果未来前瞻偷看区 (> S_L·t)",
+      mrf_rfTableH: "逐层步长、累计感受野与左/右填充明细表",
+      mrf_thLayer: "层号 l",
+      mrf_thKsd: "(k, s, d)",
+      mrf_thSpan: "有效核跨度 (k−1)d",
+      mrf_thCumS: "累计步长 S_l",
+      mrf_thCumR: "累计感受野 R_l",
+      mrf_thEffL: "累计左填充 / 右前瞻",
+      mrf_rfMathSum: "展开查看精确递推公式（对齐 ch00/core/math_foundations.py 与 ch02/core/receptive_field.py）",
+      mrf_v2Title: "🎧 真实人声对比听诊条（Audio Pack v2 · 高频擦音与梅尔前端）",
+      mrf_v2VolWarn: "🔊 音量安全提示：请先调低音量再试听。所有音频禁用自动播放（preload=\"none\"）。",
+      mrf_v2Desc: "对比密集高频擦音与咖啡馆噪声混合语音：体会为什么 HTK 单位峰在 4–8 kHz 宽频带会成倍放大擦音/白噪能量，而 Slaney 单位面积归一化可保持频谱斜率平坦。",
+      mrf_v2SibZhCap: "1. 中文密集齿擦音（4–8 kHz 占比 35.7%）",
+      mrf_v2SibZhMeta: "「四十四只石狮子守在十字街头……」集中检验梅尔高频区权重差异。",
+      mrf_v2SibEnCap: "2. 英文密集齿擦音（4–8 kHz 占比 22.7%）",
+      mrf_v2SibEnMeta: "\"Sixty-six crisp silver scissors swiftly slice silky satin sheets...\"",
+      mrf_v2CafeCap: "3. 3.20 s 咖啡馆 +10 dB SNR 真人声混音",
+      mrf_v2CafeMeta: "含持续宽带背景杂音，对照观察前端滤波与因果卷积感受野的抗噪窗口。",
       modATag: "模块 A",
       modATitle: "奈奎斯特采样混叠、真实 Radix-2 FFT 与均匀量化 SQNR",
       modASub: "把连续正弦波按采样率 f_s 切片并用 b 位均匀刻度量化。一旦真实频率 f_0 越过折叠频率 f_s/2，离散采样点就会彻底伪装成低频假波；同时每减 1 bit 位深，FFT 频谱中的量化噪底会真实抬高约 6.02 dB。",
@@ -1610,10 +2315,81 @@ const Sim01Core = (function () {
       heroTitle: "Nyquist Aliasing FFT, STFT Window Trade-off & RoPE Complex Rotation",
       heroSubPre: "Zero external dependencies, fully offline. Every curve and spectrogram is computed live via Cooley-Tukey Radix-2 FFT, mid-rise uniform quantization, periodic Hann STFT, and orthogonal rotation matrices aligned with ",
       heroSubPost: ".",
-      tabAll: "All 3 Modules",
+      tabAll: "All 4 Modules",
       tabA: "A · Aliasing & Real FFT",
       tabB: "B · STFT Window Trade-off",
       tabC: "C · RoPE Plane Rotation",
+      tabMelRf: "D · Mel Filterbank & Conv RF",
+      mrf_modTag: "Module D · Ex-Sim-02",
+      mrf_modTitle: "HTK vs Slaney Mel Filterbank & Causal Dilated Conv RF Lab",
+      mrf_modSub: "Exact browser implementation of two Chapter 2 front-end math kernels: (1) HTK unit-peak vs Slaney area-normalized triangular Mel filterbanks and white-noise spectral tilt; (2) multi-layer Conv1D (causal / centered / valid + dilation) cumulative stride, exact receptive field, waveform-sample conversion, and right-side algorithmic lookahead.",
+      mrf_btnReset: "Reset Module D",
+      mrf_tabMel: "Sub-Tab 1 · HTK vs Slaney Mel Filterbank",
+      mrf_tabRf: "Sub-Tab 2 · Causal Dilated Conv RF & Stride",
+      mrf_tierMeta: "ch02/core/{stft_mel,receptive_field}.py",
+      mrf_melCtrlH: "01 / Configure STFT & Mel Filterbank Parameters",
+      mrf_mpWhisper80: "Standard 80-Mel (16 kHz / 512)",
+      mrf_mpQwen128: "Whisper-v3 / AuT 128-Mel (400)",
+      mrf_mpClassic40: "Classic 40-Mel (16 kHz / 400)",
+      mrf_mpWide24k: "Wideband 80-Mel (24 kHz / 1024)",
+      mrf_lblSr: "Sample Rate f_s",
+      mrf_lblNfft: "FFT Size N_fft",
+      mrf_lblNMels: "Mel Channels B_mel",
+      mrf_hintNMels: "More channels pack low frequencies tightly; if a narrow triangle misses every FFT bin, it becomes a zero-sum dead band.",
+      mrf_lblFMin: "Min Freq f_min",
+      mrf_areaNormLbl: "Enable Slaney unit-area norm 2 / (f_{m+2} - f_m) (librosa default; uncheck to see high-band tilt return)",
+      mrf_deadBandCeLbl: "Key Counterexample: Small FFT (256) + High Channels (128 Mel) triggers FFT bin starvation & dead filters",
+      mrf_melStatH: "02 / Exact Numerical Audit: 1 kHz Anchor, White-Noise Tilt & Dead Bands",
+      mrf_kHtkTilt: "HTK White-Noise Hi/Lo",
+      mrf_kHtkTiltSub: "Top 1/4 mean / Bottom 1/4",
+      mrf_kSlaTilt: "Slaney White-Noise Hi/Lo",
+      mrf_kBelow1k: "Centers Below 1 kHz",
+      mrf_kBelow1kSub: "HTK vs Slaney linear zone",
+      mrf_kDead: "Empty Dead Filters",
+      mrf_kDeadSub: "Triangles with row sum = 0",
+      mrf_mHtk1k: "HTK(1000 Hz)",
+      mrf_mDf: "FFT Bin Spacing Δf",
+      mrf_melVizH: "03 / Triangular Filterbank Response & White-Noise Energy Tilt",
+      mrf_capFb: "(a) HTK (teal solid, unit peak) vs Slaney (red dashed, normalized to its own peak for shared-axis overlay) filterbanks & 1 kHz hinge",
+      mrf_capTilt: "(b) Left: white-noise P[k]=1 band row-sum energy (normalized to first non-zero band); Right: Hz -> normalized Mel scale curves",
+      mrf_melMathSum: "Expand Exact Equations (matches ch00/core/math_foundations.py & ch02/core/stft_mel.py)",
+      mrf_rfCtrlH: "01 / Pick Speech Encoder Preset or Edit Conv1D Dilated Stack",
+      mrf_rpWavenet: "WaveNet Dilated Causal (d=1..16)",
+      mrf_lblPadMode: "Padding Mode",
+      mrf_optCausal: "causal (p_L = (k-1)d, lookahead=0)",
+      mrf_optCentered: "centered (p_L = floor((k-1)d/2))",
+      mrf_optValid: "valid (p_L = 0, no padding)",
+      mrf_lblDomain: "Input Domain",
+      mrf_lblOutIdx: "Query Output Frame t (exact span [n_min(t), n_max(t)])",
+      mrf_btnAddLayer: "+ Add Conv Layer",
+      mrf_btnDoubleDil: "Apply Exp Dilation d=1,2,4,...",
+      mrf_lookaheadCeLbl: "Key Counterexample: Misconfiguring Voxtral Realtime causal stem as centered jumps lookahead from 0 ms to 20 ms",
+      mrf_rfStatH: "02 / Exact Output Stride, Receptive Field, Input Span & Lookahead",
+      mrf_kStride: "Cumulative Stride S_L",
+      mrf_kRf: "Exact Receptive Field R_L",
+      mrf_kLookahead: "Right Lookahead",
+      mrf_kSpan: "Input Span at Frame t",
+      mrf_mWavRf: "Waveform Equivalent RF",
+      mrf_mCausalStatus: "Streaming Causality",
+      mrf_rfVizH: "03 / Layer-by-Layer Receptive Field Tree & Lookahead Zone",
+      mrf_capRfTree: "Bottom-up RF span from input to layer L: teal = causal past/present (<= S_L*t), terracotta = non-causal future lookahead (> S_L*t)",
+      mrf_rfTableH: "Per-Layer Stride, Cumulative RF & Left/Right Padding Breakdown",
+      mrf_thLayer: "Layer l",
+      mrf_thKsd: "(k, s, d)",
+      mrf_thSpan: "Eff Span (k-1)d",
+      mrf_thCumS: "Cum Stride S_l",
+      mrf_thCumR: "Cum RF R_l",
+      mrf_thEffL: "Left Pad / Right Lookahead",
+      mrf_rfMathSum: "Expand Exact Recursions (matches ch00/core/math_foundations.py & ch02/core/receptive_field.py)",
+      mrf_v2Title: "🎧 Real Speech Comparison Strip (Audio Pack v2 · Sibilants & Mel Front-End)",
+      mrf_v2VolWarn: "🔊 Volume Safety: Lower device volume before playing. Autoplay is disabled (preload=\"none\").",
+      mrf_v2Desc: "Compare dense high-frequency sibilants and cafe-noise speech to hear why HTK unit-peak triangles tilt 4-8 kHz energy upward while Slaney unit-area normalization preserves flat spectral balance.",
+      mrf_v2SibZhCap: "1. Dense Mandarin Sibilants (35.7% energy in 4-8 kHz)",
+      mrf_v2SibZhMeta: "High-density s/sh/x fricatives probing upper Mel filterbank bandwidth weighting.",
+      mrf_v2SibEnCap: "2. Dense English Sibilants (22.7% energy in 4-8 kHz)",
+      mrf_v2SibEnMeta: "\"Sixty-six crisp silver scissors swiftly slice silky satin sheets...\"",
+      mrf_v2CafeCap: "3. 3.20 s Cafe Babble Mixture (+10 dB SNR)",
+      mrf_v2CafeMeta: "Broadband restaurant babble showing why front-end filtering and causal RF span matter.",
       modATag: "Module A",
       modATitle: "Nyquist Sampling Aliasing, Real Radix-2 FFT & Uniform Quantization SQNR",
       modASub: "Sample a continuous sine wave at rate f_s and quantize with b uniform bits. Once true frequency f_0 crosses the folding limit f_s/2, discrete samples masquerade as a low-frequency ghost tone; each 1-bit drop lifts the FFT quantization noise floor by ~6.02 dB.",
@@ -1723,8 +2499,21 @@ const Sim01Core = (function () {
   const DEFAULTS = {
     a: { f0: 6500, fs: 8000, bits: 8 },
     b: { winIdx: 2, winType: "hann" },
-    c: { m: 2, n: 3, theta: Math.PI / 2, vecMode: "anchor" }
+    c: { m: 2, n: 3, theta: Math.PI / 2, vecMode: "anchor" },
+    melRf: {
+      subTab: "mel",
+      melPreset: "whisper80", sr: 16000, nFft: 512, nMels: 80, fMin: 0, areaNorm: true, deadBandCe: false,
+      rfPreset: "qwen3_omni_aut", padMode: "centered", domain: "mel_100hz", outIdx: 2, exitStack: 1,
+      layers: [[3, 2, 1], [3, 2, 1], [3, 2, 1]], lookaheadCe: false
+    }
   };
+
+  function cloneMelRfDefaults() {
+    return {
+      ...DEFAULTS.melRf,
+      layers: DEFAULTS.melRf.layers.map(x => [x[0], x[1], x[2]])
+    };
+  }
 
   const state = {
     lang: "zh",
@@ -1733,7 +2522,8 @@ const Sim01Core = (function () {
     embed: false,
     a: { ...DEFAULTS.a },
     b: { ...DEFAULTS.b },
-    c: { ...DEFAULTS.c }
+    c: { ...DEFAULTS.c },
+    melRf: cloneMelRfDefaults()
   };
 
   const VEC_PRESETS = {
@@ -1895,16 +2685,20 @@ const Sim01Core = (function () {
   }
 
   function applyTab(tab) {
-    const valid = ["all", "a", "b", "c"].includes(tab) ? tab : "all";
+    const raw = String(tab || "all").toLowerCase();
+    const isRf = raw === "rf" || raw === "conv" || raw === "receptive";
+    const valid = isRf ? "mel_rf" : (["all", "a", "b", "c", "mel_rf"].includes(raw) ? raw : "all");
     state.tab = valid;
     const modA = $("modA");
     const modB = $("modB");
     const modC = $("modC");
+    const modMelRf = $("modMelRf");
     modA.hidden = !(valid === "all" || valid === "a");
     modB.hidden = !(valid === "all" || valid === "b");
     modC.hidden = !(valid === "all" || valid === "c");
+    if (modMelRf) modMelRf.hidden = !(valid === "all" || valid === "mel_rf");
 
-    const map = { all: "tabBtnAll", a: "tabBtnA", b: "tabBtnB", c: "tabBtnC" };
+    const map = { all: "tabBtnAll", a: "tabBtnA", b: "tabBtnB", c: "tabBtnC", mel_rf: "tabBtnMelRf" };
     for (const [k, id] of Object.entries(map)) {
       const btn = $(id);
       if (!btn) continue;
@@ -1912,7 +2706,26 @@ const Sim01Core = (function () {
       btn.setAttribute("aria-selected", String(on));
       btn.classList.toggle("is-active", on);
     }
+    if (isRf) {
+      switchMelRfSubTab("rf", true);
+    } else if (raw === "mel_rf" || raw === "mel" || raw === "htk" || raw === "slaney" || raw === "filterbank") {
+      switchMelRfSubTab("mel", true);
+    }
     notifyParentHeight();
+  }
+
+  function switchMelRfSubTab(sub, skipRender) {
+    state.melRf.subTab = sub === "rf" ? "rf" : "mel";
+    const tMel = $("tab-mel"), tRf = $("tab-rf"), pMel = $("panel-mel"), pRf = $("panel-rf");
+    if (tMel) tMel.setAttribute("aria-selected", String(state.melRf.subTab === "mel"));
+    if (tRf) tRf.setAttribute("aria-selected", String(state.melRf.subTab === "rf"));
+    if (pMel) pMel.hidden = state.melRf.subTab !== "mel";
+    if (pRf) pRf.hidden = state.melRf.subTab !== "rf";
+    if (!skipRender) {
+      if (state.melRf.subTab === "mel") renderMelModule();
+      else renderRfModule();
+      notifyParentHeight();
+    }
   }
 
   function notifyParentHeight() {
@@ -2760,10 +3573,525 @@ const Sim01Core = (function () {
     }
   }
 
+  // ========================================================================
+  // Module D (Merged Sim-02): HTK/Slaney Mel Filterbank & Conv1D RF
+  // ========================================================================
+  function mrfClearEl(el) {
+    if (!el) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+  function mrfAppendRichParagraph(parent, parts) {
+    const p = document.createElement("p");
+    for (const part of parts) {
+      if (typeof part === "string") p.appendChild(document.createTextNode(part));
+      else if (part.b) { const b = document.createElement("strong"); b.textContent = part.b; p.appendChild(b); }
+      else if (part.code) { const c = document.createElement("code"); c.textContent = part.code; p.appendChild(c); }
+    }
+    parent.appendChild(p);
+  }
+  function mrfClamp(v, lo, hi, fb) {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fb !== undefined ? fb : lo;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  function mrfPalette() {
+    if (window.LabCore && typeof window.LabCore.getCanvasPalette === "function") {
+      return window.LabCore.getCanvasPalette();
+    }
+    return {
+      bg: "#FAF8F2", plotBg: "#FFFFFF", grid: "#E0DAD0", border: "#262A30",
+      ink: "#14191F", muted: "#525D69", onAccent: "#FFFFFF", teal: "#0F6A73", tealSoft: "#93C2C7",
+      red: "#B42318", redSoft: "#E6A8A2", amber: "#B45309", green: "#1F6F4A", indigo: "#5B4B9A"
+    };
+  }
+  function drawMelCanvases(cmp) {
+    const pal = mrfPalette();
+    const zh = state.lang === "zh";
+    const c1 = $("melFbCanvas");
+    if (!c1) return;
+    const ctx1 = c1.getContext("2d");
+    const W1 = c1.width, H1 = c1.height;
+    ctx1.clearRect(0, 0, W1, H1);
+    ctx1.fillStyle = pal.bg;
+    ctx1.fillRect(0, 0, W1, H1);
+
+    const padL = 48, padR = 20, padT = 26, padB = 34;
+    const pW = W1 - padL - padR, pH = H1 - padT - padB;
+    ctx1.fillStyle = pal.plotBg;
+    ctx1.fillRect(padL, padT, pW, pH);
+    ctx1.strokeStyle = pal.grid; ctx1.lineWidth = 1;
+    ctx1.strokeRect(padL, padT, pW, pH);
+
+    const fMax = cmp.sampleRate / 2.0;
+    const toX = f => padL + (f / fMax) * pW;
+    const toY = v => padT + pH - v * pH;
+    const stepHz = fMax <= 4000 ? 1000 : (fMax <= 8000 ? 1000 : 2000);
+    ctx1.font = "10.5px monospace";
+    for (let f = 0; f <= fMax + 1e-6; f += stepHz) {
+      const x = toX(f);
+      ctx1.strokeStyle = pal.grid; ctx1.lineWidth = 1;
+      ctx1.beginPath(); ctx1.moveTo(x, padT); ctx1.lineTo(x, padT + pH); ctx1.stroke();
+      ctx1.fillStyle = pal.muted;
+      ctx1.fillText(f === 0 ? "0" : `${(f / 1000).toFixed(0)}k`, x - 8, H1 - 12);
+    }
+    if (1000 <= fMax) {
+      const x1k = toX(1000);
+      ctx1.strokeStyle = pal.amber; ctx1.lineWidth = 1.4; ctx1.setLineDash([4, 3]);
+      ctx1.beginPath(); ctx1.moveTo(x1k, padT); ctx1.lineTo(x1k, padT + pH); ctx1.stroke();
+      ctx1.setLineDash([]);
+      ctx1.fillStyle = pal.amber; ctx1.font = "10.5px sans-serif";
+      ctx1.fillText(zh ? "1 kHz 线性/对数拐点" : "1 kHz linear/log hinge", x1k + 5, padT + 14);
+    }
+    let maxSlaney = 1e-12;
+    for (let m = 0; m < cmp.nMels; m++) {
+      for (let k = 0; k < cmp.freqs.length; k++) {
+        if (cmp.fbSlaney[m][k] > maxSlaney) maxSlaney = cmp.fbSlaney[m][k];
+      }
+    }
+    const strideDraw = cmp.nMels > 64 ? 4 : (cmp.nMels > 32 ? 2 : 1);
+    for (let m = 0; m < cmp.nMels; m += strideDraw) {
+      ctx1.strokeStyle = pal.teal; ctx1.lineWidth = 1.25; ctx1.globalAlpha = 0.82;
+      ctx1.beginPath();
+      let started = false;
+      for (let k = 0; k < cmp.freqs.length; k++) {
+        const v = cmp.fbHtk[m][k];
+        if (v > 0 || (k > 0 && cmp.fbHtk[m][k - 1] > 0) || (k + 1 < cmp.freqs.length && cmp.fbHtk[m][k + 1] > 0)) {
+          const x = toX(cmp.freqs[k]), y = toY(Math.min(1.0, v));
+          if (!started) { ctx1.moveTo(x, y); started = true; } else { ctx1.lineTo(x, y); }
+        }
+      }
+      ctx1.stroke();
+      ctx1.strokeStyle = pal.red; ctx1.lineWidth = 1.2; ctx1.setLineDash([4, 3]); ctx1.globalAlpha = 0.85;
+      ctx1.beginPath();
+      started = false;
+      for (let k = 0; k < cmp.freqs.length; k++) {
+        const v = cmp.fbSlaney[m][k] / maxSlaney;
+        if (v > 0 || (k > 0 && cmp.fbSlaney[m][k - 1] > 0) || (k + 1 < cmp.freqs.length && cmp.fbSlaney[m][k + 1] > 0)) {
+          const x = toX(cmp.freqs[k]), y = toY(Math.min(1.0, v));
+          if (!started) { ctx1.moveTo(x, y); started = true; } else { ctx1.lineTo(x, y); }
+        }
+      }
+      ctx1.stroke();
+      ctx1.setLineDash([]);
+    }
+    ctx1.globalAlpha = 1.0;
+    ctx1.fillStyle = pal.ink; ctx1.font = "11px sans-serif";
+    ctx1.fillText(zh ? "幅度" : "Gain", 8, padT + 12);
+    ctx1.fillStyle = pal.teal;
+    ctx1.fillText(zh ? `— HTK 单位峰 (每 ${strideDraw} 带绘 1)` : `— HTK unit-peak (every ${strideDraw})`, padL + 10, 17);
+    ctx1.fillStyle = pal.red;
+    ctx1.fillText(
+      state.melRf.areaNorm
+        ? (zh ? "-- Slaney 单位面积 (峰高随带宽衰减)" : "-- Slaney unit-area (peak decays with BW)")
+        : (zh ? "-- Slaney 无面积归一 (峰高=1)" : "-- Slaney unnormalized (peak=1)"),
+      padL + 260, 17
+    );
+
+    const c2 = $("melTiltCanvas");
+    if (!c2) return;
+    const ctx2 = c2.getContext("2d");
+    const W2 = c2.width, H2 = c2.height;
+    ctx2.clearRect(0, 0, W2, H2);
+    ctx2.fillStyle = pal.bg;
+    ctx2.fillRect(0, 0, W2, H2);
+
+    const midGap = 42;
+    const leftW = Math.floor((W2 - 64 - midGap) * 0.54);
+    const rightX = 48 + leftW + midGap;
+    const rightW = W2 - rightX - 18;
+    const pT2 = 28, pB2 = 34, pH2 = H2 - pT2 - pB2;
+
+    ctx2.fillStyle = pal.plotBg;
+    ctx2.fillRect(48, pT2, leftW, pH2);
+    ctx2.strokeStyle = pal.grid; ctx2.lineWidth = 1;
+    ctx2.strokeRect(48, pT2, leftW, pH2);
+
+    const q = Math.max(1, Math.floor(cmp.nMels / 4));
+    let hBase = 0, sBase = 0;
+    for (let i = 0; i < q; i++) { hBase += cmp.htkRowSums[i]; sBase += cmp.slaneyRowSums[i]; }
+    hBase = Math.max(hBase / q, 1e-12);
+    sBase = Math.max(sBase / q, 1e-12);
+    let yMaxRatio = 2.0;
+    for (let m = 0; m < cmp.nMels; m++) {
+      yMaxRatio = Math.max(yMaxRatio, cmp.htkRowSums[m] / hBase, cmp.slaneyRowSums[m] / sBase);
+    }
+    yMaxRatio = Math.ceil(yMaxRatio * 1.15);
+    const toLX = m => 48 + (m / Math.max(1, cmp.nMels - 1)) * leftW;
+    const toLY = r => pT2 + pH2 - (Math.min(yMaxRatio, r) / yMaxRatio) * pH2;
+
+    ctx2.strokeStyle = pal.green; ctx2.lineWidth = 1.1; ctx2.setLineDash([4, 3]);
+    ctx2.beginPath(); ctx2.moveTo(48, toLY(1.0)); ctx2.lineTo(48 + leftW, toLY(1.0)); ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.fillStyle = pal.muted; ctx2.font = "10px monospace";
+    ctx2.fillText("1.0x", 12, toLY(1.0) + 3);
+    ctx2.fillText(`${yMaxRatio.toFixed(0)}x`, 16, pT2 + 9);
+    ctx2.fillText("0x", 22, pT2 + pH2 + 3);
+
+    ctx2.strokeStyle = pal.teal; ctx2.lineWidth = 2.2;
+    ctx2.beginPath();
+    for (let m = 0; m < cmp.nMels; m++) {
+      const x = toLX(m), y = toLY(cmp.htkRowSums[m] / hBase);
+      if (m === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    }
+    ctx2.stroke();
+
+    ctx2.strokeStyle = pal.red; ctx2.lineWidth = 2.2;
+    ctx2.beginPath();
+    for (let m = 0; m < cmp.nMels; m++) {
+      const x = toLX(m), y = toLY(cmp.slaneyRowSums[m] / sBase);
+      if (m === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+    }
+    ctx2.stroke();
+
+    ctx2.fillStyle = pal.ink; ctx2.font = "11px sans-serif";
+    ctx2.fillText(zh ? "白噪声相对通道能量 (vs 底 1/4 均值)" : "White-noise relative band energy (vs bottom 1/4)", 48, 17);
+    ctx2.fillStyle = pal.muted; ctx2.font = "10px monospace";
+    ctx2.fillText("m=0", 48, H2 - 12);
+    ctx2.fillText(`m=${cmp.nMels - 1}`, 48 + leftW - 32, H2 - 12);
+
+    ctx2.fillStyle = pal.plotBg;
+    ctx2.fillRect(rightX, pT2, rightW, pH2);
+    ctx2.strokeStyle = pal.grid; ctx2.lineWidth = 1;
+    ctx2.strokeRect(rightX, pT2, rightW, pH2);
+
+    const htkMaxM = Sim02.hzToMelHtk(fMax);
+    const slaMaxM = Sim02.hzToMelSlaney(fMax);
+    const toRX = f => rightX + (f / fMax) * rightW;
+    const toRY = u => pT2 + pH2 - u * pH2;
+
+    if (1000 <= fMax) {
+      const rx1k = toRX(1000);
+      ctx2.strokeStyle = pal.amber; ctx2.lineWidth = 1.2; ctx2.setLineDash([3, 3]);
+      ctx2.beginPath(); ctx2.moveTo(rx1k, pT2); ctx2.lineTo(rx1k, pT2 + pH2); ctx2.stroke();
+      ctx2.setLineDash([]);
+    }
+    ctx2.strokeStyle = pal.teal; ctx2.lineWidth = 2.0;
+    ctx2.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = (i / 80) * fMax;
+      const u = Sim02.hzToMelHtk(f) / htkMaxM;
+      if (i === 0) ctx2.moveTo(toRX(f), toRY(u)); else ctx2.lineTo(toRX(f), toRY(u));
+    }
+    ctx2.stroke();
+    ctx2.strokeStyle = pal.red; ctx2.lineWidth = 2.0; ctx2.setLineDash([5, 3]);
+    ctx2.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const f = (i / 80) * fMax;
+      const u = Sim02.hzToMelSlaney(f) / slaMaxM;
+      if (i === 0) ctx2.moveTo(toRX(f), toRY(u)); else ctx2.lineTo(toRX(f), toRY(u));
+    }
+    ctx2.stroke();
+    ctx2.setLineDash([]);
+    ctx2.fillStyle = pal.ink; ctx2.font = "11px sans-serif";
+    ctx2.fillText(zh ? "归一化刻度曲线 Mel(f) / Mel(f_Nyq)" : "Normalized warp Mel(f) / Mel(f_Nyq)", rightX, 17);
+    ctx2.fillStyle = pal.muted; ctx2.font = "10px monospace";
+    ctx2.fillText("0 Hz", rightX, H2 - 12);
+    ctx2.fillText(`${(fMax / 1000).toFixed(0)} kHz`, rightX + rightW - 36, H2 - 12);
+  }
+
+  function renderMelModule() {
+    const ms = state.melRf;
+    const zh = state.lang === "zh";
+    const fMax = ms.sr / 2.0;
+    const fMinClamped = mrfClamp(ms.fMin, 0, Math.min(500, fMax - 200), 0);
+    const cmp = Sim02.compareHtkSlaney(ms.sr, ms.nFft, ms.nMels, fMinClamped, fMax, ms.areaNorm);
+
+    $("srSelect").value = String(ms.sr);
+    $("nfftSelect").value = String(ms.nFft);
+    $("nMelsRange").value = String(ms.nMels);
+    $("fMinRange").value = String(fMinClamped);
+    $("areaNormToggle").checked = ms.areaNorm;
+    $("deadBandCeToggle").checked = ms.deadBandCe;
+
+    $("srOut").textContent = `${ms.sr} Hz`;
+    $("nfftOut").textContent = `${ms.nFft} (${Math.floor(ms.nFft / 2) + 1} bins)`;
+    $("nMelsOut").textContent = String(ms.nMels);
+    $("fMinOut").textContent = `${fMinClamped} Hz`;
+
+    $("outHtkTilt").textContent = `${cmp.htkWhiteNoiseHiLoRatio.toFixed(2)}×`;
+    $("outSlaTilt").textContent = `${cmp.slaneyWhiteNoiseHiLoRatio.toFixed(2)}×`;
+    $("outSlaTiltSub").textContent = ms.areaNorm
+      ? (zh ? "已开启单位面积归一化" : "Unit-area norm active")
+      : (zh ? "已关闭面积归一化" : "Area norm disabled");
+    $("outBelow1k").textContent = `${cmp.htkBelow1kHz} / ${cmp.slaneyBelow1kHz}`;
+    $("outDead").textContent = `${cmp.htkDeadBands} / ${cmp.slaneyDeadBands}`;
+
+    $("outHtk1k").textContent = `${cmp.htk1kHzMel.toFixed(2)} Mel`;
+    $("barHtk1k").style.width = `${Math.min(100, (cmp.htkBelow1kHz / cmp.nMels) * 100).toFixed(1)}%`;
+    $("glossMelScale").textContent = zh
+      ? `Slaney(1000 Hz) 精确等于 ${cmp.slaney1kHzMel.toFixed(2)} Mel（1 kHz 以下线性 200/3 Hz/Mel，以上对数）；HTK 全程 2595·log10(1 + f/700)。`
+      : `Slaney(1000 Hz) = exact ${cmp.slaney1kHzMel.toFixed(2)} Mel (linear 200/3 Hz/Mel below 1 kHz, log above); HTK uses 2595*log10(1 + f/700) everywhere.`;
+
+    $("outDf").textContent = `${cmp.dfHz.toFixed(2)} Hz`;
+    $("barDf").style.width = `${Math.min(100, (cmp.dfHz / 100) * 100).toFixed(1)}%`;
+    $("glossDf").textContent = zh
+      ? `频率分辨率 Δf = f_s / N_fft = ${ms.sr} / ${ms.nFft} = ${cmp.dfHz.toFixed(2)} Hz；当最窄低频梅尔三角半宽小于 Δf 时容易出现死带。`
+      : `Bin spacing Δf = f_s / N_fft = ${ms.sr} / ${ms.nFft} = ${cmp.dfHz.toFixed(2)} Hz; narrow low-band triangles smaller than Δf risk empty dead bands.`;
+    $("melBadge").textContent = `fs=${ms.sr} · N_fft=${ms.nFft} · B_mel=${ms.nMels} · Δf=${cmp.dfHz.toFixed(2)} Hz`;
+
+    const box = $("melExplainBox");
+    if (cmp.htkDeadBands > 0 || cmp.slaneyDeadBands > 0) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `空滤波器死带告警：当前 Δf = ${cmp.dfHz.toFixed(2)} Hz 过粗，导致 HTK 有 ${cmp.htkDeadBands} 个、Slaney 有 ${cmp.slaneyDeadBands} 个低频梅尔三角形内完全落不到任何 FFT 频点（行和为 0），log-Mel 通道将退化为常量底噪 log(eps)！工程上须增大 N_fft（如 400/512/1024）或减少 B_mel。`
+        : `Dead-filter alert: bin spacing Δf = ${cmp.dfHz.toFixed(2)} Hz is too coarse, leaving ${cmp.htkDeadBands} HTK and ${cmp.slaneyDeadBands} Slaney low-frequency triangles with zero FFT bins (row sum = 0, collapsing to constant log(eps)). Increase N_fft (400/512/1024) or lower B_mel.`;
+    } else if (!ms.areaNorm) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `已关闭 Slaney 面积归一化：Slaney 高/低频白噪声比从 ~1.0× 弹升至 ${cmp.slaneyWhiteNoiseHiLoRatio.toFixed(2)}×（与 HTK ${cmp.htkWhiteNoiseHiLoRatio.toFixed(2)}× 一样出现高频能量倾斜）。`
+        : `Slaney area normalization disabled: white-noise hi/lo ratio jumps from ~1.0x to ${cmp.slaneyWhiteNoiseHiLoRatio.toFixed(2)}x (matching HTK ${cmp.htkWhiteNoiseHiLoRatio.toFixed(2)}x spectral tilt).`;
+    } else {
+      box.className = "note-box";
+      box.textContent = zh
+        ? `精确对拍结论：在 ${ms.sr} Hz / ${ms.nFft} FFT / ${ms.nMels} Mel 下，HTK 单位峰高导致高频宽三角收集更多 FFT 频点，白噪声顶/底 1/4 能量比达 ${cmp.htkWhiteNoiseHiLoRatio.toFixed(2)}×；Slaney 除以面积后稳定在 ${cmp.slaneyWhiteNoiseHiLoRatio.toFixed(2)}×（近乎平坦），且 1 kHz 以下分配 ${cmp.slaneyBelow1kHz} 个线性精细通道（HTK 为 ${cmp.htkBelow1kHz} 个）。`
+        : `Exact audit at ${ms.sr} Hz / ${ms.nFft} FFT / ${ms.nMels} Mel: HTK unit-peak triangles collect more bins at high frequencies (white-noise hi/lo ratio = ${cmp.htkWhiteNoiseHiLoRatio.toFixed(2)}x), whereas Slaney area-norm holds ${cmp.slaneyWhiteNoiseHiLoRatio.toFixed(2)}x (nearly flat) and allocates ${cmp.slaneyBelow1kHz} linear bands below 1 kHz (vs ${cmp.htkBelow1kHz} for HTK).`;
+    }
+
+    const mathBody = $("melMathBody");
+    mrfClearEl(mathBody);
+    if (zh) {
+      mrfAppendRichParagraph(mathBody, [{ b: "• HTK 刻度与滤波器：" }, { code: "m_HTK(f) = 2595 · log10(1 + f / 700)" }, "，各三角形峰值恒为 1，高频带宽变宽使白噪声行和单调上翘。"]);
+      mrfAppendRichParagraph(mathBody, [{ b: "• Slaney 分段刻度与面积归一化：" }, "低于 1 kHz 线性 ", { code: "m = f / (200/3)" }, "，高于 1 kHz 对数 ", { code: "m = 15 + ln(f/1000) / (ln(6.4)/27)" }, "；每个三角乘以 ", { code: "2 / (f_{m+2} - f_m)" }, " 使连续积分面积恒为 1。"]);
+    } else {
+      mrfAppendRichParagraph(mathBody, [{ b: "• HTK Scale & Filterbank: " }, { code: "m_HTK(f) = 2595 * log10(1 + f / 700)" }, " with unit peak height 1, causing high-band white-noise tilt as triangles widen."]);
+      mrfAppendRichParagraph(mathBody, [{ b: "• Slaney Piecewise Scale & Area Norm: " }, "Linear below 1 kHz ", { code: "m = f / (200/3)" }, ", log above 1 kHz ", { code: "m = 15 + ln(f/1000) / (ln(6.4)/27)" }, "; scaling by ", { code: "2 / (f_{m+2} - f_m)" }, " enforces unit continuous area."]);
+    }
+    document.querySelectorAll("button[data-mel-preset]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.melPreset === ms.melPreset));
+    });
+    drawMelCanvases(cmp);
+  }
+
+  function renderRfLayerEditor() {
+    const wrap = $("layerEditor");
+    if (!wrap) return;
+    mrfClearEl(wrap);
+    const zh = state.lang === "zh";
+    state.melRf.layers.forEach((layer, idx) => {
+      const row = document.createElement("div");
+      row.className = "mrf-layer-row";
+      const tag = document.createElement("span");
+      tag.className = "mrf-layer-idx";
+      tag.textContent = `L${idx + 1}`;
+      row.appendChild(tag);
+      [{ key: 0, lbl: "k", min: 1, max: 31 }, { key: 1, lbl: "s", min: 1, max: 16 }, { key: 2, lbl: "d", min: 1, max: 32 }].forEach(sp => {
+        const fld = document.createElement("div");
+        fld.className = "mrf-layer-field";
+        const lb = document.createElement("label");
+        lb.textContent = `${sp.lbl}=`;
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.min = String(sp.min); inp.max = String(sp.max); inp.value = String(layer[sp.key]);
+        inp.setAttribute("aria-label", zh ? `第 ${idx + 1} 层 ${sp.lbl}` : `Layer ${idx + 1} ${sp.lbl}`);
+        inp.addEventListener("input", () => {
+          state.melRf.layers[idx][sp.key] = Math.round(mrfClamp(inp.value, sp.min, sp.max, layer[sp.key]));
+          state.melRf.rfPreset = "custom"; state.melRf.exitStack = 1; state.melRf.lookaheadCe = false;
+          renderRfModule({ skipEditor: true });
+        });
+        fld.appendChild(lb); fld.appendChild(inp); row.appendChild(fld);
+      });
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "btn-del"; del.textContent = "×";
+      del.disabled = state.melRf.layers.length <= 1;
+      del.setAttribute("aria-label", zh ? `删除第 ${idx + 1} 层` : `Remove layer ${idx + 1}`);
+      del.addEventListener("click", () => {
+        if (state.melRf.layers.length <= 1) return;
+        state.melRf.layers.splice(idx, 1);
+        state.melRf.rfPreset = "custom"; state.melRf.exitStack = 1; state.melRf.lookaheadCe = false;
+        renderRfModule();
+      });
+      row.appendChild(del);
+      wrap.appendChild(row);
+    });
+  }
+
+  function drawRfTree(analysis) {
+    const canvas = $("rfTreeCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const pal = mrfPalette();
+    const zh = state.lang === "zh";
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const nLayers = analysis.layers.length;
+    const t = state.melRf.outIdx;
+    const [nMinTot, nMaxTot] = analysis.inputInterval(t);
+    const causalCutoff = analysis.cumStride * t;
+
+    const padL = 78, padR = 24, padT = 30, padB = 38;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    ctx.fillStyle = pal.plotBg;
+    ctx.fillRect(padL, padT, pW, pH);
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.strokeRect(padL, padT, pW, pH);
+
+    const minPlot = Math.min(nMinTot, causalCutoff) - Math.max(2, Math.ceil(analysis.receptiveField * 0.12));
+    const maxPlot = Math.max(nMaxTot, causalCutoff) + Math.max(2, Math.ceil(analysis.receptiveField * 0.14));
+    const spanPlot = Math.max(1, maxPlot - minPlot);
+    const toX = idx => padL + ((idx - minPlot) / spanPlot) * pW;
+
+    const xCut = toX(causalCutoff);
+    ctx.strokeStyle = pal.amber; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xCut, padT); ctx.lineTo(xCut, padT + pH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = pal.amber; ctx.font = "10.5px monospace";
+    const cutLbl = zh ? `因果界 S_L·t = ${causalCutoff}` : `Causal wall S_L*t = ${causalCutoff}`;
+    ctx.fillText(cutLbl, Math.min(W - padR - 140, Math.max(padL + 4, xCut + 4)), padT - 9);
+
+    const totalRows = nLayers + 1;
+    const rowH = pH / totalRows;
+    for (let r = 0; r <= nLayers; r++) {
+      const yCenter = padT + pH - (r + 0.5) * rowH;
+      const subLayers = analysis.layers.slice(r);
+      let lo, hi;
+      if (subLayers.length === 0) { lo = causalCutoff; hi = causalCutoff; }
+      else {
+        const sub = Sim02.analyzeConv1dChain(subLayers, analysis.mode);
+        const [sLo, sHi] = sub.inputInterval(t);
+        const sBefore = r === 0 ? 1 : analysis.layerStrides[r - 1];
+        const leftBefore = r === 0 ? 0 : analysis.layerLeftPads[r - 1];
+        const rfBefore = r === 0 ? 1 : analysis.layerRfs[r - 1];
+        lo = sBefore * sLo - leftBefore;
+        hi = sBefore * sHi - leftBefore + rfBefore - 1;
+      }
+      ctx.fillStyle = pal.ink; ctx.font = "10.5px monospace";
+      const rLbl = r === 0 ? (zh ? "输入 x" : "Input x") : (r === nLayers ? `Out L${r}` : `Layer ${r}`);
+      ctx.fillText(rLbl, 10, yCenter + 4);
+      const xLo = toX(lo), xHi = toX(hi), barH = Math.min(20, rowH * 0.52);
+      if (lo <= causalCutoff) {
+        const cHiX = toX(Math.min(hi, causalCutoff));
+        ctx.fillStyle = r === nLayers ? pal.indigo : pal.teal;
+        ctx.globalAlpha = r === nLayers ? 0.95 : 0.78;
+        ctx.fillRect(xLo, yCenter - barH / 2, Math.max(6, cHiX - xLo), barH);
+        ctx.globalAlpha = 1.0;
+      }
+      if (hi > causalCutoff) {
+        const fLoX = toX(Math.max(lo, causalCutoff));
+        ctx.fillStyle = pal.red; ctx.globalAlpha = 0.85;
+        ctx.fillRect(fLoX, yCenter - barH / 2, Math.max(4, xHi - fLoX), barH);
+        ctx.globalAlpha = 1.0;
+      }
+      ctx.fillStyle = pal.muted; ctx.font = "9.5px monospace";
+      const spanTxt = r === nLayers ? `t=${t}` : `[${lo}, ${hi}]`;
+      ctx.fillText(spanTxt, Math.max(padL + 4, Math.min(W - padR - 64, xHi + 6)), yCenter + 3.5);
+    }
+    ctx.fillStyle = pal.muted; ctx.font = "10px monospace";
+    for (let i = 0; i <= 6; i++) {
+      const val = Math.round(minPlot + (i / 6) * spanPlot);
+      ctx.fillText(String(val), toX(val) - 10, H - 14);
+    }
+    ctx.fillStyle = pal.ink; ctx.font = "10.5px sans-serif";
+    ctx.fillText(
+      state.melRf.domain === "waveform"
+        ? (zh ? "输入波形样本索引 n（16 kHz）" : "Input waveform sample index n (16 kHz)")
+        : (zh ? "输入 100 Hz Mel 帧索引 n" : "Input 100 Hz Mel frame index n"),
+      padL, H - 2
+    );
+  }
+
+  function renderRfModule(opts) {
+    const ms = state.melRf;
+    const zh = state.lang === "zh";
+    const analysis = Sim02.analyzeConv1dChain(ms.layers, ms.padMode);
+    const [nMin, nMax] = analysis.inputInterval(ms.outIdx);
+    const isMel = ms.domain === "mel_100hz";
+    const totalStride = analysis.cumStride * ms.exitStack;
+    const frameRateHz = isMel ? (100.0 / totalStride) : (16000.0 / totalStride);
+    const hopMs = 1000.0 / frameRateHz;
+    const wavSamples = isMel ? Sim02.melRfToWaveformSamples(analysis.receptiveField, 400, 160) : analysis.receptiveField;
+    const wavMs = (wavSamples / 16000.0) * 1000.0;
+    const lookaheadMs = isMel ? (analysis.rightLookahead * 10.0) : ((analysis.rightLookahead / 16000.0) * 1000.0);
+
+    $("padModeSelect").value = ms.padMode;
+    $("padModeOut").textContent = ms.padMode;
+    $("domainSelect").value = ms.domain;
+    $("domainOut").textContent = isMel ? "100 Hz Mel" : "16 kHz PCM";
+    $("outIdxRange").value = String(ms.outIdx);
+    $("outIdxOut").textContent = `t = ${ms.outIdx}`;
+    $("lookaheadCeToggle").checked = ms.lookaheadCe;
+    if (!opts || !opts.skipEditor) renderRfLayerEditor();
+
+    $("outStride").textContent = ms.exitStack > 1 ? `${analysis.cumStride} (×${ms.exitStack}=${totalStride})` : `${analysis.cumStride}`;
+    $("outFrameRate").textContent = `${frameRateHz.toFixed(2)} Hz (${hopMs.toFixed(1)} ms)`;
+    $("outRf").textContent = `${analysis.receptiveField} ${isMel ? (zh ? "帧" : "fr") : (zh ? "点" : "smp")}`;
+    $("outRfMs").textContent = `${wavMs.toFixed(1)} ms (${wavSamples} smp)`;
+    $("outLookahead").textContent = `${analysis.rightLookahead} ${isMel ? (zh ? "帧" : "fr") : (zh ? "点" : "smp")}`;
+    $("outLookaheadMs").textContent = `${lookaheadMs.toFixed(1)} ms`;
+    $("outSpan").textContent = `[${nMin}, ${nMax}]`;
+    $("outLeftPad").textContent = zh ? `累计左填充 p_L = ${analysis.leftPadEffective}` : `Eff left pad p_L = ${analysis.leftPadEffective}`;
+    $("outWavRf").textContent = `${wavSamples} smp (${wavMs.toFixed(1)} ms)`;
+    $("barWavRf").style.width = `${Math.min(100, (wavMs / 700) * 100).toFixed(1)}%`;
+    $("glossWavRf").textContent = isMel
+      ? (zh
+        ? `按式 (2-5) 换算：R_wav = N_win + (R_mel − 1)·H = 400 + (${analysis.receptiveField} − 1)×160 = ${wavSamples} 样本（16 kHz 下 ${wavMs.toFixed(1)} ms）。`
+        : `Eq. (2-5): R_wav = N_win + (R_mel - 1)*H = 400 + (${analysis.receptiveField} - 1)*160 = ${wavSamples} samples (${wavMs.toFixed(1)} ms at 16 kHz).`)
+      : (zh
+        ? `直接作用在 16 kHz 原始波形：R_wav = ${wavSamples} 样本 = ${wavMs.toFixed(2)} ms；单步推进 ${analysis.cumStride} 样本（${hopMs.toFixed(1)} ms）。`
+        : `Applied directly to 16 kHz raw waveform: R_wav = ${wavSamples} samples = ${wavMs.toFixed(2)} ms; hop = ${analysis.cumStride} samples (${hopMs.toFixed(1)} ms).`);
+
+    const isStrictCausal = analysis.rightLookahead === 0;
+    $("meterCausal").className = isStrictCausal ? "meter ok" : "meter warn";
+    $("barCausal").style.width = isStrictCausal ? "100%" : `${Math.min(100, Math.max(18, (lookaheadMs / 100) * 100)).toFixed(1)}%`;
+    $("outCausal").textContent = isStrictCausal ? (zh ? "严格因果 (0 ms)" : "Strict Causal (0 ms)") : (zh ? `前瞻 +${lookaheadMs.toFixed(1)} ms` : `Lookahead +${lookaheadMs.toFixed(1)} ms`);
+    $("glossCausal").textContent = isStrictCausal
+      ? (zh ? "右侧前瞻 right_lookahead = 0：输出帧 t 仅依赖输入 n ≤ S_L·t，可零额外缓存直接流式推理。" : "right_lookahead = 0: output frame t depends strictly on n <= S_L*t for zero-lookahead streaming.")
+      : (zh ? `非因果偷看未来 ${analysis.rightLookahead} ${isMel ? "Mel 帧" : "样本"}（+${lookaheadMs.toFixed(1)} ms 算法前瞻），流式部署必须额外等待这些未来帧到达！` : `Non-causal peek of ${analysis.rightLookahead} future ${isMel ? "Mel frames" : "samples"} (+${lookaheadMs.toFixed(1)} ms algorithmic lookahead) required before emitting frame t.`);
+    $("rfBadge").textContent = `S_L=${analysis.cumStride} · R_L=${analysis.receptiveField} · right_lookahead=${analysis.rightLookahead} (${lookaheadMs.toFixed(1)} ms)`;
+
+    const box = $("rfExplainBox");
+    if (ms.lookaheadCe) {
+      box.className = "note-box alert";
+      box.textContent = zh
+        ? `因果前瞻泄露反例已触发：同样是 Voxtral Realtime 的 2 层卷积 [(3,1,1), (3,2,1)]，一旦把 padding 从 causal 错配成 centered，右侧前瞻立即从 0 帧（0 ms）跳升至 ${analysis.rightLookahead} 帧（${lookaheadMs.toFixed(1)} ms），破坏全双工严格因果契约！`
+        : `Lookahead leak counterexample: changing Voxtral Realtime's 2-layer stem [(3,1,1), (3,2,1)] from causal to centered increases right lookahead from 0 frames (0 ms) to ${analysis.rightLookahead} frames (${lookaheadMs.toFixed(1)} ms), breaking strict causal streaming!`;
+    } else if (Sim02.RF_PRESETS[ms.rfPreset]) {
+      box.className = isStrictCausal ? "note-box" : "note-box info";
+      box.textContent = zh ? Sim02.RF_PRESETS[ms.rfPreset].zhNote : Sim02.RF_PRESETS[ms.rfPreset].enNote;
+    } else {
+      box.className = isStrictCausal ? "note-box" : "note-box alert";
+      box.textContent = zh
+        ? `自定义 ${analysis.layers.length} 层 Conv1D（${ms.padMode}）：累计步长 S_L=${analysis.cumStride}，感受野 R_L=${analysis.receptiveField}（等效 ${wavMs.toFixed(1)} ms），右侧前瞻 ${analysis.rightLookahead}（${lookaheadMs.toFixed(1)} ms）。`
+        : `Custom ${analysis.layers.length}-layer Conv1D (${ms.padMode}): cumulative stride S_L=${analysis.cumStride}, RF R_L=${analysis.receptiveField} (${wavMs.toFixed(1)} ms), right lookahead ${analysis.rightLookahead} (${lookaheadMs.toFixed(1)} ms).`;
+    }
+
+    const tbody = $("rfTableBody");
+    mrfClearEl(tbody);
+    analysis.layers.forEach((layer, i) => {
+      const [k, s, d] = layer;
+      const tr = document.createElement("tr");
+      [`L${i + 1}`, `(${k}, ${s}, ${d})`, String((k - 1) * d), String(analysis.layerStrides[i]), String(analysis.layerRfs[i]), `${analysis.layerLeftPads[i]} / ${analysis.layerRightLookaheads[i]}`].forEach(txt => {
+        const td = document.createElement("td");
+        const code = document.createElement("code");
+        code.textContent = txt;
+        td.appendChild(code);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+
+    const mathBody = $("rfMathBody");
+    mrfClearEl(mathBody);
+    if (zh) {
+      mrfAppendRichParagraph(mathBody, [{ b: "• 感受野与累计步长递推（式 0-10 / 2-4）：" }, { code: "R_l = R_{l-1} + (k_l - 1)·d_l·S_{l-1}" }, "，", { code: "S_l = S_{l-1}·s_l" }, "（初值 ", { code: "R_0 = 1, S_0 = 1" }, "）。"]);
+      mrfAppendRichParagraph(mathBody, [{ b: "• 精确输入区间与右前瞻（式 2-4）：" }, { code: "p_L,eff = Σ p_{L,l}·S_{l-1}" }, "，", { code: "n_min(t) = S_L·t - p_L,eff" }, "，", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, "。因果模式令 ", { code: "p_{L,l} = (k_l - 1)d_l" }, " 恒有 ", { code: "right_lookahead = 0" }, "。"]);
+    } else {
+      mrfAppendRichParagraph(mathBody, [{ b: "• RF & Stride Recursion (Eq. 0-10 / 2-4): " }, { code: "R_l = R_{l-1} + (k_l - 1)*d_l*S_{l-1}" }, ", ", { code: "S_l = S_{l-1}*s_l" }, " (with ", { code: "R_0 = 1, S_0 = 1" }, ")."]);
+      mrfAppendRichParagraph(mathBody, [{ b: "• Exact Span & Lookahead (Eq. 2-4): " }, { code: "p_L,eff = sum p_{L,l}*S_{l-1}" }, ", ", { code: "n_min(t) = S_L*t - p_L,eff" }, ", ", { code: "right_lookahead = max(0, R_L - 1 - p_L,eff)" }, ". Causal sets ", { code: "p_{L,l} = (k_l - 1)d_l" }, " so ", { code: "right_lookahead = 0" }, "."]);
+    }
+    document.querySelectorAll("button[data-rf-preset]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.rfPreset === ms.rfPreset));
+    });
+    drawRfTree(analysis);
+  }
+
   function renderAll() {
     renderModuleA();
     renderModuleB();
     renderModuleC();
+    renderMelModule();
+    renderRfModule();
     notifyParentHeight();
   }
 
@@ -2771,7 +4099,7 @@ const Sim01Core = (function () {
   // Event Binding
   // ========================================================================
   function bindEvents() {
-    ["tabBtnAll", "tabBtnA", "tabBtnB", "tabBtnC"].forEach(id => {
+    ["tabBtnAll", "tabBtnA", "tabBtnB", "tabBtnC", "tabBtnMelRf"].forEach(id => {
       const btn = $(id);
       if (!btn) return;
       btn.addEventListener("click", () => {
@@ -2779,6 +4107,77 @@ const Sim01Core = (function () {
         renderAll();
       });
     });
+    if ($("tab-mel")) $("tab-mel").addEventListener("click", () => switchMelRfSubTab("mel"));
+    if ($("tab-rf")) $("tab-rf").addEventListener("click", () => switchMelRfSubTab("rf"));
+    if ($("resetMelRfBtn")) {
+      $("resetMelRfBtn").addEventListener("click", () => {
+        const keepSub = state.melRf.subTab;
+        state.melRf = cloneMelRfDefaults();
+        state.melRf.subTab = keepSub;
+        renderMelModule();
+        renderRfModule();
+      });
+    }
+    document.querySelectorAll("button[data-mel-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.melPreset;
+        state.melRf.melPreset = p; state.melRf.deadBandCe = false; state.melRf.areaNorm = true; state.melRf.fMin = 0;
+        if (p === "whisper80") { state.melRf.sr = 16000; state.melRf.nFft = 512; state.melRf.nMels = 80; }
+        else if (p === "qwen128") { state.melRf.sr = 16000; state.melRf.nFft = 400; state.melRf.nMels = 128; }
+        else if (p === "classic40") { state.melRf.sr = 16000; state.melRf.nFft = 400; state.melRf.nMels = 40; }
+        else if (p === "wide24k") { state.melRf.sr = 24000; state.melRf.nFft = 1024; state.melRf.nMels = 80; }
+        renderMelModule();
+      });
+    });
+    if ($("srSelect")) $("srSelect").addEventListener("change", e => { state.melRf.sr = Number(e.target.value); state.melRf.melPreset = "custom"; state.melRf.deadBandCe = false; renderMelModule(); });
+    if ($("nfftSelect")) $("nfftSelect").addEventListener("change", e => { state.melRf.nFft = Number(e.target.value); state.melRf.melPreset = "custom"; state.melRf.deadBandCe = false; renderMelModule(); });
+    if ($("nMelsRange")) $("nMelsRange").addEventListener("input", e => { state.melRf.nMels = Number(e.target.value); state.melRf.melPreset = "custom"; state.melRf.deadBandCe = false; renderMelModule(); });
+    if ($("fMinRange")) $("fMinRange").addEventListener("input", e => { state.melRf.fMin = Number(e.target.value); state.melRf.melPreset = "custom"; renderMelModule(); });
+    if ($("areaNormToggle")) $("areaNormToggle").addEventListener("change", e => { state.melRf.areaNorm = Boolean(e.target.checked); renderMelModule(); });
+    if ($("deadBandCeToggle")) {
+      $("deadBandCeToggle").addEventListener("change", e => {
+        state.melRf.deadBandCe = Boolean(e.target.checked);
+        if (state.melRf.deadBandCe) { state.melRf.melPreset = "custom"; state.melRf.sr = 16000; state.melRf.nFft = 256; state.melRf.nMels = 128; state.melRf.fMin = 0; }
+        else { state.melRf.melPreset = "whisper80"; state.melRf.sr = 16000; state.melRf.nFft = 512; state.melRf.nMels = 80; }
+        renderMelModule();
+      });
+    }
+    document.querySelectorAll("button[data-rf-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.rfPreset;
+        const p = Sim02.RF_PRESETS[key];
+        if (!p) return;
+        state.melRf.rfPreset = key; state.melRf.padMode = p.mode; state.melRf.domain = p.domain;
+        state.melRf.exitStack = p.exitStack; state.melRf.layers = p.layers.map(x => [x[0], x[1], x[2]]); state.melRf.lookaheadCe = false;
+        renderRfModule();
+      });
+    });
+    if ($("padModeSelect")) $("padModeSelect").addEventListener("change", e => { state.melRf.padMode = e.target.value; state.melRf.lookaheadCe = false; renderRfModule(); });
+    if ($("domainSelect")) $("domainSelect").addEventListener("change", e => { state.melRf.domain = e.target.value; state.melRf.rfPreset = "custom"; state.melRf.exitStack = 1; renderRfModule(); });
+    if ($("outIdxRange")) $("outIdxRange").addEventListener("input", e => { state.melRf.outIdx = Number(e.target.value); renderRfModule({ skipEditor: true }); });
+    if ($("addLayerBtn")) {
+      $("addLayerBtn").addEventListener("click", () => {
+        if (state.melRf.layers.length >= 8) return;
+        state.melRf.layers.push([3, 1, 1]); state.melRf.rfPreset = "custom"; state.melRf.exitStack = 1; state.melRf.lookaheadCe = false;
+        renderRfModule();
+      });
+    }
+    if ($("doubleDilBtn")) {
+      $("doubleDilBtn").addEventListener("click", () => {
+        state.melRf.layers = state.melRf.layers.map((l, i) => [l[0], 1, Math.min(32, Math.pow(2, i))]);
+        state.melRf.padMode = "causal"; state.melRf.rfPreset = "custom"; state.melRf.exitStack = 1; state.melRf.lookaheadCe = false;
+        renderRfModule();
+      });
+    }
+    if ($("lookaheadCeToggle")) {
+      $("lookaheadCeToggle").addEventListener("change", e => {
+        state.melRf.lookaheadCe = Boolean(e.target.checked);
+        const p = Sim02.RF_PRESETS.voxtral_realtime;
+        state.melRf.rfPreset = "voxtral_realtime"; state.melRf.domain = p.domain; state.melRf.exitStack = p.exitStack;
+        state.melRf.layers = p.layers.map(x => [x[0], x[1], x[2]]); state.melRf.padMode = state.melRf.lookaheadCe ? "centered" : "causal";
+        renderRfModule();
+      });
+    }
 
     const toggleTheme = () => {
       applyTheme(state.theme === "dark" ? "light" : "dark", true);
@@ -2808,6 +4207,8 @@ const Sim01Core = (function () {
       state.a = { ...DEFAULTS.a };
       state.b = { ...DEFAULTS.b };
       state.c = { ...DEFAULTS.c };
+      state.melRf = cloneMelRfDefaults();
+      switchMelRfSubTab("mel", true);
       renderAll();
     };
     $("resetABtn").addEventListener("click", resetA);
@@ -3023,10 +4424,12 @@ const Sim01Core = (function () {
       aliasing: "a", sampling: "a", fft: "a",
       stft: "b", window: "b",
       rope: "c", rotation: "c",
+      mel_rf: "mel_rf", mel: "mel_rf", htk: "mel_rf", slaney: "mel_rf", filterbank: "mel_rf",
+      rf: "rf", conv: "rf", receptive: "rf",
       a: "a", b: "b", c: "c", all: "all"
     };
     const requestedTab = (hasLabCore && typeof window.LabCore.getRequestedTab === "function")
-      ? window.LabCore.getRequestedTab(["all", "a", "b", "c"], tabAlias, "")
+      ? window.LabCore.getRequestedTab(["all", "a", "b", "c", "mel_rf", "rf"], tabAlias, "")
       : (tabAlias[(params.get("tab") || "").toLowerCase()] || "");
     if (requestedTab) {
       applyTab(requestedTab);

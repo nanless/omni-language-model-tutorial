@@ -2,17 +2,17 @@
 
 🌐 **简体中文** ｜ [English](README_EN.md)
 
-[![Release: v2.1.0](https://img.shields.io/badge/Release-v2.1.0-0F6D7A)](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.1.0) [![Cutoff: 2026-12-25](https://img.shields.io/badge/Cutoff-2026--12--25-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
+[![Edition: v3.0](https://img.shields.io/badge/Edition-v3.0-0F6D7A)](https://github.com/nanless/omni-language-model-tutorial/releases/latest) [![Cutoff: 2026-12-25](https://img.shields.io/badge/Cutoff-2026--12--25-1F5A92)](reports/snapshots/2026-12.json) [![Code: MIT](https://img.shields.io/badge/Code-MIT-237263)](LICENSE) [![Docs: CC BY-NC-SA 4.0](https://img.shields.io/badge/Docs-CC%20BY--NC--SA%204.0-5A554D)](LICENSE-DOCS)
 
-一部面向零基础学习者、语音与全模态算法研究者及实时系统工程师的开源中英双语教材。从麦克风采集的 16 kHz 一维声波出发，全书按物理因果顺序讲清神经编解码、多流全模态主干、原生全双工对话、音频强化学习与流式部署，并坚持**先用耳朵听出声音怎样崩塌，再动手用纯 NumPy 验证与推导公式**。
+一部面向零基础学习者、语音与全模态算法研究者及实时系统工程师的开源中英双语教材。全书采用 **Thinker-first 体系**（必读主干 `Vol.1`–`Vol.5` Thinker : Talker = `10.1 : 1`，强化学习双章 `Ch25–26` Thinker 占 `96.95%`；3 章选修卷 `Vol.6` 归口声学生成、音乐分离与空间具身），按 **`1 + 8` 九册精装**（`Vol.0`–`Vol.8`）组织，从麦克风采集的 16 kHz 一维声波出发，坚持**先用耳朵听出声音怎样崩塌，再用纯 NumPy 零 GPU 验证与推导公式**。
 
-**[▶ 在线互动课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** ｜ **[🚀 10 分钟首听 + 15 分钟首个实验](chapters/00a_quickstart.md)** ｜ **[⬇ 下载 v2.1.0 三卷离线 PDF](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.1.0)**
+**[▶ 在线互动课程站](https://nanless.github.io/omni-language-model-tutorial/site/)** ｜ **[🚀 零 GPU 快速上手](chapters/00a_quickstart.md)** ｜ **[⬇ 获取九卷离线 PDF](https://github.com/nanless/omni-language-model-tutorial/releases/latest)**
 
-> **信息截止日期：2026-12-25** · 全书正文、14 套可听崩塌微玩具、4 营工程实战代码与 17 枚交互浏览器工具均可在普通 CPU 笔记本运行，零 GPU 门槛。
+> **信息截止日期：2026-12-25** · 全书 44 篇双语主文、40 套独立纯 NumPy v3 核、18 套可听崩塌微玩具、5 座工程实战营与 14 枚活跃离线交互浏览器工具均可在普通 CPU 笔记本运行，零 GPU 门槛。
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/course-cover-still.svg">
-  <img alt="全模态与语音语言模型三步核心机制：左上方展示 24 kHz 连续波形经 100 Hz 梅尔谱与神经编解码压缩为 12.5 Hz 离散 token；左下方展示 Thinker–Talker 解耦架构、3D TMRoPE 时钟与因果声码器；右侧对比 1150 ms 级联管线与 320 ms 原生全双工（快 3.59 倍）及回馈词与打断回滚。" src="assets/readme/course-cover.svg">
+  <img alt="全模态与语音语言模型核心机制：24 kHz 连续波形经梅尔谱与音频编码压缩进入 Thinker–Talker 主干与 3D TMRoPE 时钟，并与 1150 ms 级联管线对比 320 ms 原生全双工及打断回滚。" src="assets/readme/course-cover.svg">
 </picture>
 
 ---
@@ -23,17 +23,17 @@
 
 | 学习路线 | 适合读者与投入 | 核心路径与交付结果 |
 | :--- | :--- | :--- |
-| **⚡ 周末速览（6 小时 · `Track A`）** | 架构师、技术负责人、想先摸清全局的新手 | 先在线试听 4 组音频失效反例与 Lab 1/4 → [`00a` 入门前哨](chapters/00a_quickstart.md) → [第 1 章问题定义](chapters/01_problem-definition.md) → [第 9～10 章全双工与 Voice Agent](chapters/09_full-duplex-dialogue.md) → [第 15 章评测红线与许可选型](chapters/15_evaluation-benchmarks-selection.md) |
-| **🛠️ 零基础实战做 Voice Agent（2～6 周 · `Track B` / `Track C`）** | 零基础初学者、高校学生与系统工程师（**无需 GPU**） | [`00a`](chapters/00a_quickstart.md) → [第 0 章数学底座](chapters/00_math-foundations.md)（关卡 1A–1B）→ [第 1～6 章前端、编解码与多流主干](chapters/01_problem-definition.md) → [第 9～10 章全双工与 Agent](chapters/09_full-duplex-dialogue.md) → [第 11～16 章数据、对齐、部署与安全](chapters/11_data-engineering-and-multimodal-pretraining.md) → [`workshops/` 四营实战](workshops/README.md)与 [HB-07 毕业项目](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) |
-| **🔬 算法深研与多卡复现（10 周 · `Track D`）** | 算法研究者、后训练与推理专家、复现开源权重的团队 | 在实战主线上扩展 [第 7～8 章推理与音画生成](chapters/07_audio-understanding-reasoning.md)、四大前沿专题 [第 17～20 章](chapters/17_continuous-and-diffusion-audio-lm.md)、[附录 C 高阶证明](chapters/23_appendix-advanced-math.md)与 [`HB-00`–`HB-07` 源码与多卡训练手册](codes/chapters/ch00/research/README.md) |
+| **⚡ Track 1 · 零基础与实时语音助手（4 周）** | 零基础初学者、高校学生与实时语音工程师（无需 GPU） | [Vol.0 导引卷 4 篇](chapters/00_overview.md) → [Vol.1 前端与流式 ASR](chapters/01_problem-definition.md) → [Vol.2 理解与全模态主干](chapters/10_general-audio-sed-music-lalm.md) → [Vol.3 发声、全双工、Agent 与 Serving](chapters/17_pluggable-speech-output-codecs.md) → [Vol.5 四条评测红线](chapters/31_eval-principles-anti-shortcuts.md) → [`workshops/` 五座实战营](workshops/README.md) |
+| **🛠️ Track 2 · 微调、数据、评测与选型（1～2 周）** | 技术负责人、产品架构师、后训练与评测工程师 | [导读](chapters/00_overview.md) · [`00a` 显存账](chapters/00a_quickstart.md) · [`00c` 接口与度量尺](chapters/00c_audio-llm-interfaces-metrics.md) → [Ch01](chapters/01_problem-definition.md) · [Ch04 编码器](chapters/04_continuous-audio-encoders-alignment.md) · [Ch08–09 排障与分离](chapters/08_asr-engineering-alignment-and-st.md) → [Vol.4 预训练/SFT/RL/安全](chapters/23_data-pipelines-omni-pretraining.md) → [Vol.5 语料与基准](chapters/29_corpora-asr-dialects-speaker.md) → [Layer-4 活体生态看板](ecosystem/README.md) |
+| **🔬 Track 3 · 全栈算法研究与复现（2～4 周）** | 算法研究者、硕博研究生、复现开源权重的团队 | 速览 [Vol.0](chapters/00a_quickstart.md) → 系统通读 [Vol.1–Vol.5 必读主干 34 章](chapters/01_problem-definition.md) → 按需选读 [Vol.6 选修 3 章](chapters/35_elective-modern-acoustic-generation.md)、[Vol.7 附录 C 高阶证明](chapters/40_appendix-advanced-math.md)与 [Vol.8 `HB-00`–`HB-07` 源码手册](codes/chapters/ch00/research/README.md) |
 
-> **纯文本 LLM 工程师提示**：熟悉 Transformer、GQA 与 KV Cache 的读者不必重读文本基础，可直接沿每章开头的 **「Audio-Delta 快速通道（Skip-to-Audio-Delta）」**（`Track C`）在 2～4 周内直攻声学前端、编解码、延迟模式与全双工增量；选好路线后也可先试做 [四站零 GPU 交互练习](docs/learning-path.md)。
+> **纯文本 LLM 工程师快速通道**：熟悉注意力与 KV Cache 的读者可直接扫完 [`00c` 接口与序列悬崖](chapters/00c_audio-llm-interfaces-metrics.md)，跳入 [Vol.1 第 1～2 章](chapters/01_problem-definition.md)与 [Vol.2 第 12 章主干底层机制](chapters/12_omni-backbone-tmrope-deltanet.md)补齐声学增量；选路前也可先试做 [四站零 GPU 交互练习](docs/learning-path.md)。
 
 ---
 
 ## 3 行命令，10 秒零痛苦开跑（零 GPU）
 
-核心学习运行时仅依赖纯 `numpy>=1.26`（Python 3.10+ 即可，推荐 3.12+，不装 PyTorch 也不用下载大模型权重）。在仓库根目录执行：
+核心学习运行时仅依赖纯 `numpy>=1.26`（Python 3.10+ 即可，推荐 3.12+），不安装 PyTorch，也无需提前下载大模型权重。在仓库根目录执行：
 
 ```bash
 python3 -m venv .venv && .venv/bin/python -m pip install -e .
@@ -41,76 +41,91 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 .venv/bin/python scripts/serve_site.py --port 8877
 ```
 
-- **轻依赖安装**：第一行在数秒内完成纯 NumPy 依赖安装并注册 `omni-lab` 命令行；仅在本地重绘插图或重建出版站点时按需安装 `pip install -e ".[publish]"`。
-- **一键体检与亲耳听崩塌**：第二行先用 `< 1 s` 完成环境、18 段真实音频母源与 14 套微玩具自检，随后直接拿 3.20 秒咖啡馆订单真声跑通 `toy 01`，导出混叠怪音与 STFT 窗长拖尾的共享增益对比 WAV（换 `toy 02` 可立刻听见单层 RVQ 金属电音与 160 ms 硬切咔哒声）。
-- **本地离线课程站**：第三行启动支持 HTTP 206 音频拖动的本地预览站，浏览器打开 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`）。离线静态站内置离线 MathJax 与随仓 WAV，零 CDN 依赖。
+- **轻依赖安装**：第一行在数秒内完成纯 NumPy 安装并注册 `omni-lab` 命令行；仅在本地重绘图表或构建出版产物时按需安装 `pip install -e ".[publish]"`。
+- **一键体检与亲耳听崩塌**：第二行先核验 Python、NumPy、真实母源与 18 套微玩具状态，再拿 3.20 秒咖啡馆订单真声跑通 `toy 01`，导出混叠折返与 STFT 窗长拖尾的共享增益对比 WAV；换 `toy 13` 或 `toy 17` 可直接体验反讽盲区与正交安全转向。
+- **本地离线课程站**：第三行启动支持 HTTP 206 分段拖动的本地预览站，浏览器访问 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`），离线内置 MathJax 与随仓真声，零 CDN 依赖。
 
 ---
 
-## 2.0 三卷结构与 6 步知识地图
+## `1 + 8` 九册精装体系与离线 PDF 获取
 
-2.0 版按“先读主干、再攻前沿、独立刷题”将全书拆分为三卷，避免把高阶证明、多卡配方和三百多道习题堆在同一册里压垮初学者：
+全书按知识半衰期将稳定原理、独立题解、源码手册与易变生态彻底解耦为 **`1 + 8` 九册精装（`Vol.0`–`Vol.8`）** 与 **Layer-4 在线生态层**：
 
-| 卷次 | 收纳范围 | 定位与获取方式 |
+| 分卷 / 层级 | 涵盖范围 | 核心定位与仓库入口 |
 | :--- | :--- | :--- |
-| **卷一 · 核心主干** | 导读、`00a`、第 0～16 章 | 零基础主干教材：第 0 章补齐关卡 1A–1B 数学底座，关卡 2a–2b（量化、CTC、流匹配与延迟模式）在第 3～6 章主讲节就地推导，一路贯通编解码、多流主干、全双工 Voice Agent、数据与音频 RL 及端侧上线 |
-| **卷二 · 前沿与研究手册** | 第 17～20 章 + `HB-00`–`HB-07` | 无 Tokenizer 连续/扩散音频 LM、麦克风阵列衔接、具身音画与临床/科学声学，以及 8 篇源码剖析、多卡训练与生产部署实战手册 |
-| **卷三 · 习题解析与参考附录** | [`exercises/`](exercises/README.md) 23 册习题（配英文 [`exercises_en/`](exercises_en/README.md)）+ 附录 A/B/C | 338 道零 GPU CLI 习题（332 道分章题 + 6 道附录 C 高阶证明验算题）与 12 道独立 `CAP-XX` 系统设计大题（`CAP-03/04/05/06/07/09/10/11/13/14/15/19`，分开计数）及分步解析独立成册，搭配全局符号轴序表、线上六级排障树与按需查阅的关卡 3 高阶证明 |
+| **Vol.0 · 导引卷** | 4 篇（`00_overview`、`00a`、`00b`、`00c`） | 零基础 4 小时起步：阅读路线、显存账、声音读写与语谱图排障、音频入 LLM 接口与 20 问索引 → [`chapters/00_overview.md`](chapters/00_overview.md) |
+| **Vol.1 · 感知与识别卷** | 9 篇（`Ch01`–`Ch09`） | 速率鸿沟、时钟漂移与经典特征、AEC 双路分叉与门控、连续编码器、八类 SSL、流式与旗舰 ASR、强制对齐与同传、说话人分离与唇读 → [`chapters/01_problem-definition.md`](chapters/01_problem-definition.md) |
+| **Vol.2 · 理解与全模态主干卷** | 7 篇（`Ch10`–`Ch16`） | 通用声景与音乐理解、副语言与反讽、TMRoPE 与混合注意力、Thinker 主干深度剖析上下篇、声学推理与长记忆、AudioSAE 与 SARSteer 可解释性 → [`chapters/10_general-audio-sed-music-lalm.md`](chapters/10_general-audio-sed-music-lalm.md) |
+| **Vol.3 · 输出、全双工与服务卷** | 6 篇（`Ch17`–`Ch22`） | 可插拔流式语音输出与 Codec、全双工 16 步主链与 WebRTC/AEC3、四大全双工架构上下篇、Voice Agent 工程边界、流式 Serving 异构量化与毫秒回滚 → [`chapters/17_pluggable-speech-output-codecs.md`](chapters/17_pluggable-speech-output-codecs.md) |
+| **Vol.4 · 预训练、RL 与安全卷** | 6 篇（`Ch23`–`Ch28`） | 双轨音频数据清洗与预训练、SFT 反遗忘与离线偏好、六大 RLVR 优化器与 Thinker 四大战场（Thinker 占 `96.95%`）、纵深安全护栏、局部伪造定位与 7 法规 → [`chapters/23_data-pipelines-omni-pretraining.md`](chapters/23_data-pipelines-omni-pretraining.md) |
+| **Vol.5 · 语料、基准与难例卷** | 6 篇（`Ch29`–`Ch34`） | 144 语料与 21 类工业标注标本、四条评测红线与反刷分工程、赛道 1–7 共 125 项有效基准剖析与 60 道真题加 5 条极端难例 → [`chapters/29_corpora-asr-dialects-speaker.md`](chapters/29_corpora-asr-dialects-speaker.md) |
+| **Vol.6 · 选修扩展卷** | 3 篇（`Ch35`–`Ch37`） | 现代声学生成与流匹配/扩散音频 LM、宽带音乐音效与开放指令分离、空间阵列前端衔接与实时数字人/具身急停 → [`chapters/35_elective-modern-acoustic-generation.md`](chapters/35_elective-modern-acoustic-generation.md) |
+| **Vol.7 · 习题全解与技术附录** | 38 册题解 + 16 道 CAP + 3 篇附录 | 420 道零 GPU CLI 题解（`exercises/ex01..ex38`）、16 道系统设计大题（[`capstones.md`](exercises/capstones.md)）与附录 A（90 命名空间与 11 旗舰轴序）/ B（排障树）/ C（六大定理证明） → [`exercises/README.md`](exercises/README.md) |
+| **Vol.8 · 源码手册与实战营** | 8 篇手册（`HB-00`–`HB-07`）+ 5 营实战 | 278 仓源码解析、20 组（25 文件）HF Config 标本、10 套单卡/云端配方与 5 座零 GPU 实战营 → [`codes/chapters/ch00/research/README.md`](codes/chapters/ch00/research/README.md) |
+| **Layer-4 · 活体生态与延伸** | 4 篇生态看板 + 1 篇网站延伸页 | 季度报价与 TCO、API 退市日历、季度红绿灯选型与跨学科临床/神经/科学声学延伸 → [`ecosystem/README.md`](ecosystem/README.md) · [`docs/extensions/clinical-neuro-scientific-acoustics.md`](docs/extensions/clinical-neuro-scientific-acoustics.md) |
 
-三卷离线 PDF 入口对应 `dist/omni-lm-tutorial-vol{1,2,3}.pdf`（英文 `dist/omni-lm-tutorial-en-vol{1,2,3}.pdf`），兼容主册可直接查看仓内 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf)（中文）与 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf)（英文），或从 [GitHub Releases (`v2.1.0`)](https://github.com/nanless/omni-language-model-tutorial/releases/tag/v2.1.0) 下载对应离线发布包。
+### 18 册正式 PDF/UA-1 按需校验下载
 
-### 从一维声波到实时全双工：6 步知识地图
+全书提供 **18 册标签化 A4 PDF/UA-1**（中文 `Vol.0`–`Vol.8` 共 9 册 + 英文 `Vol.0`–`Vol.8` 共 9 册），统一经 [GitHub Releases](https://github.com/nanless/omni-language-model-tutorial/releases/latest) 分发，精确页数、字节体积与 SHA-256 校验和以仓内 [`dist/PDF_MANIFEST.json`](dist/PDF_MANIFEST.json) 为唯一权威源。运行纯标准库脚本 `scripts/download_pdfs.py` 即可按卷或全套下载并自动验签：
 
-麦克风每秒采集 `16,000～48,000` 个声压点，而人类口语语义速率只有约 `4 tok/s`。全书围绕这组 `6,000×` 速率鸿沟与 `320 ms` 实时节拍展开六个核心环节：
+```bash
+# 下载中文导引卷（支持 --vol vol0,vol1,vol2 或 --all，英文将 --lang 换为 en）
+python3 scripts/download_pdfs.py --vol vol0 --lang zh
+python3 scripts/download_pdfs.py --all --lang zh
 
-| 步骤 | 核心问题 | 关键原理与方法 | 对应章节 |
-| :--- | :--- | :--- | :--- |
-| **1. 声波前端与神经编解码** | 怎样把高采样率波形压成大模型吃得下的低帧率序列并保住四声与齿擦音？ | STFT/Mel、自监督编码（HuBERT/WavLM）、RVQ/FSQ 量化与因果 Hann OLA 声码器 | [第 0～3 章](chapters/00_math-foundations.md) |
-| **2. 单流听说与通用生成** | 如何做好流式转写、同传、零样本克隆、情感推理与音乐/音画生成？ | CTC/RNN-T 与 LLM-ASR、OT-CFM 流匹配合成、声学思维链与音画联合扩散 | [04](chapters/04_asr-translation-speaker.md) · [05](chapters/05_tts-speech-generation.md) · [07](chapters/07_audio-understanding-reasoning.md) · [08](chapters/08_music-sfx-av-generation.md) |
-| **3. 多流全模态主干** | 文字、语音与视频帧率相差悬殊，怎样在一个模型里对齐时空？ | Delay Pattern 阶梯延迟、Thinker–Talker 双脑解耦与 3D 时钟编码（TMRoPE） | [第 6 章](chapters/06_multistream-omni-architectures.md) |
-| **4. 全双工与 Voice Agent** | 如何在边听边说时区分附和“嗯”与真插话，并把首响压到约 `320 ms`？ | 五态全双工控制、语义端点、WebRTC 传输、`played_ms` 记忆回滚与通话成本账 | [09](chapters/09_full-duplex-dialogue.md) · [10](chapters/10_voice-agent-engineering.md) |
-| **5. 数据、对齐与端侧部署** | 如何清洗野生音频防“语音税”遗忘、用 RL 提质并塞进单卡与端侧？ | 多模态预训练、文本回放防遗忘 SFT、GRPO/DiffRO 音频 RL、阶段解耦与异构量化 | [11](chapters/11_data-engineering-and-multimodal-pretraining.md) · [12](chapters/12_multimodal-sft-and-preference.md) · [13](chapters/13_audio-reinforcement-learning.md) · [14](chapters/14_streaming-serving-edge.md) |
-| **6. 评测红线、安全与前沿** | 如何避开刷榜与许可陷阱，并衔接空间阵列、水印、扩散 LM 与垂直声学？ | 四条评测红线、四层许可门禁、潜空间水印、连续/扩散音频 LM、阵列与具身/科学声学 | [15](chapters/15_evaluation-benchmarks-selection.md) · [16](chapters/16_safety-watermarking-privacy.md) · [17～20](chapters/17_continuous-and-diffusion-audio-lm.md) |
+# 校验本地清单或对 GitHub Releases 远端链接做 HEAD + Content-Length 核验
+python3 scripts/download_pdfs.py --check-manifest
+```
 
 ![半双工级联管线（1150 ms 串行静默墙与重叠截断）与原生全双工双流（用户音频、内心独白与系统音频三轨同步，320 ms 首响、快 3.59 倍，支持回馈词保持与真实打断 KV 回滚）时序对比](assets/readme/duplex-compare.svg)
 
-### 动手实战三件套：微玩具 · 实战营 · 活体工具台
+---
 
-- **14 套 `< 120` 行可听崩塌微玩具（[`codes/toys/`](codes/toys/README.md)）**：单文件纯 NumPy，直接加载真实母源输出 `-18 dBFS` 同增益对照 WAV。运行 `omni_lab.py toy list` 查看全部 14 题（覆盖混叠、RVQ 金属电音、普通话四声拉平、CTC 塌缩、CFG 过冲削波、Delay 错位重影、双工回声自打断、递归数据塌缩、GRPO 念经、INT4 声码器蜂鸣、双麦梳状滤波、水印洗白、音频反讽盲区与评测陷阱）。
-- **4 营可导入工程实战营（[`workshops/`](workshops/README.md)）**：面向 `HB-07` 毕业落地的 4 套独立可测代码仓（20 项冒烟测试：`6+3+5+6`），全部支持 `--mode cpu-offline` 零 GPU 复跑——营 1 全双工打断与异步 MCP、营 2 编解码听诊与四红线 CI、营 3 数据清洗与防遗忘 SFT 回拼、营 4 流式 RTF 压测与安全急停；执行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 即可一键验通。
-- **活体交互工具台**：在线课程站同步提供四大随学随查工作台——交互实验台 `labs.html`（[在线汇总](https://nanless.github.io/omni-language-model-tutorial/site/labs.html) · [17 枚离线工具本地索引](assets/readme/lab/README.md)，其中 9 枚内置音频/Audio Pack v2 听诊条，全部支持 `?embed=1&tab=<name>`）、系统架构图鉴 `architectures.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/architectures.html) · [本地](site/architectures.html)，单源 `schema/architectures_ssot.json` 收录 59 件展品与 12 大赛道）、6-Tab 全景生态与成本看板 `ecosystem.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html) · [本地](site/ecosystem.html)，含 268 锁定仓、88 个 D2 扩展模型、7 项全球音频 AI 法规、28 条 API 生命周期通告与 29 条许可陷阱）与白话术语词典 `glossary.html`（[在线](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html) · [本地](site/glossary.html)）。
+## 动手实战五件套：内核 · 微玩具 · 实战营 · 配方 · 交互台
+
+- **40 套独立纯 NumPy v3 核 + 6 站 `omni_mini` + 既有 23 包兼容**：[`codes/kernels/`](codes/kernels/README.md) 提供 `G01`–`G40` 共 40 套模块化零 GPU 算法核与 6 个扩展习题包；[`codes/omni_mini/`](codes/omni_mini/) 串联 6 站有状态端到端流水线（`s01`–`s06`）；[`codes/chapters/`](codes/chapters/README.md) 原样保留 23 个物理章包 58 个 `core/*.py` 模块，零修改兼容。
+- **18 套 `< 120` 行可听崩塌微玩具（[`codes/toys/`](codes/toys/README.md)）**：单文件纯 NumPy，直接加载随仓真声输出 `-18 dBFS` 共享增益对比 WAV。运行 `.venv/bin/python scripts/omni_lab.py toy list` 查看 `toy01`–`toy18`，完整覆盖混叠、RVQ 金属音、四声拉平、CTC 塌缩、CFG 过冲、Delay 错位、双工回声、数据塌缩、GRPO 念经、INT4 蜂鸣、空间梳状滤波、水印洗白、音频反讽、评测陷阱、Audio-Zoom/MGRD、TMRoPE、AudioSAE/SARSteer 与 DeltaNet 回滚。
+- **5 座零 GPU 工程实战营（[`workshops/`](workshops/README.md)）**：面向 `HB-07` 的 5 套可导入代码仓，共 **28 项冒烟测试**（`6+5+5+6+6`），全部支持 `--mode cpu-offline` 离线验通；运行 `.venv/bin/python scripts/omni_lab.py workshop smoke` 一键验收。
+- **10 套云端与单卡工程配方（[`codes/recipes/`](codes/recipes/README.md)）**：独立隔离 8 套单卡 A800 配方（`r01`–`r08`，含 Whisper LoRA、Qwen-Omni Thinker SFT、GRPO/MGRD、Parakeet-TDT 导出、DiariZen+ReDimNet、vLLM-Omni、SARSteer 护栏与异构量化）以及 `eval_bench.py` 与 `live_mic_100loc.py`，不污染核心纯 NumPy 依赖。
+- **四大活体工作台与 14 枚活跃离线交互工具**：课程站提供交互实验室大厅 [`labs.html`](https://nanless.github.io/omni-language-model-tutorial/site/labs.html)（[本地工具索引](assets/readme/lab/README.md)，14 枚活跃工具 + 4 枚融合重定向壳 = 18 枚 HTML）、系统架构图鉴 [`architectures.html`](https://nanless.github.io/omni-language-model-tutorial/site/architectures.html)（59 件展品 / 12 大赛道）、全景生态看板 [`ecosystem.html`](https://nanless.github.io/omni-language-model-tutorial/site/ecosystem.html)（278 锁定仓、269 有效语料基准、7 项法规、27 条生命周期公告与 29 条许可陷阱）与互动白话词典 [`glossary.html`](https://nanless.github.io/omni-language-model-tutorial/site/glossary.html)。
 
 ---
 
 <a id="curriculum-map"></a>
 
-## 完整索引、实战营详情与维护者档案（按需展开）
+## 完整目录索引、实战营与维护者台账（按需展开）
 
 <details>
-<summary><strong>展开全书目录索引：26 篇主文档 · 8 篇研究手册（HB-00–HB-07） · 4 营实战营 · 17 枚交互工具</strong></summary>
+<summary><strong>展开全书九卷目录：44 篇主文 · 38 册独立题解 · 16 道系统设计大题 · 8 篇源码手册</strong></summary>
 
-### 1. 26 篇主文档与 8 篇研究手册
+### 1. Vol.0 – Vol.7 全部 44 篇双语主文与 38 册独立纯题解
 
-| 阶段 | 章节范围 | 快速入口 |
+| 卷次 | 主文链接（`chapters/`） | 对应独立题解（`exercises/`） |
 | :--- | :--- | :--- |
-| **热身与数学底座** | 导读、`00a`、第 0～1 章 | [导读](chapters/00_overview.md) · [入门前哨 `00a`](chapters/00a_quickstart.md) · [00 数学基石](chapters/00_math-foundations.md) · [01 问题定义](chapters/01_problem-definition.md) |
-| **声学前端与编解码** | 第 2～3 章 | [02 前端与 SSL](chapters/02_acoustic-frontends-ssl.md) · [03 神经编解码](chapters/03_neural-codecs-tokenizers.md) |
-| **单流听说、多流主干与生成** | 第 4～8 章 | [04 识别与同传](chapters/04_asr-translation-speaker.md) · [05 语音合成](chapters/05_tts-speech-generation.md) · [06 全模态主干](chapters/06_multistream-omni-architectures.md) · [07 理解与推理](chapters/07_audio-understanding-reasoning.md) · [08 音乐与音画](chapters/08_music-sfx-av-generation.md) |
-| **全双工、训练对齐与上线** | 第 9～16 章 | [09 全双工](chapters/09_full-duplex-dialogue.md) · [10 Voice Agent](chapters/10_voice-agent-engineering.md) · [11 数据预训练](chapters/11_data-engineering-and-multimodal-pretraining.md) · [12 SFT 与偏好](chapters/12_multimodal-sft-and-preference.md) · [13 在线音频 RL](chapters/13_audio-reinforcement-learning.md) · [14 流式与端侧](chapters/14_streaming-serving-edge.md) · [15 评测选型](chapters/15_evaluation-benchmarks-selection.md) · [16 安全水印](chapters/16_safety-watermarking-privacy.md) |
-| **四大前沿与三篇附录** | 第 17～20 章、附录 A/B/C | [17 连续与扩散](chapters/17_continuous-and-diffusion-audio-lm.md) · [18 空间阵列](chapters/18_spatial-array-enhancement-bridge.md) · [19 具身 AV](chapters/19_embodied-av-avatars-gui-agents.md) · [20 垂直声学](chapters/20_clinical-neuro-and-scientific-acoustics.md) · [附录 A](chapters/21_appendix-symbols-math.md) · [附录 B](chapters/22_appendix-guide.md) · [附录 C](chapters/23_appendix-advanced-math.md) |
-| **独立习题册（卷三）** | 第 0～20 章 + 附录 A/B | [`exercises/README.md`](exercises/README.md)（332 道分章 CLI 习题解析，另 6 道高阶证明验算题位于附录 C，合计 338 道 CLI 习题；另配 12 道独立 `CAP-XX` 系统设计大题，分开计数） |
-| **源码与 GPU 实战手册** | `HB-00`–`HB-07`（8 篇） | [HB-00 总索引](codes/chapters/ch00/research/README.md) · [HB-01 编解码](codes/chapters/ch00/research/01_codecs_and_tokenizers.md) · [HB-02 模型推理](codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) · [HB-03 训练与 RL](codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) · [HB-04 部署与 Agent](codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) · [HB-05 练习与音频](codes/chapters/ch00/research/05_exercises_audio_and_labs.md) · [HB-06 榜单与许可](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) · [HB-07 毕业实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) |
+| **Vol.0 · 导引卷（4 篇）** | [00 导读与路线](chapters/00_overview.md) · [00a 快速上手与显存账](chapters/00a_quickstart.md) · [00b 声音读写与语谱图](chapters/00b_sound-io-and-spectrograms.md) · [00c 接口、路线与 20 问](chapters/00c_audio-llm-interfaces-metrics.md) | 导引卷不设独立题册，配套 `omni_lab.py doctor` 与微玩具 |
+| **Vol.1 · 感知与识别卷（9 篇）** | [01 问题定义与六类范式](chapters/01_problem-definition.md) · [02 数字音频与时钟漂移](chapters/02_audio-io-physics-classical-features.md) · [03 前端门控与双路 AEC](chapters/03_front-end-enhancement-aec-kws-vad.md) · [04 连续编码器与模长校准](chapters/04_continuous-audio-encoders-alignment.md) · [05 八类自监督音频表征](chapters/05_self-supervised-speech-audio-ssl.md) · [06 流式 ASR 核心算法](chapters/06_streaming-asr-core-algorithms.md) · [07 主流旗舰 ASR 架构](chapters/07_flagship-asr-architectures.md) · [08 强制对齐、排障与同传](chapters/08_asr-engineering-alignment-and-st.md) · [09 说话人分离与视听唇读](chapters/09_speaker-diarization-tse-avsr.md) | [ex01](exercises/ex01_problem-definition.md) · [ex02](exercises/ex02_audio-io-physics-classical-features.md) · [ex03](exercises/ex03_front-end-enhancement-aec-kws-vad.md) · [ex04](exercises/ex04_continuous-audio-encoders-alignment.md) · [ex05](exercises/ex05_self-supervised-speech-audio-ssl.md) · [ex06](exercises/ex06_streaming-asr-core-algorithms.md) · [ex07](exercises/ex07_flagship-asr-architectures.md) · [ex08](exercises/ex08_asr-engineering-alignment-and-st.md) · [ex09](exercises/ex09_speaker-diarization-tse-avsr.md) |
+| **Vol.2 · 理解与全模态主干卷（7 篇）** | [10 通用声景与 LALM](chapters/10_general-audio-sed-music-lalm.md) · [11 副语言、情感与反讽](chapters/11_paralinguistics-emotion-asa.md) · [12 全模态主干底层机制](chapters/12_omni-backbone-tmrope-deltanet.md) · [13 Thinker 剖析（上）](chapters/13_omni-thinker-architectures-part1.md) · [14 Thinker 剖析（下）](chapters/14_omni-thinker-architectures-part2.md) · [15 声学推理与长记忆](chapters/15_acoustic-reasoning-long-memory.md) · [16 AudioSAE 与 SARSteer](chapters/16_mechanistic-interp-audiosae-steer.md) | [ex10](exercises/ex10_general-audio-sed-music-lalm.md) · [ex11](exercises/ex11_paralinguistics-emotion-asa.md) · [ex12](exercises/ex12_omni-backbone-tmrope-deltanet.md) · [ex13](exercises/ex13_omni-thinker-architectures-part1.md) · [ex14](exercises/ex14_omni-thinker-architectures-part2.md) · [ex15](exercises/ex15_acoustic-reasoning-long-memory.md) · [ex16](exercises/ex16_mechanistic-interp-audiosae-steer.md) |
+| **Vol.3 · 输出、全双工与服务卷（6 篇）** | [17 可插拔语音输出与 Codec](chapters/17_pluggable-speech-output-codecs.md) · [18 全双工 16 步与 WebRTC](chapters/18_full-duplex-16step-webrtc-svad.md) · [19 全双工架构（上）](chapters/19_full-duplex-parallel-tdm-continuous.md) · [20 全双工架构（下）](chapters/20_full-duplex-bypass-ssm-frontiers.md) · [21 实时 Voice Agent 工程](chapters/21_voice-agents-frameworks-edge-cases.md) · [22 流式 Serving 与回滚](chapters/22_streaming-serving-quant-rollback.md) | [ex17](exercises/ex17_pluggable-speech-output-codecs.md) · [ex18](exercises/ex18_full-duplex-16step-webrtc-svad.md) · [ex19](exercises/ex19_full-duplex-parallel-tdm-continuous.md) · [ex20](exercises/ex20_full-duplex-bypass-ssm-architectures.md) · [ex21](exercises/ex21_voice-agents-frameworks-edge-cases.md) · [ex22](exercises/ex22_streaming-serving-quant-rollback.md) |
+| **Vol.4 · 预训练、RL 与安全卷（6 篇）** | [23 数据清洗与全模态预训练](chapters/23_data-pipelines-omni-pretraining.md) · [24 SFT、反遗忘与偏好](chapters/24_multimodal-sft-offline-preference.md) · [25 在线 RL（上）六优化器](chapters/25_audio-online-rl-optimizers.md) · [26 在线 RL（下）四大战场](chapters/26_audio-online-rl-domains.md) · [27 音频安全与纵深护栏](chapters/27_audio-llm-safety-guardrails.md) · [28 伪造定位、水印与合规](chapters/28_forgery-localization-watermarks.md) | [ex23](exercises/ex23_data-pipelines-omni-pretraining.md) · [ex24](exercises/ex24_multimodal-sft-offline-preference.md) · [ex25](exercises/ex25_audio-online-rl-optimizers.md) · [ex26](exercises/ex26_audio-online-rl-domains.md) · [ex27](exercises/ex27_audio-llm-safety-guardrails.md) · [ex28](exercises/ex28_forgery-localization-watermarks.md) |
+| **Vol.5 · 语料、基准与难例卷（6 篇）** | [29 ASR/方言/多说话人语料](chapters/29_corpora-asr-dialects-speaker.md) · [30 通用理解与 12 类标注](chapters/30_corpora-understanding-annotations.md) · [31 评测原则与四红线](chapters/31_eval-principles-anti-shortcuts.md) · [32 基准全景（上）赛道 1–2](chapters/32_benchmarks-tracks-1-2-cases.md) · [33 基准全景（中）赛道 3–5](chapters/33_benchmarks-tracks-3-5-cases.md) · [34 基准全景（下）赛道 6–7](chapters/34_benchmarks-tracks-6-7-hardcases.md) | [ex29](exercises/ex29_corpora-asr-dialects-speaker.md) · [ex30](exercises/ex30_corpora-understanding-annotations.md) · [ex31](exercises/ex31_eval-principles-anti-shortcuts.md) · [ex32](exercises/ex32_benchmarks-tracks-1-2-cases.md) · [ex33](exercises/ex33_benchmarks-tracks-3-5-cases.md) · [ex34](exercises/ex34_benchmarks-tracks-6-7-hardcases.md) |
+| **Vol.6 · 选修扩展卷（3 篇）** | [35 现代声学生成与扩散 LM](chapters/35_elective-modern-acoustic-generation.md) · [36 音乐、音效与指令分离](chapters/36_elective-music-sfx-av-separation.md) · [37 空间阵列与具身交互](chapters/37_elective-spatial-arrays-avatars-embodied.md) | [ex35](exercises/ex35_elective-modern-acoustic-generation.md) · [ex36](exercises/ex36_elective-music-sfx-av-separation.md) · [ex37](exercises/ex37_elective-spatial-arrays-avatars-embodied.md) |
+| **Vol.7 · 技术附录与系统大题（3 篇）** | [附录 A 符号基准与 90 命名空间](chapters/38_appendix-symbols-math.md) · [附录 B 排障总览与 30 问评审](chapters/39_appendix-triage-and-review.md) · [附录 C 高阶推导与六大定理](chapters/40_appendix-advanced-math.md) | [ex38 附录 C 六定理验算](exercises/ex38_appendix-advanced-math.md) · [CAP-01～CAP-16 系统设计大题全集](exercises/capstones.md) |
 
-- **Track B 主线重点联动**：[§3.3.4 声调](chapters/03_neural-codecs-tokenizers.md#sec-3-3-4) · [§4.2.5 语码转换](chapters/04_asr-translation-speaker.md#sec-4-2-5) · [§4.3 同传](chapters/04_asr-translation-speaker.md#sec-4-3) · [HB-07 毕业实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)（首遍跳过附录 C）。
+### 2. Vol.8 源码研究手册（`HB-00`–`HB-07`）、Layer-4 生态看板与网站延伸页
 
-### 2. 四营 `workshops/` 实战营清单
+- **8 篇 Layer-2 源码与实战手册**：[HB-00 总索引](codes/chapters/ch00/research/README.md) · [HB-01 编解码](codes/chapters/ch00/research/01_codecs_and_tokenizers.md) · [HB-02 模型与推理](codes/chapters/ch00/research/02_asr_tts_and_omni_models.md) · [HB-03 训练与 RL](codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md) · [HB-04 部署与 Agent](codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md) · [HB-05 练习与音频](codes/chapters/ch00/research/05_exercises_audio_and_labs.md) · [HB-06 榜单与许可](codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md) · [HB-07 毕业实战](codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md)
+- **4 篇 Layer-4 生态看板**：[生态总览](ecosystem/README.md) · [商业报价与 TCO](ecosystem/pricing-and-tco.md) · [季度红绿灯选型](ecosystem/quarterly-selection.md) · [API 退市日历](ecosystem/sunset-calendar.md)
+- **1 篇网站跨学科延伸页**：[临床病理、神经脑机语音与科学工业声学](docs/extensions/clinical-neuro-scientific-acoustics.md)（索引见 [`docs/extensions/README.md`](docs/extensions/README.md)）
+
+### 3. 五座零 GPU 工程实战营（`workshops/`，28 项冒烟测试）
 
 | 实战营 | 目录入口 | 核心工程模块 | 关联章节与手册 |
 | :--- | :--- | :--- | :--- |
-| **营 1 · 全双工 Voice Agent + 异步 MCP** | [`workshops/01_voice_agent_duplex/`](workshops/01_voice_agent_duplex/) | 词级时间戳回滚、回环 MCP 查单、双处理器打断围栏与单时钟取证 | 第 9～10 章、`HB-04`、`HB-07` |
-| **营 2 · 编解码听诊、双语 MER 与四红线 CI** | [`workshops/02_codec_eval_and_redlines/`](workshops/02_codec_eval_and_redlines/) | 双边锁定文本归一化、四声 $f_0$ 与擦音探针、四红线及合规 CI 门禁 | 第 3～4、15 章、`HB-01`、`HB-06` |
-| **营 3 · 双语清洗、防遗忘 SFT 与 Talker 回拼** | [`workshops/03_omni_sft_data_and_lora/`](workshops/03_omni_sft_data_and_lora/) | PCM16/SNR/LSH 清洗管线、纯 NumPy 文本回放对比与权重分片回拼 | 第 11～13 章、`HB-03` |
-| **营 4 · 流式压测、端侧回退、水印与安全急停** | [`workshops/04_streaming_edge_and_safety/`](workshops/04_streaming_edge_and_safety/) | 帧移 RTF/TTFA 与 KV 显存账本、RVQ 水印压测、伪造定位与语音急停 | 第 14、16、19 章、`HB-04` |
+| **营 1 · 全双工 Voice Agent + 异步 MCP** | [`workshops/01_voice_agent_duplex/`](workshops/01_voice_agent_duplex/) | 词级 `played_ms` 回滚、回环 MCP 查单、双处理器打断围栏与单时钟取证（6 项冒烟） | `Ch18`–`Ch21`、`HB-04`、`HB-07` |
+| **营 2 · 编解码听诊、双语 MER 与四红线 CI** | [`workshops/02_codec_eval_and_redlines/`](workshops/02_codec_eval_and_redlines/) | 双边锁定文本归一化、四声基频与擦音探针、四红线与合规门禁（5 项冒烟） | `Ch08`、`Ch17`、`Ch31`、`HB-01`、`HB-06` |
+| **营 3 · 双语清洗、防遗忘 SFT 与 Talker 回拼** | [`workshops/03_omni_sft_data_and_lora/`](workshops/03_omni_sft_data_and_lora/) | PCM16/SNR/LSH 清洗、纯 NumPy 文本回放对比与权重分片校验回拼（5 项冒烟） | `Ch23`–`Ch24`、`HB-03` |
+| **营 4 · 流式压测、端侧回退、水印与急停** | [`workshops/04_streaming_edge_and_safety/`](workshops/04_streaming_edge_and_safety/) | 帧移 RTF/TTFA 与 KV 显存账本、RVQ 水印抗洗白、伪造定位与语音急停（6 项冒烟） | `Ch22`、`Ch28`、`Ch37`、`HB-04` |
+| **营 5 · Thinker 打包隔离、六大 RLVR 与 SARSteer 红队** | [`workshops/05_thinker_rl_and_safety/`](workshops/05_thinker_rl_and_safety/) | `cu_seqlens` 块对角打包、六大 RLVR 优化器与 KL $k_3$、MGRD/DuplexPO、SARSteer 零空间转向与 `AR-01`–`AR-08` 门禁（6 项冒烟） | `Ch16`、`Ch24`–`Ch27`、`HB-03` |
 
 ```bash
 .venv/bin/python scripts/omni_lab.py workshop list
@@ -118,32 +133,54 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 .venv/bin/python -m unittest discover -s workshops -v
 ```
 
-### 3. 17 枚离线交互浏览器工具（6 综合实验室 + 11 微仿真器）
+### 4. 18 枚离线浏览器工具 HTML（14 枚活跃工具 + 4 枚融合重定向壳）
 
-完整运行与对照指引见 [`assets/readme/lab/README.md`](assets/readme/lab/README.md)，首页 4 组精选失效对照试听见 [课程站失效反例区](https://nanless.github.io/omni-language-model-tutorial/site/#course-play)（点击播放前请先调低音量）。
+在线交互请访问 [`labs.html`](https://nanless.github.io/omni-language-model-tutorial/site/labs.html)，本地交互请先启动 `serve_site.py`，完整说明见 [`assets/readme/lab/README.md`](assets/readme/lab/README.md)。点击音频前请先调低音量。
 
-> 以下链接指向仓内离线 HTML 源码；在线交互请打开上方 [`labs.html`](https://nanless.github.io/omni-language-model-tutorial/site/labs.html)，本地交互请先运行 `serve_site.py`。
-
-- **6 个综合实验室**：[Lab 1 压缩码率与失真](assets/readme/lab/lab01_mel_rvq_codec.html) · [Lab 2 多流排布与时空对齐](assets/readme/lab/lab02_delay_pattern_tmrope.html) · [Lab 3 流匹配与引导强度](assets/readme/lab/lab03_flow_matching_ode.html) · [Lab 4 对讲机延迟与全双工抢话](assets/readme/lab/lab04_duplex_latency_bargein.html) · [Lab 5 音频强化学习与防念经](assets/readme/lab/lab05_grpo_diffro_alignment.html) · [Lab 6 异构量化显存与 3D 声场](assets/readme/lab/lab06_quantization_vram_spatial.html)
-- **11 枚章节微仿真器**：[Sim-01 采样/STFT/RoPE](assets/readme/lab/sim01_math_sampling_stft_rope.html) · [Sim-02 梅尔与扩张卷积](assets/readme/lab/sim02_frontend_mel_rf.html) · [Sim-04 CTC 与 RNN-T 格点](assets/readme/lab/sim04_ctc_rnnt_lattice.html) · [Sim-09 数据混合与 DPO](assets/readme/lab/sim09_data_mix_replay.html) · [Sim-12 WER/CER/MER Diff](assets/readme/lab/sim12_wer_cer_mer_diff.html) · [Sim-13 音频水印与隐私](assets/readme/lab/sim13_watermark_privacy.html) · [Sim-14 掩码扩散音频 LM](assets/readme/lab/sim14_masked_diffusion_lm.html) · [Sim-16 音画同步与急停](assets/readme/lab/sim16_av_lipsync_estop.html) · [Sim-17 音频反讽与推理](assets/readme/lab/sim17_audio_reasoning_sarcasm.html) · [Sim-18 全双工五架构时间轴](assets/readme/lab/sim18_duplex_timeline_microscope.html) · [Sim-19 200 ms 推理预算与 GRPO 沙盒](assets/readme/lab/sim19_serving_rl_step_sandbox.html)
+- **6 个活跃综合实验室**：[Lab 1 压缩码率与失真](assets/readme/lab/lab01_mel_rvq_codec.html) · [Lab 2 多流排布与 3D TMRoPE](assets/readme/lab/lab02_delay_pattern_tmrope.html) · [Lab 3 流匹配、扩散与 CFG](assets/readme/lab/lab03_flow_matching_ode.html) · [Lab 4 全双工延迟、五架构显微镜与抢话](assets/readme/lab/lab04_duplex_latency_bargein.html) · [Lab 5 音频 RLVR、MGRD 与 DuplexPO](assets/readme/lab/lab05_grpo_diffro_alignment.html) · [Lab 6 异构量化、200 ms 预算与 3D 声场](assets/readme/lab/lab06_quantization_vram_spatial.html)
+- **8 枚活跃微仿真器**：[Sim-01 采样/STFT/梅尔/RoPE](assets/readme/lab/sim01_math_sampling_stft_rope.html) · [Sim-04 CTC 与 RNN-T/TDT 格点](assets/readme/lab/sim04_ctc_rnnt_lattice.html) · [Sim-09 数据混合与 DPO](assets/readme/lab/sim09_data_mix_replay.html) · [Sim-12 WER/CER/MER Diff](assets/readme/lab/sim12_wer_cer_mer_diff.html) · [Sim-13 音频水印与隐私](assets/readme/lab/sim13_watermark_privacy.html) · [Sim-16 音画同步与急停](assets/readme/lab/sim16_av_lipsync_estop.html) · [Sim-17 反讽推理与 AudioSAE](assets/readme/lab/sim17_audio_reasoning_sarcasm.html) · [Sim-21 变长打包与 Mask 格式](assets/readme/lab/sim21_token_packing_mask_formats.html)
+- **4 枚融合重定向壳**：`sim02_frontend_mel_rf.html` → `sim01?tab=mel_rf`、`sim14_masked_diffusion_lm.html` → `lab03?tab=mdlm`、`sim18_duplex_timeline_microscope.html` → `lab04?tab=microscope`、`sim19_serving_rl_step_sandbox.html` → `lab06?tab=serving` / `lab05?tab=grpo`，保留全部查询参数，兼顾历史书签。
 
 </details>
 
 <details>
-<summary><strong>展开维护者审计台账、全仓资产清单与文档导航（面向审稿与贡献者）</strong></summary>
+<summary><strong>展开目录树、全仓量化台账与维护者文档导航</strong></summary>
 
-### 全仓量化台账（截至 2026-12-25）
+### 仓库目录树
 
-- **教材与手册**：26+26 篇双语主文档 + 8+8 篇源码与实战手册（`HB-00`–`HB-07`）+ **23+23 册独立习题册**（`exercises/` 与 `exercises_en/`，332 道分章题 + 6 道附录 C 题 = 338 道 CLI 习题；另配 **12 道独立 `CAP-XX` 系统设计大题** `CAP-03/04/05/06/07/09/10/11/13/14/15/19`，分开计数），全仓同步 **140 份（70 对）**双语语言栏文档。
-- **代码、工具链与单测**：36 套零 GPU 纯 NumPy 算法内核（58 个源码文件）、**14 套 `< 120` 行可听崩塌微玩具**（`codes/toys/toy01..14`，含 `toy13` 音频反讽与 `toy14` 评测陷阱）、4 营零 GPU 实战营（`workshops/01..04/`，20 项冒烟测试：`6+3+5+6`）、`scripts/omni_lab.py` 8 个子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、`scripts/` 70 个顶层 Python 脚本（不含 `__init__.py`）、**441 处单编号 `\tag{c-k}` 公式（另含第 15 章 3 处聚合分组 `\tag`，共 444 处正文公式 `\tag`；`book_manifest.json` 门禁下限 `min_equations: 420`）**，以及 `tests/` **86 套 / 896 项**单元测试。
-- **插图、音频与交互工具**：**92 对**章节与架构双语 SVG（**45 对**教学示意图 + **47 对**原生双语架构图 `svg_arch_*.svg`；`scripts/svg_kit/` 共 **14** 个渲染脚本〔6 个教学脚本 + 8 个 `render_arch_01..08_*.py`〕配 `layouts.py` / `arch_primitives.py` / `build_all.py` / `chrome_audit.py`，`svg_en_translations.json` 含 `1,994` 条 `exact`、`7` 张 `svg_overrides` 与 `7` 张 `style_overrides`）+ 169 对双语编号 PNG（`figure_en_translations.json` 含 `3,820` 条 `exact`，配 99 份分图 JSON 数值核验报告）、**162 段随仓 WAV**——包含 18 段真实音频母源 `2.22 MiB`、9 段 LibriVox 切片 `0.66 MiB`、18 套 112 段共享增益对照 WAV 与 23 段 Audio Pack v2 专有教学 WAV，`assets/audio/v2/MANIFEST_V2.json` 共索引 37 段含 14 段复用真实母源，`assets/audio/audio_peaks.json` 体积 `89.8 KiB`——以及 **17 枚离线双语交互浏览器工具**（6 综合实验室 + 11 微仿真器 `sim01..19`，其中 **9 枚**含音频/Audio Pack v2 听诊条：Lab 1/3/4/5/6 与 Sim-01/02/13/16，全部支持 `?embed=1&tab=<name>`）。
-- **上游锁表与证据核验**：268 个 SHA 锁定开源仓库、**88 个 D2 扩展模型（`extended_catalog`）**、**7 项全球音频 AI 法规（`regulations`）**、28 条 API 生命周期通告、831 篇活跃论文、88 项语料 + 88 项基准（1,211 项基准字段）、1,070 项证据锁、17 个闭源系统技术报告与 `L01–L29`（29 条）四层许可审计。
-- **离线出版物规格**：本地[中文站](site/index.html)与[英文站](site_en/index.html)各含 **62 活页 + 28 重定向 = 90 HTML**（含 `00_overview.html`、四大工作台 `labs.html` / `architectures.html`〔单源 `schema/architectures_ssot.json`，59 件展品 / 12 大赛道〕/ 6-Tab `ecosystem.html` / `glossary.html`、`ex00..ex22*.html`、96 问自然语言搜索与 **315 个 `<audio>` 播放器**〔首页 12 + 正文与附录 269 + 手册 6 + 习题册 5 + 实验室大厅 23〕），内置离线 MathJax 与随仓 WAV，零 CDN 依赖。`dist/` 入库 8 份 PDF/UA-1 出版物（6 册三卷 + 2 份默认兼容主册）：中文三卷合计 `1,002 页 / 48.61 MiB / 764 书签 / 8,952 公式`，其中卷一 `dist/omni-lm-tutorial-vol1.pdf` 并同步默认兼容主册 [`dist/omni-lm-tutorial.pdf`](dist/omni-lm-tutorial.pdf) 为 `449 页 / 27.00 MiB / 430 书签`，卷二 `dist/omni-lm-tutorial-vol2.pdf` 为 `244 页 / 12.12 MiB / 239 书签`，卷三 `dist/omni-lm-tutorial-vol3.pdf` 为 `309 页 / 9.49 MiB / 95 书签`；英文三卷合计 `1,056 页 / 41.23 MiB / 764 书签 / 8,897 公式`，其中卷一 `dist/omni-lm-tutorial-en-vol1.pdf` 并同步默认兼容主册 [`dist/omni-lm-tutorial-en.pdf`](dist/omni-lm-tutorial-en.pdf) 为 `481 页 / 23.56 MiB / 430 书签`，卷二 `dist/omni-lm-tutorial-en-vol2.pdf` 为 `256 页 / 9.25 MiB / 239 书签`，卷三 `dist/omni-lm-tutorial-en-vol3.pdf` 为 `319 页 / 8.42 MiB / 95 书签`。PDF 内外链音频与在线实验室需联网。
+```text
+omni-language-model-tutorial/
+├── chapters/ & chapters_en/          # 44 + 44 篇双语主文（Vol.0–Vol.7）
+├── exercises/ & exercises_en/        # 38 + 38 册独立纯题解（420 CLI 题）+ capstones.md（16 CAP）
+├── codes/
+│   ├── kernels/                      # 40 套独立纯 NumPy v3 核（G01–G40）与 6 套扩展习题包
+│   ├── omni_mini/                    # 6 站有状态端到端纯 NumPy 流水线（s01–s06）
+│   ├── recipes/                      # 10 套单卡 A800 / 实机脚本（r01–r08 + eval_bench + live_mic）
+│   ├── toys/                         # 18 套 < 120 行可听崩塌微玩具（toy01–toy18）
+│   └── chapters/                     # 23 包 58 个既有 core/*.py、SOURCES.lock.json 与 HB-00–HB-07
+├── workshops/                        # 5 座零 GPU 工程实战营（28 项冒烟：6+5+5+6+6）
+├── ecosystem/                        # 4 + 4 篇 Layer-4 生态看板（报价/选型/退市日历）
+├── docs/                             # 读者指南、维护者黑名单总账与 1 + 1 篇网站延伸页
+├── figures/ & figures_en/            # 145 对双语 SVG + 169 对自绘 PNG + 87 张一手论文原图
+├── assets/                           # 162 WAV + 120 Opus + 18 枚浏览器工具 + 20 组 Config + 21 标注标本
+├── schema/                           # counts_ssot / datasets_benchmarks_ssot / exercise_registry_v3 等 SSOT
+├── reports/                          # 严格 21 文件锁（13 份核心证据台账 + 8 份守恒基线 JSON）
+├── dist/                             # PDF_MANIFEST.json（18 册正式 PDF/UA-1 经 Releases 按需验签下载）
+└── scripts/                          # 构建、门禁、6 大 Wave-0 守卫、download_pdfs.py 与 omni_lab.py
+```
 
-### 仓库工程文档与核心索引
+### 全仓实测资产台账（截至 2026-12-25，同源 `schema/counts_ssot.json`）
 
-- **读者与评审指南**：[`docs/README.md`](docs/README.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/evidence-review.md`](docs/evidence-review.md) · [`docs/audio-listening.md`](docs/audio-listening.md) · [`docs/replay-duplex.md`](docs/replay-duplex.md)
-- **源码核、上游锁表与快照**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/chapters/ch00/upstream/README.md`](codes/chapters/ch00/upstream/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
+- **双语文档全集**：44 + 44 篇主文（`Vol.0` 4 篇 + `Vol.1`–`Vol.5` 34 篇必读主干 + `Vol.6` 3 篇选修 + `Vol.7` 3 篇附录）、38 + 38 册独立纯题解（420 道 CLI 题，另有 82 项归档兼容 CLI 规格）、16 + 16 道系统设计大题（`CAP-01`–`CAP-16`，分开计数）、8 + 8 篇 Layer-2 源码研究手册（`HB-00`–`HB-07`）、1 + 1 篇网站延伸页与 4 + 4 篇 Layer-4 生态看板。
+- **视觉与音频**：145 对（290 张）双语 SVG（98 对教学示意图 + 47 对原生双语架构图 `svg_arch_*.svg`；架构图鉴收录 59 件展品 / 12 大赛道）、169 对双语自绘编号 PNG（配 99 份定量 JSON 报告）、87 张一手论文原图（54 张 Tier-1 + 33 张 Tier-2）、162 段随仓 WAV（18 段母源 + 9 段 LibriVox + 112 段章节对照 + 23 段 Audio Pack v2，配 `assets/audio/audio_peaks.json`）与 120 段真实基准 Opus 真声库（`assets/audio/real_bench/`，20 共享增益组，配 `MANIFEST_REAL.json` 与 `audio_peaks_opus.json`）。
+- **代码、工具与标本**：40 套独立纯 NumPy v3 核（`G01`–`G40`）+ 23 包 58 个既有 `core/*.py` 零修改兼容、6 站 `codes/omni_mini/`、10 套 `codes/recipes/`、18 套 `< 120` 行微玩具（`toy01`–`toy18`）、5 座零 GPU 实战营（28 项冒烟测试：`6+5+5+6+6`）、18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚重定向壳）、`scripts/omni_lab.py` 8 顶层子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、20 组（25 文件）HF Config 标本（[`assets/configs/specimens/CONFIGS_MANIFEST.json`](assets/configs/specimens/CONFIGS_MANIFEST.json)）与 21 类标注标本 `SPEC-01`–`SPEC-21`（[`assets/annotations/specimens/SPECIMENS_MANIFEST.json`](assets/annotations/specimens/SPECIMENS_MANIFEST.json)）。
+- **上游锁表与治理红线**：278 个 SHA 锁定开源仓库（210 默认启用 / 68 隔离）、269 项有效语料与基准（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、7 项全球音频 AI 法规、27 条 API 生命周期公告、29 条四层许可审计（`L01`–`L29`）、`reports/` 严格 21 文件锁、6 大 Wave-0 零幻觉守卫（`N-01`–`N-06`）与 3 档 CI Profile（`zh-dev` / `ci-headless` / `full-release`）。
+- **九卷精装 PDF/UA-1 分发**：18 册正式 PDF/UA-1（9 卷中 + 9 卷英）经 GitHub Releases 分发，精确页数、体积与 SHA-256 统一见 [`dist/PDF_MANIFEST.json`](dist/PDF_MANIFEST.json)，配合 `scripts/download_pdfs.py` 按需校验下载。
+
+### 工程文档与核心索引
+
+- **读者与评审指南**：[`docs/README.md`](docs/README.md) · [`docs/learning-path.md`](docs/learning-path.md) · [`docs/glossary.md`](docs/glossary.md) · [`docs/evidence-review.md`](docs/evidence-review.md) · [`docs/audio-listening.md`](docs/audio-listening.md) · [`docs/replay-duplex.md`](docs/replay-duplex.md) · [`docs/maintainers/denylist-and-governance.md`](docs/maintainers/denylist-and-governance.md)
+- **源码核、SSOT 与快照**：[`codes/chapters/README.md`](codes/chapters/README.md) · [`codes/kernels/README.md`](codes/kernels/README.md) · [`codes/recipes/README.md`](codes/recipes/README.md) · [`codes/chapters/ch00/SOURCES.lock.json`](codes/chapters/ch00/SOURCES.lock.json) · [`schema/counts_ssot.json`](schema/counts_ssot.json) · [`reports/snapshots/2026-12.json`](reports/snapshots/2026-12.json)
 - **构建、门禁与协作者规范**：[`scripts/README.md`](scripts/README.md) · [`scripts/book_manifest.json`](scripts/book_manifest.json) · [`AGENTS.md`](AGENTS.md)
 
 </details>
@@ -151,7 +188,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 <details>
 <summary><strong>展开许可协议、参与贡献与引用信息</strong></summary>
 
-- **双重许可**：本仓库原创代码、脚本、微玩具与实战营测试采用 [MIT 许可证](LICENSE)；原创教材正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。第三方组件（含本地离线 MathJax）、公开语音切片与上游代码严格保留各自原始许可，详见 [`THIRD_PARTY.md`](THIRD_PARTY.md)、[`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) 与 [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md)。
+- **双重许可**：本仓库原创代码、脚本、微玩具与实战营测试采用 [MIT 许可证](LICENSE)；原创教材正文、研究手册与教学插图采用 [CC BY-NC-SA 4.0 许可证](LICENSE-DOCS)。第三方组件（含本地离线 MathJax）、随仓真声母源与上游代码严格保留各自原始许可，详见 [`THIRD_PARTY.md`](THIRD_PARTY.md)、[`codes/chapters/ch00/THIRD_PARTY.md`](codes/chapters/ch00/THIRD_PARTY.md) 与 [`codes/chapters/ch00/COVERAGE.md`](codes/chapters/ch00/COVERAGE.md)。
 - **协作与引用**：[参与贡献（`CONTRIBUTING.md`）](CONTRIBUTING.md) · [学术引用（`CITATION.cff`）](CITATION.cff) · [安全策略（`SECURITY.md`）](SECURITY.md) · [行为准则（`CODE_OF_CONDUCT.md`）](CODE_OF_CONDUCT.md)
 
 </details>

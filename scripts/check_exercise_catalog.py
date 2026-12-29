@@ -17,6 +17,7 @@ from scripts.manifest_utils import (
     authored_chapters,
     authored_exercise_docs,
     exercise_doc_path,
+    is_v3_active,
     load_manifest,
     workflow_stage,
 )
@@ -127,7 +128,10 @@ def book_records(directory, *, manifest=None, english=None, root=ROOT):
 
 
 def expand_reference(ref):
-    match = re.fullmatch(r"Eq\. (\d+[a-z]?)-(\d+)([a-z]?)(?:\.\.(\d+[a-z]?)-(\d+))?", ref)
+    match = re.fullmatch(
+        r"Eq\. ((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+)([a-z]?)(?:\.\.((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+))?",
+        ref,
+    )
     if not match:
         raise ValueError(f"Malformed equation reference {ref}")
     ch, start, sub, ch_end, end = match.groups()
@@ -140,18 +144,129 @@ def expand_reference(ref):
     return {f"{ch}-{i}" for i in range(int(start), int(end or start) + 1)}
 
 
+def _load_exercise_registry_v3(root: Path = ROOT) -> dict:
+    reg_path = Path(root) / "schema" / "exercise_registry_v3.json"
+    if not reg_path.is_file():
+        raise FileNotFoundError(f"Missing v3 exercise registry: {reg_path}")
+    return json.loads(reg_path.read_text(encoding="utf-8"))
+
+
 def check(execute=False, *, strict_equations=False):
     manifest = load_manifest()
     stage = workflow_stage(manifest)
+    v3_active = is_v3_active(manifest)
     zh, tags = book_records(ROOT / "chapters", manifest=manifest, english=False)
     en, en_tags = book_records(ROOT / "chapters_en", manifest=manifest, english=True)
     if stage != "zh_rewrite":
         if zh != en:
-            raise ValueError("Bilingual exercise inventory differs")
+            raise ValueError(
+                f"Bilingual exercise inventory differs: zh_only={sorted(zh - en)[:10]}, en_only={sorted(en - zh)[:10]}"
+            )
         if tags != en_tags:
-            raise ValueError("Bilingual exercise or equation inventory differs")
+            raise ValueError(
+                f"Bilingual exercise or equation inventory differs: zh_only={sorted(tags - en_tags)[:10]}, "
+                f"en_only={sorted(en_tags - tags)[:10]}"
+            )
     mapped, cli_keys, failures, equation_warnings = Counter(), set(), [], []
-    for module, cli in suites():
+    specs_by_id: dict[str, tuple[str, object, object]] = {}
+
+    if v3_active:
+        reg = _load_exercise_registry_v3(ROOT)
+        active_entries = reg.get("active_exercises") or []
+        archived_entries = reg.get("archived_cli_extensions") or []
+        active_cli_ids: set[str] = set()
+        expected_active_books: Counter[str] = Counter()
+        registered_cli_modules: dict[str, str] = {}
+
+        for entry in active_entries:
+            bid = str(entry.get("book_id") or "").strip().upper()
+            cid = str(entry.get("cli_spec_id") or "").strip()
+            rmod = str(entry.get("runner_module") or "").strip()
+            if not bid or not cid:
+                failures.append(f"Malformed active_exercises entry in exercise_registry_v3.json: {entry!r}")
+                continue
+            expected_active_books[bid] += 1
+            active_cli_ids.add(cid)
+            if cid in registered_cli_modules:
+                failures.append(f"Duplicate cli_spec_id in exercise_registry_v3.json: {cid}")
+            registered_cli_modules[cid] = rmod
+
+        for entry in archived_entries:
+            cid = str(entry.get("cli_spec_id") or "").strip()
+            rmod = str(entry.get("runner_module") or "").strip()
+            if not cid:
+                failures.append(f"Malformed archived_cli_extensions entry in exercise_registry_v3.json: {entry!r}")
+                continue
+            if cid in registered_cli_modules:
+                failures.append(f"Duplicate cli_spec_id in exercise_registry_v3.json: {cid}")
+            registered_cli_modules[cid] = rmod
+
+        for module, cli in suites(include_v3=True):
+            for spec in cli.specs:
+                if spec.id in cli_keys:
+                    raise ValueError(f"Duplicate exercise {spec.id}")
+                cli_keys.add(spec.id)
+                specs_by_id[spec.id] = (module, cli, spec)
+                if spec.id in active_cli_ids:
+                    for ref in spec.equations:
+                        if ref.startswith("Eq."):
+                            try:
+                                missing = expand_reference(ref) - tags
+                                if missing:
+                                    if strict_equations:
+                                        failures.append(f"{spec.id}: absent {missing}")
+                                    else:
+                                        equation_warnings.append(f"{spec.id}: untagged/folded {sorted(missing)}")
+                            except ValueError as exc:
+                                failures.append(f"{spec.id}: {exc}")
+                for alias in spec.aliases:
+                    if cli._lookup_lower.get(alias.lower()) is not spec:
+                        failures.append(f"{module} {spec.id}: unresolved alias {alias}")
+                if execute:
+                    for lang in ("zh", "en"):
+                        try:
+                            result, trace = cli.run_spec(spec, trace=True, lang=lang)
+                            json.dumps(to_jsonable(result), allow_nan=False)
+                            if not cli.format_card(spec, result, trace=True, lang=lang, captured_trace=trace).strip():
+                                raise ValueError("empty card")
+                        except Exception as exc:
+                            failures.append(f"{module} {spec.id} {lang}: {exc}")
+            if execute:
+                buffer = io.StringIO()
+                with redirect_stdout(buffer):
+                    cli.run(["--json", "--lang", "en"])
+                if list(json.loads(buffer.getvalue())) != [s.id for s in cli.specs]:
+                    failures.append(f"{module}: JSON keys differ from registered order")
+
+        for cid, expected_mod in registered_cli_modules.items():
+            if cid not in specs_by_id:
+                failures.append(f"Registry cli_spec_id {cid} missing from loaded suites (expected {expected_mod})")
+            elif expected_mod and specs_by_id[cid][0] != expected_mod:
+                failures.append(
+                    f"Registry cli_spec_id {cid} module mismatch: loaded {specs_by_id[cid][0]} != {expected_mod}"
+                )
+        unregistered_specs = sorted(cli_keys - set(registered_cli_modules))
+        if unregistered_specs:
+            failures.append(f"Unregistered CLI specs missing from exercise_registry_v3.json: {unregistered_specs[:10]}")
+
+        if expected_active_books != zh or any(n != 1 for n in expected_active_books.values()):
+            failures.append(
+                f"v3 book coverage mismatch vs exercise_registry_v3.json: "
+                f"missing_in_registry={sorted((zh - expected_active_books).keys())[:10]}, "
+                f"missing_in_book={sorted((expected_active_books - zh).keys())[:10]}"
+            )
+        if failures:
+            raise ValueError("\n".join(failures))
+        warn_suffix = f", {len(equation_warnings)} untagged/folded eq refs" if equation_warnings else ""
+        print(
+            f"{len(zh)} textbook IDs (v3 active), {len(cli_keys)} CLI keys "
+            f"({len(active_entries)} active + {len(archived_entries)} archived), {len(tags)} equations"
+            + (f", {len(cli_keys) * 2} trace callbacks" if execute else "")
+            + warn_suffix
+        )
+        return
+
+    for module, cli in suites(include_v3=False):
         for spec in cli.specs:
             if spec.id in cli_keys:
                 raise ValueError(f"Duplicate exercise {spec.id}")

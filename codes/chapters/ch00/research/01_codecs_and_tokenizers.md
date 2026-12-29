@@ -204,7 +204,7 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$，`0..65535`（8D FSQ `[4]*8`） | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **本书零 GPU 核 (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`**（延迟矩阵同轴） | 任意 $Q$ | `(T_wav,)` | 可配置 |
 
-先拆封装，再查[附录 A §21.2](../../../../chapters/21_appendix-symbols-math.md#sec-21-2)。下列编号对应[源码锁表](../SOURCES.lock.json)。
+先拆封装，再查[附录 A §A.4](../../../../chapters/38_appendix-symbols-math.md#sec-38-4)。下列编号对应[源码锁表](../SOURCES.lock.json)。
 
 | 接口位置 | 需要保留的信息 |
 |---|---|

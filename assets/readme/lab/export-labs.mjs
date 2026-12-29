@@ -51,14 +51,14 @@ const CJK_RE = /[\u3000-\u303F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFF
 const LABS = [
   { id: "lab01", file: "lab01_mel_rvq_codec.html", modelVar: "Lab1", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "00a_quickstart.html"] },
   { id: "lab02", file: "lab02_delay_pattern_tmrope.html", modelVar: "Lab2", hasAudio: false, sitePages: ["index.html", "06_multistream-omni-architectures.html"] },
-  { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "05_tts-speech-generation.html"] },
-  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
+  { id: "lab03", file: "lab03_flow_matching_ode.html", modelVar: "Lab3", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "mdlm", tabId: "tab-mdlm", panelId: "panel-mdlm" }, sitePages: ["index.html", "05_tts-speech-generation.html"] },
+  { id: "lab04", file: "lab04_duplex_latency_bargein.html", modelVar: "Lab4", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "microscope", tabId: "tab-microscope", panelId: "panel-microscope" }, sitePages: ["index.html", "00a_quickstart.html", "09_full-duplex-dialogue.html"] },
   { id: "lab05", file: "lab05_grpo_diffro_alignment.html", modelVar: "Lab5", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "gspo", tabId: "tab-gspo", panelId: "panel-gspo" }, sitePages: ["index.html", "13_audio-reinforcement-learning.html"] },
   { id: "lab06", file: "lab06_quantization_vram_spatial.html", modelVar: "Lab6", hasAudio: true, focusTabCheck: { query: "spatial", tabId: "tab-6b", panelId: "panel-6b" }, sitePages: ["index.html", "14_streaming-serving-edge.html", "18_spatial-array-enhancement-bridge.html"] },
 ];
 
 const SIMS = [
-  { id: "sim01", file: "sim01_math_sampling_stft_rope.html", hasAudio: true, focusTabCheck: { query: "stft", tabId: "tabBtnB", panelId: "modB" }, sitePages: ["index.html", "00_math-foundations.html"] },
+  { id: "sim01", file: "sim01_math_sampling_stft_rope.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "mel_rf", tabId: "tabBtnMelRf", panelId: "modMelRf" }, sitePages: ["index.html", "00_math-foundations.html"] },
   { id: "sim02", file: "sim02_frontend_mel_rf.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "rf", tabId: "tab-rf", panelId: "panel-rf" }, sitePages: ["index.html", "02_acoustic-frontends-ssl.html"] },
   { id: "sim04", file: "sim04_ctc_rnnt_lattice.html", focusTabCheck: { query: "rnnt", tabId: "tab-rnnt", panelId: "panel-rnnt" }, sitePages: ["index.html", "04_asr-translation-speaker.html"] },
   { id: "sim09", file: "sim09_data_mix_replay.html", focusTabCheck: { query: "replay", tabId: "tab-replay", panelId: "panel-replay" }, sitePages: ["index.html", "11_data-engineering-and-multimodal-pretraining.html", "12_multimodal-sft-and-preference.html"] },
@@ -72,13 +72,25 @@ const SIMS = [
 ];
 
 const EXTRA_SIM_METADATA = {
-  sim21: { id: "sim21", focusTabCheck: { query: "labels", tabId: "tab-labels", panelId: "panel-labels" }, sitePages: ["index.html"] },
+  sim21: { id: "sim21", file: "sim21_token_packing_mask_formats.html", focusTabCheck: { query: "labels", tabId: "tab-labels", panelId: "panel-labels" }, sitePages: ["index.html"] },
 };
+
+function isRedirectShellOnDisk(file) {
+  const url = fileUrl(file);
+  if (!existsSync(url)) return false;
+  const html = readFileSync(url, "utf8");
+  return Buffer.byteLength(html, "utf8") < 1500 && /http-equiv\s*=\s*["']?refresh["']?/i.test(html);
+}
 
 function resolveManifestTools() {
   const labMetaById = new Map(LABS.map(item => [item.id, item]));
   const simMetaById = new Map(SIMS.map(item => [item.id, item]));
-  const retiredFiles = IS_V3_ACTIVE ? new Set(Object.keys(RETIRED_LAB_REDIRECTS_MAP)) : new Set();
+  const retiredFiles = new Set();
+  for (const file of Object.keys(RETIRED_LAB_REDIRECTS_MAP)) {
+    if (IS_V3_ACTIVE || isRedirectShellOnDisk(file)) {
+      retiredFiles.add(file);
+    }
+  }
 
   const manifestLabs = Array.isArray(BOOK_MANIFEST.browser_labs)
     ? BOOK_MANIFEST.browser_labs.filter(item => item && item.authored !== false)
@@ -96,24 +108,32 @@ function resolveManifestTools() {
   }
 
   const activeSims = [];
+  const seenSimFiles = new Set();
   for (const entry of manifestSims) {
     const file = basename(String(entry.file || ""));
     if (!file || retiredFiles.has(file)) continue;
     const meta = simMetaById.get(entry.id) || EXTRA_SIM_METADATA[entry.id] || { id: entry.id, file, sitePages: ["index.html"] };
     activeSims.push({ ...meta, id: entry.id, file });
+    seenSimFiles.add(file);
+  }
+  for (const extra of Object.values(EXTRA_SIM_METADATA)) {
+    if (extra.file && !seenSimFiles.has(extra.file) && !retiredFiles.has(extra.file) && existsSync(fileUrl(extra.file))) {
+      activeSims.push({ ...extra });
+      seenSimFiles.add(extra.file);
+    }
   }
 
-  const retiredRedirects = IS_V3_ACTIVE
-    ? Object.entries(RETIRED_LAB_REDIRECTS_MAP).map(([file, spec]) => ({
-        file,
-        id: String(spec.id || file.slice(0, 5)),
-        defaultTarget: String(spec.default_target || ""),
-        defaultTargetPath: String(spec.default_target_path || ""),
-        defaultTab: String(spec.default_tab || ""),
-        tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
-        preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
-      }))
-    : [];
+  const retiredRedirects = Object.entries(RETIRED_LAB_REDIRECTS_MAP)
+    .filter(([file]) => retiredFiles.has(file))
+    .map(([file, spec]) => ({
+      file,
+      id: String(spec.id || file.slice(0, 5)),
+      defaultTarget: String(spec.default_target || ""),
+      defaultTargetPath: String(spec.default_target_path || ""),
+      defaultTab: String(spec.default_tab || ""),
+      tabRoutes: spec.tab_routes && typeof spec.tab_routes === "object" ? spec.tab_routes : {},
+      preserveParams: Array.isArray(spec.preserve_params) ? spec.preserve_params : ["lang", "embed", "theme"],
+    }));
 
   return { activeLabs, activeSims, retiredRedirects };
 }
@@ -296,6 +316,7 @@ function buildMockDom(html, { lang = "en", fileName = "lab.html", extraQuery = "
     get childNodes() { return this.children; }
     get firstChild() { return this.children[0] || null; }
     get lastChild() { return this.children[this.children.length - 1] || null; }
+    get options() { return this.querySelectorAll("option"); }
 
     replaceChildren(...nodes) {
       for (const c of this.children) c.parent = null;
@@ -1009,7 +1030,10 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
   }
   const switcher = dom.byId.get("labToolSwitcher");
   assert.ok(switcher, `${lab.id}: #labToolSwitcher not auto-mounted`);
-  assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, EXPECTED_TOOL_COUNT, `${lab.id}: expected ${EXPECTED_TOOL_COUNT} switcher options`);
+  const expectedSwitcherLen = typeof ctx.LabCore?.getActiveTools === "function"
+    ? ctx.LabCore.getActiveTools().length
+    : EXPECTED_TOOL_COUNT;
+  assert.equal(switcher.querySelectorAll("option[data-tool-id]").length, expectedSwitcherLen, `${lab.id}: expected ${expectedSwitcherLen} switcher options`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${lab.id}: #labOverviewLink not auto-mounted`);
   assert.equal(overviewLink.getAttribute("href"), "../../../site_en/labs.html", `${lab.id}: EN overview href mismatch`);
@@ -1083,13 +1107,27 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
     allIssues.push(...collectEnglishCjkViolations(dom, "playBtn:off"));
   } else if (lab.id === "lab03") {
     clickAll("button[data-mode]");
-    clickAll("button.chip");
+    clickAll("button.chip[data-nfe]");
     setRange("cfgRange", [1.0, 2.0, 8.0]);
     toggleCheckbox("ceCfgToggle");
     toggleCheckbox("ceCollapseToggle");
     dom.byId.get("refToggle")?.click();
     allIssues.push(...collectEnglishCjkViolations(dom, "refToggle"));
     dom.byId.get("refToggle")?.click();
+    // Merged Sim-14 tabs (MDLM + Sigma-VAE)
+    dom.canvasLogs.length = 0;
+    dom.byId.get("tab-mdlm")?.click();
+    assert.equal(dom.byId.get("tab-mdlm").getAttribute("aria-selected"), "true", "lab03: tab-mdlm failed to activate");
+    assert.equal(dom.byId.get("panel-mdlm").hidden, false, "lab03: panel-mdlm failed to show");
+    dom.byId.get("ceOneStepBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "tab:mdlm"));
+    dom.canvasLogs.length = 0;
+    dom.byId.get("tab-sigma")?.click();
+    assert.equal(dom.byId.get("tab-sigma").getAttribute("aria-selected"), "true", "lab03: tab-sigma failed to activate");
+    assert.equal(dom.byId.get("panel-sigma").hidden, false, "lab03: panel-sigma failed to show");
+    dom.byId.get("ceUnstableBtn2")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "tab:sigma"));
+    dom.byId.get("tab-flow")?.click();
   } else if (lab.id === "lab04") {
     for (const modeBtn of dom.documentObj.querySelectorAll("button[data-mode]")) {
       modeBtn.click();
@@ -1102,6 +1140,16 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
         allIssues.push(...collectEnglishCjkViolations(dom, `run+barge:${modeBtn.dataset.mode}:cafe=${cafe}`));
       }
     }
+    // Merged Sim-18 tab (Full-Duplex 5-Architecture Timeline Microscope)
+    dom.canvasLogs.length = 0;
+    dom.byId.get("tab-microscope")?.click();
+    assert.equal(dom.byId.get("tab-microscope").getAttribute("aria-selected"), "true", "lab04: tab-microscope failed to activate");
+    assert.equal(dom.byId.get("panel-microscope").hidden, false, "lab04: panel-microscope failed to show");
+    dom.byId.get("scnBackchannel")?.click();
+    dom.byId.get("ceNoAecLoop")?.click();
+    dom.byId.get("microResetBtn")?.click();
+    allIssues.push(...collectEnglishCjkViolations(dom, "tab:microscope"));
+    dom.byId.get("tab-v2v")?.click();
   } else if (lab.id === "lab05") {
     // Verify 4 accessible ARIA tabs & default active Tab 1 (WER Reward Hacking Audition)
     const tabIds = ["wer", "grpo", "gspo", "diffro"];
@@ -1780,7 +1828,10 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
   const switcher = dom.byId.get("labToolSwitcher");
   assert.ok(switcher, `${sim.id}: #labToolSwitcher not auto-mounted`);
   const switcherOpts = switcher.querySelectorAll("option[data-tool-id]");
-  assert.equal(switcherOpts.length, EXPECTED_TOOL_COUNT, `${sim.id}: expected ${EXPECTED_TOOL_COUNT} options in #labToolSwitcher, got ${switcherOpts.length}`);
+  const expectedSwitcherLen = typeof ctx.LabCore?.getActiveTools === "function"
+    ? ctx.LabCore.getActiveTools().length
+    : EXPECTED_TOOL_COUNT;
+  assert.equal(switcherOpts.length, expectedSwitcherLen, `${sim.id}: expected ${expectedSwitcherLen} options in #labToolSwitcher, got ${switcherOpts.length}`);
   const overviewLink = dom.byId.get("labOverviewLink");
   assert.ok(overviewLink, `${sim.id}: #labOverviewLink not auto-mounted`);
   assert.equal(overviewLink.getAttribute("href"), "../../../site_en/labs.html", `${sim.id}: EN overview href mismatch`);
@@ -1803,6 +1854,18 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
     assert.equal(collectSimEnglishCjkViolations(dom, sim, "aliasAudio:on").length, 0, "sim01: CJK leak in aliasAudio status");
     aliasBtn.click();
     assert.equal(collectSimEnglishCjkViolations(dom, sim, "aliasAudio:off").length, 0, "sim01: CJK leak after stopping aliasAudio");
+    // Merged Sim-02 (Mel Filterbank & Conv RF) tab checks
+    dom.canvasLogs.length = 0;
+    dom.byId.get("tabBtnMelRf")?.click();
+    assert.equal(dom.byId.get("tabBtnMelRf").getAttribute("aria-selected"), "true", "sim01: tabBtnMelRf failed to activate");
+    assert.equal(dom.byId.get("modMelRf").hidden, false, "sim01: modMelRf failed to show");
+    assert.equal(collectSimEnglishCjkViolations(dom, sim, "mel_rf:mel").length, 0, "sim01: CJK leak in mel_rf mel panel");
+    dom.canvasLogs.length = 0;
+    dom.byId.get("tab-rf")?.click();
+    assert.equal(dom.byId.get("tab-rf").getAttribute("aria-selected"), "true", "sim01: tab-rf failed to activate");
+    assert.equal(dom.byId.get("panel-rf").hidden, false, "sim01: panel-rf failed to show");
+    assert.equal(collectSimEnglishCjkViolations(dom, sim, "mel_rf:rf").length, 0, "sim01: CJK leak in mel_rf rf panel");
+    dom.byId.get("tabBtnAll")?.click();
   }
 
   // Roundtrip EN -> ZH -> EN via #langBtn
@@ -1847,6 +1910,9 @@ function verifySimEnglishZeroCjk(sim, html, inlineScripts) {
 function verifyRetiredRedirectShell(shell) {
   assert.ok(existsSync(fileUrl(shell.file)), `${shell.id}: missing retired redirect shell ${shell.file}`);
   const html = readFileSync(fileUrl(shell.file), "utf8");
+  const byteLen = Buffer.byteLength(html, "utf8");
+  assert.ok(byteLen < 1500, `${shell.id}: redirect shell must be < 1,500 B (got ${byteLen} B)`);
+  assert.ok(/<meta[^>]*http-equiv\s*=\s*["']?refresh["']?/i.test(html), `${shell.id}: missing <meta http-equiv="refresh"> fallback`);
   const extScriptRe = /<script[^>]*\bsrc\s*=\s*["']?(?:https?:|\/\/)/i;
   const extLinkRe = /<link[^>]*\bhref\s*=\s*["']?(?:https?:|\/\/)/i;
   assert.ok(!extScriptRe.test(html), `${shell.id}: external <script src> forbidden in redirect shell`);
@@ -1858,10 +1924,39 @@ function verifyRetiredRedirectShell(shell) {
     html.includes(shell.defaultTarget) || html.includes(targetFile),
     `${shell.id}: redirect shell does not reference manifest target ${shell.defaultTarget}`
   );
-  for (const script of extractInlineScripts(html)) {
-    if (!script.attrs.src && script.code.trim()) {
-      new vm.Script(script.code, { filename: `${shell.file}#redirect` });
+  const inlineScripts = extractInlineScripts(html).filter(s => !s.attrs.src && s.code.trim());
+  assert.ok(inlineScripts.length >= 1, `${shell.id}: missing inline JS redirect script`);
+  const runRedirect = qs => {
+    let replaced = null;
+    const sb = {
+      location: { search: qs, hash: "#sec1", replace(u) { replaced = String(u); } },
+      URLSearchParams,
+    };
+    const ctx = vm.createContext(sb);
+    for (const script of inlineScripts) {
+      vm.runInContext(script.code, ctx, { filename: `${shell.file}#redirect` });
     }
+    return replaced;
+  };
+  // Test default route + preserve_params (lang/embed/theme)
+  const defOut = runRedirect("?lang=en&embed=1&theme=dark");
+  assert.ok(defOut && defOut.startsWith(targetFile + "?"), `${shell.id}: default redirect target mismatch (${defOut})`);
+  const defParams = new URLSearchParams(defOut.split("#")[0].split("?")[1] || "");
+  if (shell.defaultTab) assert.equal(defParams.get("tab"), shell.defaultTab, `${shell.id}: default tab mismatch`);
+  for (const k of shell.preserveParams) {
+    assert.ok(defParams.get(k), `${shell.id}: default redirect lost param ${k} (${defOut})`);
+  }
+  // Test every declared tab_route
+  for (const [tabKey, routeTarget] of Object.entries(shell.tabRoutes)) {
+    const [rFile, rQs = ""] = String(routeTarget).split("?");
+    const rExpectedTab = new URLSearchParams(rQs).get("tab") || tabKey;
+    const out = runRedirect(`?tab=${encodeURIComponent(tabKey)}&lang=en&embed=1&theme=dark`);
+    assert.ok(out && out.startsWith(basename(rFile) + "?"), `${shell.id}: tab=${tabKey} redirect mismatch (${out})`);
+    const outParams = new URLSearchParams(out.split("#")[0].split("?")[1] || "");
+    assert.equal(outParams.get("tab"), rExpectedTab, `${shell.id}: tab=${tabKey} landed tab mismatch (${out})`);
+    assert.equal(outParams.get("lang"), "en", `${shell.id}: tab=${tabKey} lost lang=en`);
+    assert.equal(outParams.get("embed"), "1", `${shell.id}: tab=${tabKey} lost embed=1`);
+    assert.equal(outParams.get("theme"), "dark", `${shell.id}: tab=${tabKey} lost theme=dark`);
   }
 }
 

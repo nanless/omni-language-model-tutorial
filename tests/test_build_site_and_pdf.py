@@ -310,19 +310,35 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
         self.assertIn('a[href*="-eq-"]', build_site.SITE_CSS)
         self.assertIn('a[href^="#eq-"]', build_site.SITE_CSS)
         self.assertIn("code.tutorial-ex-id", build_site.SITE_CSS)
-        # P2-3: English chapter manifest titles consistently use ':' (never 'Chapter N ·')
+        # P2-3: English chapter manifest titles use a consistent chapter delimiter across the book
         manifest = load_manifest()
         ch_by_id = {ch["id"]: ch for ch in manifest["chapters"]}
-        for cid, expected_prefix in (
-            ("ch09", "Chapter 9: "),
-            ("ch10", "Chapter 10: "),
-            ("ch11", "Chapter 11: "),
-        ):
-            if cid in ch_by_id:
-                self.assertTrue(ch_by_id[cid]["title_en"].startswith(expected_prefix))
-        for ch in manifest["chapters"]:
-            title_en = ch.get("title_en", "")
-            self.assertNotRegex(title_en, r"^Chapter \d+[a-z]?\s+·", f"Inconsistent EN chapter delimiter: {title_en!r}")
+        if is_v3_active(manifest):
+            for n in range(1, 38):
+                cid = f"ch{n:02d}"
+                self.assertIn(cid, ch_by_id)
+                self.assertTrue(
+                    ch_by_id[cid]["title_en"].startswith(f"Chapter {n} · "),
+                    f"Unexpected v3 EN chapter delimiter for {cid}: {ch_by_id[cid]['title_en']!r}",
+                )
+            for ch in manifest["chapters"]:
+                title_en = ch.get("title_en", "")
+                self.assertNotRegex(
+                    title_en,
+                    r"^Chapter \d+[a-z]?\s*:",
+                    f"Inconsistent v3 EN chapter delimiter: {title_en!r}",
+                )
+        else:
+            for cid, expected_prefix in (
+                ("ch09", "Chapter 9: "),
+                ("ch10", "Chapter 10: "),
+                ("ch11", "Chapter 11: "),
+            ):
+                if cid in ch_by_id:
+                    self.assertTrue(ch_by_id[cid]["title_en"].startswith(expected_prefix))
+            for ch in manifest["chapters"]:
+                title_en = ch.get("title_en", "")
+                self.assertNotRegex(title_en, r"^Chapter \d+[a-z]?\s+·", f"Inconsistent EN chapter delimiter: {title_en!r}")
 
     def test_enhance_body_html_audio_equations_figures_and_tables(self) -> None:
         md = (
@@ -404,19 +420,37 @@ class TestSiteBuildersAndCssInvariants(unittest.TestCase):
                 data_ch["html"],
             )
         if "18_multilingual-clinical-bioacoustics.html" in redirects:
-            try:
-                clin_ch = chapter_by_code_pkg("ch19", manifest)
-            except KeyError:
-                clin_ch = None
-            if clin_ch is not None:
+            if is_v3_active(manifest):
                 self.assertEqual(
                     redirects["18_multilingual-clinical-bioacoustics.html"],
-                    clin_ch["html"],
+                    chapter_by_id("ch37", manifest)["html"],
+                )
+                self.assertEqual(
+                    redirects["09_full-duplex-dialogue.html"],
+                    chapter_by_id("ch18", manifest)["html"],
+                )
+                self.assertEqual(
+                    redirects["14_streaming-serving-edge.html"],
+                    chapter_by_id("ch22", manifest)["html"],
+                )
+                self.assertEqual(
+                    redirects["19_embodied-av-avatars-gui-agents.html"],
+                    chapter_by_id("ch37", manifest)["html"],
                 )
             else:
-                self.assertTrue(
-                    redirects["18_multilingual-clinical-bioacoustics.html"].endswith(".html")
-                )
+                try:
+                    clin_ch = chapter_by_code_pkg("ch19", manifest)
+                except KeyError:
+                    clin_ch = None
+                if clin_ch is not None:
+                    self.assertEqual(
+                        redirects["18_multilingual-clinical-bioacoustics.html"],
+                        clin_ch["html"],
+                    )
+                else:
+                    self.assertTrue(
+                        redirects["18_multilingual-clinical-bioacoustics.html"].endswith(".html")
+                    )
 
         # 4. ZH & EN sidebars include data-engineering chapter & hub shortcuts without duplicating nav groups
         ex_docs = authored_exercise_docs(manifest)

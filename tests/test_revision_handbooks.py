@@ -225,10 +225,15 @@ megatron() { echo "megatron $*" ; }
             text = next(guide.glob("05_*.md")).read_text(encoding="utf8")
             text = text.split("### 2.1 ")[1]
             ranges = re.findall(r"\x60E(\d\d)-01\x60[～–]\x60E\1-(\d\d)\x60", text)
-            from scripts.manifest_utils import exercise_chapter_numbers, load_manifest
-            expected_nums = sorted(exercise_chapter_numbers(load_manifest()))
-            self.assertEqual([int(x) for x, _ in ranges], expected_nums)
-            self.assertEqual(sum(int(y) for _, y in ranges), 338)
+            from scripts.manifest_utils import authored_exercise_docs, load_manifest
+            ex_books = [d for d in authored_exercise_docs(load_manifest()) if not d.get("is_capstone")]
+            expected_pairs = [
+                (int(re.match(r"^ex(\d+)_", d["file"]).group(1)), int(d["exercise_count"]))
+                for d in ex_books
+            ]
+            self.assertEqual([(int(x), int(y)) for x, y in ranges], expected_pairs)
+            self.assertEqual(len(ranges), 38)
+            self.assertEqual(sum(int(y) for _, y in ranges), 420)
             if host_bash() and shutil.which("node"):
                 code = snippet(guide, 5, "steps_375_8", "bash")
                 code = code.replace(".venv/bin/python -c", shlex.quote(Path(sys.executable).as_posix()) + " -B -c")

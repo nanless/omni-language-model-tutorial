@@ -27,11 +27,12 @@ ID_ATTR_RE = re.compile(r'\bid=(["\'])([^"\']+)\1')
 TAG_NAME_RE = re.compile(r"</?([A-Za-z][A-Za-z0-9:-]*)")
 DISPLAY_EQ_P_RE = re.compile(r"<p>(\s*\$\$(?:(?!\$\$|</?p\b).)*?\$\$\s*)</p>", re.S)
 DISPLAY_EQ_ANY_RE = re.compile(r"\$\$(?:(?!\$\$).)*?\$\$", re.S)
-EQ_TAG_RE = re.compile(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}")
-_EQ_TOKEN_PAT = r"(?:<code>(?:\(\d+[a-z]?-\d+[a-z]?\)|（\d+[a-z]?-\d+[a-z]?）)</code>|\(\d+[a-z]?-\d+[a-z]?\)|（\d+[a-z]?-\d+[a-z]?）)"
+_EQ_NUM_CORE = r"(?:0[a-c]?|[1-9]\d*|[ABC]|S\d+|H\d+)-\d+[a-z]?"
+EQ_TAG_RE = re.compile(rf"\\tag\{{({_EQ_NUM_CORE})\}}")
+_EQ_TOKEN_PAT = rf"(?:<code>(?:\({_EQ_NUM_CORE}\)|（{_EQ_NUM_CORE}）)</code>|\({_EQ_NUM_CORE}\)|（{_EQ_NUM_CORE}）)"
 _EQ_TOKEN_RE = re.compile(
-    r"(?P<code><code>)?(?:(?P<open_h>\()(?P<num_h>\d+[a-z]?-\d+[a-z]?)(?P<close_h>\))"
-    r"|(?P<open_f>（)(?P<num_f>\d+[a-z]?-\d+[a-z]?)(?P<close_f>）))(?(code)</code>)"
+    rf"(?P<code><code>)?(?:(?P<open_h>\()(?P<num_h>{_EQ_NUM_CORE})(?P<close_h>\))"
+    rf"|(?P<open_f>（)(?P<num_f>{_EQ_NUM_CORE})(?P<close_f>）))(?(code)</code>)"
 )
 _EQ_CONN_ZH_PAT = r"(?:[ \t]*(?:[,、，]|以及|与|和|及|至|到|～|~|–|—|-)[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*)"
 _EQ_CONN_EN_PAT = r"(?:[ \t]*,[ \t]+(?:and|or)\b[ \t]*|[ \t]+(?:and|or|to|through)\b[ \t]*|[ \t]*(?:,|&|–|—|~|～|-)[ \t]*)"

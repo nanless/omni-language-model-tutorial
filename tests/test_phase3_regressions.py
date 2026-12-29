@@ -25,7 +25,16 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts import build_site, check_exercise_catalog, quality_check, review_bilingual
-from scripts.manifest_utils import load_manifest
+from scripts.manifest_utils import (
+    chapter_by_code_pkg,
+    chapter_by_id,
+    chapter_section_prefix,
+    chapters_by_code_pkg,
+    is_v3_active,
+    load_manifest,
+)
+
+IS_V3_ACTIVE = is_v3_active()
 
 CJK_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
 FORBIDDEN_ZH_CALQUES = (
@@ -39,17 +48,11 @@ FORBIDDEN_ZH_CALQUES = (
     "曝光偏差",
 )
 
-from scripts.manifest_utils import (
-    chapter_by_code_pkg,
-    chapter_by_id,
-    chapter_section_prefix,
-    chapters_by_code_pkg,
-    load_manifest,
-)
-
 
 def _phase3_touched_chapters() -> tuple[str, ...]:
     m = load_manifest()
+    if is_v3_active(m):
+        return tuple(ch["file"] for ch in m["chapters"])
     return tuple([
         chapter_by_id("overview", m)["file"],
         chapter_by_code_pkg("ch01", m)["file"],
@@ -135,6 +138,20 @@ class TestBuildSiteEquationSubTagAnchoring(unittest.TestCase):
         self.assertNotIn('href="#eq-4-27">Eq. (4-27a)', linked_en)
 
     def test_live_ch04_html_anchors_eq_6_27_and_33_symmetric(self):
+        if IS_V3_ACTIVE:
+            ms_ch = chapter_by_id("ch12")
+            sec_p = chapter_section_prefix(ms_ch)
+            zh_tags = re.findall(r"\\tag\{([^}]+)\}", _read(f"chapters/{ms_ch['file']}"))
+            self.assertEqual(zh_tags, [f"{sec_p}-{i}" for i in range(1, len(zh_tags) + 1)])
+            self.assertGreaterEqual(len(zh_tags), 15)
+            for rel in (f"site/{ms_ch['html']}", f"site_en/{ms_ch['html']}"):
+                p = ROOT / rel
+                self.assertTrue(p.is_file(), f"Missing built site page: {rel}")
+                html = p.read_text(encoding="utf-8")
+                for tag in zh_tags:
+                    self.assertIn(f'id="eq-{tag}"', html, f"Missing eq-{tag} in {rel}")
+            return
+
         ms_ch = chapter_by_code_pkg("ch04")
         sec_p = chapter_section_prefix(ms_ch)
         for rel in (f"site/{ms_ch['html']}", f"site_en/{ms_ch['html']}"):
@@ -152,6 +169,21 @@ class TestBuildSiteEquationSubTagAnchoring(unittest.TestCase):
 
 class TestCh04RankOneErasureContract(unittest.TestCase):
     def test_ch04_subtag_and_worked_example_bilingual(self):
+        if IS_V3_ACTIVE:
+            ms_ch = chapter_by_id("ch12")
+            sec_p = chapter_section_prefix(ms_ch)
+            zh = _read(f"chapters/{ms_ch['file']}")
+            en = _read(f"chapters_en/{ms_ch['file']}")
+            zh_tags = re.findall(r"\\tag\{([^}]+)\}", zh)
+            en_tags = re.findall(r"\\tag\{([^}]+)\}", en)
+            self.assertEqual(zh_tags, en_tags, "ZH and EN Ch12 equation tag orders diverged")
+            self.assertEqual(zh_tags, [f"{sec_p}-{i}" for i in range(1, len(zh_tags) + 1)])
+            self.assertGreaterEqual(len(zh_tags), 15)
+            for token in ("Gated DeltaNet", "TMRoPE"):
+                self.assertIn(token, zh)
+                self.assertIn(token, en)
+            return
+
         ms_ch = chapter_by_code_pkg("ch04")
         sec_p = chapter_section_prefix(ms_ch)
         zh = _read(f"chapters/{ms_ch['file']}")
@@ -178,6 +210,35 @@ class TestPartIIICausalOrder(unittest.TestCase):
         stale_jump_re = re.compile(
             r"09\s*(?:→|->|➔)\s*11\s*(?:→|->|➔)\s*10\s*(?:→|->|➔)\s*12"
         )
+        if IS_V3_ACTIVE:
+            nav_files = (
+                "chapters/00_overview.md",
+                "chapters_en/00_overview.md",
+                "README.md",
+                "README_EN.md",
+                "chapters/01_problem-definition.md",
+                "chapters_en/01_problem-definition.md",
+                "chapters/18_full-duplex-16step-webrtc-svad.md",
+                "chapters_en/18_full-duplex-16step-webrtc-svad.md",
+                "chapters/21_voice-agents-frameworks-edge-cases.md",
+                "chapters_en/21_voice-agents-frameworks-edge-cases.md",
+                "chapters/24_multimodal-sft-offline-preference.md",
+                "chapters_en/24_multimodal-sft-offline-preference.md",
+                "chapters/25_audio-online-rl-optimizers.md",
+                "chapters_en/25_audio-online-rl-optimizers.md",
+                "chapters/26_audio-online-rl-domains.md",
+                "chapters_en/26_audio-online-rl-domains.md",
+                f"chapters/{chapter_by_id('appendix_b')['file']}",
+                f"chapters_en/{chapter_by_id('appendix_b')['file']}",
+            )
+            for rel in nav_files:
+                self.assertNotRegex(_read(rel), stale_jump_re, f"Stale jump banner 09->11->10->12 in {rel}")
+            self.assertIn("26_audio-online-rl-domains.md", _read("chapters/25_audio-online-rl-optimizers.md")[-10000:])
+            self.assertIn("26_audio-online-rl-domains.md", _read("chapters_en/25_audio-online-rl-optimizers.md")[-10000:])
+            self.assertIn("21_voice-agents-frameworks-edge-cases.md", _read("chapters/20_full-duplex-bypass-ssm-frontiers.md")[-10000:])
+            self.assertIn("21_voice-agents-frameworks-edge-cases.md", _read("chapters_en/20_full-duplex-bypass-ssm-frontiers.md")[-10000:])
+            return
+
         for rel in (
             "chapters/00_overview.md",
             "chapters_en/00_overview.md",
@@ -212,8 +273,9 @@ class TestPartIIICausalOrder(unittest.TestCase):
         self.assertIn("14_streaming-serving-edge.md", en_ch13_tail)
 
     def test_ch11_opening_no_stale_completed_ch10_claim(self):
-        zh_full = _read("chapters/09_full-duplex-dialogue.md")
-        en_full = _read("chapters_en/09_full-duplex-dialogue.md")
+        duplex_fn = "18_full-duplex-16step-webrtc-svad.md" if IS_V3_ACTIVE else "09_full-duplex-dialogue.md"
+        zh_full = _read(f"chapters/{duplex_fn}")
+        en_full = _read(f"chapters_en/{duplex_fn}")
         zh_head = zh_full[:2500]
         en_head = en_full[:2500]
         stale_zh_re = re.compile(
@@ -235,6 +297,22 @@ class TestPartIIICausalOrder(unittest.TestCase):
 
 class TestCh10RLBridgeAndIsolation(unittest.TestCase):
     def test_ch10_rl_micro_bridge_and_five_state_card(self):
+        if IS_V3_ACTIVE:
+            for folder in ("chapters", "chapters_en"):
+                ch25 = _read(f"{folder}/25_audio-online-rl-optimizers.md")
+                ch26 = _read(f"{folder}/26_audio-online-rl-domains.md")
+                self.assertIn("ddof=0", ch25, f"{folder}/25_audio-online-rl-optimizers.md")
+                for term in ("GRPO", "GSPO", "DiffRO"):
+                    self.assertIn(term, ch25, f"{folder}/25 missing RL optimizer {term}")
+                self.assertIn("18_full-duplex-16step-webrtc-svad.md", ch26, f"{folder}/26")
+                for term in ("DuplexPO", "FCDR", "MGRD"):
+                    self.assertIn(term, ch26, f"{folder}/26 missing RL domain term {term}")
+
+                ch18 = _read(f"{folder}/18_full-duplex-16step-webrtc-svad.md")
+                for state in ("LISTEN", "SPEAK", "DUAL"):
+                    self.assertIn(state, ch18, f"{folder}/18 missing canonical duplex state {state}")
+            return
+
         for rel in (
             "chapters/13_audio-reinforcement-learning.md",
             "chapters_en/13_audio-reinforcement-learning.md",
@@ -255,6 +333,20 @@ class TestCh10RLBridgeAndIsolation(unittest.TestCase):
                 self.assertIn(state, text, f"{rel} missing canonical duplex state {state}")
 
     def test_ch10_eq_10_21_ordering_and_e10_15_isolation(self):
+        if IS_V3_ACTIVE:
+            for folder, ex_folder in (("chapters", "exercises"), ("chapters_en", "exercises_en")):
+                ch25 = _read(f"{folder}/25_audio-online-rl-optimizers.md")
+                ch26 = _read(f"{folder}/26_audio-online-rl-domains.md")
+                ex25 = _read(f"{ex_folder}/ex25_audio-online-rl-optimizers.md")
+                ex26 = _read(f"{ex_folder}/ex26_audio-online-rl-domains.md")
+                for forbidden in ("即 E13-05 设定", "as in E13-05", "matching E13-05"):
+                    self.assertNotIn(forbidden, ch25 + "\n" + ch26)
+                self.assertIn(r"\tag{25-1}", ch25)
+                self.assertIn(r"\tag{26-1}", ch26)
+                self.assertIn('id="e25-01"', ex25)
+                self.assertIn('id="e26-01"', ex26)
+            return
+
         zh = _read("chapters/13_audio-reinforcement-learning.md")
         en = _read("chapters_en/13_audio-reinforcement-learning.md")
         zh_ex = _read("exercises/ex13_audio-reinforcement-learning.md")
@@ -275,15 +367,26 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
         from scripts import language_bars
 
         m = load_manifest()
-        detail_names = [
-            *(chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch03", "ch04", "ch05", "ch06", "ch07", "ch08")),
-            *(ch["file"] for ch in chapters_by_code_pkg("ch10", m)),
-            chapter_by_code_pkg("ch11", m)["file"],
-            chapter_by_code_pkg("ch17", m)["file"],
-        ]
-        license_names = [
-            chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch05", "ch06", "ch07", "ch08", "ch09")
-        ]
+        if IS_V3_ACTIVE:
+            detail_names = [c["file"] for c in m["chapters"] if 1 <= int(c["topic_no"]) <= 37]
+            license_names = [
+                "17_pluggable-speech-output-codecs.md",
+                "28_forgery-localization-watermarks.md",
+                "30_corpora-understanding-annotations.md",
+                "31_eval-principles-anti-shortcuts.md",
+                "35_elective-modern-acoustic-generation.md",
+                "36_elective-music-sfx-av-separation.md",
+            ]
+        else:
+            detail_names = [
+                *(chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch03", "ch04", "ch05", "ch06", "ch07", "ch08")),
+                *(ch["file"] for ch in chapters_by_code_pkg("ch10", m)),
+                chapter_by_code_pkg("ch11", m)["file"],
+                chapter_by_code_pkg("ch17", m)["file"],
+            ]
+            license_names = [
+                chapter_by_code_pkg(pkg, m)["file"] for pkg in ("ch05", "ch06", "ch07", "ch08", "ch09")
+            ]
         ch01_file = chapter_by_code_pkg("ch01", m)["file"]
         for folder, ex_folder in (("chapters", "exercises"), ("chapters_en", "exercises_en")):
             for name in detail_names:
@@ -304,6 +407,7 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
                     f"{ch01_file}#sec-1-4-5" in text
                     or "06_benchmarks_errata_and_licenses.md" in text
                     or "ecosystem.html" in text
+                    or "HB-06" in text
                 )
                 self.assertTrue(
                     has_license_anchor,
@@ -312,6 +416,15 @@ class TestCoreChapterWorkedExamplesAndDetails(unittest.TestCase):
 
     def test_ch03_ch05_ch06_ch07_ch08_key_bridges(self):
         m = load_manifest()
+        if IS_V3_ACTIVE:
+            for folder, ex_folder in (("chapters", "exercises"), ("chapters_en", "exercises_en")):
+                ch35 = _read(f"{folder}/35_elective-modern-acoustic-generation.md") + "\n" + _read(f"{ex_folder}/ex35_elective-modern-acoustic-generation.md")
+                self.assertIn("97.0", ch35)
+                self.assertIn("OT-CFM", ch35)
+                ch36 = _read(f"{folder}/36_elective-music-sfx-av-separation.md") + "\n" + _read(f"{ex_folder}/ex36_elective-music-sfx-av-separation.md")
+                self.assertIn("-22.08", ch36)
+            return
+
         ch03_file = chapter_by_code_pkg("ch03", m)["file"]
         ch03_zh = _read(f"chapters/{ch03_file}") + "\n" + _read(f"exercises/ex{ch03_file}")
         ch03_en = _read(f"chapters_en/{ch03_file}") + "\n" + _read(f"exercises_en/ex{ch03_file}")
@@ -351,6 +464,21 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
     def test_real_voice_player_parity_zh_en(self):
         audio_re = re.compile(r'<audio\b[^>]*class="audio-sample"[^>]*src="([^"]*real_voice/rv_\d+_\d+\.wav)"', re.I)
         m = load_manifest()
+        if IS_V3_ACTIVE:
+            # Verify 1:1 ZH/EN audio-sample player parity across all 44 built chapter pages + real_voice clips in Ch35
+            all_audio_re = re.compile(r'<audio\b[^>]*class="audio-sample"[^>]*src="([^"]+)"', re.I)
+            total_players = 0
+            for ch in m["chapters"]:
+                page = ch["html"]
+                zh_clips = all_audio_re.findall((ROOT / "site" / page).read_text(encoding="utf-8"))
+                en_clips = all_audio_re.findall((ROOT / "site_en" / page).read_text(encoding="utf-8"))
+                self.assertEqual(zh_clips, en_clips, f"Audio player parity mismatch on {page}")
+                total_players += len(zh_clips)
+            self.assertGreaterEqual(total_players, 157)
+            ch35_rv = audio_re.findall((ROOT / "site/35_elective-modern-acoustic-generation.html").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(ch35_rv), 2)
+            return
+
         pages = [
             chapter_by_code_pkg(pkg, m)["html"]
             for pkg in ("ch03", "ch05", "ch06", "ch11", "ch17")
@@ -383,6 +511,17 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
         self.assertIn("112", hb05_zh)
         self.assertIn("Audio Pack v2", hb05_en)
         self.assertIn("112", hb05_en)
+
+        if IS_V3_ACTIVE:
+            # Clinical/neuro/scientific acoustics lives as a bilingual extension page in v3.0
+            ext_zh = ROOT / "docs/extensions/clinical-neuro-scientific-acoustics.md"
+            ext_en = ROOT / "docs/extensions/clinical-neuro-scientific-acoustics_EN.md"
+            self.assertTrue(ext_zh.is_file() and ext_zh.stat().st_size > 1000)
+            self.assertTrue(ext_en.is_file() and ext_en.stat().st_size > 1000)
+            # 120 real-world benchmark Opus clips manifest exists and is valid
+            rb_manifest = json.loads((ROOT / "assets/audio/real_bench/MANIFEST_REAL.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(rb_manifest.get("clips", [])), 120)
+            return
 
         # Ch20 bilingual clinical disclosure: 8 real-source-derived + 2 synthetic cough/wheeze clips
         ch20_zh = _read("chapters/20_clinical-neuro-and-scientific-acoustics.md")
@@ -434,16 +573,22 @@ class TestRealVoiceAudioAndNegativeMutation(unittest.TestCase):
                 },
             }
             errors: list[str] = []
-            quality_check.verify_site_contract(
-                fake_root / "site",
-                fake_manifest,
-                expected_digest="dummy",
-                errors=errors,
-                chapters_md_dir=fake_root / "chapters",
-                expected_min_eq_anchors=0,
-                check_audio_wav_inventory=True,
-                root=fake_root,
-            )
+            from unittest.mock import patch
+
+            with patch(
+                "scripts.legacy_redirects.load_redirect_spec",
+                return_value={"active_redirects": {}, "in_page_fragment_redirects": {}},
+            ):
+                quality_check.verify_site_contract(
+                    fake_root / "site",
+                    fake_manifest,
+                    expected_digest="dummy",
+                    errors=errors,
+                    chapters_md_dir=fake_root / "chapters",
+                    expected_min_eq_anchors=0,
+                    check_audio_wav_inventory=True,
+                    root=fake_root,
+                )
             self.assertTrue(
                 any("fake.wav" in e and "MANIFEST.json" in e for e in errors),
                 f"Expected MANIFEST.json rejection for fake.wav, got {errors}",

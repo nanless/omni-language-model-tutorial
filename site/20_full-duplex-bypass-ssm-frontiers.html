@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="cc703185b466">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破 · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">3.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音、频谱与语音大模型入门</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">导读：适用人群、前置知识说明与全书阅读路线</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">声音物理、音频读写规范、语谱图判读与六类常见故障排查</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学基础、前端门控、自监督表征、语音识别与多说话人处理</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">第 5 章 · 八类自监督语音与通用音频表征学习</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">第 6 章 · 流式语音识别核心算法与解码引擎</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">第 7 章 · 主流语音识别架构剖析与前沿演进</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 通用音频理解、副语言、全模态主干架构、声学推理与可解释性</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 流式语音输出、全双工实时交互、语音智能体与流式推理服务</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html" class="active">第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a>
+<ul class="toc-sub">
+<li><a href="#sec-20-1">20.1 冻结旁路、双分辨率与状态空间：七套架构均衡拆解</a></li>
+<li><a href="#sec-20-1-1">20.1.1 首席旁路全展：Freeze-Omni 的零梯度冻结、Buffer A/B 翻转与 3+3 解耦训练</a></li>
+<li><a href="#sec-20-1-2">20.1.2 VITA-1.5：免唤醒状态词与双实例热切换</a></li>
+<li><a href="#sec-20-1-3">20.1.3 FlexDuo：可插拔 120 ms 滑窗与选择性听觉 Idle 缓冲态</a></li>
+<li><a href="#sec-20-1-4">20.1.4 LSLM：听-说双通道中层融合最优律与 IRQ 停播令牌</a></li>
+<li><a href="#sec-20-1-5">20.1.5 Fun-Audio-Chat：DRSR 5→25 Hz 双分辨率降算力与真实标本 #17 深度剖析</a></li>
+<li><a href="#sec-20-1-6">20.1.6 Mini-Omni2：多流并行延迟解码与轻量语音中断检测</a></li>
+<li><a href="#sec-20-1-7">20.1.7 状态空间与混合线性流式全双工：DuplexMamba 与 Gated DeltaNet 的常数显存与回滚契约</a></li>
+<li><a href="#sec-20-2">20.2 五大原生前沿突破：把外置补丁彻底内化进全双工模型</a></li>
+<li><a href="#sec-20-2-1">20.2.1 DuplexSLA：语音、语言与动作三通道潜空间同步对齐</a></li>
+<li><a href="#sec-20-2-2">20.2.2 Self-Listening：实时监听自身实播波形抑制回声与自我漂移</a></li>
+<li><a href="#sec-20-2-3">20.2.3 Speculative Listening：投机式前瞻监听预演打断意图</a></li>
+<li><a href="#sec-20-2-4">20.2.4 AdaptDuplex：免重训对数几率偏置与噪声鲁棒动态调节</a></li>
+<li><a href="#sec-20-2-5">20.2.5 StepAudio 3 Realtime：原生全双工实时多模态对话架构演进</a></li>
+<li><a href="#sec-20-3">20.3 实时视听全双工扩展：MoshiVis 的轻量视觉交叉注意力</a></li>
+<li><a href="#sec-20-4">20.4 全双工 14 套架构全景选型矩阵与工程落地决策树</a></li>
+<li><a href="#sec-20-4-1">20.4.1 全双工 14 套核心架构全景选型矩阵（唯一总览）</a></li>
+<li><a href="#sec-20-4-2">20.4.2 工程落地五步决策树与量化选型权重</a></li>
+<li><a href="#sec-20-4-3">20.4.3 本章核心思考题（完整题解与数值断言归口独立习题卷）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 多模态预训练、监督微调、在线强化学习与音频安全</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 音频语料体系、评测基准与多模型难例剖析</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">第 30 章 · 通用声景、音乐、副语言、全双工、安全语料及 12 类工业标注</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 选修扩展：声学生成模型、音乐分离与空间具身交互</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 分章习题全解、系统设计案例与数学工程附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与 11 旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 源码解析、模型配置、复现指南与实战手册</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 14 套微玩具、338 道练习、Audio Pack v2、17 枚交互工具与 4 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、268 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/20_full-duplex-bypass-ssm-frontiers.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</span>
+      <span class="lang-pill">
+        <a href="../site_en/20_full-duplex-bypass-ssm-frontiers.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</h1>
+<blockquote>
+<p><strong>阅读耗时预估</strong>：速览 7 套旁路与状态空间架构加 5 大前沿突破约 <strong>30 分钟</strong>；完整精读标本 <code>#17</code>、状态空间环形快照显存账本与 14 套选型决策树约 <strong>70～80 分钟</strong>；结合交互工具复现全双工退让策略与双缓冲翻转逻辑约 <strong>25 分钟</strong>。</p>
+<p><strong>双人群分流导航（<code>Skip-to-Delta</code>）</strong>：</p>
+<ul>
+<li><em>希望零文本智力退化、用中等算力给既有大模型加装全双工能力的算法工程师</em>：建议精读 §20.1.1（<code>Freeze-Omni</code> 冻结旁路首席全展）、§20.1.5（<code>Fun-Audio-Chat</code> 双分辨率与标本 <code>#17</code> 模板分析）与 §20.2.4（<code>AdaptDuplex</code> 免重训对数几率调优）。</li>
+<li><em>关注长通话显存上限、企业级选型与下一代原生多模态演进的系统架构师</em>：重点研读 §20.1.7（状态空间/混合线性常数内存与 <code>500 ms</code> 环形快照回滚）、§20.2（五大原生前沿突破）、§20.3（<code>MoshiVis</code> 实时视听交叉注意）以及 §20.4 的 14 套全双工全景选型矩阵与落地决策树。</li>
+</ul>
+<p><strong>前置衔接与实操入口</strong>：第 19 章拆解了并行双流、时分复用与无编解码连续双流共 7 套原生全双工架构，看清了毫秒级锁步的延迟极限，也直面了全参数微调带来的“语音税”与长对话 KV Cache 显存膨胀两大瓶颈。本章转向另一半技术版图：<strong>冻结旁路、双分辨率与状态空间 7 套架构</strong>、将外置工程补丁内化进网络的 <strong>5 大原生前沿突破</strong>，以及在 <code>80 ms</code> 锁步底座上接入实时画面的 <strong><code>MoshiVis</code></strong>。全章配套两份原厂真实标本 <a href="../assets/configs/specimens/17_fun_audio_chat_8b_config.json"><code>17_fun_audio_chat_8b_config.json</code></a> 与 <a href="../assets/configs/specimens/17_fun_audio_chat_template.jinja"><code>17_fun_audio_chat_template.jinja</code></a>，并衔接交互实验室 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4 全双工五态状态机</a> 与 <a href="../assets/readme/lab/sim18_duplex_timeline_microscope.html">Sim 18 全双工时间轴显微镜</a>。学完本章，全双工神经网络架构篇完整收口，第 21 章将接入异步工具调用、写事务补偿与生产成本建模。</p>
+</blockquote>
+<p>在真实业务落地中，许多团队满怀期待地把一套纯文本指令遵循能力极强的开源大模型拉去全参数微调成原生全双工语音模型，结果上线验收当天就遭遇了两记冷水。第一记冷水来自<strong>智力滑坡（语音税）</strong>：在 <code>VoiceBench</code>（<code>arXiv:2410.17196</code>）同底座 <code>LLaMA-3.1-8B</code> 对比中，把语音流梯度直接灌回语言主干会让复杂指令遵循（IFEval）从 <code>69.53</code> 骤降至 <code>14.87</code>（跌去 <code>54.66</code> 个百分点），安全拒答（AdvBench）从 <code>98.08</code> 跌至 <code>11.35</code>；就连原生双流标杆 <code>Moshi</code> 在开放指令与复杂推理项上也显著落后于同规模级联系统。第二记冷水来自<strong>长通话显存墙</strong>：一台 <code>8B</code> GQA 语言主干（<code>32</code> 层、<code>8</code> 组 KV 头、单头 <code>128</code> 维、FP8 精度下每 Token 占 <code>64 KiB</code>）跑满 <code>60</code> 分钟 <code>12.5 Hz</code> 纯音频通话，仅音频上下文就达 <code>45,000</code> Token、单路占 <code>2.75 GiB</code>；加上系统提示与对话文本后，<code>32</code> 路并发显存瞬间冲至 <strong><code>96.00 GiB</code></strong>，直接把单张 <code>80 GiB</code> 数据中心加速卡打爆。</p>
+<p>为了在不牺牲文本智商、不撑爆单卡显存的前提下跑出自然全双工，工业界与学术界走出了一条截然不同的演进路线：先用<strong>冻结旁路、双实例热切、外置滤噪态、中层融合、双分辨率压缩与状态空间（SSM）常数状态</strong>七套架构守住大语言模型大脑并压低算力显存，再以 <strong><code>DuplexSLA</code>、<code>Self-Listening</code>、<code>Speculative Listening</code>、<code>AdaptDuplex</code> 与 <code>StepAudio 3 Realtime</code></strong> 五大原生突破把过去依赖工程外挂的回滚、投机、工具协同和性格调优一一内化进神经网络，并由 <strong><code>MoshiVis</code></strong> 把实时视觉帧无损接入毫秒级双工节拍。下面沿着这条工程演进主线逐层解剖。</p>
+<hr />
+<h2 id="sec-20-1">20.1 冻结旁路、双分辨率与状态空间：七套架构均衡拆解</h2>
+<p>在进入单台机器的内部图纸之前，先借图 20-1 鸟瞰本节七套架构的共同出发点：它们不再要求主干网络像 <code>Moshi</code> 那样从零重写为 <code>17</code> 路锁步巨兽，而是围绕“如何保住语言大脑、减少冗余声学 Token 与终结长通话显存膨胀”三大痛点，各自给出了一套外科手术级解法。</p>
+<figure id="fig-svg_v3_v3_06_bypass_ssm_7models" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v3_06_bypass_ssm_7models.svg" title="点击查看原尺寸图"><img alt="图 20-1 冻结旁路、双分辨率与状态空间七套全双工架构全景对比（Freeze-Omni / VITA-1.5 / FlexDuo / LSLM / Fun-Audio-Chat / Mini-Omni2 / DuplexMamba）" src="../figures/svg/svg_v3_v3_06_bypass_ssm_7models.svg" /></a><figcaption>图 20-1 冻结旁路、双分辨率与状态空间七套全双工架构全景对比（Freeze-Omni / VITA-1.5 / FlexDuo / LSLM / Fun-Audio-Chat / Mini-Omni2 / DuplexMamba）</figcaption></figure>
+<p><em>图 20-1 汇总本节七套架构的核心机制差异：上排 4 卡展示保护文本智商与轻量接入的 <code>Freeze-Omni</code>、<code>VITA-1.5</code>、<code>FlexDuo</code> 与中层通道融合 <code>LSLM</code>；下排 3 卡展示双分辨率降算力的 <code>Fun-Audio-Chat</code>、轻量并行多流 <code>Mini-Omni2</code> 以及恒定状态内存的 <code>DuplexMamba</code> 与混合线性环形快照回滚路径。</em></p>
+<h3 id="sec-20-1-1">20.1.1 首席旁路全展：<code>Freeze-Omni</code> 的零梯度冻结、Buffer A/B 翻转与 3+3 解耦训练</h3>
+<p>如果你手上已经有一套调校极好的文本大模型（例如 <code>Qwen2-7B-Instruct</code>），团队只有 <code>8</code> 张计算卡，绝不想承受动辄百卡起步的全双工预训练开销，更不想伤害模型原本的推理与安全护栏，那么 <strong><code>Freeze-Omni</code></strong>（<code>arXiv:2411.00774</code>）是最值得完整吃透的首席旁路样本。如图 20-2 上行所示，它像给一台彻底封盖锁死的文本发动机，加装一套流式进气耳道、一枚三态话权裁判与一套流式排气声带。</p>
+<figure id="fig-svg_arch_ch09_sidecar_freezeomni_flexduo_vita" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch09_sidecar_freezeomni_flexduo_vita.svg" title="点击查看原尺寸图"><img alt="图 20-2 冻结主干边车、双实例热切与外置过滤三联对照（Freeze-Omni / VITA-1.5 / FlexDuo）" src="../figures/svg/svg_arch_ch09_sidecar_freezeomni_flexduo_vita.svg" /></a><figcaption>图 20-2 冻结主干边车、双实例热切与外置过滤三联对照（Freeze-Omni / VITA-1.5 / FlexDuo）</figcaption></figure>
+<p><em>图 20-2 细化三条“不动或极小改动语言主干”的旁路拓扑：上行为 <code>Freeze-Omni</code> 零梯度冻结 <code>Qwen2-7B</code> 配合三态分类头与双缓冲翻转；中行为 <code>VITA-1.5</code> 用 <code>&lt;1&gt;/&lt;2&gt;</code> 状态词驱动双实例热切；下行为 <code>FlexDuo</code> 在后端半双工 LLM 前端插入带 <code>Idle</code> 缓冲态的可插拔滑窗控制面。</em></p>
+<p><strong>第一，端到端输入/输出流拓扑</strong>。上行麦克风音频经过硬件回声消除与前端分块后，进入一座约 <code>350M</code> 参数的<strong>流式语音编码器</strong>（前端 4 倍步长卷积下采样加 <code>24</code> 层隐维 <code>1,024</code> 的块级因果 Transformer），按 <strong><code>12.5 Hz</code></strong> 帧率产出连续声学特征，经轻量适配器直接送入<strong>权重完全冻结（零梯度更新）的 <code>Qwen2-7B-Instruct</code></strong> 主干。下行发声侧不把音频离散码塞回主干词表，而是把主干生成的文本隐状态交给两座轻量 <code>4</code> 层声学解码子网（非自回归 NAR 与自回归 AR 解码器各约 <code>120M</code> 参数），按 <code>40 Hz</code> 吐出单码本定制 <code>TiCodec</code> 码元（词表 <code>1,024</code>），再经流式声码器实时还原 <code>24 kHz</code> 波形。</p>
+<p><strong>第二，Chunk 级三态分类头与类别不平衡破局</strong>。因为核心 <code>7B</code> 主干参数锁死，模型无法靠全参微调自发学会 <code>Moshi</code> 式的隐式沉默，于是 <code>Freeze-Omni</code> 在主干末层隐状态上外挂了一枚轻量<strong>三态分类头</strong>，对每个输入音频块 $k$ 输出三个离散话权动作：<code>State 0</code>（继续倾听，用户尚未说完）、<code>State 1</code>（用户强插打断，立即停止播音并清队）与 <code>State 2</code>（正常换轮结束，切换至系统开口作答）。现实对话里，超过 <code>90%</code> 的音频块都处于“继续倾听”状态，直接套用均匀交叉熵会让分类头偷懒把所有块都判成 <code>State 0</code> 而彻底丧失打断能力。因此，训练三态头必须引入显式类别加权交叉熵：</p>
+<p id="eq-20-1" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{state}} = -\frac{1}{K}\sum_{k=1}^{K}\sum_{c \in \{0,1,2\}} \alpha_c\,\mathbb{I}\!\left[y_k = c\right]\log P_{\psi}\!\left(c \mid \mathbf{h}_{k}^{\mathrm{frozen}}\right), \qquad \alpha_1 > \alpha_2 > \alpha_0 \tag{20-1}
+$$</p>
+<p>其中，$K$ 为单段通话切分出的音频块总数，$\mathbf{h}_{k}^{\mathrm{frozen}}$ 为冻结 <code>Qwen2-7B</code> 主干在第 $k$ 块产出的隐藏态向量，$P_{\psi}$ 为仅含少量可训练参数的三态分类头分布，$y_k \in \{0, 1, 2\}$ 为真实话权标签，$\alpha_c$ 为各类别权重系数。通过设定 $\alpha_1 > \alpha_2 > \alpha_0$ 放大打断样本的梯度权重，轻量头在几小时数据上即可学出敏锐的强插嗅觉。</p>
+<p><strong>第三，Buffer A / Buffer B 双缓冲翻转机制</strong>。为了在播音期间不停顿地监听用户新声音并实现干净打断，<code>Freeze-Omni</code> 在服务调度层维护两块交替工作的双缓冲（Buffer A 与 Buffer B）：当系统正在读取 Buffer A 向发声子网输出答复时，流式监听线程把最新麦克风块持续写入 Buffer B 并送进三态头检测。一旦三态头命中 <code>State 1</code>（真打断），调度器执行以下确定性翻转逻辑：</p>
+<pre><code class="language-python"># Freeze-Omni 双缓冲读写翻转与冻结前缀截断骨架
+def on_audio_chunk(chunk_pcm, active_buf, listen_buf, session):
+    feat = stream_encoder.step(chunk_pcm)
+    listen_buf.append(feat)
+    state = state_head.predict(frozen_llm.peek_hidden(listen_buf))
+    if state == STATE_INTERRUPT and session.is_speaking:
+        session.tts_queue.clear()                      # 立即清空未播声码队列
+        session.trim_kv_to_played_ms(session.played_ms)  # 按实播进度裁剪前缀 KV
+        active_buf, listen_buf = listen_buf, active_buf  # 读写缓冲原子翻转
+        listen_buf.reset()
+        session.switch_to_listen()
+    elif state == STATE_END_OF_TURN:
+        session.trigger_response(active_buf)
+    return active_buf, listen_buf
+</code></pre>
+<p><strong>第四，为什么仅需 <code>8</code> 张 GPU 就能训出来（3+3 解耦训练因果）</strong>。由于冻结语言主干在反向传播中切断了输入理解侧与输出发声侧的梯度互扰，整套系统的训练可以彻底劈成两条彼此独立的 <code>3</code> 阶段流水线：<strong>输入理解 3 阶段</strong>（语音特征对齐 → 多轮语音问答适配 → 三态话权分类头精调）与<strong>输出发声 3 阶段</strong>（定制 <code>TiCodec</code> 预训 → NAR/AR 声学解码器映射 → 流式语音合成微调）。因为两头无需反复联合重训 <code>7B</code> 主干，研究团队仅用约 <code>60k</code> 条多轮文本对话数据和 <code>8</code> 卡算力即完成全链路复现。</p>
+<p><strong>可证伪失效边界</strong>：零梯度冻结给 <code>Freeze-Omni</code> 换来了 <strong><code>0%</code> 纯文本遗忘</strong>（在 <code>Full-Duplex-Bench</code> 上语义连贯分高达 <strong><code>3.62 / 5</code></strong>），但也带来了可量化的延迟税与韵律上限——跨块攒帧、流式编码、三态仲裁与 NAR/AR/TiCodec 串行接力，使其平滑轮次延迟推高至 <strong><code>953 ms</code></strong>（远慢于 <code>PersonaPlex-7B</code> 的 <code>170 ms</code>），且因语言大脑从未见过双声道韵律，它几乎无法自发产生自然附和“嗯嗯”，回馈误打断率（BC TOR）仍高达 <code>0.64</code>。</p>
+<h3 id="sec-20-1-2">20.1.2 <code>VITA-1.5</code>：免唤醒状态词与双实例热切换</h3>
+<blockquote>
+<p><strong>3 秒骨架锚定卡</strong>：多模态视听大语言模型（双并发推理实例 <code>A ∥ B</code>）｜ 单实例 <code>7B</code> 级（运行时 <code>2×</code> 显存）｜ 以服务层双实例热切替代主干内部并发改造 ｜ 架构图见图 20-2 中行（<a href="https://arxiv.org/abs/2408.05211"><code>arXiv:2408.05211</code></a>，<a href="https://arxiv.org/abs/2501.01957"><code>arXiv:2501.01957</code></a>）。</p>
+</blockquote>
+<p>如果团队手里的多模态模型本身支持实时看画面与听声音，但单模型内部还没有做双流锁步，<strong><code>VITA</code> 与 <code>VITA-1.5</code></strong> 展示了一种最直接、最稳健的工程绕行方案，其核心落在两根差异骨头上。</p>
+<p>第一根骨头是<strong>词表内置免唤醒状态词</strong>。<code>VITA-1.5</code> 在标准文本词表里扩充了三枚专用控制符：<strong><code>&lt;1&gt;</code></strong> 标记当前音频为面向助手的有效人类查询、<strong><code>&lt;2&gt;</code></strong> 标记当前音频为环境杂音或旁人闲聊（模型直接保持静默忽略，从而在常开麦场景下彻底省去“嘿 Siri”类唤醒词）、<strong><code>&lt;end&gt;</code></strong> 标记单轮回复完整闭合。</p>
+<p>第二根骨头是<strong>双实例热切换（Instance A 播报 ∥ Instance B 监听）</strong>。如图 20-2 中行所示，推理集群同时常驻两份共享权重的模型上下文实例。当实例 A 正在流式向用户播报答复时，实例 B 在后台持续接收最新麦克风音频块：若 B 吐出 <code>&lt;2&gt;</code>，判定为电视背景声或咳嗽，完全不打扰 A 续播；一旦 B 吐出 <code>&lt;1&gt;</code>，调度器立刻掐断 A 的播报流，将 A 截至实际已播毫秒数 <code>played_ms</code> 的对话历史同步写入 B，瞬间由 B 接管生成新答复，随后 A 与 B 互换“听/说”角色。这套机制的代价与切换延迟可以一目了然地算清：</p>
+<p id="eq-20-2" class="equation-anchor">$$
+M_{\mathrm{VITA}}^{\mathrm{dual}} = M_{\mathrm{weight}} + 2\,M_{\mathrm{KV}}(T), \qquad \Delta_{\mathrm{swap}} = t_{\mathrm{cls}}(\langle 1\rangle) + t_{\mathrm{sync}}(\mathrm{played\_ms}) + t_{\mathrm{TTFA}}^{(B)} \tag{20-2}
+$$</p>
+<p>式中，$M_{\mathrm{weight}}$ 为单份共享模型权重显存（同一推理进程内双实例可共享只读权重），$2\,M_{\mathrm{KV}}(T)$ 为两份并发活跃上下文占用的双倍 KV Cache 显存（若部署为独立进程则权重亦翻倍），$\Delta_{\mathrm{swap}}$ 为打断热切换总耗时，由实例 B 判定 <code>&lt;1&gt;</code> 的耗时 $t_{\mathrm{cls}}$、已播历史同步耗时 $t_{\mathrm{sync}}$ 与实例 B 首音延迟 $t_{\mathrm{TTFA}}^{(B)}$ 组成。</p>
+<p><strong>可证伪失效边界</strong>：<code>VITA-1.5</code> 几乎零改造就能把一套强视听理解模型升级为免唤醒全双工交互系统，但双并发 KV（乃至双进程权重）使单卡并发密度直接折半，且串行分类加历史重同步使其端到端打断切换通常落在 <strong><code>~1.0–1.5 s</code></strong> 区间，在快节奏电话抢拍上远慢于原生 <code>80 ms</code> 双流。</p>
+<h3 id="sec-20-1-3">20.1.3 <code>FlexDuo</code>：可插拔 <code>120 ms</code> 滑窗与选择性听觉 <code>Idle</code> 缓冲态</h3>
+<blockquote>
+<p><strong>3 秒骨架锚定卡</strong>：外置三态控制面（<code>Idle / Listen / Speak</code>）+ 任意半双工后端 LLM ｜ 控制面极轻量 ｜ 受人类选择性听觉启发的“鸡尾酒会滤噪网关” ｜ 架构图见图 20-2 下行（<a href="https://arxiv.org/abs/2502.13472"><code>arXiv:2502.13472</code></a>）。</p>
+</blockquote>
+<p>无论是 <code>Freeze-Omni</code> 还是 <code>VITA-1.5</code>，依然需要针对特定模型重训适配器或维护双份实例。有没有一种完全解耦的智能前端网关，插在任意现成语音大模型前面就能赋予全双工能力、同时把咳嗽和短附和全部挡在门外？<strong><code>FlexDuo</code></strong> 给出的核心骨头是<strong>在传统的“听/说”二态之外，显式切分出第三态——<code>Idle</code>（闲置滤噪缓冲态）</strong>。</p>
+<p>真实客厅或办公室里，人耳之所以不会被电视声、伴侣在旁边聊天或对方轻应的一声“嗯嗯”打断思路，靠的是心理声学里的选择性听觉过滤。如图 20-2 下行所示，<code>FlexDuo</code> 以 <strong><code>120 ms</code></strong> 为步长滑动窗口，由轻量三态控制面实时裁决每一片入麦音频落入哪一态：只有判定为 <code>Listen</code>（面向系统的真实语音输入）时，音频片段才会被放行写入后端大语言模型的上下文缓冲 $\mathcal{C}_t$；凡落入 <code>Idle</code> 的咳嗽、远场背景人声、口癖与非打断性短附和，在控制面出口直接被静默丢弃，<strong>一个字节都不污染后端 LLM 的 KV Cache</strong>：</p>
+<p id="eq-20-3" class="equation-anchor">$$
+\mathcal{C}_t = \begin{cases} \mathcal{C}_{t-1} \Vert \mathbf{u}_t, & \hat{z}_t = \mathrm{Listen}, \\ \mathcal{C}_{t-1}, & \hat{z}_t \in \{\mathrm{Idle},\, \mathrm{Speak}\}. \end{cases} \tag{20-3}
+$$</p>
+<p>其中，$\mathcal{C}_t$ 为第 $t$ 步送往后端语音大语言模型的洁净上下文序列，$\mathbf{u}_t$ 为当前 <code>120 ms</code> 音频滑窗块，$\hat{z}_t \in \{\mathrm{Idle}, \mathrm{Listen}, \mathrm{Speak}\}$ 为外置三态控制面的状态决策。在公开基准测试中，仅凭增加这层 <code>Idle</code> 语义滤噪闸门，<code>FlexDuo</code> 就把真实噪声与重叠环境下的<strong>误打断率（False Interruption Rate）直接压低了 <code>23%～24.9%</code></strong>，同时彻底省去了重训后端庞大模型的成本。</p>
+<p><strong>可证伪失效边界</strong>：<code>FlexDuo</code> 的上限受制于“前后解耦”的物理边界——由于外置轻量控制面看不到后端大语言模型深层的多轮任务状态（例如刚刚是不是刚向用户抛出一个只期待回答“是/否”的简短确认问题），在强依赖上下文语用才能区分“附和词‘好’”与“确认指令‘好’”的细微场景下，容易发生语用误滤。</p>
+<figure id="fig-svg_arch_ch09_duplex_control_stack" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch09_duplex_control_stack.svg" title="点击查看原尺寸图"><img alt="图 20-3 全双工前级感知与控制内化端到端闭环（AEC3 / 施密特 VAD / 双路 EOT / 五态 FSM / 偏置与自监听）" src="../figures/svg/svg_arch_ch09_duplex_control_stack.svg" /></a><figcaption>图 20-3 全双工前级感知与控制内化端到端闭环（AEC3 / 施密特 VAD / 双路 EOT / 五态 FSM / 偏置与自监听）</figcaption></figure>
+<p><em>图 20-3 展示外置控制面（如 <code>FlexDuo</code>、声学回声消除 AEC3 与五态状态机）如何与后端大语言模型对接，同时在右侧绿线中提前标出 §20.2 即将剖析的 <code>AdaptDuplex</code> 偏置与 <code>Self-Listening</code> 实播回环的内化路径。</em></p>
+<h3 id="sec-20-1-4">20.1.4 <code>LSLM</code>：听-说双通道中层融合最优律与 <code>IRQ</code> 停播令牌</h3>
+<blockquote>
+<p><strong>3 秒骨架锚定卡</strong>：自回归说通道 + 流式 SSL 听通道单主干融合 ｜ 中等参数量原型 ｜ 首次系统消融揭示“中层融合帕累托最优律” ｜ 架构图见第 19 章图 19-5 右栏（<a href="https://arxiv.org/abs/2408.02622"><code>arXiv:2408.02622</code></a>）。</p>
+</blockquote>
+<p>如果不想在模型外面套双实例，也不愿把用户声音强行压缩成粗糙的离散码本，而是希望把连续流式听觉特征直接插进正在开口说话的 Transformer 内部，最关键的架构抉择只有一个：<strong>听觉特征究竟该插在主干的哪一层？</strong> <strong><code>LSLM</code>（Listening-while-Speaking Language Model）</strong> 通过系统的早、中、晚三段融合消融实验，为全行业摸清了这条结构铁律。</p>
+<p>在 <code>LSLM</code> 中，下轨“说通道”是一个标准的离散自回归语音生成主干，上轨“听通道”则用流式自监督编码器实时提取用户麦克风的连续语音表征 $\mathbf{z}_{t}^{\mathrm{SSL}}$。实验把听觉特征分别注入主干的底层（早融合）、中层（中融合）与顶层（晚融合），结果呈现鲜明分化：
+- <strong>早层注入</strong>：用户麦流里的底噪与陌生音素直接在浅层污染了说通道的局部音素声学表征，导致助手发声清晰度与词错误率明显恶化；
+- <strong>晚层注入</strong>：此时说通道的主干已经快走完整个前向计算，听觉信号来不及影响深层语义规划，导致打断反应迟钝、换轮衔接生硬；
+- <strong>中层注入（帕累托最优）</strong>：在说通道的中间层 $l \in \mathcal{L}_{\mathrm{mid}}$ 通过线性投影将流式听觉特征加性融入隐藏态，既保护了浅层音素重建的纯净，又留出充足的顶层深度让语言主干做出打断与话题切换决策：</p>
+<p id="eq-20-4" class="equation-anchor">$$
+\mathbf{h}_{t}^{(l)} \leftarrow \mathbf{h}_{t}^{(l)} + \mathbf{W}_{\mathrm{mid}}\,\mathbf{z}_{t}^{\mathrm{SSL}} \quad \big(l \in \mathcal{L}_{\mathrm{mid}}\big), \qquad \text{stop speaking if } \arg\max P\!\left(y_t \mid \mathbf{h}_{t}^{(L)}\right) = \langle\mathrm{IRQ}\rangle \tag{20-4}
+$$</p>
+<p>其中，$\mathbf{h}_{t}^{(l)}$ 为说通道第 $l$ 层在第 $t$ 步的隐藏态，$\mathbf{W}_{\mathrm{mid}}$ 为可学习的跨通道中层投影矩阵，$\mathbf{z}_{t}^{\mathrm{SSL}}$ 为听通道流式提取的连续语音特征，$\langle\mathrm{IRQ}\rangle$（Interrupt Request）为说通道词表内置的显式停播控制令牌。一旦主干在顶层采样出 <code>&lt;IRQ&gt;</code>，发声通道即刻中止生成并无缝转入回复用户的新意图。</p>
+<p><strong>可证伪失效边界</strong>：中层融合需要修改主干内部层并联合微调投影与顶层权重，无法像 <code>Freeze-Omni</code> 或 <code>FlexDuo</code> 那样零权重改动直接套壳任意商用闭源文本底座；此外，在缺乏前端回声消除的外放环境中，高能量自身回声仍可能经由 $\mathbf{z}_{t}^{\mathrm{SSL}}$ 诱发 <code>&lt;IRQ&gt;</code> 误触发。</p>
+<h3 id="sec-20-1-5">20.1.5 <code>Fun-Audio-Chat</code>：DRSR <code>5→25 Hz</code> 双分辨率降算力与真实标本 <code>#17</code> 深度剖析</h3>
+<blockquote>
+<p><strong>3 秒骨架锚定卡</strong>：<code>Qwen3-8B</code> 级 Core-LLM + <code>5 Hz / 25 Hz</code> 双分辨率编码/精修子网 ｜ <code>8B</code> 稠密（另有 <code>30B-A3B</code> MoE 版本）｜ 开源商用友好的双分辨率高性价比全双工标杆 ｜ 原图见图 20-4（<a href="https://arxiv.org/abs/2512.20156"><code>arXiv:2512.20156</code></a>，<code>Apache-2.0</code>）。</p>
+</blockquote>
+<p>前面剖析的模型普遍在 <code>12.5 Hz</code> 到 <code>50 Hz</code> 之间往大语言模型主干送声学 Token。阿里通义语音团队提出的 <strong><code>Fun-Audio-Chat</code></strong>（含双工扩展 <code>Fun-Audio-Chat-Duplex</code>）提出了一个直击算力账本的核心洞见：<strong>大语言模型核心（Core-LLM）思考语义根本不需要每秒 <code>25</code> 次的高频听觉刷新，每秒 <code>5</code> 次（每 <code>200 ms</code> 一帧）已经足够抓准语义意图与话权边界；真正需要 <code>25 Hz</code> 高清分辨率的，只是出口处的局部声学渲染头！</strong> 原论文架构如图 20-4 所示。</p>
+<figure id="fig-pf-43" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-43.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-4 Fun-Audio-Chat 双分辨率语音表示（DRSR）与 Core-LLM 协同架构原图（PF-43）" src="../figures/papers/tier1/PF-43.png" /></a><figcaption>图 20-4 Fun-Audio-Chat 双分辨率语音表示（DRSR）与 Core-LLM 协同架构原图（PF-43）</figcaption></figure>
+<p><em>图 20-4 源自 FunAudioLLM / 阿里通义语音实验室（<code>FunAudioLLM/Fun-Audio-Chat</code>，Apache-2.0，PF-43）。图中清晰展示 <code>5 Hz</code> 低帧率聚合特征如何大幅减轻大语言模型主干计算负载，再由出口处的 <code>25 Hz</code> 声学精修子网（Speech Refined Head）高保真还原语音细节。</em></p>
+<p>打开本仓收录的两份原厂真实标本——<a href="../assets/configs/specimens/17_fun_audio_chat_8b_config.json"><code>17_fun_audio_chat_8b_config.json</code></a> 与对话模板 <a href="../assets/configs/specimens/17_fun_audio_chat_template.jinja"><code>17_fun_audio_chat_template.jinja</code></a>，我们可以不靠二手转述，直接从原厂代码配置里验证它的双分辨率架构、词表布局以及一处极易踩中的部署陷阱。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（配置区域（标本 #17） / 真实字段与数值）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">配置区域（标本 <code>#17</code>）</th>
+<th scope="col" style="text-align: left;">真实字段与数值</th>
+<th scope="col" style="text-align: left;">工程机理与实战意义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>听觉前端 (<code>audio_config</code>)</strong></td>
+<td style="text-align: left;"><code>32L</code>, <code>d_model: 1280</code>, <code>20H</code>, <code>128-mel</code>, <code>output_dim: 4096</code>, <strong><code>group_size: 5</code></strong>, <code>n_window: 100</code></td>
+<td style="text-align: left;">将上游 <code>25 Hz</code> 语音表示按 <strong><code>group_size = 5</code></strong> 折叠成 <strong><code>5 Hz</code>（<code>200 ms/帧</code>）</strong> 直接映射到主干 <code>4,096</code> 维，对应 DRSR 压缩因子 $k = 5$</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>输入/输出特征衔接</strong></td>
+<td style="text-align: left;"><code>continuous_features_mode: "replace"</code>, <code>enable_audio_invert_tower: true</code>, <code>codebook_size: 6565</code>（<code>bos: 6561</code>, <code>eos: 6562</code>, <code>pad: 6563</code>）</td>
+<td style="text-align: left;">连续听觉特征直接替换序列中 <code>audio_token_index: 151669</code> 占位槽；开启反转声学塔衔接 <code>S3Tokenizer</code> 级离散音频词表（<code>6,565</code> 槽）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>出口精修子网 (<code>crq_transformer_config</code>)</strong></td>
+<td style="text-align: left;"><code>Qwen3ForCausalLM</code>, <code>28L</code>, <code>hidden_size: 1024</code>, <code>16H</code>, <code>8 kv</code>, <code>head_dim: 128</code>, <code>use_cache: true</code></td>
+<td style="text-align: left;">轻量 <code>1,024</code> 维独立 Qwen3 子网，负责把 Core-LLM 的 <code>5 Hz</code> 语义表征重新上采展开回 <strong><code>25 Hz</code></strong> 精细声学码本，补齐齿音与韵律细节</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>核心主干 (<code>text_config</code>)</strong></td>
+<td style="text-align: left;"><code>Qwen3ForCausalLM</code>, <code>36L</code>, <code>hidden_size: 4096</code>, <code>32H</code>, <code>8 kv</code>, <code>head_dim: 128</code>, <code>rope_theta: 5000000</code>, <code>max_position_embeddings: 262144</code></td>
+<td style="text-align: left;">完整继承 <code>Qwen3-8B</code> 级 <code>256k</code> 超长上下文主干；内置专用边界与静音索引 <code>audio_bos_index: 151670</code>、<code>audio_eos_index: 151671</code> 与 <strong><code>sil_index: 151673</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>部署高危实坑预警</strong></td>
+<td style="text-align: left;">顶层与 <code>text_config</code> 均残留 <strong><code>"use_cache": false</code></strong>（而子网 <code>crq_transformer_config</code> 为 <code>true</code>）</td>
+<td style="text-align: left;">训练期开启梯度检查点导出的残留配置；线上拉起推理若不显式覆写 <code>use_cache=True</code>，主干每吐 1 步都要全量重算前文，延迟暴涨数倍</td>
+</tr>
+</tbody>
+</table></div>
+<p>把 <code>group_size = 5</code>（$k = 5$）代入标准 Transformer 的二次自注意力复杂度，就能一眼看懂 <strong>DRSR（Dual-Resolution Speech Representation）</strong> 为什么能把 GPU 账单直接砍半：</p>
+<p id="eq-20-5" class="equation-anchor">$$
+\frac{C_{\mathrm{attn}}^{(5\ \mathrm{Hz})}}{C_{\mathrm{attn}}^{(25\ \mathrm{Hz})}} = \left(\frac{T / k}{T}\right)^2 = \frac{1}{k^2} = \frac{1}{25} = 0.04, \qquad \text{KV}_{\mathrm{main}}^{(5\ \mathrm{Hz})} = \frac{1}{5}\,\text{KV}_{\mathrm{main}}^{(25\ \mathrm{Hz})} \tag{20-5}
+$$</p>
+<p>其中，$T$ 为原始 <code>25 Hz</code> 语音序列长度，$k = 5$ 为 DRSR 帧率压缩比，$C_{\mathrm{attn}}$ 为主干自注意力二次算力，$\text{KV}_{\mathrm{main}}$ 为主干音频段占用的键值缓存体积。在真实端到端训练中，由于 FFN 与编码器仍占一定固定比例，将主干帧率从 <code>25 Hz</code> 降至 <code>5 Hz</code> 依然<strong>实测节省了约 <code>50%</code> 的训练 GPU 小时</strong>，并让同等显存下的上下文语音时长直接扩容 <code>5</code> 倍。</p>
+<p>把标本 <code>#17</code> 的真实配置字段代入标准 KV 单价公式，还能一眼验算出 <code>5 Hz</code> 低帧率给线上并发带来的真金白银红利。在 <code>text_config</code> 中，<code>36</code> 层、<code>8</code> 组 KV 头、<code>head_dim = 128</code>、BF16 精度下的主干单 Token KV 占用为 $2 \times 36 \times 8 \times 128 \times 2\ \mathrm{B} = \mathbf{144\ \mathrm{KiB/tok}}$。一段 <code>10</code> 分钟（<code>600 s</code>）连续通话：若按 <code>25 Hz</code> 送入主干，需要 <code>15,000</code> 个音频 Token，单路主干 KV 高达 <strong><code>2.06 GiB</code></strong>；经 <code>group_size = 5</code> 压到 <code>5 Hz</code> 后，仅需 <code>3,000</code> 个音频 Token，单路主干 KV 骤降至 <strong><code>421.9 MiB</code></strong>。</p>
+<p>与此同时，出口处的 <code>crq_transformer_config</code> 虽为 <code>28</code> 层 <code>8</code> 组 KV 头（单价 <code>112 KiB/tok</code>），但仅在局部发声窗口运行且不囤积长程跨轮历史，整机长通话显存压力大幅减轻。在防遗忘训练策略上，<code>Fun-Audio-Chat</code> 采用了 <strong>Core-Cocktail 两阶段模型合并（Model Merging）</strong> 与多任务偏好优化（Multi-Task DPO），在大幅提升口语情商、副语言理解与双工并行输入响应的同时，把纯文本智力退化牢牢锁在极低区间。</p>
+<p>再进一步核对同仓真实模板 <a href="../assets/configs/specimens/17_fun_audio_chat_template.jinja"><code>17_fun_audio_chat_template.jinja</code></a>，还能挖掘出两条极有价值的语音智能体工程细节：
+1. <strong>原生 XML 工具协议与多步工具回注</strong>：模板第 1–16 行原生内置 <code>&lt;tools&gt;&lt;/tools&gt;</code> 函数签名声明、<code>&lt;tool_call&gt;{"name": ..., "arguments": ...}&lt;/tool_call&gt;</code> 呼出标签与 <code>&lt;tool_response&gt;&lt;/tool_response&gt;</code> 回传槽，天然兼容第 21 章的语音工具调用链路；
+2. <strong>滑动剪枝 <code>&lt;think&gt;</code> 推理块节省全双工上下文</strong>：模板第 21–52 行通过反向扫描定位最后一条非工具用户查询索引 <code>ns.last_query_index</code>——<strong>仅对本轮及之后的助手回复保留 <code>&lt;think&gt;...&lt;/think&gt;</code> 内部推理链，历史已结束轮次的冗余思考过程在渲染上下文时自动剥离</strong>。在长对话全双工场景下，这种模板级思维链剪枝能避免几千字的历史内心草稿把有效语音上下文撑爆。</p>
+<p><strong>可证伪失效边界</strong>：<code>5 Hz</code>（<code>200 ms/帧</code>）的主干节拍在普通问答与客服打断上非常甜美，但在面对极短促（<code>&lt; 150 ms</code>）的高频重叠抢拍或需要亚百毫秒级逐音节跟拍同步时，单帧 <code>200 ms</code> 的物理分辨率会成为反应地板；且线上部署时务必手动强制覆盖 <code>text_config.use_cache = True</code>，否则自回归吞吐会出现隐形崩塌。</p>
+<h3 id="sec-20-1-6">20.1.6 <code>Mini-Omni2</code>：多流并行延迟解码与轻量语音中断检测</h3>
+<blockquote>
+<p><strong>3 秒骨架锚定卡</strong>：<code>Qwen2-0.5B</code> 级极轻量多模态主干 + 7 路 SNAC 并行音频头 ｜ <code>~0.5B</code> 参数 ｜ 以文本引导批量并行解码加显式中断检测实现端侧多模态交互（<a href="https://arxiv.org/abs/2408.16725"><code>arXiv:2408.16725</code></a>，<a href="https://arxiv.org/abs/2410.11190"><code>arXiv:2410.11190</code></a>）。</p>
+</blockquote>
+<p>相比上面动辄 <code>7B～9B</code> 的中大型主干，<strong><code>Mini-Omni</code> 与 <code>Mini-Omni2</code></strong> 探索了“如何在消费级极低显存上把看图、听声、实时出声和语音打断塞进同一枚不到 <code>1B</code> 的模型里”。它的第一根差异骨头是<strong>文本引导的批量并行解码（Text-Instructed Batch Parallel Decoding）</strong>：把同一份前向批次复制为两路，一路专心生成文本，另一路同步并行预测 <code>1</code> 路文本加 <code>7</code> 路 SNAC 离散音频流（按延迟模式错开），使模型在吐出第一个文字的同时就能实时并行吐出语音码元，省去了整句等文本完结的延迟。</p>
+<p>第二根差异骨头是在 <code>Mini-Omni2</code> 中引入的<strong>多模态视觉接入与语音中断状态检测</strong>。系统在输入侧并联了轻量视觉编码器与 <code>Whisper</code> 语音编码器，并在推理循环中持续检测用户侧是否出现新的有效语音命令（识别出显式中断状态标记后立即中止正在生成的 <code>7</code> 路音频流并切回接收新指令）。需要准确划定它的架构边界：与 <code>Moshi</code> 无条件每 <code>80 ms</code> 融合 <code>17</code> 路双向码本的深度锁步不同，<code>Mini-Omni2</code> 的发声本质上是“多流并行输出 + 外层/状态驱动的显式中断切换”，属于面向端侧轻量原型与教学验证的紧凑多流方案。</p>
+<p><strong>可证伪失效边界</strong>：与 <code>OmniFlatten</code> 类似，受限于 <code>0.5B</code> 底座参数容量与简单中断状态机制，<code>Mini-Omni2</code> 在开放域复杂知识问答、嘈杂环境背景人声拒识以及细腻的回馈词区分（如“嗯嗯”不断播 vs “等等”急停）上会迅速暴露上限，不宜直接用于高容错要求的商业热线客服。</p>
+<figure id="fig-svg_arch_ch09_variants_syncllm_salmonn_voicechat" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_arch_ch09_variants_syncllm_salmonn_voicechat.svg" title="点击查看原尺寸图"><img alt="图 20-5 全双工双分辨率、并行工具轨与前沿变体机制对照" src="../figures/svg/svg_arch_ch09_variants_syncllm_salmonn_voicechat.svg" /></a><figcaption>图 20-5 全双工双分辨率、并行工具轨与前沿变体机制对照</figcaption></figure>
+<p><em>图 20-5 补充对照双分辨率降帧（<code>Fun-Audio-Chat-Duplex</code>）、墙钟抗抖、连续流与并行工具轨（<code>VoiceChat 11B</code> 等）在主干入口压缩与出口精修上的分工策略，承上启下引出常数显存状态空间架构。</em></p>
+<h3 id="sec-20-1-7">20.1.7 状态空间与混合线性流式全双工：<code>DuplexMamba</code> 与 <code>Gated DeltaNet</code> 的常数显存与回滚契约</h3>
+<p>前面六套架构无论怎么压缩帧率或冻结权重，只要主干核心仍是标准 Transformer 自注意力，都逃不开一条物理规律：<strong>KV Cache 显存与单步显存搬运量会随通话时长 $T$ 线性膨胀</strong>。单路一小时通话尚可勉强塞进单卡，一旦并发拉到 <code>32</code> 路甚至 <code>64</code> 路，显存墙就会把服务吞吐彻底锁死。能不能把全双工主干的记忆压缩成一块<strong>大小恒定为 $O(1)$ 的固定状态矩阵</strong>，聊一分钟和聊十小时占完全一样的显存？这就是<strong>状态空间模型（SSM）与混合线性注意力</strong>切入全双工赛道的根本动力。</p>
+<p>在纯状态空间路线上，<strong><code>DuplexMamba</code></strong>（<code>arXiv:2502.11123</code>）采用 <code>ConMamba</code> 流式声学编码器、轻量 <code>Speech Adapter</code> 与恒定状态显存的 <code>Mamba</code> 语言主干，将双工对话的每步推理内存与计算复杂度从随长度增长彻底压平为常数级 $O(1)$。而在新一代大规模全模态底座（如结合 <strong><code>Gated DeltaNet</code></strong> <code>arXiv:2412.06464</code> 的 <code>3:1</code> 混合线性主干）中，每一层线性注意力维护一张固定维度的状态矩阵 $\mathbf{S}_t \in \mathbb{R}^{d_v \times d_k}$，每步到达新键值 $(\mathbf{k}_t, \mathbf{v}_t)$ 时，先按衰减门 $\alpha_t \in (0, 1)$ 淡化旧记忆，再通过 Delta 规则精确擦除该键上的旧值并写入新差额：</p>
+<p id="eq-20-6" class="equation-anchor">$$
+\mathbf{S}_t = \alpha_t\,\mathbf{S}_{t-1}\!\Big(\mathbf{I} - \beta_t\,\mathbf{k}_t\mathbf{k}_t^\top\Big) + \beta_t\,\mathbf{v}_t\mathbf{k}_t^\top \in \mathbb{R}^{d_v \times d_k} \tag{20-6}
+$$</p>
+<p>其中，$\mathbf{S}_t$ 为第 $t$ 步的固定尺寸循环状态矩阵，$\alpha_t$ 为标量遗忘衰减门控，$\beta_t \in (0, 1)$ 为擦写步长门控，$\mathbf{k}_t \in \mathbb{R}^{d_k}$ 与 $\mathbf{v}_t \in \mathbb{R}^{d_v}$ 分别为归一化键向量与值向量，$\mathbf{I}$ 为单位阵。</p>
+<p>然而，全双工工程落地的第一天，所有用 SSM / 线性注意力的团队都会撞上一道意想不到的暗墙：<strong>线性状态矩阵无法像 KV Cache 那样“直接切片倒退”！</strong> 在标准 Transformer 里，如果系统预先多生成了 <code>2.5 s</code> 语音但在 <code>0.5 s</code> 处被用户打断，只需把物理 KV 页表截断回 <code>played_ms</code> 对应的位置，历史瞬间毫发无损。可盯着<a class="eq-ref" href="#eq-20-6">式 (20-6)</a> 里的 $\alpha_t \mathbf{S}_{t-1}(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ 仔细看：一旦门控衰减 $\alpha_t$ 接近 <code>0</code> 或者矩阵 $(\mathbf{I} - \beta_t \mathbf{k}_t \mathbf{k}_t^\top)$ 出现奇异退化，该状态转移在数学上是<strong>不可逆</strong>的——你根本没法把已经揉进状态矩阵里的 <code>2.0 s</code> “未播幻影记忆”用逆运算减出来！若不做特殊设计，每次打断就只能把过去 <code>60</code> 分钟的全部历史从头重算一遍（单次重算耗时高达数秒，彻底摧毁全双工体验）。</p>
+<p>破解这道“常数显存 vs 毫秒级打断回滚”死结的标准工程契约，是给线性层配备<strong>周期性环形状态快照（Ring Snapshot Buffer）</strong>：推理引擎每隔固定周期 $\Delta_{\mathrm{snap}} = 500\ \mathrm{ms}$ 把当前各层状态矩阵异步拷贝一份放进长度为 $K_{\mathrm{snap}} = 8$ 的环形槽里（刚好完整覆盖最近 <code>4.0 s</code> 的打断滞后窗口）。一旦用户在过去 <code>4</code> 秒内的任意毫秒打断，引擎只需回装距离 <code>played_ms</code> 最近且不晚于它的那一份快照，再对不足 <code>500 ms</code> 的短短尾差执行一次快速增量重放，即可把秒级全量重算压回 <strong><code>&lt; 15 ms</code></strong>！这批环形快照的精确显存账本可由下式直接算出：</p>
+<p id="eq-20-7" class="equation-anchor">$$
+M_{\mathrm{snap}} = L_{\mathrm{lin}} \cdot H \cdot d_k \cdot d_v \cdot b_{\mathrm{dtype}} \cdot K_{\mathrm{snap}} \tag{20-7}
+$$</p>
+<p>式中，$L_{\mathrm{lin}}$ 为模型中的线性注意力或 SSM 层数，$H$ 为注意力头数，$d_k, d_v$ 为状态矩阵键值维度，$b_{\mathrm{dtype}}$ 为单元素字节数（BF16 为 <code>2</code> 字节，FP32 为 <code>4</code> 字节），$K_{\mathrm{snap}}$ 为每路会话保留的环形快照份数。</p>
+<p>代入典型 <code>3:1</code> 混合线性主干（<code>24</code> 层线性层 $L_{\mathrm{lin}} = 24$、$H = 16$、$d_k = d_v = 128$、BF16 精度、<code>K_snap = 8</code> 份覆盖 <code>4.0 s</code>）手算一次：单份快照占用 $24 \times 16 \times 128 \times 128 \times 2\ \mathrm{B} = 12{,}582{,}912\ \mathrm{B} = \mathbf{12.00\ \mathrm{MiB}}$；每路保留 <code>8</code> 份快照正好占用 <strong><code>96.00 MiB/路</code></strong>，<code>32</code> 路并发总共只需 <strong><code>3.00 GiB</code></strong>。不同精度与头数配置下的快照开销，以及 <code>60</code> 分钟通话遭遇 <code>3.2 s</code> 强插回滚时的耗时对比如下表所示：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（回滚方案与配置规格（24 线性层，） / 单份快照体积）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">回滚方案与配置规格（<code>24</code> 线性层，$d_k=d_v=128$）</th>
+<th scope="col" style="text-align: center;">单份快照体积</th>
+<th scope="col" style="text-align: center;">每路 <code>8</code> 快照（<code>4.0 s</code> 窗）</th>
+<th scope="col" style="text-align: center;"><code>32</code> 路并发显存总计</th>
+<th scope="col" style="text-align: center;"><code>60</code> 分钟通话回滚 <code>3.2 s</code> 耗时</th>
+<th scope="col" style="text-align: left;">工程可用性评估</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>全注意力未降维 KV</strong>（<code>8B GQA FP8</code>）</td>
+<td style="text-align: center;">无须快照</td>
+<td style="text-align: center;"><code>3.00 GiB/路</code>（含文）</td>
+<td style="text-align: center;"><strong><code>96.00 GiB</code>（OOM）</strong></td>
+<td style="text-align: center;"><code>&lt; 5 ms</code>（直接截页）</td>
+<td style="text-align: left;">回滚极快但长通话单卡装不下</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>纯线性态 · 无环形快照</strong></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;"><code>0</code></td>
+<td style="text-align: center;">仅常驻单份状态</td>
+<td style="text-align: center;"><strong><code>~4,800 ms</code></strong>（全量重算）</td>
+<td style="text-align: left;">每次打断被迫重算全剧，体验崩塌</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>500 ms</code> 环形快照（<code>H=16, BF16</code>）</strong></td>
+<td style="text-align: center;"><code>12.00 MiB</code></td>
+<td style="text-align: center;"><strong><code>96.00 MiB/路</code></strong></td>
+<td style="text-align: center;"><strong><code>3.00 GiB</code></strong></td>
+<td style="text-align: center;"><strong><code>&lt; 15 ms</code></strong>（回装+重放尾差）</td>
+<td style="text-align: left;">主流 <code>80 GiB</code> 单卡高并发黄金配置</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>500 ms</code> 环形快照（<code>H=16, FP32</code>）</strong></td>
+<td style="text-align: center;"><code>24.00 MiB</code></td>
+<td style="text-align: center;"><code>192.0 MiB/路</code></td>
+<td style="text-align: center;"><code>6.00 GiB</code></td>
+<td style="text-align: center;"><code>&lt; 15 ms</code></td>
+<td style="text-align: left;">数值精度最稳，显存紧时可卸载主机内存</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>500 ms</code> 环形快照（<code>H=8, BF16</code>）</strong></td>
+<td style="text-align: center;"><code>6.00 MiB</code></td>
+<td style="text-align: center;"><code>48.00 MiB/路</code></td>
+<td style="text-align: center;"><code>1.50 GiB</code></td>
+<td style="text-align: center;"><code>&lt; 15 ms</code></td>
+<td style="text-align: left;">中小头数轻量线性主干极省显存</td>
+</tr>
+</tbody>
+</table></div>
+<p>对比全账本即可看清真实显存压降口径：在 <code>32</code> 路 <code>60</code> 分钟通话下，标准 <code>32L</code> 全注意力 GQA 未降维 KV 会爆出 <strong><code>96.00 GiB</code></strong>，而采用 <code>3:1</code> 混合架构时，<code>8</code> 层全 GQA 占 <code>24.00 GiB</code> 加上 <code>24</code> 层 DeltaNet 的 <code>8</code> 份环形快照 <code>3.00 GiB</code>，总计为 <strong><code>27.00 GiB</code></strong>，相对 <code>32L</code> 全 GQA 实现 <strong><code>3.56×</code></strong> 的整机显存压降，稳稳压回 <code>80 GiB</code> 单卡安全线内；单看其中 <code>24</code> 层线性状态的快照本身仅占 <strong><code>3.00 GiB</code></strong>（较 <code>32L</code> 全注意力压低 <strong><code>&gt;30×</code></strong>，较等效 <code>24L</code> GQA 的 <code>72.00 GiB</code> 压低 <strong><code>24×</code></strong>），同时彻底根治了无快照线性模型长达 <code>4.8 s</code> 的打断重算灾难。</p>
+<p><strong>可证伪失效边界</strong>：纯状态空间主干在超长通话中的精确字面检索（例如精确复述 <code>40</code> 分钟前用户念过的一串 <code>16</code> 位保单号）存在天然信息容量天花板，因此工业生产通常采用 <strong><code>3:1</code> 混合线性加全注意力层</strong>（配合分段冻结压缩与第 22 章详述的五步引擎原子回滚）来同时守住常数显存与精准长距召回。</p>
+<hr />
+<h2 id="sec-20-2">20.2 五大原生前沿突破：把外置补丁彻底内化进全双工模型</h2>
+<p>回看第 19 章与本章 §20.1 剖析的 14 套基础架构，尽管各有千秋，却都留下了五道靠传统监督微调（SFT）或外围代码补丁始终修不干净的硬伤：① 调外部数据库工具时必须停嘴冷场；② 合成比播音快导致的打断后“幻影记忆”与回声自我漂移；③ 块交错架构每块必等的物理攒帧税；④ 性格被训练数据焊死、无法随环境和业务动态调优；⑤ 原生端到端多模态实时交互的大规模工程闭环。图 20-6 总览了破解这五道硬伤的<strong>五大原生前沿突破</strong>。</p>
+<figure id="fig-svg_v3_v3_07_5frontiers_duplexsla_stepaudio3" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v3_07_5frontiers_duplexsla_stepaudio3.svg" title="点击查看原尺寸图"><img alt="图 20-6 全双工五大原生前沿突破与 MoshiVis 视觉零延迟注入全景图：DuplexSLA / Self-Listening / Speculative Listening / AdaptDuplex / StepAudio 3 Realtime / MoshiVis" src="../figures/svg/svg_v3_v3_07_5frontiers_duplexsla_stepaudio3.svg" /></a><figcaption>图 20-6 全双工五大原生前沿突破与 MoshiVis 视觉零延迟注入全景图：DuplexSLA / Self-Listening / Speculative Listening / AdaptDuplex / StepAudio 3 Realtime / MoshiVis</figcaption></figure>
+<p><em>图 20-6 以六格矩阵并排呈现五项原生前沿突破与实时视听扩展：<code>DuplexSLA</code> 同步语音-语言-动作三轨，<code>Self-Listening</code> 回注实播波形残差，<code>Speculative Listening</code> 预演下一块打断意图，<code>AdaptDuplex</code> 在推理期用对数几率偏置调节退让性格，<code>StepAudio 3 Realtime</code> 收束原生全双工多模态实时闭环，第 6 格 <code>MoshiVis</code> 则预告 §20.3 的零延迟视觉交叉注意力注入。</em></p>
+<h3 id="sec-20-2-1">20.2.1 <code>DuplexSLA</code>：语音、语言与动作三通道潜空间同步对齐</h3>
+<p>当全双工语音助手不仅要陪用户闲聊，还要实时查机票、调日历或改订单时，传统做法是在单通道序列里停下说话、吐出 JSON 调接口、干等 <code>1.5 s</code> 接口返回后再开口，结果把好不容易压进 <code>200 ms</code> 的实时感瞬间打回对讲机时代。<strong><code>DuplexSLA</code></strong>（<code>arXiv:2605.20755</code>）将“说话、思考、做动作”统一拉进同一条 <code>160 ms</code> 同步时钟轨道，提出<strong>语音（Speech）、语言（Language）与动作（Action）三通道同步对齐架构</strong>（完整架构框架可查阅站内链接 <a href="../figures/papers/tier2/PF-124.png">DuplexSLA 扩展原图</a>，其配套数据构建管线见图 20-7）。</p>
+<figure id="fig-pf-125" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-125.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-7 DuplexSLA 三通道同步对话与动作标注数据流水线原图（PF-125）" src="../figures/papers/tier1/PF-125.png" /></a><figcaption>图 20-7 DuplexSLA 三通道同步对话与动作标注数据流水线原图（PF-125）</figcaption></figure>
+<p><em>图 20-7 源自 Zhang 等人（2026，<code>arXiv:2605.20755</code>，Fig. 4，CC BY 4.0，PF-125），展示如何把真实语音流、语言文本与异步工具调用/状态动作在统一时间轴上对齐构建训练数据，从而教会模型边自然垫话边异步发起外部操作。</em></p>
+<p>在每个 <code>160 ms</code> 同步时间块 $t$ 内，<code>DuplexSLA</code> 不再强迫工具调用与语音发声互相抢占同一条串行槽位，而是将系统输出拆成协同演化的三通道——语言文本块 $\mathbf{w}_t$、显式动作指令 $\mathbf{u}_{t}^{\mathrm{act}}$（包含工具发起、挂起等待、继续发声或立即退让）以及声学语音单元 $\mathbf{s}_t$，按严格因果链式法则联合建模：</p>
+<p id="eq-20-8" class="equation-anchor">$$
+P\!\left(\mathbf{s}_t,\, \mathbf{w}_t,\, \mathbf{u}_{t}^{\mathrm{act}} \mid \mathbf{h}_{\lt t}\right) = P\!\left(\mathbf{w}_t,\, \mathbf{u}_{t}^{\mathrm{act}} \mid \mathbf{h}_{\lt t}\right)\,P\!\left(\mathbf{s}_t \mid \mathbf{h}_{\lt t},\, \mathbf{w}_t,\, \mathbf{u}_{t}^{\mathrm{act}}\right) \tag{20-8}
+$$</p>
+<p>其中，$\mathbf{h}_{\lt t}$ 为历史同步多通道上下文，$\mathbf{w}_t$ 与 $\mathbf{u}_{t}^{\mathrm{act}}$ 先在同一拍联合决定“此刻要说什么词”以及“后台要不要同步发起某个工具调用”，紧接着由语音通道 $\mathbf{s}_t$ 在二者共同条件下渲染出自然连贯的过渡声学流。正因为说话与后台动作被放进了同步潜空间，模型可以在发起机票查询动作的同一拍里，极其自然地继续安抚用户“好的，我马上帮您查周三上午的航班，请稍等”，工具回包一到立刻无缝切入结果播报。实测结果显示，<code>DuplexSLA</code> 将语音工具调用任务的端到端交互速度提升 <strong><code>4.3×</code></strong>，并在密集附和词场景下达到 <strong><code>98.3%</code></strong> 的回馈不断流恢复率。</p>
+<p><strong>可证伪失效边界</strong>：当外部工具是耗时 <code>5～10 s</code> 以上的慢接口或涉及不可逆支付写操作时，单靠神经动作轨道无法替代应用层的事务锁、幂等键与反悔补偿协议（详见第 21 章的 <code>500 ms</code> 延迟提交宽限窗与 SAGA 补偿）。</p>
+<h3 id="sec-20-2-2">20.2.2 <code>Self-Listening</code>：实时监听自身实播波形抑制回声与自我漂移</h3>
+<p>全双工系统里有一类极其隐蔽的语义错乱，被称为<strong>“幻影上下文（Phantom Context）”</strong>：现代流式合成速度往往比真人语速快 <code>4～6</code> 倍，于是模型在 <code>0.4 s</code> 内就生成完了整整 <code>2.4 s</code> 的长回复并顺手写进了自己的历史记忆；结果播到 <code>0.8 s</code> 时用户突然插话打断，模型却误以为自己早就把后 <code>1.6 s</code> 的确认码念给了用户，接下来的续答瞬间牛头不对马嘴！同时，外放扬声器残余回声一旦漏进麦克风，缺乏自我感知的模型还会被自己刚刚说的话带偏方向，出现自我复读或无故停顿。</p>
+<p><strong><code>Self-Listening</code></strong>（<code>arXiv:2609.05592</code>）用最符合人类听觉生理学的方式根治了这一顽疾——真人说话时，大脑并不是靠“我打算说什么”来记账，而是靠耳朵实时听见自己<strong>真正发出了什么声音</strong>。如图 20-6 第二栏所示，<code>Self-Listening</code> 取消了“按生成进度盲写历史”的旧做法，把客户端扬声器<strong>实际已经播放出去的物理音频流</strong> $\mathbf{a}_{k}^{(\mathrm{play})}$ 连同用户入麦流 $\mathbf{a}_{k}^{(\mathrm{usr})}$ 与对齐文本 $w_k$ 一起构造为<strong>回放因果历史（Playback-Causal History）</strong>，显式回注进大语言模型主干：</p>
+<p id="eq-20-9" class="equation-anchor">$$
+P\!\left(w_t,\, \mathbf{a}_{t}^{(\mathrm{sys})} \mid \mathcal{H}_{\lt t}^{\mathrm{play}}\right), \qquad \mathcal{H}_{\lt t}^{\mathrm{play}} = \Big\{\big(\mathbf{a}_{k}^{(\mathrm{usr})},\; \mathbf{a}_{k}^{(\mathrm{play})},\; w_{k}\big)\Big\}_{k=1}^{t-1} \tag{20-9}
+$$</p>
+<p>式中，$\mathcal{H}_{\lt t}^{\mathrm{play}}$ 为截至时刻 $t-1$ 的回放因果历史，$\mathbf{a}_{k}^{(\mathrm{play})}$ 严格取自扬声器真实实播流（未播出的缓冲音频绝不写入历史），$\mathbf{a}_{k}^{(\mathrm{usr})}$ 为用户侧入麦流。这一步改写同时打出了双重效果：第一，打断发生时，模型记忆里的最后一拍天然精准对齐用户耳朵里听到的最后一个音节，在 <code>AnchorSpeech</code> 打断续答基准上，模型正确承接上下文的准确率从无自监听基线的 <strong><code>7.8%</code></strong> 一路拉升至 <strong><code>73.0%</code></strong>；第二，由于主干同时观测到 $\mathbf{a}_{k}^{(\mathrm{play})}$ 与入麦混合流，模型在特征层就能轻松计算二者残差，自然剥离未消净的外放残余回声、抑制自我偏移。</p>
+<p><strong>可证伪失效边界</strong>：回放因果机制高度依赖端侧准确、低抖动地把实播帧边界（或实播参考帧）回传给推理服务端；如果公网抖动造成客户端实播回执滞后超过数百毫秒，模型在等待实播确认与提前预测下一拍之间仍会出现短暂的状态同步缝隙。</p>
+<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-8 回声消除参考回路与未来语音活动预测直觉对照（衔接 Self-Listening 与 Speculative Listening）" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图 20-8 回声消除参考回路与未来语音活动预测直觉对照（衔接 Self-Listening 与 Speculative Listening）</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-150">图 20-8</a> 左栏展示物理扬声器参考路如何扣除麦克风漏声（<code>Self-Listening</code> 将这一闭环思想延伸至神经特征级实播残差对照）；右栏展示未来短窗活跃概率热图（为下一节 <code>Speculative Listening</code> 在真实音频块抵达前投机预演用户意图提供概率基础）。</em></p>
+<h3 id="sec-20-2-3">20.2.3 <code>Speculative Listening</code>：投机式前瞻监听预演打断意图</h3>
+<p>对于所有采用固定块交错（Chunk-Interleaved）的全双工架构（例如每块 <code>160–240 ms</code> 或更长的切片），常规推理都卡死在一条串行死循环里：必须苦苦等满整个用户音频块录制、编码并送达服务端后，大语言模型才能启动前向计算决定下一块是继续说还是立刻闭嘴。这段“攒块等待税”白白吃掉了上百毫秒的实时响应预算。</p>
+<p><strong><code>Speculative Listening</code></strong>（<em>Decode Before You Hear</em>，<code>arXiv:2611.06982</code>）把大语言模型里的投机解码思想搬进了全双工听觉时间轴。它的直觉极其干脆：人类通话的绝大部分时间片都具有极强的连续惯性——在上一块用户还在安静倾听时，下一块大概率依然是安静的；在上一块用户刚刚起音抬高语调准备抢话时，下一块极大概率要正式打断。因此，系统不必等第 $t$ 块真实用户语音完全落袋，而是在第 $t-1$ 块结束瞬间，就利用历史语义与韵律上下文<strong>投机预测用户下一块的状态假设 $\hat{u}_t$</strong>（继续静音、轻声附和或强插打断），提前在 GPU 空闲间隙并行预演系统对应的续说或让步分支。</p>
+<p>当真实的第 $t$ 块音频流抵达服务端后，引擎瞬间执行一次低成本核验：若真实观测 $u_t$ 与投机假设 $\hat{u}_t$ 一致（命中率记为 $p_{\mathrm{hit}}$），预先算好的系统回复立刻零等待发射，彻底抹掉整块计算延迟 $T_{\mathrm{dec}}$；仅当真实用户突发意外反转（如原本沉默突然暴起抢话，概率 $1 - p_{\mathrm{hit}}$）时，丢弃投机分支并回退到常规解码。由此带来的期望块级响应延迟与算力开销关系如下：</p>
+<p id="eq-20-10" class="equation-anchor">$$
+\mathbb{E}\!\left[L_{\mathrm{spec}}\right] = p_{\mathrm{hit}}\,T_{\mathrm{verify}} + \big(1 - p_{\mathrm{hit}}\big)\big(T_{\mathrm{verify}} + T_{\mathrm{dec}}\big) = T_{\mathrm{verify}} + \big(1 - p_{\mathrm{hit}}\big)T_{\mathrm{dec}} \tag{20-10}
+$$</p>
+<p>其中，$p_{\mathrm{hit}} \in [0, 1]$ 为投机监听分支的命中率，$T_{\mathrm{verify}}$ 为真实块到达后的状态核验耗时（通常远小于完整自回归块解码耗时 $T_{\mathrm{dec}}$）。在原论文实测中，高达 <strong><code>95.3%</code></strong> 的静音块无需改写即可直接命中复用，发言块吞吐实现 <strong><code>2.6–2.8×</code></strong> 提速且零音质折损（与图 20-6 第 3 格一致）。做一次 <code>10</code> 秒口算就能看清三类通话工况下的收益与拐点（设 $T_{\mathrm{dec}} = 100\ \mathrm{ms},\, T_{\mathrm{verify}} = 20\ \mathrm{ms}$）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（通话工况 / 投机命中率）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">通话工况</th>
+<th scope="col" style="text-align: center;">投机命中率 $p_{\mathrm{hit}}$</th>
+<th scope="col" style="text-align: center;">期望块响应 $\mathbb{E}[L_{\mathrm{spec}}]$</th>
+<th scope="col" style="text-align: center;">相对常规 <code>100 ms</code> 降幅</th>
+<th scope="col" style="text-align: center;">额外算力开销倍数</th>
+<th scope="col" style="text-align: left;">调度器策略建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>安静顺畅问答</strong></td>
+<td style="text-align: center;"><code>0.85</code></td>
+<td style="text-align: center;"><strong><code>35 ms</code></strong></td>
+<td style="text-align: center;">降 <code>65%</code></td>
+<td style="text-align: center;"><code>1.15×</code>（极划算）</td>
+<td style="text-align: left;">全速开启投机监听</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>常规客服对答</strong></td>
+<td style="text-align: center;"><code>0.75</code></td>
+<td style="text-align: center;"><strong><code>45 ms</code></strong></td>
+<td style="text-align: center;">降 <code>55%</code></td>
+<td style="text-align: center;"><code>1.25×</code>（性价比高）</td>
+<td style="text-align: left;">默认开启，监控并发水位</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>激烈争辩高频插话</strong></td>
+<td style="text-align: center;"><code>0.40</code></td>
+<td style="text-align: center;"><code>80 ms</code></td>
+<td style="text-align: center;">仅降 <code>20%</code></td>
+<td style="text-align: center;"><strong><code>1.60×</code></strong>（明显浪费）</td>
+<td style="text-align: left;">高并发时自动退回常规解码</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>可证伪失效边界</strong>：上表第三行精准勾勒出投机监听的工程拐点——它在低并发、GPU 算力尚有富余时收益极高；一旦线上进入高并发算力饱和区（Compute-Bound），或者在多人激烈吵架、打断频繁导致 $p_{\mathrm{hit}}$ 跌破 <code>0.50</code> 时，被频繁丢弃的投机草稿会白白消耗 <code>60%</code> 以上额外算力并推高排队尾延迟，此时调度器必须根据实时并发负载自动降级关闭投机分支。</p>
+<h3 id="sec-20-2-4">20.2.4 <code>AdaptDuplex</code>：免重训对数几率偏置与噪声鲁棒动态调节</h3>
+<p>即便是同一个全双工模型，上线后也会面临截然不同的交互性格诉求：给老人做慢节奏陪伴聊天时，希望它极其克制、给足思考停顿绝不抢话；做高频语音游戏队友或电销快速核验时，又希望它反应敏捷、一停口立刻接拍；而当用户从安静书房走进嘈杂地铁站时，更希望系统自动把打断门槛抬高，免得被列车报站声频繁骗停。传统方案只能为每种场景单独采集数据、重训一套独立权重，运维成本高到不可接受。</p>
+<p><strong><code>AdaptDuplex</code></strong>（<code>arXiv:2609.29217</code>）给出了一个轻量、可解释且完全无需重训权重的在线自适应解法。它在推理期 Softmax 归一化之前，直接针对模型词表里的“退让/交权控制集” $\mathcal{C}_{\mathrm{yield}}$ 与“保持/续说控制集” $\mathcal{C}_{\mathrm{speak}}$ 施加一组可动态调节的对数几率偏置（Logit Bias）$\lambda_{\mathrm{turn}}(e_t)$ 与 $\lambda_{\mathrm{hold}}(e_t)$（可随当前环境噪声强度 $e_t$ 或业务模式实时联动）：</p>
+<p id="eq-20-11" class="equation-anchor">$$
+\tilde{\ell}_t(c) = \ell_t(c) + \lambda_{\mathrm{turn}}(e_t)\,\mathbb{I}\!\left[c \in \mathcal{C}_{\mathrm{yield}}\right] - \lambda_{\mathrm{hold}}(e_t)\,\mathbb{I}\!\left[c \in \mathcal{C}_{\mathrm{speak}}\right] \tag{20-11}
+$$</p>
+<p>式中，$\ell_t(c)$ 为主干在第 $t$ 拍输出的原始未归一化 Logit，$\tilde{\ell}_t(c)$ 为调制后的 Logit，$\lambda_{\mathrm{turn}}$ 与 $\lambda_{\mathrm{hold}}$ 分别为面向退让类与保持类控制 Token 的实时偏置强度，$e_t$ 为前端实时估算的声学背景噪声能量指标。</p>
+<p>用一次极简口算验证它的精确可控性：对于二选一的话权控制决策，退让概率等于 $\sigma(\Delta \ell) = 1 / (1 + e^{-\Delta \ell})$，其中 $\Delta \ell = \tilde{\ell}(\langle\mathrm{yield}\rangle) - \tilde{\ell}(\langle\mathrm{speak}\rangle)$。假设安静环境下模型原始分差为 <code>-0.85</code>，对应基础退让概率约 <strong><code>0.30</code></strong>（偏稳重）；当业务切到高灵敏抢话模式，通过向 $\Delta \ell$ 施加 <code>+2.10</code> 的净偏置使分差抬升至 <code>+1.25</code>，无需重训一行参数，模型退让概率就在线平滑提升到了 <strong><code>0.78</code></strong>！反之，当麦克风监测到地铁环境噪底骤升（$e_t$ 越线），系统自动加大保持偏置、压低退让偏置，立刻切入“抗噪稳播”姿态，显著压低强噪声场景下的误自打断率。</p>
+<p>工程部署时，可以把 <code>AdaptDuplex</code> 的在线偏置与前端声学噪声档位绑定成三档可审计配置表，避免运维人员盲目拧参数：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（应用与声学场景 / 背景噪声估计）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">应用与声学场景</th>
+<th scope="col" style="text-align: center;">背景噪声估计 $e_t$</th>
+<th scope="col" style="text-align: center;">建议净偏置 $(\lambda_{\mathrm{turn}} - \lambda_{\mathrm{hold}})$</th>
+<th scope="col" style="text-align: left;">典型退让响应特征</th>
+<th scope="col" style="text-align: left;">主要防范的风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>高频抢拍 / 语音游戏</strong></td>
+<td style="text-align: center;">安静（<code>&lt; -45 dBFS</code>）</td>
+<td style="text-align: center;"><code>+1.2</code> 至 <code>+2.1</code></td>
+<td style="text-align: left;">极敏锐退让，极短停顿即切权</td>
+<td style="text-align: left;">略增句中犹豫误抢，须靠低噪保障</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>常规客服 / 办公助理</strong></td>
+<td style="text-align: center;">中低噪（<code>-45～-30 dBFS</code>）</td>
+<td style="text-align: center;"><code>0.0</code>（默认出厂校准）</td>
+<td style="text-align: left;">均衡附和穿越与强插急停</td>
+<td style="text-align: left;">无偏置畸变，保持原分布校准</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>地铁 / 车载 / 老人陪伴</strong></td>
+<td style="text-align: center;">高噪（<code>&gt; -30 dBFS</code>）</td>
+<td style="text-align: center;"><code>-1.5</code> 至 <code>-0.8</code></td>
+<td style="text-align: left;">稳健续播，过滤短噪声与长犹豫</td>
+<td style="text-align: left;">真实强插需持续稍长（多 <code>1～2</code> 帧）</td>
+</tr>
+</tbody>
+</table></div>
+<figure id="fig-118" class="book-figure"><a class="figure-original" href="../figures/fig118_concept_backchannel_vs_bargein.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-9 非打断性回馈词与强插抢话的声学语义分界及 AdaptDuplex 偏置调节直觉" src="../figures/fig118_concept_backchannel_vs_bargein.png" /></a><figcaption>图 20-9 非打断性回馈词与强插抢话的声学语义分界及 AdaptDuplex 偏置调节直觉</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-118">图 20-9</a> 直观展示轻声附和“嗯嗯”与真实抢话“等等”在持续时长、起音斜率与语义维度上的分离边界；<code>AdaptDuplex</code> 的对数几率偏置本质上是在推理期免重训地平移这条决策分界线。</em></p>
+<p><strong>可证伪失效边界</strong>：对数几率偏置只适合在合理区间内微调话权决策边界；如果偏置绝对值设得过于极端（例如强行施加超过 <code>±5.0</code> 的偏置），不仅会让模型在真实强插时变成“死活不闭嘴的复读机”或一遇微弱呼吸就停播，还会在共享词表架构中挤压正常语言 Token 的概率质量、破坏回复流畅度。</p>
+<h3 id="sec-20-2-5">20.2.5 <code>StepAudio 3 Realtime</code>：原生全双工实时多模态对话架构演进</h3>
+<p>放眼工业界端到端语音大模型的代际迭代，阶跃星辰（StepFun）发布的 <strong><code>StepAudio 3 Realtime</code></strong>（<code>arXiv:2609.14005</code>）代表了全栈原生实时对话模型的最新收敛方向。纵观该家族的四代技术演进——从第一代 <strong><code>Step-Audio</code></strong>（<code>arXiv:2502.11946</code>，探索双码本异频对齐与百亿级可控语音交互）、第二代 <strong><code>Step-Audio 2</code></strong>（<code>arXiv:2507.16632</code>，打通音频理解、检索增强与实时对话推理）、过渡版 <strong><code>StepAudio 2.5</code></strong>（<code>arXiv:2605.23463</code>），直至新一代 <strong><code>StepAudio 3 Realtime</code></strong>（<code>arXiv:2609.14005</code>）——可以清晰看到工业旗舰如何把过去分散在独立论文里的单项突破收敛成统一系统：</p>
+<ol>
+<li><strong>端到端双向实时音频流与低延迟发声</strong>：不再依赖厚重的外部级联 ASR 文本转写瓶颈，直接在低延迟流式音频输入与声学解码之间建立紧密对齐，使系统在听觉采集与发声输出两端均能响应细粒度的停顿、语速变化与情绪拐点；</li>
+<li><strong>原生话权与副语言协同感知</strong>：将打断检测、自然附和容忍、停顿克制与情绪韵律统一纳入全双工后训练与实时交互对齐，缓解传统端到端模型在“反应快却爱抢话”与“克制却像对讲机”之间的拉锯；</li>
+<li><strong>面向实时场景的外部工具与多模态扩展接口</strong>：在保住实时口语交互流畅度的前提下，强化端到端音频推理与外部工具/实时信息接入的衔接，向兼具低延迟与高任务完成度的全能实时助手靠拢。</li>
+</ol>
+<blockquote>
+<p><strong>严格证据边界说明</strong>：<code>StepAudio 3 Realtime</code> 属于面向生产发布的商业/技术报告级原生实时系统，其公开技术报告（<code>arXiv:2609.14005</code>）阐明了系统定位、实时交互能力与评测表现，但未向开源社区公开全部内部训练数据配比、逐层权重细节与商业推理集群超参。本书严守一手证据边界，仅记录技术报告已证实的演进方向与能力特征，不对未公开内部层数或私有训练配方作主观臆测。</p>
+</blockquote>
+<p>把本节五项前沿突破放到同一张能力拼图里回望，就能看清下一代全双工大模型的收敛路线：<code>DuplexSLA</code> 补齐了说话与外部动作的同步轨道，<code>Self-Listening</code> 用真实扬声器回放把记忆边界与残余回声一并锁死，<code>Speculative Listening</code> 抹掉了块交错架构的物理攒帧税，<code>AdaptDuplex</code> 在不重训的前提下打开了环境抗噪与性格调节的线上旋钮，而 <code>StepAudio 3 Realtime</code> 则代表工业界将这些机制向统一原生实时多模态引擎收束的工程尝试。</p>
+<figure id="fig-116" class="book-figure"><a class="figure-original" href="../figures/fig116_concept_l0_l3_duplex_levels.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-10 全双工控制面 L0 至 L3 下沉光谱与五态交互基准对照" src="../figures/fig116_concept_l0_l3_duplex_levels.png" /></a><figcaption>图 20-10 全双工控制面 L0 至 L3 下沉光谱与五态交互基准对照</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-116">图 20-10</a> 把前面剖析的冻结旁路（L1）、原生双流与时分复用（L2）以及五大前沿向潜空间共享演进（迈向 L3）放回统一控制面下沉光谱，直观呈现延迟压缩与可控性之间的结构迁移。</em></p>
+<hr />
+<h2 id="sec-20-3">20.3 实时视听全双工扩展：<code>MoshiVis</code> 的轻量视觉交叉注意力</h2>
+<p>把视野拉回第 19 章的 <code>Moshi</code> 底座：它在纯语音全双工上跑出了 <code>80 ms</code> 锁步与 <code>~200 ms</code> 级极速打断，可现实里的语音助手越来越需要“睁开眼睛”——一边看着用户手机摄像头拍到的咖啡机故障灯或厨房灶台，一边听用户提问并随时响应插话。此时马上会遇到一个极其尖锐的架构矛盾：如果像常规视觉大模型那样，把每帧画面切成 <code>256</code> 个视觉 Token 直接拼接进 <code>Moshi</code> 的 <code>12.5 Hz</code> 时间序列，只需接入几秒视频，横向 Temporal Transformer 的上下文长度就会暴增数千步，每拍前向耗时直接冲破 <strong><code>80 ms</code></strong> 物理时钟上限，整套毫秒级全双工节奏当场解体！</p>
+<p>Kyutai 提出的 <strong><code>MoshiVis</code></strong>（<em>Vision-Speech Models: Teaching Speech Models to Converse about Images</em>，<code>arXiv:2503.15633</code>）用一套极其克制的轻量外科手术化解了这场冲突：<strong>一根权重不动地冻结已训好的 <code>Moshi</code> 全双工语音主干，不在一维时间轴里强行拼接视觉 Token，而是在 Temporal Transformer 中插入轻量门控视觉交叉注意力（Gated Visual Cross-Attention）与视觉投影适配器</strong>。</p>
+<p>具体数据流清晰利落：实时图像或视频关键帧先由现成的冻结视觉编码器（如 <code>PaliGemma</code> 视觉塔）提取为紧凑视觉特征序列 $\mathbf{V}_{\mathrm{img}} \in \mathbb{R}^{N_v \times d_v}$，经轻量适配器投影对齐维度后存入只读视觉缓存。每当 <code>Moshi</code> 的 <code>80 ms</code> 时钟敲响，横向 Temporal Transformer 依然只往前推进 <strong><code>1</code> 格</strong>（时间序列长度保持每秒严格 <code>12.5</code> 步，原版全部听说动力学、抢话反应和 <code>Mimi</code> 发声习惯 <code>100%</code> 原封不动保留），仅在插入了视觉交叉注意力的层中，用当前语音隐状态 $\mathbf{h}_t$ 去查询视觉缓存，并由初始化为零的门控标量 $\tanh(\gamma_v)$ 平滑叠加残差：</p>
+<p id="eq-20-12" class="equation-anchor">$$
+\tilde{\mathbf{h}}_{t}^{(l)} = \mathbf{h}_{t}^{(l)} + \tanh\!\left(\gamma_v^{(l)}\right) \cdot \mathrm{CrossAttn}\!\Big(\mathbf{Q} = \mathbf{h}_{t}^{(l)}\mathbf{W}_Q,\; \mathbf{K} = \mathbf{V}_{\mathrm{img}}\mathbf{W}_K,\; \mathbf{V} = \mathbf{V}_{\mathrm{img}}\mathbf{W}_V\Big) \tag{20-12}
+$$</p>
+<p>其中，$\mathbf{h}_{t}^{(l)}$ 为冻结 <code>Moshi</code> 时间主干第 $l$ 层在第 $t$ 拍的隐藏态，$\mathbf{V}_{\mathrm{img}}$ 为缓存的视觉帧特征矩阵，$\mathbf{W}_Q, \mathbf{W}_K, \mathbf{W}_V$ 为轻量交叉注意力投影权重，$\gamma_v^{(l)}$ 为零初始化的可学习门控标量。为什么零初始化 $\gamma_v^{(l)} = 0$ 如此关键？因为训练第一步 $\tanh(0) = 0$，整台模型等价于未经任何扰动的原版 <code>Moshi</code>；随着视听对话微调推进，门控只向需要“看图说话”的层渐进打开，绝不破坏原本耗费数百万小时语音才练出的 <code>80 ms</code> 实时打断本能。</p>
+<p>算一笔简单的延迟与显存对比账就能看清交叉注意力的优势。假设一段实时摄像头画面以 <code>1 fps</code> 持续输入 <code>10</code> 秒，每帧产出 $N_v = 256$ 个视觉特征向量。如果直接把视觉 Token 拼接到 <code>Moshi</code> 的 <code>12.5 Hz</code> 一维主干序列里，区区 <code>10</code> 秒就会往主干硬塞进 <strong><code>2,560</code></strong> 个视觉 Token，加上 <code>125</code> 个语音拍后总序列暴增至 <code>2,685</code> 步，是纯语音长度的 <strong><code>21.5×</code></strong>——不仅挤爆滑窗，还让每拍自注意力显存搬运量暴涨二十余倍，瞬间击穿 <code>80 ms</code> 实时线。而在 <code>MoshiVis</code> 的门控交叉注意架构下，主干时间长度稳稳停在 <strong><code>125</code> 步</strong>；静态图或当前最新关键帧的视觉键值 $\mathbf{K}, \mathbf{V} \in \mathbb{R}^{256 \times d}$ 只需在画面刷新时计算一次并长驻只读缓存，每拍推理仅新增一次 <code>1 × 256</code> 的极轻量向量-矩阵乘，<strong>视觉接入几乎不增加 <code>80 ms</code> 锁步节拍的实时延迟</strong>，从而在消费级硬件上实现了“边看画面、边实时聊天、边随时被打断改问画面细节”的流畅体验。</p>
+<p><strong>可证伪失效边界</strong>：<code>MoshiVis</code> 的视觉支路以轻量适配和低频帧更新换取了毫秒级全双工零退化，因此在需要高帧率细粒度时空动作追踪（如分析 <code>15 fps</code> 快速体育动作或连续手势微变）的场景下，其视觉时空分辨率天然不如专为高帧率视频设计的原生多模态主干；同时，因为冻结沿用了原版 <code>Moshi</code> 底座，外放场景下仍需前置硬件 AEC，且复杂多跳逻辑推理受限于原版语言底座能力。</p>
+<p>把 <code>MoshiVis</code> 与第 19 章的 <code>MiniCPM-o 4.5</code> 以及本章的 <code>VITA-1.5</code> 并排对比，视听全双工的三条工程分工就彻底清晰了：若优先保住 <strong><code>80 ms</code> 级纯语音锁步手感</strong>并仅需静态图或低频关键帧看图聊天，选 <code>MoshiVis</code> 交叉注意挂载；若要在 <strong><code>16 GiB</code> 端侧设备</strong>跑通强文本智商、主动看屏幕提醒与 <code>1 fps</code> 视听一体，选 <code>MiniCPM-o 4.5</code> 时分复用；若手上已有成熟半双工视听大模型、急需免重训快速上线免唤醒交互且显存预算宽裕，则选 <code>VITA-1.5</code> 双实例热切。</p>
+<hr />
+<h2 id="sec-20-4">20.4 全双工 14 套架构全景选型矩阵与工程落地决策树</h2>
+<p>横跨第 19 章与本章，我们已经把全双工神经网络的 <strong>14 套核心代表架构</strong>（上篇 <code>7</code> 套原生并行/时分/连续双流 + 下篇 <code>7</code> 套冻结旁路/双分辨率/状态空间）全部拆解完毕。在查阅总表之前，先看清全双工领域一个被 <code>Full-Duplex-Bench</code>（<code>arXiv:2503.04721</code>, <code>2507.23159</code>）与综述研究（<code>arXiv:2606.19453</code>）共同揭示的底层现象——<strong>“实现鸿沟（Realization Gap）”</strong>：很多模型在单项切片测试里表现亮眼，一进入真实连续多轮通话，却在“反应快慢、停顿克制、回馈不断流、打断后语义连贯”四维指标间顾此失彼。</p>
+<figure id="fig-49" class="book-figure"><a class="figure-original" href="../figures/fig49_ch09_fullduplex_bench_frontier.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-11 Full-Duplex-Bench 轮次延迟、停顿克制（Pause TOR）与打断语义帕累托前沿" src="../figures/fig49_ch09_fullduplex_bench_frontier.png" /></a><figcaption>图 20-11 Full-Duplex-Bench 轮次延迟、停顿克制（Pause TOR）与打断语义帕累托前沿</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-49">图 20-11</a> 直观勾勒代表全双工架构在延迟与停顿克制帕累托前沿上的真实落点：没有哪一套架构自动在所有维度通吃，每一个数字背后都对应着本章与第 19 章拆解出的明确结构因果。</em></p>
+<p>将代表系统的 <code>Full-Duplex-Bench</code> 标志性指标与内部架构因果一一对号入座，选型逻辑立刻清晰透彻：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（代表系统 / FDB 标志性实测指标）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">代表系统</th>
+<th scope="col" style="text-align: left;">FDB 标志性实测指标</th>
+<th scope="col" style="text-align: left;">决定该指标的直接架构因果</th>
+<th scope="col" style="text-align: left;">开源商用许可分级</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>dGSLM</code></strong></td>
+<td style="text-align: left;">语义 <strong><code>0.20 / 5</code></strong>、平滑延迟 <code>352 ms</code></td>
+<td style="text-align: left;">纯 <code>50 Hz</code> HuBERT 双塔无文本对齐头，能自然接笑但无法维持长程语篇</td>
+<td style="text-align: left;"><code>[条件黄灯]</code> 研究原型</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Moshi (7B)</code></strong></td>
+<td style="text-align: left;">打断 <strong><code>1.00</code></strong>、延迟 <code>265 ms</code>，停顿 TOR <strong><code>0.99</code></strong></td>
+<td style="text-align: left;"><code>12.5 Hz</code> 无条件锁步令退让极速，但缺停顿克制与强文本知识护栏</td>
+<td style="text-align: left;"><code>[商用绿灯]</code> 代码 <code>MIT</code> / 权重 <code>CC-BY-4.0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Freeze-Omni</code></strong></td>
+<td style="text-align: left;">语义 <strong><code>3.62 / 5</code></strong>，但平滑延迟 <strong><code>953 ms</code></strong></td>
+<td style="text-align: left;">冻结 <code>Qwen2-7B</code> 零遗忘保住智商，但编码攒块加三态边车推高延迟</td>
+<td style="text-align: left;"><code>[商用绿灯]</code> <code>Apache-2.0</code> 友好</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>PersonaPlex-v1</code></strong></td>
+<td style="text-align: left;">延迟 <strong><code>170 ms</code></strong>、停顿 <code>0.36</code>、语义 <strong><code>4.29 / 5</code></strong></td>
+<td style="text-align: left;">继承 <code>Moshi</code> 锁步底座，借混合提示 + KV Pinning + Fisher 真人通话校准</td>
+<td style="text-align: left;"><code>[条件黄灯]</code> <code>MIT</code> + NVIDIA 开放许可（附 <code>Mimi</code> 署名）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>MiniCPM-o 4.5</code></strong></td>
+<td style="text-align: left;">视听一体、<code>16 GiB</code> 端侧、延迟 <code>~300–500 ms</code></td>
+<td style="text-align: left;"><code>1 Hz</code> TDM 保住 <code>Qwen3-8B</code> 智商，子片 <code>&lt;\|interrupt\|&gt;</code> 打破整秒滞后</td>
+<td style="text-align: left;"><code>[商用绿灯]</code> <strong><code>Apache-2.0</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>Fun-Audio-Chat</code></strong></td>
+<td style="text-align: left;"><code>5→25 Hz</code> 省 <code>~50%</code> 算力、强工具与副语言</td>
+<td style="text-align: left;">DRSR 压低主干帧率、<code>28L</code> CRQ 精修出口、Core-Cocktail 防遗忘</td>
+<td style="text-align: left;"><code>[商用绿灯]</code> <strong><code>Apache-2.0</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>VoiceChat (11B)</code></strong></td>
+<td style="text-align: left;">停顿 <strong><code>0.15</code></strong>、BC 恢复 <strong><code>93%</code></strong>、语义 <strong><code>4.33 / 5</code></strong></td>
+<td style="text-align: left;">主音频垫话 + 独立并行工具轨解耦思考与发声，协同令延迟升至 <code>448 ms</code></td>
+<td style="text-align: left;"><code>[条件黄灯]</code> <code>OpenMDW v1.1</code> 商用前须法务复核</td>
+</tr>
+</tbody>
+</table></div>
+<p>下面先用一张严格 <code>7</code> 列的全景选型矩阵完成 14 套基础架构的唯一总览收口，再给出面向真实项目拍板的 <strong>5 步工程落地决策树</strong>。</p>
+<h3 id="sec-20-4-1">20.4.1 全双工 14 套核心架构全景选型矩阵（唯一总览）</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（序号与架构 / 所属技术路线）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">序号与架构</th>
+<th scope="col" style="text-align: left;">所属技术路线</th>
+<th scope="col" style="text-align: left;">底座与核心节拍</th>
+<th scope="col" style="text-align: left;">输入 / 输出流与话权机制</th>
+<th scope="col" style="text-align: center;">文本智商保真</th>
+<th scope="col" style="text-align: left;">许可与部署门槛</th>
+<th scope="col" style="text-align: left;">核心选型定位与失效边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>01 · <code>Moshi</code></strong></td>
+<td style="text-align: left;">原生并行双流</td>
+<td style="text-align: left;"><code>Helium 7B</code> / <code>80 ms</code></td>
+<td style="text-align: left;">17 路正交叠加 + Depth + <code>Mimi</code>；独白切 <code>&lt;PAD&gt;</code> 退让</td>
+<td style="text-align: center;">偏低（强耦合语音税）</td>
+<td style="text-align: left;">代码 <code>MIT</code> / 权重 <code>CC-BY-4.0</code>；单卡中偏高</td>
+<td style="text-align: left;">纯语音极速锁步标杆（<code>~200 ms</code>）；停顿抢话高、音色焊死</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>02 · <code>PersonaPlex-7B</code></strong></td>
+<td style="text-align: left;">原生并行双流</td>
+<td style="text-align: left;"><code>Moshi 7B</code> / <code>80 ms</code></td>
+<td style="text-align: left;">声纹+角色混合提示 + <code>440 Hz</code> 哨兵 + KV Pinning</td>
+<td style="text-align: center;">高（FDB 语义 <code>4.29/5</code>）</td>
+<td style="text-align: left;"><code>MIT</code> + NVIDIA 开放模型许可（含 <code>Mimi</code> 署名）</td>
+<td style="text-align: left;">零样本人设与音色电话客服首选（<code>v1</code> <code>170 ms</code>）；超窗事实须外存</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>03 · <code>dGSLM</code></strong></td>
+<td style="text-align: left;">原生并行双流</td>
+<td style="text-align: left;">双塔 <code>6+6L</code> / <code>20 ms</code></td>
+<td style="text-align: left;">无文本 <code>50 Hz</code> HuBERT + 顶 4 层跨通道交叉注意</td>
+<td style="text-align: center;">极低（语义 <code>0.20/5</code>）</td>
+<td style="text-align: left;">研究开源；算力极低</td>
+<td style="text-align: left;">声学对话韵律研究鼻祖；无文本对齐头，不可用于知识型业务</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>04 · <code>MiniCPM-o 4.5</code></strong></td>
+<td style="text-align: left;">时分复用 TDM</td>
+<td style="text-align: left;"><code>Qwen3-8B</code>（<code>9B</code>） / <code>1 Hz</code> + <code>10 Hz</code></td>
+<td style="text-align: left;">每秒 <code>64</code> 视+<code>10</code> 音 <code>&lt;unit&gt;</code> + <code>listen_prob_scale</code> + 秒内急停</td>
+<td style="text-align: center;">高（完整保留主干）</td>
+<td style="text-align: left;"><strong><code>Apache-2.0</code></strong>；<code>16 GiB</code> 端侧可运行</td>
+<td style="text-align: left;">端侧视听一体与主动提醒首选；密集叠音弱于 <code>80 ms</code> 原生双流</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>05 · <code>OmniFlatten</code></strong></td>
+<td style="text-align: left;">单流微块展平</td>
+<td style="text-align: left;"><code>Qwen2-0.5B</code> / 固定微块</td>
+<td style="text-align: left;">单流循环用户块 + <code>Text 2 : Speech 10</code> + 脱拐课程</td>
+<td style="text-align: center;">受限于 <code>0.5B</code> 体量</td>
+<td style="text-align: left;">研究开源；单卡极轻</td>
+<td style="text-align: left;">小参数单流展平教学范本；复杂问答与强噪抗干扰受限于体量</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>06 · <code>SyncLLM</code></strong></td>
+<td style="text-align: left;">单流墙钟同步</td>
+<td style="text-align: left;"><code>Llama-3-8B</code> / <code>160–240 ms</code></td>
+<td style="text-align: left;">硬插 <code>[S0]/[S1]</code> 墙钟 + 去重 HuBERT + $L_a$ 前瞻存粮</td>
+<td style="text-align: center;">中高（继承 <code>8B</code>）</td>
+<td style="text-align: left;">论文开源；训练需百卡级</td>
+<td style="text-align: left;">跨洋弱网抗高 RTT 抖动范本；每增 1 块存粮增加 <code>200 ms</code> 打断滞后</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>07 · <code>SALMONN-omni</code></strong></td>
+<td style="text-align: left;">无编解码连续流</td>
+<td style="text-align: left;"><code>Llama-3-8B</code> + <code>32L</code> Mamba / <code>25 Hz</code></td>
+<td style="text-align: left;">因果 Mamba 直出连续特征 + <code>thinking</code> 潜态与 <code>&lt;shift&gt;</code></td>
+<td style="text-align: center;">中高（经 DPO 对齐）</td>
+<td style="text-align: left;">学术开源；中等算力</td>
+<td style="text-align: left;">免输入 Codec 信息损耗且具隐空间抗回声；强混响仍须硬件 AEC</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>08 · <code>Freeze-Omni</code></strong></td>
+<td style="text-align: left;">冻结旁路</td>
+<td style="text-align: left;">冻结 <code>Qwen2-7B</code> / <code>12.5 Hz</code></td>
+<td style="text-align: left;"><code>350M</code> 流式编码 + 三态头 + Buffer A/B 翻转 + TiCodec</td>
+<td style="text-align: center;"><strong>零退化</strong>（语义 <code>3.62/5</code>）</td>
+<td style="text-align: left;"><code>Apache-2.0</code> 友好；<strong>8 卡即可复现</strong></td>
+<td style="text-align: left;">零文本遗忘低成本改造首选；平滑延迟慢（<code>953 ms</code>），缺自然附和</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>09 · <code>VITA-1.5</code></strong></td>
+<td style="text-align: left;">双实例热切</td>
+<td style="text-align: left;">视听 <code>7B</code> 双实例 <code>A ∥ B</code></td>
+<td style="text-align: left;">免唤醒 <code>&lt;1&gt;/&lt;2&gt;</code> 状态词 + 双实例角色热切换</td>
+<td style="text-align: center;">高（近零改动）</td>
+<td style="text-align: left;">开源权重；运行时 <strong><code>2×</code> KV/显存</strong></td>
+<td style="text-align: left;">免唤醒视听双工快改方案；显存翻倍且切换耗时约 <code>~1.0–1.5 s</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>10 · <code>FlexDuo</code></strong></td>
+<td style="text-align: left;">外置滤噪网关</td>
+<td style="text-align: left;">任意半双工 LLM / <code>120 ms</code></td>
+<td style="text-align: left;">外置 <code>Idle / Listen / Speak</code> 滑窗屏蔽无效杂音</td>
+<td style="text-align: center;"><strong>零退化</strong>（不碰主干）</td>
+<td style="text-align: left;">轻量化可插拔；极低额外开销</td>
+<td style="text-align: left;">为任意既有 LLM 快速降 <code>23%–24.9%</code> 误打断；缺深层语用联动</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>11 · <code>LSLM</code></strong></td>
+<td style="text-align: left;">中层通道融合</td>
+<td style="text-align: left;">自回归说 + 流式 SSL 听</td>
+<td style="text-align: left;">中层残差注入连续听觉流 + <code>&lt;IRQ&gt;</code> 显式停播令牌</td>
+<td style="text-align: center;">中等（需微调顶层）</td>
+<td style="text-align: left;">学术原型；中等算力</td>
+<td style="text-align: left;">揭示早/中/晚层融合最优律；需改主干层，不能直接套壳闭源底座</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>12 · <code>Fun-Audio-Chat</code></strong></td>
+<td style="text-align: left;">双分辨率 DRSR</td>
+<td style="text-align: left;"><code>Qwen3-8B</code>（<code>30B-A3B</code>） / <code>5→25 Hz</code></td>
+<td style="text-align: left;"><code>5 Hz</code> 低帧率入主干省 <code>~50%</code> 算力 + <code>28L</code> CRQ 精修</td>
+<td style="text-align: center;">高（Core-Cocktail 合并）</td>
+<td style="text-align: left;"><strong><code>Apache-2.0</code></strong>；注意覆写 <code>use_cache=True</code></td>
+<td style="text-align: left;">高性价比商用长上下文与原生 XML 工具对话；<code>200 ms</code> 帧为极速地板</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>13 · <code>Mini-Omni2</code></strong></td>
+<td style="text-align: left;">轻量并行多流</td>
+<td style="text-align: left;"><code>Qwen2-0.5B</code> / 并行延迟头</td>
+<td style="text-align: left;">7 路 SNAC 并行音频流 + 视觉接入 + 中断状态检测</td>
+<td style="text-align: center;">受限于 <code>0.5B</code> 体量</td>
+<td style="text-align: left;">开源轻量；消费级单卡可跑</td>
+<td style="text-align: left;">端侧极轻量多模态快速原型；不适合高容错商业热线与嘈杂环境</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>14 · <code>DuplexMamba</code> / 混合 SSM</strong></td>
+<td style="text-align: left;">状态空间 / 混合线性</td>
+<td style="text-align: left;"><code>ConMamba</code> + SSM / <code>3:1</code> DeltaNet</td>
+<td style="text-align: left;">$O(1)$ 常数循环状态 + <code>500 ms</code> 环形快照（<code>96 MiB/路</code>）</td>
+<td style="text-align: center;">中高（<code>3:1</code> 混插保召回）</td>
+<td style="text-align: left;">架构开源；需引擎级快照回滚支持</td>
+<td style="text-align: left;"><code>32–64</code> 路小时级高并发显存破壁首选；纯 SSM 远距字面检索偏弱</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>五大前沿增强件与视听扩展选配速查</strong>：上述 14 套底座在实际系统设计中可进一步叠加本章 §20.2–§20.3 的增强机制——需要<strong>工具查库零冷场</strong>优先借鉴 <strong><code>DuplexSLA</code></strong> 三通道同步；需要<strong>根治打断后幻影记忆与残余回声</strong>优先叠加 <strong><code>Self-Listening</code></strong> 回放因果回注；<strong>低并发块交错要砍块等待税</strong>可启用 <strong><code>Speculative Listening</code></strong>；<strong>跨场景动态切换抢话与抗噪性格</strong>必配 <strong><code>AdaptDuplex</code></strong> 对数几率偏置；追求<strong>纯语音双流扩展实时看图</strong>采用 <strong><code>MoshiVis</code></strong> 门控视觉交叉注意；若评估<strong>商业全栈原生标杆</strong>则对标 <strong><code>StepAudio 3 Realtime</code></strong> 与第 21 章的云端实时接口。</p>
+</blockquote>
+<figure id="fig-46" class="book-figure"><a class="figure-original" href="../figures/fig46_ch09_duplex_fsm_timeline.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 20-12 全双工五态状态机时间轴与工程落地选型动态检验基准" src="../figures/fig46_ch09_duplex_fsm_timeline.png" /></a><figcaption>图 20-12 全双工五态状态机时间轴与工程落地选型动态检验基准</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-46">图 20-12</a> 以同一条句中犹豫、轻声附和与强插退让的真实通话时间轴作为工程选型终审标尺，辅助读者在进入下方五步决策树前将静态参数映射回动态通话体验。</em></p>
+<h3 id="sec-20-4-2">20.4.2 工程落地五步决策树与量化选型权重</h3>
+<p>面对真实项目立项，不要被论文单点刷榜数字牵着鼻子走。建议按以下 <strong>5 步决策树</strong>逐一筛掉不合适的路线，并用一套透明的多目标评分函数做最终拍板：</p>
+<ol>
+<li><strong>第一步 · 先问“要不要高确定性查库、写事务与严格合规护栏？”</strong><ul>
+<li>若核心业务是金融转账、机票改签、复杂企业工单，且要求 <code>100%</code> 文本智商零退化、可观测日志与精准词级截断：首选 <strong>现代流式级联 / 冻结旁路</strong>（<code>FlexDuo</code> 滤噪或第 21 章的 <code>LiveKit / Pipecat</code> 级联编排，配合 <code>Fun-Audio-Chat</code> 级低帧率强工具主干）；</li>
+<li>若核心诉求是拟人陪伴、高频情感接拍、亚 <code>200 ms</code> 极速抢话与自然叠音：进入第二步。</li>
+</ul>
+</li>
+<li><strong>第二步 · 再问“是否需要实时看摄像头或看屏幕画面？”</strong><ul>
+<li>若需在 <code>16 GiB</code> 消费端侧边看屏幕边主动开口提醒：首选 <strong><code>MiniCPM-o 4.5</code></strong>（<code>1 Hz</code> TDM + <code>Apache-2.0</code>）；</li>
+<li>若已有纯语音 <code>80 ms</code> 锁步底座且仅需低频关键帧看图聊天：选择 <strong><code>MoshiVis</code></strong> 冻结主干加轻量视觉交叉注意，保住毫秒级打断手感。</li>
+</ul>
+</li>
+<li><strong>第三步 · 评估“是否需要零样本切换角色人设与克隆音色？”</strong><ul>
+<li>若需针对不同租户在线切换定制音色与业务角色，同时守住 <code>&lt; 200 ms</code> 平滑接管与高语义连贯：首选 <strong><code>PersonaPlex-7B</code> (<code>v1</code>)</strong>（上线前务必配齐 <code>440 Hz</code> Prefill 哨兵、永久 KV Pinning 与外部订单事实存储）。</li>
+</ul>
+</li>
+<li><strong>第四步 · 核查“公网条件与单卡长通话并发压力”</strong>：<ul>
+<li>若用户分布在跨洋高抖动弱网（<code>RTT &gt; 350 ms</code>）：借鉴 <strong><code>SyncLLM</code></strong> 的墙钟同步与前瞻缓冲动态调节（或 WebRTC NetEQ 抗抖）；</li>
+<li>若单卡需承载 <code>32</code> 路以上 <code>30～60</code> 分钟长通话：主干选型必须优先考虑 <strong><code>Fun-Audio-Chat</code> 的 <code>5 Hz</code> 低帧率压缩</strong>或 <strong><code>3:1</code> Gated DeltaNet / SSM 混合线性主干配合 <code>500 ms</code> 环形快照</strong>，避免全注意力高频 KV 直接击穿显存。</li>
+</ul>
+</li>
+<li><strong>第五步 · 最后叠加“免重训运行期调优件”</strong>：<ul>
+<li>无论敲定哪款底座，线上都应默认配备前端硬件 AEC、实播 <code>played_ms</code> 截断（或 <code>Self-Listening</code> 实播回注）以及 <code>AdaptDuplex</code> 式的环境噪声自适应偏置，保证实验室里的演示效果能在真实外放和地铁噪声里稳健存活。</li>
+</ul>
+</li>
+</ol>
+<p>在多方案并行立项评审时，可将每套候选架构 $m$ 在五大硬指标上的实测归一化得分加权汇总为综合工程适配分：</p>
+<p id="eq-20-13" class="equation-anchor">$$
+J(m) = w_L\,\tilde{s}_{\mathrm{lat}}(m) + w_Q\,\tilde{s}_{\mathrm{sem}}(m) + w_B\,\tilde{s}_{\mathrm{barge}}(m) + w_M\,\tilde{s}_{\mathrm{mem}}(m) + w_T\,\tilde{s}_{\mathrm{tool}}(m), \qquad \sum w_i = 1 \tag{20-13}
+$$</p>
+<p>其中，$\tilde{s}_{\mathrm{lat}}, \tilde{s}_{\mathrm{sem}}, \tilde{s}_{\mathrm{barge}}, \tilde{s}_{\mathrm{mem}}, \tilde{s}_{\mathrm{tool}} \in [0, 1]$ 分别为候选架构 $m$ 在端到端轮次延迟、打断后语义连贯度、附和穿越与强插退让稳健性、长通话并发显存效率及异步工具协同五项指标上的归一化实测分，$w_i \ge 0$ 为对应业务场景的权重向量。例如情感陪伴电话可把权重向 $(w_L, w_B) = (0.35, 0.30)$ 倾斜，直接锁定 <code>PersonaPlex-7B</code> 或原生实时旗舰；而高并发企业客服热线把权重向 $(w_Q, w_T, w_M) = (0.30, 0.30, 0.20)$ 倾斜，结果自然指向冻结旁路、双分辨率强工具主干或流式级联编排。</p>
+<h3 id="sec-20-4-3">20.4.3 本章核心思考题（完整题解与数值断言归口独立习题卷）</h3>
+<ol>
+<li>
+<p><a id="q-e20-01"></a><strong>【配置排障与显存账】</strong> 某团队部署 <a href="../assets/configs/specimens/17_fun_audio_chat_8b_config.json"><code>17_fun_audio_chat_8b_config.json</code></a> 对应的 <code>8B</code> 模型时，发现两条异常：第一，每多说几句解码就越来越慢；第二，他们按 <code>25 Hz</code> 估算了一小时纯音频主干 KV Cache，发现实测显存只有估算值的五分之一。请分别用标本 <code>#17</code> 的真实字段解释这两条现象。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>点击展开 1 行思路提示</summary>
+<p>第一条源自标本中残留的 <code>use_cache: false</code> 导致每步重算前文；第二条源自 <code>audio_config.group_size: 5</code> 将主干帧率从 <code>25 Hz</code> 压缩至 <code>5 Hz</code>（式 20-5）。</p>
+</details></p>
+</li>
+<li>
+<p><a id="q-e20-02"></a><strong>【线性状态回滚显存计算】</strong> 一座 <code>3:1</code> 混合线性全双工主干包含 <code>24</code> 层 Gated DeltaNet 线性层，每层 $H = 8$ 头、状态维度 $d_k = d_v = 128$，采用 BF16 存储。若要求支持最近 <code>4.0 s</code> 内任意时刻 <code>&lt; 15 ms</code> 打断回滚，快照周期设为 <code>500 ms</code>，请计算单路会话与 <code>32</code> 路并发总共需要多少快照显存？
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>点击展开 1 行思路提示</summary>
+<p>共需 $K_{\mathrm{snap}} = 4.0 / 0.5 = 8$ 份快照，代入<a class="eq-ref" href="#eq-20-7">式 (20-7)</a> 得单份 <code>6.00 MiB</code>，每路 <code>48.00 MiB</code>，32 路合计 <code>1.50 GiB</code>。</p>
+</details></p>
+</li>
+<li>
+<p><a id="q-e20-03"></a><strong>【免重训偏置口算】</strong> 某全双工模型在 <code>AdaptDuplex</code> 模式下原始“退让 − 保持”Logit 差值为 <code>0.00</code>（退让概率 <code>50%</code>）。进入嘈杂地铁站后，为防止背景广播误打断，系统施加了净保持偏置使分差变为 <code>-1.10</code>。估算此时模型的退让概率降到了大约多少（提示：$e^{1.10} \approx 3.0$）？
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>点击展开 1 行思路提示</summary>
+<p>退让概率 $\sigma(-1.10) = 1 / (1 + e^{1.10}) \approx 1 / (1 + 3.0) = 0.25$，即无需重训便将误退让敏感度压半。</p>
+</details></p>
+</li>
+<li>
+<p><a id="q-e20-04"></a><strong>【视听架构选型】</strong> 为什么 <code>MoshiVis</code> 不把实时视频帧直接拼接到 <code>Moshi</code> 的 <code>12.5 Hz</code> 一维序列里，而是坚持冻结主干并插入零初始化门控交叉注意力？在什么具体视觉任务下，你会放弃 <code>MoshiVis</code> 转而选用 <code>MiniCPM-o 4.5</code> 或原生高帧率视听主干？
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>点击展开 1 行思路提示</summary>
+<p>一维拼接会拖垮 <code>80 ms</code> 锁步周期并冲毁原有语音动力学；当任务需要高文本智商、复杂屏幕阅读或细粒度连续手势追踪时应转向 <code>MiniCPM-o 4.5</code> 或高帧率原生视听架构。</p>
+</details></p>
+</li>
+</ol>
+<blockquote>
+<p><strong>跨章接力棒——递交<a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></strong>：① 至此，第 19 章与本章已经完整拆透了全双工领域 14 套神经架构、5 大原生前沿突破与视听扩展，看清了“边听边说、自然退让”的神经网络全貌；② 可一旦把这套语音大脑接进真实的航空公司订票库、支付网关与企业电话网，调接口冷场两秒、第 <code>350 ms</code> 口头反悔资损、打断后上下文事务错乱与多轮账单按二次方暴涨四重工程难题会立刻浮现；③ 下一章将把双轨分流、异步 MCP 工具调用、<code>500 ms</code> 延迟提交宽限窗加 SAGA 补偿、统一 <code>played_ms</code> 截断回滚与六项每分钟成本模型一次打通。</p>
+</blockquote>
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li><strong>冻结旁路、双实例、外置滤噪与中层融合</strong>：Ma et al. (2024), <em>Language Model Can Listen While Speaking (LSLM)</em> (<code>arXiv:2408.02622</code>); Fu et al. (2024/2025), <em>VITA &amp; VITA-1.5</em> (<code>arXiv:2408.05211</code>, <code>arXiv:2501.01957</code>); Xie &amp; Wu (2024), <em>Mini-Omni &amp; Mini-Omni2</em> (<code>arXiv:2408.16725</code>, <code>arXiv:2410.11190</code>); Wang et al. (2024), <em>Freeze-Omni</em> (<code>arXiv:2411.00774</code>); Liao et al. (2025), <em>FlexDuo</em> (<code>arXiv:2502.13472</code>).</li>
+<li><strong>双分辨率、状态空间与混合线性架构</strong>：Yang et al. (2024), <em>Gated Delta Networks: Improving Mamba2 with Delta Rule</em> (<code>arXiv:2412.06464</code>); <em>DuplexMamba: Enhancing Real-time Speech Conversations with Duplex and Streaming Capabilities</em> (<code>arXiv:2502.11123</code>); Tongyi Fun Team (2025), <em>Fun-Audio-Chat Technical Report</em> (<code>arXiv:2512.20156</code>).</li>
+<li><strong>五大原生前沿突破与实时视听扩展</strong>：Défossez et al. / Kyutai (2025), <em>Vision-Speech Models: Teaching Speech Models to Converse about Images (MoshiVis)</em> (<code>arXiv:2503.15633</code>); Zhang et al. (2026), <em>DuplexSLA: A Full-Duplex Spoken Language Model with Synchronized Speech, Language, and Action</em> (<code>arXiv:2605.20755</code>); Zhou et al. (2026), <em>What Did I Just Say? Self-Listening for Full-Duplex Speech Models</em> (<code>arXiv:2609.05592</code>); StepFun Audio Team (2026), <em>StepAudio 3 Realtime Technical Report</em> (<code>arXiv:2609.14005</code>; earlier series <code>arXiv:2502.11946</code>, <code>arXiv:2507.16632</code>, <code>arXiv:2605.23463</code>); Zhou et al. (2026), <em>AdaptDuplex: From Static to Adaptive Full-Duplex Spoken Dialogue</em> (<code>arXiv:2609.29217</code>); <em>Decode Before You Hear: Speculative Listening for Chunk-Interleaved Full-Duplex Speech Language Models</em> (<code>arXiv:2611.06982</code>).</li>
+<li><strong>全双工评测与语音税基准</strong>：Chen et al. (2024), <em>VoiceBench</em> (<code>arXiv:2410.17196</code>); Li et al. (2025), <em>Mind the Gap!</em> (<code>arXiv:2502.15919</code>); Lin et al. (2025–2026), <em>Full-Duplex-Bench</em> (<code>arXiv:2503.04721</code>, <code>arXiv:2507.23159</code>, <code>arXiv:2510.07838</code>, <code>arXiv:2604.04847</code>); Lu et al. (2026), <em>A Survey of Full-Duplex Spoken Dialogue Systems</em> (<code>arXiv:2606.19453</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="19_full-duplex-parallel-tdm-continuous.html">← 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a><a href="21_voice-agents-frameworks-edge-cases.html">第 21 章 · 实时语音智能体架构、生产边界与系统选型 →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>cc703185b466</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

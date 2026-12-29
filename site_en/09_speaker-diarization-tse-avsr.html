@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html" class="active">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-symbols">Core Chapter Symbols</a></li>
+<li><a href="#sec-9-1">9.1 Speaker Embeddings, AAM-Softmax, and Access-Control Threshold Calibration</a></li>
+<li><a href="#sec-9-1-1">9.1.1 From x-vector and ECAPA-TDNN to ReDimNet / ReDimNet2</a></li>
+<li><a href="#sec-9-1-2">9.1.2 AAM-Softmax (ArcFace) Hypersphere Margin and Train/Inference Decoupling</a></li>
+<li><a href="#sec-9-1-3">9.1.3 AS-Norm Score Normalization, the EER Trap, and minDCF / actDCF Calibration</a></li>
+<li><a href="#sec-9-2">9.2 Speaker Diarization: Powerset, DiariZen, Sortformer, and cpWER / DER</a></li>
+<li><a href="#sec-9-2-1">9.2.1 Overlap Floors in Classic Clustering and 7-Class Powerset Encoding</a></li>
+<li><a href="#sec-9-2-2">9.2.2 DiariZen Four-Step Loop: WavLM s80 Pruning, Pure Embeddings, and VBx Clustering</a></li>
+<li><a href="#sec-9-2-3">9.2.3 Streaming Sortformer: Arrival Order and $O(1)$-Memory AOSC Cache Eviction</a></li>
+<li><a href="#sec-9-2-4">9.2.4 Multi-Talker Evaluation Triad: cpWER, tcpWER, and Exact Three-Way DER</a></li>
+<li><a href="#sec-9-3">9.3 Cocktail-Party Speech Separation and Target-Speaker Extraction</a></li>
+<li><a href="#sec-9-3-1">9.3.1 Blind Source Separation Benchmarks: MossFormer2 and TF-GridNet</a></li>
+<li><a href="#sec-9-3-2">9.3.2 Audio-Only Personalized Enhancement (PSE): FiLM, Block-Causal KV, and Silence-Aware Loss</a></li>
+<li><a href="#sec-9-3-3">9.3.3 Zero-Enrollment Visually Guided AV-TSE: 25 fps Clock Grid and Four-State Closed-Lip Gating</a></li>
+<li><a href="#sec-9-4">9.4 Audio-Visual Lip-Reading Fusion (AVSR) for Severe Noise</a></li>
+<li><a href="#sec-9-4-1">9.4.1 Viseme Homophene Ceiling and 25 fps Lip-ROI Diagnostic Specimens</a></li>
+<li><a href="#sec-9-4-2">9.4.2 Four Generations of AVSR Unpacked: AV-HuBERT to MMS-LLaMA</a></li>
+<li><a href="#sec-9-5">9.5 Engineering Selection Decision Tree, Interactive Practice, and Exercises</a></li>
+<li><a href="#sec-9-5-1">9.5.1 Engineering Selection Decision Tree Across Four Core Scenarios</a></li>
+<li><a href="#sec-9-5-2">9.5.2 Master Summary of Falsifiable Failure Boundaries</a></li>
+<li><a href="#sec-9-5-3">9.5.3 Interactive Micro-Simulator and 10-Second Auditory Micro-Toy</a></li>
+<li><a href="#sec-9-5-4">9.5.4 Core Practice Exercises (E09-01 to E09-08)</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/09_speaker-diarization-tse-avsr.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</span>
+      <span class="lang-pill">
+        <a href="../site/09_speaker-diarization-tse-avsr.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</h1>
+<blockquote>
+<p><strong>Vol.1 Capstone and Reading Pace</strong>: This chapter closes <em>Vol.1 · Acoustic Foundations, Front-End Gating, Self-Supervised Representations, ASR, and Multi-Speaker Processing</em>. It serves as the primary reference for <strong>speaker verification and diarization (§9.1–§9.2)</strong>, <strong>cocktail-party separation and target-speaker extraction (§9.3)</strong>, and <strong>audio-visual noise-robust lip-reading (§9.4)</strong>. Plan <strong>50–65 minutes</strong> for a full read; engineers fluent in end-to-end ASR can focus on four core derivations—access-control cost calibration, arrival-order cache eviction, silence-aware negative loss, and zero-initialized gated cross-attention.</p>
+<ul>
+<li><strong>Kernels and Interactive Entry</strong>: Two zero-GPU pure-NumPy kernels anchor the math—<a href="../codes/kernels/g16_speaker_aam_asnorm_eer.py"><code>codes/kernels/g16_speaker_aam_asnorm_eer.py</code></a> (AAM-Softmax, AS-Norm, EER, and minDCF sweep) and <a href="../codes/kernels/g17_powerset_diar_cpwer_der.py"><code>codes/kernels/g17_powerset_diar_cpwer_der.py</code></a> (7-class Powerset decoding, Hungarian <code>cpWER / tcpWER</code>, and <code>DER</code> three-way decomposition)—paired with <code>toy11</code> artifact listening and <a href="../assets/readme/lab/sim16_av_lipsync_estop.html?embed=1&amp;tab=sync&amp;lang=en&lang=en">Sim-16 AV Sync Micro-Simulator</a>.</li>
+</ul>
+</blockquote>
+<p>Transcribing a quiet solo speaker is only the first gate of auditory perception. Real conference rooms juggle four overlapping voices, call-center headsets pick up nearby chatter, and in-vehicle microphones sit inside <code>0 dB</code> road noise and babble. Under those conditions, single-stream ASR attributes an interrupter's numbers to the host or turns background TV dialogue into voice commands while the user's mouth stays shut. Holding perception steady in complex acoustic scenes requires clearing three hurdles: answering <strong>"who is speaking"</strong> (verification and diarization), <strong>"extracting only the target voice"</strong> (separation, voiceprint PSE, and lip-guided AV-TSE), and reading <strong>"what the lips are saying"</strong> when audio spectra collapse (AVSR).</p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Full Protocols and Red Lines in Vol.5 Evaluation Chapter)</strong></p>
+<ul>
+<li><strong>Speaker Verification</strong>: <code>EER</code> ($\downarrow$) marks where false-accept and miss rates match. <code>minDCF</code> ($\downarrow$) and <code>actDCF</code> ($\downarrow$, using a threshold frozen on an independent dev set) apply asymmetric costs under target prior $P_{\mathrm{tgt}}$; never substitute <code>EER</code> for <code>actDCF</code> in access control.</li>
+<li><strong>Diarization and Multi-Talker ASR</strong>: <code>DER</code> ($\downarrow$) sums missed speech, false alarms, and speaker confusion divided by total active speaker time. <code>cpWER</code> ($\downarrow$) ignores timestamps, while <code>tcpWER</code> ($\downarrow$) forbids alignment outside tolerance window $\Delta$ to catch cross-time hallucinations.</li>
+<li><strong>Separation and AVSR</strong>: <code>SI-SDR</code> ($\uparrow$) measures scale-invariant target-to-error energy ratio in <code>dB</code>. Non-target rejection must separately verify residual suppression (<code>dB</code>) during target silence plus downstream ASR false wake-ups; AVSR must report WER deltas across <code>MUSAN</code> Babble <code>-5 / 0 / +5 dB</code>.</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-symbols">Core Chapter Symbols</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\hat{\mathbf{e}}_i,\ \hat{\mathbf{w}}_j,\ \theta_{i,j},\ s,\ m$</td>
+<td>Unit speaker embedding, class prototype, hypersphere angle, scale radius, and additive angular margin</td>
+<td>§9.1.2</td>
+</tr>
+<tr>
+<td>$s_{\mathrm{AS}}(e,t),\ P_{\mathrm{miss}},\ P_{\mathrm{fa}},\ \mathrm{DCF}_{\mathrm{norm}}$</td>
+<td>Symmetric AS-Norm score, miss rate, false-accept rate, and normalized detection cost</td>
+<td>§9.1.3</td>
+</tr>
+<tr>
+<td>$\mathbf{M}_{\mathrm{pow}},\ \hat{\mathbf{y}}_t^{\mathrm{hard}},\ \hat{\mathbf{y}}_t^{\mathrm{soft}}$</td>
+<td>Powerset binary map, hard speaker-activity vector, and soft marginal probabilities</td>
+<td>§9.2.1</td>
+</tr>
+<tr>
+<td>$u_t(s),\ m_s,\ \mathrm{DER},\ \mathrm{cpWER},\ \mathrm{tcpWER}$</td>
+<td>AOSC single-speaker purity score, cache quota, and core multi-talker metrics</td>
+<td>§9.2.3</td>
+</tr>
+<tr>
+<td>$\boldsymbol{\gamma},\ \boldsymbol{\beta},\ \mathcal{L}_{\mathrm{sil}},\ g_{\mathrm{gate}}$</td>
+<td>FiLM affine scale/shift, silence-aware negative loss, and smooth closed-lip gate gain</td>
+<td>§9.3.2</td>
+</tr>
+<tr>
+<td>$\alpha_g,\ \tanh(\alpha_g),\ p_{\mathrm{vis}},\ \Delta\mathrm{SNR}_{\mathrm{eff}}$</td>
+<td>Zero-init gate scalar, gate weight, viseme error floor, and effective SNR gain</td>
+<td>§9.4.1</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-9-1">9.1 Speaker Embeddings, AAM-Softmax, and Access-Control Threshold Calibration</h2>
+<p>Speaker verification asks whether an enrolled recording $e$ and a live test clip $t$ come from the same person. Unlike speech recognition, a speaker encoder must erase words, speaking rate, and emotion while compressing vocal-tract geometry and phonation habits into a compact fixed-length vector.</p>
+<h3 id="sec-9-1-1">9.1.1 From <code>x-vector</code> and <code>ECAPA-TDNN</code> to <code>ReDimNet / ReDimNet2</code></h3>
+<p>Classic <strong><code>x-vector</code></strong> established the three-stage recipe of frame-level TDNN layers, mean-and-standard-deviation statistics pooling, and utterance-level embeddings. However, standard 1D convolutions scramble local frequency structure early, and uniform pooling blends silence frames with voiced vowels. <strong><code>ECAPA-TDNN</code></strong> (<code>arXiv:2005.07143</code>) solved both flaws with <code>SE-Res2Block</code> multi-scale receptive fields, multi-layer feature aggregation (MFA), and <strong>channel-dependent attentive statistics pooling</strong>—letting low-frequency channels attend to steady formants while high-frequency channels focus on speaker-specific fricatives—forming a lasting baseline inside <code>WeSpeaker</code> (<code>arXiv:2210.17016</code>).</p>
+<p>Pure 1D networks aggregate long temporal context well yet lose frequency topology, whereas pure 2D CNNs capture formant textures well yet struggle across long spans. <strong><code>ReDimNet</code></strong> (Yakovlev et al., Interspeech 2024, <code>IDRnD/ReDimNet</code>) and its variable-length successor <strong><code>ReDimNet2</code></strong> (<code>arXiv:2603.11841</code>, MIT, <code>0.287%</code> EER on VoxCeleb1-O) unite both strengths by <strong>alternately reshaping features between 2D time-frequency maps and 1D temporal streams</strong>. Across domain shifts from broadcast interviews (<code>VoxCeleb</code>, <code>arXiv:1706.08612</code>) to singing, podcasts, and diverse Mandarin genres (<code>CN-Celeb</code>, <code>arXiv:2012.12468</code>), this multi-scale fusion generalizes more reliably than pure 1D trunks.</p>
+<blockquote>
+<p><strong>Original Paper Architecture Figure (Web/Local View Only, Excluded from Print PDF)</strong>: <a href="../figures/papers/tier2/PF-33.png">Figure PF-33: ReDimNet alternating 2D/1D dimension reshaping and multi-scale aggregation (MIT, IDRnD/ReDimNet)</a>.</p>
+</blockquote>
+<p><em>Figure PF-33 depicts ReDimNet's dual-track topology (ID R&amp;D / Yakovlev et al., 2024, MIT): after <code>Stem 2d</code>, upper <code>Block 2d</code> stages halve frequency bins while doubling channels, while lower <code>Reshape 2d -&gt; 1d</code> stages model sequence context via <code>Block 1d</code> with weighted multi-scale skip fusion before feeding <code>Pooling</code>.</em></p>
+<p>Figure PF-33 rests on a neat dimension-conservation identity. If stage $l$'s 2D branch outputs shape $(C_l, F_l, T)$, halving frequency while doubling channels keeps the flattened width $D_{\mathrm{1d}} = F_l \cdot C_l$ strictly constant across every depth:</p>
+<p id="eq-9-1" class="equation-anchor">$$
+\begin{aligned}
+F_l &= \frac{F_0}{2^{l-1}}, \qquad C_l = 2^{l-1} C_0 \implies F_l \cdot C_l = F_0 C_0 = D_{\mathrm{1d}}, \\
+\mathbf{Z}_l^{\mathrm{1d}} &= \mathrm{Reshape}_{2\mathrm{D}\to 1\mathrm{D}}\!\bigl(\mathbf{Z}_l^{\mathrm{2d}}\bigr) \in \mathbb{R}^{D_{\mathrm{1d}} \times T}, \qquad
+\tilde{\mathbf{Z}}_l^{\mathrm{1d}} = \mathrm{Block}_{1\mathrm{d}}\!\bigl(\mathbf{Z}_l^{\mathrm{1d}}\bigr) + \sum_{r=0}^{l-1} \lambda_{l,r}\,\tilde{\mathbf{Z}}_r^{\mathrm{1d}}
+\end{aligned} \tag{9-1}
+$$</p>
+<p>Here, $F_0$ and $C_0$ are initial frequency bins and channels, $D_{\mathrm{1d}}$ is the constant flattened dimension, and $\lambda_{l,r}$ weights cross-scale skip connections. Fine shallow formants and deep global cues add directly without extra projections. <code>ReDimNet2</code> extends reshaping along time pooling as well, keeping discrimination steady from <code>1 s</code> wake-words up to <code>10 s</code> meeting turns.</p>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: When active speech drops below <code>0.8 s</code> or narrowband telephony cuts everything above <code>3.4 kHz</code>, deeper 2D/1D backbones alone cannot shrink within-speaker variance; teams must aggregate multiple utterances or front-load self-supervised <code>WavLM</code> (<code>arXiv:2110.13900</code>).</p>
+</blockquote>
+<h3 id="sec-9-1-2">9.1.2 AAM-Softmax (ArcFace) Hypersphere Margin and Train/Inference Decoupling</h3>
+<p>Plain classification Softmax only requires samples to sit on the right side of a hyperplane, leaving loose clusters near the boundary that overlap badly on unseen enrolled users. <strong>AAM-Softmax (<code>ArcFace</code>, <code>arXiv:1801.07698</code>)</strong> $L_2$-normalizes both embeddings $\mathbf{e}_i$ and class prototypes $\mathbf{w}_j$ onto the unit hypersphere. It then adds an angular penalty $m > 0$ (typically <code>0.2 rad</code> $\approx 11.5^\circ$) to the true class angle $\theta_{i,y_i}$, scales by radius $s \in [16, 32]$, and attaches a monotonic linear tail when $\theta + m > \pi$ to prevent gradient reversal:</p>
+<p id="eq-9-2" class="equation-anchor">$$
+\begin{aligned}
+\theta_{i,j} &= \arccos\!\bigl(\mathrm{clip}(\hat{\mathbf{w}}_j^\top \hat{\mathbf{e}}_i,\,-1+\epsilon,\,1-\epsilon)\bigr), \\
+\phi(\theta) &= \begin{cases}
+\cos(\theta + m), & \text{if } \cos\theta \ge \cos(\pi - m), \\
+\cos\theta - m\sin(\pi - m), & \text{otherwise},
+\end{cases} \\
+\mathcal{L}_{\mathrm{AAM}} &= -\frac{1}{N}\sum_{i=1}^{N} \ln \frac{\exp\!\bigl(s\,\phi(\theta_{i,y_i})\bigr)}{\exp\!\bigl(s\,\phi(\theta_{i,y_i})\bigr) + \sum_{j \ne y_i} \exp\!\bigl(s\cos\theta_{i,j}\bigr)}
+\end{aligned} \tag{9-2}
+$$</p>
+<p>Here, $N$ is batch size, $\hat{\mathbf{e}}_i$ and $\hat{\mathbf{w}}_j$ are unit vectors, $s$ is hypersphere scale, and $m$ is additive angular margin. Setting $m = 0$ recovers plain cosine Softmax; with $m > 0$, even samples at $\theta \to 0$ experience residual pull from $\cos m \lt  1$, tightening clusters continuously.</p>
+<figure id="fig-svg_ch04_aam_softmax_hypersphere" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_ch04_aam_softmax_hypersphere.svg" title="Open full-size figure"><img alt="Figure 9-SVG-0: AAM-Softmax 2D unit-circle angular safety margin comparing zero-margin Softmax vs additive +m clustering" src="../figures_en/svg/svg_ch04_aam_softmax_hypersphere.svg" /></a><figcaption>Figure 9-SVG-0: AAM-Softmax 2D unit-circle angular safety margin comparing zero-margin Softmax vs additive +m clustering</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch04_aam_softmax_hypersphere">Figure 9-SVG-0</a> visualizes how adding $+m$ carves a clear angular buffer on the unit circle, compressing each speaker's recordings into a narrow sector.</em></p>
+<p>Verify the gradient pull on a 2D unit circle (matching <a href="../codes/kernels/g16_speaker_aam_asnorm_eer.py"><code>codes/kernels/g16_speaker_aam_asnorm_eer.py</code></a>): set orthogonal prototypes $\hat{\mathbf{w}}_0=[1,0]^\top, \hat{\mathbf{w}}_1=[0,1]^\top$ with $s=16.0, m=0.2\ \mathrm{rad}$. Sample 0 belongs to class 0 at angular offset $30^\circ$, and Sample 1 belongs to class 1 at angular offset $15^\circ$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Calculation Step () / Sample 0 (Class 0, offset ))"><table>
+<thead>
+<tr>
+<th scope="col">Calculation Step ($s=16.0$)</th>
+<th scope="col" style="text-align: right;">Sample 0 (Class 0, offset $30^\circ$)</th>
+<th scope="col" style="text-align: right;">Sample 1 (Class 1, offset $15^\circ$)</th>
+<th scope="col" style="text-align: right;">Batch Mean Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Zero-margin cosines</strong> $(\cos\theta_{i,y_i},\ \cos\theta_{i,\bar{y}_i})$</td>
+<td style="text-align: right;"><code>(0.8660, 0.5000)</code></td>
+<td style="text-align: right;"><code>(0.9659, 0.2588)</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>Zero-margin logit gap</strong> $s(\cos\theta_{i,y_i}-\cos\theta_{i,\bar{y}_i})$</td>
+<td style="text-align: right;"><code>+5.8564</code></td>
+<td style="text-align: right;"><code>+11.3137</code></td>
+<td style="text-align: right;"><strong><code>0.00143</code></strong></td>
+</tr>
+<tr>
+<td><strong>True-class cosine after $m=0.2\ \mathrm{rad}$</strong></td>
+<td style="text-align: right;"><code>0.7494</code></td>
+<td style="text-align: right;"><code>0.8953</code></td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td><strong>AAM logit gap</strong> $s(\phi(\theta_{i,y_i})-\cos\theta_{i,\bar{y}_i})$</td>
+<td style="text-align: right;"><strong><code>+3.9908</code></strong></td>
+<td style="text-align: right;"><strong><code>+10.1829</code></strong></td>
+<td style="text-align: right;"><strong><code>0.00918</code></strong> (up <strong><code>6.4×</code></strong>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without a margin, Sample 0 sits $30^\circ$ off center yet already incurs near-zero loss, stalling gradients. Adding <code>0.2 rad</code> raises mean loss <code>6.4×</code>, restoring strong pull toward the prototype. In deployment, keep training and inference strictly decoupled: <strong>during training</strong> on <code>VoxCeleb2</code> (<code>arXiv:1806.05622</code>) or <code>CN-Celeb</code> (<code>arXiv:1911.01799</code>), head $\mathbf{W}$ carves hypersphere geometry; <strong>at open-set inference</strong>, discard $\mathbf{W}$ completely and compare unit embeddings $\hat{\mathbf{e}}$ by cosine similarity followed by cohort normalization and <code>dev</code>-calibrated thresholding.</p>
+<h3 id="sec-9-1-3">9.1.3 AS-Norm Score Normalization, the EER Trap, and <code>minDCF / actDCF</code> Calibration</h3>
+<p>Cross-microphone trials suffer from speaker- and channel-dependent baseline drift: deep resonant voices score high against nearly every impostor, whereas reverberant genuine trials score low, breaking any fixed raw threshold. <strong>Adaptive Symmetric Normalization (AS-Norm)</strong> keeps a diverse offline imposter cohort and averages two z-scores computed from each side's <strong>Top-$K$</strong> closest hard impostors:</p>
+<p id="eq-9-3" class="equation-anchor">$$
+z_e = \frac{s_{\mathrm{raw}}(e, t) - \mu_e}{\sigma_e}, \qquad
+z_t = \frac{s_{\mathrm{raw}}(e, t) - \mu_t}{\sigma_t}, \qquad
+s_{\mathrm{AS}}(e, t) = \frac{1}{2}\bigl(z_e + z_t\bigr) \tag{9-3}
+$$</p>
+<p>Here, $s_{\mathrm{raw}}(e, t) = \hat{\mathbf{e}}_e^\top \hat{\mathbf{e}}_t$ is raw cosine similarity, and $(\mu_e, \sigma_e)$ and $(\mu_t, \sigma_t)$ are population means and standard deviations over each side's Top-$K$ cohort matches. Why normalize both sides symmetrically? One-sided <code>Z-Norm</code> (enrollment only) or <code>T-Norm</code> (test only) corrects just half the mismatch: enrolling on a quiet phone and verifying over a noisy car hands-free mic shrinks test-side variance sharply. Averaging $z_e$ and $z_t$ aligns both enrollment bias and live channel distortion onto one scale while Top-$K$ filtering prevents irrelevant opposite-gender voices from diluting the local boundary.</p>
+<p>Hand-check with <code>g16</code>: let $s_{\mathrm{raw}} = 0.80$ and $K = 2$. Enrollment cohort scores <code>[-0.20, -0.10, 0.00, 0.40]</code> give Top-2 <code>[0.00, 0.40]</code> ($\mu_e=0.20, \sigma_e=0.20 \Rightarrow z_e=3.0$). Test cohort scores <code>[-0.10, 0.10, 0.30, 0.50]</code> give Top-2 <code>[0.30, 0.50]</code> ($\mu_t=0.40, \sigma_t=0.10 \Rightarrow z_t=4.0$). Their average yields $s_{\mathrm{AS}} = \mathbf{3.5}$ exactly, and $(\mu_e, \sigma_e)$ caches once at enrollment for zero online overhead.</p>
+<p>Real decision cost at threshold $\eta$ (accept if score $\ge \eta$) depends on target prior $P_{\mathrm{tgt}}$, miss cost $C_{\mathrm{miss}}$, and false-accept cost $C_{\mathrm{fa}}$. NIST normalized detection cost $\mathrm{DCF}_{\mathrm{norm}}$ divides raw expected cost by the trivial reject-all/accept-all baseline $C_{\mathrm{def}} = \min(C_{\mathrm{miss}} P_{\mathrm{tgt}}, C_{\mathrm{fa}}(1 - P_{\mathrm{tgt}}))$:</p>
+<p id="eq-9-4" class="equation-anchor">$$
+\begin{aligned}
+P_{\mathrm{miss}}(\eta) &= \frac{\lvert\{s \in \mathcal{S}_{\mathrm{tgt}} : s \lt  \eta\}\rvert}{\lvert\mathcal{S}_{\mathrm{tgt}}\rvert}, \qquad
+P_{\mathrm{fa}}(\eta) = \frac{\lvert\{s \in \mathcal{S}_{\mathrm{non}} : s \ge \eta\}\rvert}{\lvert\mathcal{S}_{\mathrm{non}}\rvert}, \\
+\mathrm{DCF}_{\mathrm{norm}}(\eta) &= \frac{C_{\mathrm{miss}}\, P_{\mathrm{tgt}}\, P_{\mathrm{miss}}(\eta) + C_{\mathrm{fa}}\,(1 - P_{\mathrm{tgt}})\, P_{\mathrm{fa}}(\eta)}{\min\!\bigl(C_{\mathrm{miss}} P_{\mathrm{tgt}},\; C_{\mathrm{fa}}(1 - P_{\mathrm{tgt}})\bigr)}, \qquad
+\mathrm{minDCF} = \min_{\eta}\,\mathrm{DCF}_{\mathrm{norm}}(\eta)
+\end{aligned} \tag{9-4}
+$$</p>
+<p>Here, $\mathcal{S}_{\mathrm{tgt}}$ and $\mathcal{S}_{\mathrm{non}}$ are target and impostor trial score sets, and any threshold with $\mathrm{DCF}_{\mathrm{norm}} \ge 1.0$ performs worse than turning off verification and rejecting everyone. Sweeping 4 genuine scores <code>[0.4, 0.6, 0.8, 0.9]</code> against 4 impostor scores <code>[0.1, 0.2, 0.3, 0.5]</code> with $C_{\mathrm{miss}} = C_{\mathrm{fa}} = 1.0$ and $P_{\mathrm{tgt}} = 0.2$ (impostors 4× more likely, $C_{\mathrm{def}} = 0.2$, so $\mathrm{DCF}_{\mathrm{norm}} = P_{\mathrm{miss}} + 4 P_{\mathrm{fa}}$) exposes why deploying at <code>EER</code> fails:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Threshold / Miss Rate)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Threshold $\eta$</th>
+<th scope="col" style="text-align: right;">Miss Rate $P_{\mathrm{miss}}$</th>
+<th scope="col" style="text-align: right;">False-Accept $P_{\mathrm{fa}}$</th>
+<th scope="col" style="text-align: right;">$\mathrm{DCF}_{\mathrm{norm}} = P_{\mathrm{miss}} + 4 P_{\mathrm{fa}}$</th>
+<th scope="col">Engineering Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0.35</code></td>
+<td style="text-align: right;"><code>0.00</code> (<code>0/4</code>)</td>
+<td style="text-align: right;"><code>0.25</code> (<code>1/4</code>)</td>
+<td style="text-align: right;"><code>1.00</code></td>
+<td>Ties blind reject-all</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>0.45</code> (<code>EER</code> point)</strong></td>
+<td style="text-align: right;"><strong><code>0.25</code></strong> (<code>1/4</code>)</td>
+<td style="text-align: right;"><strong><code>0.25</code></strong> (<code>1/4</code>)</td>
+<td style="text-align: right;"><strong><code>1.25</code></strong> (worse than reject-all!)</td>
+<td><strong>False-accept cost explodes at <code>EER=25%</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>0.55</code> (<code>minDCF</code> point)</strong></td>
+<td style="text-align: right;"><strong><code>0.25</code></strong> (<code>1/4</code>)</td>
+<td style="text-align: right;"><strong><code>0.00</code></strong> (<code>0/4</code>)</td>
+<td style="text-align: right;"><strong><code>0.25</code></strong> (optimal minimum)</td>
+<td>Raising $\eta$ by <code>0.10</code> zeroes impostors, cutting cost <code>5×</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.70</code></td>
+<td style="text-align: right;"><code>0.50</code> (<code>2/4</code>)</td>
+<td style="text-align: right;"><code>0.00</code> (<code>0/4</code>)</td>
+<td style="text-align: right;"><code>0.50</code></td>
+<td>Doubles genuine rejections</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1.90</code> (reject-all)</td>
+<td style="text-align: right;"><code>1.00</code> (<code>4/4</code>)</td>
+<td style="text-align: right;"><code>0.00</code> (<code>0/4</code>)</td>
+<td style="text-align: right;"><code>1.00</code></td>
+<td>Trivial default floor</td>
+</tr>
+</tbody>
+</table></div>
+<p>In banking fraud defense ($P_{\mathrm{tgt}} = 0.01$, weighting false accepts <code>99×</code>), shipping an <code>EER</code> threshold causes severe security breaches. Release gates must also separate <strong><code>minDCF</code></strong> (oracle lower bound swept after seeing test scores) from <strong><code>actDCF</code></strong> (evaluating a blind test set with threshold $\eta_{\mathrm{dev}}$ frozen on an independent in-domain <code>dev</code> set). Standard calibration fits logistic regression on <code>dev</code> to map <code>AS-Norm</code> scores into calibrated log-likelihood ratios $\mathrm{LLR} = a\,s_{\mathrm{AS}} + b$, then applies the theoretical Bayes threshold $\eta_{\mathrm{Bayes}} = -\ln\frac{C_{\mathrm{miss}} P_{\mathrm{tgt}}}{C_{\mathrm{fa}}(1-P_{\mathrm{tgt}})}$. If hardware swaps shift scores, <code>minDCF</code> stays flat while <code>actDCF</code> spikes immediately. Remember also that speaker verification only tests voice similarity and must pair with Vol.4 anti-spoofing against replay and voice-cloning attacks. Run <code>.venv/bin/python codes/kernels/g16_speaker_aam_asnorm_eer.py</code> to reproduce every number above.</p>
+<hr />
+<h2 id="sec-9-2">9.2 Speaker Diarization: Powerset, DiariZen, Sortformer, and <code>cpWER / DER</code></h2>
+<p>Place a table mic in an hour-long meeting with unknown participants and no enrolled voiceprints, and the system must automatically segment <strong>"who spoke when"</strong>—the task of <strong>speaker diarization</strong>.</p>
+<h3 id="sec-9-2-1">9.2.1 Overlap Floors in Classic Clustering and 7-Class <code>Powerset</code> Encoding</h3>
+<p>Modular "VAD + sliding embeddings + clustering" assigns at most one speaker per frame, creating a hard overlap miss floor. If two talkers each speak 60 frames with 20 frames overlapping (<code>120</code> total speaker-active frames), even perfect single-talker labeling hits a <code>20 / 120 = 16.7%</code> miss floor. End-to-end <strong><code>EEND</code></strong> (<code>arXiv:1909.05952</code>, <code>1909.06247</code>) handles overlaps naturally via multi-label Sigmoid outputs and Permutation-Invariant Training (PIT), but demands careful per-channel threshold tuning without hard concurrency bounds.</p>
+<p><strong><code>Powerset</code> mutually exclusive encoding</strong> (Plaquet &amp; Bredin, Interspeech 2023; deployed in <code>pyannote.audio</code> <code>arXiv:1911.01255</code> and <code>DiariZen</code>) observes that inside a <code>5–10 s</code> local window, active speakers rarely exceed $S = 3$ with at most $K = 2$ simultaneous talkers. All legal states form $C = \sum_{k=0}^{2}\binom{3}{k} = \mathbf{7}$ mutually exclusive classes solved by standard single-label Softmax:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Powerset Class / Active Speaker Set)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Powerset Class $c$</th>
+<th scope="col">Active Speaker Set</th>
+<th scope="col">Map Row $\mathbf{M}_{\mathrm{pow}}[c, :]$</th>
+<th scope="col">Frame State</th>
+<th scope="col" style="text-align: right;">Extract Voiceprint? (Pure Mask)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0</code></td>
+<td>$\varnothing$ (silence)</td>
+<td><code>[0, 0, 0]</code></td>
+<td>Silence / pure noise</td>
+<td style="text-align: right;">No</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>1</code></strong></td>
+<td><code>{0}</code> (spk-0 only)</td>
+<td><code>[1, 0, 0]</code></td>
+<td><strong>Pure single-talker frame</strong></td>
+<td style="text-align: right;"><strong>Yes (extract spk-0)</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>2</code></strong></td>
+<td><code>{1}</code> (spk-1 only)</td>
+<td><code>[0, 1, 0]</code></td>
+<td><strong>Pure single-talker frame</strong></td>
+<td style="text-align: right;"><strong>Yes (extract spk-1)</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>3</code></strong></td>
+<td><code>{2}</code> (spk-2 only)</td>
+<td><code>[0, 0, 1]</code></td>
+<td><strong>Pure single-talker frame</strong></td>
+<td style="text-align: right;"><strong>Yes (extract spk-2)</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>4</code></td>
+<td><code>{0, 1}</code> (2-way overlap)</td>
+<td><code>[1, 1, 0]</code></td>
+<td>Overlapping speech</td>
+<td style="text-align: right;">No (prevents blend pollution)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>5</code></td>
+<td><code>{0, 2}</code> (2-way overlap)</td>
+<td><code>[1, 0, 1]</code></td>
+<td>Overlapping speech</td>
+<td style="text-align: right;">No (prevents blend pollution)</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>6</code></td>
+<td><code>{1, 2}</code> (2-way overlap)</td>
+<td><code>[0, 1, 1]</code></td>
+<td>Overlapping speech</td>
+<td style="text-align: right;">No (prevents blend pollution)</td>
+</tr>
+</tbody>
+</table></div>
+<p>At inference, <code>argmax</code> decodes hard activity with zero threshold tuning, multiplying by binary matrix $\mathbf{M}_{\mathrm{pow}} \in \{0,1\}^{7\times 3}$ yields soft marginals, and <code>c* ∈ {1, 2, 3}</code> produces a <strong>pure single-talker mask</strong> $m_t^{\mathrm{pure}}$ keeping overlapped frames out of embedding pooling:</p>
+<p id="eq-9-5" class="equation-anchor">$$
+\begin{aligned}
+c_t^* &= \arg\max_{c \in \{0,\dots,6\}} p_t(c), \qquad
+\hat{\mathbf{y}}_t^{\mathrm{hard}} = \mathbf{M}_{\mathrm{pow}}[c_t^*, :] \in \{0, 1\}^{3}, \\
+\hat{\mathbf{y}}_t^{\mathrm{soft}} &= \mathbf{p}_t^\top \mathbf{M}_{\mathrm{pow}} \in [0, 1]^{3}, \qquad
+m_t^{\mathrm{pure}} = \mathbb{I}\!\bigl[c_t^* \in \{1, 2, 3\}\bigr]
+\end{aligned} \tag{9-5}
+$$</p>
+<p>Here, $\mathbf{p}_t \in \Delta^6$ is the 7-class probability vector, and $\hat{\mathbf{y}}_t^{\mathrm{hard}}$ and $\hat{\mathbf{y}}_t^{\mathrm{soft}}$ are hard and soft speaker activities. Matching <code>g17</code>'s 4-frame check: on overlap frame 2 (<code>[0.01, 0.08, 0.07, 0.02, 0.76, 0.04, 0.02]</code>), spk-0 sums classes <code>{1,4,5}</code> to <code>0.88</code>, spk-1 sums <code>{2,4,6}</code> to <code>0.85</code>, and spk-2 sums <code>{3,5,6}</code> to <code>0.08</code>, while the 4-frame pure mask outputs <code>[False, True, False, True]</code> cleanly—blocking "ghost embeddings" from corrupting clustering.</p>
+<p>Watch sliding-window edge effects in practice too. Local Powerset runs across long recordings with <code>5–10 s</code> windows stepping every <code>~1 s</code>. Before global clustering, adjacent overlapping windows align local speaker slots by maximum correlation and average soft marginals $\hat{\mathbf{y}}_t^{\mathrm{soft}}$ to smooth boundary jitter, while still restricting embedding extraction strictly to high-confidence pure single-talker frames (<code>c* ∈ {1, 2, 3}</code>).</p>
+<figure id="fig-106" class="book-figure"><a class="figure-original" href="../figures_en/fig106_concept_sot_pit_diarization.png" title="Open full-size figure"><img loading="lazy" alt="Figure 106: Three paradigms for overlapped multi-talker ASR and diarization: PIT, SOT, and Sortformer/Powerset" src="../figures_en/fig106_concept_sot_pit_diarization.png" /></a><figcaption>Figure 106: Three paradigms for overlapped multi-talker ASR and diarization: PIT, SOT, and Sortformer/Powerset</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-106">Figure 106</a> contrasts how PIT (permutation-invariant multi-channel separation), SOT (onset-ordered serialization for LLMs), and Powerset/Sortformer (exclusive state encoding or arrival-time ordering) handle a 4-second two-talker barge-in.</em></p>
+<h3 id="sec-9-2-2">9.2.2 <code>DiariZen</code> Four-Step Loop: WavLM <code>s80</code> Pruning, Pure Embeddings, and VBx Clustering</h3>
+<p>Because local windows are independent and cap at 3 talkers, multi-minute meetings need global stitching. <strong><code>DiariZen</code></strong> (Han, Landini et al., BUT, <code>arXiv:2409.09408</code>) sets the open high-accuracy benchmark across <code>AMI</code>, <code>DIHARD III</code> (<code>arXiv:2012.01477</code>), and <code>AISHELL-4</code> (<code>arXiv:2104.03603</code>) via four tightly linked stages:</p>
+<ol>
+<li><strong>Weighted 25-Layer WavLM Aggregation</strong>: Learnable Softmax weights $v_m$ blend all 25 layers of overlap-pretrained <code>WavLM Large</code>—combining shallow timbre with deep turn context—into a compact Conformer emitting 7-class Powerset probabilities.</li>
+<li><strong><code>s80</code> First-Order Taylor 80% Structured Pruning and KL Distillation</strong>: Ranking attention heads and FFN channels by first-order Taylor importance $\mathcal{I}(\theta_g)$ prunes 80% of parameters while frame-wise KL and hidden-state distillation from the full teacher slash VRAM and latency:</li>
+</ol>
+<p id="eq-9-6" class="equation-anchor">$$
+\mathbf{H}_{\mathrm{agg}} = \sum_{m=0}^{24} \frac{\exp(v_m)}{\sum_{r=0}^{24} \exp(v_r)}\,\mathbf{H}^{(m)}, \qquad
+\mathcal{I}(\theta_g) = \left\lvert \theta_g \cdot \frac{\partial \mathcal{L}_{\mathrm{task}}}{\partial \theta_g} \right\rvert \tag{9-6}
+$$</p>
+<p>Here, $\mathbf{H}^{(m)}$ is WavLM layer-$m$ frame features, $v_m$ is the learnable layer logit, and $\mathcal{I}(\theta_g)$ scores parameter group $g$ for structured pruning.</p>
+<ol start="3">
+<li><strong>Pure Single-Talker Embedding Extraction</strong>: Applying <a class="eq-ref" href="#eq-9-5">Equation (9-5)</a>'s <code>c* ∈ {1, 2, 3}</code> mask feeds strictly non-overlapping frames into <code>WeSpeaker</code> or <code>ReDimNet2</code>.</li>
+<li><strong>AHC Seeding and VBx Variational-Bayes HMM Global Clustering</strong>: Agglomerative clustering initializes clusters before VBx (Landini et al., CSL 2022) merges speakers across the full session beyond the 3-talker local cap. Three physical knobs govern VBx: acoustic scale $F_A$ weights observations, speaker regularization $F_B$ penalizes phantom clusters, and self-loop probability $P_{\mathrm{loop}}$ enforces turn continuity before mapping overlapped frames to global IDs and exporting 10-column NIST <strong><code>RTTM</code></strong>.</li>
+</ol>
+<p>Check the first three lines of <code>AMI_EN2002a</code> inside <a href="../assets/annotations/specimens/04_nist_diarization.rttm"><code>04_nist_diarization.rttm</code></a> and <a href="../assets/annotations/specimens/18_sot_sc_vs_rttm.txt"><code>18_sot_sc_vs_rttm.txt</code></a>:</p>
+<pre><code class="language-text"># Columns: Type | File_ID | Chnl | Tbeg(s) | Tdur(s) | Ortho | Stype | Spk_Name | Conf | Slat
+SPEAKER AMI_EN2002a 1 354.750 2.380 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 356.800 2.650 &lt;NA&gt; &lt;NA&gt; SPK_B &lt;NA&gt; &lt;NA&gt;
+SPEAKER AMI_EN2002a 1 357.400 3.450 &lt;NA&gt; &lt;NA&gt; SPK_A &lt;NA&gt; &lt;NA&gt;
+</code></pre>
+<p>Line 1 covers <code>SPK_A</code> over <code>[354.750, 357.130] s</code>; line 2 shows <code>SPK_B</code> interrupting at <code>356.800 s</code> for a <code>330 ms</code> first overlap; line 3 shows <code>SPK_A</code> replying at <code>357.400 s</code> across <code>SPK_B</code> (until <code>359.450 s</code>) for a <code>2,050 ms</code> second overlap.</p>
+<p>Compare this with <strong>Serialized Output Training (SOT, <code>arXiv:2003.12687</code>)</strong> and speaker-aware <code>SA-SOT</code> (<code>arXiv:2403.02010</code>) in the same specimen: SOT orders turns by onset separated by <code>&lt;sc&gt;</code>, avoiding multi-channel decoders while dropping millisecond bounds, whereas naive single-stream ASR drops the quieter voice and attributes <code>SPK_B</code>'s <code>"thirty thousand"</code> to <code>SPK_A</code>, flipping the meeting decision. Cite <code>DiariZen</code> directly via <code>arXiv:2409.09408</code> and BUT's official repo, and note that several pretrained weights carry <code>CC-BY-NC-4.0</code>—commercial pipelines should audit four-layer licenses or switch to <code>Streaming Sortformer v2/v2.1</code> or <code>pyannote 3.1</code>.</p>
+<h3 id="sec-9-2-3">9.2.3 <code>Streaming Sortformer</code>: Arrival Order and $O(1)$-Memory AOSC Cache Eviction</h3>
+<p>Offline VBx waits until a call finishes, whereas live diarization must output stable IDs every second with flat memory. NVIDIA <strong><code>Sortformer</code></strong> (<code>arXiv:2409.06656</code>) and <strong><code>Streaming Sortformer</code></strong> (<code>arXiv:2507.18446</code>) lock slots <code>spk-0..spk-3</code> strictly by <strong>arrival order</strong> (first-spoken order) using a hybrid <strong><code>0.5 PIL + 0.5 ATS</code></strong> objective that eliminates cross-window label swapping:</p>
+<p id="eq-9-7" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{Sortformer}} = 0.5\,\underbrace{\min_{\pi \in \mathfrak{S}_{S_{\max}}} \mathrm{BCE}\!\bigl(\hat{\mathbf{Y}},\, \mathbf{Y}_{\pi}\bigr)}_{\text{PIL (Permutation-Invariant)}} + 0.5\,\underbrace{\mathrm{BCE}\!\bigl(\hat{\mathbf{Y}},\, \mathbf{Y}_{\mathrm{arr}}\bigr)}_{\text{ATS (Arrival-Time Sorted)}} \tag{9-7}
+$$</p>
+<p>Here, $\hat{\mathbf{Y}} \in [0,1]^{T \times S_{\max}}$ holds frame-wise predicted speaker probabilities, $\mathbf{Y}_{\pi}$ permutes ground truth by $\pi$, and $\mathbf{Y}_{\mathrm{arr}}$ orders targets deterministically by first onset. Pure <code>ATS</code> oscillates heavily in early epochs before embeddings separate voices; blending <code>0.5 PIL</code> builds clean voice clusters rapidly while <code>0.5 ATS</code> anchors output slots into deterministic arrival order.</p>
+<blockquote>
+<p><strong>Original Paper Architecture Figure (Web/Local View Only, Excluded from Print PDF)</strong>: <a href="../figures/papers/tier2/PF-02.png">Figure PF-02: Streaming Sortformer three-segment architecture with AOSC arrival-order cache, FIFO queue, and input buffer (CC BY 4.0, arXiv:2507.18446 Fig. 1)</a>.</p>
+</blockquote>
+<p><em>Figure PF-02 shows the constant-length context layout (Medennikov et al., 2025, <code>arXiv:2507.18446</code> Fig. 1, CC BY 4.0): incoming <code>1.04 s</code> chunks enter <code>Input Buffer</code>, flow through a <code>15 s</code> <code>FIFO Queue</code>, and compress into a <code>15 s</code> arrival-ordered <code>AOSC</code> cache on overflow.</em></p>
+<p>To lock self-attention memory at $O(1)$ (<code>31.04 s</code> total context regardless of session length), whenever frames pop from <code>FIFO</code> into a full <code>AOSC</code> cache, the cache prunes each speaker slot to its Top-$m_s$ frames ranked by <strong>single-speaker exclusive purity score $u_t(s)$</strong> (the joint log-probability that <em>only</em> speaker $s$ is active):</p>
+<p id="eq-9-8" class="equation-anchor">$$
+\begin{aligned}
+u_t(s) &= \ln p_{t,s} + \sum_{r \ne s} \ln(1 - p_{t,r})
+        = \ln\frac{p_{t,s}}{1 - p_{t,s}} + \sum_{r=0}^{S_{\max}-1} \ln(1 - p_{t,r}), \\
+\mathcal{C}_s^{\mathrm{new}} &= \mathrm{TopK}_{m_s}\!\bigl(\{t \in \mathcal{C}_s \cup \mathcal{F}_{\mathrm{pop}}\},\; \text{key}=u_t(s)\bigr), \qquad
+\sum_{s=0}^{S_{\max}-1} m_s \le M_{\mathrm{cache}}
+\end{aligned} \tag{9-8}
+$$</p>
+<p>Here, $S_{\max} = 4$ is the slot cap, $\mathcal{F}_{\mathrm{pop}}$ are popped FIFO frames, $m_s$ is speaker $s$'s frame quota, and $M_{\mathrm{cache}}$ is total cache capacity. Two frames illustrate its sharpness for <code>spk-0</code>: pure solo frame A <code>[0.92, 0.02, 0.01, 0.01]</code> gives $u_A(0) = \ln 0.92 + \ln 0.98 + 2\ln 0.99 \approx \mathbf{-0.124}$; overlapped frame B <code>[0.92, 0.88, 0.01, 0.01]</code> suffers $\ln(1 - 0.88) = \ln 0.12 \approx -2.120$, plummeting to $u_B(0) \approx \mathbf{-2.224}$. One concurrent talker docks <code>2.10</code> log units immediately, evicting overlapped frames automatically.</p>
+<p>After pruning, cached frames reorder cleanly by <code>spk-0..spk-3</code> with brief silence spacers between slots so self-attention never fuses distinct voices. Even if <code>spk-0</code> stays quiet for half an hour and resumes speaking, their cleanest acoustic anchors remain at the left edge of the cache, keeping their live ID locked at slot <code>0</code>. Respect the <strong>4-speaker ceiling</strong>: meetings with more than 4 concurrent participants must fall back to Powerset + VBx or expanded-slot variants.</p>
+<h3 id="sec-9-2-4">9.2.4 Multi-Talker Evaluation Triad: <code>cpWER</code>, <code>tcpWER</code>, and Exact Three-Way <code>DER</code></h3>
+<figure id="fig-svg_v3_v1_11_speaker_stack_tse" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_11_speaker_stack_tse.svg" title="Open full-size figure"><img alt="Figure 9-SVG-1: Full speaker-intelligence stack spanning verification, Powerset/Sortformer diarization, and cocktail-party TSE" src="../figures_en/svg/svg_v3_v1_11_speaker_stack_tse.svg" /></a><figcaption>Figure 9-SVG-1: Full speaker-intelligence stack spanning verification, Powerset/Sortformer diarization, and cocktail-party TSE</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_11_speaker_stack_tse">Figure 9-SVG-1</a> connects §9.1–§9.3: verification defines identity coordinates on the left, diarization branches into offline <code>DiariZen + VBx</code> and live $O(1)$ <code>Streaming Sortformer</code> in the center, and TSE feeds <code>DER / tcpWER</code> auditing on the right.</em></p>
+<p>Both <code>MeetEval</code> (<code>arXiv:2307.11394</code>) <code>cpWER / tcpWER</code> and NIST <code>DER</code> find the optimal one-to-one speaker assignment $\pi^*$ via $O(S_{\max}^3)$ Hungarian matching (padding empty streams to $S_{\max}$ when counts differ):</p>
+<p id="eq-9-9" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{cpWER} &= \frac{\min_{\pi} \sum_{r=1}^{S_{\max}} \mathrm{ED}\!\bigl(R_r,\, H_{\pi(r)}\bigr)}{\sum_{r} \lvert R_r\rvert}, \qquad
+\mathrm{tcpWER}(\Delta) = \frac{\min_{\pi} \sum_{r=1}^{S_{\max}} \mathrm{ED}_{\Delta}\!\bigl(R_r,\, H_{\pi(r)}\bigr)}{\sum_{r} \lvert R_r\rvert}, \\
+\mathrm{DER} &= \frac{\mathrm{MS} + \mathrm{FA} + \mathrm{SC}}{T_{\mathrm{ref}}}, \quad
+\begin{cases}
+\mathrm{MS} = \sum_t w_t \max(0,\, N_{\mathrm{ref},t} - N_{\mathrm{hyp},t}), \\
+\mathrm{FA} = \sum_t w_t \max(0,\, N_{\mathrm{hyp},t} - N_{\mathrm{ref},t}), \\
+\mathrm{SC} = \sum_t w_t \bigl(\min(N_{\mathrm{ref},t}, N_{\mathrm{hyp},t}) - N_{\mathrm{corr},t}\bigr), \\
+T_{\mathrm{ref}} = \sum_t w_t N_{\mathrm{ref},t}
+\end{cases}
+\end{aligned} \tag{9-9}
+$$</p>
+<p>Here, $\mathrm{ED}_{\Delta}$ allows matching or substituting reference span $[r_s, r_e]$ with hypothesis span $[h_s, h_e]$ only when $\max(r_s, h_s) \le \min(r_e, h_e) + \Delta$ (otherwise splitting into 1 deletion + 1 insertion), $w_t$ is segment duration, and $N_{\mathrm{ref},t}, N_{\mathrm{hyp},t}, N_{\mathrm{corr},t}$ count reference, hypothesis, and correctly matched active speakers. Three exact integer checks (matching <a href="../codes/kernels/g17_powerset_diar_cpwer_der.py"><code>g17_powerset_diar_cpwer_der.py</code></a>) expose every scoring trap:</p>
+<ol>
+<li><strong>Swapped Labels <code>cpWER = 25%</code></strong>: Ref <code>{A: ["hello","world"], B: ["good","morning"]}</code> vs Hyp <code>{spk0: ["good","evening"], spk1: ["hello","world"]}</code> matches <code>A &lt;-&gt; spk1</code> (<code>0</code> errors) and <code>B &lt;-&gt; spk0</code> (<code>1</code> error), giving <code>1 / 4 = 25%</code>.</li>
+<li><strong>Monotonic Cross-Time Hallucination Trap</strong>: Ref <code>{A: [("yes", 1.0 s), ("ok", 10.0 s)]}</code> vs Hyp <code>{spk0: [("yes", 1.2 s), ("ok", 25.0 s)]}</code>. Both timestamp streams increase strictly, yet <code>"ok"</code> drifted <code>15 s</code>: <code>cpWER</code> ignores time and reports a bogus <strong><code>0.0</code></strong>, while <code>tcpWER</code> ($\Delta = 5.0\ \mathrm{s}$) blocks alignment and records 1 deletion + 1 insertion = <strong><code>2 / 2 = 1.0 (100%)</code></strong>.</li>
+<li><strong>Four 1 s Segments with 1 s Overlap (<code>DER = 75%</code>)</strong>: As tabulated below, the 1 s overlap segment adds <strong><code>2 s</code></strong> to denominator $T_{\mathrm{ref}}$, while silence false alarms add <code>0 s</code> (which is why heavy false alarms can push <code>DER</code> past <code>100%</code>):</li>
+</ol>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (Segment ( each) / Ref Active)"><table>
+<thead>
+<tr>
+<th scope="col">Segment ($1\ \mathrm{s}$ each)</th>
+<th scope="col">Ref Active</th>
+<th scope="col">Hyp Active</th>
+<th scope="col" style="text-align: right;">$N_{\mathrm{ref}}$</th>
+<th scope="col" style="text-align: right;">$N_{\mathrm{hyp}}$</th>
+<th scope="col" style="text-align: right;">$N_{\mathrm{corr}}$</th>
+<th scope="col"><code>MS / FA / SC</code> Attribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seg 0 <code>[0, 1) s</code></td>
+<td><code>{A}</code></td>
+<td><code>{A}</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><code>0 / 0 / 0</code> (exact match)</td>
+</tr>
+<tr>
+<td><strong>Seg 1 <code>[1, 2) s</code> (overlap)</strong></td>
+<td><strong><code>{A, B}</code></strong></td>
+<td><code>{A}</code></td>
+<td style="text-align: right;"><strong><code>2</code></strong></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td><strong><code>MS = 1 s</code></strong> (denom gets 2 s!)</td>
+</tr>
+<tr>
+<td>Seg 2 <code>[2, 3) s</code></td>
+<td><code>{B}</code></td>
+<td><code>{A}</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td><strong><code>SC = 1 s</code></strong> (speaker confusion)</td>
+</tr>
+<tr>
+<td>Seg 3 <code>[3, 4) s</code></td>
+<td><code>{}</code></td>
+<td><code>{B}</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>0</code></td>
+<td><strong><code>FA = 1 s</code></strong> (false alarm)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>—</td>
+<td>—</td>
+<td style="text-align: right;"><strong>$T_{\mathrm{ref}} = 4\ \mathrm{s}$</strong></td>
+<td style="text-align: right;"><code>4 s</code></td>
+<td style="text-align: right;"><code>2 s</code></td>
+<td>$\mathrm{DER} = (1+1+1)/4 = \mathbf{75\%}$</td>
+</tr>
+</tbody>
+</table></div>
+<p>Always declare overlap inclusion and <code>collar</code> settings across benchmarks such as <code>CHiME-8 DASR</code> (<code>arXiv:2407.16447</code>), <code>NOTSOFAR-1</code> (<code>arXiv:2401.08887</code>), and <code>SpeakerLM</code> (<code>arXiv:2508.06372</code>). Run <code>.venv/bin/python codes/kernels/g17_powerset_diar_cpwer_der.py</code> to reproduce all four demos, and listen (lower volume first; shared gain <code>0.996</code>) to our barge-in clips: male <a href="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav"><code>ch05_speaker_a_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_a_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_a_ref.wav">Use the WAV link above to download.</audio>, female <a href="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav"><code>ch05_speaker_b_ref.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch05_speaker_b_ref.wav" src="../codes/chapters/ch05/audio/ch05_speaker_b_ref.wav">Use the WAV link above to download.</audio>, overlapped mix <a href="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav"><code>ch05_overlap_two_talkers.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch05_overlap_two_talkers.wav" src="../codes/chapters/ch05/audio/ch05_overlap_two_talkers.wav">Use the WAV link above to download.</audio>, and stereo <a href="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav"><code>duplex_bargein_yield_stereo.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="duplex_bargein_yield_stereo.wav" src="../assets/audio/v2/scenes/duplex_bargein_yield_stereo.wav">Use the WAV link above to download.</audio>.</p>
+<hr />
+<h2 id="sec-9-3">9.3 Cocktail-Party Speech Separation and Target-Speaker Extraction</h2>
+<p>Interactive voice devices often want the opposite of meeting transcripts: <strong>pull out only the single active user from cocktail-party chatter and crush nearby voices and TV audio to zero</strong>. Three core stacks serve this need: blind source separation (BSS), audio-only enrolled personalized enhancement (PSE), and zero-enrollment visually guided extraction (AV-TSE).</p>
+<h3 id="sec-9-3-1">9.3.1 Blind Source Separation Benchmarks: <code>MossFormer2</code> and <code>TF-GridNet</code></h3>
+<p>Single-channel blind separation recovers $C$ clean waveforms from mixture $\mathbf{x} = \sum_{c=1}^{C}\mathbf{s}_c + \mathbf{n}$ without prior identity cues, evaluated primarily by <strong>Scale-Invariant Signal-to-Distortion Ratio (<code>SI-SDR</code>)</strong>:</p>
+<p id="eq-9-10" class="equation-anchor">$$
+\mathbf{s}_{\mathrm{target}} = \frac{\langle \hat{\mathbf{s}}, \mathbf{s}\rangle}{\lVert \mathbf{s} \rVert_2^2}\,\mathbf{s}, \qquad
+\mathbf{e}_{\mathrm{noise}} = \hat{\mathbf{s}} - \mathbf{s}_{\mathrm{target}}, \qquad
+\mathrm{SI\text{-}SDR}(\hat{\mathbf{s}}, \mathbf{s}) = 10\log_{10}\frac{\lVert \mathbf{s}_{\mathrm{target}} \rVert_2^2}{\lVert \mathbf{e}_{\mathrm{noise}} \rVert_2^2} \tag{9-10}
+$$</p>
+<p>Here, $\mathbf{s}_{\mathrm{target}}$ is the optimal scaled projection of reference $\mathbf{s}$ onto estimate $\hat{\mathbf{s}}$, and $\mathbf{e}_{\mathrm{noise}}$ is residual distortion. A quick 2D vector check clarifies why <code>SI-SDR</code> ignores loudness yet penalizes phase/orthogonal noise: for $\mathbf{s} = [3, 4]$ ($\lVert \mathbf{s}\rVert_2^2 = 25$), doubling volume to $\hat{\mathbf{s}}_1 = [6, 8]$ leaves $\mathbf{e}_{\mathrm{noise}} = [0, 0]$ (<code>SI-SDR = +∞ dB</code>).</p>
+<p>Add a small orthogonal disturbance instead, $\hat{\mathbf{s}}_2 = [3, 4] + [-0.4, 0.3] = [2.6, 4.3]$, and $\lVert \mathbf{e}_{\mathrm{noise}}\rVert_2^2 = 0.25$ yields <code>SI-SDR = 10 log10(25 / 0.25) = +20.0 dB</code>. Always check downstream ASR WER alongside <code>SI-SDR</code> (<code>arXiv:2201.06685</code> shows aggressive waveform optimization can introduce spectral artifacts that hurt recognition). Building on <code>Conv-TasNet</code> (<code>arXiv:1809.07454</code>), blind separation centers on two flagships:</p>
+<p><strong>Time-Domain Flagship <code>MossFormer2</code></strong> (<code>arXiv:2312.11825</code>; note its paper figure and parts of its release carry <strong><code>CC BY-NC-SA 4.0</code></strong>, requiring commercial audit). Each repeated layer pairs a joint local-global <code>MossFormer Module</code> with an <strong>RNN-free gated <code>Recurrent Module</code></strong>, capturing long pitch continuity and periodicity without sequential RNN bottlenecks.</p>
+<figure id="fig-pf-58" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-58.png" title="Open full-size figure"><img loading="lazy" alt="Figure PF-58: MossFormer vs MossFormer2 time-domain single-channel separation architectures (CC BY-NC-SA 4.0, arXiv:2312.11825 Fig. 1)" src="../figures/papers/tier1/PF-58.png" /></a><figcaption>Figure PF-58: MossFormer vs MossFormer2 time-domain single-channel separation architectures (CC BY-NC-SA 4.0, arXiv:2312.11825 Fig. 1)</figcaption></figure>
+<p><em>Figure PF-58 compares MossFormer (top) and MossFormer2 (bottom) (Zhao et al., 2023, <code>arXiv:2312.11825</code> Fig. 1, CC BY-NC-SA 4.0): each block chains an RNN-free <code>Recurrent Module</code> behind <code>MossFormer Module</code> with outer residuals before mask multiplication and decoding.</em></p>
+<p><strong>Complex Time-Frequency Flagship <code>TF-GridNet</code></strong> (<code>arXiv:2211.12433</code>, <code>CC BY 4.0</code>). Magnitude masks (IRM) reuse noisy mixture phase, hitting a phase-error ceiling at low SNR. <code>TF-GridNet</code> operates directly on real and imaginary STFT grids $(D, F, T)$ through three orthogonal scanning modules per block, restoring amplitude and phase jointly to lead reverberant noisy benchmarks <code>WHAM!</code> (<code>arXiv:1907.01160</code>) and <code>WHAMR!</code> (<code>arXiv:1910.10279</code>):</p>
+<blockquote>
+<p><strong>Original Paper Architecture Figure (Web/Local View Only, Excluded from Print PDF)</strong>: <a href="../figures/papers/tier2/PF-59.png">Figure PF-59: TF-GridNet intra-frame full-band, sub-band temporal, and cross-frame self-attention block (CC BY 4.0, arXiv:2211.12433 Fig. 2)</a>.</p>
+</blockquote>
+<p><em>Figure PF-59 dissects one <code>TF-GridNet block × B</code> (Wang et al., 2022, <code>arXiv:2211.12433</code> Fig. 2, CC BY 4.0): intra-frame full-band scanning locks harmonic combs, sub-band temporal scanning strips reverb tails, and cross-frame self-attention tracks voiceprints across pauses before <code>Deconv2D</code> outputs complex spectra.</em></p>
+<p>Those three modules divide acoustic physics cleanly: intra-frame full-band scanning binds fundamental frequency and overtones so consonants stay with their vowels; sub-band temporal scanning strips narrowband reverberation decay; and cross-frame self-attention preserves speaker continuity across multi-second pauses. The table below contrasts four BSS baselines including lightweight frequency-split <code>TIGER</code> (<code>arXiv:2410.01469</code>):</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (BSS Architecture / Signal Domain)"><table>
+<thead>
+<tr>
+<th scope="col">BSS Architecture</th>
+<th scope="col">Signal Domain</th>
+<th scope="col">Long-Range Mechanism</th>
+<th scope="col">Streaming Adaptation</th>
+<th scope="col">Role and Licensing Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Conv-TasNet</code></strong> (<code>1809.07454</code>)</td>
+<td>Learned short time windows</td>
+<td>Dilated depthwise 1D convs</td>
+<td>Low (causal padding)</td>
+<td>Lightweight baseline; limited in heavy reverb</td>
+</tr>
+<tr>
+<td><strong><code>MossFormer2</code></strong> (<code>2312.11825</code>)</td>
+<td>Time-domain encoder features</td>
+<td>Joint attention + RNN-free recurrent module</td>
+<td>Medium (chunked causal mask)</td>
+<td>High-fidelity time-domain BSS; note <code>CC BY-NC-SA 4.0</code></td>
+</tr>
+<tr>
+<td><strong><code>TF-GridNet</code></strong> (<code>2211.12433</code>)</td>
+<td>Complex STFT grid</td>
+<td>Full-band + sub-band + cross-frame attention</td>
+<td>High (dense global compute)</td>
+<td>Reverberant offline accuracy leader and teacher (<code>CC BY 4.0</code>)</td>
+</tr>
+<tr>
+<td><strong><code>TIGER</code></strong> (<code>2410.01469</code>)</td>
+<td>Band-split complex spectra</td>
+<td>Band compression + lightweight TF attention</td>
+<td>Low-medium (low MACs)</td>
+<td>Compute-constrained server and edge separation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Blind separation still carries two inherent hurdles: it must know source count $C$ ahead of time and still cannot tell which output track belongs to the target user. <strong>Target-Speaker Extraction (TSE)</strong> bypasses both limits using a conditioning cue.</p>
+<h3 id="sec-9-3-2">9.3.2 Audio-Only Personalized Enhancement (PSE): FiLM, Block-Causal KV, and Silence-Aware Loss</h3>
+<p>Audio-only <strong>PSE</strong> enrolls <code>3–5 s</code> of the user's voice into embedding $\mathbf{e}_{\mathrm{tgt}}$ and conditions a streaming extractor to output only that talker. <strong>Zero-initialized residual FiLM</strong> (Perez et al., AAAI 2018) provides the cleanest conditioning path:</p>
+<p id="eq-9-11" class="equation-anchor">$$
+\tilde{\mathbf{H}} = \bigl(\mathbf{1} + \boldsymbol{\gamma}(\mathbf{e}_{\mathrm{tgt}})\bigr) \odot \mathbf{H} + \boldsymbol{\beta}(\mathbf{e}_{\mathrm{tgt}}), \qquad
+\boldsymbol{\gamma}_0 = \mathbf{0},\quad \boldsymbol{\beta}_0 = \mathbf{0} \implies \tilde{\mathbf{H}}_0 = \mathbf{H} \tag{9-11}
+$$</p>
+<p>Here, $\mathbf{H} \in \mathbb{R}^{C\times T}$ is an intermediate feature map and $\odot$ broadcasts channel-wise multiplication. Zero-initializing $\boldsymbol{\gamma}_0, \boldsymbol{\beta}_0$ preserves an exact identity map at step 0 without disturbing pretrained denoising, adds <strong>zero sequence length</strong>, and precomputes constant vectors offline for native compatibility with <strong>block-causal UDiT streaming KV caches</strong>. When finer enrollment phonetics matter, teams choose frame-level <code>Cross-Attention</code> or read-only <strong>block-causal static prefix KV</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Conditioning Mechanism / Sequence and Compute Profile)"><table>
+<thead>
+<tr>
+<th scope="col">Conditioning Mechanism</th>
+<th scope="col">Sequence and Compute Profile</th>
+<th scope="col">Block-Causal KV Compatibility</th>
+<th scope="col">Best Fit and Trade-Off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Identity-Init FiLM</strong></td>
+<td>Zero sequence growth, near-zero per-channel cost</td>
+<td>Native (offline constant vectors)</td>
+<td>First choice for CPU edge and streaming UDiT; single vector loses fine detail</td>
+</tr>
+<tr>
+<td><strong>Frame Cross-Attention</strong></td>
+<td>Adds $O(T \cdot T_{\mathrm{enr}})$ compute per layer</td>
+<td>Requires separate enrollment K/V store</td>
+<td>Resists short/long-utterance drift; cost scales with enrollment length</td>
+</tr>
+<tr>
+<td><strong>Block-Causal Static Prefix KV</strong></td>
+<td>Fixed static prefix reused with zero recompute</td>
+<td>Native to block-causal Transformer / UDiT</td>
+<td>Deep interaction at bounded block latency; monitor positional extrapolation</td>
+</tr>
+</tbody>
+</table></div>
+<p>The deadliest production bug in cocktail-party PSE is <strong>target-silence over-extraction</strong>: the enrolled user is completely silent while a bystander or TV talks, yet the network warps the bystander into the user's timbre and feeds phantom speech to ASR. The root cause hides in <a class="eq-ref" href="#eq-9-10">Equation (9-10)</a>: when target truth $\mathbf{s} \equiv \mathbf{0}$, <code>SI-SDR</code> hits <code>0 / 0</code>, and standard two-talker corpora (<code>LibriMix</code>, <code>arXiv:2005.11262</code>) never teach the network to emit silence. Industrial PSE combines three defenses:</p>
+<ol>
+<li><strong>Mix <code>15%–25%</code> Target-Silent Negative Examples per Batch</strong>: Pair interference-only audio (bystanders, TV, noise) with unrelated enrollment voiceprints and all-zero targets.</li>
+<li><strong>Switch to Dual-Branch Silence-Aware Loss</strong>: Optimize <code>SI-SDR</code> plus multi-resolution complex spectral loss whenever the target speaks, and automatically switch to absolute energy suppression anchored to mixture floor $\tau_{\mathrm{sil}} \in [10^{-4}, 10^{-3}]$ whenever the target is silent:</li>
+</ol>
+<p id="eq-9-12" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{PSE}}(\hat{\mathbf{s}}, \mathbf{s}, \mathbf{x}) =
+\begin{cases}
+-\,\mathrm{SI\text{-}SDR}(\hat{\mathbf{s}}, \mathbf{s}) + \lambda_{\mathrm{spec}}\,\mathcal{L}_{\mathrm{MR\text{-}STFT}}(\hat{\mathbf{s}}, \mathbf{s}), & \text{if } \lVert \mathbf{s} \rVert_2^2 > \varepsilon_{\mathrm{act}}, \\
+10\log_{10}\!\Bigl(\lVert \hat{\mathbf{s}} \rVert_2^2 + \tau_{\mathrm{sil}}\,\lVert \mathbf{x} \rVert_2^2 + \epsilon\Bigr) - 10\log_{10}\!\bigl(\tau_{\mathrm{sil}}\,\lVert \mathbf{x} \rVert_2^2 + \epsilon\bigr), & \text{otherwise}
+\end{cases} \tag{9-12}
+$$</p>
+<p>Here, $\varepsilon_{\mathrm{act}}$ is the target-activity energy threshold, $\lambda_{\mathrm{spec}}$ weights spectral loss, and $\tau_{\mathrm{sil}}$ prevents gradient blow-up near zero so silence loss drops smoothly to <code>0</code> as $\hat{\mathbf{s}} \to \mathbf{0}$.</p>
+<ol start="3">
+<li><strong>Gate Releases on Non-Target Rejection Tests and Add Silence Gating</strong>: Never judge PSE by overlapped <code>SI-SDRi</code> alone—verify <code>&gt; 25–35 dB</code> non-target suppression and zero ASR false wake-ups. Check the math on two channels with amplitude <code>10</code> each: while speaking, FiLM applies $1+\boldsymbol{\gamma}=[2,0]$ to output <code>20</code> target and <code>0</code> interferer; while silent, even if the separator leaks amplitude <code>2</code> (<code>14 dB</code> suppression), cascading a smooth closed-lip gate $g_{\mathrm{gate}}=0.05$ drives residual leakage down to <code>0.1</code> (<strong><code>40 dB</code></strong> total suppression). In live streaming UDiT deployments, enforce fixed block commit contracts (committing only causally completed frames while reusing past block KV read-only) and cascade "spatial beamforming first, voiceprint PSE second" on multi-mic devices.</li>
+</ol>
+<h3 id="sec-9-3-3">9.3.3 Zero-Enrollment Visually Guided <code>AV-TSE</code>: 25 fps Clock Grid and Four-State Closed-Lip Gating</h3>
+<p>When walk-up visitors have no enrolled voiceprint or two same-gender speakers sit side by side, camera-equipped devices turn to <strong>zero-enrollment visually guided <code>AV-TSE</code></strong> (pioneered by <code>Looking to Listen</code>, <code>arXiv:1804.03619</code>). Strictly causal audio-visual streaming starts from an exact <strong><code>25 fps</code> zero-drift integer clock grid</strong>:</p>
+<p id="eq-9-13" class="equation-anchor">$$
+T_v = \frac{1}{25\ \mathrm{fps}} = 40\ \mathrm{ms}, \qquad
+N_{\mathrm{samp}} = \frac{16{,}000\ \mathrm{Hz}}{25\ \mathrm{fps}} = 640\ \mathrm{samples/frame}, \qquad
+K_{\mathrm{stft}} = \frac{100\ \mathrm{Hz}}{25\ \mathrm{fps}} = 4\ \mathrm{STFT\ frames/video\ frame} \tag{9-13}
+$$</p>
+<p>Here, $T_v$ is video frame duration, $N_{\mathrm{samp}}$ is exact <code>16 kHz</code> audio samples per frame, and $K_{\mathrm{stft}}$ is the integer alignment ratio against <code>10 ms</code>-hop STFT frames. Unlike <code>30 fps</code> (<code>533.33...</code> fractional samples causing cumulative jitter), <code>25 fps</code> locks audio and video on an exact integer tree.</p>
+<p>A pure-CPU causal front-end couples <strong><code>SCRFD</code></strong> (millisecond face and lip detection), <strong>causal <code>LR-ASD</code></strong> (<code>40 ms</code> active-speaker probability $p_{\mathrm{asd}}$), and a low-latency neural VAD ($p_{\mathrm{vad}}$, filtering silent chewing) to drive a <strong>two-level, four-state closed-lip mute gate</strong>. Keep one strict licensing red line front and center: open research prototypes often wire <strong><code>TEN-VAD</code></strong>, which carries <strong><code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and prohibiting competition with Agora</strong>. For commercial tablets, in-vehicle head units, or embedded hardware production, <strong>you must replace <code>TEN-VAD</code> with <code>Silero VAD</code> (MIT) or <code>FireRedVAD</code> (Apache-2.0)</strong>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 8 (State Node / Transition Trigger)"><table>
+<thead>
+<tr>
+<th scope="col">State Node</th>
+<th scope="col">Transition Trigger</th>
+<th scope="col">Output Gain Policy</th>
+<th scope="col">Engineering Pain Solved</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>IDLE</code></strong></td>
+<td>No face detected or target quiet</td>
+<td>Muted output (gate closed)</td>
+<td>Stops background chatter wake-ups</td>
+</tr>
+<tr>
+<td><strong><code>LOCKED_SPEAKING</code></strong></td>
+<td>Causal <code>LR-ASD</code> + VAD dual confirmation</td>
+<td><code>0 dB</code> pass-through + rolling acoustic buffer</td>
+<td>Zero-enrollment lock onto on-screen talker</td>
+</tr>
+<tr>
+<td><strong><code>OCCLUDED_HOLD</code></strong></td>
+<td>Looking down to write, hand over mouth, head turn</td>
+<td>Holds <strong><code>1.5 s</code> occlusion bridge</strong> while VAD stays active</td>
+<td>Prevents chopping sentences during note-taking</td>
+</tr>
+<tr>
+<td><strong><code>SILENT_GATED</code></strong></td>
+<td>Confirmed closed lips or <code>&gt; 1.5 s</code> occlusion mismatch</td>
+<td>Smooth <strong><code>-40 dB</code></strong> attenuation before returning to <code>IDLE</code></td>
+<td>Cuts bystander bleed the instant target closes lips</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-text"> [IDLE] --(LR-ASD &amp; VAD Dual Active)--&gt; [LOCKED_SPEAKING] --(Look-Down/Hand/Exit)--&gt; [OCCLUDED_HOLD]
+ (Mute)                                   |    ^    (0 dB Pass)                        |  (Hold 1.5 s)
+   ^                                      |    +------(Face Returns + Lip Sync)--------+       |
+   |                                      |(Confirmed Closed Lips + Debounce)   (Timeout 1.5 s / Mismatch)
+   |                                      v                                                    |
+   +----(Smooth Cosine Fade-Out)--- [SILENT_GATED (-40 dB Deep Attenuation)] &lt;-----------------+
+</code></pre>
+<p>Every transition uses dual-threshold hysteresis—for example, <code>3</code> consecutive frames (<code>120 ms</code>) to enter <code>LOCKED_SPEAKING</code> and <code>4</code> frames (<code>160 ms</code>) to drop into <code>SILENT_GATED</code> with a <code>15–20 ms</code> cosine fade envelope—preventing single-frame detector flicker from clicking audibly.</p>
+<figure id="fig-svg_v3_v1_12_cocktail_table_filter" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_12_cocktail_table_filter.svg" title="Open full-size figure"><img alt="Figure 9-SVG-2: Cocktail-party table filter contrasting audio-only PSE, zero-enrollment AV-TSE four-state gating, and overlap separation" src="../figures_en/svg/svg_v3_v1_12_cocktail_table_filter.svg" /></a><figcaption>Figure 9-SVG-2: Cocktail-party table filter contrasting audio-only PSE, zero-enrollment AV-TSE four-state gating, and overlap separation</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_12_cocktail_table_filter">Figure 9-SVG-2</a> contrasts audio-only PSE (FiLM / block-causal KV + silence-aware loss) against zero-enrollment <code>25 fps</code> four-state closed-lip gating (<code>1.5 s</code> occlusion hold and <code>-40 dB</code> mute).</em></p>
+<blockquote>
+<p><strong>Honest Engineering Boundary (State-Gating Engine vs End-to-End AV Separation)</strong>: Distinguish these two systems sharply. A <strong>pure-CPU state-detection and silence-gating engine</strong> (<code>SCRFD + causal LR-ASD + neural VAD + four-state gate</code>, replacing <code>L08</code>-restricted <code>TEN-VAD</code> with <code>Silero VAD</code> or <code>FireRedVAD</code> on commercial edge devices) runs ultra-cheaply, crushes bystander bleed by <code>-40 dB</code> whenever the target closes their lips, and bridges <code>1.5 s</code> look-downs—yet because it contains no complex spectral separator, <strong>a scalar gain cannot strip a bystander speaking during the exact same second inside <code>LOCKED_SPEAKING</code></strong>. Resolving same-second overlap requires cascading an <strong>end-to-end AV separation backbone</strong> (such as causal lightweight <code>TF-GridNet</code> or AV-UDiT) behind the gate: gating controls on/off, separation clears concurrent overlap.</p>
+</blockquote>
+<hr />
+<h2 id="sec-9-4">9.4 Audio-Visual Lip-Reading Fusion (AVSR) for Severe Noise</h2>
+<p>When road noise or cafe babble reaches <code>0 dB</code> to <code>-5 dB</code>, or a user whispers without vocal-fold vibration ($f_0 = 0$), microphone spectra alone break down. Fusing <code>25 fps</code> lip imagery directly into the speech recognizer—<strong>Audio-Visual Speech Recognition (AVSR)</strong>—provides the ultimate anti-noise defense.</p>
+<h3 id="sec-9-4-1">9.4.1 Viseme Homophene Ceiling and 25 fps Lip-ROI Diagnostic Specimens</h3>
+<p>Why can pure silent lip-reading never replace sound completely? Articulatory anatomy enforces a <strong>many-to-one viseme collapse</strong>: cameras see outer lip closure and jaw opening, yet cannot see hidden vocal-fold voicing in the larynx or velum nasal coupling behind the teeth (classic deep lip-reading analysis in <code>arXiv:1806.06053</code>). Three homophene groups illustrate this physical ceiling:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 9 (Articulation Place / Visible Lip Geometry (Camera Sees))"><table>
+<thead>
+<tr>
+<th scope="col">Articulation Place</th>
+<th scope="col">Visible Lip Geometry (Camera Sees)</th>
+<th scope="col">Phonemes Collapsing to One Viseme</th>
+<th scope="col">Hidden Acoustic Cue (Camera Cannot See)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bilabial</strong></td>
+<td>Complete upper/lower lip closure and release</td>
+<td>English <code>/p, b, m/</code>; Mandarin <code>b, p, m</code></td>
+<td>Voicing vibration, aspiration strength, nasal airflow</td>
+</tr>
+<tr>
+<td><strong>Labiodental</strong></td>
+<td>Upper teeth lightly grazing lower lip</td>
+<td>English <code>/f, v/</code>; Mandarin <code>f</code></td>
+<td>Periodic vocal-fold voicing</td>
+</tr>
+<tr>
+<td><strong>Alveolar and Velar</strong></td>
+<td>Slightly parted lips; tongue hidden behind teeth</td>
+<td>English <code>/t, d, n, l/</code> and <code>/k, g/</code></td>
+<td>Tongue constriction, aspiration length, nasal formants</td>
+</tr>
+</tbody>
+</table></div>
+<p>Because of viseme ambiguity, pure lip-reading hits an irreducible error floor in total silence. Let $\gamma$ denote acoustic SNR, $p_{\mathrm{exc}}(\gamma) = \bigl[1 + \exp(\beta_{\mathrm{snr}}(\gamma - \gamma_0))\bigr]^{-1}$ the logistic degradation curve, $p_{a0}$ clean-audio WER, and $p_{\mathrm{vis}}$ the visual homophene floor (<code>~25%–36%</code>). Audio-only WER, fused AVSR WER, and effective SNR gain satisfy:</p>
+<p id="eq-9-14" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{WER}_{\mathrm{A}}(\gamma) &= p_{a0} + (1 - p_{a0})\,p_{\mathrm{exc}}(\gamma), \qquad
+\mathrm{WER}_{\mathrm{AV}}(\gamma) = p_{a0} + (p_{\mathrm{vis}} - p_{a0})\,p_{\mathrm{exc}}(\gamma), \\
+\Delta\mathrm{SNR}_{\mathrm{eff}}(e^*) &= \frac{1}{\beta_{\mathrm{snr}}}\ln\frac{1 - e^*}{p_{\mathrm{vis}} - e^*}, \qquad e^* \in (p_{a0},\, p_{\mathrm{vis}})
+\end{aligned} \tag{9-14}
+$$</p>
+<p>Here, $\gamma_0$ and $\beta_{\mathrm{snr}}$ set the degradation midpoint and slope. Plugging in $p_{a0}=0.03, p_{\mathrm{vis}}=0.36, \gamma_0=-2\ \mathrm{dB}, \beta_{\mathrm{snr}}=0.30$ shows the synergy: silent lip-reading stalls at <code>36%</code>, yet in heavy noise audio still carries low-frequency voicing while video clearly reveals lip closure—<strong>orthogonal errors cancel</strong>, buying <strong><code>+5.36 dB</code></strong> effective SNR gain at $e^*=0.20$ and cutting <code>0 dB</code> Babble WER by more than half.</p>
+<p>Inspecting three extreme stress cases in <a href="../assets/annotations/specimens/20_avsr_25fps_lip_roi.json"><code>assets/annotations/specimens/20_avsr_25fps_lip_roi.json</code></a> verifies both recovery gains and hijack protection:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 10 (Specimen ID and Regime / Acoustic and Sync State)"><table>
+<thead>
+<tr>
+<th scope="col">Specimen ID and Regime</th>
+<th scope="col">Acoustic and Sync State</th>
+<th scope="col">Audio-Only Outcome</th>
+<th scope="col"><code>25 fps</code> Lip-ROI Fusion Diagnosis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>aishell6_whisper_0042</code></strong> (Mandarin whisper)</td>
+<td>$f_0 = 0$, <code>-28.4 dBFS</code>, <code>0 ms</code> offset</td>
+<td>Energy VAD misses entire utterance</td>
+<td>Lip opening <code>0.22–0.41</code> + ASD <code>0.88–0.96</code> rescues full text</td>
+</tr>
+<tr>
+<td><strong><code>lrs3_babble_neg5db_0088</code></strong> (<code>-5 dB</code> Babble)</td>
+<td><code>MUSAN</code> multi-talker babble, <code>0 ms</code> offset</td>
+<td>Audio-only WER surges to <strong><code>42.9%</code></strong></td>
+<td>AVSR slashes WER to <strong><code>7.1%</code></strong> (<code>35.8</code>-point drop)</td>
+</tr>
+<tr>
+<td><strong><code>avhbench_conflict_0119</code></strong> (Off-screen voice conflict)</td>
+<td><strong><code>+240 ms</code></strong> desync (outside <code>[-45,+125] ms</code>), mouth ratio <code>0.04</code></td>
+<td>Off-screen speaker B confirms an order</td>
+<td>Dual desync + still-lip alarm blocks hijacking onto on-screen person A</td>
+</tr>
+</tbody>
+</table></div>
+<p>Never evaluate AVSR solely on clean <code>LRS3-TED</code> (<code>arXiv:1809.00496</code>); always test across <code>MUSAN</code> (<code>arXiv:1510.08484</code>) <code>-5 / 0 / +5 / +10 dB</code> tiers plus AV-conflict clips. The same JSON specimen enforces the <code>25 fps</code> frame contract: video frames <code>0 / 1 / 2</code> (<code>0 / 40 / 80 ms</code>) pair strictly with <code>16 kHz</code> audio spans <code>[0, 640]</code>, <code>[640, 1280]</code>, and <code>[1280, 1920]</code> alongside <code>lip_bbox_xyxy</code>, <code>mouth_open_ratio</code>, and <code>active_speaker_prob</code>. Whenever cameras drop frames (<code>&gt; 120 ms</code>), re-align to presentation timestamps and smoothly decay visual gating to zero to fall back safely to audio-only ASR.</p>
+<h3 id="sec-9-4-2">9.4.2 Four Generations of AVSR Unpacked: <code>AV-HuBERT</code> to <code>MMS-LLaMA</code></h3>
+<p><strong>Generation 1 · <code>AV-HuBERT</code> (Shi et al., ICLR 2022)</strong> extends HuBERT masked cluster prediction to audio-visual streams: round 1 clusters audio MFCCs as pseudo-targets, later rounds re-cluster fused representations, and <strong>modality dropout</strong> forces the visual encoder to infer phoneme clusters alone—providing the shared visual foundation for all later generations.</p>
+<p><strong>Generation 2 · <code>Auto-AVSR</code> (Ma et al., ICASSP 2023, <code>mpc001/auto_avsr</code>)</strong> breaks the small-dataset bottleneck by running strong audio ASR over unlabeled face videos to scale English supervised AVSR training to <strong><code>3,448</code> hours</strong>.</p>
+<blockquote>
+<p><strong>Original Paper Architecture Figure (Web/Local View Only, Excluded from Print PDF)</strong>: <a href="../figures/papers/tier2/PF-85.png">Figure PF-85: Auto-AVSR 3D conv, ResNet-18, Conformer, and hybrid CTC/CE decoder (Apache-2.0, mpc001/auto_avsr)</a>
+<em>Figure PF-85 traces Auto-AVSR's lip-reading path (Ma et al., <code>mpc001/auto_avsr</code>, Apache-2.0): <code>25 fps</code> mouth crops pass through <code>3D Convolution</code>, <code>ResNet-18</code>, and <code>Conformer Encoder</code> into joint <code>CTC Loss</code> and <code>Transformer Decoder CE Loss</code>.</em></p>
+</blockquote>
+<p><strong>Generation 3 · <code>Whisper-Flamingo</code> (Rouditchenko et al., Interspeech 2024, <code>roudimit/whisper-flamingo</code>)</strong> avoids retraining huge backbones from scratch. It freezes both <code>Whisper</code> (<code>arXiv:2212.04356</code>) and <code>AV-HuBERT</code> encoders, <strong><code>2×</code>-upsamples</strong> <code>25 Hz</code> lip embeddings to Whisper's <code>50 Hz</code> grid, and inserts trainable <strong>zero-initialized gated cross-attention layers</strong> before frozen decoder blocks (inspired by <code>Flamingo</code>, <code>arXiv:2204.14198</code>).</p>
+<blockquote>
+<p><strong>Original Paper Architecture Figure (Web/Local View Only, Excluded from Print PDF)</strong>: <a href="../figures/papers/tier2/PF-86.jpg">Figure PF-86: Whisper-Flamingo frozen dual encoders and zero-init tanh gated cross-attention decoder (BSD-3-Clause, roudimit/whisper-flamingo)</a>.</p>
+</blockquote>
+<p><em>Figure PF-86 separates frozen and trainable blocks (Rouditchenko et al., <code>roudimit/whisper-flamingo</code>, BSD-3-Clause): snowflakes mark frozen <code>AV-HuBERT</code>, <code>Whisper</code> encoder, and original decoder layers; flames mark each trainable <code>Gated Cross Attention Layer</code> containing <code>Cross Attention + tanh gating</code> and <code>FFW + tanh gating</code> for English ASR and <code>En-X</code> translation.</em></p>
+<p>Why must the gate use <strong>zero-initialized $\tanh(\alpha_g)$ ($\alpha_g = 0$)</strong>? Checking forward identity and step-0 gradient makes it crystal clear:</p>
+<p id="eq-9-15" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{h}' &= \mathbf{h} + \tanh(\alpha_g)\,\mathrm{CrossAttn}\!\bigl(\mathbf{h},\, \mathbf{V}_{\uparrow 2\times}\bigr), \\
+\mathrm{Init}\ (\alpha_g = 0): &\quad \tanh(0) = 0 \implies \mathbf{h}' = \mathbf{h}, \\
+\mathrm{Grad}\ (\alpha_g = 0): &\quad \left.\frac{\partial \mathbf{h}'}{\partial \alpha_g}\right|_{\alpha_g = 0}
+= \mathrm{sech}^2(0)\,\mathrm{CrossAttn}\!\bigl(\mathbf{h},\, \mathbf{V}_{\uparrow 2\times}\bigr)
+= 1 \cdot \mathrm{CrossAttn}\!\bigl(\mathbf{h},\, \mathbf{V}_{\uparrow 2\times}\bigr) \ne \mathbf{0}
+\end{aligned} \tag{9-15}
+$$</p>
+<p>Here, $\mathbf{h}$ is the decoder hidden state, $\mathbf{V}_{\uparrow 2\times}$ is <code>2×</code>-upsampled <code>50 Hz</code> lip features, $\alpha_g$ starts at <code>0</code>, and $\mathrm{sech}^2(x) = 1 - \tanh^2(x)$. Test 1D numbers: let $h = 2.0$, cross-attention output $c = -0.8$, and upstream gradient $\partial\mathcal{L}/\partial h' = +1.0$. At step 0, $h' = 2.0$ preserves frozen Whisper bit-identically against random initialization noise, while backprop yields $\partial\mathcal{L}/\partial\alpha_g = 1.0 \times \mathrm{sech}^2(0) \times (-0.8) = \mathbf{-0.8}$ at unit slope <code>1</code>—immediately waking up the visual branch. By contrast, $\mathrm{sigmoid}(0) = 0.5$ corrupts step-0 outputs, while $\alpha_g^2$ has zero derivative at <code>0</code> and deadlocks training.</p>
+<p>Reproducing <code>Whisper-Flamingo</code> requires one decisive training habit: <strong>heavy noise injection to defeat modality laziness</strong>. Because frozen Whisper already approaches zero errors on clean clips, fine-tuning only on clean video lets $\alpha_g$ sleep near <code>0</code>. Mixing <code>MUSAN</code> Babble and environmental noise heavily during training forces the decoder to open both $\tanh$ gates and read lips when acoustics fail, while retaining clean clips prevents quiet-room regression.</p>
+<p>On LRS3 <code>0 dB</code> Babble, <code>Whisper-Flamingo</code> slashes audio-only Whisper WER from <strong><code>11.7%</code> down to <code>5.6%</code></strong> (over 50% relative reduction), with cross-lingual gains confirmed on <code>MuAViC</code> (<code>arXiv:2303.00628</code>). Watch the official demo card <strong><code>OD-30</code></strong> (external link only): <a href="https://youtu.be/elHF-EQgmNs">Whisper-Flamingo Interspeech 2024 Noisy Lip-Reading Comparison Video (<code>OD-30</code>)</a> to observe <code>25 fps</code> lip cues rescuing corrupted words live.</p>
+<p><strong>Generation 4 · <code>MMS-LLaMA</code> (Yeo et al., ACL 2025)</strong> attacks LLM sequence bloat directly. Standard <code>25–50 Hz</code> streams burn thousands of tokens per minute, crowding context windows and slowing first-token latency. Matching human speech's natural 3–5 syllables/s information rate, <code>MMS-LLaMA</code> introduces an <strong>adaptive speech-rate compressor</strong> merging steady redundant frames down to <strong><code>3.5 tok/s</code></strong> (<strong><code>14.3×</code></strong> shorter than <code>50 Hz</code>, <strong><code>7.1×</code></strong> shorter than <code>25 Hz</code>) before LLM projection—unlocking noisy lip-reading at near-text compute cost. For Mandarin and far-field cabin tests, pair <code>MISP 2022</code> (<code>arXiv:2303.06326</code>) and <code>AISHELL-5</code> (<code>arXiv:2505.23036</code>).</p>
+<figure id="fig-svg_v3_v1_13_avsr_lip_fusion" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" title="Open full-size figure"><img alt="Figure 9-SVG-3: Four generations of AVSR lip-reading fusion from AV-HuBERT and Auto-AVSR to Whisper-Flamingo and MMS-LLaMA" src="../figures_en/svg/svg_v3_v1_13_avsr_lip_fusion.svg" /></a><figcaption>Figure 9-SVG-3: Four generations of AVSR lip-reading fusion from AV-HuBERT and Auto-AVSR to Whisper-Flamingo and MMS-LLaMA</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_13_avsr_lip_fusion">Figure 9-SVG-3</a> charts four AVSR eras atop the <code>25 fps</code> (<code>640</code> samples/frame) base—from masked pretraining and pseudo-label scale through zero-init $\tanh(\alpha_g)$ gating to <code>3.5 tok/s</code> LLM bridging.</em></p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 11 (AVSR Generation and Model / Core Paradigm)"><table>
+<thead>
+<tr>
+<th scope="col">AVSR Generation and Model</th>
+<th scope="col">Core Paradigm</th>
+<th scope="col">AV Token Rate</th>
+<th scope="col">Key Quantitative Gain and Boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Gen 1 · <code>AV-HuBERT</code></strong> (ICLR 2022)</td>
+<td>Masked AV self-supervision + modality dropout</td>
+<td><code>25 Hz</code></td>
+<td>Universal visual backbone; requires downstream fine-tuning</td>
+</tr>
+<tr>
+<td><strong>Gen 2 · <code>Auto-AVSR</code></strong> (ICASSP 2023)</td>
+<td>Pseudo-labeled <code>3,448 h</code> + Conformer</td>
+<td><code>25 Hz</code></td>
+<td>Breaks data bottleneck; full-model retraining is heavy</td>
+</tr>
+<tr>
+<td><strong>Gen 3 · <code>Whisper-Flamingo</code></strong> (Interspeech 2024)</td>
+<td>Dual frozen encoders + zero-init $\tanh(\alpha_g)$ gate</td>
+<td><code>25 Hz -&gt; 50 Hz</code></td>
+<td><code>0 dB</code> Babble WER <strong><code>11.7% -&gt; 5.6%</code></strong>; keeps <code>50 Hz</code> length</td>
+</tr>
+<tr>
+<td><strong>Gen 4 · <code>MMS-LLaMA</code></strong> (ACL 2025)</td>
+<td>Adaptive information-rate compressor + LLM bridge</td>
+<td><strong><code>3.5 tok/s</code></strong></td>
+<td><strong><code>14.3×</code></strong> shorter than <code>50 Hz</code>; guard fast speech against over-compression</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-9-5">9.5 Engineering Selection Decision Tree, Interactive Practice, and Exercises</h2>
+<h3 id="sec-9-5-1">9.5.1 Engineering Selection Decision Tree Across Four Core Scenarios</h3>
+<p>In design reviews, four yes/no splits—archive everyone vs target-only, streaming vs offline, camera availability, and noise/fraud severity—converge rapidly on the right stack:</p>
+<pre><code class="language-text">Incoming Audio / Audio-Visual Stream
+  |-- [Branch A: Keep Every Talker &amp; Attribution] --&gt; Diarization + Multi-Talker ASR
+  |     |-- Offline / &gt; 4 talkers (licensed)      --&gt; DiariZen (WavLM s80 + Powerset + VBx) + tcpWER
+  |     +-- Live &lt;= 4 talkers / commercial clean  --&gt; Streaming Sortformer v2/v2.1 (AOSC O(1)) + SA-SOT
+  |
+  +-- [Branch B: Keep Target Only, Suppress Bystanders] --&gt; Extraction &amp; Anti-Noise
+        |-- Banking / access-control verification --&gt; ReDimNet2 + Top-K AS-Norm + dev actDCF (never EER)
+        |-- No camera (call centers / headsets)   --&gt; Audio-only PSE (FiLM / block-causal KV + 15-25% silent negs)
+        |-- In-vehicle noise / far-field whisper  --&gt; Mic array + 25 fps Whisper-Flamingo or MMS-LLaMA fusion
+        +-- Live multi-mic / AI teaching tablet   --&gt; Zero-enrollment AV-TSE (SCRFD + LR-ASD + Silero VAD / FireRedVAD
+                                                      commercial-clean 4-state gate [1.5 s / -40 dB];
+                                                      research TEN-VAD carries L08 edge-deployment ban)
+                                                      +-- Same-second overlap --&gt; Cascade causal TF-GridNet / MossFormer2
+</code></pre>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 12 (Business Scenario / Recommended Primary Stack)"><table>
+<thead>
+<tr>
+<th scope="col">Business Scenario</th>
+<th scope="col">Recommended Primary Stack</th>
+<th scope="col">Release Acceptance Metrics</th>
+<th scope="col">Top Production Red Lines and Safeguards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Meeting Minutes</strong></td>
+<td><code>DiariZen</code> offline (<code>&gt; 4</code> talkers); <code>Streaming Sortformer v2/v2.1</code> live (<code>&lt;= 4</code> commercial)</td>
+<td>3-way <code>DER</code> (with overlap) + <code>tcpWER</code> ($\Delta = 5\ \mathrm{s}$)</td>
+<td>Relying on <code>cpWER</code> hides time drift; &gt; 4 talkers overflows 4 slots; audit <code>DiariZen</code> NC weights</td>
+</tr>
+<tr>
+<td><strong>Call Center and Access Control</strong></td>
+<td><code>ReDimNet2</code> + Top-$K$ <code>AS-Norm</code> + block-causal <code>FiLM</code> PSE</td>
+<td><code>dev</code>-frozen <code>actDCF</code> + non-target suppression <code>&gt; 30 dB</code></td>
+<td>Deploying <code>EER</code> threshold causes fraud; omitting <code>15%–25%</code> silent negatives triggers over-extraction</td>
+</tr>
+<tr>
+<td><strong>In-Vehicle High-Noise Voice</strong></td>
+<td>Multi-mic array + <code>25 fps</code> <code>Whisper-Flamingo</code> or <code>MMS-LLaMA</code> (<code>3.5 tok/s</code>)</td>
+<td><code>MUSAN</code> <code>-5 / 0 / +5 dB</code> WER ladder + conflict block rate</td>
+<td>Testing only clean <code>LRS3</code>; missing <code>[-45,+125] ms</code> desync + lip check allows off-screen hijack</td>
+</tr>
+<tr>
+<td><strong>Live Multi-Mic and AI Tablet</strong></td>
+<td><code>SCRFD + causal LR-ASD + Silero VAD</code> (MIT) / <code>FireRedVAD</code> (Apache-2.0) 4-state gate + optional separator</td>
+<td>Occlusion drop rate + <code>-40 dB</code> mute + overlap ASR WER</td>
+<td>Shipping <code>TEN-VAD</code> on commercial edge hardware violates <code>L08</code> non-OSI ban (no terminal deployment, no Agora competition); omitting <code>1.5 s</code> hold chops look-downs; mistaking gating for overlap separation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Audit four cross-layer rules before shipping. First, inspect code, weights, and extra clauses separately: <code>Streaming Sortformer v2/v2.1</code>, <code>ReDimNet2</code>, <code>Silero VAD</code> (MIT), and <code>FireRedVAD</code> (Apache-2.0) are commercially clean; parts of <code>DiariZen</code> and <code>MossFormer2</code> carry non-commercial terms; and <strong><code>TEN-VAD</code> carries <code>L08</code> non-OSI restrictions explicitly prohibiting terminal/edge-device deployment and competing with Agora</strong>, making <code>Silero VAD</code> or <code>FireRedVAD</code> mandatory for commercial hardware. Second, normalize streaming <code>RTF</code> strictly by <strong>new hop duration</strong> with exact hardware SKU and concurrency. Third, sum buffer latency across array, PSE, and AVSR so AV offset stays inside perception bounds. Fourth, whenever mics, rooms, or codecs change, immediately recalibrate <code>AS-Norm</code> cohorts and <code>actDCF</code> thresholds on an independent <code>dev</code> set.</p>
+<h3 id="sec-9-5-2">9.5.2 Master Summary of Falsifiable Failure Boundaries</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 13 (Core Mechanism / One-Line Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Core Mechanism</th>
+<th scope="col">One-Line Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remedy or Replacement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>EER</code> access threshold</strong></td>
+<td>On 4-genuine/4-impostor ($P_{\mathrm{tgt}}=0.2$), <code>EER=25%</code> gives $\mathrm{DCF}_{\mathrm{norm}}=1.25 > 1.0$</td>
+<td>Apply Top-$K$ <code>AS-Norm</code>, freeze threshold on <code>dev</code>, and monitor <code>actDCF</code></td>
+</tr>
+<tr>
+<td><strong>Classic single-talker clustering</strong></td>
+<td>Max 1 talker/frame locks a 20%-overlap miss floor and pollutes voiceprints</td>
+<td>Switch to 7-class <code>Powerset</code> + <code>c* ∈ {1,2,3}</code> pure mask + VBx clustering</td>
+</tr>
+<tr>
+<td><strong><code>Streaming Sortformer</code></strong></td>
+<td>Fixed 4-slot architecture merges or drops speakers once <code>&gt; 4</code> talkers participate</td>
+<td>Fall back to local Powerset + VBx or expanded-slot models above 4 talkers</td>
+</tr>
+<tr>
+<td><strong><code>cpWER</code> alone</strong></td>
+<td>Reports <code>0.0</code> perfection even when words drift <code>15 s</code> off true timing</td>
+<td>Always co-report <code>MeetEval tcpWER</code> with $\Delta = 5\ \mathrm{s}$</td>
+</tr>
+<tr>
+<td><strong>PSE without silent negatives</strong></td>
+<td><code>SI-SDR</code> is undefined at zero target; model warps bystanders during user silence</td>
+<td>Mix <code>15%–25%</code> silent negatives + silence-aware loss (Eq. <code>9-12</code>) + lip gate</td>
+</tr>
+<tr>
+<td><strong>Gating without occlusion hold</strong></td>
+<td>Brief look-downs or hand-over-mouth gestures chop live sentences into bursts</td>
+<td>Enable <code>OCCLUDED_HOLD</code> (<code>1.5 s</code>) and smooth <code>-40 dB</code> <code>SILENT_GATED</code> fade</td>
+</tr>
+<tr>
+<td><strong>Pure lip-reading / un-gated AVSR</strong></td>
+<td><code>/p,b,m/</code> viseme collapse floors error at <code>25%–36%</code>; <code>+240 ms</code> desync hijacks</td>
+<td>Combine audio + zero-init $\tanh(\alpha_g)$ + desync and mouth-ratio alarms</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-9-5-3">9.5.3 Interactive Micro-Simulator and 10-Second Auditory Micro-Toy</h3>
+<p>Both AVSR and <code>AV-TSE</code> depend tightly on <code>25 fps</code> lip-sync bounds. Expand <strong>Sim-16 (Tab 1 AV Sync Perceiver)</strong> below and drag offset $\Delta_{\mathrm{AV}}$ to feel why audio leading video breaks perception far sooner than audio lagging video:</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim16_av_lipsync_estop.html?embed=1&amp;tab=sync&amp;lang=en&lang=en" data-sim-title="Sim-16 True-Kernel Lab: Asymmetric AV Sync Perceptual Window and 25 fps Lip-Sync Bench">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Sim-16 True-Kernel Lab — Asymmetric AV Sync Window and 25 fps Lip-Sync Bench
+      <span class="sim-embed-sub">On-demand load · Drag Δ_AV across EBU R37 and ITU-R BT.1359 asymmetric windows with mute-safe audiovisual pulse checks</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Simulator</button>
+      <a href="../assets/readme/lab/sim16_av_lipsync_estop.html?tab=sync&amp;lang=en&lang=en" target="_blank" rel="noopener">Open in New Window</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>Hands-On Playbook (<a href="../assets/readme/lab/sim16_av_lipsync_estop.html?tab=sync&amp;lang=en&lang=en">Open Sim-16 Full Screen</a> and <code>toy11</code>)</strong></p>
+<ol>
+<li><strong>Click <code>Counterexample A (+75 ms Audio Leads Video)</code> in Sim-16 Tab 1</strong>: Experience why early audio trips perception immediately, tying back to <code>20_avsr_25fps_lip_roi.json</code>'s <code>+240 ms</code> conflict alarm and confirming why <code>25 fps</code> phase lock comes first.</li>
+<li><strong>Run the 10-second listening toy <code>toy11</code></strong>: Execute <code>.venv/bin/python scripts/omni_lab.py toy 11</code> (accepts <code>--in your_voice.wav</code>) to compare <code>-18 dBFS</code> shared-gain over-subtraction (<code>02_collapse_over_se_hollow.wav</code>), <code>2 ms</code> comb metallic filtering (<code>03_collapse_2ms_comb_metallic.wav</code>, <code>250 Hz</code> first notch), and gentle Wiener protection (<code>04_ok_aligned_wiener.wav</code>), hearing enhancement artifacts directly.</li>
+</ol>
+<p><strong>Vol.1 Handoff to Vol.2 · Chapter 10</strong>: This finishes all nine chapters of Vol.1—from acoustic spectra, front-end gating, neural codecs, and ASR to speaker verification, diarization, cocktail-party extraction, and lip-reading. Starting in <em>Vol.2 · General Audio Understanding, Paralinguistics, Omni Backbones, Acoustic Reasoning, and Interpretability</em> (Chapter 10), we shift from transcribing words and separating talkers to understanding full soundscapes, vocal emotion, and unified omni-modal reasoning.</p>
+</blockquote>
+<h3 id="sec-9-5-4">9.5.4 Core Practice Exercises (E09-01 to E09-08)</h3>
+<blockquote>
+<p>Below are eight core chapter exercises; complete worked solutions live in the Vol.7 standalone workbook alongside zero-GPU kernels <code>g16</code> and <code>g17</code>.</p>
+</blockquote>
+<div id="q-e09-01"></div>
+
+<ol>
+<li><strong><code>E09-01</code> (AAM-Softmax Angular Margin and Linear Tail Protection)</strong>: On the 2D unit circle with orthogonal prototypes $\hat{\mathbf{w}}_0=[1,0]^\top, \hat{\mathbf{w}}_1=[0,1]^\top$ and $s=16.0, m=0.2\ \mathrm{rad}$, compute by hand the mean batch loss under zero-margin and AAM-Softmax for Sample 0 at polar angle $30^\circ$ (angular offset $30^\circ$ from prototype 0, class 0) and Sample 1 at polar angle $75^\circ$ (angular offset $15^\circ$ from prototype 1, class 1). Then prove why omitting the linear tail when $\theta + m > \pi$ reverses gradients. (Check: <code>g16_speaker_aam_asnorm_eer.py::aam_softmax_loss</code>)</li>
+</ol>
+<div id="q-e09-02"></div>
+
+<ol start="2">
+<li><strong><code>E09-02</code> (Top-$K$ AS-Norm Symmetric Normalization)</strong>: Given raw cosine <code>0.80</code>, enrollment cohort <code>[-0.20, -0.10, 0.00, 0.40]</code>, and test cohort <code>[-0.10, 0.10, 0.30, 0.50]</code>, compute $z_e, z_t$, and $s_{\mathrm{AS}}$ for $K=2$, and explain the latency savings of caching $(\mu_e, \sigma_e)$ at enrollment. (Check: <code>g16_speaker_aam_asnorm_eer.py::as_norm_score</code>)</li>
+</ol>
+<div id="q-e09-03"></div>
+
+<ol start="3">
+<li><strong><code>E09-03</code> (<code>EER</code> Access-Control Trap and <code>minDCF / actDCF</code>)</strong>: Sweep thresholds on 4 genuine scores <code>[0.4, 0.6, 0.8, 0.9]</code> and 4 impostors <code>[0.1, 0.2, 0.3, 0.5]</code> with $P_{\mathrm{tgt}}=0.2, C_{\mathrm{miss}}=C_{\mathrm{fa}}=1.0$. Show that <code>EER=25%</code> gives $\mathrm{DCF}_{\mathrm{norm}}=1.25$ while <code>0.55</code> achieves <code>minDCF=0.25</code>, then explain why production must monitor <code>actDCF</code> on an independent <code>dev</code> set. (Check: <code>g16_speaker_aam_asnorm_eer.py::compute_eer_and_mindcf</code>)</li>
+</ol>
+<div id="q-e09-04"></div>
+
+<ol start="4">
+<li><strong><code>E09-04</code> (7-Class Powerset Decoding and Pure Mask)</strong>: Write out the $7\times 3$ matrix $\mathbf{M}_{\mathrm{pow}}$ for $S=3, K=2$. For probability row <code>[0.01, 0.08, 0.07, 0.02, 0.76, 0.04, 0.02]</code>, compute hard activity, soft marginals, and the pure single-talker mask, explaining how pooling this frame harms <code>VBx</code>. (Check: <code>g17_powerset_diar_cpwer_der.py::powerset_decode</code>)</li>
+</ol>
+<div id="q-e09-05"></div>
+
+<ol start="5">
+<li><strong><code>E09-05</code> (<code>cpWER / tcpWER</code> and Three-Way <code>DER</code>)</strong>: Compute by hand the swapped-label <code>cpWER = 25%</code>, monotonic 15 s drift <code>cpWER = 0.0</code> vs <code>tcpWER(5 s) = 1.0</code>, and 4-segment <code>DER = 75%</code> with 1 s overlap; then construct a minimal counterexample yielding <code>DER = 150%</code>. (Check: <code>g17_powerset_diar_cpwer_der.py::run_demo</code>)</li>
+</ol>
+<div id="q-e09-06"></div>
+
+<ol start="6">
+<li><strong><code>E09-06</code> (AOSC Exclusive Purity Eviction)</strong>: Using <a class="eq-ref" href="#eq-9-8">Equation (9-8)</a>, compute $u_t(0)$ for pure frame A <code>[0.92, 0.02, 0.01, 0.01]</code> and overlapped frame B <code>[0.92, 0.88, 0.01, 0.01]</code>, explaining how <code>Streaming Sortformer</code> preserves arrival order <code>spk-0..spk-3</code> and $O(1)$ memory across <code>FIFO</code> overflows.</li>
+</ol>
+<div id="q-e09-07"></div>
+
+<ol start="7">
+<li><strong><code>E09-07</code> (Identity FiLM and Silence-Aware Negative Loss)</strong>: Using Equations <a class="eq-ref" href="#eq-9-11">(9-11)</a> and <a class="eq-ref" href="#eq-9-12">(9-12)</a>, explain why <code>SI-SDR</code> breaks during target silence, the role of $\tau_{\mathrm{sil}}\lVert\mathbf{x}\rVert_2^2$, and how FiLM differs from frame Cross-Attention inside block-causal UDiT KV caches.</li>
+</ol>
+<div id="q-e09-08"></div>
+
+<ol start="8">
+<li><strong><code>E09-08</code> (Zero-Init Gate Gradient and Multi-Scenario Selection)</strong>: Using <a class="eq-ref" href="#eq-9-15">Equation (9-15)</a>, compare $\tanh(\alpha_g)$, $\mathrm{sigmoid}(\alpha_g)$, and $\alpha_g^2$ at $\alpha_g=0$ for forward identity and gradient flow; then draft an architecture and license compliance checklist for three clients: 6-person offline roundtable minutes, high-noise in-car navigation, and an AI teaching tablet.</li>
+</ol>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Speaker Embeddings and Toolkits</strong>: Deng, J. et al. (2019), <em>ArcFace</em> (<code>arXiv:1801.07698</code>); Desplanques, B. et al. (2020), <em>ECAPA-TDNN</em> (<code>arXiv:2005.07143</code>); Chen, S. et al. (2022), <em>WavLM</em> (<code>arXiv:2110.13900</code>); Wang, H. et al. (2023), <em>WeSpeaker</em> (<code>arXiv:2210.17016</code>); Yakovlev, I. et al. (2024), <em>ReDimNet</em> (Interspeech 2024, <code>IDRnD/ReDimNet</code>); <em>ReDimNet2</em> (<code>arXiv:2603.11841</code>); Corpora: <em>VoxCeleb</em> (<code>arXiv:1706.08612</code>), <em>VoxCeleb2</em> (<code>arXiv:1806.05622</code>), <em>CN-Celeb</em> (<code>arXiv:1911.01799</code>, <code>arXiv:2012.12468</code>).</li>
+<li><strong>Speaker Diarization, Powerset, and Multi-Talker Metrics</strong>: Fujita, Y. et al. (2019), <em>EEND</em> (<code>arXiv:1909.05952</code>, <code>arXiv:1909.06247</code>); Bredin, H. et al. (2020), <em>pyannote.audio</em> (<code>arXiv:1911.01255</code>); Plaquet, A. &amp; Bredin, H. (2023), <em>Powerset Multi-Class Cross Entropy Loss for Neural Speaker Diarization</em> (Interspeech 2023); Landini, F. et al. (2022), <em>VBx</em> (Computer Speech &amp; Language); Han, J. et al. (2024), <em>DiariZen</em> (<code>arXiv:2409.09408</code>); Park, T. et al. (2024), <em>Sortformer</em> (<code>arXiv:2409.06656</code>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<code>arXiv:2507.18446</code>); Kanda, N. et al. (2020), <em>SOT</em> (<code>arXiv:2003.12687</code>) and <em>SA-SOT</em> (<code>arXiv:2403.02010</code>); von Neumann, T. et al. (2023), <em>MeetEval</em> (<code>arXiv:2307.11394</code>); Benchmarks: <em>DIHARD III</em> (<code>arXiv:2012.01477</code>), <em>AISHELL-4</em> (<code>arXiv:2104.03603</code>), <em>NOTSOFAR-1</em> (<code>arXiv:2401.08887</code>), <em>CHiME-8 DASR</em> (<code>arXiv:2407.16447</code>), <em>AISHELL-5</em> (<code>arXiv:2505.23036</code>), <em>SpeakerLM</em> (<code>arXiv:2508.06372</code>).</li>
+<li><strong>Speech Separation and Target-Speaker Extraction</strong>: Luo, Y. &amp; Mesgarani, N. (2019), <em>Conv-TasNet</em> (<code>arXiv:1809.07454</code>); Ephrat, A. et al. (2018), <em>Looking to Listen</em> (<code>arXiv:1804.03619</code>); Perez, E. et al. (2018), <em>FiLM</em> (AAAI 2018); Iwamoto, K. et al. (2022), <em>Enhancement Artifacts on ASR</em> (<code>arXiv:2201.06685</code>); Wang, Z.-Q. et al. (2023), <em>TF-GridNet</em> (<code>arXiv:2211.12433</code>); Zhao, S. et al. (2024), <em>MossFormer2</em> (<code>arXiv:2312.11825</code>); Xu, M. et al. (2024), <em>TIGER</em> (<code>arXiv:2410.01469</code>); Corpora: <em>WHAM!</em> (<code>arXiv:1907.01160</code>), <em>WHAMR!</em> (<code>arXiv:1910.10279</code>), <em>LibriMix</em> (<code>arXiv:2005.11262</code>).</li>
+<li><strong>Audio-Visual Lip-Reading Fusion (AVSR)</strong>: Chung, J. S. &amp; Zisserman, A. (2018), <em>Deep Lip Reading</em> (<code>arXiv:1806.06053</code>); Afouras, T. et al. (2018), <em>LRS3-TED</em> (<code>arXiv:1809.00496</code>); Snyder, D. et al. (2015), <em>MUSAN</em> (<code>arXiv:1510.08484</code>); Shi, B. et al. (2022), <em>AV-HuBERT</em> (ICLR 2022); Alayrac, J.-B. et al. (2022), <em>Flamingo</em> (<code>arXiv:2204.14198</code>); Radford, A. et al. (2022), <em>Whisper</em> (<code>arXiv:2212.04356</code>); Ma, P. et al. (2023), <em>Auto-AVSR</em> (ICASSP 2023, <code>mpc001/auto_avsr</code>); Anwar, M. et al. (2023), <em>MuAViC</em> (<code>arXiv:2303.00628</code>); Wang, Z. et al. (2023), <em>MISP 2022</em> (<code>arXiv:2303.06326</code>); Rouditchenko, A. et al. (2024), <em>Whisper-Flamingo</em> (Interspeech 2024, <code>roudimit/whisper-flamingo</code>); Yeo, J. H. et al. (2025), <em>MMS-LLaMA</em> (ACL 2025).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="08_asr-engineering-alignment-and-st.html">← Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

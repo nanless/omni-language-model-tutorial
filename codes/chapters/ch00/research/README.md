@@ -151,36 +151,36 @@ source ~/venvs/omni-layer2/bin/activate
 
 | 编号 | 覆盖系统 | 归属章/手册精准链接 | 核心设计要点 |
 | :-: | :--- | :--- | :--- |
-| **ARCH-01** | `WavLM` / `BEST-RQ` / `BEATs` / `EAT` & `MERT` | [第 2 章 §2.3](../../../../chapters/02_acoustic-frontends-ssl.md#sec-2-3) | 四大自监督听觉编码器掩码预测、随机投影量化与音乐频谱预训练对照 |
-| **ARCH-02** | `AuT` / `SALMONN` / `Voxtral` + 五类适配器 | [第 2 章 §2.4](../../../../chapters/02_acoustic-frontends-ssl.md#sec-2-4) | 端到端听觉前端经线性拼接、卷积、Q-Former 与交叉注意力压帧接入 LLM |
-| **ARCH-03** | `EnCodec` / `DAC` / `S3` / `X-Codec 2.0` / `Voxtral Codec` | [第 3 章 §3.2](../../../../chapters/03_neural-codecs-tokenizers.md#sec-3-2) | 三代神经音频编解码从多级 RVQ 到 8D FSQ 单码本与语义声学混合量化演进 |
-| **ARCH-04** | `Mimi` / `MOSS-Audio-Tokenizer` / `FocalCodec` | [第 3 章 §3.3](../../../../chapters/03_neural-codecs-tokenizers.md#sec-3-3) | Mimi 12.5 Hz 并行 Split-RVQ 解剖及无卷积因果 CAT、单流 BSQ 现役对照 |
-| **ARCH-05** | `Whisper` / `Parakeet-TDT` / `Granite TurboCTC` / `Qwen3-ASR` | [第 4 章 §4.1](../../../../chapters/04_asr-translation-speaker.md#sec-4-1) | 四代 ASR 从 AED、跳步 Transducer、超高吞吐 CTC 到多语 LLM-ASR 全貌 |
-| **ARCH-06** | `ReDimNet` / `Sortformer` / `PSE` / `AV-TSE` | [第 4 章 §4.4](../../../../chapters/04_asr-translation-speaker.md#sec-4-4) | 声纹注册提取、流式到达序说话人日志与视听目标说话人提取三合一闭环 |
-| **ARCH-07** | `CosyVoice 2/3` / `Qwen3-TTS-12Hz` / `VALL-E` | [第 5 章 §5.1](../../../../chapters/05_tts-speech-generation.md#sec-5-1) | 自回归与混合流式 TTS 两代旗舰：25 Hz FSQ 流匹配对比 12.5 Hz 因果直解 |
-| **ARCH-08** | `F5-TTS` / `MaskGCT` / `ZipVoice` / `Kokoro-82M` | [第 5 章 §5.2](../../../../chapters/05_tts-speech-generation.md#sec-5-2) | 非自回归 OT-CFM、双阶段掩码并行生成与端侧轻量极速发声三路线 |
-| **ARCH-09** | `LLaMA-Omni 1/2` / `Mini-Omni 1/2` | [第 6 章 §6.1](../../../../chapters/06_multistream-omni-architectures.md#sec-6-1) | 早期并行解耦流式语音对话双星：文本先导驱动多码本并行发声 |
-| **ARCH-10** | `GLM-4-Voice` / `Step-Audio 2` / `Kimi-Audio` / `MiMo-Audio` | [第 6 章 §6.2](../../../../chapters/06_multistream-omni-architectures.md#sec-6-2) | 四大统一主干在文本-语音交错、连续与离散双轨及双头输出间的拓扑权衡 |
-| **ARCH-11** | `Qwen2.5-Omni` → `Qwen3-Omni` → `Qwen3.5-Omni` | [第 6 章 §6.3](../../../../chapters/06_multistream-omni-architectures.md#sec-6-3) | 三代 Thinker-Talker 演进：MoE 稀疏化、3D TMRoPE 时钟与 Gated DeltaNet |
-| **ARCH-12** | `CLAP` / `SALMONN` / `Qwen2-Audio` / `AF3` / `Emotion2Vec` | [第 7 章 §7.1](../../../../chapters/07_audio-understanding-reasoning.md#sec-7-1) | 对比检索、通用长音频理解与副语言韵律情感四路感知拓扑对照 |
-| **ARCH-13** | `Step-Audio-R1 / R1.5` / `AudioSAE` | [第 7 章 §7.4](../../../../chapters/07_audio-understanding-reasoning.md#sec-7-4) | 声学锚定 MGRD 反倒置 CoT、Rubric RLHF 与稀疏自编码器推理期干预 |
-| **ARCH-14** | `MusicGen` / `Stable Audio` / `DiffRhythm` / `ACE-Step 1.5` | [第 8 章 §8.1](../../../../chapters/08_music-sfx-av-generation.md#sec-8-1) | 全曲音乐与宽带音效生成：延迟自回归、潜扩散、非自回归流与混合规划 DiT |
-| **ARCH-15** | `dGSLM` / `OmniFlatten` / `LSLM` | [第 9 章 §9.3](../../../../chapters/09_full-duplex-dialogue.md#sec-9-3) | 全双工三大奠基原型：双塔交叉注意力、单序列交错展平与双通道融合 |
-| **ARCH-16** | `Moshi` / `PersonaPlex-7B` | [第 9 章 §9.3](../../../../chapters/09_full-duplex-dialogue.md#sec-9-3) | 12.5 Hz 双流锁步主干 + 深度解码器闭环与 PersonaPlex 三刀角色控制增量 |
-| **ARCH-17** | `MiniCPM-o 4.5 (9B)` 1 Hz TDM | [第 9 章 §9.3](../../../../chapters/09_full-duplex-dialogue.md#sec-9-3) | 1 秒主动视听时间分片单元、控制原语先出与异步 TTS 流水整机解剖 |
-| **ARCH-18** | `Freeze-Omni` / `VITA-1.5` / `FlexDuo` | [第 9 章 §9.3](../../../../chapters/09_full-duplex-dialogue.md#sec-9-3) | 冻结主干挂状态边车、双实例热切监听与外置 Idle 过滤三联对照 |
-| **ARCH-19** | `SyncLLM` / `SALMONN-omni` / `VoiceChat` / `DuplexSLA` | [第 9 章 §9.3](../../../../chapters/09_full-duplex-dialogue.md#sec-9-3) | 墙钟同步块抗抖、免码本连续流、双分辨率编码与三通道并行工具全双工 |
-| **ARCH-20** | `AEC` → `VAD` → `EOT/VAP` → 五态 FSM | [第 9 章 §9.2](../../../../chapters/09_full-duplex-dialogue.md#sec-9-2) | 全双工前级声学感知与控制内化闭环：回声参考、滞回门限与回馈词判别 |
-| **ARCH-21** | `LiveKit` / `Pipecat` / `TEN` Voice Agent 栈 | [第 10 章 §10.1](../../../../chapters/10_voice-agent-engineering.md#sec-10-1) | WebRTC 媒体传输、语义端点、持久化记忆与词级时间戳三元回滚闭环 |
-| **ARCH-22** | `WebDataset` / `Lhotse` / `varlen` + 五阶段预训练 | [第 11 章 §11.3](../../../../chapters/11_data-engineering-and-multimodal-pretraining.md#sec-11-3) | 动态时长分桶与块对角无填充序列打包接力四模态渐进预训练 |
-| **ARCH-23** | 多流 SFT 掩码 / `MoLoRA` / `DPO` vs `SimPO` vs `KTO` | [第 12 章 §12.1](../../../../chapters/12_multimodal-sft-and-preference.md#sec-12-1) | 文本回放与模块化 LoRA 抗遗忘栈及离线偏好时长偏置校正 |
-| **ARCH-24** | `verl-omni` / `GRPO-GSPO` / `DiffRO` / `DuplexPO` | [第 13 章 §13.1](../../../../chapters/13_audio-reinforcement-learning.md#sec-13-1) | 异步 Rollout 在线 RL、直通可微声学奖励、流匹配 SDE 与全双工窗口对齐 |
-| **ARCH-25** | `vLLM-Omni` / `SGLang-Omni` / `VoxServe` | [第 14 章 §14.2](../../../../chapters/14_streaming-serving-edge.md#sec-14-2) | 云端全模态 Serving 双范式：跨卡阶段三池隔离对比单卡 SM 空间切分 |
-| **ARCH-26** | 深度伪造检测 / `TFL` 定位 / 三代抗 Codec 水印 | [第 16 章 §16.2](../../../../chapters/16_safety-watermarking-privacy.md#sec-16-2) | 毫秒级局部篡改定位与波形、潜空间、离散词表三代抗重编码水印闭环 |
-| **ARCH-27** | `MELLE` / $\sigma$-VAE / `DIFFA-2` / 块扩散 LM | [第 17 章 §17.2](../../../../chapters/17_continuous-and-diffusion-audio-lm.md#sec-17-2) | 范式 F 双路线：免离散码本连续潜空间自回归与吸收态掩码并行离散扩散 |
-| **ARCH-28** | 物理阵列 / `Spatial AuT` / 开放式助听器 | [第 18 章 §18.1](../../../../chapters/18_spatial-array-enhancement-bridge.md#sec-18-1) | 一阶全景声 FOA 保相桥接全模态 LLM 与 `≤ 5 ms` 助听器梳状延迟墙 |
-| **ARCH-29** | `TaoAvatar` / `UITron-Speech` / `Audio-VLA` | [第 19 章 §19.2](../../../../chapters/19_embodied-av-avatars-gui-agents.md#sec-19-2) | 24 kHz 音频主时钟协同 30 fps 数字人、看屏 GUI 确认门与具身急停回路 |
-| **ARCH-30** | 临床声学 / `SPARC` / 10 ms BCI / 工业轴承 | [第 20 章 §20.1](../../../../chapters/20_clinical-neuro-and-scientific-acoustics.md#sec-20-1) | 非典型语音去混杂、构音运动学反演、瞬时脑机解码与高频生物工业声学 |
+| **ARCH-01** | `WavLM` / `BEST-RQ` / `BEATs` / `EAT` & `MERT` | [第 5 章 §5.2](../../../../chapters/05_self-supervised-speech-audio-ssl.md#sec-5-2) | 四大自监督听觉编码器掩码预测、随机投影量化与音乐频谱预训练对照 |
+| **ARCH-02** | `AuT` / `SALMONN` / `Voxtral` + 五类适配器 | [第 4 章 §4.5](../../../../chapters/04_continuous-audio-encoders-alignment.md#sec-4-5) | 端到端听觉前端经线性拼接、卷积、Q-Former 与交叉注意力压帧接入 LLM |
+| **ARCH-03** | `EnCodec` / `DAC` / `S3` / `X-Codec 2.0` / `Voxtral Codec` | [第 17 章 §17.2](../../../../chapters/17_pluggable-speech-output-codecs.md#sec-17-2) | 三代神经音频编解码从多级 RVQ 到 8D FSQ 单码本与语义声学混合量化演进 |
+| **ARCH-04** | `Mimi` / `MOSS-Audio-Tokenizer` / `FocalCodec` | [第 17 章 §17.3](../../../../chapters/17_pluggable-speech-output-codecs.md#sec-17-3) | Mimi 12.5 Hz 并行 Split-RVQ 解剖及无卷积因果 CAT、单流 BSQ 现役对照 |
+| **ARCH-05** | `Whisper` / `Parakeet-TDT` / `Granite TurboCTC` / `Qwen3-ASR` | [第 7 章 §7.1](../../../../chapters/07_flagship-asr-architectures.md#sec-7-1) | 四代 ASR 从 AED、跳步 Transducer、超高吞吐 CTC 到多语 LLM-ASR 全貌 |
+| **ARCH-06** | `ReDimNet` / `Sortformer` / `PSE` / `AV-TSE` | [第 9 章 §9.2](../../../../chapters/09_speaker-diarization-tse-avsr.md#sec-9-2) | 声纹注册提取、流式到达序说话人日志与视听目标说话人提取三合一闭环 |
+| **ARCH-07** | `CosyVoice 2/3` / `Qwen3-TTS-12Hz` / `VALL-E` | [第 35 章 §35.1](../../../../chapters/35_elective-modern-acoustic-generation.md#sec-35-1) | 自回归与混合流式 TTS 两代旗舰：25 Hz FSQ 流匹配对比 12.5 Hz 因果直解 |
+| **ARCH-08** | `F5-TTS` / `MaskGCT` / `ZipVoice` / `Kokoro-82M` | [第 35 章 §35.2](../../../../chapters/35_elective-modern-acoustic-generation.md#sec-35-2) | 非自回归 OT-CFM、双阶段掩码并行生成与端侧轻量极速发声三路线 |
+| **ARCH-09** | `LLaMA-Omni 1/2` / `Mini-Omni 1/2` | [第 14 章 §14.6](../../../../chapters/14_omni-thinker-architectures-part2.md#sec-14-6) | 早期并行解耦流式语音对话双星：文本先导驱动多码本并行发声 |
+| **ARCH-10** | `GLM-4-Voice` / `Step-Audio 2` / `Kimi-Audio` / `MiMo-Audio` | [第 13 章 §13.4](../../../../chapters/13_omni-thinker-architectures-part1.md#sec-13-4) | 四大统一主干在文本-语音交错、连续与离散双轨及双头输出间的拓扑权衡 |
+| **ARCH-11** | `Qwen2.5-Omni` → `Qwen3-Omni` → `Qwen3.5-Omni` | [第 13 章 §13.2](../../../../chapters/13_omni-thinker-architectures-part1.md#sec-13-2) | 三代 Thinker-Talker 演进：MoE 稀疏化、3D TMRoPE 时钟与 Gated DeltaNet |
+| **ARCH-12** | `CLAP` / `SALMONN` / `Qwen2-Audio` / `AF3` / `Emotion2Vec` | [第 10 章 §10.5](../../../../chapters/10_general-audio-sed-music-lalm.md#sec-10-5) | 对比检索、通用长音频理解与副语言韵律情感四路感知拓扑对照 |
+| **ARCH-13** | `Step-Audio-R1 / R1.5` / `AudioSAE` | [第 15 章 §15.3](../../../../chapters/15_acoustic-reasoning-long-memory.md#sec-15-3) | 声学锚定 MGRD 反倒置 CoT、Rubric RLHF 与稀疏自编码器推理期干预 |
+| **ARCH-14** | `MusicGen` / `Stable Audio` / `DiffRhythm` / `ACE-Step 1.5` | [第 36 章 §36.2](../../../../chapters/36_elective-music-sfx-av-separation.md#sec-36-2) | 全曲音乐与宽带音效生成：延迟自回归、潜扩散、非自回归流与混合规划 DiT |
+| **ARCH-15** | `dGSLM` / `OmniFlatten` / `LSLM` | [第 19 章 §19.2](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md#sec-19-2) | 全双工三大奠基原型：双塔交叉注意力、单序列交错展平与双通道融合 |
+| **ARCH-16** | `Moshi` / `PersonaPlex-7B` | [第 19 章 §19.1](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md#sec-19-1) | 12.5 Hz 双流锁步主干 + 深度解码器闭环与 PersonaPlex 三刀角色控制增量 |
+| **ARCH-17** | `MiniCPM-o 4.5 (9B)` 1 Hz TDM | [第 19 章 §19.3](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md#sec-19-3) | 1 秒主动视听时间分片单元、控制原语先出与异步 TTS 流水整机解剖 |
+| **ARCH-18** | `Freeze-Omni` / `VITA-1.5` / `FlexDuo` | [第 20 章 §20.1](../../../../chapters/20_full-duplex-bypass-ssm-frontiers.md#sec-20-1) | 冻结主干挂状态边车、双实例热切监听与外置 Idle 过滤三联对照 |
+| **ARCH-19** | `SyncLLM` / `SALMONN-omni` / `VoiceChat` / `DuplexSLA` | [第 19 章 §19.4](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md#sec-19-4) | 墙钟同步块抗抖、免码本连续流、双分辨率编码与三通道并行工具全双工 |
+| **ARCH-20** | `AEC` → `VAD` → `EOT/VAP` → 五态 FSM | [第 18 章 §18.4](../../../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4) | 全双工前级声学感知与控制内化闭环：回声参考、滞回门限与回馈词判别 |
+| **ARCH-21** | `LiveKit` / `Pipecat` / `TEN` Voice Agent 栈 | [第 21 章 §21.1](../../../../chapters/21_voice-agents-frameworks-edge-cases.md#sec-21-1) | WebRTC 媒体传输、语义端点、持久化记忆与词级时间戳三元回滚闭环 |
+| **ARCH-22** | `WebDataset` / `Lhotse` / `varlen` + 五阶段预训练 | [第 23 章 §23.3](../../../../chapters/23_data-pipelines-omni-pretraining.md#sec-23-3) | 动态时长分桶与块对角无填充序列打包接力四模态渐进预训练 |
+| **ARCH-23** | 多流 SFT 掩码 / `MoLoRA` / `DPO` vs `SimPO` vs `KTO` | [第 24 章 §24.2](../../../../chapters/24_multimodal-sft-offline-preference.md#sec-24-2) | 文本回放与模块化 LoRA 抗遗忘栈及离线偏好时长偏置校正 |
+| **ARCH-24** | `verl-omni` / `GRPO-GSPO` / `DiffRO` / `DuplexPO` | [第 25 章 §25.3](../../../../chapters/25_audio-online-rl-optimizers.md#sec-25-3) | 异步 Rollout 在线 RL、直通可微声学奖励、流匹配 SDE 与全双工窗口对齐 |
+| **ARCH-25** | `vLLM-Omni` / `SGLang-Omni` / `VoxServe` | [第 22 章 §22.2](../../../../chapters/22_streaming-serving-quant-rollback.md#sec-22-2) | 云端全模态 Serving 双范式：跨卡阶段三池隔离对比单卡 SM 空间切分 |
+| **ARCH-26** | 深度伪造检测 / `TFL` 定位 / 三代抗 Codec 水印 | [第 28 章 §28.1](../../../../chapters/28_forgery-localization-watermarks.md#sec-28-1) | 毫秒级局部篡改定位与波形、潜空间、离散词表三代抗重编码水印闭环 |
+| **ARCH-27** | `MELLE` / $\sigma$-VAE / `DIFFA-2` / 块扩散 LM | [第 35 章 §35.3](../../../../chapters/35_elective-modern-acoustic-generation.md#sec-35-3) | 范式 F 双路线：免离散码本连续潜空间自回归与吸收态掩码并行离散扩散 |
+| **ARCH-28** | 物理阵列 / `Spatial AuT` / 开放式助听器 | [第 37 章 §37.1](../../../../chapters/37_elective-spatial-arrays-avatars-embodied.md#sec-37-1) | 一阶全景声 FOA 保相桥接全模态 LLM 与 `≤ 5 ms` 助听器梳状延迟墙 |
+| **ARCH-29** | `TaoAvatar` / `UITron-Speech` / `Audio-VLA` | [第 37 章 §37.3](../../../../chapters/37_elective-spatial-arrays-avatars-embodied.md#sec-37-3) | 24 kHz 音频主时钟协同 30 fps 数字人、看屏 GUI 确认门与具身急停回路 |
+| **ARCH-30** | 临床声学 / `SPARC` / 10 ms BCI / 工业轴承 | [跨学科延伸专题](../../../../docs/extensions/clinical-neuro-scientific-acoustics.md) | 非典型语音去混杂、构音运动学反演、瞬时脑机解码与高频生物工业声学 |
 | **ARCH-31** | `Mimi` / `NeuCodec` / `S3Tokenizer` 轴序契约 | [HB-01 §2.3](01_codecs_and_tokenizers.md#sec-2-3) | 跨仓 `(B,Q,T) ↔ (B,T,Q)` 规整门与方形歧义、补齐帧泄漏静默拦截 |
 | **ARCH-32** | `BigVGAN v2` / `Vocos` / `HiFTNet` / `Code2Wav` | [HB-01 §3.1](01_codecs_and_tokenizers.md#sec-3-1) | 四大神经声码器源码对照：抗混叠周期激活、频域 iSTFT 与 97 ms 因果直出 |
 | **ARCH-33** | `qwen3-asr` / `funasr` / `Qwen3-Omni` / `CosyVoice 3` | [HB-02 §2.3](02_asr_tts_and_omni_models.md#sec-2-3) | 四大核心开源仓函数级数据流：VAD-LCP 稳定器、三投影器与三处音频开关 |
@@ -197,4 +197,4 @@ source ~/venvs/omni-layer2/bin/activate
 | **ARCH-44** | `Workshop 1–4` 零 GPU 工程实战营串联拓扑（前四营底图；营 5 见 HB-07 与 HB-03 图） | [HB-07 §1.1](07_capstone_voice_agent_and_omni_sft.md#sec-1-1) | 共享真实 WAV 总线驱动前四营闭环，串联 `workshops/01..05/` 共 5 座实战营 28 项冒烟（`6+5+5+6+6`） |
 | **ARCH-45** | `QuaRot`/`KIVI`/`SPAR-K`/`IntMeanFlow` + 三大端侧栈 | [HB-04 §5.2](04_serving_edge_and_voice_agents.md#sec-5-2) | 异构量化与少步蒸馏衔接 `ExecuTorch`/`mlx-audio`/`LiteRT` 与 OLA 无爆音拼接 |
 | **ARCH-46** | `CADV`/`AudioGuard`/`SARSteer` + `McAdams`/`VoicePrivacy` | [HB-06 §3.4](06_benchmarks_errata_and_licenses.md#sec-3-4) | 实时四级音频安全纵深护栏与 LPC 极点弯曲对比神经三路解耦声纹匿名 |
-| **ARCH-47** | 神经语音增强与多说话人分离四路线 | [第 18 章 §18.2](../../../../chapters/18_spatial-array-enhancement-bridge.md#sec-18-2) | 判别掩蔽、生成流匹配、目标说话人提取与观测叠加抑制伪影四路线对照 |
+| **ARCH-47** | 神经语音增强与多说话人分离四路线 | [第 3 章 §3.2](../../../../chapters/03_front-end-enhancement-aec-kws-vad.md#sec-3-2) | 判别掩蔽、生成流匹配、目标说话人提取与观测叠加抑制伪影四路线对照 |

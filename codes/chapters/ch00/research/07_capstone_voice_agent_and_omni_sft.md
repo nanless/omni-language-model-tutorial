@@ -274,7 +274,7 @@ $$
 
 ### 3.3 实战高频故障与附录 B 六级排障映射
 
-遵循“上游物理优先”归因原则，将实战 6 类高频故障一一映射至附录 B（`V7 Ch39` [`39_appendix-triage-and-review.md`](../../../../chapters/39_appendix-triage-and-review.md) / 兼容旧版 [`22_appendix-guide.md`](../../../../chapters/22_appendix-guide.md) §22.3.2）`Layer 1–6` 故障码：
+遵循“上游物理优先”归因原则，将实战 6 类高频故障一一映射至附录 B（`V7 Ch39` [`39_appendix-triage-and-review.md`](../../../../chapters/39_appendix-triage-and-review.md#sec-39-2) §B.2）`Layer 1–6` 故障码：
 
 | 排障层（`L0–L5` ↔ 附录 B） | 典型实战现象 | 附录 B 故障码 | 优先排查探针与修复入口 |
 | :--- | :--- | :--- | :--- |

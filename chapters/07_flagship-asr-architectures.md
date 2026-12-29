@@ -108,6 +108,14 @@ $$
 
 **第六步：可证伪失效边界**。Whisper 系列存在三处可复现的硬边界：① **短句算力浪费与长静音幻觉**——对 `2 s` 短指令仍须补零算满 `30 s`（`1,500` 帧）编码器全注意力，且在 `> 10 s` 连续底噪下脱离 VAD 门控时极易吐出训练语料残留字幕（如“请不吝点赞订阅”）；② **中文远场会议精度短板**——在中文 4 集同口径基准中，`Whisper-large-v3` 均值 CER 为 `9.86%`（其中 WenetSpeech-meeting 远场高达 `18.87%`），大幅落后于中文专精底座；③ **非流式与 448 token 截断**——原生结构不支持零等待流式增量解码，用 `faster-whisper` 或滑窗强行改造时必须在外层自行维护 LCP 稳定器与 VAD 切分（详见第 8 章）。
 
+> **随仓 3 联试听：干净语音、5 dB 噪声与静默幻觉触发器（共享导出增益 `1.005`，播放前请先调低音量）**
+
+| 随仓对照音轨（`16 kHz` WAV） | 时长 | RMS（dBFS） | 声学构造与 Whisper 门阀诊断焦点 |
+|---|---:|---:|---|
+| [ch05_clean_speech_sim.wav](../codes/chapters/ch05/audio/ch05_clean_speech_sim.wav) | `2.56 s` | `-17.10` | 真实英语男声干净基准（`en_male_clean.wav`），高置信度直接触发 `accept` |
+| [ch05_noisy_snr5_sim.wav](../codes/chapters/ch05/audio/ch05_noisy_snr5_sim.wav) | `2.56 s` | `-15.89` | 叠加真实咖啡馆人声底噪（整段 `5.0 dB` SNR），易拉低 `avg_lp` 触发 `fallback-temp` |
+| [ch05_silence_halluc_trigger.wav](../codes/chapters/ch05/audio/ch05_silence_halluc_trigger.wav) | `2.56 s` | `-20.84` | 首段 `0.48 s` 语音后接 `2.00 s` 底噪（尾段 `-46.69 dBFS`），检验静音跳过与防复读门控 |
+
 ---
 
 <a name="sec-7-3"></a>

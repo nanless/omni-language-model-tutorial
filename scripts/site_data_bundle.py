@@ -150,6 +150,7 @@ _TEX_SIMPLE_REPL: tuple[tuple[str, str], ...] = (
     ("\\ge", "≥"),
     ("\\in", "∈"),
     ("\\to", "→"),
+    ("\\equiv", "≡"),
     ("\\pi", "π"),
     ("\\%", "%"),
 )
@@ -267,7 +268,9 @@ def serialize_window_bundle(var_name: str, payload: dict[str, Any], *, comment: 
         and (
             not payload.get("labs_lookup")
             or not payload.get("symbols_ssot")
+            or len(payload.get("symbols") or []) < 40
             or len(payload.get("collisions") or []) < 18
+            or len(payload.get("rules_n1_n9") or []) != 9
         )
     ):
         payload = enrich_english_glossary_payload(payload)
@@ -706,137 +709,14 @@ def parse_glossary_bundle_data(
     # Parse Appendix A dynamically from manifest_utils.all_appendix_entries()
     appendix_path, appendix_html, appendix_sec_prefix = _appendix_a_info(manifest, root=root, english=False)
     appendix_text = appendix_path.read_text(encoding="utf-8") if appendix_path else ""
-    appendix_collisions_url = (
-        f"{appendix_html}#sec-{appendix_sec_prefix.lower()}-1-2"
-        if appendix_html
-        else "index.html"
+    rules_n1_n9, collisions, symbols, _appendix_collisions_url = _parse_appendix_a_tables(
+        appendix_text,
+        appendix_html=appendix_html,
+        appendix_sec_prefix=appendix_sec_prefix,
+        chapter_by_num=chapter_by_num,
+        appendix_map=appendix_map,
+        english=False,
     )
-
-    rules_n1_n9: list[dict[str, str]] = []
-    collisions: list[dict[str, str]] = []
-    symbols: list[dict[str, Any]] = []
-
-    section_mode = ""
-    current_domain = ""
-    sym_idx = 0
-    _h3_rules_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.1\b")
-    _h3_collisions_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.2\b")
-    _h3_symbols_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.3\b")
-    _h2_end_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.[23]\b")
-
-    for raw_line in appendix_text.splitlines():
-        line = raw_line.strip()
-        if _h3_rules_re.match(line):
-            section_mode = "rules"
-            continue
-        if _h3_collisions_re.match(line):
-            section_mode = "collisions"
-            continue
-        if _h3_symbols_re.match(line):
-            section_mode = "symbols"
-            continue
-        if _h2_end_re.match(line):
-            section_mode = ""
-            continue
-        if section_mode == "symbols" and line.startswith("#### "):
-            heading = _strip_md(line[5:])
-            if "反查索引" in heading:
-                section_mode = ""
-            else:
-                current_domain = heading
-            continue
-        if (
-            section_mode == "collisions"
-            and any(k in line for k in ("历史旧别名收口", "旧别名收口", "别名对照", "symbols_ssot.json"))
-            and "\\to" in line
-        ):
-            alias_part = line.split("——", 1)[-1].rstrip("。.")
-            for seg in [p.strip() for p in alias_part.split("、") if "\\to" in p]:
-                lhs, rhs = seg.split("\\to", 1)
-                lhs_tex = lhs.strip().lstrip("$").strip()
-                rhs_tex = rhs.strip().rstrip("$").strip()
-                lhs_plain = _strip_tex_for_plain(f"${lhs_tex}$")
-                rhs_plain = _strip_tex_for_plain(f"${rhs_tex}$")
-                conflict_clean = f"历史旧别名 ${lhs_tex}$ 易与其他章节记号冲突"
-                canonical_clean = f"统一收口为权威记号 ${rhs_tex}$"
-                collisions.append(
-                    {
-                        "id": f"col-{len(collisions) + 1:02d}",
-                        "symbol_tex": f"${lhs_tex} \\to {rhs_tex}$",
-                        "symbol": f"{lhs_plain} → {rhs_plain}",
-                        "conflict": conflict_clean,
-                        "canonical": canonical_clean,
-                        "plain": _tex_to_readable_plain(
-                            f"旧别名收口：{lhs_plain} 统一改写为 {rhs_plain}（与 schema/symbols_ssot.json 一致）"
-                        ),
-                        "chapters": "全书 · P3 旧别名收口",
-                        "cat": "symbols",
-                        "initial": _initial_bucket(lhs_plain),
-                        "url": appendix_collisions_url,
-                    }
-                )
-            continue
-        if not section_mode or not line.startswith("|"):
-            continue
-        cells = _split_md_table_row(line)
-        if len(cells) < 4 or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
-            continue
-        header_probe = _strip_md(cells[0])
-        if header_probe in ("规则编号", "原始撞车符号", "符号", "字母 / 希腊区段"):
-            continue
-
-        if section_mode == "rules":
-            rules_n1_n9.append(
-                {
-                    "id": _strip_md(cells[0]),
-                    "dimension": _strip_md(cells[1]),
-                    "convention": _strip_md(cells[2]),
-                    "anti_collision": _strip_md(cells[3]),
-                }
-            )
-        elif section_mode == "collisions":
-            sym_tex_clean = _strip_md(cells[0])
-            sym_plain = _strip_tex_for_plain(sym_tex_clean)
-            conflict_clean = _strip_md(cells[1])
-            canonical_clean = _strip_md(cells[2])
-            collisions.append(
-                {
-                    "id": f"col-{len(collisions) + 1:02d}",
-                    "symbol_tex": sym_tex_clean,
-                    "symbol": sym_plain,
-                    "conflict": conflict_clean,
-                    "canonical": canonical_clean,
-                    "plain": _tex_to_readable_plain(f"常见冲突：{conflict_clean}。本书唯一约定：{canonical_clean}"),
-                    "chapters": _strip_md(cells[3]),
-                    "cat": "symbols",
-                    "initial": _initial_bucket(sym_plain),
-                    "url": appendix_collisions_url,
-                }
-            )
-        elif section_mode == "symbols":
-            sym_idx += 1
-            sym_tex_clean = _strip_md(cells[0])
-            sym_plain = _strip_tex_for_plain(sym_tex_clean)
-            meaning_clean = _strip_md(cells[1])
-            anchor_clean = _strip_md(cells[2])
-            ref = _strip_md(cells[3])
-            symbols.append(
-                {
-                    "id": f"sym-{sym_idx:03d}",
-                    "symbol_tex": sym_tex_clean,
-                    "symbol": sym_plain,
-                    "meaning": meaning_clean,
-                    "anchor": anchor_clean,
-                    "plain": _tex_to_readable_plain(
-                        f"{meaning_clean}（{anchor_clean}）" if anchor_clean else meaning_clean
-                    ),
-                    "ref": ref,
-                    "domain": current_domain,
-                    "cat": "symbols",
-                    "initial": _initial_bucket(sym_plain),
-                    "url": _resolve_ref_url(ref, chapter_by_num, appendix_map=appendix_map),
-                }
-            )
 
     # Load schema/symbols_ssot.json (lightweight block-level symbol capsule dictionary)
     sym_ssot_path = root / "schema" / "symbols_ssot.json"
@@ -957,6 +837,369 @@ def parse_glossary_bundle_data(
         {k: v for k, v in payload.items() if k != "bundle_sha256"}
     )
     return payload
+
+
+def _normalize_appendix_symbol_ref(
+    raw_ref: str,
+    chapter_by_num: dict[int | str, str],
+    *,
+    appendix_map: dict[str, dict[str, Any]],
+) -> tuple[str, str]:
+    """Normalize v3 compact chapter refs (e.g. ``'02'``, ``'09 / 28'``, ``'Ext'``) and resolve URLs."""
+    ref = _strip_md(raw_ref or "")
+    if not ref:
+        return "", "index.html"
+    if ref.lower() == "ext":
+        return "Ext", "docs/extensions/clinical-neuro-scientific-acoustics.html"
+    if re.fullmatch(r"\d{1,2}(?:\s*/\s*\d{1,2})*", ref):
+        nums = [p.strip() for p in ref.split("/") if p.strip()]
+        display = " / ".join(f"Ch {n}" for n in nums)
+        url = _resolve_ref_url(f"Ch {nums[0]}", chapter_by_num, appendix_map=appendix_map)
+        return display, url
+    return ref, _resolve_ref_url(ref, chapter_by_num, appendix_map=appendix_map)
+
+
+def _is_v3_appendix_a_layout(appendix_text: str) -> bool:
+    """Detect v3 Appendix A layout (``### A.1.1`` rules, ``## A.2`` / ``### A.2.1..6`` symbols, ``## A.3`` collisions)."""
+    if not appendix_text:
+        return False
+    return bool(
+        re.search(r"^##\s+(?:[A-Z]|\d+)\.2\b", appendix_text, re.MULTILINE)
+        and re.search(r"^###\s+(?:[A-Z]|\d+)\.2\.1\b", appendix_text, re.MULTILINE)
+        and re.search(r"^##\s+(?:[A-Z]|\d+)\.3\b", appendix_text, re.MULTILINE)
+    )
+
+
+def _parse_appendix_a_tables(
+    appendix_text: str,
+    *,
+    appendix_html: str,
+    appendix_sec_prefix: str,
+    chapter_by_num: dict[int | str, str],
+    appendix_map: dict[str, dict[str, Any]],
+    english: bool = False,
+) -> tuple[list[dict[str, str]], list[dict[str, Any]], list[dict[str, Any]], str]:
+    """Parse Appendix A rules (N1–N9), canonical symbols, and anti-collision alerts.
+
+    Supports both:
+      - v3 layout (``38_appendix-symbols-math.md``): ``### A.1.1`` (9 rules),
+        ``### A.1.2`` (P3 retired aliases, excluded from ``rules_n1_n9``),
+        ``## A.2`` / ``### A.2.1``–``### A.2.6`` (137 canonical symbols, stopping
+        before ``### A.2.7`` Tier C), ``## A.3`` (30 red-team collision alerts,
+        anchored at ``#sec-38-3``), and stops scanning at ``## A.4``/``A.5``/``A.6``.
+      - legacy v2 layout (``21_appendix-symbols-*.md``): ``### 21.1.1`` rules,
+        ``### 21.1.2`` collisions + inline ``\\to`` alias retirements (``#sec-21-1-2``),
+        ``### 21.1.3`` symbols under ``####`` domain headings.
+    """
+    def _clean(text: str) -> str:
+        val = _strip_md(text)
+        return _strip_cjk(val) if english else val
+
+    def _clean_plain(text: str) -> str:
+        val = _tex_to_readable_plain(text)
+        return _strip_cjk(val) if english else val
+
+    is_v3_layout = _is_v3_appendix_a_layout(appendix_text)
+    if appendix_html:
+        sec_slug = f"sec-{appendix_sec_prefix.lower()}-3" if is_v3_layout else f"sec-{appendix_sec_prefix.lower()}-1-2"
+        appendix_collisions_url = f"{appendix_html}#{sec_slug}"
+    else:
+        appendix_collisions_url = "index.html"
+
+    rules_n1_n9: list[dict[str, str]] = []
+    collisions: list[dict[str, Any]] = []
+    symbols: list[dict[str, Any]] = []
+
+    section_mode = ""
+    current_domain = ""
+    sym_idx = 0
+
+    _h3_rules_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.1\b")
+    _h3_1_2_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.2\b")
+    _h3_1_3_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.1\.3\b")
+    _h2_a2_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.2\b")
+    _h3_a2_sym_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.2\.([1-6])\b")
+    _h3_a2_stop_re = re.compile(r"^###\s+(?:[A-Z]|\d+)\.2\.(?:[7-9]|\d{2,})\b")
+    _h2_a3_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.3\b")
+    _h2_v3_stop_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.(?:[4-9]|\d{2,})\b")
+    _h2_v2_end_re = re.compile(r"^##\s+(?:[A-Z]|\d+)\.[23]\b")
+    _ssot_id_suffix_re = re.compile(r"\s*\(([a-z0-9_]+)\)\s*$")
+
+    _RULE_HEADERS = {
+        "规则编号",
+        "编号",
+        "rule",
+        "rule id",
+        "#",
+    }
+    _COLLISION_HEADERS = {
+        "原始撞车符号",
+        "colliding symbol",
+        "original colliding symbol",
+        "raw colliding symbol",
+        "#",
+        "序号",
+        "no",
+        "no.",
+    }
+    _SYMBOL_HEADERS = {
+        "符号",
+        "symbol",
+        "章节",
+        "chapters",
+        "字母 / 希腊区段",
+        "letter / greek block",
+    }
+
+    for raw_line in appendix_text.splitlines():
+        line = raw_line.strip()
+        if is_v3_layout:
+            if _h3_rules_re.match(line):
+                section_mode = "rules"
+                continue
+            if _h3_1_2_re.match(line):
+                # v3 A.1.2 is P3 retired aliases; never mix into rules_n1_n9.
+                section_mode = ""
+                continue
+            if _h3_a2_sym_re.match(line):
+                section_mode = "symbols"
+                current_domain = _clean(line[4:])
+                continue
+            if _h3_a2_stop_re.match(line):
+                # Stop before A.2.7 Tier C local-scope table so canonical symbols stay exact (137).
+                section_mode = ""
+                continue
+            if _h2_a2_re.match(line):
+                section_mode = ""
+                continue
+            if _h2_a3_re.match(line):
+                section_mode = "collisions"
+                continue
+            if _h2_v3_stop_re.match(line) or line.startswith("## "):
+                section_mode = ""
+                continue
+        else:
+            if _h3_rules_re.match(line):
+                section_mode = "rules"
+                continue
+            if _h3_1_2_re.match(line):
+                section_mode = "collisions"
+                continue
+            if _h3_1_3_re.match(line):
+                section_mode = "symbols"
+                continue
+            if _h2_v2_end_re.match(line):
+                section_mode = ""
+                continue
+            if section_mode == "symbols" and line.startswith("#### "):
+                heading = _clean(line[5:])
+                low_h = heading.lower()
+                if "反查索引" in heading or "reverse-lookup" in low_h or "reverse lookup" in low_h:
+                    section_mode = ""
+                else:
+                    current_domain = heading
+                continue
+            if (
+                not english
+                and section_mode == "collisions"
+                and any(k in line for k in ("历史旧别名收口", "旧别名收口", "别名对照", "symbols_ssot.json"))
+                and "\\to" in line
+            ):
+                alias_part = line.split("——", 1)[-1].rstrip("。.")
+                for seg in [p.strip() for p in alias_part.split("、") if "\\to" in p]:
+                    lhs, rhs = seg.split("\\to", 1)
+                    lhs_tex = lhs.strip().lstrip("$").strip()
+                    rhs_tex = rhs.strip().rstrip("$").strip()
+                    lhs_plain = _strip_tex_for_plain(f"${lhs_tex}$")
+                    rhs_plain = _strip_tex_for_plain(f"${rhs_tex}$")
+                    conflict_clean = f"历史旧别名 ${lhs_tex}$ 易与其他章节记号冲突"
+                    canonical_clean = f"统一收口为权威记号 ${rhs_tex}$"
+                    collisions.append(
+                        {
+                            "id": f"col-{len(collisions) + 1:02d}",
+                            "symbol_tex": f"${lhs_tex} \\to {rhs_tex}$",
+                            "symbol": f"{lhs_plain} → {rhs_plain}",
+                            "conflict": conflict_clean,
+                            "canonical": canonical_clean,
+                            "plain": _tex_to_readable_plain(
+                                f"旧别名收口：{lhs_plain} 统一改写为 {rhs_plain}（与 schema/symbols_ssot.json 一致）"
+                            ),
+                            "chapters": "全书 · P3 旧别名收口",
+                            "cat": "symbols",
+                            "initial": _initial_bucket(lhs_plain),
+                            "url": appendix_collisions_url,
+                        }
+                    )
+                continue
+
+        if not section_mode or not line.startswith("|"):
+            continue
+        cells = _split_md_table_row(line)
+        if not cells or all(re.match(r"^:?-{2,}:?$", c) for c in cells):
+            continue
+        h0 = _clean(cells[0])
+        h0_low = h0.lower()
+
+        if section_mode == "rules":
+            if len(cells) < 4 or h0_low in _RULE_HEADERS:
+                continue
+            rules_n1_n9.append(
+                {
+                    "id": h0,
+                    "dimension": _clean(cells[1]),
+                    "convention": _clean(cells[2]),
+                    "anti_collision": _clean(cells[3]),
+                }
+            )
+        elif section_mode == "collisions":
+            if is_v3_layout:
+                if len(cells) < 5 or h0_low in _COLLISION_HEADERS or not re.fullmatch(r"\d+", h0):
+                    continue
+                raw_sym_cell = _clean(cells[1])
+                m_sid = _ssot_id_suffix_re.search(raw_sym_cell)
+                if m_sid:
+                    sym_tex_clean = raw_sym_cell[: m_sid.start()].strip()
+                else:
+                    sym_tex_clean = raw_sym_cell
+                sym_plain = _clean_plain(sym_tex_clean)
+                confusable = _clean(cells[2])
+                rule_text = _clean(cells[3])
+                consequence = _clean(cells[4])
+                if english:
+                    conflict_clean = (
+                        f"{confusable} (misuse: {consequence})" if consequence else confusable
+                    )
+                    plain_text = _clean_plain(
+                        f"Common conflict: {conflict_clean}. Unified book convention: {rule_text}"
+                    )
+                    chapters_clean = "Appendix A §A.3"
+                else:
+                    conflict_clean = (
+                        f"{confusable}（误用后果：{consequence}）" if consequence else confusable
+                    )
+                    plain_text = _clean_plain(
+                        f"常见冲突：{conflict_clean}。本书唯一约定：{rule_text}"
+                    )
+                    chapters_clean = "附录 A §A.3"
+                collisions.append(
+                    {
+                        "id": f"col-{len(collisions) + 1:02d}",
+                        "symbol_tex": sym_tex_clean,
+                        "symbol": sym_plain,
+                        "conflict": conflict_clean,
+                        "canonical": rule_text,
+                        "plain": plain_text,
+                        "chapters": chapters_clean,
+                        "cat": "symbols",
+                        "initial": _initial_bucket(sym_plain),
+                        "url": appendix_collisions_url,
+                    }
+                )
+            else:
+                if len(cells) < 4 or h0_low in _COLLISION_HEADERS:
+                    continue
+                sym_tex_clean = _clean(cells[0])
+                sym_plain = _clean_plain(sym_tex_clean)
+                conflict_clean = _clean(cells[1])
+                canonical_clean = _clean(cells[2])
+                chapters_clean = _clean(cells[3])
+                plain_text = (
+                    _clean_plain(
+                        f"Common conflict: {conflict_clean}. Unified book convention: {canonical_clean}"
+                    )
+                    if english
+                    else _clean_plain(
+                        f"常见冲突：{conflict_clean}。本书唯一约定：{canonical_clean}"
+                    )
+                )
+                collisions.append(
+                    {
+                        "id": f"col-{len(collisions) + 1:02d}",
+                        "symbol_tex": sym_tex_clean,
+                        "symbol": sym_plain,
+                        "conflict": conflict_clean,
+                        "canonical": canonical_clean,
+                        "plain": plain_text,
+                        "chapters": chapters_clean,
+                        "cat": "symbols",
+                        "initial": _initial_bucket(sym_plain),
+                        "url": appendix_collisions_url,
+                    }
+                )
+        elif section_mode == "symbols":
+            if h0_low in _SYMBOL_HEADERS:
+                continue
+            if is_v3_layout:
+                if len(cells) < 3:
+                    continue
+                sym_idx += 1
+                raw_sym = _clean(cells[0])
+                sym_tex_clean = _norm_ws(raw_sym.replace("★", ""))
+                sym_plain = _clean_plain(sym_tex_clean)
+                meaning_clean = _clean(cells[1])
+                anchor_clean = ""
+                ref_clean, sym_url = _normalize_appendix_symbol_ref(
+                    _clean(cells[2]),
+                    chapter_by_num,
+                    appendix_map=appendix_map,
+                )
+                sym_rec: dict[str, Any] = {
+                    "id": f"sym-{sym_idx:03d}",
+                    "symbol_tex": sym_tex_clean,
+                    "symbol": sym_plain,
+                    "meaning": meaning_clean,
+                    "anchor": anchor_clean,
+                    "plain": _clean_plain(meaning_clean),
+                    "ref": ref_clean,
+                    "domain": current_domain,
+                    "cat": "symbols",
+                    "initial": _initial_bucket(sym_plain),
+                    "url": sym_url,
+                }
+                if english:
+                    sym_rec["intuition"] = ""
+                    sym_rec["category"] = "Symbols"
+                symbols.append(sym_rec)
+            else:
+                if len(cells) < 4:
+                    continue
+                sym_idx += 1
+                sym_tex_clean = _clean(cells[0])
+                sym_plain = _clean_plain(sym_tex_clean)
+                meaning_clean = _clean(cells[1])
+                anchor_clean = _clean(cells[2])
+                ref_clean = _clean(cells[3])
+                intuition_clean = _clean(cells[4]) if (english and len(cells) >= 5) else ""
+                if english:
+                    plain_parts = [meaning_clean]
+                    if anchor_clean:
+                        plain_parts.append(f"({anchor_clean})")
+                    if intuition_clean:
+                        plain_parts.append(f"— {intuition_clean}")
+                    plain_val = _clean_plain(" ".join(plain_parts))
+                else:
+                    plain_val = _clean_plain(
+                        f"{meaning_clean}（{anchor_clean}）" if anchor_clean else meaning_clean
+                    )
+                sym_rec = {
+                    "id": f"sym-{sym_idx:03d}",
+                    "symbol_tex": sym_tex_clean,
+                    "symbol": sym_plain,
+                    "meaning": meaning_clean,
+                    "anchor": anchor_clean,
+                    "plain": plain_val,
+                    "ref": ref_clean,
+                    "domain": current_domain,
+                    "cat": "symbols",
+                    "initial": _initial_bucket(sym_plain),
+                    "url": _resolve_ref_url(ref_clean, chapter_by_num, appendix_map=appendix_map),
+                }
+                if english:
+                    sym_rec["intuition"] = intuition_clean
+                    sym_rec["category"] = "Symbols"
+                symbols.append(sym_rec)
+
+    return rules_n1_n9, collisions, symbols, appendix_collisions_url
 
 
 def _parse_en_legacy_alias_collisions(
@@ -1081,27 +1324,61 @@ def enrich_english_glossary_payload(
         t["ssot_anchor"] = _strip_cjk(_strip_md(str(sr.get("anchor") or t.get("ssot_anchor") or f"term-{num}")))
         terms.append(t)
 
-    # 2. Ensure all collision entries (core + P3 legacy alias retirements)
-    collisions = [dict(c) for c in (payload.get("collisions") or [])]
-    existing_symbols = {str(c.get("symbol") or "").strip() for c in collisions}
+    # 2. Ensure Appendix A rules/symbols/collisions (supports both v3 A.1.1/A.2/A.3 and v2 21.1.1..3)
+    appendix_path_en, appendix_html_en, appendix_sec_prefix_en = _appendix_a_info(
+        manifest, root=root, english=True
+    )
+    appendix_text_en = appendix_path_en.read_text(encoding="utf-8") if appendix_path_en else ""
     tooltip_map = {k: dict(v) for k, v in (payload.get("tooltip_map") or {}).items()}
-    for alias_col in _parse_en_legacy_alias_collisions(manifest=manifest, root=root):
-        if alias_col["symbol"] in existing_symbols:
-            continue
-        col_rec = {"id": f"col-{len(collisions) + 1:02d}", **alias_col}
-        collisions.append(col_rec)
-        existing_symbols.add(col_rec["symbol"])
-        key = col_rec["symbol"].split(",")[0].strip()
-        if key and key not in tooltip_map:
-            tooltip_map[key] = {
-                "id": col_rec["id"],
-                "title": _strip_cjk(_tex_to_readable_plain(f"Symbol Collision · {col_rec['symbol']}")),
-                "def": col_rec["plain"],
-                "ref": col_rec["chapters"],
-                "url": f"glossary.html#{col_rec['id']}",
-                "chapter_url": col_rec["url"],
-                "cat": "symbols",
-            }
+
+    if _is_v3_appendix_a_layout(appendix_text_en) or (
+        not out.get("symbols") or not out.get("collisions") or len(out.get("rules_n1_n9") or []) != 9
+    ):
+        en_rules, en_collisions, en_symbols, _ = _parse_appendix_a_tables(
+            appendix_text_en,
+            appendix_html=appendix_html_en,
+            appendix_sec_prefix=appendix_sec_prefix_en,
+            chapter_by_num=chapter_by_num,
+            appendix_map=appendix_map,
+            english=True,
+        )
+        out["rules_n1_n9"] = en_rules
+        out["symbols"] = en_symbols
+        collisions = en_collisions
+        for col_rec in collisions:
+            key = col_rec["symbol"].split(",")[0].strip()
+            if key and key not in tooltip_map:
+                tooltip_map[key] = {
+                    "id": col_rec["id"],
+                    "title": _strip_cjk(_tex_to_readable_plain(f"Symbol Collision · {col_rec['symbol']}")),
+                    "def": col_rec["plain"],
+                    "ref": col_rec["chapters"],
+                    "url": f"glossary.html#{col_rec['id']}",
+                    "chapter_url": col_rec["url"],
+                    "cat": "symbols",
+                }
+    else:
+        collisions = [dict(c) for c in (payload.get("collisions") or [])]
+
+    existing_symbols = {str(c.get("symbol") or "").strip() for c in collisions}
+    if not _is_v3_appendix_a_layout(appendix_text_en):
+        for alias_col in _parse_en_legacy_alias_collisions(manifest=manifest, root=root):
+            if alias_col["symbol"] in existing_symbols:
+                continue
+            col_rec = {"id": f"col-{len(collisions) + 1:02d}", **alias_col}
+            collisions.append(col_rec)
+            existing_symbols.add(col_rec["symbol"])
+            key = col_rec["symbol"].split(",")[0].strip()
+            if key and key not in tooltip_map:
+                tooltip_map[key] = {
+                    "id": col_rec["id"],
+                    "title": _strip_cjk(_tex_to_readable_plain(f"Symbol Collision · {col_rec['symbol']}")),
+                    "def": col_rec["plain"],
+                    "ref": col_rec["chapters"],
+                    "url": f"glossary.html#{col_rec['id']}",
+                    "chapter_url": col_rec["url"],
+                    "cat": "symbols",
+                }
 
     # Add plain_en to term tooltips
     term_by_id = {t["id"]: t for t in terms if t.get("id")}
@@ -1939,29 +2216,36 @@ def parse_hb06_extended_catalog(*, root: Path = ROOT) -> list[dict[str, Any]]:
 _CHAPTER_TOPIC_MATCHERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("overview", ("overview",)),
     ("quickstart", ("quickstart",)),
-    ("math", ("math-foundations", "dsp-foundations")),
+    ("math", ("math-foundations", "dsp-foundations", "audio-io-physics")),
     ("problem", ("problem-definition",)),
-    ("frontend", ("acoustic-frontends", "frontends-ssl")),
-    ("codec", ("neural-audio-codecs", "codec")),
-    ("asr", ("asr-ctc", "asr", "speech-recognition")),
-    ("tts", ("tts-speech-generation", "tts", "voice-cloning")),
+    ("frontend", ("acoustic-frontends", "frontends-ssl", "front-end-enhancement")),
+    ("encoder", ("continuous-audio-encoders",)),
+    ("ssl", ("self-supervised-speech",)),
+    ("codec", ("neural-audio-codecs", "speech-output-codecs", "codec")),
+    ("asr", ("asr-ctc", "streaming-asr", "asr", "speech-recognition")),
+    ("speaker", ("speaker-diarization",)),
+    ("tts", ("tts-speech-generation", "tts", "voice-cloning", "pluggable-speech-output")),
     ("omni", ("multistream-omni", "omni-backbone", "omni-architectures")),
     ("understanding", ("audio-understanding", "paralinguistic", "acoustic-reasoning")),
+    ("reasoning", ("acoustic-reasoning",)),
+    ("interpretability", ("mechanistic-interp",)),
     ("audiogen", ("music-sfx", "av-generation", "audiogen")),
     ("duplex", ("full-duplex", "duplex-dialogue", "webrtc-svad")),
     ("agent", ("voice-agent",)),
-    ("data", ("multimodal-data", "pretraining")),
+    ("data", ("multimodal-data", "data-pipelines", "pretraining")),
     ("sft", ("multimodal-sft", "fine-tuning", "sft")),
-    ("rl", ("reinforcement-learning", "audio-rl", "grpo")),
+    ("rl", ("reinforcement-learning", "audio-online-rl", "audio-rl", "grpo")),
     ("serving", ("streaming-serving", "quant-rollback", "serving")),
-    ("evaluation", ("evaluation-benchmarks", "benchmarks-selection", "case-studies")),
-    ("safety", ("safety-watermarking", "watermark", "safety-privacy")),
-    ("diffusion", ("continuous-latents", "diffusion-lm")),
-    ("spatial", ("spatial-audio", "array")),
+    ("corpora", ("corpora-asr",)),
+    ("evaluation", ("evaluation-benchmarks", "benchmarks-selection", "eval-principles", "case-studies")),
+    ("benchmarks", ("benchmarks-tracks",)),
+    ("safety", ("safety-watermarking", "safety-guardrails", "watermark", "safety-privacy")),
+    ("diffusion", ("continuous-latents", "diffusion-lm", "modern-acoustic-generation")),
+    ("spatial", ("spatial-audio", "spatial-arrays", "array")),
     ("embodied", ("embodied-av", "avatars", "gui-agents")),
     ("clinical", ("clinical-neuro",)),
     ("appendix_a", ("appendix-symbols",)),
-    ("appendix_b", ("appendix-guide",)),
+    ("appendix_b", ("appendix-guide", "appendix-triage")),
     ("appendix_c", ("appendix-advanced",)),
 )
 
@@ -2000,6 +2284,9 @@ def build_chapter_links(
         for topic_key, needles in _CHAPTER_TOPIC_MATCHERS:
             if topic_key not in by_topic and any(n in haystack for n in needles):
                 by_topic[topic_key] = ch_html
+
+    if "clinical" not in by_topic and is_v3_active(manifest):
+        by_topic["clinical"] = "docs/extensions/clinical-neuro-scientific-acoustics.html"
 
     return {"by_id": by_id, "by_topic": by_topic}
 

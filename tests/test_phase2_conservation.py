@@ -18,6 +18,7 @@ from scripts.manifest_utils import load_manifest as _load_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 IS_V2_REFACTOR = bool(_load_manifest(ROOT).get("v2_architecture"))
+IS_V3_ACTIVE = bool(_load_manifest(ROOT).get("v3_architecture", {}).get("active"))
 BASELINE_2996BE9_PATH = ROOT / "reports/phase2_conservation_baseline_2996be9.json"
 BATCH2_SNAPSHOT_PATH = ROOT / "reports/phase2_conservation_batch2.json"
 BATCH2_DELTAS_PATH = ROOT / "reports/phase2_batch2_approved_deltas.json"
@@ -1152,12 +1153,13 @@ class TestPhase2Conservation(unittest.TestCase):
             rc_v2 = run_portable_ci.main(["--profile", "full-release"])
         self.assertEqual(rc_v2, 0)
         v2_conservation_cmds = [cmd for _lbl, cmd in recorded_v2 if "scripts/verify_phase2_conservation.py" in cmd]
-        if IS_V2_REFACTOR:
+        if IS_V2_REFACTOR or IS_V3_ACTIVE:
             self.assertEqual(v2_conservation_cmds, [])
 
-        # When v2_architecture is absent (legacy 1.x manifest), full-release still wires exact Batch 5 ledgers
+        # When v2_architecture and v3_architecture are absent (legacy 1.x manifest), full-release still wires exact Batch 5 ledgers
         legacy_manifest = copy.deepcopy(_load_manifest(ROOT))
         legacy_manifest.pop("v2_architecture", None)
+        legacy_manifest.pop("v3_architecture", None)
         recorded_legacy: list[tuple[str, list[str]]] = []
         with (
             mock.patch.object(run_portable_ci, "load_manifest", return_value=legacy_manifest),

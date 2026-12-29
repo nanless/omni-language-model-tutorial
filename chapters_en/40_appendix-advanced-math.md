@@ -850,7 +850,7 @@ The book's advanced equations converge along three unifying threads. First, orth
 
 ### C.7.2 Appendix C Advanced Exercise Prompts (E38-01 through E38-06)
 
-> Below are all six advanced proof and numerical verification prompts for Appendix C; complete step-by-step solutions and non-circular assertions live in the standalone workbook [`ex38_appendix-advanced-math.md`](../exercises_en/ex38_appendix-advanced-math.md).
+> Below are all six advanced proof and numerical verification prompts for Appendix C; complete step-by-step solutions and non-circular assertions live in the standalone workbook [`ex38_appendix-advanced-math.md`](../exercises_en/ex38_appendix-advanced-math.md#e38-01).
 
 <a id="q-e38-01"></a>
 

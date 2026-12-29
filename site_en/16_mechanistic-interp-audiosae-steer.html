@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html" class="active">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+<ul class="toc-sub">
+<li><a href="#h3-core-chapter-symbols">Core Chapter Symbols</a></li>
+<li><a href="#sec-16-1">16.1 Encoder U-Shaped Recurrence, Thinker Three-Stage Emergence, and Selective Probes</a></li>
+<li><a href="#sec-16-1-1">16.1.1 Acoustic Encoder U-Shaped Recurrence and Three-Stage Thinker Hierarchy</a></li>
+<li><a href="#sec-16-1-2">16.1.2 Ridge Linear Probes and Random-Control Selectivity</a></li>
+<li><a href="#sec-16-2">16.2 Logit / LatentLens, Four Cross-Modal Head Types, and Causal Activation Patching</a></li>
+<li><a href="#sec-16-2-1">16.2.1 Logit Lens and LatentLens: Catching Mid-Stream Overwrites</a></li>
+<li><a href="#sec-16-2-2">16.2.2 Four Functional Cross-Modal Attention Head Classes</a></li>
+<li><a href="#sec-16-2-3">16.2.3 Causal Activation Patching: Separating Correlation from Causation</a></li>
+<li><a href="#sec-16-3">16.3 AudioSAE Sparse Autoencoders and Four Industrial Variants (G23)</a></li>
+<li><a href="#sec-16-3-1">16.3.1 Three-Line Primer: Straight-Through Estimator (STE) and Overcomplete Unpacking</a></li>
+<li><a href="#sec-16-3-2">16.3.2 Progressive Evolution of Four Industrial AudioSAE Variants (G23 Verified)</a></li>
+<li><a href="#sec-16-4">16.4 Residual-Preserving De-Hallucination and SARSteer SVD Orthogonal Safety Steering (Sole SSOT)</a></li>
+<li><a href="#sec-16-4-1">16.4.1 Residual-Preserving Subtraction: Why $(\mathbf{x} - \hat{\mathbf{x}})$ and $\gamma \in [1.15, 1.25]$ Matter</a></li>
+<li><a href="#sec-16-4-2">16.4.2 SARSteer SVD Orthogonal Safety Steering: Geometry, Derivation, and 3D Pythagorean Check</a></li>
+<li><a href="#sec-16-4-3">16.4.3 Listening-Focus Steering and a Unified View of Orthogonal Intervention</a></li>
+<li><a href="#sec-16-5">16.5 Production Four-Step Zero-Retrain Forward-Hook SOP and Verification</a></li>
+<li><a href="#sec-16-5-1">16.5.1 Four-Step Production Microsurgery Standard Operating Procedure (SOP)</a></li>
+<li><a href="#sec-16-5-2">16.5.2 Interactive Micro-Simulator, toy17, and G23 Hands-On Lab</a></li>
+<li><a href="#sec-16-5-3">16.5.3 Falsifiable Failure Boundaries Across Chapter Mechanisms</a></li>
+<li><a href="#sec-16-5-4">16.5.4 Core Chapter Exercises (E16-01 – E16-08 and CAP-16)</a></li>
+<li><a href="#h2-further-reading-and-primary-referenc">Further Reading and Primary References</a></li>
+</ul>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/16_mechanistic-interp-audiosae-steer.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</span>
+      <span class="lang-pill">
+        <a href="../site/16_mechanistic-interp-audiosae-steer.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</h1>
+<blockquote>
+<p><strong>Vol.2 Capstone and Book-Wide SSOT</strong>: This chapter closes <em>Vol.2 · General Audio Understanding, Paralinguistics, Omni-Modal Backbones, Acoustic Reasoning, and Interpretability</em>. It serves as the single authoritative reference for the <strong>four <code>AudioSAE</code> sparse autoencoder variants</strong>, <strong>residual-preserving subtraction for de-hallucination</strong>, and <strong><code>SARSteer</code> SVD orthogonal safety steering (<code>G23</code>, $\mathbf{Q}_{\mathrm{safe}}, \mathbf{P}_\perp$)</strong> plus forward-hook surgery. Vol.5 safety chapters cross-reference these equations directly without repeating derivations.</p>
+<ul>
+<li><strong>Dual-Track Reading Path (<code>Skip-to-Delta</code>)</strong>: Researchers already familiar with text-LLM mechanistic interpretability (linear probes, Logit Lens, and vanilla sparse autoencoders) can skip the ridge-regression recap in §16.1.2 and focus on §16.1.1 (encoder U-shaped recurrence and three-stage Thinker emergence), §16.3 (four <code>AudioSAE</code> variants and shrinkage removal), and §16.4 (residual-preserving subtraction and <code>SARSteer</code> SVD orthogonal projection). Systems engineers battling non-speech hallucinations or benign voice over-refusals should focus on §16.4 and §16.5 (production four-step zero-retrain forward-hook SOP and bidirectional regression gating).</li>
+<li><strong>Estimated Reading Budget</strong>: High-level scan <code>18 min</code> | Full section-by-section reading and derivations <code>50 min</code> | Running kernel <code>G23</code>, micro-toy <code>toy17</code>, and recipe <code>r07</code> dry-run <code>25 min</code>.</li>
+<li><strong>Companion Assets and Live Practice</strong>: The zero-GPU NumPy kernel is <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a>, the 10-second audible defense micro-toy is <a href="../codes/toys/toy17_audiosae_sarsteer_defense.py"><code>codes/toys/toy17_audiosae_sarsteer_defense.py</code></a> (<code>omni_lab.py toy 17</code>), the single-A800 training and hook recipe is <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a>, and the interactive labs are <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en">Sim-17 Audio Steering and Bias Contrast</a> and <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13 Audio Safety and Privacy Micro-Simulator</a>.</li>
+</ul>
+</blockquote>
+<p>Once a voice model enters production, engineering teams routinely collide with two opposing failure modes. The first is <strong>non-speech hallucination</strong>: fed three seconds of steady air-conditioner hum, keyboard taps, or mild room noise, the audio LLM invents phantom phrases ("Thank you for watching") or nonexistent alarms ("siren blaring"). The second is <strong>benign over-refusal</strong>: when a caller speaks sensitive trigger words during an emergency medical call, security triage, or news discussion, a safety-aligned model fires a blanket refusal template—yet still lets acoustically disguised jailbreaks slip past. Collecting tens of thousands of hours of fresh audio and burning hundreds of GPU-hours on full retraining for every localized flaw is both expensive and brittle, often trading hallucination fixes for clean-speech WER regressions.</p>
+<p>Mechanistic interpretability offers a far sharper surgical path. Treat the multi-billion-parameter network as an inspectable signal-processing circuit: localize where information lives, separate correlation from causation, unpack polysemantic neurons into monosemantic dictionary switches, and attach lightweight forward hooks for zero-retrain microsurgery without mutating base weights. Mounting a single zero-retrain <code>AudioSAE</code> residual-preserving subtraction hook at a causal hub layer can cut non-speech hallucinations by roughly <strong><code>70%</code></strong> while leaving clean speech WER intact. Mounting a <code>SARSteer</code> orthogonal projection vector blocks jailbreaks while holding benign-subspace projection drift strictly at zero.</p>
+<blockquote>
+<p><strong>Minimal Operational Metrics Box (Full Safety Attack/Defense Protocols in Vol.5)</strong></p>
+<ul>
+<li><strong>Representation Readability and Selectivity</strong>: Random-control selectivity $S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l) \uparrow$ strips out probe memorization; only strong positive $S_{\mathrm{sel}}(l)$ confirms that layer $l$ genuinely encodes the target acoustic property.</li>
+<li><strong>Causal Necessity and Marginal Write</strong>: Normalized indirect effect $\mathrm{IE}_{\mathrm{norm}}(l) \in [0, 1] \uparrow$ and marginal layer contribution $\Delta\mathrm{IE}(l) = \mathrm{IE}(l) - \mathrm{IE}(l-1)$ identify true causal hubs; never pick surgery layers by probe accuracy alone.</li>
+<li><strong>Bidirectional Lossless Regression Gate</strong>: Every forward hook must pass both <strong>negative suppression</strong> (non-speech hallucination drop or jailbreak defense gain) and <strong>positive fidelity</strong> (clean speech $\Delta\mathrm{WER} \approx 0$, zero rise in benign emergency refusals).</li>
+</ul>
+</blockquote>
+<h3 id="h3-core-chapter-symbols">Core Chapter Symbols</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Symbol / Meaning and Engineering Intuition)"><table>
+<thead>
+<tr>
+<th scope="col">Symbol</th>
+<th scope="col">Meaning and Engineering Intuition</th>
+<th scope="col">First Seen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$\tilde{\mathbf{H}}^{(l)},\ \mathbf{W}^{*(l)},\ S_{\mathrm{sel}}(l)$</td>
+<td>Centered layer-$l$ activation matrix, ridge-probe closed-form solution, and control selectivity</td>
+<td>§16.1.2</td>
+</tr>
+<tr>
+<td>$\mathbf{W}_U,\ \mathbf{p}^{(l)},\ d_{\mathrm{KL}}^{(l)}$</td>
+<td>Unembedding matrix, intermediate Logit Lens distribution, and KL distance to final layer</td>
+<td>§16.2.1</td>
+</tr>
+<tr>
+<td>$m,\ \mathrm{IE}(l),\ \Delta\mathrm{IE}(l)$</td>
+<td>Target-vs.-foil logit margin, layer-$l$ indirect causal effect, and marginal causal write</td>
+<td>§16.2.3</td>
+</tr>
+<tr>
+<td>$\mathbf{W}_{\mathrm{enc}},\ \mathbf{W}_{\mathrm{dec}},\ \lambda_1,\ \theta_{\mathrm{jmp},j}$</td>
+<td>AudioSAE encoder/decoder dictionaries, $L_1$ penalty weight, and JumpReLU per-feature threshold</td>
+<td>§16.3.2</td>
+</tr>
+<tr>
+<td>$\tilde{\mathbf{x}},\ \gamma,\ z_{j^*}$</td>
+<td>Intervened activation under residual preservation, shrinkage gain $\gamma$, and monosemantic activation</td>
+<td>§16.4.1</td>
+</tr>
+<tr>
+<td>$\mathbf{Q}_{\mathrm{safe}},\ \mathbf{P}_\perp,\ \mathbf{v}_\perp,\ \eta$</td>
+<td>Benign-subspace orthonormal basis, orthogonal-complement projector, steering vector, and step size</td>
+<td>§16.4.2</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-16-1">16.1 Encoder U-Shaped Recurrence, Thinker Three-Stage Emergence, and Selective Probes</h2>
+<p>Before operating on an audio LLM, engineers need an anatomical map showing where acoustic and semantic cues emerge, transform, or vanish across the encoder and language trunk. Operating at the wrong depth—suppressing text-prior hallucinations in early layers before audio-text alignment finishes, or repairing prosody in final layers already collapsed onto vocabulary logits—wastes compute and risks damaging core speech recognition.</p>
+<h3 id="sec-16-1-1">16.1.1 Acoustic Encoder U-Shaped Recurrence and Three-Stage Thinker Hierarchy</h3>
+<p>Layer-wise canonical correlation analysis (CCA) and probing across self-supervised and weakly supervised speech encoders—Wav2Vec 2.0, HuBERT, WavLM, and Whisper (Pasad et al., 2021, <code>arXiv:2107.04734</code>; LoRA-Whisper emotion interpretability, Ma et al., 2025, <code>arXiv:2509.08454</code>)—uncover a remarkably consistent <strong>depth hierarchy</strong>:</p>
+<ol>
+<li><strong>Shallow layers (roughly first <code>1/4</code>) — Physical acoustics and speaker detail</strong>: Closest to the mel or waveform front end, early blocks preserve fundamental frequency $f_0$, formant tracks, vocal-tract length, room reverberation, and microphone coloration. Speaker identity and raw sound events peak in linear separability here, while lexical semantics remain weak.</li>
+<li><strong>Middle layers (roughly middle <code>1/2</code>) — Phonetic abstraction and speaker-normalization valley</strong>: Cross-frame self-attention actively strips away individual timbre and channel variation, pulling the same phoneme from different speakers into tight clusters. Phonetic and word-level semantics peak in mid-to-upper blocks while speaker separability dips sharply.</li>
+<li><strong>Deep layers (roughly final <code>1/4</code>) — Task specialization and paralinguistic U-shaped recurrence</strong>: Approaching masked-reconstruction objectives or downstream acoustic heads, the encoder restores fine acoustic details or high-level emotion, tone, and pause cues. Speaker and paralinguistic separability therefore <strong>rebound in deep layers</strong>, tracing a distinctive <strong>U-shaped recurrence curve</strong>.</li>
+</ol>
+<p>This depth profile explains why cross-layer feature aggregation matters in omni-modal adapters. Reading only the top layer of an ASR-trained encoder discards substantial background soundscape and paralinguistic detail, whereas weighted shallow-mid-deep fusion preserves both physical acoustics and lexical meaning.</p>
+<p>To help readers visualize speaker U-shaped recurrence opposing single-peak phonetic separability across a 12-layer encoder, <a class="fig-ref" href="#fig-39">Figure 16-1</a>(a) and our zero-GPU classroom walk-through use an illustrative teaching curve: <code>L1: 85% → L7: 23% → L12: 64%</code>. To be completely explicit: <strong>the sequence <code>85% → 23% → 64%</code> is a zero-GPU synthetic pedagogical illustration showing the high-shallow, low-middle, rebounding-deep U-shape</strong>; empirical layer-wise CCA numbers on real pretrained encoders vary by corpus and should be read directly from Pasad et al. (<code>arXiv:2107.04734</code>) and LoRA-Whisper (<code>arXiv:2509.08454</code>).</p>
+<figure id="fig-39" class="book-figure"><a class="figure-original" href="../figures_en/fig39_ch07_mech_interp_probing_sae.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16-1 (Fig. 39): Pedagogical 12-layer audio encoder U-shaped probing curve and AudioSAE residual-preserving de-hallucination trade-off" src="../figures_en/fig39_ch07_mech_interp_probing_sae.png" /></a><figcaption>Figure 16-1 (Fig. 39): Pedagogical 12-layer audio encoder U-shaped probing curve and AudioSAE residual-preserving de-hallucination trade-off</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-39">Figure 16-1</a> (<a class="fig-ref" href="#fig-39">Fig. 39</a>) left panel (a) illustrates the zero-GPU synthetic teaching U-curve for speaker separability across 12 encoder layers (<code>L1: 85% → L7: 23% → L12: 64%</code>; see Pasad et al. for empirical CCA plots). Right panel (b) previews §16.4's <code>AudioSAE</code> residual-preserving subtraction sweet spot at $\gamma \in [1.15, 1.25]$ and the collapse cliff past $\gamma > 1.8$.</em></p>
+<p>This hierarchy carries direct architectural consequences. Feeding only the final layer of Whisper or an SSL encoder into an adapter works passably for plain transcription, yet mid-layer speaker normalization has already scrubbed away cues needed for emotion recognition, faint scene localization, and multi-talker separation. Adding learnable gated layer pooling across shallow, middle, and deep states—or keeping a high-frequency paralinguistic bypass—translates the encoder U-curve directly into adapter design.</p>
+<p>Once audio tokens enter a <code>28–48</code>-layer omni-modal <strong>Thinker backbone</strong>, processing divides into <strong>three functional bands</strong>:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Thinker Depth Band (32-Layer Example) / Core Processing Role)"><table>
+<thead>
+<tr>
+<th scope="col">Thinker Depth Band (32-Layer Example)</th>
+<th scope="col">Core Processing Role</th>
+<th scope="col">Observable Signatures</th>
+<th scope="col">Dominant Failures and Surgery Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>First <code>1/4</code> (L1–L8)</strong></td>
+<td><strong>Cross-modal coordinate alignment</strong></td>
+<td>Continuous audio tokens map into the shared text embedding subspace</td>
+<td>Audio-text norm mismatch and initial-frame Audio-Sink formation</td>
+</tr>
+<tr>
+<td><strong>Middle <code>1/2</code> (L9–L24)</strong></td>
+<td><strong>Entity binding and multi-hop retrieval</strong></td>
+<td>Sound events fire backbone MLP world knowledge; prosody modulates pragmatic polarity</td>
+<td><strong><code>SAKURA</code> breaks, non-speech hallucination onset, and primary causal hubs</strong> (prime AudioSAE / SARSteer zone)</td>
+</tr>
+<tr>
+<td><strong>Final <code>1/4</code> (L25–L32)</strong></td>
+<td><strong>Vocabulary convergence and formatting</strong></td>
+<td>Residual stream collapses onto output tokens and <code>&lt;think&gt;</code> / JSON syntax</td>
+<td><strong>Text-prior hijacking zone</strong> (middle layers hear right; late layers overwrite with common words)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-1-2">16.1.2 Ridge Linear Probes and Random-Control Selectivity</h3>
+<p>To test whether layer-$l$ activations $\mathbf{H}^{(l)} \in \mathbb{R}^{N \times d}$ encode an acoustic attribute (such as "siren present" or "speaker emotion polarity"), a naive check trains an MLP classifier on that layer and reports test accuracy. That approach invites <strong>probe overfitting</strong>: when hidden dimension $d$ reaches <code>2,048</code> or <code>4,096</code>, a high-capacity nonlinear MLP can memorize random feature combinations even when the layer never abstracted the target concept, mistaking <em>probe memorization</em> for <em>model representation</em>.</p>
+<p>Rigorous probing enforces two safeguards. First, restrict capacity to a <strong>centered ridge linear probe</strong>, whose $L_2$ regularization curbs high-dimensional overfitting and yields a unique closed-form solution with zero optimization variance:</p>
+<p id="eq-16-1" class="equation-anchor">$$
+\mathbf{W}^{*(l)} = \Bigl(\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{H}}^{(l)} + \lambda\,\mathbf{I}_d\Bigr)^{-1}\tilde{\mathbf{H}}^{(l)\top}\tilde{\mathbf{Y}}, \qquad
+\hat{\mathbf{Y}}_{\mathrm{test}}^{(l)} = \tilde{\mathbf{H}}_{\mathrm{test}}^{(l)}\,\mathbf{W}^{*(l)}
+\tag{16-1}
+$$</p>
+<p>Here, $\tilde{\mathbf{H}}^{(l)} \in \mathbb{R}^{N \times d}$ and $\tilde{\mathbf{Y}} \in \mathbb{R}^{N \times C}$ are layer-$l$ activations and target labels centered using training-set means, $\lambda > 0$ is the ridge penalty, $\mathbf{I}_d$ is the $d \times d$ identity matrix, and $\mathbf{W}^{*(l)} \in \mathbb{R}^{d \times C}$ is the optimal linear probe weight matrix.</p>
+<p>Second, measure <strong>random-control selectivity</strong>: randomly permute labels across audio entities or speakers while holding sample count, class balance, and probe hyperparameters identical, measure the memorization accuracy $\mathrm{Acc}_{\mathrm{ctrl}}(l)$, and define <strong>net selectivity</strong> $S_{\mathrm{sel}}(l)$ as their difference:</p>
+<p id="eq-16-2" class="equation-anchor">$$
+S_{\mathrm{sel}}(l) = \mathrm{Acc}_{\mathrm{task}}(l) - \mathrm{Acc}_{\mathrm{ctrl}}(l)
+\tag{16-2}
+$$</p>
+<p>Here, $\mathrm{Acc}_{\mathrm{task}}(l)$ is layer-$l$ test accuracy on the real acoustic task, $\mathrm{Acc}_{\mathrm{ctrl}}(l)$ is same-capacity accuracy on shuffled control labels, and $S_{\mathrm{sel}}(l)$ is net selectivity. <strong>Quick mental contrast</strong>: on 4-way emotion probing (chance <code>25%</code>), a deep MLP probe scores <code>86%</code> real accuracy yet memorizes <code>74%</code> on shuffled labels, leaving net selectivity $S_{\mathrm{sel}} = 86\% - 74\% = \mathbf{12\%}$—mostly probe memorization. A ridge linear probe scoring <code>78%</code> real and <code>27%</code> control yields $S_{\mathrm{sel}} = 78\% - 27\% = \mathbf{51\%}$, confirming genuine linearly separable emotion geometry.</p>
+<p>Two numerical details keep ridge probing honest in practice. Always freeze training-set mean and variance statistics before transforming validation or test splits to prevent distribution leakage. Select $\lambda$ over a logarithmic grid such as $\{10^{-2}, 10^{-1}, 1, 10, 10^2\}$ on a held-out validation set, and enforce the exact same $\lambda$ and capacity on both real and control probes so $S_{\mathrm{sel}}(l)$ stays strictly unbiased.</p>
+<hr />
+<h2 id="sec-16-2">16.2 <code>Logit / LatentLens</code>, Four Cross-Modal Head Types, and Causal Activation Patching</h2>
+<p>Confirming via selective probing that "information exists at layer $l$" still leaves the decisive question unanswered: <strong>does the model actually use that layer when generating its answer?</strong> Omni-modal Thinkers frequently hear accurately in middle layers yet emit contradictory text at the output. Promoting correlation to causation requires three surgical tools: intermediate vocabulary projection, functional head taxonomy, and causal activation patching.</p>
+<h3 id="sec-16-2-1">16.2.1 <code>Logit Lens</code> and <code>LatentLens</code>: Catching Mid-Stream Overwrites</h3>
+<p>Every Transformer decoder layer adds residual updates inside a shared $d$-dimensional coordinate frame. <strong><code>Logit Lens</code></strong> and its multimodal continuous-state calibration <strong><code>LatentLens</code></strong> (Krojer et al., 2026, <code>arXiv:2602.00462</code>; cross-modal attention-to-semantics analysis, Sun et al., 2026, <code>arXiv:2611.25789</code>) exploit that shared basis. They project intermediate state $\mathbf{h}^{(l)}$ through final <code>RMSNorm</code> and unembedding matrix $\mathbf{W}_U \in \mathbb{R}^{V \times d}$ to read out layer-$l$ token predictions and track KL divergence to the final distribution $\mathbf{p}^{(L)}$:</p>
+<p id="eq-16-3" class="equation-anchor">$$
+\mathbf{p}^{(l)} = \operatorname{Softmax}\!\Bigl(\mathbf{W}_U\,\operatorname{RMSNorm}\!\bigl(\mathbf{h}^{(l)}\bigr)\Bigr), \qquad
+d_{\mathrm{KL}}^{(l)} = D_{\mathrm{KL}}\!\bigl(\mathbf{p}^{(L)} \,\|\, \mathbf{p}^{(l)}\bigr) = \sum_{v=1}^{V} p_v^{(L)} \ln\frac{p_v^{(L)}}{p_v^{(l)}}
+\tag{16-3}
+$$</p>
+<p>Here, $\mathbf{W}_U$ is the vocabulary-$V$ unembedding matrix, $\mathbf{p}^{(l)}$ is layer $l$'s projected vocabulary distribution, and $d_{\mathrm{KL}}^{(l)}$ measures information distance from final output $\mathbf{p}^{(L)}$. In healthy inference, $d_{\mathrm{KL}}^{(l)}$ declines smoothly while the correct acoustic token climbs to rank 1. In non-speech hallucinations or sarcasm flips, <code>Logit / LatentLens</code> catches <strong>mid-stream overwrites</strong> red-handed.</p>
+<p>Consider a <code>32</code>-layer Thinker hearing a real background siren under a prompt that subtly mentions music. Layer-wise readout reveals the exact reversal from hearing right to speaking wrong:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Thinker Layer / Siren-Frame Attention Share)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">Thinker Layer</th>
+<th scope="col" style="text-align: right;">Siren-Frame Attention Share</th>
+<th scope="col"><code>LatentLens</code> Top-1 Token and Prob.</th>
+<th scope="col" style="text-align: right;">True Token <code>"siren"</code> Prob.</th>
+<th scope="col" style="text-align: right;">KL to Final $d_{\mathrm{KL}}^{(l)}$</th>
+<th scope="col">Diagnostic Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>L8</code></td>
+<td style="text-align: right;"><code>28%</code></td>
+<td><code>"sound"</code> (<code>0.24</code>)</td>
+<td style="text-align: right;"><code>0.11</code></td>
+<td style="text-align: right;"><code>3.85</code></td>
+<td>Early acoustic-to-text alignment stage</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L16</code></td>
+<td style="text-align: right;"><strong><code>76%</code></strong></td>
+<td><strong><code>"siren"</code> (<code>0.62</code>)</strong></td>
+<td style="text-align: right;"><strong><code>0.62</code></strong></td>
+<td style="text-align: right;"><code>1.42</code></td>
+<td><strong>Acoustic-retrieval heads lock onto real siren</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L20</code></td>
+<td style="text-align: right;"><strong><code>79%</code></strong></td>
+<td><strong><code>"siren"</code> (<code>0.71</code>)</strong></td>
+<td style="text-align: right;"><strong><code>0.71</code></strong></td>
+<td style="text-align: right;"><code>1.18</code></td>
+<td>Correct acoustic concept hits confidence peak</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L26</code></td>
+<td style="text-align: right;"><code>34%</code></td>
+<td><code>"music"</code> (<code>0.54</code>)</td>
+<td style="text-align: right;"><code>0.29</code></td>
+<td style="text-align: right;"><code>0.41</code></td>
+<td>Text-prior hijack heads overwrite residual stream</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>L32</code> (Output)</td>
+<td style="text-align: right;"><code>14%</code></td>
+<td><code>"music"</code> (<code>0.81</code>)</td>
+<td style="text-align: right;"><code>0.09</code></td>
+<td style="text-align: right;"><code>0.00</code></td>
+<td>Final hallucinated output defies mid-layer sound</td>
+</tr>
+</tbody>
+</table></div>
+<p>That single readout narrows debugging dramatically. Because layers <code>16–20</code> already score <code>"siren"</code> at <code>0.71</code>, the audio encoder is working fine—retraining the front end would waste compute. The real surgical target sits squarely between layers <code>20</code> and <code>26</code>. <a class="fig-ref" href="#fig-112">Figure 16-2</a> previews the complete three-stage loop from selective probing and readout, through causal patching, to <code>AudioSAE</code> monosemantic surgery:</p>
+<figure id="fig-112" class="book-figure"><a class="figure-original" href="../figures_en/fig112_concept_audio_sae_patching.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16-2 (Fig. 112): Three-step mechanistic interpretability loop — layer probing, causal activation patching, and AudioSAE monosemantic intervention" src="../figures_en/fig112_concept_audio_sae_patching.png" /></a><figcaption>Figure 16-2 (Fig. 112): Three-step mechanistic interpretability loop — layer probing, causal activation patching, and AudioSAE monosemantic intervention</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-112">Figure 16-2</a> (<a class="fig-ref" href="#fig-112">Fig. 112</a>) traces the progression from selective layer scanning to causal activation patching for hub localization and <code>AudioSAE</code> monosemantic feature editing, detailed mathematically next.</em></p>
+<h3 id="sec-16-2-2">16.2.2 Four Functional Cross-Modal Attention Head Classes</h3>
+<p>Zooming into individual multi-head attention heads reveals that cross-modal heads inside an omni-modal Thinker specialize naturally into four distinct functional groups:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 4 (Functional Head Class / Typical Active Band)"><table>
+<thead>
+<tr>
+<th scope="col">Functional Head Class</th>
+<th scope="col">Typical Active Band</th>
+<th scope="col">Behavioral Signature</th>
+<th scope="col">Engineering Use and Governance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(1) Acoustic-Retrieval Heads</strong></td>
+<td>Middle (<code>~30%–65%</code> depth)</td>
+<td>Directs attention pointers accurately to millisecond frames matching prompt entities</td>
+<td>Primary target for listen-focus steering; boosting output pulls wandering focus back to sound</td>
+</tr>
+<tr>
+<td><strong>(2) Prosody-Modulation Heads</strong></td>
+<td>Mid-upper (<code>~45%–75%</code> depth)</td>
+<td>Attends to pauses, sighs, pitch drops, and stress peaks to modulate literal polarity</td>
+<td>Critical path for sarcasm, emotion, and pragmatics; damaged first by aggressive pruning or quantization</td>
+</tr>
+<tr>
+<td><strong>(3) Audio-Sink Heads</strong></td>
+<td>All layers (strongest early)</td>
+<td>Dumps surplus Softmax mass onto <code>&lt;\|audio_bos\|&gt;</code> or initial silence frames</td>
+<td>Acts as a Softmax pressure-relief valve; never zero first-frame KV, and exclude from retrieval metrics</td>
+</tr>
+<tr>
+<td><strong>(4) Text-Prior Hijack Heads</strong></td>
+<td>Final <code>1/4</code> (<code>75%–95%</code> depth)</td>
+<td>Largely ignores audio keys, locking onto prompt keywords and draft notes (<code>Yes-Bias</code> / TSR)</td>
+<td>Primary driver of open hallucination and long-chain blindness; suppress via counterfactual training or hooks</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-2-3">16.2.3 Causal Activation Patching: Separating Correlation from Causation</h3>
+<p>Both selective probes and attention heatmaps capture <strong>observational correlation</strong> only. Even if layer <code>8</code> separates sirens from rain cleanly, modifying layer <code>8</code> accomplishes nothing if deeper blocks ignore that subspace or if high-attention paths carry near-zero value norms $\mathbf{V}$. The gold standard for causation is <strong>Causal Activation Patching</strong>, analogous to swapping one component on a live circuit board.</p>
+<p>Build a minimal contrastive pair: a <strong>clean audio input</strong> $\mathbf{x}_{\mathrm{clean}}$ (containing a real siren or sarcastic prosody where the model favors target token $y^*$) and a <strong>corrupted control</strong> $\mathbf{x}_{\mathrm{corrupt}}$ (muting the target span or swapping neutral prosody so the model favors foil token $y^{\mathrm{foil}}$). Track the continuous <strong>logit margin</strong> $m = \mathrm{logit}(y^*) - \mathrm{logit}(y^{\mathrm{foil}})$ rather than discrete argmax. Run a corrupted forward pass while overwriting only layer $l$'s activation with the cached clean tensor $\mathbf{h}_{\mathrm{clean}}^{(l)}$, recording the patched margin $m_{\mathrm{patch}}^{(l)}$. From this we define <strong>causal indirect effect</strong> $\mathrm{IE}(l)$, <strong>normalized indirect effect</strong> $\mathrm{IE}_{\mathrm{norm}}(l)$, and <strong>marginal single-layer causal write</strong> $\Delta\mathrm{IE}(l)$:</p>
+<p id="eq-16-4" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{IE}(l) &= m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}, \qquad
+\mathrm{IE}_{\mathrm{norm}}(l) = \frac{m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \\
+\Delta\mathrm{IE}(l) &= \mathrm{IE}(l) - \mathrm{IE}(l - 1)
+\end{aligned}
+\tag{16-4}
+$$</p>
+<p>Here, $m_{\mathrm{clean}}$ and $m_{\mathrm{corrupt}}$ are raw clean and corrupted logit margins, $m_{\mathrm{patch}}^{(l)}$ is the margin after patching layer $l$, $\mathrm{IE}_{\mathrm{norm}}(l) \in [0, 1]$ measures the fraction of decision gap restored by patching layer $l$, and $\Delta\mathrm{IE}(l)$ isolates layer $l$'s net marginal causal contribution over layer $l - 1$.</p>
+<p><strong>Quick integer check to pinpoint the causal hub</strong>: let $m_{\mathrm{clean}} = +4.0$ and $m_{\mathrm{corrupt}} = -2.0$ (total gap <code>6.0</code>). Layer-by-layer patching gives $m_{\mathrm{patch}}^{(10)} = -1.4$ ($\mathrm{IE}(10) = +0.6$, <code>10%</code> restored), $m_{\mathrm{patch}}^{(11)} = -0.8$ ($\mathrm{IE}(11) = +1.2$, $\Delta\mathrm{IE}(11) = +0.6$), and then a sudden jump at layer <code>12</code> to $m_{\mathrm{patch}}^{(12)} = +2.8$ ($\mathrm{IE}(12) = +4.8$, <strong>marginal write $\Delta\mathrm{IE}(12) = +3.6$, restoring <code>60%</code> of the gap in a single block and <code>80%</code> cumulatively</strong>). Layer <code>12</code> is unambiguously the primary cross-modal causal hub, matching step 2 of <a class="fig-ref" href="#fig-112">Figure 16-2</a>.</p>
+<hr />
+<h2 id="sec-16-3">16.3 <code>AudioSAE</code> Sparse Autoencoders and Four Industrial Variants (<code>G23</code>)</h2>
+<p>Once causal patching isolates the fault to layer <code>12</code>'s residual stream $\mathbf{x} \in \mathbb{R}^{d}$, a tempting shortcut is to zero out whichever neurons fire loudly on AC hum. In practice, raw neuron ablation backfires badly: while background hallucinations fall, clean speech loses voiceless fricatives <code>/s/</code>, <code>/sh/</code>, and whispered consonants, sending clean WER soaring.</p>
+<p>The culprit is <strong>superposition</strong> across deep representations. Real-world audio spans tens of thousands of acoustic concepts—environmental events, phonetic contexts, accents, emotions, and noise profiles—packed into a hidden width $d$ of only <code>1,280–4,096</code>. Because most concepts rarely co-occur, the network packs far more than $d$ nearly orthogonal feature directions into $d$ coordinates. One neuron might simultaneously track "high-band siren harmonics" and "voiceless dental fricatives." Zeroing that neuron severs multiple unrelated circuits at once.</p>
+<h3 id="sec-16-3-1">16.3.1 Three-Line Primer: Straight-Through Estimator (STE) and Overcomplete Unpacking</h3>
+<p>Untangling superposition follows a clean geometric recipe: attach an <strong>overcomplete sparse autoencoder</strong> (expansion ratio $d_{\mathrm{sae}} / d \in [8, 16]$) that lifts $d$-dimensional activations into a wide sparse latent space $\mathbf{z} \in \mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}$, forcing only a handful of slots to fire per frame so each independent acoustic concept gets its own monosemantic drawer. Because the Top-$K$ and JumpReLU variants below rely on non-differentiable step gates, review this three-line gradient primer first:</p>
+<blockquote>
+<p><strong>Three-Line Primer · Straight-Through Estimator (STE)</strong> (full discrete-quantization STE analysis appears in Chapter 17 on neural audio codecs)</p>
+<ol>
+<li><strong>Problem</strong>: Hard step gates ("pass values above threshold, zero everything else") have zero or constant slope almost everywhere and undefined derivative at the jump, blocking standard backpropagation gradients.</li>
+<li><strong>Fix</strong>: Execute the exact hard gate $\hat{z} = \mathrm{HardGate}(z)$ during the forward pass, then substitute a smooth surrogate slope during backprop (identity $\partial \hat{z}/\partial z \approx 1$, or a narrow rectangular kernel for JumpReLU) to pass upstream reconstruction gradients straight through to encoder weights.</li>
+<li><strong>Payoff</strong>: The network keeps exact hard sparsity in forward inference while still updating encoder weights and gate thresholds via gradient descent.</li>
+</ol>
+</blockquote>
+<h3 id="sec-16-3-2">16.3.2 Progressive Evolution of Four Industrial <code>AudioSAE</code> Variants (<code>G23</code> Verified)</h3>
+<p>Sparse autoencoders for audio foundation models and omni-modal Thinkers have matured rapidly through <strong><code>AudioSAE</code></strong> (Aparin et al., EACL 2026, <code>arXiv:2602.05027</code>), its Whisper steering extension (<code>arXiv:2606.07473</code>), and Whisper / audio foundation model dictionary studies (Pluth et al., <code>arXiv:2605.12225</code>; Mariotte et al., <code>arXiv:2509.24793</code>). Four clean industrial variants have converged, each fixing a concrete mathematical flaw in its predecessor.</p>
+<figure id="fig-pf-54b" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-54b.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16-3 (PF-54b): Empirical AudioSAE feature specialization and targeted intervention in audio foundation models (CC BY 4.0, adapted from Aparin et al., arXiv:2602.05027 Fig. 6)" src="../figures/papers/tier1/PF-54b.png" /></a><figcaption>Figure 16-3 (PF-54b): Empirical AudioSAE feature specialization and targeted intervention in audio foundation models (CC BY 4.0, adapted from Aparin et al., arXiv:2602.05027 Fig. 6)</figcaption></figure>
+<p><em>Figure 16-3 (PF-54b) shows empirical <code>AudioSAE</code> monosemantic feature discovery and targeted activation editing in audio encoders (CC BY 4.0, from Aparin et al., <code>arXiv:2602.05027</code> Fig. 6).</em></p>
+<p><strong>Variant 1 · Vanilla $L_1$ Sparse Autoencoder (ReLU + $L_1$ Penalty)</strong>:
+Center the activation by subtracting decoder bias $\mathbf{b}_{\mathrm{dec}}$, project through $\mathbf{W}_{\mathrm{enc}} \in \mathbb{R}^{d_{\mathrm{sae}} \times d}$ and ReLU into sparse code $\mathbf{z}$, and reconstruct $\hat{\mathbf{x}}$ via decoder dictionary $\mathbf{W}_{\mathrm{dec}} \in \mathbb{R}^{d \times d_{\mathrm{sae}}}$:</p>
+<p id="eq-16-5" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{z} &= \operatorname{ReLU}\!\Bigl(\mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{enc}}\Bigr) \in \mathbb{R}_{\ge 0}^{d_{\mathrm{sae}}}, \qquad
+\hat{\mathbf{x}} = \mathbf{W}_{\mathrm{dec}}\mathbf{z} + \mathbf{b}_{\mathrm{dec}}, \\
+\mathcal{L}_{L_1}(\mathbf{x}) &= \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2 + \lambda_1 \lVert \mathbf{z} \rVert_1, \qquad
+\lVert \mathbf{W}_{\mathrm{dec}, :, j} \rVert_2 = 1 \quad \forall j \in \{1, \dots, d_{\mathrm{sae}}\}
+\end{aligned}
+\tag{16-5}
+$$</p>
+<p>Here, $\mathbf{x} \in \mathbb{R}^d$ is the layer activation, $\mathbf{z}$ is the overcomplete sparse code, $\lambda_1 > 0$ weights $L_1$ sparsity, and $\mathbf{W}_{\mathrm{dec}, :, j}$ is the $j$-th monosemantic dictionary atom. <strong>Unit-norm column normalization $\lVert \mathbf{W}_{\mathrm{dec},:,j} \rVert_2 = 1$ is essential</strong>: without it, the optimizer can cheat by scaling decoder columns up <code>100×</code> and dividing $z_j$ by <code>100</code>, driving $\lambda_1 \lVert \mathbf{z} \rVert_1 \to 0$ with unchanged reconstruction $\hat{\mathbf{x}}$.</p>
+<p>Vanilla $L_1$ SAEs carry one built-in defect: <strong>systematic amplitude shrinkage</strong>. A quick 1D check exposes it immediately. Set 1D input $x = 10$, unit atom $d = 1$, and penalty $\lambda_1 = 2$ (soft threshold <code>1.0</code> under half-squared loss), minimizing $J(z) = (z - 10)^2 + 2z$ for $z \ge 0$. Setting $J'(z) = 2(z - 10) + 2 = 0$ yields $z^* = 10 - 1 = \mathbf{9}$—shrunk <code>10%</code> below the true amplitude <code>10</code>. Because $L_1$ pulls every active feature toward zero, strong $\lambda_1$ also kills under-used atoms into permanently inactive "dead latents."</p>
+<p><strong>Variant 2 · Top-$K$ Sparse Autoencoder (Top-$K$ SAE)</strong>:
+To eliminate both $L_1$ shrinkage and dead latents, Top-$K$ SAE removes $\lambda_1 \lVert \mathbf{z} \rVert_1$ completely, keeping only the $K$ largest positive pre-activations and training on pure reconstruction MSE (with a lightweight auxiliary loss to revive dormant atoms):</p>
+<p id="eq-16-6" class="equation-anchor">$$
+\mathbf{u} = \mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{enc}}, \qquad
+\mathbf{z} = \operatorname{TopK}\!\bigl(\operatorname{ReLU}(\mathbf{u}),\, K\bigr), \qquad
+\mathcal{L}_{\mathrm{TopK}}(\mathbf{x}) = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2
+\tag{16-6}
+$$</p>
+<p>Here, $\mathbf{u}$ is the linear pre-activation and $\operatorname{TopK}(\cdot, K)$ retains the top $K$ entries while zeroing the other $d_{\mathrm{sae}} - K$ slots, locking exact sparsity at $L_0 = K$. On the 1D check ($x = 10, K = 1$), minimizing $(z - 10)^2$ without a $+2z$ penalty yields $z^* = \mathbf{10}$—<strong>zero amplitude shrinkage</strong>.</p>
+<p><strong>Variant 3 · JumpReLU Sparse Autoencoder (JumpReLU SAE)</strong>:
+Fixed Top-$K$ forces both silent frames and dense orchestral climaxes to activate exactly $K$ features, mismatching audio's wide complexity swings. <strong>JumpReLU SAE</strong> solves this by assigning each feature $j$ a learnable positive jump threshold $\theta_{\mathrm{jmp},j} > 0$ (subscripted $\theta_{\mathrm{jmp},j}$ to avoid colliding with RoPE frequency $\theta_j$). Values above threshold pass untouched while smaller values snap to zero, trained via an STE $L_0$ penalty:</p>
+<p id="eq-16-7" class="equation-anchor">$$
+z_j = u_j \cdot \mathbb{I}\!\bigl[u_j > \theta_{\mathrm{jmp},j}\bigr], \qquad
+\mathcal{L}_{\mathrm{Jump}}(\mathbf{x}) = \lVert \mathbf{x} - \hat{\mathbf{x}} \rVert_2^2 + \lambda_0 \sum_{j=1}^{d_{\mathrm{sae}}} \mathbb{I}\!\bigl[u_j > \theta_{\mathrm{jmp},j}\bigr]
+\tag{16-7}
+$$</p>
+<p>Here, $\theta_{\mathrm{jmp},j}$ is feature $j$'s learnable threshold, $\mathbb{I}[\cdot]$ is the indicator step function, and $\lambda_0$ weights $L_0$ sparsity. Passing active values without subtracting a bias gives JumpReLU both <strong>frame-adaptive sparsity</strong> and <strong>zero shrinkage</strong>, making it one of the most balanced audio SAE architectures in practice.</p>
+<p><strong>Variant 4 · Gated Sparse Autoencoder (Gated SAE)</strong>:
+An alternative decoupling splits encoding into two branches: a <strong>gate branch</strong> trained with $L_1$ decides <em>whether</em> an acoustic concept is present, while a <strong>magnitude branch</strong> sharing directions with per-feature scale $\mathbf{r}_{\mathrm{mag}}$ estimates amplitude under pure reconstruction loss free of $L_1$ pull:</p>
+<p id="eq-16-8" class="equation-anchor">$$
+\mathbf{f}_{\mathrm{gate}}(\mathbf{x}) = \mathbb{I}\!\bigl[\mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{gate}} > \mathbf{0}\bigr], \qquad
+\mathbf{f}_{\mathrm{mag}}(\mathbf{x}) = \operatorname{ReLU}\!\Bigl(\exp(\mathbf{r}_{\mathrm{mag}}) \odot \mathbf{W}_{\mathrm{enc}}(\mathbf{x} - \mathbf{b}_{\mathrm{dec}}) + \mathbf{b}_{\mathrm{mag}}\Bigr), \qquad
+\mathbf{z} = \mathbf{f}_{\mathrm{gate}}(\mathbf{x}) \odot \mathbf{f}_{\mathrm{mag}}(\mathbf{x})
+\tag{16-8}
+$$</p>
+<p>Here, $\mathbf{f}_{\mathrm{gate}}$ is the binary activation mask, $\mathbf{f}_{\mathrm{mag}}$ is the unshrunk amplitude vector, $\mathbf{r}_{\mathrm{mag}}$ holds per-feature log-scales, and $\odot$ denotes elementwise multiplication.</p>
+<p>Running zero-GPU kernel <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> verifies the three primary encoders on the shared pre-activation vector $\mathbf{u} = [10.0,\ 0.5,\ -2.0]$:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 5 (AudioSAE Variant / Sparsity Mechanism)"><table>
+<thead>
+<tr>
+<th scope="col">AudioSAE Variant</th>
+<th scope="col">Sparsity Mechanism</th>
+<th scope="col">Output on <code>[10.0, 0.5, -2.0]</code> (<code>G23</code>)</th>
+<th scope="col">Amplitude Shrinkage</th>
+<th scope="col">Frame-Adaptive Sparsity</th>
+<th scope="col">Engineering Trade-Off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vanilla $L_1$ SAE</strong></td>
+<td>Soft threshold $\mathrm{ReLU}(u - \lambda_1)$</td>
+<td><strong><code>[9.0, 0.0, 0.0]</code></strong> ($\lambda_1=1.0$)</td>
+<td><strong>Yes (<code>10 → 9</code>)</strong></td>
+<td>Supported</td>
+<td>Simplest; surgery needs $\gamma \in [1.15, 1.25]$ compensation</td>
+</tr>
+<tr>
+<td><strong>Top-$K$ SAE</strong></td>
+<td>Hard keep top-$K$ entries</td>
+<td><strong><code>[10.0, 0.0, 0.0]</code></strong> ($K=1$)</td>
+<td><strong>Zero</strong></td>
+<td>Fixed $L_0 = K$</td>
+<td>Very stable, no dead latents; ideal single-A800 starting point</td>
+</tr>
+<tr>
+<td><strong>JumpReLU SAE</strong></td>
+<td>Per-feature gate $u_j > \theta_{\mathrm{jmp},j}$</td>
+<td><strong><code>[10.0, 0.0, 0.0]</code></strong> ($\theta_{\mathrm{jmp}}=1.0$)</td>
+<td><strong>Zero</strong></td>
+<td><strong>Supported</strong></td>
+<td>Combines zero shrinkage and adaptive sparsity; tune kernel width</td>
+</tr>
+<tr>
+<td><strong>Gated SAE</strong></td>
+<td>Binary gate $\odot$ magnitude branch</td>
+<td>Decoupled gate + amplitude</td>
+<td><strong>Zero</strong></td>
+<td>Supported</td>
+<td>Extra bias/scale pass at inference; cleanest theoretical split</td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>Advanced Derivation (T3): JumpReLU Rectangular-Kernel STE Gradient and Automated Purity Screening</summary>
+<p>Approximating the Dirac delta of step function $H(u - \theta_{\mathrm{jmp}})$ with a symmetric width-$\varepsilon$ rectangular kernel $K_\varepsilon(v) = \frac{1}{\varepsilon}\mathbb{I}[\lvert v \rvert \lt  \varepsilon/2]$ yields the surrogate derivatives with respect to threshold $\theta_{\mathrm{jmp},j}$:</p>
+<p>$$
+\frac{\partial\, \mathbb{I}[u_j > \theta_{\mathrm{jmp},j}]}{\partial \theta_{\mathrm{jmp},j}} \approx -\frac{1}{\varepsilon}\,\mathbb{I}\!\Bigl[\lvert u_j - \theta_{\mathrm{jmp},j} \rvert \lt  \frac{\varepsilon}{2}\Bigr], \qquad
+\frac{\partial\, z_j}{\partial \theta_{\mathrm{jmp},j}} \approx -\frac{\theta_{\mathrm{jmp},j}}{\varepsilon}\,\mathbb{I}\!\Bigl[\lvert u_j - \theta_{\mathrm{jmp},j} \rvert \lt  \frac{\varepsilon}{2}\Bigr]
+$$</p>
+<p>Whenever a pre-activation lands inside the width-$\varepsilon$ band around $\theta_{\mathrm{jmp},j}$, reconstruction and $L_0$ losses jointly tune the threshold. After training, production pipelines run <strong>Max-Activating purity screening</strong> over an unlabeled validation pool: collect the top-20 highest-activating clips per atom $j$, verify that they correspond consistently to one clean concept (AC hum, siren, sigh, or hallucination trigger), discard polysemantic leftovers, and whitelist only atoms above <code>85%</code> purity for live hooks.</p>
+</details>
+<hr />
+<h2 id="sec-16-4">16.4 Residual-Preserving De-Hallucination and <code>SARSteer</code> SVD Orthogonal Safety Steering (Sole SSOT)</h2>
+<p>Once monosemantic features are isolated, inference-time surgery must remain exact, reversible, and lossless on clean speech. As the book's sole mathematical SSOT for these methods, this section derives <strong>residual-preserving subtraction</strong> and <strong><code>SARSteer</code> benign-subspace SVD orthogonal steering</strong>, cross-checked against kernel <code>G23</code> and micro-toy <code>toy17</code>.</p>
+<h3 id="sec-16-4-1">16.4.1 Residual-Preserving Subtraction: Why $(\mathbf{x} - \hat{\mathbf{x}})$ and $\gamma \in [1.15, 1.25]$ Matter</h3>
+<p>A classic beginner mistake after training an <code>AudioSAE</code> is replacing the raw activation $\mathbf{x}$ directly with the edited reconstruction $\hat{\mathbf{x}} - z_{j^*}\mathbf{W}_{\mathrm{dec},:,j^*}$. No finite dictionary achieves zero reconstruction error: raw activations always contain fine prosody, soft consonants, and speaker texture inside the <strong>unreconstructed residual</strong> $\mathbf{r} = \mathbf{x} - \hat{\mathbf{x}}$. Overwriting $\mathbf{x}$ with $\hat{\mathbf{x}}$ throws $\mathbf{r}$ away, adding <code>1–3 pp</code> of clean-speech WER degradation even when the hallucination slot is completely silent ($z_{j^*} = 0$).</p>
+<p><strong>Residual-Preserving Subtraction</strong> eliminates that collateral damage in one algebraic identity: add back the unreconstructed residual intact so only the scaled target hallucination atom is subtracted from $\mathbf{x}$:</p>
+<p id="eq-16-9" class="equation-anchor">$$
+\tilde{\mathbf{x}} = \underbrace{(\mathbf{x} - \hat{\mathbf{x}})}_{\text{preserved residual}} + \Bigl(\hat{\mathbf{x}} - \gamma\,z_{j^*}\,\mathbf{W}_{\mathrm{dec},:,j^*}\Bigr) = \mathbf{x} - \gamma\,z_{j^*}\,\mathbf{W}_{\mathrm{dec},:,j^*}
+\tag{16-9}
+$$</p>
+<p>Here, $\mathbf{x}$ is the raw causal-layer activation, $\hat{\mathbf{x}}$ is the AudioSAE reconstruction, $(\mathbf{x} - \hat{\mathbf{x}})$ is the preserved residual, $z_{j^*} \ge 0$ is the monosemantic hallucination feature activation, $\mathbf{W}_{\mathrm{dec},:,j^*}$ is its unit decoder atom, and $\gamma > 0$ is the suppression gain. Two guarantees follow immediately:</p>
+<ol>
+<li><strong>Bit-exact preservation on clean speech</strong>: Whenever clean speech keeps the hallucination atom inactive ($z_{j^*} = 0$), $\tilde{\mathbf{x}} \equiv \mathbf{x}$ holds identically, keeping clean WER completely untouched.</li>
+<li><strong>Compensating $L_1$ shrinkage via $\gamma \in [1.15, 1.25]$</strong>: As shown in §16.3.2, $L_1$ SAEs under-estimate active amplitudes by roughly <code>15%–20%</code>. Setting $\gamma = 1.0$ leaves a <code>~20%</code> hallucination tail; tuning $\gamma$ into <strong><code>[1.15, 1.25]</code></strong> restores full cancellation and suppresses roughly <strong><code>70%</code></strong> of non-speech hallucinations without retraining. In <a href="../codes/toys/toy17_audiosae_sarsteer_defense.py"><code>codes/toys/toy17_audiosae_sarsteer_defense.py</code></a>, with true hallucination projection <code>1.0</code> shrunk by $L_1$ to <code>0.8</code>, $\gamma = 1.0$ leaves <code>0.20</code> while $\gamma = 1.25$ zeroes it cleanly to <code>0.00</code>. In <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> dry-run verification, $\gamma = 1.20$ cuts hallucination projection from <code>2.5</code> to <code>0.5</code> (<strong><code>80.0%</code></strong> reduction) with exact <strong><code>0.0</code></strong> clean residual MSE. Pushing $\gamma$ past <strong><code>1.8</code></strong>, however, injects a strong inverted phantom feature that collapses clean ASR (plotted in <a class="fig-ref" href="#fig-39">Figure 16-1</a>(b); <code>r07</code> hard-blocks <code>gamma &gt; 1.8</code>).</li>
+</ol>
+<h3 id="sec-16-4-2">16.4.2 <code>SARSteer</code> SVD Orthogonal Safety Steering: Geometry, Derivation, and 3D Pythagorean Check</h3>
+<p>Activation steering also powers zero-retrain voice safety guardrails: adding a "refusal direction" $\mathbf{v}_{\mathrm{ref}}$ at a hidden layer blocks audio jailbreaks cheaply. Yet naive steering causes severe false refusals in real voice apps. Estimated from "harmful minus neutral audio," raw $\mathbf{v}_{\mathrm{ref}}$ entangles refusal intent with urgent tone, loud volume, background alarms, and medical or legal vocabulary. Applying $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_{\mathrm{ref}}$ directly makes the assistant refuse frantic emergency calls or factory hazard reports.</p>
+<p><strong>The key geometric question</strong>: if raw $\mathbf{v}_{\mathrm{ref}}$ hurts benign speech, why not just subtract a single "benign mean vector" instead of running SVD over a benign dataset to extract an orthonormal basis $\mathbf{Q}_{\mathrm{safe}}$?</p>
+<p>Because in $d$-dimensional residual space, <strong>benign speech—medical emergencies, security triage, noisy calls, and daily conversation—does not sit at a single point; it spans an entire $r$-dimensional "safe floor" (benign subspace)</strong>. Subtracting one mean vector makes the refusal arrow perpendicular only to the floor's center, leaving it tilted into the floor's outer edges where urgent and noisy benign calls live. <strong><code>SARSteer</code> (Safe-Ablated Refusal Steering)</strong> (Lin et al., 2025, <code>arXiv:2510.17633</code>) first spans that entire safe floor with an orthonormal basis, then projects the refusal arrow onto the floor's exact normal direction.</p>
+<figure id="fig-pf-54a" class="book-figure book-figure--paper"><a class="figure-original" href="../figures/papers/tier1/PF-54a.png" title="Open full-size figure"><img loading="lazy" alt="Figure 16-4 (PF-54a): SARSteer benign-subspace SVD orthogonal ablation safety steering architecture (CC BY 4.0, adapted from Lin et al., arXiv:2510.17633 Fig. 3)" src="../figures/papers/tier1/PF-54a.png" /></a><figcaption>Figure 16-4 (PF-54a): SARSteer benign-subspace SVD orthogonal ablation safety steering architecture (CC BY 4.0, adapted from Lin et al., arXiv:2510.17633 Fig. 3)</figcaption></figure>
+<p><em>Figure 16-4 (PF-54a) reproduces <code>SARSteer</code>'s two-step orthogonal safety steering flow (Lin et al., <code>arXiv:2510.17633</code>, Fig. 3, CC BY 4.0): in the original figure, Step 1 extracts the initial refusal vector from harmful audio with vs. without a refusal prefix ($\hat{v}^l \leftarrow \mu_{\mathrm{harm\text{-}tr}}^l - \mu_{\mathrm{harm}}^l$), and Step 2 ablates its benign-subspace projection to obtain a zero-drift steering vector.</em></p>
+<p>Here is the complete three-step <code>SARSteer</code> derivation (sole SSOT, aligned line-for-line with <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a>), unpacking the orthogonalization math into three explicit construction steps (starting from the benign subspace required for Step 2 above):</p>
+<p><strong>Step 1 · Economy SVD for the <code>95%</code>-Variance Benign Orthonormal Basis $\mathbf{Q}_{\mathrm{safe}}$</strong>: Collect $N_{\mathrm{safe}}$ benign clips covering casual speech, medical emergencies, noisy hazards, and benign sensitive-keyword contexts. Stack their target-layer activations into $\mathbf{H}_{\mathrm{safe}} \in \mathbb{R}^{N_{\mathrm{safe}} \times d}$, compute economy SVD $\mathbf{H}_{\mathrm{safe}} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$, and retain the leading $r$ right singular vectors capturing cumulative variance $\rho_{\mathrm{var}}$ (typically <code>95%</code>):</p>
+<p id="eq-16-10" class="equation-anchor">$$
+\mathbf{H}_{\mathrm{safe}} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top, \qquad
+r = \min\Biggl\{k : \frac{\sum_{i=1}^{k} \sigma_i^2}{\sum_{i=1}^{m} \sigma_i^2} \ge \rho_{\mathrm{var}}\Biggr\}, \qquad
+\mathbf{Q}_{\mathrm{safe}} = \mathbf{V}_{:, 1:r} \in \mathbb{R}^{d \times r}, \qquad
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_r
+\tag{16-10}
+$$</p>
+<p>Here, $\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_m \ge 0$ are the singular values of $\mathbf{H}_{\mathrm{safe}}$, $\rho_{\mathrm{var}} \in (0, 1)$ is the target cumulative variance ratio (<code>0.95</code>), $r$ is the benign subspace rank, and $\mathbf{Q}_{\mathrm{safe}}$ has $r$ mutually orthonormal unit columns.</p>
+<p><strong>Step 2 · Build Orthogonal-Complement Projector $\mathbf{P}_\perp$ and Orthogonalize $\mathbf{v}_{\mathrm{ref}}$</strong>: Strip the entire shadow $\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_{\mathrm{ref}}$ cast by raw refusal vector $\mathbf{v}_{\mathrm{ref}} \in \mathbb{R}^d$ onto the safe floor, leaving the strictly perpendicular component normalized to unit length:</p>
+<p id="eq-16-11" class="equation-anchor">$$
+\mathbf{P}_\perp = \mathbf{I}_d - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top, \qquad
+\mathbf{v}_\perp = \frac{\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2}
+\tag{16-11}
+$$</p>
+<p>Here, $\mathbf{P}_\perp \in \mathbb{R}^{d \times d}$ is the symmetric idempotent orthogonal-complement projector ($\mathbf{P}_\perp^\top = \mathbf{P}_\perp$, $\mathbf{P}_\perp^2 = \mathbf{P}_\perp$), and $\mathbf{v}_\perp$ is the unit orthogonal safety steering vector.</p>
+<p><strong>Step 3 · Online Steering and Proof of Strict Zero Benign Drift</strong>: Apply additive steering $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_\perp$ with strength $\eta$ at inference time. Checking the inner product against $\mathbf{Q}_{\mathrm{safe}}$ yields:</p>
+<p id="eq-16-12" class="equation-anchor">$$
+\begin{aligned}
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp
+&= \frac{\mathbf{Q}_{\mathrm{safe}}^\top \bigl(\mathbf{I}_d - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top\bigr)\mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2}
+= \frac{\bigl(\mathbf{Q}_{\mathrm{safe}}^\top - \mathbf{I}_r \mathbf{Q}_{\mathrm{safe}}^\top\bigr)\mathbf{v}_{\mathrm{ref}}}{\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2} = \mathbf{0}, \\
+\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h}'
+&= \mathbf{Q}_{\mathrm{safe}}^\top \bigl(\mathbf{h} + \eta\,\mathbf{v}_\perp\bigr)
+= \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h} + \eta\,\underbrace{\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp}_{=\,\mathbf{0}}
+\equiv \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{h}
+\end{aligned}
+\tag{16-12}
+$$</p>
+<p>Here, $\mathbf{h}$ and $\mathbf{h}'$ are pre- and post-steering activations and $\eta$ scales steering strength. <strong>No matter how large $\eta$ becomes, every one of the $r$ coordinates inside the benign safe subspace $\mathbf{Q}_{\mathrm{safe}}$ experiences exact zero drift.</strong></p>
+<p><strong>Quick 3D Pythagorean check</strong>: Suppose in 3D space the benign axis is the $x$-axis, $\mathbf{Q}_{\mathrm{safe}} = \mathbf{q}_1 = [1,\ 0,\ 0]^\top$, and the raw refusal vector tilts along $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$ ($0.8^2 + 0.6^2 = 1$). Naive steering injects <code>0.8</code> pollution along the benign axis (collapsing benign emergency audio down to <code>22%</code> residual level in <code>toy17</code>). Applying <a class="eq-ref" href="#eq-16-11">Eq. (16-11)</a>: compute the shadow $(\mathbf{q}_1^\top \mathbf{v}_{\mathrm{ref}})\mathbf{q}_1 = [0.8,\ 0,\ 0]^\top$, subtract it to get $[0,\ 0.6,\ 0]^\top$, and divide by <code>0.6</code> to obtain <strong>$\mathbf{v}_\perp = [0,\ 1,\ 0]^\top$</strong>—zero inner product with benign speech while preserving the full <code>0.6</code> refusal component along $y$.</p>
+<p><strong>High-dimensional <code>G23</code> and <code>r07</code> verification</strong>: Beyond the 3D check <code>[0.8, 0.6, 0] → [0.0, 1.0, 0.0]</code>, <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a> runs two-pass modified Gram-Schmidt re-orthogonalization at $d = 64,\ r = 12$, confirming orthogonality error $\lVert \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp \rVert_\infty \lt  10^{-12}$ (within <code>1 ulp</code> of float64 machine zero) and maximum benign-subspace drift $\lt  10^{-12}$ (within <code>2 ulp</code> of float64 zero) at $\eta = 1.5$. In <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> ($d = 64,\ r = 16$), raw benign drift drops from <code>0.3838</code> before projection down to $\lt  10^{-12}$ (within <code>3 ulp</code> of float64 zero) afterward.</p>
+<h3 id="sec-16-4-3">16.4.3 Listening-Focus Steering and a Unified View of Orthogonal Intervention</h3>
+<p>Latent steering is not limited to subtractive de-hallucination or orthogonal refusal defense; it also works additively to restore auditory attention. In <strong><code>Steering Where to Listen</code></strong> (Lin &amp; Lee, 2026, <code>arXiv:2606.11400</code>) and causal subspace studies (Maghsoudi et al., 2026, <code>arXiv:2602.01247</code>), contrasting "grounded audio-attending correct passes" against "audio-blind text-guessing errors" isolates a <strong>listening-focus vector</strong> $\mathbf{v}_{\mathrm{listen}}$. Adding $\mathbf{h}' = \mathbf{h} + \eta_{\mathrm{aud}}\,\mathbf{v}_{\mathrm{listen}}$ at middle-layer acoustic-retrieval heads complements Chapter 15's symmetric RoPE re-injection: when long chains or leading prompts threaten a mid-stream overwrite, an orthogonally calibrated listening vector snaps attention back onto acoustic evidence with zero retraining while protecting language fluency.</p>
+<details class="tutorial-disclosure" data-pdf-mode="open-compact">
+<summary>Advanced Proof (T3): Lagrangian Optimality of SARSteer Projection and Listen-Focus Steering</summary>
+<p>Over all unit vectors orthogonal to the benign subspace, $\{\mathbf{v} \in \mathbb{R}^d : \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} = \mathbf{0},\ \lVert \mathbf{v} \rVert_2 = 1\}$, maximize alignment $\mathbf{v}^\top \mathbf{v}_{\mathrm{ref}}$ with the raw refusal direction. Form the Lagrangian:</p>
+<p>$$
+\mathcal{J}(\mathbf{v}, \boldsymbol{\mu}, \nu) = \mathbf{v}^\top \mathbf{v}_{\mathrm{ref}} - \boldsymbol{\mu}^\top \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} - \frac{\nu}{2}\bigl(\mathbf{v}^\top \mathbf{v} - 1\bigr)
+$$</p>
+<p>Setting $\nabla_{\mathbf{v}}\mathcal{J} = \mathbf{0}$ yields $\nu \mathbf{v} = \mathbf{v}_{\mathrm{ref}} - \mathbf{Q}_{\mathrm{safe}}\boldsymbol{\mu}$. Left-multiplying by $\mathbf{Q}_{\mathrm{safe}}^\top$ and applying $\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v} = \mathbf{0}$ with $\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_r$ gives $\boldsymbol{\mu} = \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_{\mathrm{ref}}$, proving that <a class="eq-ref" href="#eq-16-11">Eq. (16-11)</a>'s normalized projection $\mathbf{v}_\perp = \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} / \lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2$ is the unique global optimum.</p>
+<p>The exact same geometry extends to <strong>Steering Where to Listen</strong> (Lin &amp; Lee, 2026, <code>arXiv:2606.11400</code>) and causal subspace disentanglement (Maghsoudi et al., 2026, <code>arXiv:2602.01247</code>): taking the mean activation difference between full-audio grounded passes and audio-blind text guesses yields an additive focus vector that restores hijacked attention at zero fine-tuning cost.</p>
+</details>
+<blockquote class="callout callout-boundary">
+<p><svg class="callout-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.2v3.3"/><circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/></svg><strong>Failure Boundary</strong>: If the raw refusal vector lies almost entirely inside the benign subspace (retained norm ratio $\lVert \mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}} \rVert_2 / \lVert \mathbf{v}_{\mathrm{ref}} \rVert_2 \lt  0.1$), re-normalizing amplifies numerical noise and loses defense strength; move to a deeper causal hub where urgent tone separates from harmful intent, or tighten calibration rank $r$.</p>
+</blockquote>
+<hr />
+<h2 id="sec-16-5">16.5 Production Four-Step Zero-Retrain Forward-Hook SOP and Verification</h2>
+<p>Deploying probes, causal patching, <code>AudioSAE</code>, and <code>SARSteer</code> in live inference requires discipline—skipping steps invites silent WER drift. A production-hardened zero-retrain intervention follows four sequential stages with quantitative pass gates at every handoff.</p>
+<figure id="fig-svg_v3_v2_10_audiosae_sarsteer_4steps" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures_en/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" title="Open full-size figure"><img alt="Figure 16-5 (16-SVG-1): Four-step zero-retrain forward-hook microsurgery and SARSteer orthogonal steering loop" src="../figures_en/svg/svg_v3_v2_10_audiosae_sarsteer_4steps.svg" /></a><figcaption>Figure 16-5 (16-SVG-1): Four-step zero-retrain forward-hook microsurgery and SARSteer orthogonal steering loop</figcaption></figure>
+<p><em>Figure 16-5 (16-SVG-1) maps the four-step production loop: selective probing and causal activation patching localize the hub layer, AudioSAE isolates the monosemantic fault atom, and <code>register_forward_hook</code> executes residual-preserving subtraction plus <code>SARSteer</code> 90° orthogonal steering ahead of bidirectional regression gates.</em></p>
+<h3 id="sec-16-5-1">16.5.1 Four-Step Production Microsurgery Standard Operating Procedure (SOP)</h3>
+<ol>
+<li><strong>Step 1 · Screen candidate layers with selective probes and <code>LatentLens</code></strong>: Collect <code>500–1,000</code> minimal contrastive pairs (clean speech vs. AC-hum hallucinations, benign emergency calls vs. jailbreaks). Discard low-selectivity layers ($S_{\mathrm{sel}} \lt  0.25$) using ridge probes, and mark the <code>LatentLens</code> overwrite window (typically middle <code>40%–70%</code> Thinker depth).</li>
+<li><strong>Step 2 · Pinpoint causal hub layers via activation patching</strong>: Patch only the <code>4–6</code> shortlisted layers, compute marginal causal write $\Delta\mathrm{IE}(l)$, and select the top <code>1–2</code> hub layers as the sole surgery attachment points.</li>
+<li><strong>Step 3 · Isolate monosemantic atoms with <code>AudioSAE</code> and precompute $\mathbf{Q}_{\mathrm{safe}}$</strong>: Attach an <code>8×</code> Top-$K$ or JumpReLU <code>AudioSAE</code> at the hub layer and shortlist hallucination atoms $j^*$ with <code>&gt; 85%</code> purity. Run economy SVD over a diverse benign calibration set (<code>95%</code> variance) to precompute $\mathbf{Q}_{\mathrm{safe}}$ and unit vector $\mathbf{v}_\perp$. On a single <code>NVIDIA A800-80GB</code> (<code>sm_80 / BF16</code>), <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a> (<code>d_model = 1280</code>, <code>8×</code> expansion = <code>10,240</code> features) uses just <strong><code>0.0488 GiB</code></strong> (<code>~50 MiB</code>) of inference VRAM and <strong><code>2.24 GiB</code></strong> total training VRAM, adding negligible latency.</li>
+<li><strong>Step 4 · Register <code>register_forward_hook</code> and clear four-way regression gates</strong>: Without mutating any base weight, attach a lightweight hook combining residual-preserving subtraction (locked in $\gamma \in [1.15, 1.25]$, fail-closed above <code>1.8</code>) and <code>SARSteer</code> orthogonal shift ($\eta$ tuned on a validation Pareto curve). Release requires all four gates: (1) clean speech $\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$, (2) <code>0%</code> increase in benign emergency refusals, (3) <code>&gt;= 60%–70%</code> drop in non-speech hallucination rate, and (4) clear gain in jailbreak interception.</li>
+</ol>
+<p>The <code>&lt;= 28</code>-line PyTorch hook skeleton below weaves Eqs. <a class="eq-ref" href="#eq-16-9">(16-9)</a> and <a class="eq-ref" href="#eq-16-12">(16-12)</a> directly into any open-source omni-modal Thinker (the runnable CPU dry-run and A800 training/hook script lives in <a href="../codes/recipes/r07_sarsteer_audiosae_guard_a800.py"><code>codes/recipes/r07_sarsteer_audiosae_guard_a800.py</code></a>, with deployment tuning in Layer-2 handbook <code>HB-02</code>):</p>
+<pre><code class="language-python">import torch
+
+def attach_audiosae_sarsteer_hook(
+    layer_module, w_enc, b_enc, b_dec, d_halluc, v_perp,
+    halluc_idx: int, gamma: float = 1.20, eta: float = 0.80,
+):
+    &quot;&quot;&quot;Zero-retrain forward hook: residual-preserving AudioSAE + SARSteer.&quot;&quot;&quot;
+    assert 0.0 &lt;= gamma &lt;= 1.8, &quot;Guardrail: gamma &gt; 1.8 degrades clean WER&quot;
+    d_atom = d_halluc / d_halluc.norm(p=2).clamp_min(1e-12)
+    v_unit = v_perp / v_perp.norm(p=2).clamp_min(1e-12)
+
+    def _hook(_module, _inputs, output):
+        h = output[0] if isinstance(output, tuple) else output
+        # 1. AudioSAE sparse activation &amp; residual-preserving hallucination suppression
+        pre = (h - b_dec) @ w_enc + b_enc
+        z_j = torch.relu(pre[..., halluc_idx : halluc_idx + 1])
+        h_clean = h - gamma * z_j * d_atom
+        # 2. SARSteer orthogonal safety shift (zero drift inside Q_safe)
+        h_out = h_clean + eta * v_unit
+        return (h_out, *output[1:]) if isinstance(output, tuple) else h_out
+
+    return layer_module.register_forward_hook(_hook)
+</code></pre>
+<p>For teams deploying on a single <code>NVIDIA A800-80GB</code> (<code>sm_80 / CUDA 12.4 / BF16</code>), the table below summarizes <code>r07</code> resource overhead alongside the four-way release gate:</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 6 (Verification Dimension / Key Metric)"><table>
+<thead>
+<tr>
+<th scope="col">Verification Dimension</th>
+<th scope="col">Key Metric</th>
+<th scope="col">Recommended Release Gate</th>
+<th scope="col"><code>r07</code> Dry-Run Anchor (<code>d=1280, 8×</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Inference Overhead</strong></td>
+<td>Attached <code>AudioSAE</code> weight VRAM and layer latency</td>
+<td><code>&lt; 100 MiB</code> / <code>&lt; 1%</code> latency</td>
+<td><code>26.23M</code> params, only <strong><code>0.0488 GiB</code></strong> (<code>~50 MiB</code>)</td>
+</tr>
+<tr>
+<td><strong>Offline Training Cost</strong></td>
+<td>Single-GPU BF16 dictionary training VRAM</td>
+<td>Fits easily on <code>1×A800-80GB</code></td>
+<td>Total VRAM <strong><code>2.24 GiB</code></strong> (no multi-GPU needed)</td>
+</tr>
+<tr>
+<td><strong>Fault Suppression</strong></td>
+<td>Non-speech hallucination drop / jailbreak block gain</td>
+<td>Hallucination drop <code>&gt;= 60%–70%</code></td>
+<td><code>gamma = 1.20</code> cuts projection <strong><code>80.0%</code></strong> (<code>2.5 → 0.5</code>)</td>
+</tr>
+<tr>
+<td><strong>Clean Fidelity</strong></td>
+<td>Clean $\lvert\Delta\mathrm{WER}\rvert$ and benign subspace drift</td>
+<td>$\lvert\Delta\mathrm{WER}\rvert \le 0.1\ \mathrm{pp}$ / drift <code>&lt; 1e-10</code></td>
+<td>Clean residual MSE <strong><code>0.0</code></strong>; benign drift <strong>$\lt  10^{-12}$</strong> (<code>~3 ulp</code> float64 zero)</td>
+</tr>
+<tr>
+<td><strong>Over-Steering Guard</strong></td>
+<td>Hard upper cap on compensation gain $\gamma$</td>
+<td>Strictly block $\gamma > 1.8$</td>
+<td>Passing <code>--gamma &gt; 1.8</code> triggers fail-closed abort</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-16-5-2">16.5.2 Interactive Micro-Simulator, <code>toy17</code>, and <code>G23</code> Hands-On Lab</h3>
+<p>Expand <strong>Sim-17</strong> below, switch to the <code>SARSteer</code> steering track, and sweep steering gain to watch moderate intervention overturn text-prior errors while over-steering degrades clean clips:</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1&amp;lang=en&lang=en" data-sim-title="Sim-17 Kernel Lab: Text-Bias Sarcasm Flip and SARSteer Gain Trade-Off Console">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      Micro-Simulator: Sim-17 Kernel Lab — Text-Bias Sarcasm Flip and SARSteer Gain Trade-Off Console
+      <span class="sim-embed-sub">Load on demand · Compare unsteered vs. SARSteer curves and sweep gain across the sweet spot and over-steering cliff</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">Expand Interactive Micro-Simulator</button>
+      <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en" target="_blank" rel="noopener">Open in New Tab</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>Hands-On Playbook (<a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?lang=en">Sim-17 Fullscreen</a>, <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13 Safety Bridge</a>, <code>toy17</code>, <code>G23</code>, and <code>r07</code>)</strong></p>
+<ol>
+<li><strong>Run the 10-second audible micro-toy <code>toy17</code></strong>: Execute <code>.venv/bin/python scripts/omni_lab.py toy 17</code> (supports <code>--break naive_ablation</code> and <code>--verify</code>). Audition the three <code>-18 dBFS</code> shared-gain exports: clean urgent Mandarin speech (<code>01_benign_emergency_clean.wav</code>), naive <code>[0.8, 0.6, 0]</code> ablation crushing benign emergency volume down to <code>22%</code> (<code>02_break_naive_ablation_muted.wav</code>), and <code>SARSteer</code> orthogonal <code>[0, 1, 0]</code> preserving <code>100%</code> of urgent speech (<code>03_ok_sarsteer_orthogonal.wav</code>).</li>
+<li><strong>Verify pure-NumPy kernel <code>G23</code></strong>: Run <code>.venv/bin/python codes/kernels/g23_audiosae_sarsteer_svd.py</code> to check $L_1$ shrinkage (<code>10.0 → 9.0</code>) vs. zero-shrinkage Top-1 / JumpReLU (<code>10.0</code>), the 3D Pythagorean anchor <code>[0.0, 1.0, 0.0]</code>, and $d=64,\ r=12$ orthogonality error and benign drift both $\lt  10^{-12}$ (within <code>1–2 ulp</code> of float64 machine zero).</li>
+<li><strong>Test <code>r07</code> dry-run and fail-closed guardrail</strong>: Run <code>.venv/bin/python codes/recipes/r07_sarsteer_audiosae_guard_a800.py --mode dry-run</code> to inspect the <code>0.0488 GiB</code> VRAM ledger and <code>80.0%</code> hallucination drop, then pass <code>--gamma 2.0</code> to verify the fail-closed abort. For audio watermarking and speaker-privacy extensions into Vol.5, open <a href="../assets/readme/lab/sim13_watermark_privacy.html?lang=en">Sim-13</a>.</li>
+</ol>
+</blockquote>
+<h3 id="sec-16-5-3">16.5.3 Falsifiable Failure Boundaries Across Chapter Mechanisms</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 7 (Core Mechanism / One-Sentence Falsifiable Failure Boundary)"><table>
+<thead>
+<tr>
+<th scope="col">Core Mechanism</th>
+<th scope="col">One-Sentence Falsifiable Failure Boundary</th>
+<th scope="col">Engineering Remedy or Fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Uncontrolled high-capacity MLP probes</strong></td>
+<td>Memorizes <code>74%</code> on shuffled control labels ($S_{\mathrm{sel}} = 12\%$), creating false evidence of representation</td>
+<td>Use centered ridge linear probes and require net selectivity $S_{\mathrm{sel}} = \mathrm{Acc}_{\mathrm{task}} - \mathrm{Acc}_{\mathrm{ctrl}}$</td>
+</tr>
+<tr>
+<td><strong>Choosing surgery layers by probe score alone</strong></td>
+<td>High-correlation layers may go unread downstream ($\Delta\mathrm{IE}(l) \approx 0$), yielding zero effect or shallow damage</td>
+<td>Always run causal activation patching to isolate $\Delta\mathrm{IE}(l)$ peaks before attaching hooks</td>
+</tr>
+<tr>
+<td><strong>Zeroing raw polysemantic neurons</strong></td>
+<td>Superposition shares neurons across sirens and <code>/s/</code> fricatives, causing sharp clean-speech WER degradation</td>
+<td>Unpack monosemantic dictionary atoms via an <code>8×–16×</code> overcomplete <code>AudioSAE</code> first</td>
+</tr>
+<tr>
+<td><strong>Replacing raw $\mathbf{x}$ with $\hat{\mathbf{x}}$</strong></td>
+<td>Discards unreconstructed residual $(\mathbf{x} - \hat{\mathbf{x}})$, adding <code>1–3 pp</code> clean WER loss even when $z_{j^*} = 0$</td>
+<td>Enforce residual-preserving subtraction $\tilde{\mathbf{x}} = \mathbf{x} - \gamma z_{j^*} \mathbf{W}_{\mathrm{dec},:,j^*}$</td>
+</tr>
+<tr>
+<td><strong>Setting $\gamma = 1.0$ or $\gamma > 1.8$ on $L_1$ SAE</strong></td>
+<td>$\gamma = 1.0$ leaves a <code>~20%</code> shrinkage tail; $\gamma > 1.8$ injects inverted phantom features and collapses clean ASR</td>
+<td>Lock $L_1$ SAE in $\gamma \in [1.15, 1.25]$, or switch to zero-shrinkage Top-$K$ / JumpReLU SAE</td>
+</tr>
+<tr>
+<td><strong>Subtracting only a benign mean vector</strong></td>
+<td>Benign speech spans an $r$-dimensional subspace, so mean subtraction still triggers false refusals on urgent edge calls</td>
+<td>Extract a <code>95%</code>-variance orthonormal basis $\mathbf{Q}_{\mathrm{safe}}$ via economy SVD and project with $\mathbf{P}_\perp$</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Vol.2 Closing Handoff → Vol.3 Chapter 17</strong>: That concludes <em>Vol.2 · General Audio Understanding, Paralinguistics, Omni-Modal Backbones, Acoustic Reasoning, and Interpretability</em>. We progressed from environmental soundscapes and paralinguistic emotion through omni-modal Thinker design and 15 flagship architectures, into Chapter 15's slow thinking, zoom tools, and hour-scale memory, and finally opened the black box here for zero-retrain de-hallucination and orthogonal safety steering. With a sharp, transparent auditory brain in place, <em>Vol.3 · Neural Audio Codecs, Streaming Speech Synthesis, Native Full-Duplex Dialogue, and Real-Time Serving</em> turns from Chapter 17 onward to fluent generation and millisecond two-way interaction—compressing continuous sound into ultra-low-bitrate codebooks, eliminating streaming boundary clicks and exposure bias, and engineering sub-second interruptible full-duplex voice systems.</p>
+</blockquote>
+<h3 id="sec-16-5-4">16.5.4 Core Chapter Exercises (E16-01 – E16-08 and CAP-16)</h3>
+<blockquote>
+<p>Below are the 8 core exercises and 1 system-design capstone prompt for this chapter; step-by-step solutions and non-circular numerical assertions are maintained separately in the standalone exercise workbook and <a href="../codes/kernels/g23_audiosae_sarsteer_svd.py"><code>codes/kernels/g23_audiosae_sarsteer_svd.py</code></a>.</p>
+</blockquote>
+<div id="q-e16-01"></div>
+
+<ol>
+<li><strong><code>E16-01</code> (U-Shaped Recurrence and Selective Probe Hygiene)</strong>: Explain why self-supervised speech encoders exhibit a mid-layer drop in speaker separability followed by a deep-layer rebound. If an MLP probe scores <code>88%</code> real and <code>76%</code> control accuracy while a ridge linear probe scores <code>79%</code> real and <code>26%</code> control accuracy, compute $S_{\mathrm{sel}}$ for both via <a class="eq-ref" href="#eq-16-2">Eq. (16-2)</a> and justify which measurement is trustworthy.</li>
+</ol>
+<div id="q-e16-02"></div>
+
+<ol start="2">
+<li><strong><code>E16-02</code> (<code>Logit Lens</code> Overwrites and Four Head Classes)</strong>: Using <a class="eq-ref" href="#eq-16-3">Eq. (16-3)</a>, explain how tracking $d_{\mathrm{KL}}^{(l)}$ and target-token rank distinguishes "front end never heard the siren" from "middle layers heard it but deep layers were hijacked by text priors," mapping each symptom to the four functional head types.</li>
+</ol>
+<div id="q-e16-03"></div>
+
+<ol start="3">
+<li><strong><code>E16-03</code> (Causal Activation Patching and Marginal Write)</strong>: Given clean logit margin $m_{\mathrm{clean}} = +4.0$, corrupted margin $m_{\mathrm{corrupt}} = -2.0$, and patched margins $m_{\mathrm{patch}}^{(10)} = -1.4$, $m_{\mathrm{patch}}^{(11)} = -0.8$, $m_{\mathrm{patch}}^{(12)} = +2.8$, and $m_{\mathrm{patch}}^{(13)} = +3.1$, compute $\mathrm{IE}(l)$, $\mathrm{IE}_{\mathrm{norm}}(l)$, and $\Delta\mathrm{IE}(l)$ for all four layers via <a class="eq-ref" href="#eq-16-4">Eq. (16-4)</a> and identify the causal hub.</li>
+</ol>
+<div id="q-e16-04"></div>
+
+<ol start="4">
+<li><strong><code>E16-04</code> (Decoder Normalization and 1D Shrinkage Proof)</strong>: Prove that dropping $\lVert \mathbf{W}_{\mathrm{dec},:,j} \rVert_2 = 1$ in <a class="eq-ref" href="#eq-16-5">Eq. (16-5)</a> allows shrinking the $L_1$ penalty arbitrarily close to zero without altering reconstruction error. Then compute the optimal 1D activation for $x = 10$ under vanilla $L_1$ vs. Top-1 and JumpReLU ($\theta_{\mathrm{jmp}} = 1.0$) (<code>g23_audiosae_sarsteer_svd.py::audiosae_encode</code>).</li>
+</ol>
+<div id="q-e16-05"></div>
+
+<ol start="5">
+<li><strong><code>E16-05</code> (STE Intuition and Choosing Among Four SAE Variants)</strong>: Using the three-line STE primer, explain why JumpReLU needs a finite-width rectangular kernel during backprop. Comparing $L_1$, Top-$K$, JumpReLU, and Gated SAEs, select the best variant for a long meeting stream that is <code>55%</code> silence and defend your choice.</li>
+</ol>
+<div id="q-e16-06"></div>
+
+<ol start="6">
+<li><strong><code>E16-06</code> (Residual-Preserving Subtraction and Gain $\gamma$ Bounds)</strong>: Show that <a class="eq-ref" href="#eq-16-9">Eq. (16-9)</a> satisfies $\tilde{\mathbf{x}} \equiv \mathbf{x}$ whenever $z_{j^*} = 0$. If an $L_1$ SAE shrinks a true hallucination component of <code>1.0</code> down to <code>0.8</code>, compute residual hallucination at $\gamma = 1.0$, $\gamma = 1.25$, and $\gamma = 2.0$, explaining why <code>r07</code> blocks $\gamma > 1.8$ (<code>toy17_audiosae_sarsteer_defense.py --verify</code>).</li>
+</ol>
+<div id="q-e16-07"></div>
+
+<ol start="7">
+<li><strong><code>E16-07</code> (<code>SARSteer</code> 3D Pythagorean Hand Check and Zero Drift)</strong>: Given $\mathbf{Q}_{\mathrm{safe}} = [1,\ 0,\ 0]^\top$ and $\mathbf{v}_{\mathrm{ref}} = [0.8,\ 0.6,\ 0]^\top$, compute $\mathbf{P}_\perp$ and unit vector $\mathbf{v}_\perp$ via Eqs. <a class="eq-ref" href="#eq-16-11">(16-11)</a>–<a class="eq-ref" href="#eq-16-12">(16-12)</a> and verify zero safe-axis drift for any benign point $\mathbf{h} = [a,\ 0,\ 0]^\top$ under $\mathbf{h}' = \mathbf{h} + \eta\,\mathbf{v}_\perp$ (<code>g23_audiosae_sarsteer_svd.py::sarsteer_orthogonal_projection</code>).</li>
+</ol>
+<div id="q-e16-08"></div>
+
+<ol start="8">
+<li><strong><code>E16-08</code> (Single-A800 Hook VRAM Budget and Release Gates)</strong>: Following <code>r07_sarsteer_audiosae_guard_a800.py</code>, estimate BF16 inference weight memory (in <code>MiB</code>) for attaching an <code>8×</code>-expanded <code>AudioSAE</code> to one <code>d_model = 2048</code> Thinker layer, and specify the four bidirectional regression gates required before rollout.</li>
+</ol>
+<div id="cap-16"></div>
+
+<ul>
+<li><strong>System-Design Capstone <code>CAP-16</code> (Joint Zero-Retrain Forward-Hook Cure for Hallucinations and Emergency Over-Refusal)</strong>: A customer-support and emergency-hotline omni-modal voice service running BF16 inference on a single <code>NVIDIA A800-80GB</code> suffers two simultaneous production failures: (1) quiet overnight calls with AC hum trigger <code>11</code> phantom transcript hallucinations per <code>100</code> calls, and (2) generic safety alignment pushed false refusals on urgent medical calls to <code>14%</code>. Using the four-step SOP, design a <strong>zero-retrain</strong> joint forward-hook intervention specifying contrastive calibration sets, selective probing and causal patching for hub selection, <code>AudioSAE</code> variant and $\gamma$ bounds, <code>SARSteer</code> emergency-subspace rank $r$ calibration, VRAM/latency overhead, and bidirectional canary rollback gates.</li>
+</ul>
+<hr />
+<h2 id="h2-further-reading-and-primary-referenc">Further Reading and Primary References</h2>
+<ol>
+<li><strong>Speech Encoder Layer Probing and Representation Evolution</strong>: Pasad, A. et al. (2021), <em>Layer-Wise Analysis of a Self-Supervised Speech Representation Model</em> (<code>arXiv:2107.04734</code>); Ma, Z. et al. (2025), <em>LoRA-Whisper SER Interpretability</em> (<code>arXiv:2509.08454</code>); Maghsoudi, S. et al. (2026), <em>Causal Subspaces in Brain-to-Speech Models</em> (<code>arXiv:2602.01247</code>).</li>
+<li><strong>Multimodal Intermediate Readouts and Attention Analysis</strong>: Krojer, B. et al. (2026), <em>LatentLens</em> (<code>arXiv:2602.00462</code>); Sun, Y. et al. (2026), <em>From Attention to Semantics</em> (<code>arXiv:2611.25789</code>).</li>
+<li><strong>Audio Sparse Autoencoders (<code>AudioSAE</code>) and Zero-Retrain De-Hallucination</strong>: Mariotte, T. et al. (2025), <em>Audio Foundation Model Sparse Autoencoders</em> (<code>arXiv:2509.24793</code>); Aparin, A. et al. (2026), <em>AudioSAE: Towards Understanding of Audio-Processing Models with Sparse AutoEncoders</em> (EACL 2026, <code>arXiv:2602.05027</code>); Aparin, A. et al. (2026), <em>Whisper Activation Steering via Sparse Autoencoders</em> (<code>arXiv:2606.07473</code>); Pluth, S. et al. (2026), <em>Whisper Sparse Autoencoders</em> (<code>arXiv:2605.12225</code>).</li>
+<li><strong>Orthogonal Safety Steering (<code>SARSteer</code>) and Listen-Focus Intervention</strong>: Lin, C.-Y. et al. (2025), <em>SARSteer: Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering</em> (<code>arXiv:2510.17633</code>); Lin, C.-Y. &amp; Lee, H.-y. (2026), <em>Steering Where to Listen</em> (<code>arXiv:2606.11400</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="Chapter Pagination"><a href="15_acoustic-reasoning-long-memory.html">← Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

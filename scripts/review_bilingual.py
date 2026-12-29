@@ -39,7 +39,7 @@ NUMBER = re.compile(r"(?<![\dA-Za-z])([+\-]?)\s*(\d+(?:\.\d+)?)\s*(kHz|Hz|ms|μs
 SEPARATOR = re.compile(r"^\s*(?:>\s*)*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)+\|?\s*$")
 DISPLAY = re.compile(r"(?<!\\)\$\$(.+?)(?<!\\)\$\$", re.S)
 INLINE = re.compile(r"(?<![\\$])\$(?!\$)(.+?)(?<!\\)\$(?!\$)")
-FIGURE = re.compile(r"!\[(?:图|Fig(?:ure)?\.?)\s*(\d+b?).*?\]\([^)]*/fig(\d+b?)_")
+FIGURE = re.compile(r"!\[(?:图|Fig(?:ure)?\.?)\s*(\d+b?)(?![0-9b–—-])(?![^\]]*?-[Ss][Vv][Gg]).*?\]\([^)]*/fig(\d+b?)_")
 
 
 def normalize(text):
@@ -100,7 +100,7 @@ def inventory(source, *, legacy_markers=False):
     math_text = INLINE_CODE_RE.sub(lambda m: _mask(m[0]), raw)
     displays = []
     for match in DISPLAY.finditer(math_text):
-        tag = re.search(r"\\tag\{(\d+[a-z]?-\d+[a-z]?)\}", match[1])
+        tag = re.search(r"\\tag\{((?:0[a-c]?|[1-9]\d*|[ABC]|S\d+|H\d+)-\d+[a-z]?)\}", match[1])
         displays.append((math_text.count("\n", 0, match.start()) + 1, tag[1] if tag else "", match[1]))
         pieces[match.start():match.end()] = _mask(match[0])
     visible = "".join(pieces)

@@ -124,7 +124,27 @@ class TestPhase0Toolchain(unittest.TestCase):
         labs = authored_labs(m)
         sims = authored_micro_simulators(m)
         self.assertEqual(len(labs), len(m["browser_labs"]))
-        self.assertEqual(len(sims), len(m.get("micro_simulators", [])))
+        if is_v3_active(m):
+            retired = retired_lab_redirects(m)
+            retired_sims = [
+                Path(s["file"]).name
+                for s in m.get("micro_simulators", [])
+                if not s.get("authored", True)
+            ]
+            self.assertEqual(len(chapters), 44)
+            self.assertEqual(len(handbooks), 8)
+            ex_docs = authored_exercise_docs(m)
+            self.assertEqual(len(ex_docs), 39)
+            self.assertEqual(sum(1 for e in ex_docs if str(e["file"]).startswith("ex")), 38)
+            self.assertIn("capstones.md", {e["file"] for e in ex_docs})
+            self.assertEqual(len(labs), 6)
+            self.assertEqual(len(sims), 8)
+            self.assertEqual(len(labs) + len(sims), 14)
+            self.assertEqual(len(retired), 4)
+            self.assertEqual(set(retired_sims), set(retired.keys()))
+            self.assertEqual(len(sims) + len(retired), len(m.get("micro_simulators", [])))
+        else:
+            self.assertEqual(len(sims), len(m.get("micro_simulators", [])))
         self.assertGreaterEqual(len(labs), floors["min_browser_labs"])
         self.assertGreaterEqual(len(sims), floors["min_micro_simulators"])
         self.assertGreaterEqual(
@@ -133,7 +153,18 @@ class TestPhase0Toolchain(unittest.TestCase):
         )
         toys_on_disk = list((repo_root / "codes" / "toys").glob("toy*.py"))
         self.assertGreaterEqual(len(toys_on_disk), floors["min_micro_toys"])
-        self.assertGreaterEqual(len(toys_on_disk), 14)
+        self.assertGreaterEqual(len(toys_on_disk), 18 if is_v3_active(m) else 14)
+
+        # Verify scripts/omni_lab.py exposes the 8 v3 top-level subcommands cleanly
+        from scripts import omni_lab
+
+        parser = omni_lab.build_parser()
+        sub_actions = [a for a in parser._actions if getattr(a, "choices", None)]
+        self.assertTrue(sub_actions)
+        self.assertEqual(
+            set(sub_actions[0].choices.keys()),
+            {"list", "labs", "run", "audio", "doctor", "toy", "check", "workshop"},
+        )
 
 
 
@@ -233,10 +264,16 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(set(all_vol_chapters), {ch["id"] for ch in authored_chapters(m)})
         self.assertIsInstance(authored_exercise_docs(m), list)
 
-        # Legacy v2_architecture schema remains preserved for backwards compatibility
+        # Active pdf_volumes matches active_volume_keys (v3 9-vol or v2 3-vol), while legacy v2_architecture stays intact
+        active_vols = pdf_volumes(m)
+        self.assertEqual(list(active_vols.keys()), vol_keys)
+        if is_v3_active(m):
+            self.assertEqual(len(vol_keys), 9)
+            self.assertEqual(pdf_delivery_mode(m), "release-manifest")
+
         v2_arch = v2_architecture(m)
         self.assertIsInstance(v2_arch, dict)
-        v2_vols = pdf_volumes(m)
+        v2_vols = v2_arch.get("pdf_volumes", {})
         self.assertEqual(
             list(v2_vols.keys()),
             ["vol1_core", "vol2_frontiers_handbooks", "vol3_workbook_reference"],

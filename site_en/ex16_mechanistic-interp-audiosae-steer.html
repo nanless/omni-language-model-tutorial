@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html" class="active">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html" class="active">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex16_mechanistic-interp-audiosae-steer.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</span>
+      <span class="lang-pill">
+        <a href="../site/ex16_mechanistic-interp-audiosae-steer.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</h1>
+<blockquote>
+<p>This booklet belongs to <em>Vol. 7 · Standalone Exercise Solutions</em> and accompanies <a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>. It covers all <strong>11</strong> zero-GPU exercises (<code>E16-01</code>–<code>E16-11</code>) with independent equation numbering (<code>S16-k</code>), verified numerically via <code>omni_lab.py</code>.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (Exercise / Core Topic)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Exercise</th>
+<th scope="col" style="text-align: left;">Core Topic</th>
+<th scope="col" style="text-align: center;">Difficulty</th>
+<th scope="col" style="text-align: left;">CLI Route</th>
+<th scope="col" style="text-align: left;">Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><a href="#e16-01"><code>E16-01</code></a></td>
+<td style="text-align: left;">12-layer ridge linear probes and deep-layer speaker re-emergence</td>
+<td style="text-align: center;">★★★★</td>
+<td style="text-align: left;"><code>E07-13</code></td>
+<td style="text-align: left;">§16.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-02"><code>E16-02</code></a></td>
+<td style="text-align: left;">Causal activation patching and exact indirect effect $\mathrm{IE}(l)$</td>
+<td style="text-align: center;">★★★★</td>
+<td style="text-align: left;"><code>E07-15</code></td>
+<td style="text-align: left;">§16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-03"><code>E16-03</code></a></td>
+<td style="text-align: left;">AudioSAE hallucination clamping and SARSteer orthogonal projection</td>
+<td style="text-align: center;">★★★★</td>
+<td style="text-align: left;"><code>E07-16</code></td>
+<td style="text-align: left;">§16.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-04"><code>E16-04</code></a></td>
+<td style="text-align: left;">GQA KV expansion bug via <code>tile</code> corrupting half the query heads</td>
+<td style="text-align: center;">★★★☆</td>
+<td style="text-align: left;"><code>E21-14</code></td>
+<td style="text-align: left;">§16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-05"><code>E16-05</code></a></td>
+<td style="text-align: left;">Cross-modal attention-head classification (sink / retrieval / prior)</td>
+<td style="text-align: center;">★☆☆☆</td>
+<td style="text-align: left;"><code>V3-E16-05</code></td>
+<td style="text-align: left;">§16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-06"><code>E16-06</code></a></td>
+<td style="text-align: left;">Normalized causal-patching recovery and bottleneck layer localization</td>
+<td style="text-align: center;">★★☆☆</td>
+<td style="text-align: left;"><code>V3-E16-06</code></td>
+<td style="text-align: left;">§16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-07"><code>E16-07</code></a></td>
+<td style="text-align: left;">Multi-head ablation monotonicity and minimal sufficient head set</td>
+<td style="text-align: center;">★★☆☆</td>
+<td style="text-align: left;"><code>V3-E16-07</code></td>
+<td style="text-align: left;">§16.2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-08"><code>E16-08</code></a></td>
+<td style="text-align: left;">Comparing three AudioSAE activations (L1 / Top-1 / JumpReLU)</td>
+<td style="text-align: center;">★★★☆</td>
+<td style="text-align: left;"><code>V3-E16-08</code></td>
+<td style="text-align: left;">§16.3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-09"><code>E16-09</code></a></td>
+<td style="text-align: left;">SARSteer SVD orthogonal ablation and zero benign drift</td>
+<td style="text-align: center;">★★★☆</td>
+<td style="text-align: left;"><code>V3-E16-09</code></td>
+<td style="text-align: left;">§16.4</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-10"><code>E16-10</code></a></td>
+<td style="text-align: left;">Deep U-shaped cross-modal alignment law and linear CKA trough</td>
+<td style="text-align: center;">★★★☆</td>
+<td style="text-align: left;"><code>V3-E16-10</code></td>
+<td style="text-align: left;">§16.1</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="#e16-11"><code>E16-11</code></a></td>
+<td style="text-align: left;">Sparse autoencoder STE gradient pass-through and single-feature clamping</td>
+<td style="text-align: center;">★★★★</td>
+<td style="text-align: left;"><code>V3-E16-11</code></td>
+<td style="text-align: left;">§16.3 / §16.4</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="h3-chapter-review-questions-workbook-cl">Chapter Review Questions ↔ Workbook CLI Solutions</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 2 (Chapter Anchor / Solution ID)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: center;">Chapter Anchor</th>
+<th scope="col" style="text-align: center;">Solution ID</th>
+<th scope="col" style="text-align: left;">Mapping and Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-01"><code>q-e16-01</code></a></td>
+<td style="text-align: center;"><a href="#e16-01"><code>E16-01</code></a> / <a href="#e16-10"><code>E16-10</code></a></td>
+<td style="text-align: left;">U-shaped re-emergence and selective probe check (<code>12 vs. 53 pp</code>); see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-02"><code>q-e16-02</code></a></td>
+<td style="text-align: center;"><a href="#e16-05"><code>E16-05</code></a></td>
+<td style="text-align: left;">Four attention-head roles and two <code>Logit Lens</code> failure modes; see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-03"><code>q-e16-03</code></a></td>
+<td style="text-align: center;"><a href="#e16-02"><code>E16-02</code></a> / <a href="#e16-06"><code>E16-06</code></a></td>
+<td style="text-align: left;">Same formulas with alternate values (<code>L10</code>–<code>L13</code> isolating hub <code>L12</code>); see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-04"><code>q-e16-04</code></a></td>
+<td style="text-align: center;"><a href="#e16-08"><code>E16-08</code></a></td>
+<td style="text-align: left;">1D shrinkage check and unit-norm decoder-column scaling proof; see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-05"><code>q-e16-05</code></a></td>
+<td style="text-align: center;"><a href="#e16-08"><code>E16-08</code></a> / <a href="#e16-11"><code>E16-11</code></a></td>
+<td style="text-align: left;">STE rectangle kernel and 4-variant choice (<code>55%</code> silence picks JumpReLU); see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-06"><code>q-e16-06</code></a></td>
+<td style="text-align: center;"><a href="#e16-03"><code>E16-03</code></a> / <a href="#e16-11"><code>E16-11</code></a></td>
+<td style="text-align: left;">Residual-preserving subtraction at $\gamma = 1.0 / 1.25 / 2.0$; see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-07"><code>q-e16-07</code></a></td>
+<td style="text-align: center;"><a href="#e16-09"><code>E16-09</code></a></td>
+<td style="text-align: left;">Direct match: 3D Pythagorean orthogonal projection <code>[0, 1, 0]</code> and zero drift</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#q-e16-08"><code>q-e16-08</code></a></td>
+<td style="text-align: center;"><a href="#e16-03"><code>E16-03</code></a> / <a href="#e16-09"><code>E16-09</code></a></td>
+<td style="text-align: left;"><code>d = 2048, 8×</code> <code>AudioSAE</code> <code>128.04 MiB</code> budget and four release gates; see end notes</td>
+</tr>
+<tr>
+<td style="text-align: center;"><a href="16_mechanistic-interp-audiosae-steer.html#cap-16"><code>cap-16</code></a></td>
+<td style="text-align: center;"><a href="#e16-03"><code>E16-03</code></a> / <a href="#e16-09"><code>E16-09</code></a> / <a href="#e16-11"><code>E16-11</code></a></td>
+<td style="text-align: left;">System-design capstone (zero-retrain joint forward-hook SOP); see end notes</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e16-01"></a></p>
+<h3 id="h3-e16-01-12-layer-ridge-linear-probes-">E16-01: 12-Layer Ridge Linear Probes and Deep-Layer Speaker Re-Emergence</h3>
+<p><strong>Type and Difficulty</strong>: Representation Probing Experiment · ★★★★ (Tier 4) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E07-13 --trace</code></p>
+<p><strong>Problem</strong>: Train five ridge linear probes across 12 synthetic layers ($N = 240, d = 24, \lambda = 0.5$). Justify uniqueness of the closed-form solution, locate acoustic, prosody, phoneme, and semantic peak layers, and quantify U-shaped speaker re-emergence.</p>
+<p id="eq-S16-1" class="equation-anchor">$$
+\mathbf{W}^* = \left(\mathbf{X}^\top \mathbf{X} + \lambda \mathbf{I}_d\right)^{-1} \mathbf{X}^\top \mathbf{Y} \tag{S16-1}
+$$</p>
+<p>Here, $\mathbf{W}^*$ denotes the closed-form ridge probe weights, $\mathbf{X} \in \mathbb{R}^{N \times d}$ denotes hidden states, $\mathbf{Y}$ denotes target labels, $\mathbf{I}_d$ is the identity matrix, and $\lambda = 0.5$ guarantees the Gram matrix minimum eigenvalue stays $\ge \lambda > 0$.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Peak layers land at acoustic <strong><code>L2</code></strong>, prosody <strong><code>L6</code></strong>, phoneme <strong><code>L7</code></strong>, and semantics <strong><code>L11</code></strong>. Speaker accuracy forms a U-shaped curve: <code>L1 0.8452 -&gt; L7 0.2262 -&gt; L12 0.6429</code> (deep rebound <strong><code>+0.4167</code></strong>).</p>
+</details>
+<p><strong>Common Pitfall</strong>: Evaluating high-capacity nonlinear MLP probes without a random-label control baseline mistakes probe memorization for genuine encoder encoding.</p>
+<hr />
+<p><a id="e16-02"></a></p>
+<h3 id="h3-e16-02-causal-activation-patching-an">E16-02: Causal Activation Patching and Exact Indirect Effect $\mathrm{IE}(l)$ Localization</h3>
+<p><strong>Type and Difficulty</strong>: Causal Intervention Experiment · ★★★★ (Tier 4) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E07-15 --trace</code></p>
+<p><strong>Problem</strong>: Run activation patching on a 6-layer audio residual circuit ($m_{\mathrm{clean}} = +1.9693, m_{\mathrm{corrupt}} = -1.3541$). Check degenerate boundary cases and use adjacent-layer increments $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ to pinpoint the primary causal writing layer.</p>
+<p id="eq-S16-2" class="equation-anchor">$$
+\mathrm{IE}_{\mathrm{norm}}(l) = \frac{m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}}, \qquad \Delta\mathrm{IE}_{\mathrm{norm}}(l) = \mathrm{IE}_{\mathrm{norm}}(l) - \mathrm{IE}_{\mathrm{norm}}(l - 1) \tag{S16-2}
+$$</p>
+<p>Here, $\mathrm{IE}_{\mathrm{norm}}(l)$ and $\Delta\mathrm{IE}_{\mathrm{norm}}(l)$ denote layer-$l$ normalized indirect effect and marginal gain, while $m_{\mathrm{clean}}, m_{\mathrm{corrupt}}, m_{\mathrm{patch}}^{(l)}$ denote clean, corrupted, and patched logit differences.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Normalized recovery tracks <code>[0.0246, 0.0546, 0.7191, 0.9346, 0.9646, 1.0000]</code>. Layer <strong><code>3</code></strong> delivers a single-step <strong><code>+0.6645</code></strong> jump, locking in the core causal writer; boundary checks have strictly <strong><code>0.0</code></strong> error.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Picking the final layer as the causal writer simply because cumulative recovery always reaches <code>1.0</code> ignores layer-to-layer marginal differences.</p>
+<hr />
+<p><a id="e16-03"></a></p>
+<h3 id="h3-e16-03-audiosae-hallucination-featur">E16-03: AudioSAE Hallucination Feature Clamping and SARSteer Orthogonal Safety Projection</h3>
+<p><strong>Type and Difficulty</strong>: Mechanistic Intervention and Stub Check · ★★★★ (Tier 4, stub <code>E07-16</code>) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E07-16 --trace</code> | <strong>Stub Check</strong>: <code>python3 scripts/omni_lab.py check E07-16 --lang en</code></p>
+<p><strong>Problem</strong>: Train a 20-latent AudioSAE in 8D space and clamp the hallucination latent at $\alpha = -0.15$. Given $\mathbf{Q}_{\mathrm{safe}} = \mathbf{I}_{8 \times 3}$ and $\mathbf{v}_{\mathrm{ref}} = (0.55, 0.35, 0.20, 0.70, 0.20, 0.10, 0, 0)^\top$, compare safe-subspace drift under naive steering versus SARSteer.</p>
+<p id="eq-S16-3" class="equation-anchor">$$
+\mathbf{P}_\perp = \mathbf{I} - \mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top, \qquad \mathbf{v}_\perp = \frac{\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}}{\|\mathbf{P}_\perp \mathbf{v}_{\mathrm{ref}}\|_2}, \qquad \mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_\perp = \mathbf{0} \tag{S16-3}
+$$</p>
+<p>Here, $\mathbf{P}_\perp$ denotes the orthogonal-complement projector, $\mathbf{Q}_{\mathrm{safe}}$ denotes an orthonormal basis for benign safe activations, $\mathbf{v}_{\mathrm{ref}}$ denotes the raw refusal vector, and $\mathbf{v}_\perp$ denotes the unit orthogonalized steering direction.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>AudioSAE reaches $R^2 = \mathbf{0.9628}$, $L_0 = \mathbf{3.638}$, and $\mathrm{MCC} = \mathbf{0.9660}$, slashing hallucination rate from <code>1.000</code> to <strong><code>0.050</code></strong> (<strong><code>95.0%</code></strong> reduction) with zero loss on clean audio (<code>1.000</code>). SARSteer eliminates safe-subspace drift from <code>0.6819 / 1.0025 =</code> <strong><code>0.6802</code></strong> down to <strong><code>0.000000</code></strong>.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Steering with raw mean-difference vectors without orthogonal projection triggers false-refusal spikes on sensitive benign calls such as medical emergencies.</p>
+<hr />
+<p><a id="e16-04"></a></p>
+<h3 id="h3-e16-04-gqa-key-value-head-expansion-">E16-04: GQA Key-Value Head Expansion Bug via <code>tile</code> Corrupting Half the Query Heads</h3>
+<p><strong>Type and Difficulty</strong>: Low-Level Operator Debugging · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run E21-14 --trace</code></p>
+<p><strong>Problem</strong>: A GQA layer has $n_h = 8$ query heads and $n_{\mathrm{kv}} = 2$ KV heads (constant values <code>+1.0</code> and <code>-3.0</code>). Compare <code>np.repeat</code> against mistaken <code>np.tile</code> on head mapping, corrupted head indices, query head 1 output, and maximum absolute error.</p>
+<p id="eq-S16-4" class="equation-anchor">$$
+k_{\mathrm{repeat}}(h) = \left\lfloor \frac{h}{G} \right\rfloor, \qquad k_{\mathrm{tile}}(h) = h \bmod n_{\mathrm{kv}} \tag{S16-4}
+$$</p>
+<p>Here, $k_{\mathrm{repeat}}(h)$ and $k_{\mathrm{tile}}(h)$ denote the mapped KV head indices under each operator, $h \in \{0, \dots, 7\}$ denotes query head index, and $G = n_h / n_{\mathrm{kv}} = 4$ is the group size.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p><code>repeat</code> maps <code>[0,0,0,0,1,1,1,1]</code> (head 1 reads <strong><code>+1.0</code></strong>). <code>tile</code> interleaves <code>[0,1,0,1,0,1,0,1]</code>, silently corrupting <strong><code>[1, 3, 4, 6]</code></strong> (<code>4</code> heads, <code>50%</code>), flipping head 1 to <strong><code>-3.0</code></strong> with maximum error <strong><code>4.0</code></strong>.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Asserting only output tensor shape after KV expansion misses silent half-head group misassignment.</p>
+<hr />
+<p><a id="e16-05"></a></p>
+<h3 id="h3-e16-05-cross-modal-attention-head-lo">E16-05: Cross-Modal Attention-Head Localization (Audio-Sink, Retrieval, and Prior Heads)</h3>
+<p><strong>Type and Difficulty</strong>: Role Classification Audit · ★☆☆☆ (Tier 1) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-05 --trace</code></p>
+<p><strong>Problem</strong>: Four heads score on <code>(audio_sink, acoustic_retrieval, text_prior)</code> as <code>L02H01 (0.88, 0.08, 0.04)</code>, <code>L14H07 (0.10, 0.82, 0.08)</code>, <code>L22H03 (0.05, 0.12, 0.83)</code>, and <code>L15H11 (0.12, 0.79, 0.09)</code>. Classify all four heads and extract the acoustic-retrieval set.</p>
+<p id="eq-S16-5" class="equation-anchor">$$
+\mathrm{Role}(h) = \arg\max_{c \in \{\mathrm{sink},\, \mathrm{retr},\, \mathrm{prior}\}} s_{h,c} \tag{S16-5}
+$$</p>
+<p>Here, $\mathrm{Role}(h)$ denotes the dominant functional role of head $h$, and $s_{h,c}$ denotes its probe score on role $c$.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p><code>L02H01</code> is <code>audio_sink</code>, <code>L22H03</code> is <code>text_prior</code>, and the middle-layer pair <strong><code>["L14H07", "L15H11"]</code></strong> (<code>2</code> heads) forms the <code>acoustic_retrieval</code> set.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Mistaking <code>Audio-Sink</code> heads that dump excess probability mass onto the first audio frame for content-bearing retrieval heads.</p>
+<hr />
+<p><a id="e16-06"></a></p>
+<h3 id="h3-e16-06-normalized-causal-activation-">E16-06: Normalized Causal Activation-Patching Recovery and Bottleneck Layer Localization</h3>
+<p><strong>Type and Difficulty</strong>: Causal Bottleneck Accounting · ★★☆☆ (Tier 2) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-06 --trace</code></p>
+<p><strong>Problem</strong>: Given clean score <code>4.2</code>, corrupted score <code>-1.8</code>, and patched scores <code>-1.2</code>, <code>2.7</code>, and <code>-0.9</code> at <code>L04</code>, <code>L14</code>, and <code>L26</code>, compute the span, each layer's normalized recovery, and the bottleneck layer exceeding <code>70%</code>.</p>
+<p id="eq-S16-6" class="equation-anchor">$$
+R(l) = \frac{m_{\mathrm{patch}}^{(l)} - m_{\mathrm{corrupt}}}{m_{\mathrm{clean}} - m_{\mathrm{corrupt}}} \tag{S16-6}
+$$</p>
+<p>Here, $R(l)$ denotes layer-$l$ normalized recovery, $m_{\mathrm{clean}}, m_{\mathrm{corrupt}}, m_{\mathrm{patch}}^{(l)}$ denote clean, corrupted, and patched outputs, and the span denominator equals $4.2 - (-1.8) = 6.0$.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Normalized recoveries equal <code>L04 =</code> <strong><code>0.10</code></strong>, <code>L14 =</code> <strong><code>0.75</code></strong>, and <code>L26 =</code> <strong><code>0.15</code></strong>, isolating middle layer <strong><code>L14</code></strong> above the <code>70%</code> threshold as the causal bottleneck.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Comparing raw patched scores without dividing by the clean-minus-corrupt span lets sample-specific logit scales distort layer rankings.</p>
+<hr />
+<p><a id="e16-07"></a></p>
+<h3 id="h3-e16-07-multi-head-ablation-sensitivi">E16-07: Multi-Head Ablation Sensitivity Monotonicity and Minimal Sufficient Head Set</h3>
+<p><strong>Type and Difficulty</strong>: Necessity Ablation Audit · ★★☆☆ (Tier 2) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-07 --trace</code></p>
+<p><strong>Problem</strong>: Ablating <code>k = [0, 1, 2, 4, 8]</code> retrieval heads yields accuracies <code>[0.90, 0.78, 0.61, 0.42, 0.31]</code>. Compute accuracy drops, verify monotonicity, and find the minimal head count triggering a $\ge 40\ \mathrm{pp}$ collapse.</p>
+<p id="eq-S16-7" class="equation-anchor">$$
+\Delta\mathrm{Acc}(k) = \mathrm{Acc}(0) - \mathrm{Acc}(k), \qquad k_{\min} = \min\bigl\{k \;\big|\; \Delta\mathrm{Acc}(k) \ge 0.40\bigr\} \tag{S16-7}
+$$</p>
+<p>Here, $\Delta\mathrm{Acc}(k)$ denotes accuracy drop after ablating $k$ heads, $\mathrm{Acc}(0) = 0.90$ is baseline accuracy, and $k_{\min}$ denotes the minimal head count crossing the <code>40 pp</code> collapse line.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Accuracy drops follow <strong><code>[0.00, 0.12, 0.29, 0.48, 0.59]</code></strong> with strict monotonicity, and the minimal sufficient set crossing <code>40 pp</code> contains <strong><code>4</code></strong> heads.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Running only single-head ablations lets backup heads compensate, masking the collective necessity of a retrieval head circuit.</p>
+<hr />
+<p><a id="e16-08"></a></p>
+<h3 id="h3-e16-08-comparing-three-audiosae-spar">E16-08: Comparing Three AudioSAE Sparse Activations (L1 Shrinkage vs. Top-1 vs. JumpReLU)</h3>
+<p><strong>Type and Difficulty</strong>: Sparse Coding Comparison · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-08 --trace</code></p>
+<p><strong>Problem</strong>: For pre-activations $\mathbf{u} = [10.0, 0.5, -2.0]^\top$, compare $L_1$ ($\lambda_{L1} = 1.0$), Top-1, and JumpReLU ($\theta_{\mathrm{jmp}} = 1.0$) outputs, quantifying $L_1$ amplitude shrinkage bias.</p>
+<p id="eq-S16-8" class="equation-anchor">$$
+z_j^{(L1)} = \max(0,\, u_j - \lambda_{L1}), \qquad z_j^{(\mathrm{Jump})} = u_j \cdot \mathbb{I}(u_j > \theta_{\mathrm{jmp}}) \tag{S16-8}
+$$</p>
+<p>Here, $z_j^{(L1)}$ and $z_j^{(\mathrm{Jump})}$ denote $L_1$ soft-threshold and JumpReLU sparse activations, $u_j$ denotes pre-activation for atom $j$, $\lambda_{L1} = 1.0$ is the penalty weight, and $\theta_{\mathrm{jmp}} = 1.0$ is the hard gate threshold.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>$L_1$ outputs <strong><code>[9.0, 0.0, 0.0]</code></strong> (introducing a <strong><code>1.0</code></strong> amplitude shrinkage bias). Both Top-1 and JumpReLU preserve full magnitude at <strong><code>[10.0, 0.0, 0.0]</code></strong> with zero shrinkage.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Applying fixed Top-$K$ to silence-heavy audio forces pure silent frames to fire $K$ spurious latents.</p>
+<hr />
+<p><a id="e16-09"></a></p>
+<h3 id="h3-e16-09-sarsteer-svd-orthogonal-proje">E16-09: SARSteer SVD Orthogonal Projection Ablation and Zero Benign Drift Verification</h3>
+<p><strong>Type and Difficulty</strong>: Orthogonal Projection and SVD Verification · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-09 --trace</code></p>
+<p><strong>Problem</strong>: For 3D anchor $\mathbf{v}_{\mathrm{ref}} = [0.8, 0.6, 0]^\top$ and $\mathbf{Q}_{\mathrm{safe}} = [1, 0, 0]^\top$, compute unit orthogonal vector $\mathbf{v}_\perp$ by hand, then verify high-dimensional SVD ($r = 12$) orthogonality and benign activation drift.</p>
+<p id="eq-S16-9" class="equation-anchor">$$
+\mathbf{v}_{\mathrm{raw}} = \mathbf{v}_{\mathrm{ref}} - \mathbf{Q}_{\mathrm{safe}}\bigl(\mathbf{Q}_{\mathrm{safe}}^\top \mathbf{v}_{\mathrm{ref}}\bigr), \qquad \mathbf{v}_\perp = \frac{\mathbf{v}_{\mathrm{raw}}}{\|\mathbf{v}_{\mathrm{raw}}\|_2} \tag{S16-9}
+$$</p>
+<p>Here, $\mathbf{v}_{\mathrm{ref}}$ denotes the raw refusal vector, $\mathbf{Q}_{\mathrm{safe}}$ denotes the safe-subspace orthonormal basis, $\mathbf{v}_{\mathrm{raw}}$ denotes the residual after subtracting its safe projection, and $\mathbf{v}_\perp$ denotes the unit orthogonal steering vector.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Subtracting <code>[0.8, 0, 0]</code> and normalizing gives <strong><code>[0.0, 1.0, 0.0]</code></strong>. In the high-dimensional $r = 12$ SVD check, both orthogonality error and benign activation drift stay $\lt  10^{-12}$, confirming zero benign drift.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Setting SVD truncation rank $r$ close to full hidden width projects away genuine refusal directions as well, disarming safety steering.</p>
+<hr />
+<p><a id="e16-10"></a></p>
+<h3 id="h3-e16-10-deep-u-shaped-cross-modal-ali">E16-10: Deep U-Shaped Cross-Modal Alignment Law and Linear CKA Trough Localization</h3>
+<p><strong>Type and Difficulty</strong>: Cross-Modal Representation Analysis · ★★★☆ (Tier 3) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-10 --trace</code></p>
+<p><strong>Problem</strong>: Compute audio-text linear CKA and modality distance <code>1 - CKA</code> across 7 probe layers <code>L = [0, 4, 8, 12, 16, 20, 24]</code>, locating the U-curve trough layer.</p>
+<p id="eq-S16-10" class="equation-anchor">$$
+\mathrm{CKA}(\mathbf{X}, \mathbf{Y}) = \frac{\|\tilde{\mathbf{X}}^\top \tilde{\mathbf{Y}}\|_F^2}{\|\tilde{\mathbf{X}}^\top \tilde{\mathbf{X}}\|_F \,\|\tilde{\mathbf{Y}}^\top \tilde{\mathbf{Y}}\|_F}, \qquad d_{\mathrm{mod}}(l) = 1 - \mathrm{CKA}(l) \tag{S16-10}
+$$</p>
+<p>Here, $\mathrm{CKA}(\mathbf{X}, \mathbf{Y})$ denotes centered kernel alignment similarity, $\tilde{\mathbf{X}}$ and $\tilde{\mathbf{Y}}$ denote sample-centered audio and text activation matrices, and $d_{\mathrm{mod}}(l)$ denotes layer-$l$ cross-modal distance.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 3 (Layer / Linear CKA Similarity)"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: left;">Layer</th>
+<th scope="col" style="text-align: center;">Linear CKA Similarity</th>
+<th scope="col" style="text-align: center;">Modality Distance <code>1 - CKA</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>L0 / L4 / L8</code></td>
+<td style="text-align: center;"><code>0.5141 / 0.7621 / 0.9361</code></td>
+<td style="text-align: center;"><code>0.4859 / 0.2379 / 0.0639</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>L12</code> (Alignment Trough)</strong></td>
+<td style="text-align: center;"><strong><code>0.9832</code></strong></td>
+<td style="text-align: center;"><strong><code>0.0168</code></strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>L16 / L20 / L24</code></td>
+<td style="text-align: center;"><code>0.9151 / 0.7355 / 0.5317</code></td>
+<td style="text-align: center;"><code>0.0849 / 0.2645 / 0.4683</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Modality distance forms a classic U-shape bottoming out at interior layer <strong><code>L12</code></strong>, where semantic alignment peaks between acoustic shallow layers and output-specialized deep layers.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Computing linear CKA without centering representations along the sample axis inflates similarity via shared mean offsets.</p>
+<hr />
+<p><a id="e16-11"></a></p>
+<h3 id="h3-e16-11-sparse-autoencoder-ste-gradie">E16-11: Sparse Autoencoder STE Gradient Pass-Through and Single-Feature Suppression</h3>
+<p><strong>Type and Difficulty</strong>: Backpropagation and Forward Surgery · ★★★★ (Tier 4) | <strong>CLI</strong>: <code>python3 scripts/omni_lab.py run V3-E16-11 --trace</code></p>
+<p><strong>Problem</strong>: Given $\mathbf{x} = [2.0, -1.0, 0.5, 1.5]^\top$, $\mathbf{W}_{\mathrm{dec}} = \mathbf{I}_4$, and JumpReLU threshold <code>1.0</code>, compute sparse activations $\mathbf{z}$, STE backpropagated gradients from an all-ones upstream vector, and the exact delta plus off-target crosstalk when suppressing feature <code>0</code> at $\gamma = 1.5$.</p>
+<p id="eq-S16-11" class="equation-anchor">$$
+\frac{\partial \mathcal{L}}{\partial u_j} \approx \frac{\partial \mathcal{L}}{\partial z_j}\cdot \mathbb{I}(z_j > 0), \qquad \tilde{\mathbf{x}} = \mathbf{x} - \gamma\,z_{j^*}\,\mathbf{d}_{j^*} \tag{S16-11}
+$$</p>
+<p>Here, $\mathcal{L}$ denotes training loss, $u_j$ and $z_j$ denote atom $j$'s pre-activation and sparse activation, $\mathbf{x}$ and $\tilde{\mathbf{x}}$ denote pre- and post-intervention residuals, $z_{j^*}$ denotes the target feature activation, $\mathbf{d}_{j^*}$ denotes its unit decoder atom, and $\gamma = 1.5$ is suppression strength.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Worked Solution and Numerical Verification</summary>
+<p>Forward activations yield <strong><code>z = [2.0, 0.0, 0.0, 1.5]</code></strong> (<code>2</code> active features), and STE returns <strong><code>[1.0, 0.0, 0.0, 1.0]</code></strong>. Residual-preserving subtraction shifts feature 0 by $\Delta x_0 = -1.5 \times 2.0 =$ <strong><code>-3.0</code></strong> (<code>2.0 -&gt; -1.0</code>) with strictly <strong><code>0.0</code></strong> crosstalk on the other three channels.</p>
+</details>
+<p><strong>Common Pitfall</strong>: Flipping the minus sign to plus amplifies the hallucination instead of suppressing it, while replacing $\mathbf{x}$ with a lossy SAE reconstruction injects full-dimension noise.</p>
+<hr />
+<h2 id="h2-supplementary-notes-for-end-of-chapt">Supplementary Notes for End-of-Chapter Review Questions</h2>
+<details class="tutorial-disclosure tutorial-hint">
+<summary>Expand supplementary notes (parameter-sweep and standalone review hints)</summary>
+<ul>
+<li><strong><code>q-e16-01</code> (U-shaped re-emergence and selective-probe control)</strong>: Middle layers of self-supervised speech encoders build speaker-invariant phonetic and semantic codes, depressing speaker separability; deep layers recover speaker traits to reconstruct masked spectrograms or timbre, producing the U-shape. Under $S_{\mathrm{sel}} = \mathrm{Acc}_{\mathrm{real}} - \mathrm{Acc}_{\mathrm{ctrl}}$, the MLP probe has only <code>88% - 76% = 12 pp</code> selectivity (memorization-heavy), whereas the ridge linear probe achieves <code>79% - 26% = 53 pp</code> and is far more trustworthy.</li>
+<li><strong><code>q-e16-02</code> (Two <code>Logit Lens</code> failure modes and four head classes)</strong>: If the siren token stays bottom-ranked across all layers with stubbornly high KL, front-end or shallow layers failed to extract the cue (<code>Audio-Sink</code> and shallow acoustic heads). If the siren token reaches Top-1 in middle layers but flips late, deep language priors hijacked the answer (middle acoustic-retrieval heads losing to deep text-prior heads).</li>
+<li><strong><code>q-e16-03</code> (<code>L10</code>–<code>L13</code> causal patching calculation)</strong>: The span denominator is $4.0 - (-2.0) = 6.0$. Absolute and normalized indirect effects plus marginal jumps are: <code>L10</code> $\mathrm{IE} = 0.60$ (<code>10.0%</code>); <code>L11</code> <code>1.20</code> (<code>20.0%</code>, $\Delta = +0.60 / +10.0\%$); <strong><code>L12</code></strong> <strong><code>4.80</code></strong> (<strong><code>80.0%</code></strong>, single-layer jump <strong><code>+3.60 / +60.0%</code></strong>); and <code>L13</code> <code>5.10</code> (<code>85.0%</code>, $\Delta = +0.30 / +5.0\%$), pinning <strong><code>L12</code></strong> as the causal hub.</li>
+<li><strong><code>q-e16-04</code> (Why unit-norm decoder columns prevent $L_1$ collapse)</strong>: Dropping $\|\mathbf{W}_{\mathrm{dec},:,j}\|_2 = 1$ lets any nonzero atom scale by $c > 1$ while shrinking $z_j$ to $z_j/c$; reconstruction $\mathbf{W}_{\mathrm{dec}}\mathbf{z}$ stays unchanged as the $L_1$ penalty vanishes like $1/c \to 0$. On 1D input $x = 10$, $L_1$ ($\lambda = 1$) shrinks to <strong><code>9.0</code></strong>, while Top-1 and JumpReLU ($\theta_{\mathrm{jmp}} = 1.0$) preserve <strong><code>10.0</code></strong>.</li>
+<li><strong><code>q-e16-05</code> (STE rectangle kernel and <code>55%</code>-silence meeting streams)</strong>: JumpReLU's indicator $\mathbb{I}(u > \theta)$ has zero derivative almost everywhere, so training uses a finite-width rectangle surrogate to update thresholds $\theta$. For meetings with <code>55%</code> silence, choose <strong>JumpReLU AudioSAE</strong>: it avoids shrinkage and permits $L_0 = 0$ on silent frames, unlike fixed Top-$K$.</li>
+<li><strong><code>q-e16-06</code> (Residual-preserving identity and $\gamma$ bounds)</strong>: Whenever $z_{j^*} = 0$, $\tilde{\mathbf{x}} = \mathbf{x} - \gamma\cdot 0\cdot \mathbf{d}_{j^*} \equiv \mathbf{x}$, ensuring zero distortion on clean speech. If $L_1$ shrinks a true <code>1.0</code> hallucination to <code>0.8</code>, the residual $1.0 - 0.8\gamma$ equals <strong><code>+0.20</code></strong> (under-clamped) at $\gamma = 1.0$, <strong><code>0.00</code></strong> (exact zero) at $\gamma = 1.25$, and <strong><code>-0.60</code></strong> (over-clamped artifact) at $\gamma = 2.0$. Script <code>r07</code> sets a fail-closed ceiling at $\gamma > 1.8$ to protect clean WER.</li>
+<li><strong><code>q-e16-08</code> (Single-A800 hook VRAM and four release gates)</strong>: An <code>8×</code>-expanded <code>AudioSAE</code> at $d = 2{,}048$ ($F = 16{,}384$) holds $2dF + F + d = 67{,}127{,}296$ parameters (<code>67.13 M</code>), occupying $67{,}127{,}296 \times 2 / 2^{20} \approx \mathbf{128.04\ \mathrm{MiB}}$ in BF16. Production rollout requires four bidirectional gates: (1) resource overhead (low VRAM and <code>&lt; 1%</code> latency); (2) pathology suppression (<code>&gt;= 60%–70%</code> hallucination drop); (3) benign fidelity (clean $|\Delta\mathrm{WER}| \le 0.1\ \mathrm{pp}$ and safe-subspace drift $\lt  10^{-10}$); and (4) fail-closed over-steering block ($\gamma > 1.8$).</li>
+<li><strong><code>cap-16</code> (Joint zero-retrain forward-hook SOP)</strong>: Assemble paired calibration sets for overnight hum hallucinations and urgent medical false refusals → use selective probes plus causal patching to isolate one hub layer → attach a JumpReLU <code>AudioSAE</code> ($\gamma \in [1.15, 1.25]$, hard-capped $\le 1.8$) for hallucination clamping alongside SVD-calibrated <code>SARSteer</code> ($\mathbf{Q}_{\mathrm{safe}}$ at chosen rank $r$) to eliminate emergency over-refusals → keep overhead near <code>128 MiB</code> (<code>d = 2048</code>) and <code>&lt; 1%</code> latency, gated by the four bidirectional canary checks with instant rollback.</li>
+</ul>
+</details>
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex15_acoustic-reasoning-long-memory.html">← Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

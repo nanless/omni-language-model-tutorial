@@ -451,6 +451,20 @@ $$
 | [`rb_t6_09_overlap_turn_handover_zh.ogg`](../assets/audio/real_bench/part2/rb_t6_09_overlap_turn_handover_zh.ogg) | `5.41 s` / `0.95242` | **自然微重叠换轮（`-150 ms`）**：左耳 `2.75 s` 收尾前 `150 ms`，右耳在 `2.60 s` 温和起话，示范类人极速交接 |
 | [`rb_t6_10_noisy_cafe_bargein_duplex.ogg`](../assets/audio/real_bench/part2/rb_t6_10_noisy_cafe_bargein_duplex.ogg) | `5.21 s` / `0.95242` | **咖啡馆抗噪打断**：左麦全程带 `+8 dB SNR` 人群底噪，右耳前 `1.85 s` 不误中断，真人开口后 `200 ms` 精准让流 |
 
+除上述 10 段野外场景外，随仓 **`ch11`** 双声道九联听诊室在同一 `3.20 s` 确定性时间轴上逐一隔离 **TRP 接话延迟、句中犹豫截断、附和防误停、真打断让流与回声自激**。本组均为 `16 kHz` 立体声（左声道 `Ch0` = 用户、右声道 `Ch1` = 系统），`01`～`04` 共享导出增益 `0.923913`，`05`～`09` 共享导出增益 `0.920656`，另第 10 段 PersonaPlex `440 Hz` 哨兵归口第 19 章；**佩戴耳机试听前请先调低音量**：
+
+| 编号与双声道 WAV（`Ch0` 用户 / `Ch1` 系统） | 时长 / 共享增益 | 毫秒级对照与听辨焦点（`ch11/audio/MANIFEST.json`） |
+|---|---|---|
+| [ch11_01_smooth_trp_200ms.wav](../codes/chapters/ch11/audio/ch11_01_smooth_trp_200ms.wav) | `3.20 s` / `0.923913` | **顺滑 `200 ms` TRP 接话**：左耳 `[0.10–1.35 s]` 说完，右耳在 `1.55 s` 流畅接棒 |
+| [ch11_02_sluggish_vad_1200ms.wav](../codes/chapters/ch11/audio/ch11_02_sluggish_vad_1200ms.wav) | `3.20 s` / `0.923913` | **迟钝固定 VAD 冷场**：同一左耳语句结束后干等 `1,200 ms` 死寂，右耳迟至 `2.55 s` 才开口 |
+| [ch11_03_hesitation_premature_cutoff.wav](../codes/chapters/ch11/audio/ch11_03_hesitation_premature_cutoff.wav) | `3.20 s` / `0.923913` | **犹豫停顿抢话截断**：左耳句中停顿 `450 ms`（`0.90–1.35 s`），右耳在 `1.20 s` 误判完句强行插嘴 |
+| [ch11_04_hesitation_eot_hold.wav](../codes/chapters/ch11/audio/ch11_04_hesitation_eot_hold.wav) | `3.20 s` / `0.923913` | **语义 EOT 稳健保等**：同一 `450 ms` 句中犹豫，右耳维持 `WAIT` 不抢话，待完句后于 `2.50 s` 平滑回复 |
+| [ch11_05_backchannel_through_dual.wav](../codes/chapters/ch11/audio/ch11_05_backchannel_through_dual.wav) | `3.20 s` / `0.920656` | **双讲态附和保流**：右耳 `[0.15–2.95 s]` 连贯播报，左耳在 `1.10–1.42 s` 轻声附和 `320 ms`，右耳进入 `DUAL` 不断流 |
+| [ch11_06_backchannel_false_halt.wav](../codes/chapters/ch11/audio/ch11_06_backchannel_false_halt.wav) | `3.20 s` / `0.920656` | **朴素 VAD 附和误停**：同一 `320 ms` 轻声附和触发盲目能量断流，右耳在 `1.18–2.15 s` 尴尬卡死 |
+| [ch11_07_true_bargein_yield.wav](../codes/chapters/ch11/audio/ch11_07_true_bargein_yield.wav) | `3.20 s` / `0.920656` | **真打断快速退让**：左耳 `1.30–2.45 s` 坚决插断，右耳在 `150 ms` 内（`1.45 s`）干净停播并于 `2.65 s` 承接 |
+| [ch11_08_echo_self_interrupt_loop.wav](../codes/chapters/ch11/audio/ch11_08_echo_self_interrupt_loop.wav) | `3.20 s` / `0.920656` | **无 AEC 回声自激**：右耳播音以 `-8 dB` 延迟回声漏进左麦，系统反复把回声当成打断导致结巴停顿 |
+| [ch11_09_aec_clean_bargein.wav](../codes/chapters/ch11/audio/ch11_09_aec_clean_bargein.wav) | `3.20 s` / `0.920656` | **NLMS-AEC 净化后打断**：自适应滤波提供 `32.38 dB` ERLE 抑回声，右耳稳播至 `1.65 s` 真打断再干净让流 |
+
 听完 10 段立体声后，强烈建议依次展开下方两个交互浏览器工具亲手调节参数：
 - **Lab 4（全双工打断、V2V 延迟瀑布与三轨计费实验室）**：切换顶部「级联管线 (1150 ms)」与「原生全双工 (320 ms)」，对比「默认静音 VAD (300 ms)」「FireRedVAD (160 ms)」「Parakeet-Realtime-EOU (120 ms)」三项端点预设，拖动 `VAD 静音等待` 与 `网络往返 RTT` 滑块，勾选「咖啡馆噪声 + 用户说“嗯/对”回馈词」体验 `SPEAK → DUAL → ROLLBACK` 状态流转；
 - **Sim-18（全双工 5 架构时间轴显微镜）**：在 `t = 0–3,200 ms` 窗口内切换「附和词保流」「真打断让话」「回声防自打断」三个真实立体声场景，勾选或对比 6 条架构轨迹，拖动 `打断判定阈值 θ_barge`、`AEC 回声残余强度`、`网络抖动 (ms)` 与时间游标滑块（或点击 `±80 ms` 单拍步进与三大快捷反例按钮），逐帧审视各架构的首音延迟、误打断与撞车窗口。

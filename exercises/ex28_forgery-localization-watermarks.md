@@ -228,7 +228,7 @@ $$
 ### E28-10：`[T2 推导 · 法规盘点]` 全球 7 项音频 AI 法规（含 EU AI Act / GB 45438 / CA SB 1000）合规盘点
 
 - **CLI**：`python3 scripts/omni_lab.py run V3-E28-10 --trace`
-- **题干**：解析 `HB-06 §3.4` 法规总表，核对 `REG-01` ～ `REG-07` 总数、生效/立法与审议中分布及三大锚点法规齐备性。
+- **题干**：解析 [HB-06 §3.4](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md#sec-3-4) 法规总表，核对 `REG-01` ～ `REG-07` 总数、生效/立法与审议中分布及三大锚点法规齐备性。
 
 <details><summary>参考详解与数值验算</summary>
 

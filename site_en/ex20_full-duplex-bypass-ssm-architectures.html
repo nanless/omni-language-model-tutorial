@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en" data-asset-prefix="" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="98449d552c81">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers · Omni &amp; Speech LM Tutorial</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="Book Navigation">
+    <a class="brand" href="index.html">Omni &amp; Speech LM Tutorial</a>
+<p class="brand-sub">3.0 Bilingual Edition · Cutoff 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">Chapters &amp; Lab Navigation</summary>
+<nav class="sidebar-nav" aria-label="Chapters and Lab Navigation">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="Filter syllabus by study track">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">All</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">Ramp</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">Lead</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>Progress: Ready</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0: Getting Started with Sound, Spectrograms, and Audio LLMs</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00_overview.html">Overview: Audience, Prerequisites, and Reading Paths</a>
+</li>
+<li data-ch-id="quickstart" data-ch-html="00a_quickstart.html" data-vol="vol0" data-tracks="weekend agent research"><a href="00a_quickstart.html">Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_sound-io-and-spectrograms.html" data-vol="vol0" data-tracks="research"><a href="00b_sound-io-and-spectrograms.html">Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_audio-llm-interfaces-metrics.html" data-vol="vol0" data-tracks="research"><a href="00c_audio-llm-interfaces-metrics.html">Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1: Acoustic Foundations, Front-Ends, SSL, ASR, and Multi-Speaker Processing</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="weekend agent research"><a href="01_problem-definition.html">Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="agent research"><a href="02_audio-io-physics-classical-features.html">Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec-kws-vad.html" data-vol="vol1" data-tracks="agent research"><a href="03_front-end-enhancement-aec-kws-vad.html">Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_continuous-audio-encoders-alignment.html" data-vol="vol1" data-tracks="agent research"><a href="04_continuous-audio-encoders-alignment.html">Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_self-supervised-speech-audio-ssl.html" data-vol="vol1" data-tracks="agent research"><a href="05_self-supervised-speech-audio-ssl.html">Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_streaming-asr-core-algorithms.html" data-vol="vol1" data-tracks="weekend agent research"><a href="06_streaming-asr-core-algorithms.html">Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_flagship-asr-architectures.html" data-vol="vol1" data-tracks="research"><a href="07_flagship-asr-architectures.html">Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_asr-engineering-alignment-and-st.html" data-vol="vol1" data-tracks="research"><a href="08_asr-engineering-alignment-and-st.html">Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_speaker-diarization-tse-avsr.html" data-vol="vol1" data-tracks="weekend agent research"><a href="09_speaker-diarization-tse-avsr.html">Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2: General Audio Understanding, Paralinguistics, Omni Backbones, Reasoning, and Interpretability</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_general-audio-sed-music-lalm.html" data-vol="vol2" data-tracks="agent research"><a href="10_general-audio-sed-music-lalm.html">Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_paralinguistics-emotion-asa.html" data-vol="vol2" data-tracks="research"><a href="11_paralinguistics-emotion-asa.html">Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_omni-backbone-tmrope-deltanet.html" data-vol="vol2" data-tracks="research"><a href="12_omni-backbone-tmrope-deltanet.html">Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_omni-thinker-architectures-part1.html" data-vol="vol2" data-tracks="research"><a href="13_omni-thinker-architectures-part1.html">Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_omni-thinker-architectures-part2.html" data-vol="vol2" data-tracks="agent research"><a href="14_omni-thinker-architectures-part2.html">Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_acoustic-reasoning-long-memory.html" data-vol="vol2" data-tracks="weekend agent research"><a href="15_acoustic-reasoning-long-memory.html">Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_mechanistic-interp-audiosae-steer.html" data-vol="vol2" data-tracks="research"><a href="16_mechanistic-interp-audiosae-steer.html">Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3: Streaming Speech Output, Full-Duplex Interaction, Voice Agents, and Serving</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch17" data-ch-html="17_pluggable-speech-output-codecs.html" data-vol="vol3" data-tracks="research"><a href="17_pluggable-speech-output-codecs.html">Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a>
+</li>
+<li data-ch-id="ch18" data-ch-html="18_full-duplex-16step-webrtc-svad.html" data-vol="vol3" data-tracks="research"><a href="18_full-duplex-16step-webrtc-svad.html">Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_full-duplex-parallel-tdm-continuous.html" data-vol="vol3" data-tracks="research"><a href="19_full-duplex-parallel-tdm-continuous.html">Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_full-duplex-bypass-ssm-frontiers.html" data-vol="vol3" data-tracks="research"><a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_voice-agents-frameworks-edge-cases.html" data-vol="vol3" data-tracks="research"><a href="21_voice-agents-frameworks-edge-cases.html">Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_streaming-serving-quant-rollback.html" data-vol="vol3" data-tracks="research"><a href="22_streaming-serving-quant-rollback.html">Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4: Multimodal Pretraining, Fine-Tuning, Online RL, and Audio Safety</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch23" data-ch-html="23_data-pipelines-omni-pretraining.html" data-vol="vol4" data-tracks="research"><a href="23_data-pipelines-omni-pretraining.html">Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_multimodal-sft-offline-preference.html" data-vol="vol4" data-tracks="research"><a href="24_multimodal-sft-offline-preference.html">Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_audio-online-rl-optimizers.html" data-vol="vol4" data-tracks="research"><a href="25_audio-online-rl-optimizers.html">Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_audio-online-rl-domains.html" data-vol="vol4" data-tracks="research"><a href="26_audio-online-rl-domains.html">Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries</a>
+</li>
+<li data-ch-id="ch27" data-ch-html="27_audio-llm-safety-guardrails.html" data-vol="vol4" data-tracks="research"><a href="27_audio-llm-safety-guardrails.html">Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_forgery-localization-watermarks.html" data-vol="vol4" data-tracks="research"><a href="28_forgery-localization-watermarks.html">Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5: Audio Corpora, Evaluation Benchmarks, and Multi-Model Case Studies</span><span class="nav-group-count">6</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch29" data-ch-html="29_corpora-asr-dialects-speaker.html" data-vol="vol5" data-tracks="research"><a href="29_corpora-asr-dialects-speaker.html">Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_corpora-understanding-annotations.html" data-vol="vol5" data-tracks="research"><a href="30_corpora-understanding-annotations.html">Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_eval-principles-anti-shortcuts.html" data-vol="vol5" data-tracks="research"><a href="31_eval-principles-anti-shortcuts.html">Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_benchmarks-tracks-1-2-cases.html" data-vol="vol5" data-tracks="research"><a href="32_benchmarks-tracks-1-2-cases.html">Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_benchmarks-tracks-3-5-cases.html" data-vol="vol5" data-tracks="research"><a href="33_benchmarks-tracks-3-5-cases.html">Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5</a>
+</li>
+<li data-ch-id="ch34" data-ch-html="34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol5" data-tracks="research"><a href="34_benchmarks-tracks-6-7-hardcases.html">Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6: Electives on Acoustic Generation, Music Separation, and Spatial Embodied Audio</span><span class="nav-group-count">3</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch35" data-ch-html="35_elective-modern-acoustic-generation.html" data-vol="vol6" data-tracks="research"><a href="35_elective-modern-acoustic-generation.html">Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_elective-music-sfx-av-separation.html" data-vol="vol6" data-tracks="research"><a href="36_elective-music-sfx-av-separation.html">Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol6" data-tracks="research"><a href="37_elective-spatial-arrays-avatars-embodied.html">Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7: Chapter Exercise Solutions, System Design Capstones, and Technical Appendices</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="38_appendix-symbols-math.html" data-vol="vol7" data-tracks="agent research"><a href="38_appendix-symbols-math.html">Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="39_appendix-triage-and-review.html" data-vol="vol7" data-tracks="weekend agent research"><a href="39_appendix-triage-and-review.html">Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="40_appendix-advanced-math.html" data-vol="vol7" data-tracks="research"><a href="40_appendix-advanced-math.html">Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol7"><a href="ex01_problem-definition.html">Companion Solutions · Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol7"><a href="ex02_audio-io-physics-classical-features.html">Companion Solutions · Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol7"><a href="ex03_front-end-enhancement-aec-kws-vad.html">Companion Solutions · Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol7"><a href="ex04_continuous-audio-encoders-alignment.html">Companion Solutions · Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol7"><a href="ex05_self-supervised-speech-audio-ssl.html">Companion Solutions · Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol7"><a href="ex06_streaming-asr-core-algorithms.html">Companion Solutions · Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol7"><a href="ex07_flagship-asr-architectures.html">Companion Workbook · Chapter 7 · Flagship ASR Architectures and Frontier Evolution</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol7"><a href="ex08_asr-engineering-alignment-and-st.html">Companion Workbook · Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol7"><a href="ex09_speaker-diarization-tse-avsr.html">Companion Workbook · Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol7"><a href="ex10_general-audio-sed-music-lalm.html">Companion Workbook · Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol7"><a href="ex11_paralinguistics-emotion-asa.html">Companion Workbook · Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol7"><a href="ex12_omni-backbone-tmrope-deltanet.html">Standalone Solutions · Chapter 12 · Omni-Modal Backbone Internals</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol7"><a href="ex13_omni-thinker-architectures-part1.html">Standalone Solutions · Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol7"><a href="ex14_omni-thinker-architectures-part2.html">Standalone Solutions · Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol7"><a href="ex15_acoustic-reasoning-long-memory.html">Standalone Solutions · Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol7"><a href="ex16_mechanistic-interp-audiosae-steer.html">Standalone Solutions · Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol7"><a href="ex17_pluggable-speech-output-codecs.html">Standalone Solutions · Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol7"><a href="ex18_full-duplex-16step-webrtc-svad.html">Standalone Solutions · Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol7"><a href="ex19_full-duplex-parallel-tdm-continuous.html">Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol7"><a href="ex20_full-duplex-bypass-ssm-architectures.html" class="active">Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol7"><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol7"><a href="ex22_streaming-serving-quant-rollback.html">Companion Solutions · Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol7"><a href="ex23_data-pipelines-omni-pretraining.html">Companion Solutions · Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol7"><a href="ex24_multimodal-sft-offline-preference.html">Companion Solutions · Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol7"><a href="ex25_audio-online-rl-optimizers.html">Companion Solutions · Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol7"><a href="ex26_audio-online-rl-domains.html">Standalone Solutions · Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields and Differentiable Reward Boundaries</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol7"><a href="ex27_audio-llm-safety-guardrails.html">Standalone Solutions · Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol7"><a href="ex28_forgery-localization-watermarks.html">Standalone Solutions · Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol7"><a href="ex29_corpora-asr-dialects-speaker.html">Standalone Solutions · Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol7"><a href="ex30_corpora-understanding-annotations.html">Vol. 7 · Chapter 30 Standalone Solutions: Soundscapes, Music, Full-Duplex, and 12 Industrial Annotation Formats</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol7"><a href="ex31_eval-principles-anti-shortcuts.html">Vol. 7 · Chapter 31 Standalone Solutions: Evaluation Principles, Four Red Lines, and Anti-Shortcut Methods</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol7"><a href="ex32_benchmarks-tracks-1-2-cases.html">Vol. 7 · Chapter 32 Standalone Solutions: Tracks 1–2 Benchmarks and 20 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol7"><a href="ex33_benchmarks-tracks-3-5-cases.html">Vol. 7 · Chapter 33 Standalone Solutions: Tracks 3–5 Benchmarks and 24 Diagnostic Cases</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol7"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">Vol. 7 · Chapter 34 Standalone Solutions: Tracks 6–7, Zero-Fabrication Hard Cases, and Selection</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol7"><a href="ex35_elective-modern-acoustic-generation.html">Volume 7 Standalone Solutions · Chapter 35 · Modern Acoustic Generation</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol7"><a href="ex36_elective-music-sfx-av-separation.html">Volume 7 Standalone Solutions · Chapter 36 · Music Generation, Foley SFX, and Multimodal Source Separation</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol7"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">Volume 7 Standalone Solutions · Chapter 37 · Spatial Arrays, Real-Time Avatars, and Embodied Safety</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol7"><a href="ex38_appendix-advanced-math.html">Volume 7 Standalone Solutions · Appendix C · Gate-3 Advanced Mathematical Derivations</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol7"><a href="capstones.html">Vol. 7 Unified System-Design Capstones (CAP-01–CAP-16)</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8: Source Code Walkthroughs, Model Configurations, Reproducibility, and Workshops</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol8"><a href="research/index.html">Source &amp; GPU Reproduction Handbooks Index</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol8"><a href="research/01_codecs_and_tokenizers.html">HB-01 · Neural Audio Codecs &amp; Speech Tokenizers</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol8"><a href="research/02_asr_tts_and_omni_models.html">HB-02 · ASR, TTS &amp; Open-Weight Omni Inference</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol8"><a href="research/03_training_sft_and_rl_recipes.html">HB-03 · Pre-Training, SFT &amp; Audio RL (ms-swift / verl-omni)</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol8"><a href="research/04_serving_edge_and_voice_agents.html">HB-04 · Streaming Serving, llama.cpp-omni &amp; Gander / LiveKit</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol8"><a href="research/05_exercises_audio_and_labs.html">HB-05 · 14 Micro-Toys, 338 Exercises, Audio Pack v2, 17 Interactive Tools &amp; 4 Workshops</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol8"><a href="research/06_benchmarks_errata_and_licenses.html">HB-06 · Corpora Catalog, 2026-12 Snapshots &amp; 268-Repo Licenses</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol8"><a href="research/07_capstone_voice_agent_and_omni_sft.html">HB-07 · End-to-End Capstone: WebRTC Voice Agent &amp; Omni LoRA</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="Quick resources">
+<div class="sidebar-shortcuts-title">Quick Shortcuts</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="research/index.html">📘 8 GPU Source Handbooks</a></li>
+<li><a href="labs.html">🧪 14 Interactive Labs Hub</a></li>
+<li><a href="architectures.html">🏛️ Architecture Atlas (59 Exhibits)</a></li>
+<li><a href="ex01_problem-definition.html" class="active">📝 39 Exercise Workbooks</a></li>
+<li><a href="ecosystem.html">📊 Ecosystem &amp; 3-Track Cost</a></li>
+<li><a href="glossary.html">📖 Interactive Glossary</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="Primary navigation"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">Menu</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>Home</span></a><a class="topnav-link" href="00_overview.html"><span>Syllabus</span></a><a class="topnav-link" href="labs.html"><span>Labs</span></a><a class="topnav-link" href="ecosystem.html"><span>Ecosystem</span></a><a class="topnav-link" href="glossary.html"><span>Glossary</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="Toggle reading density: currently Compact (skippable math deep-dives collapsed); click for Full" title="Compact: collapse [Deep Math · Skippable] blocks; Full: expand all derivations"><span class="depth-opt is-compact">Compact</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">Full</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="Open offline full-text search and Q&amp;A (shortcut / or Ctrl+K)" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>Search / Q&amp;A</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site/ex20_full-duplex-bypass-ssm-architectures.html" lang="zh-CN" hreflang="zh-CN" aria-label="Switch to Chinese edition">ZH</a><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="Toggle dark theme">Dark</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="Open GitHub repository (opens in a new tab)" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span><a href="index.html">Home</a> / Workbooks / Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</span>
+      <span class="lang-pill">
+        <a href="../site/ex20_full-duplex-bypass-ssm-architectures.html" lang="zh-CN" hreflang="zh-CN">Chinese (ZH)</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">Download Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF Manifest</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="Reading depth and page tools"><div class="reading-depth-bar"><span class="reading-depth-label">Reading Depth</span><div class="depth-capsule" role="radiogroup" aria-label="Select reading depth tier"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">Foundations</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">Full Research</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">Expand derivations</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">Foundations mode active: advanced derivations and extended readings are collapsed.</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">Switch to Full Research</button></div>
+    <div class="content">
+      <h1>Standalone Solutions · Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</h1>
+<blockquote>
+<p>This workbook provides standalone solutions for <a href="20_full-duplex-bypass-ssm-frontiers.html">Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers</a>. It covers all <strong>11</strong> zero-GPU exercises (<code>E20-01</code>–<code>E20-11</code>), aligned with the end-of-chapter prompts <a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-01"><code>q-e20-01</code></a>–<a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-04"><code>q-e20-04</code></a> (see the closing notes for full walkthroughs of the Specimen <code>#17</code> dual-anomaly diagnosis and audiovisual route selection). Companion kernels: <a href="../codes/chapters/ch11/chapter11_experiments.py"><code>chapter11_experiments.py</code></a>, <a href="../codes/chapters/ch12/chapter12_experiments.py"><code>chapter12_experiments.py</code></a>, and <a href="../codes/kernels/exercises/vol3_v3_exercises.py"><code>vol3_v3_exercises.py</code></a>.</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Data table 1 (ID / Level &amp; Type)"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Level &amp; Type</th>
+<th scope="col">CLI Repro ID</th>
+<th scope="col">Chapter Prompt</th>
+<th scope="col">Core Topic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#e20-01"><code>E20-01</code></a></td>
+<td>T4 · Hand + Sim</td>
+<td><code>E09-17</code></td>
+<td>—</td>
+<td>4-state CTMC turn-hazard evolution</td>
+</tr>
+<tr>
+<td><a href="#e20-02"><code>E20-02</code></a></td>
+<td>T1 · Hand Calc</td>
+<td><code>E10-01</code></td>
+<td>—</td>
+<td>Median latency breakdown across 3 architectures (with stub)</td>
+</tr>
+<tr>
+<td><a href="#e20-03"><code>E20-03</code></a></td>
+<td>T2 · Hand + Sim</td>
+<td><code>E10-02</code></td>
+<td>—</td>
+<td>V2V right-tail amplification &amp; SLA hit rate</td>
+</tr>
+<tr>
+<td><a href="#e20-04"><code>E20-04</code></a></td>
+<td>T1 · Hand Calc</td>
+<td><code>E10-03</code></td>
+<td>—</td>
+<td>Speculative prefill &amp; first-clause chunking gain</td>
+</tr>
+<tr>
+<td><a href="#e20-05"><code>E20-05</code></a></td>
+<td>T2 · Simulation</td>
+<td><code>E10-04</code></td>
+<td>—</td>
+<td>WebRTC vs. TCP HoL packet-loss avalanche</td>
+</tr>
+<tr>
+<td><a href="#e20-06"><code>E20-06</code></a></td>
+<td>T2 · Simulation</td>
+<td><code>E10-05</code></td>
+<td>—</td>
+<td>Opus burst-loss zero-fill vs. linear PLC (with stub)</td>
+</tr>
+<tr>
+<td><a href="#e20-07"><code>E20-07</code></a></td>
+<td>T1 · Simulation</td>
+<td><code>E10-06</code></td>
+<td>—</td>
+<td>HFP/PSTN <code>3.4 kHz</code> fricative destruction audit</td>
+</tr>
+<tr>
+<td><a href="#e20-08"><code>E20-08</code></a></td>
+<td>T2 · Hand + Sim</td>
+<td><code>E10-07</code></td>
+<td>—</td>
+<td>G.711 $\mu$-law companding vs. 8-bit linear PCM</td>
+</tr>
+<tr>
+<td><a href="#e20-09"><code>E20-09</code></a></td>
+<td>T3 · v3 Budget</td>
+<td><code>V3-E20-09</code></td>
+<td><a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-01"><code>q-e20-01</code></a>, <a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-02"><code>q-e20-02</code></a></td>
+<td><code>DuplexSLA</code> <code>160 ms</code> three-channel latency budget</td>
+</tr>
+<tr>
+<td><a href="#e20-10"><code>E20-10</code></a></td>
+<td>T3 · v3 Verify</td>
+<td><code>V3-E20-10</code></td>
+<td><a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-04"><code>q-e20-04</code></a></td>
+<td><code>Self-Listening</code> played history &amp; <code>AnchorSpeech</code></td>
+</tr>
+<tr>
+<td><a href="#e20-11"><code>E20-11</code></a></td>
+<td>T4 · v3 Budget</td>
+<td><code>V3-E20-11</code></td>
+<td><a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-03"><code>q-e20-03</code></a></td>
+<td><code>Speculative Listening</code> silence pre-decoding TTFA</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<p><a id="e20-01"></a></p>
+<h3 id="h3-e20-01-4-state-continuous-time-marko">E20-01 · 4-State Continuous-Time Markov Chain (CTMC) Turn-Hazard Evolution</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T4 Advanced · Hand &amp; Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E09-17 --trace</code>.</p>
+<p>Consider four states (mutual silence, user only, system only, overlap) with exit rates $\lambda = [4.5, 2.0, 2.2, 5.0]\ \mathrm{s}^{-1}$, transition rates $q_{02} = 3.0\ \mathrm{s}^{-1}$ and $q_{31} = 2.8\ \mathrm{s}^{-1}$, and initial state $\mathbf{p}(0) = (1,0,0,0)$. Hand-compute mean dwell times and competing-risk probabilities, then verify occupancy at $t \in \{0.10, 0.20, 0.50, 2.00\}\ \mathrm{s}$:</p>
+<p id="eq-S20-1" class="equation-anchor">$$
+\frac{\mathrm{d}\mathbf{p}(t)}{\mathrm{d}t} = \mathbf{p}(t)\mathbf{Q}, \qquad \mathbb{E}[\tau_i] = \frac{1}{\lambda_i}, \qquad P_{\mathrm{jump}}(i \to j) = \frac{q_{ij}}{\lambda_i} \tag{S20-1}
+$$</p>
+<p>Here, $\mathbf{p}(t)$ denotes the row vector of state probabilities, $\mathbf{Q}$ denotes the zero-row-sum generator matrix, and $\mathbb{E}[\tau_i]$ denotes the expected holding time in state $i$.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Expected dwell times are <code>0.222222 / 0.500000 / 0.454545 / 0.200000 s</code>. Competing jump probabilities are <code>0.666667</code> (silence to system) and <code>0.560000</code> (overlap to user). At <code>100 ms</code>, instantaneous system occupancy (<code>0.218172</code>) sits below cumulative first-jump probability (<code>0.241581</code>). Verified state distributions reach <code>[0.472378, 0.171111, 0.327806, 0.028706]</code> at <code>0.20 s</code>, <code>[0.273903, 0.241990, 0.414568, 0.069540]</code> at <code>0.50 s</code>, and <code>[0.229548, 0.290836, 0.393325, 0.086290]</code> at <code>2.00 s</code>, with conservation error $\lt  10^{-12}$ and ODE residual <code>1.45 × 10^-9</code>.</p>
+<p><strong>Common Pitfall</strong>: Confusing the continuous-time generator matrix $\mathbf{Q}$ (rows sum to <code>0</code>) with a discrete transition matrix (rows sum to <code>1</code>).</p>
+</details>
+<p><a id="e20-02"></a></p>
+<h3 id="h3-e20-02-median-latency-breakdown-and-">E20-02 · Median Latency Breakdown and Reduction Ceiling Across Three Voice Architectures</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T1 Warm-Up · Hand Calculation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-01 --trace</code> (includes stub <code>E10-01</code>).</p>
+<p>Sum the median per-hop latencies for an 8-hop typical cascade, a 7-hop optimized cascade, and a 4-hop native S2S pipeline, then compute native S2S's fractional reduction relative to typical cascade.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Verified median sums are <code>785.0 ms</code> for typical cascade, <code>370.0 ms</code> for optimized cascade, and <code>295.0 ms</code> for native S2S. Native S2S cuts median latency by $1 - 295.0 / 785.0 = 62.42\%$ relative to the typical cascade.</p>
+<p><strong>Common Pitfall</strong>: Promising live <code>P95</code> performance from summed medians ignores multiplicative tail inflation across serial hops.</p>
+</details>
+<p><a id="e20-03"></a></p>
+<h3 id="h3-e20-03-v2v-critical-path-right-tail-">E20-03 · V2V Critical-Path Right-Tail Amplification and SLA Attainment</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T2 Derivation · Hand &amp; Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-02 --trace</code>.</p>
+<p>For an 8-hop shifted log-normal cascade, compute the analytic mean and probability that at least one hop enters its <code>5%</code> tail, then simulate <code>P50 / P95 / P99</code> and SLA hit rates across typical cascade, optimized cascade, and native S2S.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>The analytic mean reaches <code>810.0 ms</code> (<code>25.0 ms</code> above the median sum; simulated mean <code>809.5 ms</code>), and the independent tail-collision rate across <code>8</code> hops is $1 - 0.95^8 = 33.66\%$. Verified simulations give typical cascade <code>P50 = 802.8 ms</code>, <code>P95 = 927.6 ms</code> (<code>1.182×</code> the median sum), and <code>P99 = 995.8 ms</code>, hitting <code>&lt;= 800 ms</code> only <code>48.25%</code> of the time. Optimized cascade lowers <code>P95</code> to <code>421.4 ms</code>, while native S2S attains <code>P50 = 297.8 ms</code> and <code>P95 = 343.9 ms</code> (<code>100.0%</code> within <code>&lt;= 500 ms</code>).</p>
+<p><strong>Common Pitfall</strong>: Adding individual service <code>P50</code> dashboards as an end-to-end SLA budget leaves over half of live turns breaching target.</p>
+</details>
+<p><a id="e20-04"></a></p>
+<h3 id="h3-e20-04-speculative-prefill-and-first">E20-04 · Speculative Prefill and First-Clause Streaming Chunking Gain</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T1 Warm-Up · Hand Calculation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-03 --trace</code>.</p>
+<p>With $\mathrm{TTFT} = 190\ \mathrm{ms}$, $T_{\mathrm{lead}} = 160\ \mathrm{ms}$, and $r_{\mathrm{spec}} = 0.65$, compute net latency saved and compute multiplier at <code>10%</code> and <code>25%</code> false-alarm rates. Next, given $r_{\mathrm{LLM}} = 35$, $\mathrm{TTFB} = 100\ \mathrm{ms}$, $\mathrm{RTF} = 0.15$, and $r_{\mathrm{spk}} = 2.6$, compare first-audio delay for a 4-word opening clause versus a 14-word full sentence.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Speculative prefill saves <code>144.0 ms</code> at <code>1.065×</code> compute under <code>10%</code> false alarms, and <code>120.0 ms</code> at <code>1.1625×</code> compute under <code>25%</code> false alarms. First-clause chunking cuts first audio from <code>500.0 ms</code> to <code>214.3 ms</code> (<code>285.7 ms</code> faster), while its <code>1,538.5 ms</code> playback duration easily covers the <code>862.6 ms</code> needed to ready the remaining <code>10</code> words seamlessly.</p>
+<p><strong>Common Pitfall</strong>: Splitting the opening clause too aggressively (<code>1–2</code> words) breaks prosodic phrasing and sounds choppy.</p>
+</details>
+<p><a id="e20-05"></a></p>
+<h3 id="h3-e20-05-packet-loss-avalanche-webrtc-">E20-05 · Packet-Loss Avalanche: WebRTC (UDP) vs. WebSocket (TCP Head-of-Line Blocking)</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T2 Derivation · Zero-GPU Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-04 --trace</code>.</p>
+<p>Simulate <code>1,500</code> <code>20 ms</code> frames (<code>40 ms</code> one-way delay, <code>8 ms</code> jitter, <code>40 ms</code> UDP jitter buffer, <code>200 ms</code> initial TCP RTO) and compare <code>P95 / P99</code> latency plus audio freezes (gaps <code>&gt; 50 ms</code>) at <code>2%</code> and <code>5%</code> packet loss.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>WebRTC holds <code>P95</code> steady at <code>80.0 ms</code>. Over TCP, <code>2%</code> loss pushes <code>P95</code> to <code>208.0 ms</code>, and <code>5%</code> loss inflates <code>P95</code> to <code>248.0 ms</code> (<code>3.10×</code> WebRTC) and <code>P99</code> to <code>353.6 ms</code>, causing <code>61</code> audible freezes in <code>30 s</code>.</p>
+<p><strong>Common Pitfall</strong>: Benchmarking WebSocket on a lossless corporate LAN creates a false equivalence with WebRTC that collapses immediately on cellular networks.</p>
+</details>
+<p><a id="e20-06"></a></p>
+<h3 id="h3-e20-06-opus-20-ms-5-burst-loss-zero-">E20-06 · Opus 20 ms 5% Burst Loss: Zero-Fill vs. Causal Linear PLC</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T2 Derivation · Zero-GPU Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-05 --trace</code> (includes stub <code>E10-05</code>).</p>
+<p>Inject <code>5%</code> burst loss (<code>6</code> frames) into <code>128</code> frames of <code>16 kHz</code> speech, then compare zero-filling against causal linear packet-loss concealment (PLC) on SNR, log-spectral distance (LSD), and boundary-click MSE.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Zero-filling produces <code>13.50 dB</code> SNR and <code>0.79 dB</code> LSD. Causal linear PLC lifts SNR to <code>14.50 dB</code> (<code>+1.00 dB</code>), trims LSD to <code>0.46 dB</code>, and slashes boundary-click MSE by <code>75.46%</code> at zero lookahead cost.</p>
+<p><strong>Common Pitfall</strong>: Judging PLC solely by its <code>+1.0 dB</code> global SNR gain underestimates the huge perceptual relief of removing boundary clicks.</p>
+</details>
+<p><a id="e20-07"></a></p>
+<h3 id="h3-e20-07-bluetooth-hfp-sco-and-pstn-3-">E20-07 · Bluetooth HFP/SCO and PSTN 3.4 kHz Narrowband Fricative Destruction Audit</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T1 Warm-Up · Zero-GPU Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-06 --trace</code>.</p>
+<p>Measure unvoiced fricative energy share within <code>[3.8, 7.6] kHz</code> for <code>16 kHz</code> speech, then compare retention and attenuation after <code>7 kHz mSBC</code> versus <code>3.4 kHz PSTN/CVSD</code> filtering.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Original fricative energy accounts for <code>18.86%</code> of total signal energy. Wideband <code>7 kHz mSBC</code> retains <code>100.0%</code>, whereas <code>3.4 kHz</code> brick-wall filtering wipes retention to <code>0.0%</code> (<code>-112.76 dB</code>), erasing <code>/s, f, sh/</code> cues and spoken digit distinctions.</p>
+<p><strong>Common Pitfall</strong>: Expecting downstream bandwidth extension to invent deleted high-frequency fricatives; negotiate wideband <code>LC3-SWB</code> or confirm critical digits explicitly instead.</p>
+</details>
+<p><a id="e20-08"></a></p>
+<h3 id="h3-e20-08-itu-t-g-711-law-logarithmic-c">E20-08 · ITU-T G.711 μ-Law Logarithmic Companding vs. 8-Bit Linear PCM Dynamic Range</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T2 Derivation · Hand &amp; Simulation]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run E10-07 --trace</code>.</p>
+<p>Compare SQNR between 8-bit linear PCM and $\mu$-law companding ($\mu = 255$) on an <code>8 kHz</code>, <code>440 Hz</code> tone at <code>-6.0 dBFS</code> and <code>-32.0 dBFS</code>:</p>
+<p id="eq-S20-2" class="equation-anchor">$$
+F(x) = \mathrm{sgn}(x)\frac{\ln(1 + \mu |x|)}{\ln(1 + \mu)}, \qquad |x| \le 1 \tag{S20-2}
+$$</p>
+<p>Here, $x$ denotes the normalized sample amplitude, $\mu = 255$ denotes the companding parameter, and $F(x)$ denotes the compressed nonlinear output amplitude.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>At a loud <code>-6 dBFS</code>, linear PCM scores <code>43.60 dB</code> versus <code>38.96 dB</code> for $\mu$-law. At a quiet <code>-32 dBFS</code>, linear PCM collapses to <code>18.74 dB</code> while $\mu$-law stays at <code>36.23 dB</code>, delivering a <code>+17.48 dB</code> soft-speech dynamic-range advantage.</p>
+<p><strong>Common Pitfall</strong>: Feeding raw G.711 $\mu$-law bytes straight into an ASR frontend as linear 8-bit PCM introduces severe nonlinear distortion.</p>
+</details>
+<p><a id="e20-09"></a></p>
+<h3 id="h3-e20-09-duplexsla-160-ms-three-channe">E20-09 · DuplexSLA 160 ms Three-Channel End-to-End Latency Budget</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T3 Lab · v3 Frontier Budget]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run V3-E20-09 --trace</code> (<code>vol3_v3_exercises.py</code>; maps to <code>§20.2.1</code>).</p>
+<p>Decompose the <code>160.0 ms</code> ceiling of <code>DuplexSLA</code> (<code>arXiv:2605.20755</code>) across capture/encode (<code>35.0 ms</code>), trunk stepping (<code>80.0 ms</code>), and vocoder playout (<code>32.0 ms</code>), checking margin against an overloaded <code>60.0 ms</code>-lookahead vocoder.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>The three baseline channels sum to <code>35.0 + 80.0 + 32.0 = 147.0 ms</code>, leaving <code>+13.0 ms</code> of headroom (<code>meets_duplex_sla = True</code>). Swapping in a <code>60.0 ms</code>-lookahead vocoder pushes latency to <code>175.0 ms</code> and breaches the SLA (<code>overloaded_violates_sla = True</code>). Cross-checking <a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-01"><code>q-e20-01</code></a> and <a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-02"><code>q-e20-02</code></a>: Specimen <code>#17</code> requires overriding <code>use_cache = True</code> to stop per-turn slowdown, its <code>group_size = 5</code> DRSR <code>5 Hz</code> downsampling cuts trunk KV to one-fifth of <code>25 Hz</code>, and <code>24</code> DeltaNet layers with <code>8</code> snapshots need <code>48 MiB</code> per stream (<code>1.50 GiB</code> for <code>32</code> streams).</p>
+<p><strong>Common Pitfall</strong>: Allowing every stage to pass local budgets without a shared global headroom pool lets a single <code>20 ms</code> lookahead bump break end-to-end SLA.</p>
+</details>
+<p><a id="e20-10"></a></p>
+<h3 id="h3-e20-10-self-listening-playout-histor">E20-10 · Self-Listening Playout History and AnchorSpeech Barge-In Continuation (7.8% → 73.0%)</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T3 Lab · v3 Frontier Verification]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run V3-E20-10 --trace</code> (<code>vol3_v3_exercises.py</code>; maps to <code>§20.2.2</code>).</p>
+<p>Across <code>20</code> trajectories of <code>8</code> words (<code>250 ms</code> per word, <code>2,000 ms</code> total; <code>18</code> mid-utterance barge-ins and <code>2</code> full plays at $\theta_{\mathrm{cov}} = 0.50$), compare blind history logging against <code>Self-Listening</code> playout feedback (<code>15</code> traces within <code>±20 ms</code> jitter and <code>5</code> severe-echo traces slipping <code>+160 ms</code> by 1 word), anchored against <code>AnchorSpeech</code> (<code>arXiv:2609.05592</code>, <code>7.8% → 73.0%</code>):</p>
+<p id="eq-S20-3" class="equation-anchor">$$
+\mathrm{cov}_k(t_{\mathrm{play}}) = \mathrm{clip}\!\left(\frac{t_{\mathrm{play}} - s_k}{e_k - s_k},\, 0,\, 1\right), \qquad \mathrm{Align}(\hat{n}, n^*) = \frac{\min(\hat{n}, n^*)}{\max(\hat{n}, n^*)} \tag{S20-3}
+$$</p>
+<p>Here, $[s_k, e_k]$ denotes the playout interval of word $k$, $t_{\mathrm{play}}$ denotes the actual playout cutoff time, and $\hat{n}$ and $n^*$ denote logged versus truly heard word counts.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>Blind history commits succeed only on the <code>2</code> un-interrupted traces, scoring <code>10.0%</code> continuation accuracy, <code>0.6125</code> truncation alignment, and <code>3.10</code> phantom words per turn. Enabling <code>Self-Listening</code> aligns <code>15</code> boundaries cleanly, raising continuation accuracy to <code>75.0%</code> (<code>+65.0 pp</code>), alignment to <code>0.959167</code>, and cutting phantom words to <code>0.25</code>—mirroring <code>AnchorSpeech</code>'s empirical jump from <code>7.8%</code> to <code>73.0%</code> (<code>+65.2 pp</code>).</p>
+<p><strong>Common Pitfall</strong>: Confusing <code>Self-Listening</code> with a denoiser that replaces hardware AEC misses its actual role: grounding the model's context to truly spoken word boundaries.</p>
+</details>
+<p><a id="e20-11"></a></p>
+<h3 id="h3-e20-11-speculative-listening-silence">E20-11 · Speculative Listening Silence Pre-Decoding TTFA Speedup Ledger</h3>
+<p><strong>Type &amp; Difficulty</strong>: <code>[T4 Advanced · v3 Frontier Budget]</code> | <strong>CLI Repro</strong>: <code>python3 scripts/omni_lab.py run V3-E20-11 --trace</code> (<code>vol3_v3_exercises.py</code>; maps to <code>§20.2.3</code>).</p>
+<p>Given VAD confirmation <code>200.0 ms</code>, prefill <code>140.0 ms</code>, and first-token decode <code>40.0 ms</code>, compare the serial baseline against <code>Speculative Listening</code> (<code>arXiv:2611.06982</code>) at <code>80%</code> hit rate:</p>
+<p id="eq-S20-4" class="equation-anchor">$$
+\mathrm{TTFA}_{\mathrm{hit}} = \max(T_{\mathrm{vad}}, T_{\mathrm{prefill}}) + T_{\mathrm{dec}}, \qquad \mathbb{E}[\mathrm{TTFA}] = p_{\mathrm{hit}}\mathrm{TTFA}_{\mathrm{hit}} + (1 - p_{\mathrm{hit}})\mathrm{TTFA}_{\mathrm{base}} \tag{S20-4}
+$$</p>
+<p>Here, $T_{\mathrm{vad}}$, $T_{\mathrm{prefill}}$, and $T_{\mathrm{dec}}$ denote silence confirmation, prefill, and first-decode durations, while $\mathrm{TTFA}_{\mathrm{base}}$ denotes the serial baseline total.</p>
+<details class="tutorial-disclosure tutorial-solution">
+<summary>Detailed Solution and Verified Numerical Check</summary>
+<p>The serial baseline takes <code>200.0 + 140.0 + 40.0 = 380.0 ms</code>. On a speculative hit, prefill overlaps inside the VAD window, giving $\max(200.0, 140.0) + 40.0 = 240.0\ \mathrm{ms}$ (<code>140.0 ms</code> saved, <code>1.5833×</code> speedup). At <code>80%</code> hit rate, expected TTFA drops to <code>268.0 ms</code>. Pairing this with <code>AdaptDuplex</code>'s <code>-1.10</code> logit bias from <a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-03"><code>q-e20-03</code></a> further trims noisy false yields from <code>50%</code> to <code>25%</code>.</p>
+<p><strong>Common Pitfall</strong>: Omitting $\max(T_{\mathrm{vad}}, T_{\mathrm{prefill}})$ hides overflow delay once long-context prefill grows beyond <code>200 ms</code>.</p>
+</details>
+<hr />
+<h2 id="h2-supplemental-notes-on-end-of-chapter">Supplemental Notes on End-of-Chapter Prompts</h2>
+<ul>
+<li><strong><a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-01"><code>q-e20-01</code></a> (<code>Fun-Audio-Chat</code> Specimen <code>#17</code> Dual-Anomaly Diagnosis)</strong>: First, both the root config and <code>text_config</code> of <a href="../assets/configs/specimens/17_fun_audio_chat_8b_config.json"><code>17_fun_audio_chat_8b_config.json</code></a> ship with <code>"use_cache": false</code> left over from training-time gradient checkpointing; without overriding it to <code>true</code> at serving time, every decode step recomputes the full prefix and slows progressively with dialogue length. Second, <code>audio_config</code> sets <code>group_size = 5</code> for DRSR dual-resolution folding, compressing <code>25 Hz</code> upstream audio frames <code>5:1</code> into <strong><code>5 Hz</code></strong> before the trunk—reducing hourly trunk token count and KV-cache footprint to exactly <strong>one-fifth</strong> (<code>20%</code>) of a <code>25 Hz</code> estimate.</li>
+<li><strong><a href="20_full-duplex-bypass-ssm-frontiers.html#q-e20-04"><code>q-e20-04</code></a> (<code>MoshiVis</code> Zero-Initialized Gated Cross-Attention vs. Sequence Concatenation)</strong>: Appending hundreds of visual tokens per frame directly into <code>Moshi</code>'s <code>12.5 Hz</code> 1D timeline explodes self-attention length, breaks the <code>80 ms</code> lockstep cadence, and overwrites pretrained full-duplex speech dynamics if trunk weights move. Freezing the speech trunk and inserting zero-initialized gated cross-attention guarantees zero initial speech degradation plus low-latency visual injection. When an application demands <strong>high-IQ text reasoning, dense screen/document OCR, or fine-grained high-FPS spatiotemporal motion tracking</strong>, skip <code>MoshiVis</code> in favor of <code>MiniCPM-o 4.5</code> or a high-frame-rate native video-audio backbone.</li>
+</ul>
+    </div>
+    <nav class="pager" aria-label="Workbook Pagination"><a href="ex19_full-duplex-parallel-tdm-continuous.html">← Standalone Solutions · Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams</a><a href="ex21_voice-agents-frameworks-edge-cases.html">Standalone Solutions · Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection →</a></nav>
+    <footer class="footer-meta">
+      <div>Information cutoff: 2026-12-25</div>
+      <div>Code licensed under MIT; prose &amp; figures under CC BY-NC-SA 4.0 · <a href="../THIRD_PARTY.md">Third-Party &amp; Real-Audio Licenses</a> · Build digest <code>98449d552c81</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

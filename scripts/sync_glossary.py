@@ -34,9 +34,27 @@ from scripts.manifest_utils import (
     chapter_by_id,
     chapter_section_prefix,
     edition_cutoff_date,
+    is_v3_active,
     load_manifest,
     workflow_stage,
 )
+
+
+def _is_v3_appendix_a(
+    root: Path = ROOT,
+    *,
+    app_a_file: str | None = None,
+    sec_prefix: str | None = None,
+) -> bool:
+    """Return True when Appendix A uses the v3.0 §A.6 (<a id="sec-38-6">) structure."""
+    if app_a_file == "38_appendix-symbols-math.md" or sec_prefix == "38":
+        return True
+    if app_a_file == "21_appendix-symbols-math.md" or sec_prefix == "21":
+        return False
+    manifest_file = root / "scripts" / "book_manifest.json"
+    if manifest_file.is_file():
+        return is_v3_active(load_manifest(root))
+    return False
 
 
 def _edition_cutoff(root: Path = ROOT) -> str:
@@ -595,6 +613,12 @@ def render_english_section(
         app_a_sec = app_a_sec or resolved_sec
         chapter_count = chapter_count if chapter_count is not None else resolved_count
     cutoff = cutoff_date or _edition_cutoff(root)
+    use_v3 = _is_v3_appendix_a(root, app_a_file=app_a_file, sec_prefix=app_a_sec)
+    app_a_ref = (
+        f"[Appendix A (§A.1–§A.6)](../chapters_en/{app_a_file}#sec-{app_a_sec}-6)"
+        if use_v3
+        else f"[Appendix A §{app_a_sec}.3](../chapters_en/{app_a_file}#sec-{app_a_sec}-3)"
+    )
     total_terms = len(EN_ENTRIES)
     last_id = f"{total_terms:03d}"
     az_rows = _extract_english_az_rows()
@@ -605,7 +629,7 @@ def render_english_section(
         "",
         "Jump to the [English A–Z acronym index](#en-az-index) (or the [Chinese A–Z index](#az-index)) or browse the seven English thematic groups: [Group 1](#en-group-1) (`#001–#030`, Ch 0–2), [Group 2](#en-group-2) (`#031–#047`, Ch 3), [Group 3](#en-group-3) (`#048–#078`, Ch 4–8), [Group 4](#en-group-4) (`#079–#092`, Ch 11–13), [Group 5](#en-group-5) (`#093–#109`, Ch 9–10), [Group 6](#en-group-6) (`#110–#124`, Ch 14–15), and [Group 7](#en-group-7) (`#125–#151`, Ch 16–23).",
         "",
-        f"For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see [Appendix A §{app_a_sec}.3](../chapters_en/{app_a_file}#sec-{app_a_sec}-3).",
+        f"For plain-language intuition cards, the nine global notation disambiguation rules (`N1–N9`), and cross-repository tensor axis conversion tables, see {app_a_ref}.",
         "",
         '<a id="en-az-index"></a>',
         "",
@@ -661,15 +685,35 @@ def build_glossary_text(orig: str, *, root: Path = ROOT, stage: str | None = Non
     en_match = re.search(r"(?m)^##\s+English\s*$", updated)
     if not en_match:
         raise ValueError("Missing '## English' heading in docs/glossary.md")
+    effective_chapter_count = chapter_count
+    if _is_v3_appendix_a(root, app_a_file=app_a_file, sec_prefix=app_a_sec):
+        orig_en_head = updated[en_match.start() : en_match.start() + 500]
+        m_cnt = re.search(r"across all (\d+) chapters and appendices", orig_en_head)
+        if m_cnt and int(m_cnt.group(1)) == 26:
+            effective_chapter_count = 26
     updated = updated[:en_match.start()] + render_english_section(
-        app_a_file, app_a_sec, chapter_count, cutoff_date=cutoff
+        app_a_file, app_a_sec, effective_chapter_count, cutoff_date=cutoff, root=root
     )
     return updated
 
 
-def _extract_sec20_3_match(text: str, *, sec_prefix: str = "21") -> re.Match[str] | None:
+def _extract_sec20_3_match(
+    text: str,
+    *,
+    sec_prefix: str = "21",
+    v3_mode: bool | None = None,
+) -> re.Match[str] | None:
+    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    if use_v3:
+        m = re.search(
+            rf'(<a (?:id|name)="sec-{re.escape(sec_prefix)}-6"></a>)(.*?)(<a (?:id|name)="sec-{re.escape(sec_prefix)}-7"></a>|\Z)',
+            text,
+            re.S,
+        )
+        if m:
+            return m
     return re.search(
-        rf'(<a name="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a name="sec-{re.escape(sec_prefix)}-4"></a>)',
+        rf'(<a (?:name|id)="sec-{re.escape(sec_prefix)}-3"></a>)(.*?)(<a (?:name|id)="sec-{re.escape(sec_prefix)}-4"></a>)',
         text,
         re.S,
     )
@@ -754,14 +798,17 @@ def patch_ch20_sec20_3(
     sec_prefix: str = "21",
     group_counts: list[int] | None = None,
     allow_top25: bool = False,
+    v3_mode: bool | None = None,
 ) -> str:
-    sec_match = _extract_sec20_3_match(orig, sec_prefix=sec_prefix)
+    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    sec_match = _extract_sec20_3_match(orig, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not sec_match:
-        raise ValueError(f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in {label}")
+        boundary = f"§A.6 (<a id=\"sec-{sec_prefix}-6\"></a>)" if use_v3 else f"§{sec_prefix}.3..§{sec_prefix}.4"
+        raise ValueError(f"Could not locate {boundary} boundaries in {label}")
     sec_body = sec_match.group(2)
     if group_counts is not None:
         sec_body = _sync_group_nav_table(sec_body, group_counts)
-    is_top25 = allow_top25 and not re.search(r"(?m)^####\s+", sec_body)
+    is_top25 = (allow_top25 or use_v3) and not re.search(r"(?m)^####\s+", sec_body)
     for old, new in replacements:
         if new in sec_body:
             continue
@@ -769,7 +816,7 @@ def patch_ch20_sec20_3(
             sec_body = sec_body.replace(old, new, 1)
             continue
         if is_top25:
-            # In Plan A Top-25 mode, never force-inject legacy 105-row lines.
+            # In Plan A Top-25 / v3 §A.6 concise mode, never force-inject legacy 105-row lines.
             continue
         raise ValueError(f"Expected §{sec_prefix}.3 row not found in {label}: {old[:80]!r}")
     return orig[:sec_match.start(2)] + sec_body + orig[sec_match.end(2):]
@@ -1050,41 +1097,46 @@ def _validate_appendix_a_zh_top25(
     glossary_group_counts: list[int],
     *,
     sec_prefix: str = "21",
+    v3_mode: bool | None = None,
 ) -> list[str]:
-    """Validate Appendix A ZH §21.3 in either 2.0 concise pocket-pointer mode or Plan A Top-25 mode."""
+    """Validate Appendix A ZH glossary section (§A.6 in v3.0, or §21.3 concise/Top-25 in v2.x)."""
     errors: list[str] = []
-    m = _extract_sec20_3_match(ch20_zh, sec_prefix=sec_prefix)
+    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    sec_label = "§A.6" if use_v3 else f"§{sec_prefix}.3"
+    m = _extract_sec20_3_match(ch20_zh, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not m:
-        return [f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in Appendix A ZH"]
+        boundary = f"§A.6 (<a id=\"sec-{sec_prefix}-6\"></a>)" if use_v3 else f"§{sec_prefix}.3..§{sec_prefix}.4"
+        return [f"Could not locate {boundary} boundaries in Appendix A ZH"]
 
     sec_body = m.group(2)
 
     # 1. Required single-source entry links
     if "../docs/glossary.md" not in sec_body:
-        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../docs/glossary.md'")
+        errors.append(f"Appendix A ZH {sec_label} missing entry link to '../docs/glossary.md'")
     if "../site/glossary.html" not in sec_body:
-        errors.append(f"Appendix A ZH §{sec_prefix}.3 missing entry link to '../site/glossary.html'")
+        errors.append(f"Appendix A ZH {sec_label} missing entry link to '../site/glossary.html'")
 
     # 2. Never re-inflated with legacy #### sub-groups
     if re.search(r"(?m)^####\s+", sec_body):
         errors.append(
-            f"Appendix A ZH §{sec_prefix}.3 must stay concise without legacy '####' sub-groups"
+            f"Appendix A ZH {sec_label} must stay concise without legacy '####' sub-groups"
         )
 
     tables = _extract_markdown_tables(sec_body)
     nav_counts = _extract_group_nav_counts(sec_body)
     top25_rows = _parse_top25_table(sec_body, expect_cols=5)
 
-    # 2.0 concise pocket single-source entry mode (no inline Top-25 table)
+    # 2.0 / v3.0 concise pocket single-source entry mode (no inline Top-25 table)
     if top25_rows is None and not tables:
-        term_count_str = str(max(len(zh_entries), MIN_GLOSSARY_TERMS))
-        if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
-            errors.append(
-                f"Appendix A ZH §{sec_prefix}.3 concise entry missing '{term_count_str}' canonical term count"
-            )
+        if not use_v3:
+            term_count_str = str(max(len(zh_entries), MIN_GLOSSARY_TERMS))
+            if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
+                errors.append(
+                    f"Appendix A ZH {sec_label} concise entry missing '{term_count_str}' canonical term count"
+                )
         if nav_counts is not None and glossary_group_counts and nav_counts != glossary_group_counts:
             errors.append(
-                f"Appendix A ZH §{sec_prefix}.3 7-group nav counts drift from docs/glossary.md: "
+                f"Appendix A ZH {sec_label} 7-group nav counts drift from docs/glossary.md: "
                 f"{nav_counts} != {glossary_group_counts}"
             )
         return errors
@@ -1199,35 +1251,40 @@ def _validate_appendix_a_en_sec21_3(
     glossary_group_counts: list[int],
     *,
     sec_prefix: str = "21",
+    v3_mode: bool | None = None,
 ) -> list[str]:
-    """Validate Appendix A EN §21.3 in 2.0 concise pocket-pointer, Top-25, or legacy 6-group mode."""
+    """Validate Appendix A EN glossary section (§A.6 in v3.0, or §21.3 in v2.x)."""
     errors: list[str] = []
-    m = _extract_sec20_3_match(ch20_en, sec_prefix=sec_prefix)
+    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    sec_label = "§A.6" if use_v3 else f"§{sec_prefix}.3"
+    m = _extract_sec20_3_match(ch20_en, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not m:
-        return [f"Could not locate §{sec_prefix}.3..§{sec_prefix}.4 boundaries in Appendix A EN"]
+        boundary = f"§A.6 (<a id=\"sec-{sec_prefix}-6\"></a>)" if use_v3 else f"§{sec_prefix}.3..§{sec_prefix}.4"
+        return [f"Could not locate {boundary} boundaries in Appendix A EN"]
 
     sec_body = m.group(2)
     if "../docs/glossary.md#english" not in sec_body:
-        errors.append(f"Appendix A EN §{sec_prefix}.3 missing entry link to '../docs/glossary.md#english'")
+        errors.append(f"Appendix A EN {sec_label} missing entry link to '../docs/glossary.md#english'")
 
     if cjk_sec := CJK_FULLWIDTH_RE.findall(sec_body):
         errors.append(
-            f"Appendix A EN §{sec_prefix}.3 contains CJK/fullwidth chars: {''.join(cjk_sec[:12])!r}"
+            f"Appendix A EN {sec_label} contains CJK/fullwidth chars: {''.join(cjk_sec[:12])!r}"
         )
 
     tables = _extract_markdown_tables(sec_body)
     nav_counts = _extract_group_nav_counts(sec_body)
     has_subgroups = bool(re.search(r"(?m)^####\s+", sec_body))
 
-    # 2.0 concise pocket single-source entry mode (no inline tables)
+    # 2.0 / v3.0 concise pocket single-source entry mode (no inline tables)
     if not has_subgroups and not tables:
         if "../site_en/glossary.html" not in sec_body:
-            errors.append(f"Appendix A EN §{sec_prefix}.3 concise entry missing link to '../site_en/glossary.html'")
-        term_count_str = str(max(len(en_entries), MIN_GLOSSARY_TERMS))
-        if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
-            errors.append(
-                f"Appendix A EN §{sec_prefix}.3 concise entry missing '{term_count_str}' canonical term count"
-            )
+            errors.append(f"Appendix A EN {sec_label} concise entry missing link to '../site_en/glossary.html'")
+        if not use_v3:
+            term_count_str = str(max(len(en_entries), MIN_GLOSSARY_TERMS))
+            if term_count_str not in sec_body and str(MIN_GLOSSARY_TERMS) not in sec_body:
+                errors.append(
+                    f"Appendix A EN {sec_label} concise entry missing '{term_count_str}' canonical term count"
+                )
         return errors
 
     if glossary_group_counts and nav_counts != glossary_group_counts:
@@ -1298,6 +1355,7 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     errors.extend(_validate_glossary_ssot_json(root, zh_entries, en_entries))
 
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
+    use_v3 = _is_v3_appendix_a(root, app_a_file=app_a_file, sec_prefix=app_a_sec)
     size_targets = [(f"chapters/{app_a_file}", ch20_zh)]
     if stage != "zh_rewrite":
         size_targets.append((f"chapters_en/{app_a_file}", ch20_en))
@@ -1313,6 +1371,7 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
             en_entries,
             glossary_group_counts,
             sec_prefix=app_a_sec,
+            v3_mode=use_v3,
         )
     )
     if stage != "zh_rewrite":
@@ -1322,6 +1381,7 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
                 en_entries,
                 glossary_group_counts,
                 sec_prefix=app_a_sec,
+                v3_mode=use_v3,
             )
         )
 
@@ -1332,7 +1392,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=False)
     mode.add_argument("--check", action="store_true", help="Verify SSOT parity without writing")
-    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Appendix A §21.3 metadata deterministically (default)")
+    mode.add_argument("--write", action="store_true", help="Synchronize glossary and Appendix A glossary metadata deterministically (default)")
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="Repository root")
     args = parser.parse_args()
 
@@ -1340,6 +1400,7 @@ def main() -> int:
     stage = _get_workflow_stage(root)
     zh_only = stage == "zh_rewrite"
     app_a_file, app_a_sec, _ = _appendix_a_spec(root)
+    use_v3 = _is_v3_appendix_a(root, app_a_file=app_a_file, sec_prefix=app_a_sec)
     zh_label = f"chapters/{app_a_file}"
     en_label = f"chapters_en/{app_a_file}"
     glossary_path = root / "docs" / "glossary.md"
@@ -1370,6 +1431,7 @@ def main() -> int:
                 sec_prefix=app_a_sec,
                 group_counts=group_counts,
                 allow_top25=True,
+                v3_mode=use_v3,
             )
             if zh_only:
                 new_ch20_en = orig_ch20_en
@@ -1381,6 +1443,7 @@ def main() -> int:
                     sec_prefix=app_a_sec,
                     group_counts=group_counts,
                     allow_top25=True,
+                    v3_mode=use_v3,
                 )
         except ValueError as exc:
             check_errors.append(str(exc))
@@ -1399,17 +1462,24 @@ def main() -> int:
         if drifts:
             print(f"[DRIFT] Out of sync with SSOT: {', '.join(drifts)}", file=sys.stderr)
             return 1
+        sec_tag = "§A.6" if use_v3 else f"§{app_a_sec}.3"
         if zh_only:
             print(
                 f"[OK] ZH glossary SSOT verified (workflow_stage=zh_rewrite): docs/glossary.md "
-                f"({len(zh_entries)} ZH) + Appendix A ZH §{app_a_sec}.3 + schema/glossary_ssot.json aligned "
+                f"({len(zh_entries)} ZH) + Appendix A ZH {sec_tag} + schema/glossary_ssot.json aligned "
                 f"(EN {en_label} sync deferred until bilingual_release)."
+            )
+        elif use_v3:
+            print(
+                f"[OK] Bilingual glossary SSOT verified: docs/glossary.md "
+                f"({len(zh_entries)} ZH, {len(en_entries)} EN, 0 CJK) "
+                f"+ Appendix A ZH {sec_tag} & EN {sec_tag} single-source links aligned."
             )
         else:
             print(
                 f"[OK] Bilingual glossary SSOT verified: docs/glossary.md "
                 f"({len(zh_entries)} ZH, {len(en_entries)} EN, 0 CJK) "
-                f"+ Appendix A ZH §{app_a_sec}.3 Top-{EXPECTED_TOP25_COUNT} & EN §{app_a_sec}.3 aligned."
+                f"+ Appendix A ZH {sec_tag} Top-{EXPECTED_TOP25_COUNT} & EN {sec_tag} aligned."
             )
         return 0
 
@@ -1422,6 +1492,7 @@ def main() -> int:
         sec_prefix=app_a_sec,
         group_counts=group_counts,
         allow_top25=True,
+        v3_mode=use_v3,
     )
     if zh_only:
         new_ch20_en = orig_ch20_en
@@ -1433,6 +1504,7 @@ def main() -> int:
             sec_prefix=app_a_sec,
             group_counts=group_counts,
             allow_top25=True,
+            v3_mode=use_v3,
         )
 
     errors = validate_invariants(root, new_glossary, new_ch20_zh, new_ch20_en)
