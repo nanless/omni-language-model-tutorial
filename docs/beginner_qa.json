@@ -237,8 +237,8 @@
         "run labs on CPU laptop",
         "zero GPU quickstart"
       ],
-      "answer_1line_zh": "完全可以：全书采用三卷双语结构，配套 36 套纯 NumPy 数学核、12 套微玩具、23 册独立习题册（exercises/，338 道练习）、4 营零 GPU 实战营（workshops/01..04/）、162 段随仓 WAV 与 14 枚浏览器互动实验室，全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
-      "answer_1line_en": "Yes—across its three-volume bilingual structure, all 36 pure-NumPy cores, 12 micro-toys, 23 standalone exercise workbooks (exercises_en/, 338 exercises), 4 zero-GPU workshops (workshops/01..04/), 162 bundled WAVs, and 14 offline browser labs run locally on any CPU laptop with zero GPU required.",
+      "answer_1line_zh": "完全可以：全书采用九卷 44 篇双语结构，配套 40 套 v3 纯 NumPy 数学核、18 套微玩具（toy 01..18）、38 册独立题解（exercises/，420 题 + 16 道系统设计大题 CAP）、5 座零 GPU 实战营（workshops/01..05/）、162 段随仓 WAV + 120 段真实基准 Opus 与 14 枚活跃离线交互工具（另含 4 枚重定向壳），全部零 GPU 运行，15 分钟即可在普通笔记本跑通首套实验。",
+      "answer_1line_en": "Yes—across its nine-volume, 44-chapter bilingual structure, all 40 pure-NumPy v3 kernels, 18 micro-toys (toy 01..18), 38 standalone exercise workbooks (exercises_en/, 420 exercises + 16 system-design capstones), 5 zero-GPU workshops (workshops/01..05/), 162 bundled WAVs + 120 real-bench Opus clips, and 14 active offline interactive tools (+ 4 redirect shells) run locally on any CPU laptop with zero GPU required.",
       "target_href_zh": "00a_quickstart.html#sec-1",
       "target_href_en": "00a_quickstart.html#sec-1",
       "related_lab": "lab01",
@@ -1862,15 +1862,15 @@
       "aliases_zh": [
         "不同背景怎么选阅读路线",
         "周末速览语音 Agent 看哪几章",
-        "Track A B C D 路线区别"
+        "四轨阅读路线 Track 1 2 3 Omni-Mini 区别"
       ],
       "aliases_en": [
         "reading path for LLM engineers",
         "fast track to build voice agents",
-        "tutorial tracks A B C D"
+        "four learning tracks 1 2 3 Omni-Mini"
       ],
-      "answer_1line_zh": "完全不必从头啃完 26 篇：先用 15 分钟跑通 `00a` 前哨，按 Track A（周末工程选型）直读第 0 章关卡 1A → 第 1、9–10、11.2、14.2–14.3、15 章；做底层研发再走 Track C 2–4 周精准补齐前端与编解码。",
-      "answer_1line_en": "Skip linear reading: run the 15-min `00a` quickstart, then follow Track A (Ch 0 Gate 1A → Ch 1, 9–10, 11.2, 14.2–14.3, 15) for voice agents, or Track C (2–4 weeks) to master front-ends and codecs.",
+      "answer_1line_zh": "完全不必按顺序啃完九卷 44 篇：先用 15 分钟跑通 Vol.0（`00_overview` → `00a`），再按四轨阅读路线按需直达——Track 1（4 周零基础与实时语音助手：Vol.0 + Vol.1 Ch1–3/6–8 + Vol.2 Ch10–14 + Vol.3 Ch17–22 + Vol.5 Ch31）、Track 2（1–2 周微调数据评测选型：Vol.0 + Vol.4 Ch23–28 + Vol.5 Ch29–34）、Track 3（2–4 周全栈算法研究复现：Vol.1–Vol.5 + Vol.8 HB-00..07），或 14 天紧凑 Omni-Mini 动手路线（`codes/omni_mini/`）。",
+      "answer_1line_en": "Skip linear reading across all nine volumes (44 chapters): start with the 15-min Vol.0 quickstart (`00_overview` → `00a`), then pick one of four reading tracks—Track 1 (4-week voice assistant builder: Vol.0 + Vol.1 Ch 1–3/6–8 + Vol.2 Ch 10–14 + Vol.3 Ch 17–22 + Vol.5 Ch 31), Track 2 (1–2 week fine-tuning, data & eval: Vol.0 + Vol.4 Ch 23–28 + Vol.5 Ch 29–34), Track 3 (2–4 week full-stack research: Vol.1–Vol.5 + Vol.8 HB-00..07), or the 14-day compact Omni-Mini hands-on route (`codes/omni_mini/`).",
       "target_href_zh": "00_overview.html#sec-3",
       "target_href_en": "00_overview.html#sec-3",
       "related_lab": "lab04",
@@ -2289,8 +2289,8 @@
       "stage": 6,
       "stage_zh": "阶段 6 · 前沿专题与值班排障",
       "stage_en": "Stage 6 · Frontiers & Production Triage",
-      "q_zh": "怎么在本地用一条命令跑全书 36 个代码核或查看音频实验？",
-      "q_en": "How do I run the book's 36 pure-NumPy cores and audio demos from one CLI command?",
+      "q_zh": "怎么在本地用一条命令跑全书 40 套纯 NumPy 核或查看音频实验？",
+      "q_en": "How do I run the book's 40 pure-NumPy v3 kernels and audio demos from one CLI command?",
       "aliases_zh": [
         "omni_lab.py 怎么用",
         "怎么跑某一章的实验代码",
@@ -2301,8 +2301,8 @@
         "run chapter exercises locally",
         "list all tutorial audio demos"
       ],
-      "answer_1line_zh": "激活虚拟环境后在仓库根目录用 `.venv/bin/python scripts/omni_lab.py` 统一调度：`doctor` 环境自检、`list` 查章节与音频清单、`toy 01..12` 跑微玩具、`run ch04` 或 `run E22-09 --trace` 跑数学核、`check` 校验学生填空、`workshop smoke` 跑通 4 营零 GPU 实战营冒烟测试。",
-      "answer_1line_en": "From the repo root, use `.venv/bin/python scripts/omni_lab.py`: run `omni_lab.py doctor` for environment checks, `list` to browse chapters and WAV demos, `toy 01..12` for micro-toys, `run ch04` or `run E22-09 --trace` for chapter cores, `check` for student stubs, and `workshop smoke` to verify all 4 zero-GPU workshops.",
+      "answer_1line_zh": "激活虚拟环境后在仓库根目录用 `.venv/bin/python scripts/omni_lab.py` 统一调度：`doctor` 环境自检、`list` 查九卷 44 篇与音频清单、`labs` 查 14 活跃交互工具 + 4 重定向壳、`toy 01..18` 跑 18 套微玩具、`run ch06` 或 `run E01-01` / `run E06-02` / `run E25-01` 跑 40 套 v3 纯 NumPy 核与 420 道练习、`check` 校验学生填空、`workshop smoke` 跑通 5 座零 GPU 实战营（28 项冒烟测试）。",
+      "answer_1line_en": "From the repo root, use `.venv/bin/python scripts/omni_lab.py`: run `doctor` for environment checks, `list` to browse all 9 volumes (44 chapters) and audio demos, `labs` for the 14 active interactive tools (+ 4 redirect shells), `toy 01..18` for all 18 micro-toys, `run ch06` or `run E01-01` / `run E06-02` / `run E25-01` for the 40 pure-NumPy v3 kernels and 420 exercises, `check` for student stubs, and `workshop smoke` to verify all 5 zero-GPU workshops (28 smoke tests).",
       "target_href_zh": "39_appendix-triage-and-review.html#sec-39-1",
       "target_href_en": "39_appendix-triage-and-review.html#sec-39-1",
       "related_lab": "lab01",

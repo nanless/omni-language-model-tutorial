@@ -392,6 +392,19 @@ def build_site_tracks_payload(manifest: dict, *, english: bool = False) -> dict[
     return raw_tracks
 
 
+def _v3_chapter_track_tags_map(manifest: dict) -> dict[str, str]:
+    """Derive space-separated sidebar data-tracks tokens per chapter HTML from v3 tracks payload."""
+    tracks_payload = build_site_tracks_payload(manifest, english=False)
+    by_html: dict[str, list[str]] = {}
+    for track_id, spec in tracks_payload.items():
+        for html_name in (spec.get("chapters") or []):
+            key = str(html_name)
+            tags = by_html.setdefault(key, [])
+            if track_id not in tags:
+                tags.append(track_id)
+    return {html_name: " ".join(tags) for html_name, tags in by_html.items()}
+
+
 def write_site_runtime_data_js(
     assets_dir: Path,
     manifest: dict,
@@ -2258,6 +2271,7 @@ def render_sidebar(
     ]
 
     if v3_mode:
+        v3_track_tags = _v3_chapter_track_tags_map(manifest)
         vol_keys = active_volume_keys(manifest)
         pdf_vols = active_architecture(manifest).get("pdf_volumes") or {}
         for vol_key in vol_keys:
@@ -2311,7 +2325,7 @@ def render_sidebar(
             parts_html.append('<ul class="nav-list">')
             for ch in vol_chapters:
                 ch_html = chapter_site_html(ch)
-                tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+                tracks = v3_track_tags.get(ch_html, "full_research")
                 if ch.get("authored"):
                     active = (not in_research) and (ch_html == current_html)
                     cls = ' class="active"' if active else ""
@@ -4960,7 +4974,7 @@ body.course-page .footer-meta {
 }
 """
 
-V2_SHELL_ENHANCER_JS = r"""/* 2.0 Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
+V2_SHELL_ENHANCER_JS = r"""/* Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
 (function () {
   "use strict";
   var PROGRESS_KEY = "omni_progress_v1";
@@ -5039,8 +5053,29 @@ V2_SHELL_ENHANCER_JS = r"""/* 2.0 Sidebar Track Filter, Progress Tracking (omni_
       }
     }
 
+    var availableTrackIds = pills.map(function (b) {
+      return b.getAttribute("data-sidebar-track") || "";
+    });
+    var TRACK_ALIAS_MAP = {
+      weekend: "tech_lead",
+      agent: "llm_builder",
+      research: "full_research",
+      tech_lead: "weekend",
+      llm_builder: "agent",
+      full_research: "research"
+    };
+
+    function normalizeSidebarTrack(rawId) {
+      if (!rawId || rawId === "all") return "all";
+      if (availableTrackIds.indexOf(rawId) !== -1) return rawId;
+      var mapped = TRACK_ALIAS_MAP[rawId];
+      if (mapped && availableTrackIds.indexOf(mapped) !== -1) return mapped;
+      return "all";
+    }
+
     var saved = readProgress();
-    var initialTrack = (saved.track && /^(?:weekend|agent|research)$/.test(saved.track)) ? saved.track : "all";
+    var rawTrack = (saved.track && /^(?:zero_ramp|llm_builder|tech_lead|full_research|weekend|agent|research)$/.test(saved.track)) ? saved.track : "all";
+    var initialTrack = normalizeSidebarTrack(rawTrack);
     applySidebarTrack(initialTrack);
 
     pills.forEach(function (btn) {
@@ -5897,7 +5932,7 @@ def load_audio_v2_manifest(*, root: Path = ROOT) -> dict:
 
 
 def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> str:
-    """Build the dedicated site/labs.html hub: browser labs/sims + 14 micro-toys + Audio Pack v2 gallery."""
+    """Build the dedicated site/labs.html hub: browser labs/sims + micro-toys + Audio Pack v2 gallery."""
     cutoff = edition_cutoff_date(manifest)
     sidebar = render_sidebar(manifest, "labs.html", [], in_research=False)
     topbar = render_topbar(
@@ -6136,7 +6171,7 @@ def render_architectures_page(manifest: dict, digest: str, bundles: dict[str, di
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{total_exhibits} 件</strong><span>系统架构与全景图谱展品</span></div>
       <div class="wb-kpi"><strong>{svg_arch_count} 张</strong><span>原生可缩放系统架构 SVG</span></div>
-      <div class="wb-kpi"><strong>{total_cats} 大赛道</strong><span>覆盖全书 Vol.1 &amp; Vol.2 主线</span></div>
+      <div class="wb-kpi"><strong>{total_cats} 大赛道</strong><span>覆盖全书 Vol.0–Vol.8 九卷主线</span></div>
       <div class="wb-kpi"><strong>5 槽位对比</strong><span>双系统并排拆解与章节直达</span></div>
     </div>
   </section>

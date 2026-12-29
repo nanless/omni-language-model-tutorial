@@ -57,6 +57,7 @@ from scripts.build_site import (
     _render_retired_lab_redirects_section,
     _resolve_page_depth,
     _resolve_page_prefix,
+    _v3_chapter_track_tags_map,
     anchor_numbered_equations,
     assign_heading_ids,
     chapter_site_html,
@@ -68,6 +69,7 @@ from scripts.build_site import (
     link_equation_references,
     link_figure_references,
     load_audio_v2_manifest,
+    load_counts_ssot,
     load_course_home,
     load_micro_toys_metadata,
     load_redirect_spec,
@@ -548,6 +550,7 @@ def render_sidebar_en(
     ]
 
     if v3_mode:
+        v3_track_tags = _v3_chapter_track_tags_map(manifest)
         vol_keys = active_volume_keys(manifest)
         pdf_vols = active_architecture(manifest).get("pdf_volumes") or {}
         for vol_key in vol_keys:
@@ -561,7 +564,17 @@ def render_sidebar_en(
             vol_chapters = [chapters_by_id[cid] for cid in (vol_spec.get("chapters") or []) if cid in chapters_by_id]
             vol_hbs = [handbooks_by_id[hid] for hid in (vol_spec.get("research_handbooks") or []) if hid in handbooks_by_id]
             has_ex_books = bool(vol_spec.get("include_exercise_books")) and bool(ex_docs_en)
-            item_count = len(vol_chapters) + len(vol_hbs) + (len(ex_docs_en) if has_ex_books else 0)
+            has_standalone_capstones = (
+                bool(vol_spec.get("include_capstones"))
+                and "capstones.html" not in ex_by_html
+                and (ROOT / "exercises_en" / "capstones.md").is_file()
+            )
+            item_count = (
+                len(vol_chapters)
+                + len(vol_hbs)
+                + (len(ex_docs_en) if has_ex_books else 0)
+                + (1 if has_standalone_capstones else 0)
+            )
             if item_count == 0:
                 continue
 
@@ -577,6 +590,8 @@ def render_sidebar_en(
                         break
             if not is_group_open and has_ex_books and active_ex is not None:
                 is_group_open = True
+            if not is_group_open and has_standalone_capstones and (not in_research) and current_html == "capstones.html":
+                is_group_open = True
 
             open_attr = " open" if is_group_open else ""
             parts_html.append(f'<details class="nav-group" data-group="{escape(vol_slug)}" data-vol="{escape(vol_slug)}"{open_attr}>')
@@ -589,7 +604,7 @@ def render_sidebar_en(
             parts_html.append('<ul class="nav-list">')
             for ch in vol_chapters:
                 ch_html = chapter_site_html(ch)
-                tracks = CHAPTER_TRACK_TAGS.get(ch["id"], "research")
+                tracks = v3_track_tags.get(ch_html, "full_research")
                 title = _strip_cjk(ch.get("title_en") or ch["title_zh"])
                 if ch.get("authored"):
                     active = (not in_research) and (ch_html == current_html)
@@ -636,6 +651,13 @@ def render_sidebar_en(
                         f'<li data-ch-id="{escape(ex["id"])}" data-ch-html="{escape(ex["html"])}" data-vol="{escape(vol_slug)}">'
                         f'<a href="{prefix}{escape(ex["html"])}"{cls}>{escape(short_lbl)}</a></li>'
                     )
+            if has_standalone_capstones:
+                cap_active = (not in_research) and (current_html == "capstones.html")
+                cap_cls = ' class="active"' if cap_active else ""
+                parts_html.append(
+                    f'<li data-ch-id="capstones" data-ch-html="capstones.html" data-vol="{escape(vol_slug)}">'
+                    f'<a href="{prefix}capstones.html"{cap_cls}>System Design Capstones (CAP-01–CAP-16)</a></li>'
+                )
             parts_html.append("</ul></details>")
     else:
         for group_id, _label_zh, label_en, ch_ids in SIDEBAR_GROUPS:
@@ -3648,8 +3670,9 @@ def _infer_sim_topic(chapters_label: str) -> str:
 
 
 def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str, Any]]) -> str:
-    """Build the strictly-English site_en/labs.html hub (17 tools + 14 micro-toys + Audio Pack v2)."""
+    """Build the strictly-English site_en/labs.html hub (browser tools + micro-toys + Audio Pack v2)."""
     cutoff = edition_cutoff_date(manifest)
+    svg_pairs = int(((load_counts_ssot(root=ROOT) or {}).get("figures") or {}).get("bilingual_svg_pairs") or 145)
     sidebar = render_sidebar_en(manifest, "labs.html", [], in_research=False)
     topbar = render_topbar_en(
         manifest,
@@ -3843,9 +3866,9 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
       <span class="gl-badge gl-badge--ok">12 Tracks · 5-Slot Side-by-Side Compare</span>
     </div>
     <h2 style="margin:.15rem 0 .25rem;font-size:1.08rem;">Explore the Interactive System Architecture Atlas ({arch_count} Exhibits)</h2>
-    <p>Inspect full-size architecture SVGs and concept maps across Vol. 1 and Vol. 2, filter by track or model family, and compare any two systems across Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary.</p>
+    <p>Inspect full-size architecture SVGs and concept maps across Vol.0–Vol.8, filter by track or model family, and compare any two systems across Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary.</p>
     <div class="lab-hub-foot">
-      <span>Synced with chapters, 92+92 bilingual SVGs, and GPU handbooks</span>
+      <span>Synced with chapters, {svg_pairs}+{svg_pairs} bilingual SVGs, and GPU handbooks</span>
       <a class="lab-open-btn" href="architectures.html">Open Architecture Atlas ({arch_count} Exhibits) →</a>
     </div>
   </aside>
@@ -3928,12 +3951,12 @@ def render_architectures_page_en(manifest: dict, digest: str, bundles: dict[str,
       <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
     </div>
     <h1 id="arch-page-title">System Architecture Atlas &amp; Side-by-Side Comparator</h1>
-    <p>Browse all {exhibit_count} full-system architecture diagrams and concept maps across {category_count} technical tracks in Vol. 1 and Vol. 2. Filter by volume, track, or model family, open full-size diagrams in the accessible zoom/pan lightbox, and pin any two exhibits to compare Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary side-by-side.</p>
+    <p>Browse all {exhibit_count} full-system architecture diagrams and concept maps spanning {category_count} technical tracks across Vol.0–Vol.8. Filter by volume, track, or model family, open full-size diagrams in the accessible zoom/pan lightbox, and pin any two exhibits to compare Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary side-by-side.</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{exhibit_count} Exhibits</strong><span>{svg_count} Arch SVGs + {png_count} Concept Maps</span></div>
       <div class="wb-kpi"><strong>{category_count} Tracks</strong><span>Front-Ends to Serving &amp; Frontiers</span></div>
       <div class="wb-kpi"><strong>5 Slots</strong><span>Dual-System Side-by-Side Diff</span></div>
-      <div class="wb-kpi"><strong>Vol.1 &amp; Vol.2</strong><span>Deep-Linked to Chapters &amp; Handbooks</span></div>
+      <div class="wb-kpi"><strong>Vol.0–Vol.8</strong><span>Deep-Linked to Chapters &amp; Handbooks</span></div>
     </div>
   </section>
 

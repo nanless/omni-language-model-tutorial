@@ -6,7 +6,8 @@ description: >-
   (codes/kernels/exercises/vol1..6_v3_exercises.py, 164 new exercises), 23
   backward-compatible cli_runner.py suites (58 core/*.py modules),
   schema/exercise_registry_v3.json (420 active plus 82 archived specs, 48
-  student tasks), 38+38 standalone pure-solution workbooks (ex01..ex38, 420 CLI
+  mapped student tasks: 46 active + 2 archived E00-08, E20-10), 38+38
+  standalone pure-solution workbooks (ex01..ex38, 420 CLI
   exercises) and 16+16 capstones (exercises/capstones.md), 6-station
   codes/omni_mini/, 10 codes/recipes/, 18 micro-toys (codes/toys/toy01..18), 5
   workshops (28 smoke tests), scripts/omni_lab.py 8 subcommands, and
@@ -20,7 +21,7 @@ description: >-
 
 Ground truth (`schema/counts_ssot.json` + `schema/exercise_registry_v3.json`):
 - **Kernels & exercise packages**: **40** standalone pure-NumPy v3 teaching kernels (`codes/kernels/g01..g40*.py`) + **6** fast v3 exercise packages (`codes/kernels/exercises/vol{1,2,3,4,5,6}_v3_exercises.py`, **164** new exercises) + **23** zero-modification compatibility `cli_runner.py` suites (`codes/chapters/{ch00..ch19,appendix_a..c}/`, **58** `core/*.py` modules).
-- **Exercise registry & workbooks**: `schema/exercise_registry_v3.json` tracks **420** active textbook CLI exercises + **82** archived CLI extensions = **502** registered specs and **48** student fill-in tasks; **38 + 38** standalone pure-solution workbooks (`exercises/ex01..ex38*.md` & `exercises_en/ex01..ex38*.md`, exact **420** CLI exercises) + **16 + 16** standalone system-design capstones (`exercises/capstones.md` & `exercises_en/capstones.md`, `CAP-01..16` + 12 backward-compatible `legacy-cap-XX` anchors).
+- **Exercise registry & workbooks**: `schema/exercise_registry_v3.json` tracks **420** active textbook CLI exercises + **82** archived CLI extensions = **502** registered specs and **48** mapped student tasks (**46** active + **2** archived: `E00-08`, `E20-10`); **38 + 38** standalone pure-solution workbooks (`exercises/ex01..ex38*.md` & `exercises_en/ex01..ex38*.md`, exact **420** CLI exercises) + **16 + 16** standalone system-design capstones (`exercises/capstones.md` & `exercises_en/capstones.md`, `CAP-01..16` + 12 backward-compatible `legacy-cap-XX` anchors).
 - **Mini-systems, recipes, micro-toys & workshops**: **6-station** end-to-end mini-pipeline (`codes/omni_mini/s01_listen_clear.py`..`s06_eval_graduation_gate.py`), **10** runnable engineering scripts under `codes/recipes/` (`r01_whisper_lora_sft_a800.py`..`r08_codec_vocoder_hetero_quant.py`, `eval_bench.py`, `live_mic_100loc.py`), **18** `< 120`-line pure-NumPy micro-toys (`codes/toys/toy01..18*.py`), and **5** zero-GPU workshops (`workshops/01_voice_agent_duplex/`, `02_codec_eval_and_redlines/`, `03_omni_sft_data_and_lora/`, `04_streaming_edge_and_safety/`, `05_thinker_rl_and_safety/`, **28** smoke tests: `6+5+5+6+6`).
 - **Unified CLI & runtime**: `scripts/omni_lab.py` **8** top-level subcommands (`list / labs / run / audio / doctor / toy / check / workshop`), `codes/chapters/ch00/io_contracts.py`, and `pyproject.toml` requiring only `numpy>=1.26` (Python `>=3.10`) for the core learning runtime.
 
@@ -41,7 +42,7 @@ Every chapter and v3 exercise runner MUST satisfy all invariants:
 - **Zero-GPU & pure scientific stack**: use pure NumPy and the Python standard library only inside `.venv`, with fixed deterministic seeds so outputs are bit-reproducible across CPU platforms.
 - **Per-package runtime budget**: each runner MUST finish in **`<= 0.6 s`** on CPU so the full unittest suite, 5 workshops (**28** smoke tests: `6+5+5+6+6`), and portable CI remain fast offline.
 - **Anchor & registry parity**: every textbook `<a id="eNN-MM">` anchor across all **38 + 38** workbooks (`exercises/ex*.md` & `exercises_en/ex*.md`) and **16 + 16** capstones (`exercises{,_en}/capstones.md`, `CAP-01..16` + 12 `legacy-cap-XX`) MUST map cleanly through `schema/exercise_registry_v3.json` and `scripts/check_exercise_catalog.py`.
-- **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across all **48** mapped student tasks, `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
+- **Student fill-in workbench (`--mode {ref,student}`, `--check-student`, `--param KEY=VAL`)**: `codes/chapters/ch00/cli_runner.py` remains stdlib-only and defaults to `--mode ref`. Across all **48** mapped student tasks (**46** active + **2** archived: `E00-08`, `E20-10`), `--mode student --check-student` MUST exit `1` on incomplete/mismatching stubs with **zero oracle numeric leakage**, and `--param KEY=VAL` overrides must reject invalid keys or out-of-range values with exit code `2`.
 
 ## 2b. 18 Micro-Toys, 6-Station `omni_mini`, 10 `recipes/`, 5 Workshops & Workbooks
 
@@ -55,17 +56,17 @@ Every chapter and v3 exercise runner MUST satisfy all invariants:
   - `labs [--lang zh|en] [--json]` — list the 14 active browser tools and 4 fused redirect shells (`retired_lab_redirects`) with local preview URLs;
   - `run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]` — route chapter/exercise/triage IDs to the owning runner;
   - `audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]` — inspect, verify, or print bilingual guides for the 18 chapter audio suites;
-  - `doctor [--json]` — offline health check for Python/NumPy, manifest, real-audio masters, Audio Pack v2, and 18 micro-toys;
-  - `toy <list|all|01..18> [--in WAV] [--out DIR] [--student] [--lang zh|en] [--json]` — run or verify student mode across the 18 micro-toys;
-  - `check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]` — verify student fill-in stubs across the 48 mapped student tasks;
-  - `workshop [list|smoke|run <name>] [--json]` — list, smoke-test (5 workshops / 28 tests: `6+5+5+6+6`), or run a zero-GPU workshop.
+  - `doctor [--audio] [--json]` — offline health check for Python/NumPy, manifest, real-audio masters, Audio Pack v2, and 18 micro-toys;
+  - `toy <list|all|01..18> [--in WAV] [--out DIR] [--student] [--break [MODE]] [--verify] [--lang zh|en] [--json]` — run or verify student mode across the 18 micro-toys;
+  - `check [<E??-??|chXX|all>] [--progress] [--lang zh|en] [--json]` — verify student fill-in stubs across the 48 mapped student tasks (46 active + 2 archived: `E00-08`, `E20-10`; `omni_lab.py check --progress` counts progress against the **46** active tasks);
+  - `workshop [list|smoke|run <name>|journey [--run] [--station S01..S06] [--out DIR]] [--json]` — list, smoke-test (5 workshops / 28 tests: `6+5+5+6+6`), run a zero-GPU workshop, or run the 6-station `omni_mini` journey.
 
 ## 3. Non-Circular Independent Verification
 
 Never copy code output into expected test values or write self-comparing assertions:
 
 - **v3 independent numeric oracles (`scripts/exercise_numeric_checks_v3.py`)**: pins **926** hand-derived independent field checks across the 420 active textbook exercises (alongside compatibility coverage in `scripts/exercise_numeric_checks.py`). Derive every new expected value from closed-form math or independent reference formulas.
-- **v3 transfer & alternate-input controls (`scripts/exercise_transfer_checks_v3.py`)**: verifies **29** exercise groups / **108** alternate-input and changed-condition probes (alongside `scripts/exercise_transfer_checks.py`) so kernels cannot pass by hardcoding worked-example constants.
+- **v3 transfer & alternate-input controls (`scripts/exercise_transfer_checks_v3.py`)**: verifies **40** kernel probe groups / **155** alternate-input and changed-condition assertions (alongside `scripts/exercise_transfer_checks.py`) so kernels cannot pass by hardcoding worked-example constants.
 
 ## 4. Cross-Pipeline Blast Radius
 
@@ -89,9 +90,9 @@ Editing any `codes/chapters/**/core/*.py`, `codes/kernels/*.py`, or `codes/chapt
 .venv/bin/python scripts/review_exercises.py --transfer
 .venv/bin/python -m unittest tests/test_v3_exercises.py tests/test_exercise_numeric_checks.py tests/test_exercise_pedagogy_cli.py tests/test_toys_v2.py tests/test_cli_runner.py tests/test_student_stubs.py tests/test_phase4_regressions.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
 
-# 3. Full test & workshop suites
-.venv/bin/python -m unittest discover -s tests
-.venv/bin/python -m unittest discover -s workshops -v
+# 3. Full test (1,076 unit tests, separate from workshops/) & 5-workshop smoke suites (28 tests)
+.venv/bin/python -m unittest discover -s tests           # 1,076 unit tests (separate from workshops/ 28 smoke tests)
+.venv/bin/python -m unittest discover -s workshops -v   # 28 workshop smoke tests (6+5+5+6+6)
 
 # 4. Check downstream figure & audio generator_inputs digest integrity after any kernel edit
 .venv/bin/python scripts/portable_figure_report_checks.py

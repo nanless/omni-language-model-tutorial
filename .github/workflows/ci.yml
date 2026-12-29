@@ -2,9 +2,9 @@ name: CI Quality & Unit Tests
 
 on:
   push:
-    branches: [main, v2-refactor, v3-integration]
+    branches: [main]
   pull_request:
-    branches: [main, v2-refactor, v3-integration]
+    branches: [main]
   workflow_dispatch:
 
 permissions:

@@ -61,4 +61,4 @@
 - 实战营总览：[`workshops/README.md`](../README.md)
 - 手册 07 营 3 详解：[HB-07 · 营 3：双语音频清洗、防遗忘微型 SFT 与 Talker 回拼](../../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-03)
 - 关联工程手册：[HB-03 · 训练、微调与强化学习配方](../../codes/chapters/ch00/research/03_training_sft_and_rl_recipes.md)
-- 对应正文章节：[第 11 章 · 数据工程与多模态预训练](../../chapters/11_data-engineering-and-multimodal-pretraining.md)、[第 12 章 · 多模态指令微调与偏好对齐](../../chapters/12_multimodal-sft-and-preference.md)、[第 13 章 · 音频强化学习与推理对齐](../../chapters/13_audio-reinforcement-learning.md)
+- 对应正文章节：[第 23 章 · 双轨音频数据清洗流水线与全模态预训练](../../chapters/23_data-pipelines-omni-pretraining.md)、[第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化](../../chapters/24_multimodal-sft-offline-preference.md)、[第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器](../../chapters/25_audio-online-rl-optimizers.md)、[第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界](../../chapters/26_audio-online-rl-domains.md)

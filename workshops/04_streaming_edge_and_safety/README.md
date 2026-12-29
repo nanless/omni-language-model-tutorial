@@ -57,4 +57,4 @@
 - 实战营总览：[`workshops/README.md`](../README.md)
 - 手册 07 营 4 详解：[HB-07 · 营 4：流式压测、端侧回退、水印与急停安全门禁](../../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-04)
 - 关联工程手册：[HB-04 · 在线服务、端侧部署与语音 Agent](../../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)
-- 对应正文章节：[第 14 章 · 流式推理、在线服务与端侧部署](../../chapters/14_streaming-serving-edge.md)、[第 16 章 · 语音安全、音频水印与隐私保护](../../chapters/16_safety-watermarking-privacy.md)、[第 19 章 · 具身音视频、数字人与 GUI Agent](../../chapters/19_embodied-av-avatars-gui-agents.md)
+- 对应正文章节：[第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚](../../chapters/22_streaming-serving-quant-rollback.md)、[第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测](../../chapters/27_audio-llm-safety-guardrails.md)、[第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规](../../chapters/28_forgery-localization-watermarks.md)、[第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停](../../chapters/37_elective-spatial-arrays-avatars-embodied.md)

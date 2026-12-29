@@ -1,10 +1,10 @@
 /* ==========================================================================
-   omni-language-model-tutorial — Core Course Site Runtime v2.0
+   omni-language-model-tutorial — Core Course Site Runtime (v3.0)
    - Strict escHtml() / fmtRich() isolation (never swallows <BOS>/<0>/<1>)
    - Dark mode (omni_tutorial_theme) + 3-Tier Reading Depth (beginner/delta/full)
    - Offline Progress & Guided Tracks (localStorage.omni_progress_v1):
-     sprint (6), builder (12), research (25) + URL ?track= + Track-Aware Pager
-   - Dark Left Rail Accordion Sidebar (59 links -> 8-12 visible) + Badges
+     dynamically hydrated from window.OMNI_SITE_TRACKS + URL ?track= + Track-Aware Pager
+   - Collapsible 9-Volume Accordion Sidebar (Vol.0-Vol.8) + Completion Badges
    - 3px Reading Progress Bar + Section ScrollSpy + 80% Auto-Mastery
    - Zero-Dependency Fullscreen Zoomable Lightbox (Wheel + Pinch + Pan + Esc)
    - <OmniAcousticDeck> 2.0 Unified Acoustic Stethoscope:

@@ -3,6 +3,8 @@
 *.py text eol=lf
 *.md text eol=lf
 *.json text eol=lf
+*.jsonl text eol=lf
+*.cff text eol=lf
 *.html text eol=lf
 *.js text eol=lf
 *.mjs text eol=lf
@@ -22,7 +24,9 @@ SRE-LICENSE text eol=lf
 # Binary assets
 *.pdf binary
 *.png binary
+*.jpg binary
 *.wav binary
+*.ogg binary
 *.npz binary
 *.woff binary
 

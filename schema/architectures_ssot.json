@@ -3068,13 +3068,14 @@
       "volume": "Vol.8",
       "title_zh": "五座零 GPU 工程实战营（Workshop 1–5）端到端串联拓扑",
       "title_en": "Five Zero-GPU Engineering Workshops (WS 1-5) End-to-End Topology",
-      "summary_zh": "以 workshops/conftest.py 挂载的 16 kHz PCM16 真实 WAV 资产为统一入口，端到端串联营 1（双处理器全双工 + MCP）、营 2（声学探针 + MER + 四红线 CI）、营 3（Emilia 清洗 + 50% 回放 LoRA + resolve_and_stitch 三塔回拼）、营 4（流式 RTF 压测 + 水印抗洗白 + BT.1359 与急停护栏）与营 5（Thinker 打包隔离 + 六大 RLVR 优化器 + MGRD/DuplexPO + SARSteer 安全红队）。",
-      "summary_en": "Links shared 16 kHz PCM16 WAV assets from workshops/conftest.py end-to-end across Workshop 1 (dual-processor full-duplex + MCP), Workshop 2 (acoustic probes + MER + 4 redlines CI), Workshop 3 (Emilia cleaning + 50% replay LoRA + resolve_and_stitch 3-tower merge), Workshop 4 (streaming RTF stress + watermark survival + BT.1359 & E-stop guardrails), and Workshop 5 (Thinker varlen packing + six RLVR optimizers + MGRD/DuplexPO + SARSteer safety red-teaming).",
+      "summary_zh": "以 workshops/conftest.py 挂载的 16 kHz PCM16 真实 WAV 资产为统一入口，端到端串联营 1（双处理器全双工 + MCP）、营 2（声学探针 + MER + 四红线 CI）、营 3（Emilia 清洗 + 50% 回放 LoRA + resolve_and_stitch 三塔回拼）、营 4（流式 RTF 压测 + 水印抗洗白 + BT.1359 与急停护栏）与营 5（Thinker 打包隔离 + 六大 RLVR 优化器 + MGRD/DuplexPO + SARSteer 安全红队）。（注：图示底图为 Workshop 1–4 主干拓扑，Workshop 5 增量链路详见 HB-07 与 HB-03 架构图。）",
+      "summary_en": "Links shared 16 kHz PCM16 WAV assets from workshops/conftest.py end-to-end across Workshop 1 (dual-processor full-duplex + MCP), Workshop 2 (acoustic probes + MER + 4 redlines CI), Workshop 3 (Emilia cleaning + 50% replay LoRA + resolve_and_stitch 3-tower merge), Workshop 4 (streaming RTF stress + watermark survival + BT.1359 & E-stop guardrails), and Workshop 5 (Thinker varlen packing + six RLVR optimizers + MGRD/DuplexPO + SARSteer safety red-teaming). (Note: the diagram shows the Workshop 1-4 core topology; see HB-07 and HB-03 architecture figures for the Workshop 5 incremental pipeline.)",
       "systems": [
         "Workshop 1 (ws01)",
         "Workshop 2 (ws02)",
         "Workshop 3 (ws03)",
         "Workshop 4 (ws04)",
+        "Workshop 5 (ws05)",
         "BargeInFenceProcessor",
         "AssistantTurnAssembler",
         "resolve_and_stitch"
@@ -3102,7 +3103,9 @@
         "四红线CI",
         "50%回放LoRA",
         "resolve_and_stitch",
-        "BT.1359急停"
+        "BT.1359急停",
+        "Thinker RLVR",
+        "SARSteer"
       ],
       "tags_en": [
         "capstone-workshops",
@@ -3111,7 +3114,9 @@
         "four-redlines-ci",
         "replay-lora",
         "resolve-and-stitch",
-        "bt1359-estop"
+        "bt1359-estop",
+        "thinker-rlvr",
+        "sarsteer"
       ]
     },
     {

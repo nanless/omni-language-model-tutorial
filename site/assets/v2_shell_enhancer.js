@@ -1,4 +1,4 @@
-/* 2.0 Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
+/* Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
 (function () {
   "use strict";
   var PROGRESS_KEY = "omni_progress_v1";
@@ -77,8 +77,29 @@
       }
     }
 
+    var availableTrackIds = pills.map(function (b) {
+      return b.getAttribute("data-sidebar-track") || "";
+    });
+    var TRACK_ALIAS_MAP = {
+      weekend: "tech_lead",
+      agent: "llm_builder",
+      research: "full_research",
+      tech_lead: "weekend",
+      llm_builder: "agent",
+      full_research: "research"
+    };
+
+    function normalizeSidebarTrack(rawId) {
+      if (!rawId || rawId === "all") return "all";
+      if (availableTrackIds.indexOf(rawId) !== -1) return rawId;
+      var mapped = TRACK_ALIAS_MAP[rawId];
+      if (mapped && availableTrackIds.indexOf(mapped) !== -1) return mapped;
+      return "all";
+    }
+
     var saved = readProgress();
-    var initialTrack = (saved.track && /^(?:weekend|agent|research)$/.test(saved.track)) ? saved.track : "all";
+    var rawTrack = (saved.track && /^(?:zero_ramp|llm_builder|tech_lead|full_research|weekend|agent|research)$/.test(saved.track)) ? saved.track : "all";
+    var initialTrack = normalizeSidebarTrack(rawTrack);
     applySidebarTrack(initialTrack);
 
     pills.forEach(function (btn) {

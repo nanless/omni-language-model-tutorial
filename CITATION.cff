@@ -6,7 +6,7 @@ authors:
   - alias: nanless
 repository-code: "https://github.com/nanless/omni-language-model-tutorial"
 url: "https://nanless.github.io/omni-language-model-tutorial/"
-version: "2.0.0"
+version: "3.0.0"
 date-released: "2026-12-25"
 license: [MIT, CC-BY-NC-SA-4.0]
 keywords:

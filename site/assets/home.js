@@ -277,6 +277,8 @@
           "course-home",
           "course-tracks",
           "course-play",
+          "course-workbenches",
+          "course-workshops",
           "course-roadmap",
           "course-pdfs",
         ]);

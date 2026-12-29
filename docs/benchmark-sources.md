@@ -4,6 +4,8 @@
 
 [2026-12-25 版快照](../reports/snapshots/2026-12.json)保留各来源原始测量值，[独立摘录](../reports/benchmark_sources.json)按版本、子表、模型、原表行名和列名给出复核依据。读者引用数字时先看 `review`、`reviewed_metric`、`reviewed_value` 和 `locator`。快照的 `metric` 与 `value` 用于追溯旧记录。两套值保留在同一行，原始路径仍能定位。
 
+> **v3.0 语料与基准权威源分工**：现行全书语料与基准完整注册表已升级为 [`schema/datasets_benchmarks_ssot.json`](../schema/datasets_benchmarks_ssot.json)（**144 项有效语料 + 125 项有效基准 + `B46` 撤稿墓碑 = 269 项有效条目**，正文对应 **Vol.5 第 29～34 章**与 `HB-06`），由 Guard `N-02`（`scripts/sync_counts_ssot.py --check`）强制守卫；下方 [`reports/catalog_readings.tsv`](../reports/catalog_readings.tsv) 为早期 `88 语料 + 88 基准` 逐行核读历史基线，二者分工互补、不得混算总数。
+
 在仓库根目录运行以下命令。命令仅读取本地资料，导出时请选择新的文件名。
 
 ```bash
@@ -14,7 +16,7 @@
 
 ## 查阅语料和基准登记
 
-用 `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` 查阅语料规模，换成 `B46` 可查投稿状态。[登记表](../reports/catalog_readings.tsv)列出 88 个数据集和 88 项基准的中英文位置、来源以及实际核查的内容。每条记录只支持 `finding` 列所述范围。核对一种语言的时数无法确认整行许可、测试集交叠或实际下载情况。双语行或登记内容变更时，重新阅读所引材料后再更新摘要。
+用 `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` 查阅历史核读基线中的语料规模，换成 `B46` 可查投稿与撤稿状态。历史核读[登记表](../reports/catalog_readings.tsv)保留早期 88 个数据集（`D01–D88`）和 88 项基准（`B01–B88`）的中英文位置、来源与实际核查范围；查阅现行 v3.0 全量 **269 项有效语料与基准（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）**请直接检索 [`schema/datasets_benchmarks_ssot.json`](../schema/datasets_benchmarks_ssot.json) 与正文第 29～34 章（`Ch29–34`）。每条记录只支持 `finding` 列所述范围。核对一种语言的时数无法确认整行许可、测试集交叠或实际下载情况。双语行或登记内容变更时，重新阅读所引材料后再更新摘要。
 
 ## 合并两轮核查
 
@@ -60,7 +62,7 @@
 
 ## English
 
-Use `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` or replace the identifier with `B46`. The [catalog readings](../reports/catalog_readings.tsv) connect 88 datasets and 88 benchmarks with both handbook locations and a primary source. Each check covers the recorded finding only. Confirm license conditions and evaluation protocols separately.
+Use `.venv/bin/python scripts/review_benchmark_cells.py --catalog D11` or replace the identifier with `B46`. Keep the historical [catalog readings](../reports/catalog_readings.tsv) (88 datasets `D01–D88` and 88 benchmarks `B01–B88` with primary-source findings) clearly distinct from the active v3.0 single source of truth [`schema/datasets_benchmarks_ssot.json`](../schema/datasets_benchmarks_ssot.json) (**144 active corpora + 125 active benchmarks + `B46` retracted tombstone = 269 active entries**, covered in Vol.5 `Ch29–34` and `HB-06`). Each check covers the recorded finding only. Confirm license conditions and evaluation protocols separately.
 
 Run the commands above to audit the frozen snapshot, export the queue, or inspect a JSON pointer. The original eight TSV columns preserve the snapshot value and its location. Read `reviewed_metric`, `reviewed_value`, `checked_on` and `note` alongside the source URL and locator.
 

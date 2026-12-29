@@ -14,11 +14,11 @@ body:
     attributes:
       label: 影响模块 / Affected Component
       options:
-        - 零 GPU 教学代码核与练习（codes/chapters/）
+        - 零 GPU 教学代码核、微玩具与实战营（codes/kernels/、codes/toys/、codes/chapters/、workshops/）
         - 构建、制图与校验脚本（scripts/）
         - 离线静态课程站（site/ 或 site_en/）
         - 交互浏览器实验室与微模拟器（assets/readme/lab/）
-        - 合订本 PDF（dist/omni-lm-tutorial*.pdf）
+        - 九卷离线 PDF/UA-1（GitHub Releases / dist/PDF_MANIFEST.json）
         - 音频资产与试听清单（assets/audio/ 或 ch*/audio/）
         - CI 或打包工作流（.github/workflows/）
     validations:
@@ -27,7 +27,7 @@ body:
     id: location
     attributes:
       label: 文件路径、题号或页面地址 / File Path, Exercise ID, or Page URL
-      placeholder: "例如：scripts/serve_site.py / E06-01 / site/03_neural-codecs-tokenizers.html"
+      placeholder: "例如：scripts/serve_site.py / E17-01 / site/17_pluggable-speech-output-codecs.html"
     validations:
       required: true
   - type: textarea
@@ -36,7 +36,7 @@ body:
       label: 复现命令与步骤 / Reproduction Command & Steps
       description: 请给出在仓库根目录执行的完整命令或浏览器操作步骤。
       placeholder: |
-        .venv/bin/python scripts/omni_lab.py run E06-01
+        .venv/bin/python scripts/omni_lab.py run E17-01
     validations:
       required: true
   - type: textarea

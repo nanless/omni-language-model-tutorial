@@ -2,9 +2,9 @@
 
 # 双声道静音回放与分层验证
 
-[English](#english) · [回到课程站导读](../chapters/00_overview.md) · [第 9 章素材（底层兼容目录 `ch11`）](../codes/chapters/ch11/audio/MANIFEST.json) · [运行记录](../reports/replay_duplex.json) · [回放脚本](../scripts/replay_duplex.py)
+[English](#english) · [回到课程站导读](../chapters/00_overview.md) · [正文第 18～19 章素材（底层兼容目录 `ch11`）](../codes/chapters/ch11/audio/MANIFEST.json) · [运行记录](../reports/replay_duplex.json) · [回放脚本](../scripts/replay_duplex.py)
 
-把系统声道静音 200 ms，用户声道会被误切吗？取正文第 9 章（底层兼容目录 `ch11`）第 5 段基于真实母源加工的双声道回馈词对照作正对照，在音频的 1.30～1.50 s 内，右声道有 3,200 个非零采样点。第 6 段在同一窗口已经静音。正确的调度会改变第 5 段右声道，同时保留两段左声道和第 6 段的全部样本。
+把系统声道静音 200 ms，用户声道会被误切吗？取正文第 18～19 章（底层兼容目录 `ch11`）第 5 段基于真实母源加工的双声道回馈词对照作正对照，在音频的 1.30～1.50 s 内，右声道有 3,200 个非零采样点。第 6 段在同一窗口已经静音。正确的调度会改变第 5 段右声道，同时保留两段左声道和第 6 段的全部样本。
 
 ## 复跑
 
@@ -19,7 +19,7 @@
 .venv/bin/python -m unittest tests.test_replay_duplex
 ~~~
 
-脚本先核对清单和每条记录的采样率、声道数及用户与系统的左右顺序，再核对每个文件的 44 字节标准 PCM 头、位宽、帧数、时长与字节数。仅接受第 9 章（底层兼容目录 `ch11`）生成器的这一组格式。存档日期须精确到秒，采用 UTC 的 `YYYY-MM-DDTHH:MM:SS+00:00` 格式。
+脚本先核对清单和每条记录的采样率、声道数及用户与系统的左右顺序，再核对每个文件的 44 字节标准 PCM 头、位宽、帧数、时长与字节数。仅接受正文第 18～19 章（底层兼容目录 `ch11`）生成器的这一组格式。存档日期须精确到秒，采用 UTC 的 `YYYY-MM-DDTHH:MM:SS+00:00` 格式。
 
 使用独立临时配置，页面离线。两路只接入内存中的 `OfflineAudioContext`，不请求麦克风、不接系统输出。解码前用一段覆盖全部 65,536 个有符号 PCM16 码值的内存 WAV 标定浮点到整数的回转。负数乘 32,768，非负数在 32,767 与 32,768 中选唯一可逐码还原的比例，无法唯一判定时停止。该转换对所有试次固定，未按音频峰值调整增益。
 
@@ -52,7 +52,7 @@
 
 [简体中文](#top) · [Course Home](../chapters_en/00_overview.md)
 
-Use the commands above to compute the reference, check the saved record or perform a fresh run. Only `--browser` launches Chrome or Chromium and needs Node.js 22+. A new temporary profile renders the ten real-source-derived stereo contrast files from Chapter 9 (legacy physical package `codes/chapters/ch11/audio/`) in an offline page. The graph connects only to an in-memory destination. The probe calibrates the decoder with all 65,536 PCM16 codes before warming both paths once with the first clip.
+Use the commands above to compute the reference, check the saved record or perform a fresh run. Only `--browser` launches Chrome or Chromium and needs Node.js 22+. A new temporary profile renders the ten real-source-derived stereo contrast files from Chapters 18–19 (legacy physical package `codes/chapters/ch11/audio/`) in an offline page. The graph connects only to an in-memory destination. The probe calibrates the decoder with all 65,536 PCM16 codes before warming both paths once with the first clip.
 
 Both paths add 320 silent frames at 16 kHz. The second path also mutes the right channel for source frames `[20800, 24000)`. The browser schedules this at output frames `[21120, 24320)`. The software run matched all 20 interleaved PCM16LE digests. Clip 5 changes by 3,200 system samples. Clip 6 is already silent in the window. The imposed delay is a scheduling input. It supplies no hardware latency or real-time performance measurement.
 

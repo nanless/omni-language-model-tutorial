@@ -57,7 +57,7 @@ Mandatory contracts when authoring audio:
 - **9 physical acoustic probes (`scripts/audit_audio_v2.py`)**: independently re-computes PCM physics alongside manifest schema (14 required fields), SHA-256, loudness/fade, and license whitelist across `hero_cafe_snr`, `sarcasm_zh`, `sarcasm_en`, `emo_same_text`, `duplex_stereo`, `broadcast_sibilant_hf_4_8khz`, `estop_urgent`, `rhythm_120bpm`, and `av_sync_desync`.
 - **120 real-world benchmark Opus clips (`assets/audio/real_bench/MANIFEST_REAL.json`, Guard N-05)**:
   - Stores **120** real-world benchmark Opus clips across **20** shared-gain comparison groups with 12 required provenance/license fields per clip and companion envelope peaks at `assets/audio/real_bench/audio_peaks_opus.json`.
-  - Audited by `scripts/audit_audio_real_bench.py` (verifies manifest schema, clip existence/SHA-256, shared group `export_gain`, `audio_peaks_opus.json` parity, and strict isolation from `assets/audio/v2/MANIFEST_V2.json`).
+  - Audited by `scripts/audit_audio_real_bench.py` (verifies manifest schema, clip existence/SHA-256, shared group `export_gain`, `audio_peaks_opus.json` parity, strict isolation from `assets/audio/v2/MANIFEST_V2.json`, and Gate (6) forward zero-orphan coverage requiring all **120/120** Opus clips to be referenced by chapter prose or browser tools: `coverage=120/120, 0 orphans`).
 - Never re-license third-party audio or strip provenance fields from `MANIFEST.json`, `MANIFEST_V2.json`, or `MANIFEST_REAL.json`.
   ```bash
   .venv/bin/python scripts/apply_real_voice_fade.py --check

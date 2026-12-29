@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from html import escape
+import json
 from pathlib import Path
 import re
 import sys
@@ -47,6 +48,28 @@ ELECTIVE_HTML_RE = re.compile(r"elective_[A-Za-z0-9._-]+\.html" + _ROUTE_SUFFIX)
 STANDALONE_HTML_RE = re.compile(
     r"(?:glossary|ecosystem|labs|architectures|capstones)\.html" + _ROUTE_SUFFIX
 )
+
+
+def _inline_pdf_manifest_script() -> str:
+    """Inline dist/PDF_MANIFEST.json as window.OMNI_PDF_MANIFEST for portable 9-volume PDF cards."""
+    manifest_path = ROOT / "dist" / "PDF_MANIFEST.json"
+    if not manifest_path.is_file():
+        return ""
+    try:
+        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    if not isinstance(payload, dict) or not isinstance(payload.get("volumes"), list):
+        return ""
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    escaped = (
+        raw.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    return f"<script>window.OMNI_PDF_MANIFEST={escaped};</script>\n"
 
 
 def validate_fragment_links(template: str) -> None:
@@ -190,6 +213,7 @@ def portable(template: str, css: str, script: str) -> str:
         "document.documentElement.dataset.theme=t;"
         "}catch(e){}})();</script>"
     )
+    pdf_manifest_script = _inline_pdf_manifest_script()
     return f"""<!doctype html>
 <html lang="zh-CN" data-lang="zh">
 <head>
@@ -208,7 +232,7 @@ def portable(template: str, css: str, script: str) -> str:
 <body>
 <a class="skip-link" tabindex="0" href="#course-title">跳到课程正文</a>
 {body}
-<script>{script}</script>
+{pdf_manifest_script}<script>{script}</script>
 </body>
 </html>
 """

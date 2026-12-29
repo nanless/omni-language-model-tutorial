@@ -6,7 +6,7 @@
 
 ## 季更看板文档目录（`2026-12-25` 快照）
 
-本目录当前提供三篇独立中文季更长文，所有商业报价、生命周期时间线、定量矩阵与四层许可统计均单源锚定 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)，不包含虚构估算，估算参数均显式标注 `[参数估算]`：
+本目录当前提供三篇独立双语季更长文（连同本入口页共 4 + 4 篇），所有商业报价、生命周期时间线、定量矩阵与四层许可统计均单源锚定 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json)，不包含虚构估算，估算参数均显式标注 `[参数估算]`：
 
 | 季更文档 | 核心覆盖范围 | 典型阅读对象 | 更新节奏 |
 | --- | --- | --- | --- |

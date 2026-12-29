@@ -6,7 +6,7 @@ This directory houses the **Layer-4 live ecosystem and quarterly decision boards
 
 ## Quarterly Board Index (`2026-12-25` Snapshot)
 
-This directory provides three standalone bilingual quarterly boards. Every commercial list rate, lifecycle cutoff, quantitative matrix, and four-layer license tally is single-sourced from [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json), with parameterized models explicitly tagged `[Parameterized Estimate]`:
+This directory provides three standalone bilingual quarterly boards (4 + 4 documents including this index). Every commercial list rate, lifecycle cutoff, quantitative matrix, and four-layer license tally is single-sourced from [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json) and [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json), with parameterized models explicitly tagged `[Parameterized Estimate]`:
 
 | Quarterly Board | Core Coverage | Primary Audience | Refresh Cadence |
 | --- | --- | --- | --- |

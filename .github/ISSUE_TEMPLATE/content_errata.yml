@@ -13,11 +13,11 @@ body:
     attributes:
       label: 涉及语种与载体 / Edition & Surface
       options:
-        - 中文 Markdown（chapters/ 或 research/）
-        - 英文 Markdown（chapters_en/ 或 research_en/）
+        - 中文 Markdown（chapters/、exercises/、research/ 或 ecosystem/）
+        - 英文 Markdown（chapters_en/、exercises_en/、research_en/ 或 ecosystem/）
         - 中英双语同时存在出入
         - 编号插图或教学 SVG（figures/ 或 figures_en/）
-        - 合订本 PDF 排版或页码（dist/）
+        - 九卷离线 PDF/UA-1 排版或页码（GitHub Releases / dist/PDF_MANIFEST.json）
         - 配套文档与术语表（docs/ 或 README*.md）
     validations:
       required: true
@@ -25,7 +25,7 @@ body:
     id: locator
     attributes:
       label: 文档路径与定位（小节号 / 公式号 / 图号 / 题号） / File Path & Locator
-      placeholder: "例如：chapters/03_neural-codecs-tokenizers.md §3.3.4 / 式 (3-8) / fig12 / E03-04"
+      placeholder: "例如：chapters/17_pluggable-speech-output-codecs.md §17.2 / 式 (17-3) / fig12 / E17-01"
     validations:
       required: true
   - type: textarea

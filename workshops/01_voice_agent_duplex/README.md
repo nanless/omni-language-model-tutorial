@@ -58,4 +58,4 @@
 - 实战营总览：[`workshops/README.md`](../README.md)
 - 手册 07 营 1 详解：[HB-07 · 营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP](../../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#ws-01)
 - 关联工程手册：[HB-04 · 在线服务、端侧部署与语音 Agent](../../codes/chapters/ch00/research/04_serving_edge_and_voice_agents.md)
-- 对应正文章节：[第 9 章 · 全双工对话与打断机制](../../chapters/09_full-duplex-dialogue.md)、[第 10 章 · 实时语音 Agent 工程架构](../../chapters/10_voice-agent-engineering.md)
+- 对应正文章节：[第 18 章 · 全双工实时交互基础](../../chapters/18_full-duplex-16step-webrtc-svad.md)、[第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流](../../chapters/19_full-duplex-parallel-tdm-continuous.md)、[第 21 章 · 实时语音智能体架构、生产边界与系统选型](../../chapters/21_voice-agents-frameworks-edge-cases.md)

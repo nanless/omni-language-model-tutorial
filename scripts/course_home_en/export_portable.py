@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 from html import escape
+import json
 from pathlib import Path
 import re
 import sys
@@ -63,6 +64,53 @@ def assert_zero_cjk(name: str, text: str, *, allow_lang_switcher: bool = False) 
         )
 
 
+def _strip_cjk_value(val: object) -> object:
+    if isinstance(val, str):
+        return CJK_RE.sub("", val).strip()
+    if isinstance(val, list):
+        return [_strip_cjk_value(item) for item in val]
+    if isinstance(val, dict):
+        return {k: _strip_cjk_value(v) for k, v in val.items()}
+    return val
+
+
+def _inline_pdf_manifest_script() -> str:
+    """Inline sanitized (zero-CJK) dist/PDF_MANIFEST.json as window.OMNI_PDF_MANIFEST."""
+    manifest_path = ROOT / "dist" / "PDF_MANIFEST.json"
+    if not manifest_path.is_file():
+        return ""
+    try:
+        raw_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    if not isinstance(raw_payload, dict) or not isinstance(raw_payload.get("volumes"), list):
+        return ""
+    payload = dict(raw_payload)
+    sanitized_vols = []
+    for vol in payload.get("volumes") or []:
+        if not isinstance(vol, dict):
+            continue
+        vcopy = dict(vol)
+        if str(vcopy.get("lang") or "").lower() != "en":
+            slug = str(vcopy.get("slug") or vcopy.get("volume") or "volume").strip().upper()
+            fname = str(vcopy.get("file") or "PDF").strip()
+            vcopy["title"] = f"{slug} ({fname})"
+        else:
+            vcopy["title"] = _strip_cjk_value(str(vcopy.get("title") or ""))
+        sanitized_vols.append(_strip_cjk_value(vcopy))
+    payload = _strip_cjk_value(payload)  # type: ignore[assignment]
+    payload["volumes"] = sanitized_vols
+    raw = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    escaped = (
+        raw.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+    return f"<script>window.OMNI_PDF_MANIFEST={escaped};</script>\n"
+
+
 def validate_fragment_links(template: str) -> None:
     """Ensure every local href/src in scripts/course_home_en/index.html resolves from site_en/."""
     if AUTOPLAY_RE.search(template):
@@ -106,7 +154,7 @@ def portable(template: str, css: str, script: str) -> str:
         if path == "#main-content":
             path = PAGES + "site_en/00_overview.html"
         elif path == "#audio-assets":
-            path = PAGES + "site_en/00_overview.html#audio-assets"
+            path = PAGES + "site_en/labs.html#labs-audio-v2"
         elif path.startswith("#"):
             pass
         elif path == "../site/index.html":
@@ -210,6 +258,7 @@ def portable(template: str, css: str, script: str) -> str:
         "document.documentElement.dataset.theme=t;"
         "}catch(e){}})();</script>"
     )
+    pdf_manifest_script = _inline_pdf_manifest_script()
     rendered = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -228,7 +277,7 @@ def portable(template: str, css: str, script: str) -> str:
 <body>
 <a class="skip-link" tabindex="0" href="#course-title">Skip to course content</a>
 {body}
-<script>{script}</script>
+{pdf_manifest_script}<script>{script}</script>
 </body>
 </html>
 """

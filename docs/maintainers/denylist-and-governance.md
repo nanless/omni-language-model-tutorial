@@ -51,7 +51,10 @@
 ### 维护者 CI 巡检命令
 
 ```bash
-# 全仓 21 条禁用 arXiv 零泄漏 + 截止日期一致性检查
+# Guard N-01 主守卫：全仓 212 份文档 arXiv 白名单（898 项）+ 24 项黑名单（21 manifest + 3 R8）+ 6 项退役缩写校验
+.venv/bin/python scripts/verify_arxiv_ids.py --check
+
+# 全仓禁用 arXiv 零泄漏 + 截止日期一致性检查
 .venv/bin/python scripts/audit_fact_preservation.py --mode check
 
 # 中英文风、禁用编号与退役缩写硬门禁
@@ -140,4 +143,4 @@
 1. **Permanent CI denylist (21 arXiv IDs & 6 retired acronyms)**: The single source of truth lives in [`scripts/book_manifest.json`](../../scripts/book_manifest.json) (`denylisted_arxiv_ids` and `retired_acronyms`) and is mirrored exclusively inside the fenced JSON block in Section 1 above. `scripts/audit_fact_preservation.py`, `scripts/quality_check.py`, `scripts/quality_check_en.py`, and `scripts/style_lint.py` enforce zero occurrences outside fenced code blocks across all repository Markdown prose and tables.
 2. **High-confusion citation & specification disambiguation**: Sections 2 and 3 record canonical primary identifiers (for example, `arXiv:2111.09344` for The People's Speech, `arXiv:2606.24648` for ParaPairAudioBench, `arXiv:2007.10310` for CoVoST 2, `arXiv:2309.09510` for Dynamic-SUPERB v1, and `arXiv:2505.13404` for NVIDIA Granary) alongside book-wide single-source technical facts (`NeuCodec` 8-D FSQ, `Mimi` 25 Hz / 10.0 s window, `EnCodec` `(2, 4, 5, 8)` strides, `Gemma 4` native-audio model boundary, and `Qwen3-Omni` vs. `Qwen3.5-Omni` licensing).
 3. **18 verified canonical upstream migrations**: Section 4 tracks moved or renamed upstream repositories written into `codes/chapters/ch00/SOURCES.lock.json` (such as `mistral-common`, `fairseq2`, `VITA-MLLM/Freeze-Omni`, `NVIDIA/audio-flamingo`, `verl-project/verl`, `zai-org/GLM-4-Voice`, `ttsds/ttsds`, and `wavmark/wavmark`).
-4. **Routine maintainer checks**: Run `.venv/bin/python scripts/audit_fact_preservation.py --mode check`, `.venv/bin/python scripts/style_lint.py --strict`, and `.venv/bin/python scripts/style_lint.py --strict --en` before every release or citation batch edit.
+4. **Routine maintainer checks**: Run `.venv/bin/python scripts/verify_arxiv_ids.py --check` (Guard `N-01`: 212 scanned files / 898 allowlist entries / 24 denylisted arXiv IDs [21 manifest + 3 R8] + 6 retired acronyms), `.venv/bin/python scripts/audit_fact_preservation.py --mode check`, `.venv/bin/python scripts/style_lint.py --strict`, and `.venv/bin/python scripts/style_lint.py --strict --en` before every release or citation batch edit.

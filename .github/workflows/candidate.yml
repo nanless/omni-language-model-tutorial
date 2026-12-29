@@ -38,6 +38,11 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Check print-facing source parity and math preflight before printing (ZH)
         run: |
+          python scripts/verify_arxiv_ids.py --check
+          python scripts/sync_counts_ssot.py --check
+          python scripts/audit_arithmetic_consistency.py --strict
+          python scripts/audit_paper_figures.py --strict
+          python scripts/audit_audio_real_bench.py
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
@@ -100,6 +105,11 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Check print-facing source parity and math preflight before printing (EN)
         run: |
+          python scripts/verify_arxiv_ids.py --check
+          python scripts/sync_counts_ssot.py --check
+          python scripts/audit_arithmetic_consistency.py --strict
+          python scripts/audit_paper_figures.py --strict
+          python scripts/audit_audio_real_bench.py
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
