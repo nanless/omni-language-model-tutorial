@@ -673,7 +673,7 @@
     st.readingDepth = mode;
     if (persist) saveProgressState();
 
-    document.querySelectorAll("[data-reading-depth]").forEach(function (btn) {
+    document.querySelectorAll("button[data-reading-depth], .depth-pill[data-reading-depth]").forEach(function (btn) {
       var active = btn.getAttribute("data-reading-depth") === mode;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-checked", String(active));
@@ -2204,11 +2204,11 @@
     if (!ctx) return null;
     try {
       var src = ctx.createMediaElementSource(audioEl);
-      var gain = ctx.createGain();
-      gain.gain.value = 1;
-      src.connect(gain);
-      gain.connect(ctx.destination);
-      var entry = { ctx: ctx, src: src, gain: gain };
+      var gainNode = ctx.createGain();
+      gainNode.gain.value = 1;
+      src.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      var entry = { ctx: ctx, src: src, node: gainNode, gain: gainNode.gain };
       audioGainMap.set(audioEl, entry);
       return entry;
     } catch (_e) {
@@ -2475,10 +2475,12 @@
       if (wantPlay && intentSeq === awpPlayIntentSeq) {
         pauseAllAudioExcept(inst, false);
         var gn = ensureGainNodeForAudio(inst.audio);
-        if (gn) {
-          if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
-          gn.gain.cancelScheduledValues(gn.ctx.currentTime);
-          gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+        if (gn && gn.gain && typeof gn.gain.cancelScheduledValues === "function") {
+          try {
+            if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
+            gn.gain.cancelScheduledValues(gn.ctx.currentTime);
+            gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+          } catch (_e) {}
         } else {
           inst.audio.volume = 1;
         }
@@ -2561,7 +2563,7 @@
       var fromGn = ensureGainNodeForAudio(fromAudio);
       var toGn = ensureGainNodeForAudio(toAudio);
 
-      if (fromGn && toGn && fromGn.ctx === toGn.ctx) {
+      if (fromGn && toGn && fromGn.ctx === toGn.ctx && fromGn.gain && toGn.gain && typeof toGn.gain.linearRampToValueAtTime === "function") {
         var ctx = toGn.ctx;
         if (ctx.state === "suspended") ctx.resume().catch(function () {});
         var now = ctx.currentTime;
@@ -2575,8 +2577,10 @@
         if (p && typeof p.catch === "function") p.catch(function () {});
         setTimeout(function () {
           try { fromAudio.pause(); } catch (_e) {}
-          fromGn.gain.cancelScheduledValues(ctx.currentTime);
-          fromGn.gain.setValueAtTime(1.0, ctx.currentTime);
+          try {
+            fromGn.gain.cancelScheduledValues(ctx.currentTime);
+            fromGn.gain.setValueAtTime(1.0, ctx.currentTime);
+          } catch (_e) {}
           if (crossfadingAudio) {
             crossfadingAudio.delete(fromAudio);
             crossfadingAudio.delete(toAudio);
@@ -2680,10 +2684,12 @@
         decodeDynamicPeaksIfNeeded(inst);
         pauseAllAudioExcept(inst, false);
         var gn = ensureGainNodeForAudio(inst.audio);
-        if (gn) {
-          if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
-          gn.gain.cancelScheduledValues(gn.ctx.currentTime);
-          gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+        if (gn && gn.gain && typeof gn.gain.cancelScheduledValues === "function") {
+          try {
+            if (gn.ctx.state === "suspended") gn.ctx.resume().catch(function () {});
+            gn.gain.cancelScheduledValues(gn.ctx.currentTime);
+            gn.gain.setValueAtTime(1, gn.ctx.currentTime);
+          } catch (_e) {}
         } else {
           inst.audio.volume = 1;
         }
@@ -3635,7 +3641,7 @@
     });
 
     ensureReadingDepthBar();
-    document.querySelectorAll("[data-reading-depth]").forEach(function (btn) {
+    document.querySelectorAll("button[data-reading-depth], .depth-pill[data-reading-depth]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var mode = btn.getAttribute("data-reading-depth");
         applyReadingDepth(mode, true);

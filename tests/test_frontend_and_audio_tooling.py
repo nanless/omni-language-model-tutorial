@@ -1207,5 +1207,27 @@ class TestMakeSvgsEn(unittest.TestCase):
         self.assertTrue(any("XML ParseError" in e for e in errs_xml))
 
 
+class TestSiteJsAudioAndDepthGuards(unittest.TestCase):
+    """Regression guards against root <html> click capture and GainNode vs AudioParam crash."""
+
+    def test_site_js_never_binds_reading_depth_to_html_root_and_uses_audioparam(self) -> None:
+        js_text = (ROOT / "scripts" / "site_assets" / "site.js").read_text(encoding="utf-8")
+        self.assertNotIn(
+            'querySelectorAll("[data-reading-depth]")',
+            js_text,
+            "Bare [data-reading-depth] selector matches <html data-reading-depth='...'> and triggers toast on any click.",
+        )
+        self.assertIn(
+            'querySelectorAll("button[data-reading-depth], .depth-pill[data-reading-depth]")',
+            js_text,
+        )
+        self.assertIn(
+            "gain: gainNode.gain",
+            js_text,
+            "ensureGainNodeForAudio must expose the AudioParam (gainNode.gain), not the GainNode itself.",
+        )
+        self.assertNotIn("var entry = { ctx: ctx, src: src, gain: gain };", js_text)
+
+
 if __name__ == "__main__":
     unittest.main()
