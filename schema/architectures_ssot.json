@@ -1505,8 +1505,8 @@
         "backbone_en": "dGSLM uses shared 6L dual towers (top-4L bidirectional Cross-Attn); OmniFlatten reuses unmodified causal Qwen2 GPT; LSLM fuses listen and speak streams at mid-Transformer layers",
         "output_zh": "dGSLM 出双路离散单元+时长接双声码器；OmniFlatten 经 OT-CFM + HiFi-GAN 还原波形；LSLM 实时发声并由红线信号触发打断停播",
         "output_en": "dGSLM emits dual units + durations to vocoders; OmniFlatten decodes via OT-CFM + HiFi-GAN; LSLM streams speech with red-line barge-in halting",
-        "boundary_zh": "dGSLM 无文本对齐头导致 FDB 语义分仅 0.20/5；OmniFlatten 依赖固定微块配比；三者共同划清与 Ch06 半双工 GLM-4-Voice/Kimi-Audio 播完再听的分水岭",
-        "boundary_en": "dGSLM's lack of a text head limits FDB semantics to 0.20/5; OmniFlatten relies on fixed chunk ratios; together they mark the divide from half-duplex Ch06 models like GLM-4-Voice and Kimi-Audio"
+        "boundary_zh": "dGSLM 无文本对齐头导致 FDB 语义分仅 0.20/5；OmniFlatten 依赖固定微块配比；三者共同划清与 Ch13–14 半双工 GLM-4-Voice/Kimi-Audio 播完再听的分水岭",
+        "boundary_en": "dGSLM's lack of a text head limits FDB semantics to 0.20/5; OmniFlatten relies on fixed chunk ratios; together they mark the divide from half-duplex Ch13–14 models like GLM-4-Voice and Kimi-Audio"
       },
       "chapter_href_zh": "19_full-duplex-parallel-tdm-continuous.html#sec-19-2-2",
       "chapter_href_en": "19_full-duplex-parallel-tdm-continuous.html#sec-19-2-2",
@@ -1883,8 +1883,8 @@
         "rate_en": "1.2 GiB/s sequential I/O (4.8x speedup); varlen packing cuts pad waste from 69.4% to 2.2% (6.6x attention compute speedup)",
         "backbone_zh": "Stage 1 投影对齐（冻主干）-> Stage 2 音频理解（50% 文本回放）-> Stage 3 语音生成（冻 Thinker）-> Stage 4 四模态联合（γ=0.5 + ARIA）-> Stage 5 长窗退火",
         "backbone_en": "Stage 1 projection align (LLM frozen) -> Stage 2 audio understanding (50% text replay) -> Stage 3 speech gen (Thinker frozen) -> Stage 4 AV joint (γ=0.5 + ARIA) -> Stage 5 long-context annealing",
-        "output_zh": "兼得 128K-1M 长窗全模态理解/发声能力与纯文本智商稳态（双模态调和均值见顶 70.9%），交棒 Ch12 SFT 与 Ch13 RL",
-        "output_en": "128K-1M long-context omni checkpoint preserving text intelligence (harmonic mean peak 70.9%), ready for Ch12 SFT and Ch13 RL",
+        "output_zh": "兼得 128K-1M 长窗全模态理解/发声能力与纯文本智商稳态（双模态调和均值见顶 70.9%），交棒 Ch24 SFT 与 Ch25–26 RL",
+        "output_en": "128K-1M long-context omni checkpoint preserving text intelligence (harmonic mean peak 70.9%), ready for Ch24 SFT and Ch25–26 RL",
         "boundary_zh": "varlen 打包漏传 cu_seqlens 与分段重置 RoPE 会触发 80%-87.5% 跨样本串味；多域温度 T_mix > 3.0 将令稀缺方言撞穿 4 轮过拟合红线",
         "boundary_en": "Omitting cu_seqlens or segment RoPE resets leaks 80-87.5% cross-utterance attention; T_mix > 3.0 pushes rare dialects past the 4-epoch overfit threshold"
       },
@@ -2263,8 +2263,8 @@
       "volume": "Vol.6",
       "title_zh": "具身数字人、看屏 Voice-to-GUI 与 Audio-VLA 三大跨时钟系统全景",
       "title_en": "Three Multi-Clock Systems: Embodied Avatars, Voice-to-GUI Agents & Audio-VLA",
-      "summary_zh": "严格按第 19 章正文并列刻画三大跨时钟多模态系统：左栏汇总数字人三条渲染路线（LivePortrait+Ditto / TaoAvatar 3DGS 90 FPS、Wan2.2-S2V / InfiniteTalk 2D 扩散、Live Avatar & AvatarForcing 双锚点 KV DiT）并标定 ITU-R BT.1359 [-125, +45] ms 红线；中栏展现 Gander + UITron-Speech 看屏 Voice-to-GUI（自适应抽帧、DOM 优先/视觉回退与危险写入确认闸门）；右栏展示 Audio-VLA（MoshiVis/VLM + Action Expert + >2 kHz 接触声 + <50 ms 红色硬件急停旁路）。",
-      "summary_en": "Presents the three multi-clock systems covered in Ch19 side by side: left compares three talking-avatar routes (LivePortrait+Ditto / TaoAvatar 90 FPS 3DGS, Wan2.2-S2V / InfiniteTalk 2D diffusion, Live Avatar & AvatarForcing dual-anchor KV DiT) gated by ITU-R BT.1359 [-125, +45] ms; center shows Gander + UITron-Speech Voice-to-GUI with adaptive frame sampling, DOM-first/vision-fallback grounding, and an irreversible-write confirmation gate; right shows Audio-VLA (MoshiVis/VLM + Action Expert + >2 kHz contact acoustics + red dashed <50 ms hardware E-stop bypass).",
+      "summary_zh": "严格按第 37 章正文并列刻画三大跨时钟多模态系统：左栏汇总数字人三条渲染路线（LivePortrait+Ditto / TaoAvatar 3DGS 90 FPS、Wan2.2-S2V / InfiniteTalk 2D 扩散、Live Avatar & AvatarForcing 双锚点 KV DiT）并标定 ITU-R BT.1359 [-125, +45] ms 红线；中栏展现 Gander + UITron-Speech 看屏 Voice-to-GUI（自适应抽帧、DOM 优先/视觉回退与危险写入确认闸门）；右栏展示 Audio-VLA（MoshiVis/VLM + Action Expert + >2 kHz 接触声 + <50 ms 红色硬件急停旁路）。",
+      "summary_en": "Presents the three multi-clock systems covered in Ch37 side by side: left compares three talking-avatar routes (LivePortrait+Ditto / TaoAvatar 90 FPS 3DGS, Wan2.2-S2V / InfiniteTalk 2D diffusion, Live Avatar & AvatarForcing dual-anchor KV DiT) gated by ITU-R BT.1359 [-125, +45] ms; center shows Gander + UITron-Speech Voice-to-GUI with adaptive frame sampling, DOM-first/vision-fallback grounding, and an irreversible-write confirmation gate; right shows Audio-VLA (MoshiVis/VLM + Action Expert + >2 kHz contact acoustics + red dashed <50 ms hardware E-stop bypass).",
       "systems": [
         "LivePortrait",
         "Ditto",

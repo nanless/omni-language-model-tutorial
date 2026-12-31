@@ -1,5 +1,7 @@
 # 实战营 3：双语音频清洗、防遗忘 SFT 与 Talker 回拼
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录覆盖全模态语音模型微调前后的完整工程闭环：从真实 WAV 目录清洗、去重、防评测泄露与四层许可审查，到纯 CPU 微型梯度实验复现文本遗忘与回放保分，再到 `ms-swift` 两阶段训练配置与 `ENABLE_AUDIO_OUTPUT=0` 场景下的 Talker/Token2Wav 分片回拼校验。
 
 ## 本营目标

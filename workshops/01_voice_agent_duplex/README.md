@@ -1,5 +1,7 @@
 # 实战营 1：亚 400 ms 全双工 Voice Agent 与异步 MCP
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录是全双工实时语音代理实战营的可运行代码库，默认在纯 CPU 环境下读取随仓真实 WAV 音频完成端到端自检，无需 GPU 或云端 API Key；同时保留 `local-open` 与 `cloud-pipecat` 预检模式，用于向本地开源或云端实时通话管线迁移。
 
 ## 本营目标

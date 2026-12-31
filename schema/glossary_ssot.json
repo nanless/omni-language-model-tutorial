@@ -189,8 +189,7 @@
       "plain_en": "Sliding a short window across audio and taking a spectrum of each slice, turning a 1D wave into a readable time-frequency sheet.",
       "canonical_chapter": "Ch 2 §2.3",
       "related_labs": [
-        "sim01",
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "short time Fourier map"
@@ -257,7 +256,7 @@
       "canonical_chapter": "Ch 2 §2.4",
       "related_labs": [
         "lab01",
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "logarithmic Mel picture"
@@ -279,7 +278,7 @@
       "plain_en": "A leapfrogging 1D filter that looks strictly backward in time, combining instant streaming causality with a long memory span.",
       "canonical_chapter": "Ch 2 §2.6",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "causal hole convolution"
@@ -527,7 +526,7 @@
       "plain_en": "Recentering and rescaling audio features to zero mean and unit variance so microphone gain shifts do not confuse the model.",
       "canonical_chapter": "App A §38.6 / App B §39.3",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "cepstral mean variance rule"
@@ -549,7 +548,7 @@
       "plain_en": "A compressed, decorrelated summary of the Log-Mel envelope—compact for classic ASR, though too coarse for rich voice synthesis.",
       "canonical_chapter": "Ch 2 §2.5",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "Mel cepstrum feature"
@@ -571,7 +570,7 @@
       "plain_en": "Randomly blacking out time stripes and frequency bands on the spectrogram during training so the model learns robustness to noise.",
       "canonical_chapter": "Ch 10 §10.1",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "spectrum masking trick"
@@ -593,7 +592,7 @@
       "plain_en": "Learning speech structure from huge unlabeled audio by masking segments and predicting what was hidden—fill-in-the-blank for sound.",
       "canonical_chapter": "Ch 5 §5.1",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "self-supervised voice learning"
@@ -615,7 +614,7 @@
       "plain_en": "Strided 2D convolutions at the encoder entrance that shrink 100 Hz spectrogram frames down to manageable rates before self-attention.",
       "canonical_chapter": "Ch 4 §4.1",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "2D conv down-sampling head"
@@ -637,7 +636,7 @@
       "plain_en": "A lightweight bridge translating acoustic encoder frames into the embedding space and frame rate expected by the LLM.",
       "canonical_chapter": "Ch 4 §4.5",
       "related_labs": [
-        "sim02",
+        "sim01",
         "lab02"
       ],
       "avoid_en": [
@@ -682,7 +681,7 @@
       "plain_en": "A small team of learnable query tokens that summarize each fixed audio window into a compact fixed-length digest for the LLM.",
       "canonical_chapter": "Ch 4 §4.5",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "window query converter"
@@ -1616,7 +1615,7 @@
       "plain_en": "An audio counterpart to CLIP that maps matching sounds and text descriptions to the same neighborhood for zero-shot retrieval.",
       "canonical_chapter": "Ch 10 §10.3",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "contrastive sound-text model"
@@ -2921,7 +2920,7 @@
       "plain_en": "Skipping discrete audio tokens altogether so an autoregressive backbone predicts continuous latent audio frames directly via a local flow head.",
       "canonical_chapter": "Ch 35 §35.3",
       "related_labs": [
-        "sim14"
+        "lab03"
       ],
       "avoid_en": [
         "no-token continuous audio model"
@@ -2943,7 +2942,7 @@
       "plain_en": "Starting from an all-[MASK] canvas and revealing the highest-confidence audio tokens in parallel waves instead of one token at a time.",
       "canonical_chapter": "Ch 35 §35.4",
       "related_labs": [
-        "sim14"
+        "lab03"
       ],
       "avoid_en": [
         "absorbing mask discrete audio diffusion"
@@ -2965,7 +2964,7 @@
       "plain_en": "Pairing winner and loser samples on shared mask times with antithetic random draws so discrete-diffusion preference gradients stay calm.",
       "canonical_chapter": "Ch 35 §35.4",
       "related_labs": [
-        "sim14",
+        "lab03",
         "lab05"
       ],
       "avoid_en": [
@@ -3274,7 +3273,7 @@
       "plain_en": "Deploying always-on microphones with audio foundation models to census wildlife species or catch early rotating-machine bearing faults.",
       "canonical_chapter": "Web Ext §3–§4",
       "related_labs": [
-        "sim02"
+        "sim01"
       ],
       "avoid_en": [
         "wild listening and machine noise alarm"

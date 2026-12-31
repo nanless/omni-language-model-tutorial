@@ -21,7 +21,7 @@
 ## 怎样看核验范围
 
 - **502 条登记映射与 16 道独立系统设计大题**：`schema/exercise_registry_v3.json` 共登记 **502 条 CLI 映射**（**420 道活跃正文 CLI 题**〔256 道沿用既有包 + 164 道 v3 新增题〕+ **82 项归档兼容 CLI 扩展**），全量 `--verify` 覆盖全部 502 行、**1,677 项指定字段校验**（既有 751 项 + v3 6 题包 **926 项数值校验**）。此外，[`exercises/capstones.md`](../exercises/capstones.md)（英文 [`exercises_en/capstones.md`](../exercises_en/capstones.md)）另配 **16 道独立系统设计大题（`CAP-01`–`CAP-16`）**，按架构评分量规独立审阅，与 420 道 CLI 题分开计数。
-- **独立非循环真值预言机**：既有核对表 [`scripts/exercise_numeric_checks.py`](../scripts/exercise_numeric_checks.py) 与 v3 核对表 [`scripts/exercise_numeric_checks_v3.py`](../scripts/exercise_numeric_checks_v3.py) 均手写独立期望值，严禁由被测代码自身输出反写测试期望。每条记录给出核验依据（`calculation` / `fixture` / `condition`）、字段路径、期望值、实际值和绝对容差，布尔值与数字分开比较。某题通过表明该组字段符合预期，不能替代完整数学证明、真人评测或外部榜单复测。
+- **独立非循环真值预言机**：既有核对表 [`scripts/exercise_numeric_checks.py`](../scripts/exercise_numeric_checks.py) 与 v3 核对表 [`scripts/exercise_numeric_checks_v3.py`](../scripts/exercise_numeric_checks_v3.py) 均手写独立期望值，不得由被测代码自身输出反写测试期望。每条记录给出核验依据（`calculation` / `fixture` / `condition`）、字段路径、期望值、实际值和绝对容差，布尔值与数字分开比较。某题通过表明该组字段符合预期，不能替代完整数学证明、真人评测或外部榜单复测。
 - **212 项参数迁移探针（`--transfer`）**：既有换参表 [`scripts/exercise_transfer_checks.py`](../scripts/exercise_transfer_checks.py)（57 项）叠加 v3 迁移表 [`scripts/exercise_transfer_checks_v3.py`](../scripts/exercise_transfer_checks_v3.py)（**40 套 v3 纯 NumPy 核 / 155 项迁移探针**），合计 **212 项独立换参对照**。支持按题号单独执行，例如 `.venv/bin/python scripts/review_exercises.py --id E22-11 --transfer` 或 `--id E20-06 --transfer`。
 - **学生填空校验（48 项任务）**：`codes/chapters/ch*/student/` 映射了 **48 项学生填空任务**，执行 `.venv/bin/python scripts/omni_lab.py check` 可独立核验作答，防止题解泄露。
 
@@ -35,7 +35,9 @@ Run the commands above from the repository root. The first lists bilingual promp
 
 In `E12-01` (legacy `E06-01`), the paper example (100 frames, 8 codebooks, 12.5 Hz) and extension (300 frames, 16 codebooks, 25 Hz) both take 640 ms to assemble the first frame; check 800 flattened and 107 delayed steps separately from the extension's 4,800 and 315 steps. In `E22-11` (`V3-E22-11`, FlashAttention Safe Online Softmax), `--verify` checks the integer-exact `30.0` anchor and all-`$-\infty$` zero-NaN edge case while `--transfer` perturbs block geometry and extremes.
 
-The registry tracks **502 CLI mappings** (**420 active textbook CLI exercises** [256 legacy-backed + 164 v3-native] plus **82 archived compatible CLI extensions**), backed by **1,677 named field checks** (751 legacy + **926 v3 numeric checks** across 6 v3 packages) and **212 `--transfer` probes** (57 legacy + **155 transfer probes across 40 v3 pure-NumPy kernels**), plus **48 mapped student fill-in tasks**. Separately, [`exercises_en/capstones.md`](../exercises_en/capstones.md) provides **16 standalone system-design capstones (`CAP-01`–`CAP-16`)** graded by design rubrics and counted separately from the 420 CLI exercises.
+The registry tracks **502 CLI mappings**: **420 active textbook CLI exercises** (256 legacy-backed and 164 v3-native) plus **82 archived compatible CLI extensions**. These mappings are backed by **1,677 named field checks** (751 legacy and **926 v3 numeric checks** across 6 v3 packages), **212 `--transfer` probes** (57 legacy and **155 transfer probes across 40 v3 pure-NumPy kernels**), and **48 mapped student fill-in tasks**.
+
+Separately, [`exercises_en/capstones.md`](../exercises_en/capstones.md) provides **16 standalone system-design capstones (`CAP-01`–`CAP-16`)** graded by design rubrics and counted separately from the 420 CLI exercises.
 
 Write every reference expectation from independent derivation or fixed hand calculations before running the exercise—never copy solver outputs into oracles. Run regression and mutation checks with:
 

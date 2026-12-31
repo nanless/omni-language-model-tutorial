@@ -1523,8 +1523,8 @@
       ],
       "student_task_id": "E04-02",
       "tier": 2,
-      "title_zh": "CTC 贪心失配反例与第 0 章前向 DP 交叉核验",
-      "title_en": "CTC Greedy Mismatch Counterexample and Chapter 0 DP Cross-Check"
+      "title_zh": "CTC 贪心失配反例与 Vol.0 / Ch02 前向 DP 交叉核验",
+      "title_en": "CTC Greedy Mismatch Counterexample and Vol.0 / Ch02 DP Cross-Check"
     },
     {
       "book_id": "E06-03",
@@ -4620,8 +4620,8 @@
       ],
       "student_task_id": null,
       "tier": 1,
-      "title_zh": "第 9 章 · 全双工对话、轮次预测与自然打断",
-      "title_en": "Chapter 9: Full-Duplex Dialogue, Turn-Taking & Interruption"
+      "title_zh": "第 18 章 · 全双工对话、轮次预测与自然打断",
+      "title_en": "Chapter 18: Full-Duplex Dialogue, Turn-Taking & Interruption"
     },
     {
       "book_id": "E18-02",
@@ -5197,8 +5197,8 @@
       ],
       "student_task_id": "E10-01",
       "tier": 1,
-      "title_zh": "第 10 章 · 端到端 Voice Agent 系统工程与成本经济学",
-      "title_en": "Chapter 10: End-to-End Voice Agent Engineering & Economics"
+      "title_zh": "三大实时语音架构的中位延迟拆解与削减界",
+      "title_en": "Median Latency Breakdown and Reduction Ceiling Across Three Voice Architectures"
     },
     {
       "book_id": "E20-03",
@@ -5722,8 +5722,8 @@
       ],
       "student_task_id": null,
       "tier": 1,
-      "title_zh": "第 14 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署",
-      "title_en": "Chapter 14: Streaming Serving, Distillation, Quantization & Edge"
+      "title_zh": "第 22 章 · 流式推理引擎、少步蒸馏、异构量化与端侧部署",
+      "title_en": "Chapter 22: Streaming Serving, Distillation, Quantization & Edge"
     },
     {
       "book_id": "E22-02",
@@ -6272,8 +6272,8 @@
       ],
       "student_task_id": null,
       "tier": 1,
-      "title_zh": "第 12–13 章 · 多模态指令微调、离线偏好优化与在线音频强化学习",
-      "title_en": "Chapters 12–13: Multimodal SFT, Offline Preference & Online Audio RL"
+      "title_zh": "第 24–26 章 · 多模态指令微调、离线偏好优化与在线音频强化学习",
+      "title_en": "Chapters 24–26: Multimodal SFT, Offline Preference & Online Audio RL"
     },
     {
       "book_id": "E24-02",
@@ -7056,8 +7056,8 @@
       ],
       "student_task_id": null,
       "tier": 1,
-      "title_zh": "第 16 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理",
-      "title_en": "Chapter 16: Audio Safety, Forgery Localization, Watermarking & Privacy"
+      "title_zh": "第 27–28 章 · 音频安全越狱、局部伪造定位、神经水印与合规治理",
+      "title_en": "Chapters 27–28: Audio Safety, Forgery Localization, Watermarking & Privacy"
     },
     {
       "book_id": "E27-02",

@@ -1,20 +1,17 @@
 ---
 name: omni-exercises-and-kernels
 description: >-
-  Guides authoring, modifying, and verifying the 40 standalone pure-NumPy v3
-  teaching kernels (codes/kernels/g01..g40), 6 fast v3 exercise packages
-  (codes/kernels/exercises/vol1..6_v3_exercises.py, 164 new exercises), 23
+  Guides authoring, modifying, and verifying the 40 pure-NumPy v3 kernels
+  (codes/kernels/g01..g40), 6 fast v3 exercise packages (164 new exercises), 23
   backward-compatible cli_runner.py suites (58 core/*.py modules),
-  schema/exercise_registry_v3.json (420 active plus 82 archived specs, 48
-  mapped student tasks: 46 active + 2 archived E00-08, E20-10), 38+38
-  standalone pure-solution workbooks (ex01..ex38, 420 CLI
-  exercises) and 16+16 capstones (exercises/capstones.md), 6-station
-  codes/omni_mini/, 10 codes/recipes/, 18 micro-toys (codes/toys/toy01..18), 5
-  workshops (28 smoke tests), scripts/omni_lab.py 8 subcommands, and
-  non-circular v3 numeric (926) and transfer (40 groups / 155 probes) oracles.
-  Activate when editing kernels, exercises, micro-toys, omni_mini, recipes,
-  workshops, or verification checks. Do not use for browser labs, figure
-  layouts, or release packaging.
+  schema/exercise_registry_v3.json (420 active + 82 archived specs; 48 student
+  tasks: 46 active + 2 archived), 38+38 pure-solution workbooks (420 CLI
+  exercises) and 16+16 capstones, 6-station codes/omni_mini/, 10 codes/recipes/,
+  18 micro-toys, 5 workshops (28 smoke tests), scripts/omni_lab.py 8
+  subcommands, and non-circular v3 numeric (926) and transfer (40 groups / 155
+  probes) oracles. Activate when editing kernels, exercises, toys, omni_mini,
+  recipes, workshops, or verification checks. Do not use for browser labs,
+  figure layouts, or release packaging.
 ---
 
 # Omni Exercises & Zero-GPU Kernels Runbook
@@ -90,8 +87,8 @@ Editing any `codes/chapters/**/core/*.py`, `codes/kernels/*.py`, or `codes/chapt
 .venv/bin/python scripts/review_exercises.py --transfer
 .venv/bin/python -m unittest tests/test_v3_exercises.py tests/test_exercise_numeric_checks.py tests/test_exercise_pedagogy_cli.py tests/test_toys_v2.py tests/test_cli_runner.py tests/test_student_stubs.py tests/test_phase4_regressions.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
 
-# 3. Full test (1,081 unit tests, separate from workshops/) & 5-workshop smoke suites (28 tests)
-.venv/bin/python -m unittest discover -s tests           # 1,081 unit tests (separate from workshops/ 28 smoke tests)
+# 3. Full test (1,082 unit tests, separate from workshops/) & 5-workshop smoke suites (28 tests)
+.venv/bin/python -m unittest discover -s tests           # 1,082 unit tests (separate from workshops/ 28 smoke tests)
 .venv/bin/python -m unittest discover -s workshops -v   # 28 workshop smoke tests (6+5+5+6+6)
 
 # 4. Check downstream figure & audio generator_inputs digest integrity after any kernel edit

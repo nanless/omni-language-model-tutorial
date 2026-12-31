@@ -1,5 +1,7 @@
 # 实战营 5：Thinker 打包隔离、六大 RLVR 优化器、MGRD/DuplexPO 与 SARSteer 安全红队
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本实战营聚焦全模态 Thinker 后训练（SFT/RLVR）与安全上线前的最后一道数学门禁。全部模块仅依赖 Python 标准库与 NumPy，在纯 CPU 离线环境下 2 秒内完成端到端数值验证，并与 [`codes/omni_mini/`](../../codes/omni_mini/) 六站式有状态流水线无缝衔接。
 
 ## 本营目标

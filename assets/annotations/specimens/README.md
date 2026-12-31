@@ -1,5 +1,7 @@
 # 工业音频与语音标注标本库（`assets/annotations/specimens/`）
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录收录 **21 类真实格式工业标注标本（`SPEC-01`～`SPEC-21`，总计 `60,504 B`）**，统一登记于 [`SPECIMENS_MANIFEST.json`](SPECIMENS_MANIFEST.json)（含每份文件的格式标识、任务域、章节映射、核心工程陷阱、来源链接与 `sha256`）。标本按主题分工对应全书 `Vol.5` 的两篇语料与标注核心章节——[第 29 章](../../../chapters/29_corpora-asr-dialects-speaker.md)（9 类：语音识别、强制对齐、多说话人与视听标注）与[第 30 章](../../../chapters/30_corpora-understanding-annotations.md)（12 类：通用声景、音乐、全双工、打包掩码、对齐/RLVR 与安全遥测标注），并与离线微模拟器 [`Sim-21`](../../readme/lab/sim21_token_packing_mask_formats.html?tab=formats) 的 `TAB 4 · AUDIO LEDGER` 联动展示。
 
 ## 21 类工业标注标本对照表（`SPEC-01`～`SPEC-21`）

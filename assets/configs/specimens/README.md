@@ -1,6 +1,8 @@
 # 开源旗舰模型真实配置文件标本库（`assets/configs/specimens/`）
 
-本目录收录 **20 组（共 25 个文件、总计 `91,720 B`）** 匿名可复现的上游 Hugging Face 与 GitHub 真实模型配置文件，全部登记于 [`CONFIGS_MANIFEST.json`](CONFIGS_MANIFEST.json)（核验日期 `2026-12-28`，严格控制在 `122,880 B` 预算上限以内）。每组标本均锁定上游 `repo_id`、`commit_sha`、精确字节数、`sha256`、音频帧率、四层许可口径与典型部署真坑，直接驱动静态课程站的 **HF Config Diff 抽屉** 与 [手册 05（HB-05）](../../../codes/chapters/ch00/research/05_exercises_audio_and_labs.md) 的架构对比分析。
+🌐 **简体中文** ｜ [English](README_EN.md)
+
+本目录收录 **20 组（共 25 个文件、总计 `91,720 B`）** 匿名可复现的上游 Hugging Face 与 GitHub 真实模型配置文件，全部登记于 [`CONFIGS_MANIFEST.json`](CONFIGS_MANIFEST.json)（核验日期 `2026-12-28`，严格控制在 `122,880 B` 预算上限以内）。每组标本均锁定上游 `repo_id`、`commit_sha`、精确字节数、`sha256`、音频帧率、四层许可口径与典型部署真坑，直接驱动静态课程站架构图鉴工作台（`architectures.html`）的 **HF Config Diff 抽屉** 与 [手册 00（HB-00）](../../../codes/chapters/ch00/research/README.md) §3.3 的架构对比分析。
 
 ## 20 组（25 文件）配置标本清单
 
@@ -29,7 +31,7 @@
 
 ## 2 项门控仓库排除清单（`gated_exclusions`）
 
-凡匿名拉取 `config.json` 返回 `HTTP 401` 的门控模型一律不入仓，仅在清单中留存审计记录，并在 `HB-05` 提供读者自行登录后的核验命令：
+凡匿名拉取 `config.json` 返回 `HTTP 401` 的门控模型一律不入仓，仅在清单中留存审计记录，并在 [HB-00](../../../codes/chapters/ch00/research/README.md) §3.3 提供读者自行登录后的核验命令：
 
 | 上游仓库 | 锁定 SHA | 门控类型 | 许可 | 匿名访问状态与处理策略 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -38,7 +40,7 @@
 
 ## 与 HF Config Diff 抽屉联动
 
-- 静态课程站构建脚本（[`scripts/build_site.py`](../../../scripts/build_site.py) / [`scripts/build_site_en.py`](../../../scripts/build_site_en.py)）直接消费 [`CONFIGS_MANIFEST.json`](CONFIGS_MANIFEST.json)，在页面侧栏提供交互式 **HF Config Diff 抽屉**，支持任意两款模型并排对照音频帧率、编码器层数、位置编码、特殊 Token 模板与 `trust_remote_code` 风险。
+- 静态课程站构建脚本（[`scripts/build_site.py`](../../../scripts/build_site.py) / [`scripts/build_site_en.py`](../../../scripts/build_site_en.py)）直接消费 [`CONFIGS_MANIFEST.json`](CONFIGS_MANIFEST.json)，在架构图鉴工作台（`architectures.html`）中提供交互式 **HF Config Diff 抽屉**，支持任意两款模型并排对照音频帧率、编码器层数、位置编码、特殊 Token 模板与 `trust_remote_code` 风险。
 - 高频工程真坑标本示例：
   - `#01` vs `#02`：Qwen3-Omni（`12.5 Hz`、`position_id_per_seconds=13`、交错 TMRoPE `[24,20,20]`）与 Qwen2.5-Omni（`25.0 Hz`、非交错 `[16,24,24]`）的跨代不兼容差异；
   - `#09` SenseVoiceSmall：HF 仓无 `config.json`，仅含 FunASR `config.yaml` + ModelScope `configuration.json`，且代码与权重许可分离；
@@ -48,5 +50,5 @@
 ## 关联入口
 
 - 配置标本清单：[`CONFIGS_MANIFEST.json`](CONFIGS_MANIFEST.json)
-- 源码剖析与配置核验手册：[HB-05](../../../codes/chapters/ch00/research/05_exercises_audio_and_labs.md)
+- 源码剖析与配置标本总索引：[HB-00 §3.3](../../../codes/chapters/ch00/research/README.md)
 - 上游 278 仓四层许可锁表：[`SOURCES.lock.json`](../../../codes/chapters/ch00/SOURCES.lock.json)

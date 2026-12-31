@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](clinical-neuro-scientific-acoustics_EN.md)
 
-> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 `dist/` 纸版 PDF，浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)。零 GPU 核与 10 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`〔兼容题号〕）。
+> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 GitHub Releases 发布的九卷正式 PDF（清单见 `dist/PDF_MANIFEST.json`），浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)。零 GPU 核与 10 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`〔兼容题号〕）。
 
 ![图 EXT-1（原图 138）：打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景](../../figures/fig138_concept_four_domain_shift_axes.png)
 

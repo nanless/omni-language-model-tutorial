@@ -1,5 +1,7 @@
 # 真实世界音频基准真声库（`assets/audio/real_bench/`）
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录存放 v3.0 全书 **120 段真实基准 Ogg/Opus 音频**（总计 `2,327,089 B` ≈ `2.22 MiB`），按 `part1/`（60 段）与 `part2/`（60 段）分目录收纳，全部登记在唯一清单 [`MANIFEST_REAL.json`](MANIFEST_REAL.json) 与波形峰值索引 [`audio_peaks_opus.json`](audio_peaks_opus.json) 中。本目录与第二代 WAV 资产包 [`assets/audio/v2/`](../v2/README.md) 保持严格物理隔离，互不混编。
 
 ## 核心技术规格与工程契约

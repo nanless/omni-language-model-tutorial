@@ -175,8 +175,8 @@ def render_topbar(
         ZH: `首页` (index.html) | `课程大纲` (00_overview.html) | `实验室` (labs.html) |
             `生态选型` (ecosystem.html) | `术语问答` (glossary.html)
         EN: `Home` | `Syllabus` | `Labs` | `Ecosystem` | `Glossary`
-    Right controls:
-        `精简阅读 / 完整展开` (`Compact / Full`) | `搜索/提问 /` | `EN`/`ZH` | `暗黑`/`Dark` | `GitHub`
+    Right controls (6):
+        `精简阅读 / 完整展开` (`Compact / Full`) | `搜索/提问 /` | `EN`/`ZH` | `- / 100% / +` | `暗黑`/`Dark` | `GitHub`
     """
     _ = manifest
     english = str(lang).lower().startswith("en")

@@ -1,5 +1,7 @@
 # 多角度评测配方、极端难例槽位与官方试听卡片（`assets/eval_recipes/`）
 
+🌐 **简体中文** ｜ [English](README_EN.md)
+
 本目录集中存放全书 `Vol.5` 评测体系与官方试听生态的三份机器可读权威注册表，配合零硬编码模型分的统一命令行评测器 [`codes/recipes/eval_bench.py`](../../codes/recipes/eval_bench.py) 使用。
 
 ## 目录文件总览

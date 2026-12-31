@@ -20,8 +20,11 @@
     "cited_in_scanned_docs": 627,
     "from_reference_titles_catalog": 832,
     "pre_registered_r11_r14_2026": 31,
-    "scanned_markdown_files": 212,
-    "excluded_files": [],
+    "scanned_markdown_files": 239,
+    "excluded_files": [
+      "docs/errata-2026-12-15.md",
+      "docs/errata-2026-12-25.md"
+    ],
     "allowlist_total": 898
   },
   "verified_ids": {

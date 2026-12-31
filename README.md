@@ -43,7 +43,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 
 - **轻依赖安装**：第一行在数秒内完成纯 NumPy 安装并注册 `omni-lab` 命令行；仅在本地重绘图表或构建出版产物时按需安装 `pip install -e ".[publish]"`。
 - **一键体检与亲耳听崩塌**：第二行先核验 Python、NumPy、真实母源与 18 套微玩具状态，再拿 3.20 秒咖啡馆订单真声跑通 `toy 01`，导出混叠折返与 STFT 窗长拖尾的共享增益对比 WAV；换 `toy 13` 或 `toy 17` 可直接体验反讽盲区与正交安全转向。
-- **本地离线课程站**：第三行启动支持 HTTP 206 分段拖动的本地预览站，浏览器访问 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`），离线内置 MathJax 与随仓真声，零 CDN 依赖。
+- **本地离线课程站**：第三行启动支持 HTTP 206 分段拖动的本地预览站，浏览器访问 `http://127.0.0.1:8877/site/index.html`（英文版为 `/site_en/index.html`），离线内置 MathJax 与随仓真声，零 CDN 依赖；全站与便携首页同步支持 9 档页面内容整体缩放（`70%～150%`、快捷键 `Alt+-/=/0`、`localStorage.omni_content_zoom` 跨页记忆，打印自动复位为 `100%`）。
 
 ---
 
@@ -174,7 +174,7 @@ omni-language-model-tutorial/
 
 - **双语文档全集**：44 + 44 篇主文（`Vol.0` 4 篇 + `Vol.1`–`Vol.5` 34 篇必读主干 + `Vol.6` 3 篇选修 + `Vol.7` 3 篇附录）、38 + 38 册独立纯题解（420 道 CLI 题，另有 82 项归档兼容 CLI 规格）、16 + 16 道系统设计大题（`CAP-01`–`CAP-16`，分开计数）、8 + 8 篇 Layer-2 源码研究手册（`HB-00`–`HB-07`）、1 + 1 篇网站延伸页与 4 + 4 篇 Layer-4 生态看板。
 - **视觉与音频**：145 对（290 张）双语 SVG（98 对教学示意图 + 47 对原生双语架构图 `svg_arch_*.svg`；架构图鉴收录 59 件展品 / 12 大赛道）、169 对双语自绘编号 PNG（配 99 份定量 JSON 报告）、87 张一手论文原图（54 张 Tier-1 + 33 张 Tier-2）、162 段随仓 WAV（18 段母源 + 9 段 LibriVox + 112 段章节对照 + 23 段 Audio Pack v2，配 `assets/audio/audio_peaks.json`）与 120 段真实基准 Opus 真声库（`assets/audio/real_bench/`，20 共享增益组，配 `MANIFEST_REAL.json` 与 `audio_peaks_opus.json`）。
-- **代码、验证与标本**：40 套独立纯 NumPy v3 核（`G01`–`G40`）+ 23 包 58 个既有 `core/*.py` 零修改兼容、6 站 `codes/omni_mini/`、10 套 `codes/recipes/`、18 套 `< 120` 行微玩具（`toy01`–`toy18`）、5 座零 GPU 实战营（28 项冒烟测试：`6+5+5+6+6`）、926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,081 项单元测试、18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚重定向壳）、`scripts/omni_lab.py` 8 顶层子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、20 组（25 文件）HF Config 标本（[`assets/configs/specimens/CONFIGS_MANIFEST.json`](assets/configs/specimens/CONFIGS_MANIFEST.json)）与 21 类标注标本 `SPEC-01`–`SPEC-21`（[`assets/annotations/specimens/SPECIMENS_MANIFEST.json`](assets/annotations/specimens/SPECIMENS_MANIFEST.json)）。
+- **代码、验证与标本**：40 套独立纯 NumPy v3 核（`G01`–`G40`）+ 23 包 58 个既有 `core/*.py` 零修改兼容、6 站 `codes/omni_mini/`、10 套 `codes/recipes/`、18 套 `< 120` 行微玩具（`toy01`–`toy18`）、5 座零 GPU 实战营（28 项冒烟测试：`6+5+5+6+6`）、926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,082 项单元测试、18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚重定向壳）、`scripts/omni_lab.py` 8 顶层子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、20 组（25 文件）HF Config 标本（[`assets/configs/specimens/CONFIGS_MANIFEST.json`](assets/configs/specimens/CONFIGS_MANIFEST.json)）与 21 类标注标本 `SPEC-01`–`SPEC-21`（[`assets/annotations/specimens/SPECIMENS_MANIFEST.json`](assets/annotations/specimens/SPECIMENS_MANIFEST.json)）。
 - **上游锁表与治理红线**：278 个 SHA 锁定开源仓库（210 默认启用 / 68 隔离）、269 项有效语料与基准（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、898 条核验 arXiv 白名单、7 项全球音频 AI 法规、27 条 API 生命周期公告、29 条四层许可审计（`L01`–`L29`）、`reports/` 严格 21 文件锁、六大零幻觉守卫（`N-01`–`N-06`）与 3 档 CI Profile（`zh-dev` / `ci-headless` / `full-release`）。
 - **九卷精装 PDF/UA-1 分发**：18 册正式 PDF/UA-1（`v3.0.0` 实测总量 `3,829 页 / 178.03 MiB`：9 卷中 `1,839 页 / 96.72 MiB` + 9 卷英 `1,990 页 / 81.31 MiB`）经 GitHub Releases 分发，逐卷页数、体积与 SHA-256 统一见 [`dist/PDF_MANIFEST.json`](dist/PDF_MANIFEST.json)，配合 `scripts/download_pdfs.py` 按需校验下载。
 

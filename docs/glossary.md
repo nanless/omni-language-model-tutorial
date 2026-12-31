@@ -34,7 +34,7 @@
 | **`CFG`** | 无分类器引导 | `Ch 35 §35.2` | [跳转分组](#group-3) |
 | **`CIF`** | 连续积分激发机制 | `Ch 4 §4.5 / Ch 6 §6.5` | [跳转分组](#group-1) |
 | **`CLAP`** | 对比语言-音频预训练 | `Ch 10 §10.3` | [跳转分组](#group-3) |
-| **`CMVN`** | 倒谱均值方差归一化 | `App A §38.6 / App B §39.3` | [跳转分组](#group-1) |
+| **`CMVN`** | 倒谱均值方差归一化 | `App A §A.6 / App B §B.3` | [跳转分组](#group-1) |
 | **`COLA`** | 恒定重叠相加条件 | `Ch 2 §2.3` | [跳转分组](#group-1) |
 | **`cpWER`** | 多说话人拼接最小置换词错率 | `Ch 9 §9.2 / Ch 31 §31.3` | [跳转分组](#group-6) |
 | **`CTC`** | 连接主义时序分类 | `Ch 6 §6.2` | [跳转分组](#group-3) |
@@ -69,7 +69,7 @@
 | **`MoLoRA`** | 模态隔离混合低秩专家 | `Ch 24 §24.2` | [跳转分组](#group-4) |
 | **`MPD/MSD`** | 多周期/多尺度判别器 | `Ch 17 §17.2` | [跳转分组](#group-2) |
 | **`MR-STFT`** | 多分辨率短时谱损失 | `Ch 17 §17.2` | [跳转分组](#group-2) |
-| **`N1–N9`** | 全局符号与张量轴序消歧基准 | `App A §38.1` | [跳转分组](#group-7) |
+| **`N1–N9`** | 全局符号与张量轴序消歧基准 | `App A §A.1` | [跳转分组](#group-7) |
 | **`NOLA`** | 非零重叠相加条件 | `Ch 2 §2.3` | [跳转分组](#group-1) |
 | **`OA`** | 增强-识别失配与观测叠加 | `Ch 37 §37.2` | [跳转分组](#group-7) |
 | **`OLM`** | 全模态语言模型 | `Ch 1 §1.1` | [跳转分组](#group-1) |
@@ -139,7 +139,7 @@
 | `020` | **实时率** | Real-Time Factor (RTF) | 模型生成或处理一段音频所耗费的物理挂钟时间与该段音频自身物理时长之比（流式按新增帧移时长 $D_{\mathrm{hop}}$ 归一化，服务要求 $\mathrm{RTF} < 1$）。 | `Ch 1 §1.4` |
 | `021` | **端到端语音往返延迟** | Voice-to-Voice Latency (V2V) | 从用户说完最后一个音节到听见系统回复首个可感知语音样本之间的端到端物理等待时间。 | `Ch 1 §1.4` |
 | `022` | **语音税** | Voice Tax | 同一多模态基座在口语音频输入下的逻辑推理与指令遵循准确率显著低于等价纯文本输入的退化差值。 | `Ch 1 §1.4` |
-| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §38.6 / App B §39.3` |
+| `023` | **倒谱均值方差归一化** | Cepstral Mean and Variance Normalization (CMVN) | 沿时间帧对声学特征减去均值并除以标准差以抵消麦克风增益和稳态信道失真的前端标准化操作。 | `App A §A.6 / App B §B.3` |
 | `024` | **梅尔频率倒谱系数** | Mel-Frequency Cepstral Coefficients (MFCC) | 对对数梅尔谱施加正交离散余弦变换（DCT-II）去相关后截取低阶包络分量的紧凑声学特征。 | `Ch 2 §2.5` |
 | `025` | **频谱增强掩码（频谱增强）** | SpecAugment | 在训练期随机遮蔽对数梅尔谱连续时间帧条带与连续频率通道条带的正则化数据增广方法。 | `Ch 10 §10.1` |
 | `026` | **自监督语音表征学习** | Self-Supervised Speech Representation Learning (Speech SSL) | 无需人工转写标签、依靠掩码帧预测或聚类伪标签从海量无标注语音中学习音素与语义结构的预训练范式。 | `Ch 5 §5.1` |
@@ -306,8 +306,8 @@
 | `145` | **临床声学设备混杂捷径** | Clinical Acoustic Hardware Confounding Shortcut | 医疗声学模型误将诊室麦克风频响或病房底噪当作疾病生物标志物而在跨院外部验证时彻底失效的统计陷阱。 | `Ch 31 §31.4 / Web Ext §1` |
 | `146` | **皮层脑机语音神经假体** | Intracortical / ECoG Speech Neuroprosthesis | 实时解码运动皮层微电极阵列或皮层脑电神经脉冲以高语速恢复失语患者音素文本及个性化合成语音的脑机系统。 | `Web Ext §2` |
 | `147` | **被动声学监测与工业异常声检测** | Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD) | 利用自监督声学基础模型在野外生态录音与工业旋转机械工况噪声中开展零样本物种普查与早期故障预警。 | `Web Ext §3–§4` |
-| `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §38.1` |
-| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §39.3` |
+| `148` | **全局符号与张量轴序消歧基准** | Global Notation & Tensor Axis Bridge (N1–N9) | 严格隔离采样点、STFT 帧、token 步与连续流匹配时间并对齐跨开源仓库张量内存轴序的全书符号契约。 | `App A §A.1` |
+| `149` | **值班线上故障症状分诊卡** | On-Call Production Symptom Triage Playbook | 从首音超时、相位爆音、声调反转或打断串台等线上表象逆向锁定最小数学根因与修复开关的排障指南。 | `App B §B.3` |
 | `150` | **Pollaczek–Khinchine 排队尾延迟定律** | Pollaczek–Khinchine M/G/1 Queueing Waiting Law | 揭示流式推理排队等待与服务耗时方差线性正相关、证明消除内核抖动可直接砍半排队延迟的排队论定理。 | `App C §C.6` |
 | `151` | **海森迹拉格朗日最优位宽分配律** | Hessian-Trace KKT Optimal Bit-Allocation Law | 证明最小化二阶扰动损失下各子系统最优量化位宽差与海森曲率迹灵敏度对数成正比的混合精度分配定理。 | `App C §C.6` |
 
@@ -337,7 +337,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | **`CFG`** | Classifier-Free Guidance (`#068`) | `Ch 35 §35.2` | [Group 3](#en-group-3) |
 | **`CIF`** | Continuous Integrate-and-Fire (`#029`) | `Ch 4 §4.5 / Ch 6 §6.5` | [Group 1](#en-group-1) |
 | **`CLAP`** | Contrastive Language-Audio Pretraining (`#072`) | `Ch 10 §10.3` | [Group 3](#en-group-3) |
-| **`CMVN`** | Cepstral Mean and Variance Normalization (`#023`) | `App A §38.6 / App B §39.3` | [Group 1](#en-group-1) |
+| **`CMVN`** | Cepstral Mean and Variance Normalization (`#023`) | `App A §A.6 / App B §B.3` | [Group 1](#en-group-1) |
 | **`COLA`** | Constant Overlap-Add (`#010`) | `Ch 2 §2.3` | [Group 1](#en-group-1) |
 | **`cpWER`** | Concatenated Minimum-Permutation WER (`#120`) | `Ch 9 §9.2 / Ch 31 §31.3` | [Group 6](#en-group-6) |
 | **`CTC`** | Connectionist Temporal Classification (`#057`) | `Ch 6 §6.2` | [Group 3](#en-group-3) |
@@ -372,7 +372,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | **`MoLoRA`** | Modality-Routed Mixture of LoRA Experts (`#084`) | `Ch 24 §24.2` | [Group 4](#en-group-4) |
 | **`MPD/MSD`** | Multi-Period & Multi-Scale Discriminator (`#033`) | `Ch 17 §17.2` | [Group 2](#en-group-2) |
 | **`MR-STFT`** | Multi-Resolution STFT Loss (`#032`) | `Ch 17 §17.2` | [Group 2](#en-group-2) |
-| **`N1–N9`** | Global Notation & Tensor Axis Bridge (`#148`) | `App A §38.1` | [Group 7](#en-group-7) |
+| **`N1–N9`** | Global Notation & Tensor Axis Bridge (`#148`) | `App A §A.1` | [Group 7](#en-group-7) |
 | **`NOLA`** | Nonzero Overlap-Add (`#009`) | `Ch 2 §2.3` | [Group 1](#en-group-1) |
 | **`OA`** | SE–ASR Mismatch & Observation Adding (`#130`) | `Ch 37 §37.2` | [Group 7](#en-group-7) |
 | **`OLM`** | Omni Language Model (`#018`) | `Ch 1 §1.1` | [Group 1](#en-group-1) |
@@ -415,7 +415,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-1"></a>
 
-### 1. Signal Processing, Math Foundations & Acoustic Front-Ends (Vol.0 & Chapters 1–5)
+### 1. Signal Processing, Math Foundations and Acoustic Front-Ends (Vol.0 and Chapters 1–5)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -441,7 +441,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#020` | **Real-Time Factor (RTF)** | Wall-clock compute time divided by audio duration (normalized strictly by new hop duration $D_{\mathrm{hop}}$ in streaming mode); real-time serving requires $\mathrm{RTF} < 1$. | `Ch 1 §1.4` |
 | `#021` | **Voice-to-Voice Latency (V2V)** | End-to-end physical wait time from the user's final syllable to the first audible sample of the system's spoken reply (`<500 ms` natural target). | `Ch 1 §1.4` |
 | `#022` | **Voice Tax** | Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text. | `Ch 1 §1.4` |
-| `#023` | **Cepstral Mean and Variance Normalization (CMVN)** | Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt. | `App A §38.6 / App B §39.3` |
+| `#023` | **Cepstral Mean and Variance Normalization (CMVN)** | Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt. | `App A §A.6 / App B §B.3` |
 | `#024` | **Mel-Frequency Cepstral Coefficients (MFCC)** | Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients. | `Ch 2 §2.5` |
 | `#025` | **SpecAugment** | Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram. | `Ch 10 §10.1` |
 | `#026` | **Self-Supervised Speech Representation Learning (Speech SSL)** | Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering. | `Ch 5 §5.1` |
@@ -452,7 +452,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-2"></a>
 
-### 2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders (Chapter 17)
+### 2. Neural Audio Codecs, Discrete Quantizers and Streaming Vocoders (Chapter 17)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -476,7 +476,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-3"></a>
 
-### 3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation (Chapters 6–16, 35–36)
+### 3. ASR, TTS, Multi-Stream Omni Backbones and Audio-Visual Generation (Chapters 6–16, 35–36)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -514,7 +514,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-4"></a>
 
-### 4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 23–26, 29)
+### 4. Data Engineering, Multimodal Pretraining, Preference Optimization and Audio RL (Chapters 23–26, 29)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -535,7 +535,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-5"></a>
 
-### 5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 3, 18–21)
+### 5. Full-Duplex Spoken Dialogue and Real-Time Voice Agent Engineering (Chapters 3, 18–21)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -559,7 +559,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-6"></a>
 
-### 6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 22, 31–34)
+### 6. Streaming Serving, Heterogeneous Edge Quantization and Evaluation Benchmarks (Chapters 22, 31–34)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -581,7 +581,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 
 <a id="en-group-7"></a>
 
-### 7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 27–28, 35, 37, App A–C & Web Ext.)
+### 7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio and Proofs (Chapters 27–28, 35, 37, App A–C and Web Ext.)
 
 | # | English Term (Abbrev.) | One-Sentence Definition & Pitfall | Canonical Ch. |
 |---:|---|---|---|
@@ -608,7 +608,7 @@ For plain-language intuition cards, the nine global notation disambiguation rule
 | `#145` | **Clinical Acoustic Hardware Confounding Shortcut** | Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation. | `Ch 31 §31.4 / Web Ext §1` |
 | `#146` | **Intracortical / ECoG Speech Neuroprosthesis** | Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients. | `Web Ext §2` |
 | `#147` | **Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)** | Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts. | `Web Ext §3–§4` |
-| `#148` | **Global Notation & Tensor Axis Bridge (N1–N9)** | Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos. | `App A §38.1` |
-| `#149` | **On-Call Production Symptom Triage Playbook** | Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes. | `App B §39.3` |
+| `#148` | **Global Notation & Tensor Axis Bridge (N1–N9)** | Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos. | `App A §A.1` |
+| `#149` | **On-Call Production Symptom Triage Playbook** | Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes. | `App B §B.3` |
 | `#150` | **Pollaczek–Khinchine M/G/1 Queueing Waiting Law** | Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency. | `App C §C.6` |
 | `#151` | **Hessian-Trace KKT Optimal Bit-Allocation Law** | Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss. | `App C §C.6` |

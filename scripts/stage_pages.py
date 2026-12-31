@@ -863,8 +863,9 @@ def stage(directory: Path) -> None:
 
     optional_patterns = (
         "workshops/*/*/*.md",
-        "workshops/*/README.md",
+        "workshops/*/README*.md",
         "workshops/*/pyproject.toml",
+        "assets/audio/real_bench/README*.md",
     )
     for pattern in optional_patterns:
         for source in ROOT.glob(pattern):

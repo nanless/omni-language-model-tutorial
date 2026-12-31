@@ -67,7 +67,7 @@ node assets/readme/lab/check-labs-browser.mjs
 
 ## 六、验证范围与记录
 
-逐次记录日期、输入、设备与声路、采样率、时钟、预热、网络、事件数和故障数。[HB-07 §2.4](../../../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md) 提供合成计时记录示例。
+逐次记录日期、输入、设备与声路、采样率、时钟、预热、网络、事件数和故障数。[HB-07 §2.4（营 4：流式压测、端侧回退、水印与急停安全门禁）](../../../codes/chapters/ch00/research/07_capstone_voice_agent_and_omni_sft.md#sec-2-4) 提供营 4 分块流式 `RTF_hop` / `TTFA` 计时压测与并发显存核算示例（`streaming_rtf_bench.py` 与 `run_edge_gate.py --mode cpu-offline | onnx-edge | vllm-probe`）。
 
 | 验证类别 | 证据与当前范围 |
 |---|---|

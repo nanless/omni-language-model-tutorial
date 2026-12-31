@@ -68,7 +68,7 @@ This command launches a muted headless browser with a temporary profile, takes t
 
 ## 6. What the Checks Establish
 
-Record date, input, device and route, sample rate, clock, warm-up, network, event counts, and failures per run. Use [HB-07 §2.4](../../../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md) to generate a synthetic timing record.
+Record date, input, device and route, sample rate, clock, warm-up, network, event counts, and failures per run. See [HB-07 §2.4 (Workshop 4: Streaming Capacity, Edge Fallback, Watermarks and E-Stop Safety)](../../../codes/chapters/ch00/research_en/07_capstone_voice_agent_and_omni_sft.md#sec-2-4) for Workshop 4 chunked streaming `RTF_hop` / `TTFA` timing and stress-test baselines (`streaming_rtf_bench.py` and `run_edge_gate.py --mode cpu-offline | onnx-edge | vllm-probe`).
 
 | Test | Evidence and current scope |
 |---|---|

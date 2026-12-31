@@ -2,9 +2,9 @@
 
 > **版次与信息截止**：`v3.0.0` · `2026-12-25`（历史归档如 `errata-2026-12-15.md` 与 `errata-2026-12-25.md` 保留原档不改写）。全局计数唯一权威源为 [`schema/counts_ssot.json`](../schema/counts_ssot.json) 与 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)。
 
-本目录收录《全模态与语音语言模型教程（v3.0.0）》全部 **24 份配套文档与数据资产**（含 `docs/extensions/` 下 **4 份**网站延伸选修专题、`docs/beginner_qa.json` 与 `docs/maintainers/denylist-and-governance.md`），按读者角色严格区隔为**第一部分：读者指南与延伸专题（面向首次学习、动手实验与专题拓展，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源、CI 门禁与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
+本目录收录《全模态与语音语言模型教程（v3.0.0）》全部配套文档与数据资产，含本索引页共 **24 份**（其中含 `docs/extensions/` 下 **4 份**网站延伸选修专题、`docs/beginner_qa.json` 与 `docs/maintainers/denylist-and-governance.md`），按读者角色严格区隔为**第一部分：读者指南与延伸专题（面向首次学习、动手实验与专题拓展，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源、CI 门禁与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
 
-This directory indexes all **24 companion documents and data assets** for *Omni & Speech Language Model Tutorial (v3.0.0)* (cutoff `2026-12-25`, including **4** web-only elective files under `docs/extensions/`, `docs/beginner_qa.json`, and `docs/maintainers/denylist-and-governance.md`), separated into **Part I: Reader-Facing Guides & Web Extensions** and **Part II: Maintainer & Audit Archives**. Agent operational runbooks live in `.agents/skills/` at the repository root.
+This directory indexes all **24 companion documents and data assets** (including this index, **4** web-only electives under `docs/extensions/`, `docs/beginner_qa.json`, and `docs/maintainers/denylist-and-governance.md`) for *Omni & Speech Language Model Tutorial (v3.0.0)* (cutoff `2026-12-25`), separated into **Part I: Reader-Facing Guides & Web Extensions** and **Part II: Maintainer & Audit Archives**. Agent operational runbooks live in `.agents/skills/` at the repository root.
 
 ---
 
@@ -70,13 +70,13 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for v3.0.0 nine-volume 18-PDF verification and reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | `v1.0 → v2.0` 历史勘误归档与 18 段真实音频母源实录（保留原档，现行 v3.0.0 基线见本页与 `schema/counts_ssot.json`）/ Archived `v1.0 -> v2.0` errata and 18 real audio masters record. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | `2026-12-15` 版 49 组修订的历史归档复算入口与适用条件（保留原档）/ Archived reproduction notes for the 49 correction groups from `2026-12-15`. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | `v3.0.0` 全量发布与回退手册：六大零幻觉守卫、三档 CI Profile、145 对 SVG、87 原图、162 WAV + 120 Opus、416 站内 `<audio>`、220 语言栏、95 套 / 1,081 单测、5 营 28 冒烟、S3 零秒 404 发布与 18 册 Releases PDF 验收 / End-to-end v3.0.0 release verification and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | `v3.0.0` 全量发布与回退手册：六大零幻觉守卫、三档 CI Profile、145 对 SVG、87 原图、162 WAV + 120 Opus、416 站内 `<audio>`、220 语言栏、95 套 / 1,082 单测、5 营 28 冒烟、S3 零秒 404 发布与 18 册 Releases PDF 验收 / End-to-end v3.0.0 release verification and rollback playbook. |
 
 ### 4. 六大零幻觉守卫、核心质量守卫与三档 CI Profile 速查
 
 ```bash
 # 六大零幻觉守卫（N-01..N-06）
-.venv/bin/python scripts/verify_arxiv_ids.py --check                # N-01: 234 文件 / 898 白名单 / 24 黑名单
+.venv/bin/python scripts/verify_arxiv_ids.py --check                # N-01: 239 文件 / 898 白名单 / 24 黑名单
 .venv/bin/python scripts/sync_counts_ssot.py --check                # N-02: 全局计数、269 语料基准与 reports/ 21 文件锁
 .venv/bin/python scripts/audit_arithmetic_consistency.py --strict   # N-03: 跨文算术与计数闭合审计
 .venv/bin/python scripts/audit_paper_figures.py --strict            # N-04: 87 张一手论文原图（54+33）合规审计
@@ -89,7 +89,7 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 .venv/bin/python scripts/style_lint.py --strict && .venv/bin/python scripts/style_lint.py --strict --en
 .venv/bin/python scripts/prose_lint_en.py --strict
 .venv/bin/python scripts/omni_lab.py workshop smoke                 # 5 营 28 项冒烟（6+5+5+6+6）
-.venv/bin/python -m unittest discover -s tests -v                   # 95 套 / 1,081 项单元测试
+.venv/bin/python -m unittest discover -s tests -v                   # 95 套 / 1,082 项单元测试
 
 # 三档 CI Profile（另支持 --profile auto）
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev

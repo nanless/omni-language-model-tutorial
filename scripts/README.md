@@ -20,7 +20,7 @@
 
 推送更新至 `main` 分支后，[CI 质量门禁工作流](../.github/workflows/ci.yml)在 `ubuntu-latest`、`macos-15` 与 `windows-latest` 三平台运行 [`run_portable_ci.py`](run_portable_ci.py)；[GitHub Pages 工作流](../.github/workflows/pages.yml)经 [`stage_pages.py`](stage_pages.py) 与 [`release_record.py`](release_record.py) 打包发布；[候选重印工作流](../.github/workflows/candidate.yml)支持按需在 `macos-15` 重编译双语九卷 PDF。
 
-中英文课程首页源文件位于 [`course_home/`](course_home/) 与 [`course_home_en/`](course_home_en/)，各含 `index.html`、`home.css`、`home.js` 与 `export_portable.py`。修改首页模板、样式或 README 主图后，在仓库根目录运行：
+中英文课程首页源文件位于 [`course_home/`](course_home/) 与 [`course_home_en/`](course_home_en/)，各含 `index.html`、`home.css`、`home.js` 与 `export_portable.py`（其中独立单文件导出页同样内置 9 档 `70%–150%` 全局内容缩放胶囊 `- / 100% / +`、`Alt+-/=/0` 快捷键、`localStorage.omni_content_zoom` 预绘防 FOUC 持久化、跨标签 `storage` 同步与打印自动复位）。修改首页模板、样式或 README 主图后，在仓库根目录运行：
 
 ```bash
 .venv/bin/python scripts/generate_readme_svgs.py --check
@@ -79,7 +79,7 @@
 |---|---|---|
 | [`course_home/export_portable.py`](course_home/export_portable.py)、[`course_home_en/export_portable.py`](course_home_en/export_portable.py) | 导出单文件课程简介并校验相对路径、零自动播放与英文零 CJK | [`assets/readme/course-intro.html`](../assets/readme/course-intro.html)、[`assets/readme/course-intro-en.html`](../assets/readme/course-intro-en.html) |
 | [`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py) | 构建中英离线静态课程站：44 篇主文 + 38 册独立题解 + 8 篇研究手册 + 4 篇生态看板 + 1 篇网站延伸页 + 6 顶层工作台页（`index/labs/architectures/glossary/ecosystem/capstones.html`），每站共 **101 活页 + 73 重定向 = 174 HTML** 与 **416 个 `<audio>` 播放器** | [`site/`](../site/index.html)、[`site_en/`](../site_en/index.html) |
-| [`site_shell.py`](site_shell.py)、[`site_data_bundle.py`](site_data_bundle.py)、[`site_search.py`](site_search.py) | 站点外壳与 `site_assets/` 打包；编译 XSS 加固前端数据包（278 仓锁表、269 有效语料基准、7 项法规、27 条 API 生命周期通告、29 条许可陷阱、59 架构展品 / 12 赛道、14 活跃交互工具）；生成 `\u003c` 转义离线全文索引 `search_index.js` | `site{,_en}/assets/*_data.js`、`site{,_en}/search_index.js`；支持 `site_data_bundle.py --check` |
+| [`site_shell.py`](site_shell.py)、[`site_data_bundle.py`](site_data_bundle.py)、[`site_search.py`](site_search.py) | 站点外壳与 `site_assets/` 打包：内置 9 档（`70%–150%`）全局内容缩放胶囊（`- / 100% / +`）、`Alt+-/=/0` 快捷键、`localStorage.omni_content_zoom` 预绘防 FOUC 持久化、跨标签 `storage` 同步、打印复位与 MathJax `fitWideDisplayMath` 坐标校准；编译 XSS 加固前端数据包（278 仓锁表、269 有效语料基准、7 项法规、27 条 API 生命周期通告、29 条许可陷阱、59 架构展品 / 12 赛道、14 活跃交互工具）；生成 `\u003c` 转义离线全文索引 `search_index.js` | `site{,_en}/assets/*_data.js`、`site{,_en}/search_index.js`；支持 `site_data_bundle.py --check` |
 | [`legacy_redirects.py`](legacy_redirects.py)、[`serve_site.py`](serve_site.py) | 维护并校验 **73 份 1-hop 旧章号 HTML 重定向**（`legacy_redirects.json`）；零依赖本地 HTTP 预览服务（支持 RFC 9110 `206 Partial Content` 音视频拖动与 `403`/`416` 防护） | `site{,_en}/` 重定向页；`serve_site.py --host 127.0.0.1 --port 8877` |
 | [`build_audio_pack_v2.py`](build_audio_pack_v2.py)、[`audit_audio_v2.py`](audit_audio_v2.py)、[`audit_audio_real_bench.py`](audit_audio_real_bench.py) | 构建并审计 Audio Pack v2（23 段专有教学 WAV；全仓 **162 段随仓 WAV**）；**Guard N-05**（`audit_audio_real_bench.py`）离线校验 **120 段真实基准 Opus**（`assets/audio/real_bench/MANIFEST_REAL.json`，20 共享增益组）与 `audio_peaks_opus.json` | `--check`、`--json` |
 | [`build_audio_peaks.py`](build_audio_peaks.py)、[`apply_real_voice_fade.py`](apply_real_voice_fade.py) | 纯标准库提取 WAV/Opus 波形包络用于网页 Canvas 拖动；为 `real_voice` 真实母源施加 15 ms 余弦尾部淡出并同步清单 | `assets/audio/audio_peaks.json`、`assets/audio/real_bench/audio_peaks_opus.json` |
@@ -91,7 +91,7 @@
 
 | 脚本 | 核验范围与接入状态 | 关键参数 / 失败阻断条件 |
 |---|---|---|
-| [`run_portable_ci.py`](run_portable_ci.py) | **全仓跨平台便携 CI 单入口**，支持 **三档 Profile**（`zh-dev` / `ci-headless` / `full-release`，另支持 `auto`），串联六大零幻觉守卫（`N-01`–`N-06`）、220 份顶栏、双语文风与英文散文检查、145 对 SVG、14 活跃交互工具 + 4 壳、278 仓锁表、162 WAV + 120 Opus、95 测试套件 / 1,081 单测及双语发布门禁 | `--profile zh-dev\|ci-headless\|full-release\|auto`、`--pdf-mode release-manifest\|local`、`--fail-on-soft-style` |
+| [`run_portable_ci.py`](run_portable_ci.py) | **全仓跨平台便携 CI 单入口**，支持 **三档 Profile**（`zh-dev` / `ci-headless` / `full-release`，另支持 `auto`），串联六大零幻觉守卫（`N-01`–`N-06`）、220 份顶栏、双语文风与英文散文检查、145 对 SVG、14 活跃交互工具 + 4 壳、278 仓锁表、162 WAV + 120 Opus、95 测试套件 / 1,082 单测及双语发布门禁 | `--profile zh-dev\|ci-headless\|full-release\|auto`、`--pdf-mode release-manifest\|local`、`--fail-on-soft-style` |
 | [`quality_check.py`](quality_check.py)、[`quality_check_en.py`](quality_check_en.py) | **中英双语主发布门禁**（默认 `--strict-deep-links`）：核验 44+44 篇正文、38+38 册题解、8+8 篇手册、4+4 生态看板、1+1 延伸页、90 公式前缀互斥命名空间、Wave 10 论文原图/Opus 真声/90 命名空间守卫、101 活页 + 73 重定向 = 174 HTML、416 `<audio>` 播放器与 S2/S3 `release-manifest` 18 册 PDF 契约 | `--pdf-mode release-manifest\|local`、`--no-strict-deep-links` |
 | [`exercise_numeric_checks_v3.py`](exercise_numeric_checks_v3.py)、[`exercise_transfer_checks_v3.py`](exercise_transfer_checks_v3.py) | **v3 非循环独立习题与核验证**：`exercise_numeric_checks_v3.py` 校验全部 164 道 `V3-EXX-YY` 扩展题（**926 项独立数值断言**）；`exercise_transfer_checks_v3.py` 在多组非默认参数下扫描 **40 套核（`G01`–`G40`）、155 个迁移探针** | `--check`、`--id <ID>`、`--json` |
 | [`check_exercise_catalog.py`](check_exercise_catalog.py)、[`review_exercises.py`](review_exercises.py)、[`exercise_numeric_checks.py`](exercise_numeric_checks.py)、[`exercise_transfer_checks.py`](exercise_transfer_checks.py) | 核验全书 420 道活跃 CLI 题 + 82 项归档兼容规格（502 注册规格 / 506 条数值用例）与 38+38 册题解对齐，支持独立数值/迁移抽检 | `check_exercise_catalog.py --run`；`review_exercises.py --verify --transfer` |
@@ -101,7 +101,7 @@
 | [`audit_audio_inventory.py`](audit_audio_inventory.py)、[`replay_duplex.py`](replay_duplex.py)、[`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立于生成器核验 139 段核心 WAV（加 Audio Pack v2 23 段共 162 WAV）、内存中回放全双工立体声 WAV，并提供导学路径与离线盲听面板工具 | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`verify_site_browser.mjs`](verify_site_browser.mjs) | 零第三方依赖真实浏览器 CDP 自动化验收（Node 22+）：验证 HTTP `206`/`416`/`403`、零 JS 报错、多视口零横向溢出、SVG 越界/重叠与搜索弹窗 | `node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html` |
 
-[`tests/`](../tests/) 目录共组织 **95 个 `test_*.py` 套件（1,081 项单元测试）**（另配 [`workshops/`](../workshops/README.md) **5 座实战营 / 28 项冒烟测试**：`6+5+5+6+6`）：
+[`tests/`](../tests/) 目录共组织 **95 个 `test_*.py` 套件（1,082 项单元测试）**（另配 [`workshops/`](../workshops/README.md) **5 座实战营 / 28 项冒烟测试**：`6+5+5+6+6`）：
 
 | 测试分层 | 套件数 | 代表文件与覆盖范围 |
 |---|---:|---|
