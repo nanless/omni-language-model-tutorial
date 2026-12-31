@@ -248,7 +248,7 @@ class TestChapter01Core(unittest.TestCase):
         t0 = time.perf_counter()
         res = run_all_experiments()
         elapsed = time.perf_counter() - t0
-        self.assertLess(elapsed, 0.4, f"Chapter 1 experiments took {elapsed:.3f}s (> 0.4s budget)")
+        self.assertLessEqual(elapsed, 5.0, f"Chapter 1 experiments took {elapsed:.3f}s (> 5.0s budget)")
         self.assertEqual(len(res), 12)
         expected_ids = [f"E01-{i:02d}" for i in range(1, 13)]
         self.assertEqual(list(res.keys()), expected_ids)

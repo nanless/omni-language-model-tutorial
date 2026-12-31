@@ -11,12 +11,14 @@ and chapter-by-chapter 1:1 ZH==EN parity verifier covering:
   denylisted arXiv IDs, zero retired acronyms)
 - Registered EN figures & provenance parity via ``scripts.portable_figure_report_checks``
 - Full ``site_en/`` HTML accessibility, offline, audio parity, and anchor contracts
-- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-en-vol{1,2,3}.pdf``
-  plus byte-identical compatibility alias ``dist/omni-lm-tutorial-en.pdf`` (/Lang=en-US,
-  per-volume /Formula, /ActualText & /LBody floors, /RoleMap, XMP ``pdfuaid:part``,
-  clickable right-aligned TOC page numbers, zero narrow-column short-reference orphan wraps,
-  cover-page hygiene rejecting ``bilingual_complete``, min_CTM >= 0.74,
-  0 broken/file:// links, and canonical HTML input provenance).
+- Tagged PDF/UA 9-volume hardcover series (v3.0 ``Vol.0–Vol.8``:
+  ``dist/omni-lm-tutorial-en-vol{0..8}.pdf`` via ``book_manifest.json`` &
+  ``dist/PDF_MANIFEST.json``, preserving legacy compatibility alias checks
+  when configured): /Lang=en-US, per-volume /Formula, /ActualText & /LBody
+  floors, /RoleMap, XMP ``pdfuaid:part``, clickable right-aligned TOC page
+  numbers, zero narrow-column short-reference orphan wraps, cover-page hygiene
+  rejecting ``bilingual_complete``, min_CTM >= 0.74, 0 broken/file:// links,
+  and canonical HTML input provenance.
 """
 from __future__ import annotations
 

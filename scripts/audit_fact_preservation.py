@@ -8,7 +8,8 @@ Checks:
   (a) Denylisted arXiv IDs (21 IDs in book_manifest.json): 0 leaks across the repo.
   (b) Cross-file `edition_cutoff_date` consistency:
       `scripts/book_manifest.json` vs `reports/snapshots/2026-12.json` vs
-      `README.md` vs `chapters/00_overview.md`.
+      `README.md` vs `README_EN.md` vs `chapters/00_overview.md` vs
+      `chapters_en/00_overview.md` vs `AGENTS.md` vs `AGENTS_EN.md`.
   (c) Optional `--baseline-ref <git-ref>` diff on Chinese chapters:
       - Numeric + unit fact set diff (detects silently dropped measurements/constants).
       - Formula Diff Guard on block-level equations (`$$...$$`): flags sign/polarity flips,
@@ -62,8 +63,11 @@ SKIP_DIR_NAMES = frozenset({
 })
 
 ISO_DATE_PATTERN = r"\d{4}-\d{2}-\d{2}"
-ZH_CUTOFF_RE = re.compile(rf"信息截止日期[：:]\s*({ISO_DATE_PATTERN})")
-EN_CUTOFF_RE = re.compile(rf"(?:Information\s+cutoff|Cutoff)[：:\s]+({ISO_DATE_PATTERN})", re.IGNORECASE)
+ZH_CUTOFF_RE = re.compile(rf"信息截止日期(?:为|[：:])\s*[*`]*({ISO_DATE_PATTERN})[*`]*")
+EN_CUTOFF_RE = re.compile(
+    rf"(?:Information\s+cutoff|Cutoff)(?:\s+(?:date\s+)?(?:of|is)|[：:\s])+\s*[*`]*({ISO_DATE_PATTERN})[*`]*",
+    re.IGNORECASE,
+)
 BADGE_CUTOFF_RE = re.compile(r"Cutoff-(\d{4})--(\d{2})--(\d{2})")
 
 # Numeric + unit facts (e.g., 24 kHz, 1,150 ms, 98.09 dB, 16-bit, 500 bps, $0.05/min, 3.7 GiB)
@@ -1013,21 +1017,38 @@ def audit_edition_cutoff_date(root: Path, manifest: dict[str, Any]) -> dict[str,
     else:
         _record("reports/snapshots/2026-12.json", [], "missing file")
 
-    # 2. README.md
-    readme_path = root / "README.md"
-    if readme_path.is_file():
-        readme_dates = _extract_declared_cutoff_dates(readme_path.read_text(encoding="utf-8"), include_badges=True)
-        _record("README.md", readme_dates)
-    else:
-        _record("README.md", [], "missing file")
+    # 2. README.md & README_EN.md
+    for readme_rel in ("README.md", "README_EN.md"):
+        readme_path = root / readme_rel
+        if readme_path.is_file():
+            readme_dates = _extract_declared_cutoff_dates(
+                readme_path.read_text(encoding="utf-8"), include_badges=True
+            )
+            _record(readme_rel, readme_dates)
+        else:
+            _record(readme_rel, [], "missing file")
 
-    # 3. chapters/00_overview.md
-    overview_path = root / "chapters" / "00_overview.md"
-    if overview_path.is_file():
-        overview_dates = _extract_declared_cutoff_dates(overview_path.read_text(encoding="utf-8"), include_badges=False)
-        _record("chapters/00_overview.md", overview_dates)
-    else:
-        _record("chapters/00_overview.md", [], "missing file")
+    # 3. chapters/00_overview.md & chapters_en/00_overview.md
+    for overview_rel in ("chapters/00_overview.md", "chapters_en/00_overview.md"):
+        overview_path = root / overview_rel
+        if overview_path.is_file():
+            overview_dates = _extract_declared_cutoff_dates(
+                overview_path.read_text(encoding="utf-8"), include_badges=False
+            )
+            _record(overview_rel, overview_dates)
+        else:
+            _record(overview_rel, [], "missing file")
+
+    # 4. AGENTS.md & AGENTS_EN.md
+    for agents_rel in ("AGENTS.md", "AGENTS_EN.md"):
+        agents_path = root / agents_rel
+        if agents_path.is_file():
+            agents_dates = _extract_declared_cutoff_dates(
+                agents_path.read_text(encoding="utf-8"), include_badges=False
+            )
+            _record(agents_rel, agents_dates)
+        else:
+            _record(agents_rel, [], "missing file")
 
     return {
         "expected_date": expected,

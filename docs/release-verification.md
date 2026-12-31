@@ -5,10 +5,11 @@
 教材构建保留三种独立证据：教学数值由手算、外部原表或独立算法核对；站点与分卷 PDF 的输入摘要用于判定材料是否同步；发布目录与 `dist/PDF_MANIFEST.json` 中的逐文件 SHA-256 用于确认传输后交付的整套文件。即使文件字节完全一致，仍须单独核查内容正确性。
 
 当前 `v3.0.0` 全量验收规模（单一权威源见 [`schema/counts_ssot.json`](../schema/counts_ssot.json) 与 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)）：
+
 - **视觉资产**：**169 对双语自绘 PNG**（99 定量 + 70 概念）、**145 对双语 SVG**（98 对教学示意图 + 47 对原生双语架构图 `svg_arch_*.svg`，21 个渲染脚本）、**87 张一手论文原图**（54 张 Tier-1 + 33 张 Tier-2，经 `audit_paper_figures.py --strict` 审计）与 **99 份 JSON 数值报告**（729 条数值路径与 54 项领域预言机）；
 - **音频资产**：**162 段随仓 WAV**（18 段母源 + 9 段 LibriVox + 112 段章节对照 + 23 段 Audio Pack v2）+ **120 段真实基准 Opus**（20 共享增益组，经 `audit_audio_real_bench.py` 零孤儿守卫）；每座静态课程站共渲染 **416 个 `<audio>` 播放器**；
 - **文本、公式与双语对齐**：**44 + 44 篇主文**、**38 + 38 册独立题解**（420 活跃 CLI 题 + 82 归档 = 502 映射 / 1,677 字段校验 + 212 迁移探针）、**16 + 16 道 CAP 大题**、**8 + 8 篇研究手册**、**1 + 1 篇网站延伸页**与 **4 + 4 篇生态看板**；**220 份双语语言栏**；单语 `\tag` 编号公式计 **590 处正文** / **867 处（含题解）** / **878 处（含手册）**，90 个公式命名空间零撞号；双语分诊实测 52 篇文档 / 344 节 / 622 显示式 / 459 表 / `0` 异形 TeX；
-- **代码、单测与站点**：**95 套测试模块 / 1,076 项单元测试**（`tests/`）+ **5 座零 GPU 实战营 / 28 项冒烟测试**（`workshops/`：`6+5+5+6+6`）；每座静态站 **101 活页 + 73 条一跳兼容重定向 = 174 HTML**（含四大工作台 `labs.html` / `architectures.html` / `ecosystem.html` / `glossary.html`）；
+- **代码、单测与站点**：**95 套测试模块 / 1,081 项单元测试**（`tests/`）+ **5 座零 GPU 实战营 / 28 项冒烟测试**（`workshops/`：`6+5+5+6+6`）；每座静态站 **101 活页 + 73 条一跳兼容重定向 = 174 HTML**（含四大工作台 `labs.html` / `architectures.html` / `ecosystem.html` / `glossary.html`）；
 - **九卷精装 PDF/UA-1（GitHub Releases `v3.0.0`）**：**18 册正式 PDF/UA-1**（中文 9 卷 `1,839 页 / 96.72 MiB` + 英文 9 卷 `1,990 页 / 81.31 MiB` = **`3,829 页 / 178.03 MiB`**），由 `dist/PDF_MANIFEST.json` 锚定全部 SHA-256 与不可变发布 URL（详见[九卷精装 PDF 阅读验收记录](pdf-reading-check.md)与 [English Reading Checks](pdf-reading-check-en.md)）。`quality_check{,_en}.py` 默认启用 `--strict-deep-links`，`prose_lint_en.py` 默认启用 `--strict-fragments`。
 
 ## 1　六大 Wave-0 零幻觉守卫与全量离线核验
@@ -74,7 +75,7 @@ wait
 .venv/bin/python scripts/run_portable_ci.py --profile ci-headless    # 无头 CI 全量门禁（不含本地二进制 PDF）
 .venv/bin/python scripts/run_portable_ci.py --profile full-release   # 发布全量门禁（含 release-manifest 与完整验收）
 
-# 独立验证 5 座实战营冒烟（28 项：6+5+5+6+6）与全部 95 套单元测试（1,076 项）
+# 独立验证 5 座实战营冒烟（28 项：6+5+5+6+6）与全部 95 套单元测试（1,081 项）
 .venv/bin/python scripts/omni_lab.py workshop smoke
 .venv/bin/python -m unittest discover -s tests -v
 ~~~
@@ -109,10 +110,16 @@ wait
 
 Each `v3.0.0` release relies on three independent layers of evidence: hand- or source-verified instructional numbers, input digests confirming synced sites and PDFs, and per-file SHA-256 manifests (`release_record.py` and `dist/PDF_MANIFEST.json`). Identical bytes still require content review.
 
-Current verified `v3.0.0` scope (anchored in [`schema/counts_ssot.json`](../schema/counts_ssot.json) and [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)): **169 bilingual self-drawn PNG pairs** (99 quant + 70 concept), **145 bilingual SVG pairs** (98 pedagogical + 47 native architecture `svg_arch_*.svg` across 21 renderers), **87 primary paper figures** (54 Tier-1 + 33 Tier-2 audited by `audit_paper_figures.py --strict`), **99 JSON numerical reports** (729 paths and 54 domain oracles), **162 bundled WAVs** plus **120 real-benchmark Opus clips** (20 shared-gain groups guarded by `audit_audio_real_bench.py`; **416** `<audio>` players per static site), **220 bilingual language-bar documents**, **590** main-text `\tag` equations (**867** including workbooks / **878** including handbooks across 90 disjoint namespaces), **52** bilingual-triage docs (`344` sections / `622` displays / `459` tables / `0` divergent TeX), **95 unit-test modules / 1,076 unit tests** plus **5 workshops / 28 smoke tests** (`6+5+5+6+6`), **101 live pages + 73 redirects = 174 HTML** per static site, and **18 official `v3.0.0` GitHub Releases PDF/UA-1 volumes** (Chinese 9 volumes `1,839 pages / 96.72 MiB` + English 9 volumes `1,990 pages / 81.31 MiB` = **`3,829 pages / 178.03 MiB`**, see [pdf-reading-check-en.md](pdf-reading-check-en.md)).
+Current verified `v3.0.0` scope (anchored in [`schema/counts_ssot.json`](../schema/counts_ssot.json) and [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)):
 
-Run all six Wave-0 anti-hallucination guards (`N-01` `verify_arxiv_ids.py --check`, `N-02` `sync_counts_ssot.py --check`, `N-03` `audit_arithmetic_consistency.py --strict`, `N-04` `audit_paper_figures.py --strict`, `N-05` `audit_audio_real_bench.py`, and `N-06` `download_pdfs.py --check-manifest`) alongside Section 1 verification scripts before rebuilding. `quality_check{,_en}.py` enforces `--strict-deep-links` and `prose_lint_en.py` enforces `--strict-fragments` by default.
+- **Visuals & Audio**: **169 bilingual self-drawn PNG pairs** (99 quant + 70 concept), **145 bilingual SVG pairs** (98 pedagogical + 47 native architecture `svg_arch_*.svg` across 21 renderers), **87 primary paper figures** (54 Tier-1 + 33 Tier-2 audited by `audit_paper_figures.py --strict`), **99 JSON numerical reports** (729 paths and 54 domain oracles), and **162 bundled WAVs** plus **120 real-benchmark Opus clips** (20 shared-gain groups guarded by `audit_audio_real_bench.py`; **416** `<audio>` players per static site).
+- **Text, Equations & Tests**: **220 bilingual language-bar documents**, **590** main-text `\tag` equations (**867** including workbooks / **878** including handbooks across 90 disjoint namespaces), **52** bilingual-triage docs (`344` sections / `622` displays / `459` tables / `0` divergent TeX), and **95 unit-test modules / 1,081 unit tests** plus **5 workshops / 28 smoke tests** (`6+5+5+6+6`).
+- **Sites & PDFs**: **101 live pages + 73 redirects = 174 HTML** per static site, and **18 official `v3.0.0` GitHub Releases PDF/UA-1 volumes** (Chinese 9 volumes `1,839 pages / 96.72 MiB` + English 9 volumes `1,990 pages / 81.31 MiB` = **`3,829 pages / 178.03 MiB`**, see [pdf-reading-check-en.md](pdf-reading-check-en.md)).
 
-Rebuild upstream assets before both static sites (`174` HTML each), portable intros, and local PDFs. Local interactive official PDF builds must launch `build_pdf.py --volume all` and `build_pdf_en.py --volume all` as two fault-isolated parallel processes (`--fast` is draft-only). Use the three portable CI profiles (`--profile zh-dev`, `--profile ci-headless`, `--profile full-release`) and preserve actual non-zero exit codes. Expected `skipped` counts across the `1,076`-test suite vary by environment (`skipped=0` on desktop macOS with on-demand fonts, `skipped=1` on headless Linux/macOS CI, `skipped=2` on Windows CI).
+Run all six zero-hallucination guards (`N-01` `verify_arxiv_ids.py --check`, `N-02` `sync_counts_ssot.py --check`, `N-03` `audit_arithmetic_consistency.py --strict`, `N-04` `audit_paper_figures.py --strict`, `N-05` `audit_audio_real_bench.py`, and `N-06` `download_pdfs.py --check-manifest`) alongside Section 1 verification scripts before rebuilding. `quality_check{,_en}.py` enforces `--strict-deep-links` and `prose_lint_en.py` enforces `--strict-fragments` by default.
+
+Rebuild upstream assets before both static sites (`174` HTML each), portable intros, and local PDFs. Local interactive official PDF builds must launch `build_pdf.py --volume all` and `build_pdf_en.py --volume all` as two fault-isolated parallel processes (`--fast` is draft-only).
+
+Use the three portable CI profiles (`--profile zh-dev`, `--profile ci-headless`, `--profile full-release`) and preserve actual non-zero exit codes. Expected `skipped` counts across the `1,081`-test suite vary by environment (`skipped=0` on desktop macOS with on-demand fonts, `skipped=1` on headless Linux/macOS CI, `skipped=2` on Windows CI).
 
 For **S3 zero-second-404 publishing**, publish the immutable `v3.0.0` GitHub Release with all 18 PDF/UA-1 assets first, verify reachability and manifest integrity via `quality_check{,_en}.py --pdf-mode release-manifest` and `download_pdfs.py --verify-remote --lang both`, and only then stage and switch GitHub Pages. Archive each candidate's `release_record.py` manifest separately and run missing-, modified-, and extra-file rollback drills in an isolated directory before switching live deployments.

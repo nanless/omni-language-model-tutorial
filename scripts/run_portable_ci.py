@@ -92,6 +92,8 @@ STYLE_LINT_EN_TARGETS = [
     "scripts/README_EN.md",
     "codes/chapters/README_EN.md",
     "codes/chapters/ch00/upstream/README_EN.md",
+    "codes/kernels/README_EN.md",
+    "codes/recipes/README_EN.md",
     "ecosystem/README_EN.md",
     "docs/extensions/README_EN.md",
 ]
@@ -465,6 +467,7 @@ def build_ci_plan(
             )
         )
         steps.append(CIStep("Omni-Lab Doctor Audio Check", (py, "scripts/omni_lab.py", "doctor", "--audio")))
+        steps.append(CIStep("Workshops Smoke Check (5 workshops / 28 tests)", (py, "scripts/omni_lab.py", "workshop", "smoke")))
         steps.append(
             CIStep(
                 "review_evidence.py",
@@ -536,6 +539,7 @@ def build_ci_plan(
     steps.append(CIStep("SSOT Artifacts Sync Check", (py, "scripts/sync_ssot_artifacts.py", "--check")))
     steps.append(CIStep("Audio Pack v2 Acoustic & Provenance Audit", (py, "scripts/audit_audio_v2.py")))
     steps.append(CIStep("Omni-Lab Doctor Audio Check", (py, "scripts/omni_lab.py", "doctor", "--audio")))
+    steps.append(CIStep("Workshops Smoke Check (5 workshops / 28 tests)", (py, "scripts/omni_lab.py", "workshop", "smoke")))
 
     prose_en_files = collect_prose_lint_en_targets(root)
     if not prose_en_files:

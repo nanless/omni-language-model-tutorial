@@ -11,11 +11,11 @@
 
 本项目是一套中英双语开源系统教材《全模态与语音语言模型教程：从底层原理到 Voice Agent 工程实践》（`omni-language-model-tutorial`），对标姊妹书《麦克风阵列信号处理》，服务于零基础学习者、算法研究者与实时语音系统工程师。
 
-全书采用 **Thinker-first 体系**与 **`1 + 8` 九册精装（`Vol.0`–`Vol.8`）**架构，信息截止日期为 **`2026-12-25`**。必读主干 `Vol.1`–`Vol.5`（34 章）按纯 Talker 主章 `Ch17` 与显式专栏 `§24.6`/`§26.5` 计，非 Talker : Talker 实测约 **`25.3 : 1`**（中文 UTF-8 字节口径，Talker 仅占 `3.8%`；英文 `23.6 : 1` / `4.1%`）；若并入 `Vol.6` 选修生成章 `Ch35–36`，则 `Vol.1`–`Vol.6` 为 `10.4 : 1`（ZH）/ `9.2 : 1`（EN）。强化学习双章 `Ch25–26` 中 Thinker 占 **`97.0%`**（ZH；EN `97.1%`；`§26.5` Talker 专栏占双章 `3.0%` / `Ch26` 单章 `6.1% <= 8%`），3 章选修卷 `Vol.6` 归口声学生成、音乐分离与空间具身。全局实测资产以 `schema/counts_ssot.json` 与 `scripts/book_manifest.json` 为唯一权威源：
+全书采用 **Thinker-first 体系**与 **`1 + 8` 九册精装（`Vol.0`–`Vol.8`）**架构，信息截止日期为 **`2026-12-25`**。必读主干 `Vol.1`–`Vol.5`（34 章）按纯 Talker 主章 `Ch17` 与显式专栏 `§24.6`/`§26.5` 计，非 Talker : Talker 实测约 **`25.3 : 1`**（中文 UTF-8 字节口径，Talker 仅占 `3.8%`；英文 `23.6 : 1` / `4.1%`）；若并入 `Vol.6` 选修生成章 `Ch35–36`，则 `Vol.1`–`Vol.6` 为 `10.4 : 1`（ZH）/ `9.2 : 1`（EN）。强化学习双章 `Ch25–26` 中 Thinker 占 **`97.0%`**（ZH；EN `97.1%`；`§26.5` Talker 专栏占双章 `3.0%` / `2.9%`，占 `Ch26` 单章 `6.1% <= 8%`），3 章选修卷 `Vol.6` 归口声学生成、音乐分离与空间具身。全局实测资产以 `schema/counts_ssot.json` 与 `scripts/book_manifest.json` 为唯一权威源：
 
 - **双语文档全集**：**44 + 44 篇双语主文**（`Vol.0` 4 篇 + `Vol.1`–`Vol.5` 34 篇必读主干 + `Vol.6` 3 篇选修 + `Vol.7` 3 篇附录 A/B/C）、**38 + 38 册独立纯题解**（420 道 CLI 题；另有 82 项归档兼容 CLI 规格）、**16 + 16 道独立系统设计大题**（`exercises{,_en}/capstones.md`，`CAP-01`–`CAP-16`，分开计数）、**8 + 8 篇 Layer-2 源码实战研究手册**（`HB-00`–`HB-07`）、**1 + 1 篇网站延伸页**（`docs/extensions/clinical-neuro-scientific-acoustics{,_EN}.md`）与 **4 + 4 篇 Layer-4 生态看板**（`ecosystem/`）。
 - **视觉与音频资产**：**145 对（290 张）双语 SVG**（98 对教学示意图 + 47 对原生双语架构图 `svg_arch_*.svg`；架构图鉴收录 59 件展品 / 12 大赛道）、**169 对双语自绘编号 PNG**（配 99 份定量 JSON 报告）、**87 张一手论文原图**（54 张 Tier-1 + 33 张 Tier-2）、**162 段随仓 WAV**（含 Audio Pack v2）与 **120 段真实基准 Opus 真声库**（20 共享增益组）。
-- **代码、标本与生态**：**40 套独立纯 NumPy v3 核**（`codes/kernels/g01..g40`）+ **23 包 58 个既有 `core/*.py`**（零修改兼容）、**6 站 `codes/omni_mini/`**、**10 套云端/单卡配方 `codes/recipes/`**、**18 套 `< 120` 行微玩具**（`toy01`–`toy18`）、**5 座零 GPU 实战营**（`workshops/01..05/`，28 项冒烟测试：`6+5+5+6+6`）、**926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,076 项单元测试**、**18 枚离线浏览器 HTML**（14 枚活跃工具：6 综合实验室 + 8 微仿真器，加 4 枚融合重定向壳 `sim02/14/18/19`）、`scripts/omni_lab.py` **8 顶层子命令**、**278 个锁定开源仓库**（210 默认启用 / 68 隔离）、**269 项有效语料与基准**（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、**898 条核验 arXiv 白名单**、**20 组（25 文件）HF Config 标本**、**21 类标注标本**（`SPEC-01`–`SPEC-21`）、**7 项法规**、**27 条 API 生命周期公告**、**29 条四层许可审计**，以及 **18 册正式 PDF/UA-1**，实测总计 `3,829 页 / 178.03 MiB`（9 卷中 `1,839 页 / 96.72 MiB` + 9 卷英 `1,990 页 / 81.31 MiB`），经 GitHub Releases 分发并由 `dist/PDF_MANIFEST.json` 与 `scripts/download_pdfs.py` 按需校验下载。
+- **代码、标本与生态**：**40 套独立纯 NumPy v3 核**（`codes/kernels/g01..g40`）+ **23 包 58 个既有 `core/*.py`**（零修改兼容）、**6 站 `codes/omni_mini/`**、**10 套云端/单卡配方 `codes/recipes/`**、**18 套 `< 120` 行微玩具**（`toy01`–`toy18`）、**5 座零 GPU 实战营**（`workshops/01..05/`，28 项冒烟测试：`6+5+5+6+6`）、**926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,081 项单元测试**、**18 枚离线浏览器 HTML**（14 枚活跃工具：6 综合实验室 + 8 微仿真器，加 4 枚融合重定向壳 `sim02/14/18/19`）、`scripts/omni_lab.py` **8 顶层子命令**、**278 个锁定开源仓库**（210 默认启用 / 68 隔离）、**269 项有效语料与基准**（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、**898 条核验 arXiv 白名单**、**20 组（25 文件）HF Config 标本**、**21 类标注标本**（`SPEC-01`–`SPEC-21`）、**7 项法规**、**27 条 API 生命周期公告**、**29 条四层许可审计**，以及 **18 册正式 PDF/UA-1**，实测总计 `3,829 页 / 178.03 MiB`（9 卷中 `1,839 页 / 96.72 MiB` + 9 卷英 `1,990 页 / 81.31 MiB`），经 GitHub Releases 分发并由 `dist/PDF_MANIFEST.json` 与 `scripts/download_pdfs.py` 按需校验下载。
 
 每章正文均同时交付四项内容：准确的定义与物理/信息论直觉（零先用后定义）；不跳关键步骤的完整推导；可纸笔复算并配有纯 NumPy 零 GPU 代码的数字算例；明确的适用前提、一句话可证伪失效边界与工程选型依据。
 
@@ -25,7 +25,7 @@
 
 | 资产类别 | 权威路径与产物 | 作用 | 修改与核验规则 |
 |---|---|---|---|
-| **全书清单与计数 SSOT** | `scripts/book_manifest.json`、`schema/counts_ssot.json`、`schema/datasets_benchmarks_ssot.json`、`schema/exercise_registry_v3.json`、`schema/arxiv_verified_allowlist.json` | 章节、九卷、手册、交互工具、21 项禁用 arXiv、6 项退役简称、全局计数与语料/习题注册单一权威源 | 增删资产后同步更新清单并通过 `sync_counts_ssot.py --check` 与 `sync_ssot_artifacts.py --check` |
+| **全书清单与计数 SSOT** | `scripts/book_manifest.json`、`schema/counts_ssot.json`、`schema/datasets_benchmarks_ssot.json`、`schema/exercise_registry_v3.json`、`schema/arxiv_verified_allowlist.json` | 章节、九卷、手册、交互工具、24 项禁用 arXiv ID（21 manifest + 3 历史误引永久黑名单）、6 项退役简称、全局计数与语料/习题注册单一权威源 | 增删资产后同步更新清单并通过 `sync_counts_ssot.py --check` 与 `sync_ssot_artifacts.py --check` |
 | **正文、题解与大题源** | `chapters/*.md`、`chapters_en/*.md`、`exercises/*.md`、`exercises_en/*.md` | 44 + 44 篇主文、38 + 38 册独立纯题解（420 题）与 16 + 16 道系统设计大题 `capstones.md` | 核对跨章链接、90 个互斥公式命名空间与中英 `1:1` 同序；参与 PDF 编译的正文不得硬编码当前 PDF 精确页数 |
 | **纯 NumPy 内核、微玩具、实战营与配方** | `codes/kernels/`、`codes/omni_mini/`、`codes/chapters/`、`codes/toys/`、`workshops/01..05/`、`codes/recipes/`、`scripts/omni_lab.py` | 40 套 v3 独立核、6 站 `omni_mini`、23 包 58 个既有 `core/*.py` 零修改兼容、18 套微玩具、5 座零 GPU 实战营（28 项冒烟）、10 套 GPU/实机配方与 `omni_lab.py` 8 子命令 | `pyproject.toml` 核心仅依赖 `numpy>=1.26`（Python `>=3.10`），出版包在 `.[publish]`；GPU/麦脚本严格隔离在 `codes/recipes/`，不污染 `workshops/`；测试期望锚定独立真值 |
 | **音频与真声基准资产** | `assets/audio/v2/MANIFEST_V2.json`、`assets/audio/audio_peaks.json`、`assets/audio/real_voice/`、`codes/chapters/*/audio/`、`assets/audio/real_bench/MANIFEST_REAL.json` | 162 段随仓 WAV（含 Audio Pack v2）+ 120 段真实基准 Opus（20 共享增益组）及波形峰值索引 | 同组共用显式导出增益，禁止逐文件峰值归一化；HTML `<audio>` 禁用自动播放并提示调低音量；须通过 `audit_audio_v2.py` 与 `audit_audio_real_bench.py` |
@@ -80,7 +80,7 @@ wait
 
 - **遵守系统安全与数据完整边界**：不执行越权或破坏性操作，不覆写用户已有改动或破坏 Git 历史。
 - **遵守任务范围与事实诚实边界**：不为填表或顺畅叙事编造事实、公式、基准分、页数、URL 或 arXiv 编号；未公开超参明确标注边界。
-- **保证事实与引用准确**：每篇引用须对应核验通过的一手来源并登记于 `schema/arxiv_verified_allowlist.json`；不得写入 [`scripts/book_manifest.json`](scripts/book_manifest.json) 登记的 **21 项禁用 arXiv ID** 或 **6 项退役非规范简称**，完整治理总账见 `docs/maintainers/denylist-and-governance.md` 与 `HB-06`。
+- **保证事实与引用准确**：每篇引用须对应核验通过的一手来源并登记于 `schema/arxiv_verified_allowlist.json`；不得写入 [`scripts/book_manifest.json`](scripts/book_manifest.json) 与 `scripts/verify_arxiv_ids.py` 登记的 **24 项禁用 arXiv ID（21 manifest + 3 历史误引永久黑名单）** 或 **6 项退役非规范简称**，完整治理总账见 `docs/maintainers/denylist-and-governance.md` 与 `HB-06`。
 
 满足上述硬约束后，质量权衡按严格顺位：**① 原始来源可靠与结果可复现 → ② 读者可理解与自然教学叙事 → ③ 跨章一致与生成物同步 → ④ 版式与局部润色**。
 

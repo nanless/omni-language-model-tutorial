@@ -18,7 +18,7 @@
 
 - **仅在线与仓库发布，不编入印刷 PDF**：本目录聚焦快速演进的商业定价、开源生态脉络、API 退市动态与社区合规状态，服务于 GitHub 仓库检索与静态课程站生态工作台（`ecosystem.html`），不参与 `dist/` 多卷印刷 PDF 编译，从而确保印刷教材不因商业报价或接口下线而迅速过时。
 - **日期戳与一手来源约束**：所有生态条目、模型状态、基准动态与价格口径均标注采集日期并锚定一手官方仓库、发布页或技术报告；商业挂牌价、开源实测指标与参数化 TCO 估算严格区分标注，不与 Layer 1 长期稳定原理解释混排。
-- **与 `reports/` 证据台账隔离**：本目录仅存放面向读者与课程站的季更可读文档；机器可读的审计基线、快照 JSON 与阶段守恒台账归属根目录 [`reports/`](../reports/)，可执行的多角度评测配方索引归属 [`assets/eval_recipes/benchmarks_cli.json`](../assets/eval_recipes/benchmarks_cli.json)。
+- **与 `reports/` 证据台账隔离**：本目录仅存放面向读者与课程站的季更可读文档；机器可读的审计基线、快照 JSON 与阶段守恒台账归属根目录 `reports/`（总索引见 [`docs/evidence-review.md`](../docs/evidence-review.md)，当前快照见 [`reports/snapshots/2026-12.json`](../reports/snapshots/2026-12.json)），可执行的多角度评测配方索引归属 [`assets/eval_recipes/benchmarks_cli.json`](../assets/eval_recipes/benchmarks_cli.json)。
 
 ## 关联入口
 

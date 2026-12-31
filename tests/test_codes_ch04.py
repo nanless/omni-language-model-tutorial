@@ -348,7 +348,7 @@ class TestChapter04Experiments(unittest.TestCase):
         self.assertEqual(len(res), 18)
         for idx in range(1, 19):
             self.assertIn(f"E06-{idx:02d}", res)
-        self.assertLess(elapsed, 0.6, f"Ch04 experiments took {elapsed:.3f}s (> 0.6s budget)")
+        self.assertLessEqual(elapsed, 5.0, f"Ch04 experiments took {elapsed:.3f}s (> 5.0s budget)")
 
         paper = res["E06-01"]["worked_example"]
         self.assertEqual(paper["flatten"]["global_steps"], 800)

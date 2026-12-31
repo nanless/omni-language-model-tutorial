@@ -40,12 +40,17 @@ _GITHUB_ICON_SVG = (
     '8c0-4.42-3.58-8-8-8z"/></svg>'
 )
 
-# Pre-paint anti-FOUC theme & reading-mode bootstrap (tiny inline snippet)
+# Pre-paint anti-FOUC theme, content-zoom & reading-mode bootstrap (tiny inline snippet)
 _THEME_PREPAINT_JS = (
     "(function(){try{"
     "var r=document.documentElement;"
     "var t=localStorage.getItem('omni_tutorial_theme');"
     "if(t==='dark'||t==='light')r.dataset.theme=t;"
+    "var z=parseInt(localStorage.getItem('omni_content_zoom')||'',10);"
+    "if(z>=70&&z<=150&&z!==100){"
+    "r.dataset.contentZoom=String(z);"
+    "r.style.setProperty('--omni-content-zoom',String(z/100));"
+    "}"
     "var d='';"
     "var m=localStorage.getItem('omni_reading_mode')||'';"
     "var raw=localStorage.getItem('omni_progress_v1');"
@@ -216,6 +221,13 @@ def render_topbar(
         lang_aria = "Switch to Chinese edition"
         dark_lbl = "Dark"
         dark_aria = "Toggle dark theme"
+        zoom_group_aria = "Page content zoom"
+        zoom_out_aria = "Zoom out content"
+        zoom_out_title = "Zoom out content (Alt+-)"
+        zoom_reset_aria = "Content zoom 100%, click to reset"
+        zoom_reset_title = "Reset content zoom to 100% (Alt+0)"
+        zoom_in_aria = "Zoom in content"
+        zoom_in_title = "Zoom in content (Alt+=)"
         github_aria = "Open GitHub repository (opens in a new tab)"
     else:
         nav_aria = "主导航"
@@ -236,6 +248,13 @@ def render_topbar(
         lang_aria = "切换到英文版"
         dark_lbl = "暗黑"
         dark_aria = "切换暗黑模式"
+        zoom_group_aria = "页面内容整体缩放"
+        zoom_out_aria = "缩小页面内容"
+        zoom_out_title = "缩小页面内容（Alt+-）"
+        zoom_reset_aria = "当前页面缩放 100%，点击重置为 100%"
+        zoom_reset_title = "点击重置页面缩放为 100%（Alt+0）"
+        zoom_in_aria = "放大页面内容"
+        zoom_in_title = "放大页面内容（Alt+=）"
         github_aria = "打开 GitHub 开源仓库（新标签页）"
 
     if cur_page == "architectures.html" and active in ("", "home"):
@@ -288,6 +307,15 @@ def render_topbar(
         f'<a class="topnav-lang" href="{escape(counterpart_href)}" '
         f'lang="{escape(lang_code)}" hreflang="{escape(lang_code)}" '
         f'aria-label="{escape(lang_aria)}">{escape(lang_lbl)}</a>'
+        '<div class="topnav-zoom" role="group" '
+        f'aria-label="{escape(zoom_group_aria)}">'
+        '<button type="button" class="topnav-zoom-btn" data-zoom-step="-1" '
+        f'aria-label="{escape(zoom_out_aria)}" title="{escape(zoom_out_title)}">&minus;</button>'
+        '<button type="button" class="topnav-zoom-val" data-zoom-reset '
+        f'aria-label="{escape(zoom_reset_aria)}" title="{escape(zoom_reset_title)}">100%</button>'
+        '<button type="button" class="topnav-zoom-btn" data-zoom-step="1" '
+        f'aria-label="{escape(zoom_in_aria)}" title="{escape(zoom_in_title)}">+</button>'
+        '</div>'
         f'<button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" '
         f'aria-label="{escape(dark_aria)}">{escape(dark_lbl)}</button>'
         f'<a class="topnav-github" href="{escape(GITHUB_REPO_URL)}" target="_blank" '

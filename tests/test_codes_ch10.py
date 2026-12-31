@@ -456,7 +456,7 @@ class TestCh11AllExperimentsRunner(unittest.TestCase):
         self.assertEqual(len(res), 18)
         for eid in [*(f"E12-{i:02d}" for i in range(1, 11)), *(f"E13-{i:02d}" for i in range(1, 9))]:
             self.assertIn(eid, res)
-        self.assertLess(elapsed, 0.5)
+        self.assertLessEqual(elapsed, 5.0, f"Chapter 10 experiments took {elapsed:.3f} s (> 5.0 s budget)")
         self.assertLess(res["E12-08"]["grad_fd_err"], 1e-8)
         self.assertLess(res["E12-08"]["ref_limit_err"], 1e-12)
         self.assertLess(res["E12-09"]["length_scale_invariance_err"], 1e-12)

@@ -57,7 +57,7 @@ python3 -m venv .venv && .venv/bin/python -m pip install -e .
 | **Vol.1 · 感知与识别卷** | 9 篇（`Ch01`–`Ch09`） | 速率鸿沟、时钟漂移与经典特征、AEC 双路分叉与门控、连续编码器、八类 SSL、流式与旗舰 ASR、强制对齐与同传、说话人分离与唇读 → [`chapters/01_problem-definition.md`](chapters/01_problem-definition.md) |
 | **Vol.2 · 理解与全模态主干卷** | 7 篇（`Ch10`–`Ch16`） | 通用声景与音乐理解、副语言与反讽、TMRoPE 与混合注意力、Thinker 主干深度剖析上下篇、声学推理与长记忆、AudioSAE 与 SARSteer 可解释性 → [`chapters/10_general-audio-sed-music-lalm.md`](chapters/10_general-audio-sed-music-lalm.md) |
 | **Vol.3 · 输出、全双工与服务卷** | 6 篇（`Ch17`–`Ch22`） | 可插拔流式语音输出与 Codec、全双工 16 步主链与 WebRTC/AEC3、四大全双工架构上下篇、Voice Agent 工程边界、流式 Serving 异构量化与毫秒回滚 → [`chapters/17_pluggable-speech-output-codecs.md`](chapters/17_pluggable-speech-output-codecs.md) |
-| **Vol.4 · 预训练、RL 与安全卷** | 6 篇（`Ch23`–`Ch28`） | 双轨音频数据清洗与预训练、SFT 反遗忘与离线偏好、六大 RLVR 优化器与 Thinker 四大战场（Thinker 占 `97.0%`，`§26.5` Talker 专栏占 `3.0%`）、纵深安全护栏、局部伪造定位与 7 法规 → [`chapters/23_data-pipelines-omni-pretraining.md`](chapters/23_data-pipelines-omni-pretraining.md) |
+| **Vol.4 · 预训练、RL 与安全卷** | 6 篇（`Ch23`–`Ch28`） | 双轨音频数据清洗与预训练、SFT 反遗忘与离线偏好、六大 RLVR 优化器与 Thinker 四大战场（Thinker 占 `97.0%` ZH / `97.1%` EN，`§26.5` Talker 专栏占 `3.0%` / `2.9%`）、纵深安全护栏、局部伪造定位与 7 法规 → [`chapters/23_data-pipelines-omni-pretraining.md`](chapters/23_data-pipelines-omni-pretraining.md) |
 | **Vol.5 · 语料、基准与难例卷** | 6 篇（`Ch29`–`Ch34`） | 144 语料与 21 类工业标注标本、四条评测红线与反刷分工程、赛道 1–7 共 125 项有效基准剖析与 60 道真题加 5 条极端难例 → [`chapters/29_corpora-asr-dialects-speaker.md`](chapters/29_corpora-asr-dialects-speaker.md) |
 | **Vol.6 · 选修扩展卷** | 3 篇（`Ch35`–`Ch37`） | 现代声学生成与流匹配/扩散音频 LM、宽带音乐音效与开放指令分离、空间阵列前端衔接与实时数字人/具身急停 → [`chapters/35_elective-modern-acoustic-generation.md`](chapters/35_elective-modern-acoustic-generation.md) |
 | **Vol.7 · 习题全解与技术附录** | 38 册题解 + 16 道 CAP + 3 篇附录 | 420 道零 GPU CLI 题解（`exercises/ex01..ex38`）、16 道系统设计大题（[`capstones.md`](exercises/capstones.md)）与附录 A（90 命名空间与 11 旗舰轴序）/ B（排障树）/ C（六大定理证明） → [`exercises/README.md`](exercises/README.md) |
@@ -167,15 +167,15 @@ omni-language-model-tutorial/
 ├── schema/                           # counts_ssot / datasets_benchmarks_ssot / exercise_registry_v3 等 SSOT
 ├── reports/                          # 严格 21 文件锁（13 份核心证据台账 + 8 份守恒基线 JSON）
 ├── dist/                             # PDF_MANIFEST.json（18 册正式 PDF/UA-1 经 Releases 按需验签下载）
-└── scripts/                          # 构建、门禁、6 大 Wave-0 守卫、download_pdfs.py 与 omni_lab.py
+└── scripts/                          # 构建、门禁、六大零幻觉守卫、download_pdfs.py 与 omni_lab.py
 ```
 
 ### 全仓实测资产台账（截至 2026-12-25，同源 `schema/counts_ssot.json`）
 
 - **双语文档全集**：44 + 44 篇主文（`Vol.0` 4 篇 + `Vol.1`–`Vol.5` 34 篇必读主干 + `Vol.6` 3 篇选修 + `Vol.7` 3 篇附录）、38 + 38 册独立纯题解（420 道 CLI 题，另有 82 项归档兼容 CLI 规格）、16 + 16 道系统设计大题（`CAP-01`–`CAP-16`，分开计数）、8 + 8 篇 Layer-2 源码研究手册（`HB-00`–`HB-07`）、1 + 1 篇网站延伸页与 4 + 4 篇 Layer-4 生态看板。
 - **视觉与音频**：145 对（290 张）双语 SVG（98 对教学示意图 + 47 对原生双语架构图 `svg_arch_*.svg`；架构图鉴收录 59 件展品 / 12 大赛道）、169 对双语自绘编号 PNG（配 99 份定量 JSON 报告）、87 张一手论文原图（54 张 Tier-1 + 33 张 Tier-2）、162 段随仓 WAV（18 段母源 + 9 段 LibriVox + 112 段章节对照 + 23 段 Audio Pack v2，配 `assets/audio/audio_peaks.json`）与 120 段真实基准 Opus 真声库（`assets/audio/real_bench/`，20 共享增益组，配 `MANIFEST_REAL.json` 与 `audio_peaks_opus.json`）。
-- **代码、验证与标本**：40 套独立纯 NumPy v3 核（`G01`–`G40`）+ 23 包 58 个既有 `core/*.py` 零修改兼容、6 站 `codes/omni_mini/`、10 套 `codes/recipes/`、18 套 `< 120` 行微玩具（`toy01`–`toy18`）、5 座零 GPU 实战营（28 项冒烟测试：`6+5+5+6+6`）、926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,076 项单元测试、18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚重定向壳）、`scripts/omni_lab.py` 8 顶层子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、20 组（25 文件）HF Config 标本（[`assets/configs/specimens/CONFIGS_MANIFEST.json`](assets/configs/specimens/CONFIGS_MANIFEST.json)）与 21 类标注标本 `SPEC-01`–`SPEC-21`（[`assets/annotations/specimens/SPECIMENS_MANIFEST.json`](assets/annotations/specimens/SPECIMENS_MANIFEST.json)）。
-- **上游锁表与治理红线**：278 个 SHA 锁定开源仓库（210 默认启用 / 68 隔离）、269 项有效语料与基准（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、898 条核验 arXiv 白名单、7 项全球音频 AI 法规、27 条 API 生命周期公告、29 条四层许可审计（`L01`–`L29`）、`reports/` 严格 21 文件锁、6 大 Wave-0 零幻觉守卫（`N-01`–`N-06`）与 3 档 CI Profile（`zh-dev` / `ci-headless` / `full-release`）。
+- **代码、验证与标本**：40 套独立纯 NumPy v3 核（`G01`–`G40`）+ 23 包 58 个既有 `core/*.py` 零修改兼容、6 站 `codes/omni_mini/`、10 套 `codes/recipes/`、18 套 `< 120` 行微玩具（`toy01`–`toy18`）、5 座零 GPU 实战营（28 项冒烟测试：`6+5+5+6+6`）、926 项非循环数值校验 + 40 核 155 项迁移探针 + 1,081 项单元测试、18 枚离线浏览器 HTML（14 枚活跃工具 + 4 枚重定向壳）、`scripts/omni_lab.py` 8 顶层子命令（`list / labs / run / audio / doctor / toy / check / workshop`）、20 组（25 文件）HF Config 标本（[`assets/configs/specimens/CONFIGS_MANIFEST.json`](assets/configs/specimens/CONFIGS_MANIFEST.json)）与 21 类标注标本 `SPEC-01`–`SPEC-21`（[`assets/annotations/specimens/SPECIMENS_MANIFEST.json`](assets/annotations/specimens/SPECIMENS_MANIFEST.json)）。
+- **上游锁表与治理红线**：278 个 SHA 锁定开源仓库（210 默认启用 / 68 隔离）、269 项有效语料与基准（144 语料 + 125 有效基准 + `B46` 撤稿墓碑）、898 条核验 arXiv 白名单、7 项全球音频 AI 法规、27 条 API 生命周期公告、29 条四层许可审计（`L01`–`L29`）、`reports/` 严格 21 文件锁、六大零幻觉守卫（`N-01`–`N-06`）与 3 档 CI Profile（`zh-dev` / `ci-headless` / `full-release`）。
 - **九卷精装 PDF/UA-1 分发**：18 册正式 PDF/UA-1（`v3.0.0` 实测总量 `3,829 页 / 178.03 MiB`：9 卷中 `1,839 页 / 96.72 MiB` + 9 卷英 `1,990 页 / 81.31 MiB`）经 GitHub Releases 分发，逐卷页数、体积与 SHA-256 统一见 [`dist/PDF_MANIFEST.json`](dist/PDF_MANIFEST.json)，配合 `scripts/download_pdfs.py` 按需校验下载。
 
 ### 工程文档与核心索引

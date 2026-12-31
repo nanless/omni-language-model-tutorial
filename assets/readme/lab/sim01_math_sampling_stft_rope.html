@@ -1260,7 +1260,7 @@
           <div class="metric-item">
             <div class="metric-row">
               <span data-i18n="mrf_mDf">FFT 频点间隔 Δf</span>
-              <div class="meter ok"><span id="barDf" style="width:40%"></span></div>
+              <div class="meter ok"><span id="barMelDf" style="width:40%"></span></div>
               <output id="outDf">31.25 Hz</output>
             </div>
             <p class="metric-gloss" id="glossDf"></p>
@@ -3823,7 +3823,7 @@ if (typeof window !== "undefined") window.Sim02 = Sim02;
       : `Slaney(1000 Hz) = exact ${cmp.slaney1kHzMel.toFixed(2)} Mel (linear 200/3 Hz/Mel below 1 kHz, log above); HTK uses 2595*log10(1 + f/700) everywhere.`;
 
     $("outDf").textContent = `${cmp.dfHz.toFixed(2)} Hz`;
-    $("barDf").style.width = `${Math.min(100, (cmp.dfHz / 100) * 100).toFixed(1)}%`;
+    $("barMelDf").style.width = `${Math.min(100, (cmp.dfHz / 100) * 100).toFixed(1)}%`;
     $("glossDf").textContent = zh
       ? `频率分辨率 Δf = f_s / N_fft = ${ms.sr} / ${ms.nFft} = ${cmp.dfHz.toFixed(2)} Hz；当最窄低频梅尔三角半宽小于 Δf 时容易出现死带。`
       : `Bin spacing Δf = f_s / N_fft = ${ms.sr} / ${ms.nFft} = ${cmp.dfHz.toFixed(2)} Hz; narrow low-band triangles smaller than Δf risk empty dead bands.`;

@@ -92,6 +92,55 @@
   background: #EEF3F8;
   text-decoration: none;
 }
+.course-header .course-zoom {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+html[data-content-zoom] .course-header .course-zoom {
+  border-color: var(--blue);
+}
+.course-header .course-zoom-btn,
+.course-header .course-zoom-val {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding: 3px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.course-header .course-zoom-val {
+  min-width: 42px;
+  text-align: center;
+  padding: 3px 4px;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.course-header .course-zoom-btn:hover:not(:disabled),
+.course-header .course-zoom-val:hover {
+  background: #EEF3F8;
+}
+.course-header .course-zoom-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+html[data-content-zoom] body:not(.course-page) .course > :not(.course-header) {
+  zoom: var(--omni-content-zoom, 1);
+}
+@media print {
+  html[data-content-zoom] body:not(.course-page) .course > :not(.course-header) { zoom: 1 !important; }
+  .course-header .course-zoom { display: none !important; }
+}
 .course-mark {
   display: grid;
   place-items: center;

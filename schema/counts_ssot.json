@@ -37,8 +37,8 @@
     "active_browser_tools": 14,
     "active_labs": 6,
     "active_micro_simulators": 8,
-    "has_v2_audio_tools": 7,
-    "has_audio_tools": 8,
+    "has_v2_audio_tools": 8,
+    "has_audio_tools": 9,
     "html_v2_audio_ref_tools": 8,
     "redirect_shells": 4,
     "total_lab_html_files": 18
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "3afc6b37843252f8f46625be258d10d58aed5fbd2474d1fbe364f3d82a12db21"
+  "counts_sha256": "23b32bc4b599424450c535efbfc8a5fe4591888bcc2396e3b2d6338eb854b280"
 }

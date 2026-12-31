@@ -49,12 +49,12 @@ Every chapter and v3 exercise runner MUST satisfy all invariants:
 - **18 Pure-NumPy Micro-Toys (`codes/toys/toy01..18*.py`)**: single-file audible/mechanistic failure scripts strictly `<= 120` lines each, zero GPU (pure NumPy + stdlib), supporting `--in WAV`, `--out DIR`, `--student` fill-in verification, and `--lang {zh,en}` via `scripts/omni_lab.py toy <list|all|01..18>`; covered by `tests/test_toys_v2.py`.
 - **6-Station `codes/omni_mini/`**: progressive end-to-end pure-NumPy voice-agent miniature (`s01_listen_clear.py`, `s02_understand_and_zoom.py`, `s03_duplex_and_rollback.py`, `s04_train_without_blindness.py`, `s05_safety_guardrails.py`, `s06_eval_graduation_gate.py`).
 - **10 Engineering Recipes (`codes/recipes/`)**: `r01_whisper_lora_sft_a800.py` through `r08_codec_vocoder_hetero_quant.py` plus `eval_bench.py` (paired with `assets/eval_recipes/benchmarks_cli.json`) and `live_mic_100loc.py`.
-- **5 Zero-GPU Workshops (`workshops/`)**: `workshops/01_voice_agent_duplex/` (6), `workshops/02_codec_eval_and_redlines/` (5), `workshops/03_omni_sft_data_and_lora/` (5), `workshops/04_streaming_edge_and_safety/` (6), and `workshops/05_thinker_rl_and_safety/` (6) = **28** smoke tests (`6+5+5+6+6`). **Important CI boundary**: `scripts/run_portable_ci.py` runs `tests/` only and does **NOT** automatically execute `workshops/`—always run `.venv/bin/python scripts/omni_lab.py workshop smoke` (or `.venv/bin/python -m unittest discover -s workshops -v`) manually after editing workshops or before release.
-- **38 + 38 Pure-Solution Workbooks & 16 + 16 Capstones**: `exercises/ex01..ex38*.md` and `exercises_en/ex01..ex38*.md` house all **420** active CLI exercises, while `exercises/capstones.md` and `exercises_en/capstones.md` house **16 + 16** standalone `CAP-01..16` system-design capstones (preserving 12 `legacy-cap-XX` anchors). `scripts/extract_exercises_v2.py` operates strictly on Chinese source extraction and does NOT process `exercises_en/`; mirror English workbook edits cleanly and verify 1:1 anchor parity with `scripts/check_exercise_catalog.py`.
+- **5 Zero-GPU Workshops (`workshops/`)**: `workshops/01_voice_agent_duplex/` (6), `workshops/02_codec_eval_and_redlines/` (5), `workshops/03_omni_sft_data_and_lora/` (5), `workshops/04_streaming_edge_and_safety/` (6), and `workshops/05_thinker_rl_and_safety/` (6) = **28** smoke tests (`6+5+5+6+6`). **CI integration**: `scripts/run_portable_ci.py` executes `scripts/omni_lab.py workshop smoke` across all 3 profiles (`zh-dev` step `[15]`, `ci-headless` / `full-release` step `[24]`), and you can also run `.venv/bin/python scripts/omni_lab.py workshop smoke` (or `.venv/bin/python -m unittest discover -s workshops -v`) standalone for targeted workshop checks.
+- **38 + 38 Pure-Solution Workbooks & 16 + 16 Capstones**: `exercises/ex01..ex38*.md` and `exercises_en/ex01..ex38*.md` house all **420** active CLI exercises, while `exercises/capstones.md` and `exercises_en/capstones.md` house **16 + 16** standalone `CAP-01..16` system-design capstones (preserving 12 `legacy-cap-XX` anchors). Keep Chinese and English workbook edits mirrored 1:1 and verify anchor parity with `scripts/check_exercise_catalog.py`.
 - **`scripts/omni_lab.py` 8-Subcommand Quick Reference**:
   - `list [--lang zh|en] [--json]` — print chapter <-> `code_pkg` <-> exercise prefix mapping;
-  - `labs [--lang zh|en] [--json]` — list the 14 active browser tools and 4 fused redirect shells (`retired_lab_redirects`) with local preview URLs;
-  - `run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [extra_args...]` — route chapter/exercise/triage IDs to the owning runner;
+  - `labs [--lang zh|en] [--host HOST] [--port PORT] [--json]` — list the 14 active browser tools and 4 fused redirect shells (`retired_lab_redirects`) with local preview URLs;
+  - `run <chXX|appendix_a|appendix_b|appendix_c|E??-??|C??> [--quiet-route] [extra_args...]` — route chapter/exercise/triage IDs to the owning runner;
   - `audio <chXX|all> [--lang zh|en] [--list-only] [--check] [--json]` — inspect, verify, or print bilingual guides for the 18 chapter audio suites;
   - `doctor [--audio] [--json]` — offline health check for Python/NumPy, manifest, real-audio masters, Audio Pack v2, and 18 micro-toys;
   - `toy <list|all|01..18> [--in WAV] [--out DIR] [--student] [--break [MODE]] [--verify] [--lang zh|en] [--json]` — run or verify student mode across the 18 micro-toys;
@@ -90,8 +90,8 @@ Editing any `codes/chapters/**/core/*.py`, `codes/kernels/*.py`, or `codes/chapt
 .venv/bin/python scripts/review_exercises.py --transfer
 .venv/bin/python -m unittest tests/test_v3_exercises.py tests/test_exercise_numeric_checks.py tests/test_exercise_pedagogy_cli.py tests/test_toys_v2.py tests/test_cli_runner.py tests/test_student_stubs.py tests/test_phase4_regressions.py tests/test_revision_review.py tests/test_pedagogical_guardrails.py tests/test_learning_path.py
 
-# 3. Full test (1,076 unit tests, separate from workshops/) & 5-workshop smoke suites (28 tests)
-.venv/bin/python -m unittest discover -s tests           # 1,076 unit tests (separate from workshops/ 28 smoke tests)
+# 3. Full test (1,081 unit tests, separate from workshops/) & 5-workshop smoke suites (28 tests)
+.venv/bin/python -m unittest discover -s tests           # 1,081 unit tests (separate from workshops/ 28 smoke tests)
 .venv/bin/python -m unittest discover -s workshops -v   # 28 workshop smoke tests (6+5+5+6+6)
 
 # 4. Check downstream figure & audio generator_inputs digest integrity after any kernel edit

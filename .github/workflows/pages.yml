@@ -65,9 +65,15 @@ jobs:
           cache: 'pip'
       - name: Install locked zero-GPU Python dependencies
         run: python -m pip install -r requirements.txt
-      - name: Verify publication gates and portable intros before staging
+      - name: Verify Wave-0 fact guards, publication gates, and portable intros before staging
         # Full cross-platform unit tests and portable CI run in ci.yml.
         run: |
+          python scripts/verify_arxiv_ids.py --check
+          python scripts/sync_counts_ssot.py --check
+          python scripts/audit_arithmetic_consistency.py --strict
+          python scripts/audit_paper_figures.py --strict
+          python scripts/audit_audio_real_bench.py
+          python scripts/download_pdfs.py --check-manifest
           python scripts/quality_check.py
           python scripts/quality_check_en.py
           python scripts/course_home/export_portable.py --check
@@ -77,72 +83,24 @@ jobs:
         run: |
           python scripts/stage_pages.py _pages
           python scripts/stage_pages.py _pages --check
+          python scripts/download_pdfs.py --check-manifest --manifest _pages/dist/PDF_MANIFEST.json --dist-dir _pages/dist
           python - <<'PY'
           import json
           from pathlib import Path
-          import re
-          from urllib.parse import urlsplit
-          from scripts.manifest_utils import (
-              active_volume_keys,
-              load_manifest,
-              pdf_delivery_mode,
-          )
+          from scripts.manifest_utils import active_volume_keys, load_manifest
 
           staged = Path("_pages")
           book_manifest = load_manifest()
-          delivery_mode = pdf_delivery_mode(book_manifest)
           active_vols = active_volume_keys(book_manifest)
-          sha256_re = re.compile(r"^[0-9a-f]{64}$")
 
           pdf_manifest_path = staged / "dist" / "PDF_MANIFEST.json"
-          if not pdf_manifest_path.is_file():
-              raise SystemExit(f"Missing required staged PDF manifest: {pdf_manifest_path}")
-          try:
-              pdf_manifest = json.loads(pdf_manifest_path.read_text(encoding="utf-8"))
-          except (OSError, json.JSONDecodeError) as exc:
-              raise SystemExit(f"Invalid JSON in {pdf_manifest_path}: {exc}") from exc
-          if not isinstance(pdf_manifest, dict):
-              raise SystemExit(f"{pdf_manifest_path} root must be a JSON object")
-          volumes = pdf_manifest.get("volumes")
-          if not isinstance(volumes, list) or not volumes:
-              raise SystemExit(f"{pdf_manifest_path} must contain a non-empty 'volumes' list")
-          declared_count = pdf_manifest.get("count")
-          if declared_count is not None and (
-              not isinstance(declared_count, int)
-              or isinstance(declared_count, bool)
-              or declared_count != len(volumes)
-          ):
-              raise SystemExit(
-                  f"{pdf_manifest_path} count mismatch "
-                  f"(declared={declared_count!r}, actual={len(volumes)})"
-              )
-
-          covered_pairs = set()
-          expected_local_files = set()
-          for idx, entry in enumerate(volumes):
-              if not isinstance(entry, dict):
-                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] must be a JSON object")
-              fname = entry.get("file") or entry.get("filename")
-              if not isinstance(fname, str) or not fname.endswith(".pdf") or "/" in fname or "\\" in fname:
-                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] has invalid file: {fname!r}")
-              sha = entry.get("sha256")
-              if not isinstance(sha, str) or not sha256_re.match(sha.lower()):
-                  raise SystemExit(f"{pdf_manifest_path} volumes[{idx}] ({fname}) has invalid sha256: {sha!r}")
-              lang = entry.get("lang") or entry.get("language")
-              vol_key = entry.get("volume") or entry.get("vol")
-              if isinstance(lang, str) and isinstance(vol_key, str):
-                  covered_pairs.add((lang, vol_key))
-              if delivery_mode == "local":
-                  expected_local_files.add(fname)
-              elif delivery_mode == "release-manifest":
-                  release_url = entry.get("release_url") or entry.get("url") or entry.get("download_url")
-                  parsed = urlsplit(release_url.strip()) if isinstance(release_url, str) else None
-                  if not parsed or parsed.scheme not in ("http", "https") or not parsed.netloc:
-                      raise SystemExit(
-                          f"{pdf_manifest_path} volumes[{idx}] ({fname}) missing valid release_url "
-                          f"in release-manifest mode: {release_url!r}"
-                      )
-
+          pdf_manifest = json.loads(pdf_manifest_path.read_text(encoding="utf-8"))
+          volumes = pdf_manifest.get("volumes") or []
+          covered_pairs = {
+              (entry.get("lang") or entry.get("language"), entry.get("volume") or entry.get("vol"))
+              for entry in volumes
+              if isinstance(entry, dict)
+          }
           missing_pairs = [
               f"{lang}:{vkey}"
               for lang in ("zh", "en")
@@ -150,30 +108,42 @@ jobs:
               if (lang, vkey) not in covered_pairs
           ]
           if missing_pairs:
-              raise SystemExit(
-                  f"{pdf_manifest_path} missing active volume entries: {missing_pairs}"
-              )
-
-          if delivery_mode == "local":
-              staged_pdfs = sorted(p.name for p in (staged / "dist").glob("omni-lm-tutorial*.pdf"))
-              missing_pdfs = sorted(expected_local_files - set(staged_pdfs))
-              if missing_pdfs:
-                  raise SystemExit(
-                      f"Missing expected staged local PDFs in _pages/dist: {missing_pdfs} (found={staged_pdfs})"
-                  )
-              print(f"Verified local delivery mode: {len(staged_pdfs)} staged PDFs + PDF_MANIFEST.json")
-          elif delivery_mode == "release-manifest":
-              print(
-                  f"Verified release-manifest delivery mode: {len(volumes)} manifest entries "
-                  f"covering {len(active_vols)} active volumes (zh+en) with sha256 + release_url"
-              )
-          else:
-              raise SystemExit(f"Unsupported pdf_delivery_mode: {delivery_mode!r}")
+              raise SystemExit(f"{pdf_manifest_path} missing active volume entries: {missing_pairs}")
 
           v2_audio = sorted((staged / "assets" / "audio" / "v2").rglob("*"))
           if not any(p.is_file() for p in v2_audio):
               raise SystemExit("No assets/audio/v2/** files staged in _pages/assets/audio/v2")
           print(f"Verified staged Audio Pack v2 files: {sum(1 for p in v2_audio if p.is_file())}")
+
+          rb_dir = staged / "assets" / "audio" / "real_bench"
+          rb_manifest_path = rb_dir / "MANIFEST_REAL.json"
+          if not rb_manifest_path.is_file():
+              raise SystemExit(f"Missing staged real-bench manifest: {rb_manifest_path}")
+          rb_manifest = json.loads(rb_manifest_path.read_text(encoding="utf-8"))
+          clips = rb_manifest.get("clips") if isinstance(rb_manifest, dict) else None
+          if not isinstance(clips, list) or len(clips) != 120:
+              raise SystemExit(
+                  f"{rb_manifest_path} expected 120 real-bench clips, found {len(clips) if isinstance(clips, list) else type(clips).__name__}"
+              )
+          staged_oggs = sorted(p for p in rb_dir.rglob("*.ogg") if p.is_file())
+          if len(staged_oggs) != 120:
+              raise SystemExit(
+                  f"Expected 120 staged Opus clips in _pages/assets/audio/real_bench/**/*.ogg, found {len(staged_oggs)}"
+              )
+          missing_oggs = []
+          for clip in clips:
+              rel_clip = clip.get("file") or clip.get("path") or ""
+              if not rel_clip:
+                  missing_oggs.append("<empty>")
+                  continue
+              cand = rb_dir / rel_clip
+              if not cand.is_file():
+                  cand = staged / rel_clip
+              if not cand.is_file():
+                  missing_oggs.append(rel_clip)
+          if missing_oggs:
+              raise SystemExit(f"Missing staged real-bench Opus files ({len(missing_oggs)}): {missing_oggs[:10]}")
+          print(f"Verified staged Real-Bench Opus library: {len(staged_oggs)} .ogg clips + MANIFEST_REAL.json")
           PY
       - name: Record the validated bundle before publishing
         run: python scripts/release_record.py _pages release-record.json --create

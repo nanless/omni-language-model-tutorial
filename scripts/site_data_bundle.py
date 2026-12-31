@@ -3561,7 +3561,97 @@ def _build_architectures_volumes(
     return volumes
 
 
-def _load_paper_figures_manifest(*, root: Path = ROOT, lang: str = "zh") -> list[dict[str, Any]]:
+def _build_chapter_lookup_for_arch(manifest: dict[str, Any] | None) -> dict[str, tuple[str, str]]:
+    """Map normalized chapter id (e.g. ``'ch07'``) -> ``(chapter_html, volume_code)``."""
+    if not isinstance(manifest, dict):
+        return {}
+    arch = active_architecture(manifest)
+    pdf_vols = arch.get("pdf_volumes") if isinstance(arch, dict) else {}
+    ch_to_vol: dict[str, str] = {}
+    if isinstance(pdf_vols, dict):
+        for vol_key in active_volume_keys(manifest):
+            spec = pdf_vols.get(vol_key) if isinstance(pdf_vols.get(vol_key), dict) else {}
+            slug = _normalize_volume_slug(spec.get("slug") or vol_key)
+            code = str(spec.get("volume_code") or "").strip()
+            if not code:
+                m_num = re.match(r"^vol(\d+)$", slug)
+                code = f"Vol.{m_num.group(1)}" if m_num else slug.upper()
+            for ch_id in spec.get("chapters") or []:
+                norm_cid = str(ch_id or "").strip().lower()
+                if norm_cid:
+                    ch_to_vol[norm_cid] = code
+
+    lookup: dict[str, tuple[str, str]] = {}
+    for ch in manifest.get("chapters") or []:
+        if not isinstance(ch, dict):
+            continue
+        cid = str(ch.get("id") or "").strip().lower()
+        html_name = str(ch.get("html") or "").strip()
+        if not cid or not html_name:
+            continue
+        vol_code = ch_to_vol.get(cid, "")
+        lookup[cid] = (html_name, vol_code)
+    return lookup
+
+
+# Explicit high-precision mapping from exhibit id -> config_specimens id
+# (only emitted when the target specimen id is present in CONFIGS_MANIFEST.json).
+_EXHIBIT_CONFIG_SPECIMEN_MAP: dict[str, str] = {
+    "fig93-five-model-boundaries": "cfg-01-qwen3-omni",
+    "fig94-six-paradigms-io": "cfg-01-qwen3-omni",
+    "fig97-five-adapters": "cfg-18-voxtral-mini-4b-realtime-2602",
+    "fig99-mimi-split-rvq": "cfg-08-kyutai-mimi",
+    "fig100-code2wav-vs-dit": "cfg-19-qwen3-tts-12hz-1-7b",
+    "fig102-qwen3-omni": "cfg-01-qwen3-omni",
+    "fig107-ar-cfm-maskgct": "cfg-19-qwen3-tts-12hz-1-7b",
+    "fig108-pre-tts-text-hygiene": "cfg-05-minicpm-o-4-5",
+    "fig119-gander-dual-brain": "cfg-05-minicpm-o-4-5",
+    "arch-02-aut-salmonn-adapters": "cfg-18-voxtral-mini-4b-realtime-2602",
+    "arch-04-mimi-moss-focalcodec": "cfg-08-kyutai-mimi",
+    "arch-05-whisper-parakeet-qwen3asr": "cfg-16-qwen3-asr-1-7b",
+    "arch-07-cosyvoice3-qwen3tts-pipeline": "cfg-19-qwen3-tts-12hz-1-7b",
+    "arch-10-glm4voice-stepaudio2-kimiaudio": "cfg-14-kimi-audio-7b",
+    "arch-11-qwen-omni-evolution-25-to-35": "cfg-02-qwen2-5-omni",
+    "arch-12-lalm-clap-af3-emotion2vec": "cfg-10-audio-flamingo-3",
+    "arch15-duplex-roots-dgslm-omniflatten-lslm": "cfg-14-kimi-audio-7b",
+    "arch16-moshi-personaplex": "cfg-08-kyutai-mimi",
+    "arch17-minicpmo45-tdm": "cfg-05-minicpm-o-4-5",
+    "arch19-variants-syncllm-salmonn-voicechat": "cfg-17-fun-audio-chat-8b",
+    "arch22-lhotse-varlen-5stage-pretrain": "cfg-15-mimo-audio-7b",
+    "arch27-continuous-diffusion-full-map": "cfg-12-vibevoice-1-5b",
+    "arch31-hb01-codec-tensor-axis-contract": "cfg-08-kyutai-mimi",
+    "arch32-hb01-vocoders-bigvgan-vocos-code2wav": "cfg-19-qwen3-tts-12hz-1-7b",
+    "arch33-hb02-thinker-talker-asr-source-flow": "cfg-09-sensevoice-small",
+    "arch34-hb02-s2st-seamless-hibiki": "cfg-08-kyutai-mimi",
+    "arch36-hb02-edge-omni-gemma3n-phi4-voxtral": "cfg-06-phi4-multimodal",
+    "arch38-hb03-msswift-verlomni-zero-topology": "cfg-01-qwen3-omni",
+    "arch40-hb04-minicpmo45-gateway-worker-deploy": "cfg-05-minicpm-o-4-5",
+    "arch41-hb04-llamacpp-omni-gguf-threads": "cfg-05-minicpm-o-4-5",
+    "arch42-hb04-gander-taskledger-mcp-arch": "cfg-05-minicpm-o-4-5",
+}
+
+
+def _resolve_exhibit_config_id(
+    ex_id: str,
+    raw_config_id: str,
+    valid_config_ids: set[str],
+) -> str:
+    """Return an explicit or mapped config_specimen id validated against CONFIGS_MANIFEST."""
+    explicit = str(raw_config_id or "").strip()
+    if explicit and explicit in valid_config_ids:
+        return explicit
+    mapped = _EXHIBIT_CONFIG_SPECIMEN_MAP.get(ex_id, "")
+    if mapped and mapped in valid_config_ids:
+        return mapped
+    return ""
+
+
+def _load_paper_figures_manifest(
+    *,
+    root: Path = ROOT,
+    lang: str = "zh",
+    manifest: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
     """Load curated primary-paper figures from ``figures/papers/MANIFEST.json`` (``[]`` if empty)."""
     manifest_path = root / "figures" / "papers" / "MANIFEST.json"
     if not manifest_path.is_file():
@@ -3572,6 +3662,11 @@ def _load_paper_figures_manifest(*, root: Path = ROOT, lang: str = "zh") -> list
     items_raw = raw.get("figures") if isinstance(raw.get("figures"), list) else raw.get("items")
     if not isinstance(items_raw, list):
         return []
+    if manifest is None:
+        m_path = root / "scripts" / "book_manifest.json"
+        manifest = json.loads(m_path.read_text(encoding="utf-8")) if m_path.is_file() else {}
+    ch_lookup = _build_chapter_lookup_for_arch(manifest)
+
     out: list[dict[str, Any]] = []
     for item in items_raw:
         if not isinstance(item, dict):
@@ -3580,6 +3675,15 @@ def _load_paper_figures_manifest(*, root: Path = ROOT, lang: str = "zh") -> list
         if not isinstance(localized, dict):
             continue
         asset_raw = str(localized.get("asset") or localized.get("path") or "").strip()
+        file_raw = str(localized.get("file") or "").strip()
+        if not asset_raw and file_raw:
+            clean_f = file_raw.lstrip("./")
+            if clean_f.startswith("../figures/"):
+                asset_raw = clean_f
+            elif clean_f.startswith("figures/"):
+                asset_raw = f"../{clean_f}"
+            else:
+                asset_raw = f"../figures/papers/{clean_f}"
         if asset_raw and _is_safe_url(asset_raw):
             clean_p = asset_raw.lstrip("./")
             if clean_p.startswith("figures/"):
@@ -3588,6 +3692,16 @@ def _load_paper_figures_manifest(*, root: Path = ROOT, lang: str = "zh") -> list
                 localized["asset"] = clean_p
             else:
                 localized["asset"] = clean_p
+        ch_id_norm = str(localized.get("chapter_id") or "").strip().lower()
+        if ch_id_norm in ch_lookup:
+            ch_html, ch_vol = ch_lookup[ch_id_norm]
+            if not str(localized.get("chapter_href") or "").strip() and ch_html and _is_safe_url(ch_html):
+                localized["chapter_href"] = ch_html
+            if not str(localized.get("volume") or "").strip() and ch_vol:
+                localized["volume"] = ch_vol
+        raw_src_url = str(localized.get("source_url") or localized.get("url") or "").strip()
+        if raw_src_url and _is_safe_url(raw_src_url):
+            localized["source_url"] = raw_src_url
         if lang == "en":
             localized = json.loads(_strip_cjk(json.dumps(localized, ensure_ascii=False))) if _CJK_STRIP_RE.search(json.dumps(localized, ensure_ascii=False)) else localized
         out.append(localized)
@@ -3655,6 +3769,13 @@ def parse_architectures_bundle_data(
     cutoff_date = str(raw.get("cutoff_date") or resolve_cutoff_date(manifest, root=root)).strip()
     schema_version = str(raw.get("schema_version") or "1.0.0").strip()
 
+    config_specimens = _load_config_specimens_manifest(root=root, lang=norm_lang)
+    valid_config_ids = {
+        str(spec.get("id") or "").strip()
+        for spec in config_specimens
+        if isinstance(spec, dict) and str(spec.get("id") or "").strip()
+    }
+
     exhibits: list[dict[str, Any]] = []
     cat_counts: dict[str, int] = {}
     vol_counts: dict[str, int] = {}
@@ -3718,23 +3839,30 @@ def parse_architectures_bundle_data(
         if kind:
             kind_counts[kind] = kind_counts.get(kind, 0) + 1
 
-        exhibits.append(
-            {
-                "id": ex_id,
-                "code": code,
-                "kind": kind,
-                "asset": asset,
-                "category": category,
-                "volume": volume,
-                "title": title,
-                "summary": summary,
-                "systems": systems,
-                "compare_slots": compare_slots,
-                "chapter_href": chapter_href,
-                "hb_href": hb_href,
-                "tags": tags,
-            }
+        config_id = _resolve_exhibit_config_id(
+            ex_id,
+            str(raw_ex.get("config_id") or ""),
+            valid_config_ids,
         )
+
+        ex_entry: dict[str, Any] = {
+            "id": ex_id,
+            "code": code,
+            "kind": kind,
+            "asset": asset,
+            "category": category,
+            "volume": volume,
+            "title": title,
+            "summary": summary,
+            "systems": systems,
+            "compare_slots": compare_slots,
+            "chapter_href": chapter_href,
+            "hb_href": hb_href,
+            "tags": tags,
+        }
+        if config_id:
+            ex_entry["config_id"] = config_id
+        exhibits.append(ex_entry)
 
     categories: list[dict[str, Any]] = []
     for raw_cat in raw.get("categories") or []:
@@ -3770,8 +3898,7 @@ def parse_architectures_bundle_data(
             categories.append(cat_entry)
 
     volumes = _build_architectures_volumes(manifest, vol_counts, lang=norm_lang)
-    paper_figures = _load_paper_figures_manifest(root=root, lang=norm_lang)
-    config_specimens = _load_config_specimens_manifest(root=root, lang=norm_lang)
+    paper_figures = _load_paper_figures_manifest(root=root, lang=norm_lang, manifest=manifest)
 
     payload: dict[str, Any] = {
         "schema": SCHEMA_VERSION,
@@ -4121,12 +4248,48 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
             if arch_lang == "en" and _CJK_STRIP_RE.search(js_arch):
                 errors.append("EN architectures_data.js contains stray CJK characters")
             expected_prefix = "../figures_en/" if arch_lang == "en" else "../figures/"
+            spec_ids = {
+                str(sp.get("id") or "").strip()
+                for sp in (arch_payload.get("config_specimens") or [])
+                if isinstance(sp, dict) and str(sp.get("id") or "").strip()
+            }
+            config_linked_exhibits = 0
             for ex in arch_payload.get("exhibits") or []:
                 asset_val = str(ex.get("asset") or "")
                 if asset_val and not asset_val.startswith(expected_prefix):
                     errors.append(
                         f"{bundle_label} exhibit {ex.get('id')!r} asset {asset_val!r} "
                         f"does not start with {expected_prefix!r}"
+                    )
+                cid = str(ex.get("config_id") or "").strip()
+                if cid:
+                    if cid not in spec_ids:
+                        errors.append(
+                            f"{bundle_label} exhibit {ex.get('id')!r} references unknown config_id {cid!r}"
+                        )
+                    else:
+                        config_linked_exhibits += 1
+            if spec_ids and config_linked_exhibits == 0:
+                errors.append(f"{bundle_label} has 0 exhibits linked to config_specimens")
+            for pf in arch_payload.get("paper_figures") or []:
+                pf_asset = str(pf.get("asset") or "")
+                if not pf_asset.startswith("../figures/papers/"):
+                    errors.append(
+                        f"{bundle_label} paper_figure {pf.get('id')!r} missing valid ../figures/papers/ asset: {pf_asset!r}"
+                    )
+                else:
+                    pf_disk = root / pf_asset[len("../"):]
+                    if not pf_disk.is_file():
+                        errors.append(
+                            f"{bundle_label} paper_figure {pf.get('id')!r} asset missing on disk: {pf_disk}"
+                        )
+                if not str(pf.get("chapter_href") or "").strip():
+                    errors.append(
+                        f"{bundle_label} paper_figure {pf.get('id')!r} missing chapter_href"
+                    )
+                if not str(pf.get("volume") or "").strip():
+                    errors.append(
+                        f"{bundle_label} paper_figure {pf.get('id')!r} missing volume"
                     )
         if "zh" in arch_bundles and "en" in arch_bundles:
             zh_n = arch_bundles["zh"]["counts"]["exhibits"]

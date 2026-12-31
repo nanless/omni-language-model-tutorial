@@ -535,6 +535,7 @@ class TestPhase0Toolchain(unittest.TestCase):
             (root / "scripts").mkdir(parents=True)
             (root / "reports" / "snapshots").mkdir(parents=True)
             (root / "chapters").mkdir(parents=True)
+            (root / "chapters_en").mkdir(parents=True)
             manifest = {
                 "edition_cutoff_date": "2026-12-25",
                 "workflow_stage": "zh_rewrite",
@@ -550,8 +551,22 @@ class TestPhase0Toolchain(unittest.TestCase):
                 "> **信息截止日期：2026-12-25**。\n",
                 encoding="utf-8",
             )
+            (root / "README_EN.md").write_text(
+                "[![Cutoff: 2026-12-25](https://img.shields.io/badge/Cutoff-2026--12--25-1F5A92)](x)\n"
+                "> **Edition cutoff date: 2026-12-25**.\n",
+                encoding="utf-8",
+            )
             (root / "chapters" / "00_overview.md").write_text(
                 "> **信息截止日期：2026-12-25**。\n", encoding="utf-8"
+            )
+            (root / "chapters_en" / "00_overview.md").write_text(
+                "> **Information cutoff: 2026-12-25**.\n", encoding="utf-8"
+            )
+            (root / "AGENTS.md").write_text(
+                "信息截止日期为 **`2026-12-25`**。\n", encoding="utf-8"
+            )
+            (root / "AGENTS_EN.md").write_text(
+                "information cutoff of **`2026-12-25`**.\n", encoding="utf-8"
             )
 
             res_ok = run_audit(root)

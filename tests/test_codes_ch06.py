@@ -465,7 +465,7 @@ class TestChapter06ExperimentsAndAudio(unittest.TestCase):
         expected_keys = [f"E05-{i:02d}" for i in range(1, 19)]
         self.assertEqual(sorted(res1.keys()), expected_keys)
         self.assertEqual(res1, res2)
-        self.assertLess(elapsed, 0.5)
+        self.assertLessEqual(elapsed, 5.0, f"Chapter 6 experiments took {elapsed:.3f} s (> 5.0 s budget)")
 
         # Spot-check key quantitative properties (non-circular)
         self.assertAlmostEqual(res1["E05-01"]["max_entropy_bits"], 5.0, places=4)

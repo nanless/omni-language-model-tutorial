@@ -1,6 +1,6 @@
 # 文档索引 · Documentation Index
 
-> **版次与信息截止**：`v3.0.0` · `2026-12-25`（历史归档如 `errata-2026-12-15.md` 与 `errata-2026-12-25.md` 保留原档边界说明不改写历史实录；全局计数唯一权威源为 [`schema/counts_ssot.json`](../schema/counts_ssot.json) 与 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)）。
+> **版次与信息截止**：`v3.0.0` · `2026-12-25`（历史归档如 `errata-2026-12-15.md` 与 `errata-2026-12-25.md` 保留原档不改写）。全局计数唯一权威源为 [`schema/counts_ssot.json`](../schema/counts_ssot.json) 与 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json)。
 
 本目录收录《全模态与语音语言模型教程（v3.0.0）》全部 **24 份配套文档与数据资产**（含 `docs/extensions/` 下 **4 份**网站延伸选修专题、`docs/beginner_qa.json` 与 `docs/maintainers/denylist-and-governance.md`），按读者角色严格区隔为**第一部分：读者指南与延伸专题（面向首次学习、动手实验与专题拓展，随 GitHub Pages 同步发布为离线 HTML）**与**第二部分：维护与审计档案（面向审稿、核源、CI 门禁与发布维护者，普通学习者不必先读）**。面向编程代理的自动化操作规程（Agent Operational Runbooks）位于仓库根目录 `.agents/skills/`。
 
@@ -8,7 +8,7 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 
 ---
 
-## 一、读者指南与延伸专题 · Reader-Facing Guides & Web Extensions
+## 一、读者指南与延伸专题 · Reader-Facing Guides and Web Extensions
 
 普通学习者只需按需阅读下列 6 份核心指南与 4 份延伸专题文件（由 [`scripts/stage_pages.py`](../scripts/stage_pages.py) 同步编译为静态课程站页面）：
 
@@ -35,7 +35,7 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 | [codes/toys/README.md](../codes/toys/README.md) · [codes/toys/README_EN.md](../codes/toys/README_EN.md) | 中英双语 / Bilingual | **18 套** `<120` 行可听反例微玩具（`omni_lab.py toy 01..18`）/ 18 audible-collapse micro-toys (`<120` lines each). |
 | [workshops/README.md](../workshops/README.md) · [workshops/README_EN.md](../workshops/README_EN.md) | 中英双语 / Bilingual | **5 座**零 GPU 端到端实战营（**28 项**冒烟测试：`6+5+5+6+6`，`omni_lab.py workshop smoke`）/ 5 zero-GPU workshops (28 smoke checks: `6+5+5+6+6`). |
 | [assets/audio/v2/README.md](../assets/audio/v2/README.md) · [assets/audio/real_bench/MANIFEST_REAL.json](../assets/audio/real_bench/MANIFEST_REAL.json) | 中英双语 / JSON | **162 段**随仓 WAV（含 Audio Pack v2 23 段专项 WAV）+ **120 段**真实基准 Opus 真声库（20 共享增益组，`scripts/audit_audio_real_bench.py`）/ 162 bundled WAVs + 120 real-world benchmark Opus clips (20 shared-gain groups). |
-| [assets/readme/lab/](../assets/readme/lab/) | 双语 HTML | **18 枚**离线浏览器 HTML：**14 枚**活跃工具（6 综合实验室 + 8 微仿真器，其中 8 枚含音频、7 枚内置 Audio Pack v2）+ 4 枚融合重定向壳（`sim02/14/18/19`）/ 14 active offline browser tools + 4 redirect shells. |
+| [assets/readme/lab/](../assets/readme/lab/) | 双语 HTML | **18 枚**离线浏览器 HTML：**14 枚**活跃工具（6 综合实验室 + 8 微仿真器，其中 9 枚含音频、8 枚内置 Audio Pack v2）+ 4 枚融合重定向壳（`sim02/14/18/19`）/ 14 active offline browser tools (9 audio-enabled, 8 with Audio Pack v2) + 4 redirect shells. |
 | [docs/extensions/README.md](extensions/README.md) · [README_EN.md](extensions/README_EN.md) | 中英双语 / Bilingual | 网站延伸选修专题入口（不编入九卷印刷 PDF）/ Web-only elective modules (excluded from printed PDFs). |
 | [ecosystem/README.md](../ecosystem/README.md) · [ecosystem/README_EN.md](../ecosystem/README_EN.md) | 中英双语 / Bilingual | **4 + 4 篇** Layer-4 活体生态看板（定价与 TCO、季度选型、27 条 API 退市日历与 7 项法规）/ 4 + 4 Layer-4 live ecosystem boards (pricing/TCO, selection, API sunset calendar, regulations). |
 | [schema/](../schema/) | JSON SSOT | 全局计数（`counts_ssot.json`）、语料基准（`datasets_benchmarks_ssot.json`，269 有效项 + `B46` 墓碑）、习题注册（`exercise_registry_v3.json`）、arXiv 白名单（`arxiv_verified_allowlist.json`，898 项）与架构展品（59 件）/ Single-source JSON schemas. |
@@ -43,11 +43,11 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 
 ---
 
-## 二、维护与审计档案 · Maintainer & Audit Archives
+## 二、维护与审计档案 · Maintainer and Audit Archives
 
-> **读者提示**：以下第 2～6 节面向教材审稿、指标核源与版本发布维护者，包含机器台账、单测校验、Wave-0 零幻觉守卫与三档 CI 门禁；初次阅读教程可跳过，仅在核对某项数字来源或参与贡献时查阅。
+> **读者提示**：以下第 2～6 节面向教材审稿、指标核源与版本发布维护者，包含机器台账、单测校验、六大零幻觉守卫与三档 CI 门禁；初次阅读教程可跳过，仅在核对某项数字来源或参与贡献时查阅。
 
-### 2. 单一事实源与证据总账 · SSOT & Evidence Ledgers
+### 2. 单一事实源与证据总账 · SSOT and Evidence Ledgers
 
 > 以下 `source-authority.md` 与 `benchmark-sources.md` 同样由 `scripts/stage_pages.py` 编译打包进离线发布包供查阅，在角色上偏向证据台账，与上节读者指南分工互补。
 
@@ -58,38 +58,38 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 | [figure-evidence.md](figure-evidence.md) | 中英双语 / Bilingual | 全部 **169 对**双语 PNG（`3,943` 条 `exact`）、**99 份** JSON 报告、**6 张**入口 SVG、**145 对**双语 SVG（98 教学 + 47 架构，21 个渲染脚本）与 **87 张**一手论文原图（54 Tier-1 + 33 Tier-2）的证据索引 / Complete provenance index for 169 PNG pairs, 99 reports, 6 entry SVGs, 145 bilingual SVG pairs, and 87 paper figures. |
 | [figure-grayscale.md](figure-grayscale.md) | 中英双语 / Bilingual | 14 张多系列关键插图的无色彩/灰度打印读图指引 / Non-color and grayscale reading guide for 14 dense multi-series figures. |
 | [beginner_qa.json](beginner_qa.json) | 中英双语 JSON | 初学者高频自然语言问答索引数据，供静态课程站检索与 `sync_ssot_artifacts.py` 校验 / Bilingual natural-language Q&A index powering static site search. |
-| [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 中英双语 / Bilingual | 维护者治理总账：21 项清单禁用 + 3 项 R8 增补（共 24 项守卫）arXiv 黑名单、6 项退役缩写、易错编号正解、18 组仓库迁移与 Guard `N-01` 巡检命令 / Maintainer governance ledger and Guard `N-01` audit commands. |
+| [maintainers/denylist-and-governance.md](maintainers/denylist-and-governance.md) | 中英双语 / Bilingual | 维护者治理总账：21 项清单禁用 + 3 项历史误引永久黑名单（共 24 项守卫）arXiv 黑名单、6 项退役缩写、易错编号正解、18 组仓库迁移与 Guard `N-01` 巡检命令 / Maintainer governance ledger and Guard `N-01` audit commands. |
 
-### 3. 维护者质检与发布手册 · Maintainer QA & Release Playbooks
+### 3. 维护者质检与发布手册 · Maintainer QA and Release Playbooks
 
 | 文档 / Document | 语种 / Lang | 内容与用途 / Scope & Purpose |
 |---|---|---|
 | [bilingual-review.md](bilingual-review.md) | 中英双语 / Bilingual | 双语 **52 篇**（44 主文 + 8 手册）/ **344 节** / **622 显示式**（601 `\tag`）/ **459 表** / **0 异形 TeX** 实时分诊复核规程及历史基线说明 / Bilingual triage playbook for 52 docs (344 sections, 622 displays, 459 tables, 0 divergent TeX) plus archived snapshot notes. |
 | [exercise-checks.md](exercise-checks.md) | 中英双语 / Bilingual | v3.0 双命名空间与 `exercise_registry_v3.json` 核验说明：**502** 条 CLI 映射（420 活跃 + 82 归档）/ **1,677** 项字段校验（含 v3 6 包 926 数值）+ **212** 项迁移探针（含 40 核 155 迁移探针），另配 16 道 `CAP-01`–`CAP-16` / Verification manual for 502 CLI mappings (1,677 checks) and 212 transfer probes plus 16 capstones. |
-| [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | `v3.0.0` 九卷精装 18 册正式 PDF/UA-1（`3,829` 页 / `178.03 MiB`）清单核验、构建比对与 Wave 10 R2 150 DPI 10 页实检记录（中文主本）/ v3.0.0 nine-volume 18-PDF manifest, build comparison, and 150 DPI visual inspection log (ZH). |
+| [pdf-reading-check.md](pdf-reading-check.md) | 简体中文 / ZH | `v3.0.0` 九卷精装 18 册正式 PDF/UA-1（`3,829` 页 / `178.03 MiB`）清单核验、构建比对与 150 DPI 10 页实检记录（中文主本）/ v3.0.0 nine-volume 18-PDF manifest, build comparison, and 10-page 150 DPI visual inspection log (ZH). |
 | [pdf-reading-check-en.md](pdf-reading-check-en.md) | English / EN | English companion for v3.0.0 nine-volume 18-PDF verification and reading checks. |
 | [errata-2026-12-25.md](errata-2026-12-25.md) | 中英双语 / Bilingual | `v1.0 → v2.0` 历史勘误归档与 18 段真实音频母源实录（保留原档，现行 v3.0.0 基线见本页与 `schema/counts_ssot.json`）/ Archived `v1.0 -> v2.0` errata and 18 real audio masters record. |
 | [errata-2026-12-15.md](errata-2026-12-15.md) | 中英双语 / Bilingual | `2026-12-15` 版 49 组修订的历史归档复算入口与适用条件（保留原档）/ Archived reproduction notes for the 49 correction groups from `2026-12-15`. |
-| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | `v3.0.0` 全量发布与回退手册：6 大 Wave-0 守卫、三档 CI Profile、145 对 SVG、87 原图、162 WAV + 120 Opus、416 站内 `<audio>`、220 语言栏、95 套 / 1,076 单测、5 营 28 冒烟、S3 零秒 404 发布与 18 册 Releases PDF 验收 / End-to-end v3.0.0 release verification and rollback playbook. |
+| [release-verification.md](release-verification.md) | 中英双语 / Bilingual | `v3.0.0` 全量发布与回退手册：六大零幻觉守卫、三档 CI Profile、145 对 SVG、87 原图、162 WAV + 120 Opus、416 站内 `<audio>`、220 语言栏、95 套 / 1,081 单测、5 营 28 冒烟、S3 零秒 404 发布与 18 册 Releases PDF 验收 / End-to-end v3.0.0 release verification and rollback playbook. |
 
-### 4. 六大 Wave-0 零幻觉守卫、Wave 10 加固守卫与三档 CI Profile 速查
+### 4. 六大零幻觉守卫、核心质量守卫与三档 CI Profile 速查
 
 ```bash
-# 六大 Wave-0 守卫（N-01..N-06）
-.venv/bin/python scripts/verify_arxiv_ids.py --check                # N-01: 212 文件 / 898 白名单 / 24 黑名单
+# 六大零幻觉守卫（N-01..N-06）
+.venv/bin/python scripts/verify_arxiv_ids.py --check                # N-01: 234 文件 / 898 白名单 / 24 黑名单
 .venv/bin/python scripts/sync_counts_ssot.py --check                # N-02: 全局计数、269 语料基准与 reports/ 21 文件锁
 .venv/bin/python scripts/audit_arithmetic_consistency.py --strict   # N-03: 跨文算术与计数闭合审计
 .venv/bin/python scripts/audit_paper_figures.py --strict            # N-04: 87 张一手论文原图（54+33）合规审计
 .venv/bin/python scripts/audit_audio_real_bench.py                  # N-05: 120 段真实基准 Opus（20 共享增益组）零孤儿审计
 .venv/bin/python scripts/download_pdfs.py --check-manifest          # N-06: dist/PDF_MANIFEST.json 18 册校验
 
-# Wave 10 加固守卫（双语同步、语言栏、题库、图文与单测）
+# 核心质量守卫（双语同步、语言栏、题库、图文与单测）
 .venv/bin/python scripts/language_bars.py --check                   # 220 份双语语言栏
 .venv/bin/python scripts/figure_evidence.py --sync-index --check    # 169 对图索引与宿主同步
 .venv/bin/python scripts/style_lint.py --strict && .venv/bin/python scripts/style_lint.py --strict --en
 .venv/bin/python scripts/prose_lint_en.py --strict
 .venv/bin/python scripts/omni_lab.py workshop smoke                 # 5 营 28 项冒烟（6+5+5+6+6）
-.venv/bin/python -m unittest discover -s tests -v                   # 95 套 / 1,076 项单元测试
+.venv/bin/python -m unittest discover -s tests -v                   # 95 套 / 1,081 项单元测试
 
 # 三档 CI Profile（另支持 --profile auto）
 .venv/bin/python scripts/run_portable_ci.py --profile zh-dev
@@ -99,7 +99,7 @@ This directory indexes all **24 companion documents and data assets** for *Omni 
 
 ### 5. `reports/` 机器可读证据台账（21 文件硬锁：核心 13 份 + 8 份守恒基线）
 
-仓库根目录下的 `reports/` 由 Guard `N-02` 严格锁定为恰好 **21 个文件**：核心 **13 份**离线机器可读证据台账与快照 + **8 份**阶段章节映射与守恒审计基线 JSON（供 `verify_phase2_conservation.py` 与便携 CI 守卫），严禁增删或写入过程评审 Markdown：
+仓库根目录下的 `reports/` 由 Guard `N-02` 严格锁定为恰好 **21 个文件**：核心 **13 份**离线机器可读证据台账与快照 + **8 份**章节映射与守恒审计基线 JSON（供 `verify_phase2_conservation.py` 与便携 CI 守卫），不得增删或写入过程评审 Markdown：
 
 | 台账文件 / Ledger File | 读写脚本 / Producer & Consumer Scripts | 用途 / Scope & Purpose |
 |---|---|---|

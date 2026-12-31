@@ -13,7 +13,7 @@
 .venv/bin/python scripts/review_benchmark_cells.py --check
 .venv/bin/python scripts/relocate_evidence_lines.py --check
 
-# 2. v3.0 Wave-0 零幻觉守卫（arXiv 白名单与全局计数/21 文件锁）
+# 2. v3.0 六大零幻觉守卫（arXiv 白名单与全局计数/21 文件锁）
 .venv/bin/python scripts/verify_arxiv_ids.py --check
 .venv/bin/python scripts/sync_counts_ssot.py --check
 
@@ -39,7 +39,7 @@ v3.0 采用 `1 + 8` 九卷（44 + 44 篇主文）与单一事实源（SSOT）体
 
 - **Vol.5 语料与基准权威主文**：
   - [第 29 章 · 语音识别、方言与说话人语料](../chapters/29_corpora-asr-dialects-speaker.md)（[EN](../chapters_en/29_corpora-asr-dialects-speaker.md)）
-  - [第 30 章 · 通用音频理解语料与 21 类标注标本](../chapters/30_corpora-understanding-annotations.md)（[EN](../chapters_en/30_corpora-understanding-annotations.md)）
+  - [第 30 章 · 通用音频理解语料与 12 类工业标注（随仓 21 类标本）](../chapters/30_corpora-understanding-annotations.md)（[EN](../chapters_en/30_corpora-understanding-annotations.md)）
   - [第 31 章 · 音频评测原则、四条红线与反捷径审计](../chapters/31_eval-principles-anti-shortcuts.md)（[EN](../chapters_en/31_eval-principles-anti-shortcuts.md)）
   - [第 32 章 · 评测基准全景（赛道 1–2）](../chapters/32_benchmarks-tracks-1-2-cases.md)（[EN](../chapters_en/32_benchmarks-tracks-1-2-cases.md)）
   - [第 33 章 · 评测基准全景（赛道 3–5）](../chapters/33_benchmarks-tracks-3-5-cases.md)（[EN](../chapters_en/33_benchmarks-tracks-3-5-cases.md)）
@@ -47,7 +47,7 @@ v3.0 采用 `1 + 8` 九卷（44 + 44 篇主文）与单一事实源（SSOT）体
 - **Layer-2 源码与基准总账手册**：[HB-06 评测基准、勘误与四层许可](../codes/chapters/ch00/research/06_benchmarks_errata_and_licenses.md)（[EN](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md)）与 [278 仓上游锁表](../codes/chapters/ch00/SOURCES.lock.json)。
 - **v3.0 SSOT 机器可读清单**：[arXiv 白名单（898 篇）](../schema/arxiv_verified_allowlist.json)、[语料与基准 SSOT（269 项有效 + B46 撤稿墓碑）](../schema/datasets_benchmarks_ssot.json)、[全局计数 SSOT](../schema/counts_ssot.json) 与 [禁用 arXiv / 退役简称治理总账](maintainers/denylist-and-governance.md)。
 
-**`reports/` 精确 21 文件硬锁（由 Guard N-02 守卫，严禁增删文件）** 分为 13 份核心证据与数据台账 + 8 份守恒基线/演进映射 JSON：
+**`reports/` 精确 21 文件硬锁（由 Guard N-02 守卫，不得增删文件）** 分为 13 份核心证据与数据台账 + 8 份守恒基线/演进映射 JSON：
 
 | 类别 | 数量 | 台账文件清单 |
 |---|---|---|
@@ -110,7 +110,12 @@ The `2026-12-15` baseline added 22 December 2026 papers and reports plus an earl
 | **音乐与超轻量端侧**（`2026-12-15`） | **Google `Lyria 4`** / **Gradium `Phonon`** / **Anthropic Claude Voice** | Ch14、Ch17、Ch21–22、Ch36 | `Lyria 4` 接替同日硬停服的 `lyria-realtime-exp`；`Phonon` 4.5M+2.7M 总下载低至 `11.5 MB`；Anthropic 公共 Messages API 截至 `2026-12-25` 仍无原生音频入/出端点 |
 | **压哨预印本**（`2026-12-21..24`） | `arXiv:2612.38500` (*Imagining*)、`2612.38649` (*Search-ASR*)、`2612.37240` (*dots.scribe*) | Ch07、Ch19 | 分别聚焦纯文本训练流式全模态交互、RL 自主搜索长尾实体降 WER 与交错十进制时间戳 SA-ASR；具体数字以各原表为准 |
 
-**上游锁表演进（`251 → 268 → 278` 仓，锁定日 `2026-12-25`）。** [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 在 `2026-12-15` 基线 251 仓之上，于 `2026-12-25` 增补 17 个锁定上游（`C2-48 Zyphra/ZONOS3-Small`、`C2-49 OpenBMB/MiniCPM-o`、`C3-59 meituan-longcat/LongCat-AudioDiT2`、`C3-60 OpenMOSS/MOVA`、`C3-61 OpenMOSS/MOSS-TTS`、`C3-62 FireRedTeam/FireRedTTS3`、`C3-63 Tencent-Hunyuan/Hy-SimulMT`、`C3-64 inclusionAI/Ming-3.0-tts`、`C3-65 PalabraAI/redimnet2`、`C3-66 huggingface.co/gradium/phonon-4.5m-en-9voices`、`C3-67 huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`、`C3-68 nari-labs/dia2`、`C5-17 NVIDIA/TensorRT-Edge-LLM`、`C5-18 google-ai-edge/LiteRT-LM`、`C6-22 FireRedTeam/FireRedVAD`、`C6-23 TEN-framework/ten-turn-detection`、`C8-17 facebookresearch/omnisealbench`），并在 v3.0 进一步扩展至 **278 个锁定仓库（210 默认启用 / 68 隔离）**。新增仓均含实测 40 位提交 SHA，与 [`reports/upstream_readings.json`](../reports/upstream_readings.json) 中 29 仓选段核读分列记录。
+**上游锁表演进（`251 → 268 → 278` 仓，锁定日 `2026-12-25`）。** [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) 在 `2026-12-15` 基线 251 仓之上，于 `2026-12-25` 增补 17 个锁定上游，并在 v3.0 进一步扩展至 **278 个锁定仓库（210 默认启用 / 68 隔离）**。新增仓均含实测 40 位提交 SHA，与 [`reports/upstream_readings.json`](../reports/upstream_readings.json) 中 29 仓选段核读分列记录。
+
+`2026-12-25` 增补的 17 个上游仓按类别列示如下：
+
+- **全模态与语音生成/翻译**：`C2-48 Zyphra/ZONOS3-Small`、`C2-49 OpenBMB/MiniCPM-o`、`C3-59 meituan-longcat/LongCat-AudioDiT2`、`C3-60 OpenMOSS/MOVA`、`C3-61 OpenMOSS/MOSS-TTS`、`C3-62 FireRedTeam/FireRedTTS3`、`C3-63 Tencent-Hunyuan/Hy-SimulMT`、`C3-64 inclusionAI/Ming-3.0-tts`、`C3-68 nari-labs/dia2`。
+- **识别、声纹、端侧推理、检测与水印**：`C3-65 PalabraAI/redimnet2`、`C3-66 huggingface.co/gradium/phonon-4.5m-en-9voices`、`C3-67 huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`、`C5-17 NVIDIA/TensorRT-Edge-LLM`、`C5-18 google-ai-edge/LiteRT-LM`、`C6-22 FireRedTeam/FireRedVAD`、`C6-23 TEN-framework/ten-turn-detection` 与 `C8-17 facebookresearch/omnisealbench`。
 
 ## 从论文到具体命题
 
@@ -186,13 +191,15 @@ The `2026-12-15` baseline added 22 December 2026 papers and reports plus an earl
 
 [简体中文](#top) · [Course Home](../chapters_en/00_overview.md)
 
-### v3.0 Authoritative Evidence Map & 21-File `reports/` Lock
+### v3.0 Authoritative Evidence Map and 21-File `reports/` Lock
 
-Under the v3.0 9-volume (`1 + 8`, 44 + 44 chapters, cutoff `2026-12-25`) architecture, live corpora and benchmark discussions are consolidated in **Vol.5** ([Ch29](../chapters_en/29_corpora-asr-dialects-speaker.md), [Ch30](../chapters_en/30_corpora-understanding-annotations.md), [Ch31](../chapters_en/31_eval-principles-anti-shortcuts.md), [Ch32](../chapters_en/32_benchmarks-tracks-1-2-cases.md), [Ch33](../chapters_en/33_benchmarks-tracks-3-5-cases.md), [Ch34](../chapters_en/34_benchmarks-tracks-6-7-hardcases.md)), **Vol.8** [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), [`schema/arxiv_verified_allowlist.json`](../schema/arxiv_verified_allowlist.json) (898 verified IDs), and [`schema/datasets_benchmarks_ssot.json`](../schema/datasets_benchmarks_ssot.json) (269 active entries + `B46` retracted tombstone). The `reports/` directory is locked at **21 files** (13 core evidence/quantitative ledgers + 8 Phase-2 conservation/mapping records) guarded by `scripts/sync_counts_ssot.py --check`. Historical v1/v2 records pointing to retired v2 chapter files listed in [`scripts/legacy_redirects.json`](../scripts/legacy_redirects.json) are preserved verbatim with their original SHA-256 seals and verified under honest archival rules while live on-disk targets (`HB-01`, `HB-04`, `HB-06`, etc.) remain cryptographically checked.
+Under the v3.0 9-volume (`1 + 8`, 44 + 44 chapters, cutoff `2026-12-25`) architecture, live corpora and benchmark discussions are consolidated in **Vol.5** ([Ch29](../chapters_en/29_corpora-asr-dialects-speaker.md), [Ch30](../chapters_en/30_corpora-understanding-annotations.md), [Ch31](../chapters_en/31_eval-principles-anti-shortcuts.md), [Ch32](../chapters_en/32_benchmarks-tracks-1-2-cases.md), [Ch33](../chapters_en/33_benchmarks-tracks-3-5-cases.md), [Ch34](../chapters_en/34_benchmarks-tracks-6-7-hardcases.md)), **Vol.8** [HB-06](../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md), [`schema/arxiv_verified_allowlist.json`](../schema/arxiv_verified_allowlist.json) (898 verified IDs), and [`schema/datasets_benchmarks_ssot.json`](../schema/datasets_benchmarks_ssot.json) (269 active entries + `B46` retracted tombstone).
+
+The `reports/` directory is locked at **21 files** (13 core evidence/quantitative ledgers + 8 chapter-mapping and conservation baseline JSONs) guarded by `scripts/sync_counts_ssot.py --check`. Historical records pointing to retired chapter files listed in [`scripts/legacy_redirects.json`](../scripts/legacy_redirects.json) are preserved verbatim with their original SHA-256 seals and verified under archival rules while live on-disk targets (`HB-01`, `HB-04`, `HB-06`, etc.) remain cryptographically checked.
 
 <a id="dec-2026-25-en"></a>
 
-### 2026-12-25 Incremental Frontier Readings & Repository Additions
+### 2026-12-25 Incremental Frontier Readings and Repository Additions
 
 This subsection records commercial APIs, open weights, three late-December preprints, and the upstream lockfile expansion from `251` to `268` pinned repositories (`+17` additions on `2026-12-25`, further extended to **`278` pinned repositories in v3.0: 210 fetch-enabled / 68 isolated**). The full `2026-12-15` commit-resolution audit of the 251 baseline repositories remains unchanged above; incremental additions are logged separately rather than extrapolated as a full re-crawl.
 
@@ -206,7 +213,12 @@ This subsection records commercial APIs, open weights, three late-December prepr
 | **Music & Ultra-Light Edge** (`2026-12-15`) | **Google `Lyria 4`** / **Gradium `Phonon`** / **Anthropic Claude Voice** | Ch14, Ch17, Ch21–22, Ch36 | `Lyria 4` replaces `lyria-realtime-exp` retired on the same day; `Phonon` 4.5M+2.7M totals as low as `11.5 MB`; Anthropic public Messages API still exposes no native audio I/O endpoint as of `2026-12-25` |
 | **Late-December Preprints** (`2026-12-21..24`) | `arXiv:2612.38500` (*Imagining*), `2612.38649` (*Search-ASR*), `2612.37240` (*dots.scribe*) | Ch07, Ch19 | Text-only trained streaming omni interaction, RL search-augmented long-tail ASR, and interleaved decimal-timestamp SA-ASR; verify exact numbers in primary tables |
 
-**Upstream lockfile evolution (`251 → 268 → 278` repos, pinned as of `2026-12-25`).** [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) added 17 SHA-pinned upstream repositories on `2026-12-25` (`C2-48 Zyphra/ZONOS3-Small`, `C2-49 OpenBMB/MiniCPM-o`, `C3-59 meituan-longcat/LongCat-AudioDiT2`, `C3-60 OpenMOSS/MOVA`, `C3-61 OpenMOSS/MOSS-TTS`, `C3-62 FireRedTeam/FireRedTTS3`, `C3-63 Tencent-Hunyuan/Hy-SimulMT`, `C3-64 inclusionAI/Ming-3.0-tts`, `C3-65 PalabraAI/redimnet2`, `C3-66 huggingface.co/gradium/phonon-4.5m-en-9voices`, `C3-67 huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`, `C3-68 nari-labs/dia2`, `C5-17 NVIDIA/TensorRT-Edge-LLM`, `C5-18 google-ai-edge/LiteRT-LM`, `C6-22 FireRedTeam/FireRedVAD`, `C6-23 TEN-framework/ten-turn-detection`, `C8-17 facebookresearch/omnisealbench`) and now pins **278 repositories (210 fetch-enabled / 68 isolated)** in v3.0. All additions carry verified 40-char commit SHAs and are tracked separately from the 29-repo selected-passage readings in [`reports/upstream_readings.json`](../reports/upstream_readings.json).
+**Upstream lockfile evolution (`251 → 268 → 278` repos, pinned as of `2026-12-25`).** [`SOURCES.lock.json`](../codes/chapters/ch00/SOURCES.lock.json) added 17 SHA-pinned upstream repositories on `2026-12-25` and now pins **278 repositories (210 fetch-enabled / 68 isolated)** in v3.0. All additions carry verified 40-char commit SHAs and are tracked separately from the 29-repo selected-passage readings in [`reports/upstream_readings.json`](../reports/upstream_readings.json).
+
+The 17 `2026-12-25` additions break down into two groups:
+
+- **Omni, Speech Generation & Translation**: `C2-48 Zyphra/ZONOS3-Small`, `C2-49 OpenBMB/MiniCPM-o`, `C3-59 meituan-longcat/LongCat-AudioDiT2`, `C3-60 OpenMOSS/MOVA`, `C3-61 OpenMOSS/MOSS-TTS`, `C3-62 FireRedTeam/FireRedTTS3`, `C3-63 Tencent-Hunyuan/Hy-SimulMT`, `C3-64 inclusionAI/Ming-3.0-tts`, and `C3-68 nari-labs/dia2`.
+- **ASR, Speaker, Edge Serving, Detection & Watermarks**: `C3-65 PalabraAI/redimnet2`, `C3-66 huggingface.co/gradium/phonon-4.5m-en-9voices`, `C3-67 huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B`, `C5-17 NVIDIA/TensorRT-Edge-LLM`, `C5-18 google-ai-edge/LiteRT-LM`, `C6-22 FireRedTeam/FireRedVAD`, `C6-23 TEN-framework/ten-turn-detection`, and `C8-17 facebookresearch/omnisealbench`.
 
 Use **Source finder** in the offline course packaged by `scripts/stage_pages.py` to search by model, ID, paper revision or exercise. Combine terms with spaces. Only the source links require a network connection. The [additional readings](../reports/paper_readings.tsv) preserve 803 historical bilingual passage records outside the 29 arXiv papers represented in the claim ledger, while the live v3.0 citation set is guarded by [`schema/arxiv_verified_allowlist.json`](../schema/arxiv_verified_allowlist.json) (898 verified IDs). The evidence and scope notes are in Chinese. Search results also include the paper title and source location.
 
@@ -214,7 +226,9 @@ Read `verdict_at_review` against the passage at review time. A record can suppor
 
 Run the commands at the top from the repository root. Queries and checks are offline. The upstream list joins every lock entry with [reading notes and experiment records](../reports/upstream_readings.json). A passage may cover only the license header. A missing experiment means `not_run`, with data and dependencies assessed separately. An installation or a successful run cannot establish metric agreement. Use the fetcher's `--verify` to inspect local pins and `--dry-run` to preview selection. The C9-08 example above must fail without the required opt-in.
 
-The [title index](../reports/reference_titles.json) and [arXiv allowlist](../schema/arxiv_verified_allowlist.json) support discovery and Guard N-01 verification. Search a base arXiv ID for all versions or a suffixed ID for that specific revision. Other spellings are listed separately. The [claim ledger](../reports/claim_readings.json) distinguishes a passage read during this review (`source_read`), an earlier reading (`prior_reading`), and insufficient evidence (`pending`). Unlisted assertions remain unassessed. Follow `--claim E15-08` (alias for primary ledger key `E14-08`; both `--claim E15-08` and `--claim E14-08` resolve directly) to [Table 3](https://arxiv.org/html/2510.07978v1) to compare the three parameter-filling scores with the single-task selection score. Their denominators differ.
+The [title index](../reports/reference_titles.json) and [arXiv allowlist](../schema/arxiv_verified_allowlist.json) support discovery and Guard N-01 verification. Search a base arXiv ID for all versions or a suffixed ID for that specific revision; other spellings are listed separately.
+
+The [claim ledger](../reports/claim_readings.json) distinguishes a passage read during this review (`source_read`), an earlier reading (`prior_reading`), and insufficient evidence (`pending`). Unlisted assertions remain unassessed. Follow `--claim E15-08` (alias for primary ledger key `E14-08`; both resolve directly) to [Table 3](https://arxiv.org/html/2510.07978v1) to compare the three parameter-filling scores with the single-task selection score, whose denominators differ.
 
 The checker validates local records, live bilingual text locations, and archived v1/v2 seal integrity. It cannot confirm external content, clinical suitability, license compliance, pricing or experiment results.
 

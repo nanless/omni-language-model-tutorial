@@ -54,7 +54,9 @@ MARKDOWN_SCAN_DIRS = (
     "exercises_en",
     "codes/chapters/ch00/research",
     "codes/chapters/ch00/research_en",
+    "ecosystem",
     "docs",
+    "docs/extensions",
 )
 
 
@@ -474,6 +476,12 @@ def run_readonly_edition_preflight(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-date", default=edition_cutoff_date())
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en", "both"),
+        default="both",
+        help="Edition(s) to preflight-compile in memory: zh, en, or both (default: both).",
+    )
     args = parser.parse_args(argv)
 
     md_spans, md_errors = scan_markdown_tree_math(ROOT)
@@ -482,13 +490,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[FAIL] Markdown TeX error: {err}", file=sys.stderr)
         return 1
 
-    zh_stats = run_readonly_edition_preflight(args.build_date, english=False)
-    en_stats = run_readonly_edition_preflight(args.build_date, english=True)
-    summary = {
+    summary: dict[str, object] = {
         "markdown_math_spans_checked": md_spans,
-        "zh": zh_stats,
-        "en": en_stats,
     }
+    if args.lang in ("zh", "both"):
+        summary["zh"] = run_readonly_edition_preflight(args.build_date, english=False)
+    if args.lang in ("en", "both"):
+        summary["en"] = run_readonly_edition_preflight(args.build_date, english=True)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 

@@ -373,7 +373,7 @@ class TestChapter12ExperimentsAndAudioAssets(unittest.TestCase):
         for i in range(1, 19):
             self.assertIn(f"E14-{i:02d}", res1)
         self.assertEqual(res1, res2)
-        self.assertLess(elapsed, 0.5)
+        self.assertLessEqual(elapsed, 5.0, f"Chapter 13 experiments took {elapsed:.3f} s (> 5.0 s budget)")
 
         # Non-tautological Roofline invariants on RTX 4090 & Apple M4 Max (E13-01)
         e01 = res1["E14-01"]

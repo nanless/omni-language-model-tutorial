@@ -19,116 +19,169 @@
 
   var IS_EN = /^en/i.test(document.documentElement.lang || "");
   var THEME_KEY = "omni_tutorial_theme";
+  var ZOOM_KEY = "omni_content_zoom";
+  var ZOOM_LEVELS = [70, 80, 90, 100, 110, 120, 130, 140, 150];
+  var ZOOM_MIN = ZOOM_LEVELS[0];
+  var ZOOM_MAX = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
   var BEGINNER_KEY = "omni_tutorial_beginner";
   var READING_MODE_KEY = "omni_reading_mode";
   var PROGRESS_KEY = "omni_progress_v1";
+  var TRACK_COMPAT_KEY = "omni_guided_track";
   var CANONICAL_CROSS_LANG_HASH_RE =
     /^#(?:sec-[A-Za-z0-9_-]+|eq-[A-Za-z0-9_-]+|fig-[A-Za-z0-9_-]+|e\d{2}[a-z]?-\d{2}|tab-[A-Za-z0-9_-]+|gl-[A-Za-z0-9_-]+|sym-[A-Za-z0-9_-]+|col-[A-Za-z0-9_-]+|course-[A-Za-z0-9_-]+|audio-assets|main-content)$/i;
   root.__omniAudioExclusiveBound = true;
 
   /* ---------------- 0. Guided Tracks & Chapter Catalog ---------------- */
 
+  var STANDALONE_PAGE_TITLES = {
+    "ecosystem.html": { zh: "生态选型与榜单", en: "Ecosystem & Model Selection" },
+    "labs.html": { zh: "交互实验室与微玩具", en: "Interactive Labs & Micro-Toys" },
+    "glossary.html": { zh: "术语表与符号防撞", en: "Glossary & Symbol Reference" },
+    "architectures.html": { zh: "全景架构图鉴", en: "Architecture Atlas" }
+  };
+
   var DEFAULT_CHAPTER_TITLES = {
-    "00_overview.html": { zh: "导读与课程大纲", en: "Overview & Syllabus" },
-    "00a_quickstart.html": { zh: "入门前哨：15 分钟零 GPU 上手", en: "Quickstart: 15-Min Zero-GPU Onboarding" },
-    "00_math-foundations.html": { zh: "第 0 章 · 信号与注意力按需基石", en: "Ch 0 · Signal & Attention Foundations" },
-    "01_problem-definition.html": { zh: "第 1 章 · 速率失配与六大范式", en: "Ch 1 · Rate Mismatch & Six Paradigms" },
-    "02_acoustic-frontends-ssl.html": { zh: "第 2 章 · 听觉前端与 SSL 编码器", en: "Ch 2 · Acoustic Front-Ends & SSL" },
-    "03_neural-codecs-tokenizers.html": { zh: "第 3 章 · 神经编解码器与流式声码器", en: "Ch 3 · Neural Codecs & Vocoders" },
-    "04_asr-translation-speaker.html": { zh: "第 4 章 · 语音识别、同传与说话人", en: "Ch 4 · ASR, Translation & Speaker" },
-    "05_tts-speech-generation.html": { zh: "第 5 章 · 语音合成、克隆与流匹配", en: "Ch 5 · TTS, Cloning & Flow Matching" },
-    "06_multistream-omni-architectures.html": { zh: "第 6 章 · 多流自回归与全模态主干", en: "Ch 6 · Multi-Stream & Omni Backbones" },
-    "07_audio-understanding-reasoning.html": { zh: "第 7 章 · 音频理解、副语言与推理", en: "Ch 7 · Audio Understanding & Reasoning" },
-    "08_music-sfx-av-generation.html": { zh: "第 8 章 · 音乐、音效与音画生成", en: "Ch 8 · Music, SFX & AV Generation" },
-    "09_full-duplex-dialogue.html": { zh: "第 9 章 · 全双工对话与自然打断", en: "Ch 9 · Full-Duplex Dialogue & Barge-In" },
-    "10_voice-agent-engineering.html": { zh: "第 10 章 · Voice Agent 工程与成本", en: "Ch 10 · Voice Agent Engineering" },
-    "11_data-engineering-and-multimodal-pretraining.html": { zh: "第 11 章 · 数据治理与多模态预训练", en: "Ch 11 · Data & Multimodal Pretraining" },
-    "12_multimodal-sft-and-preference.html": { zh: "第 12 章 · 多模态 SFT 与偏好对齐", en: "Ch 12 · Multimodal SFT & Preference" },
-    "13_audio-reinforcement-learning.html": { zh: "第 13 章 · 在线音频强化学习", en: "Ch 13 · Online Audio RL" },
-    "14_streaming-serving-edge.html": { zh: "第 14 章 · 流式推理、量化与端侧", en: "Ch 14 · Streaming Serving & Edge" },
-    "15_evaluation-benchmarks-selection.html": { zh: "第 15 章 · 评测红线、榜单与选型", en: "Ch 15 · Evaluation & Model Selection" },
-    "16_safety-watermarking-privacy.html": { zh: "第 16 章 · 音频安全、水印与隐私", en: "Ch 16 · Safety, Watermarking & Privacy" },
-    "17_continuous-and-diffusion-audio-lm.html": { zh: "第 17 章 · 连续潜空间与扩散音频 LM", en: "Ch 17 · Continuous & Diffusion Audio LM" },
-    "18_spatial-array-enhancement-bridge.html": { zh: "第 18 章 · 空间音频与阵列增强", en: "Ch 18 · Spatial Audio & Array Front-Ends" },
-    "19_embodied-av-avatars-gui-agents.html": { zh: "第 19 章 · 具身音画与 Voice-to-GUI", en: "Ch 19 · Embodied AV & GUI Agents" },
-    "20_clinical-neuro-and-scientific-acoustics.html": { zh: "第 20 章 · 临床神经与科学声学", en: "Ch 20 · Clinical, Neuro & Bioacoustics" },
-    "21_appendix-symbols-math.html": { zh: "附录 A · 全局符号与数值陷阱", en: "Appendix A · Symbols & Numerical Traps" },
-    "22_appendix-guide.html": { zh: "附录 B · 选路卡与六级排障树", en: "Appendix B · Tracks & Fault Triage" },
-    "23_appendix-advanced-math.html": { zh: "附录 C · 关卡 3 进阶数学工具箱", en: "Appendix C · Advanced Math Proofs" }
+    "00_overview.html": { zh: "导读：适用人群、前置知识说明与全书阅读路线", en: "Overview: Audience, Prerequisites, and Reading Paths" },
+    "00a_quickstart.html": { zh: "快速上手：零 GPU 环境、首个音频原型与五档硬件显存账", en: "Quickstart: Zero-GPU Setup, First Prototype, and Five Hardware VRAM Tiers" },
+    "00b_sound-io-and-spectrograms.html": { zh: "声音物理、音频读写规范、语谱图判读与六类常见故障排查", en: "Sound Physics, Audio I/O Conventions, Spectrogram Reading, and Six Common Failure Checks" },
+    "00c_audio-llm-interfaces-metrics.html": { zh: "音频进入大语言模型的接口机制、三类架构路线、核心度量尺与 20 问索引", en: "Interfacing Audio with LLMs: Sequence Budgets, Three Paradigms, Core Metrics, and 20-Question Index" },
+    "01_problem-definition.html": { zh: "第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式", en: "Chapter 1 · Problem Definition, Rate Mismatch, Cascade Bottlenecks, and Six Omni-Modal Paradigms" },
+    "02_audio-io-physics-classical-features.html": { zh: "第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征", en: "Chapter 2 · Digital Audio Containers, Hardware Clock Drift, and Classical Acoustic Features" },
+    "03_front-end-enhancement-aec-kws-vad.html": { zh: "第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测", en: "Chapter 3 · Speech Front-End Gating: Denoising, Post-AEC Dual-Path Bifurcation, Wake-Word Detection, and Multi-Tier Endpointing" },
+    "04_continuous-audio-encoders-alignment.html": { zh: "第 4 章 · 现代连续音频编码器主干与跨模态模长校准", en: "Chapter 4 · Modern Continuous Audio Encoder Backbones and Cross-Modal Norm Calibration" },
+    "05_self-supervised-speech-audio-ssl.html": { zh: "第 5 章 · 八类自监督语音与通用音频表征学习", en: "Chapter 5 · Eight Families of Self-Supervised Speech and General Audio Representation Learning" },
+    "06_streaming-asr-core-algorithms.html": { zh: "第 6 章 · 流式语音识别核心算法与解码引擎", en: "Chapter 6 · Streaming ASR Core Algorithms and Decoding Engines" },
+    "07_flagship-asr-architectures.html": { zh: "第 7 章 · 主流语音识别架构剖析与前沿演进", en: "Chapter 7 · Flagship ASR Architectures and Frontier Evolution" },
+    "08_asr-engineering-alignment-and-st.html": { zh: "第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译", en: "Chapter 8 · ASR Engineering, Word-Level Forced Alignment, Failure Diagnostics, and Simultaneous Speech Translation" },
+    "09_speaker-diarization-tse-avsr.html": { zh: "第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪", en: "Chapter 9 · Speaker Intelligence, Cocktail-Party Speech Separation, and Audio-Visual Lip-Reading" },
+    "10_general-audio-sed-music-lalm.html": { zh: "第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进", en: "Chapter 10 · General Soundscapes, Sound Event Detection, Music Understanding, and LALM Evolution" },
+    "11_paralinguistics-emotion-asa.html": { zh: "第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析", en: "Chapter 11 · Paralinguistics, Emotion and Sarcasm Recognition, Speaker Debiasing, and Auditory Scene Analysis" },
+    "12_omni-backbone-tmrope-deltanet.html": { zh: "第 12 章 · 全模态主干底层机制：多帧率前端、序列交错、三维位置编码与混合注意力", en: "Chapter 12 · Omni-Modal Backbone Internals: Multi-Rate Front-Ends, Sequence Interleaving, 3D Positional Encoding, and Hybrid Attention" },
+    "13_omni-thinker-architectures-part1.html": { zh: "第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰", en: "Chapter 13 · Dissecting Omni-Modal Understanding Backbones (Part 1): Dual-Brain Sparse MoE and Frontier Flagships" },
+    "14_omni-thinker-architectures-part2.html": { zh: "第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进", en: "Chapter 14 · Dissecting Omni-Modal Understanding Backbones (Part 2): Edge-Lightweight, Anti-Forgetting Isolation, and Single-Stream Evolution" },
+    "15_acoustic-reasoning-long-memory.html": { zh: "第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用", en: "Chapter 15 · Acoustic Multi-Hop Reasoning, Long-Context Memory, and Audio Tool-Calling" },
+    "16_mechanistic-interp-audiosae-steer.html": { zh: "第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向", en: "Chapter 16 · Mechanistic Interpretability for Audio LLMs: AudioSAE and SARSteer Orthogonal Safety Steering" },
+    "17_pluggable-speech-output-codecs.html": { zh: "第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础", en: "Chapter 17 · Pluggable Streaming Speech Output Interfaces and Neural Audio Codec Foundations" },
+    "18_full-duplex-16step-webrtc-svad.html": { zh: "第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测", en: "Chapter 18 · Full-Duplex Real-Time Interaction Foundations: The 16-Step Mic-to-Ear Chain, WebRTC/AEC3, and Turn Projection" },
+    "19_full-duplex-parallel-tdm-continuous.html": { zh: "第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流", en: "Chapter 19 · Full-Duplex Dialogue Architectures (Part I): Parallel Dual-Stream, Time-Division Multiplexing, and Codec-Free Continuous Streams" },
+    "20_full-duplex-bypass-ssm-frontiers.html": { zh: "第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破", en: "Chapter 20 · Full-Duplex Dialogue Architectures (Part II): Frozen Bypasses, State-Space Models, and Native Frontiers" },
+    "21_voice-agents-frameworks-edge-cases.html": { zh: "第 21 章 · 实时语音智能体架构、生产边界与系统选型", en: "Chapter 21 · Real-Time Voice Agent Architecture, Production Edge Cases, and System Selection" },
+    "22_streaming-serving-quant-rollback.html": { zh: "第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚", en: "Chapter 22 · Omni-Modal Streaming Serving, Heterogeneous Quantization Gates, and Millisecond Rollback" },
+    "23_data-pipelines-omni-pretraining.html": { zh: "第 23 章 · 双轨音频数据清洗流水线与全模态预训练", en: "Chapter 23 · Dual-Track Audio Data Curation and Omni-Modal Pretraining" },
+    "24_multimodal-sft-offline-preference.html": { zh: "第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化", en: "Chapter 24 · Multimodal Supervised Fine-Tuning (SFT), Anti-Forgetting, and Offline Preference Optimization" },
+    "25_audio-online-rl-optimizers.html": { zh: "第 25 章 · 音频在线强化学习（上）：策略梯度直觉、KL 估计器与六大 RLVR 优化器", en: "Chapter 25 · Audio Online Reinforcement Learning (Part I): Policy Gradient Intuition, KL Estimators, and Six RLVR Optimizers" },
+    "26_audio-online-rl-domains.html": { zh: "第 26 章 · 音频在线强化学习（下）：Thinker 四大战场、反事实防作弊与可微奖励边界", en: "Chapter 26 · Audio Online Reinforcement Learning (Part II): Four Thinker Battlefields, Counterfactual Anti-Cheating, and Differentiable Reward Boundaries" },
+    "27_audio-llm-safety-guardrails.html": { zh: "第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测", en: "Chapter 27 · Omni-Modal Audio Safety Attack Surfaces, Defense-in-Depth Guardrails, and Safety Evaluation" },
+    "28_forgery-localization-watermarks.html": { zh: "第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规", en: "Chapter 28 · Partial Deepfake Localization, Active Audio Watermarks, Voiceprint Anonymization, and Global Compliance" },
+    "29_corpora-asr-dialects-speaker.html": { zh: "第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注", en: "Chapter 29 · Speech Recognition, Chinese Dialects, Multi-Speaker, and Audiovisual Corpora with 9 Industrial Annotation Formats" },
+    "30_corpora-understanding-annotations.html": { zh: "第 30 章 · 通用声景、音乐、副语言、全双工、安全语料及 12 类工业标注", en: "Chapter 30 · General Soundscapes, Music, Paralinguistics, Full-Duplex, and Safety Corpora with 12 Industrial Annotation Formats" },
+    "31_eval-principles-anti-shortcuts.html": { zh: "第 31 章 · 音频评测原则、四大红线八要素与反刷分工程方法", en: "Chapter 31 · Audio Evaluation Principles, Four Red Lines, Eight Elements, and Anti-Shortcut Engineering" },
+    "32_benchmarks-tracks-1-2-cases.html": { zh: "第 32 章 · 音频评测基准全景（上）：赛道 1–2 的 21 大基准与 20 道真题剖析", en: "Chapter 32 · Audio Evaluation Benchmarks (Part I): 21 Core Benchmarks and 20 Real Cases across Tracks 1–2" },
+    "33_benchmarks-tracks-3-5-cases.html": { zh: "第 33 章 · 音频评测基准全景（中）：赛道 3–5 24 大基准与 24 道真题剖析", en: "Chapter 33 · Audio Evaluation Benchmarks (Part II): 24 Core Benchmarks and 24 Diagnostic Cases Across Tracks 3–5" },
+    "34_benchmarks-tracks-6-7-hardcases.html": { zh: "第 34 章 · 音频评测基准全景（下）：赛道 6–7 20 大基准、16 道真题与 5 条极端难例剖析", en: "Chapter 34 · Audio Evaluation Benchmarks (Part III): 20 Core Benchmarks Across Tracks 6–7, 16 Diagnostic Cases, and 5 Hard-Case Dissections" },
+    "35_elective-modern-acoustic-generation.html": { zh: "第 35 章 · 选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型", en: "Chapter 35 · Elective Monograph: Modern Acoustic Generation, Flow Matching, Continuous Latent Space, and Discrete Diffusion Audio Language Models" },
+    "36_elective-music-sfx-av-separation.html": { zh: "第 36 章 · 选修扩展 Ⅱ：宽带音效、长曲音乐、音画同步与开放指令分离", en: "Chapter 36 · Elective Extension II: Broadband SFX, Long-Form Music, Audiovisual Sync, and Open-Prompt Separation" },
+    "37_elective-spatial-arrays-avatars-embodied.html": { zh: "第 37 章 · 选修专题：空间阵列前端接口、实时数字人与具身安全急停", en: "Chapter 37 · Elective Topic: Spatial Array Front-End Interfaces, Real-Time Avatars, and Embodied Safety E-Stop" },
+    "38_appendix-symbols-math.html": { zh: "附录 A · 全局符号基准、红队防撞规则与 11 旗舰张量轴序总纲", en: "Appendix A · Global Notation Standard, Red-Team Anti-Collision Rules, and Tensor Axis Reference for 11 Flagship Models" },
+    "39_appendix-triage-and-review.html": { zh: "附录 B · 全栈排障总览、8 类生产崩溃速查与 30 问音频大模型评审清单", en: "Appendix B · Full-Stack Fault Triage Overview, 8 Production Failure Cheat Sheets, and 30-Question Audio LLM Review Checklist" },
+    "40_appendix-advanced-math.html": { zh: "附录 C · 全书高阶数学推导与六大新定理证明（T3 进阶卷）", en: "Appendix C: Advanced Mathematical Derivations and Six New Theorem Proofs (T3 Track)" }
   };
 
   var DEFAULT_TRACKS = {
-    sprint: {
-      id: "sprint",
-      labelZh: "极速轨 · 周末速览（6 站）",
-      shortZh: "极速轨",
-      labelEn: "Sprint · Weekend (6 stops)",
-      shortEn: "Sprint Track",
+    zero_ramp: {
+      id: "zero_ramp",
+      labelZh: "零基础入门 · 3.5 小时通关",
+      shortZh: "零基础",
+      labelEn: "Zero-Prerequisite Ramp · 3.5 h",
+      shortEn: "Zero-Ramp",
+      isFull: false,
       chapters: [
+        "00_overview.html",
         "00a_quickstart.html",
-        "01_problem-definition.html",
-        "03_neural-codecs-tokenizers.html",
-        "06_multistream-omni-architectures.html",
-        "09_full-duplex-dialogue.html",
-        "15_evaluation-benchmarks-selection.html"
+        "00b_sound-io-and-spectrograms.html",
+        "00c_audio-llm-interfaces-metrics.html"
       ]
     },
-    builder: {
-      id: "builder",
-      labelZh: "实战轨 · Voice Agent（12 站）",
-      shortZh: "实战轨",
-      labelEn: "Builder · Voice Agent (12 stops)",
-      shortEn: "Builder Track",
+    llm_builder: {
+      id: "llm_builder",
+      labelZh: "LLM / 后端老兵 · 3 天搭语音助手",
+      shortZh: "Agent",
+      labelEn: "LLM / Backend Builder · 3 Days",
+      shortEn: "Builder",
+      isFull: false,
       chapters: [
-        "00a_quickstart.html",
-        "00_math-foundations.html",
-        "01_problem-definition.html",
-        "02_acoustic-frontends-ssl.html",
-        "03_neural-codecs-tokenizers.html",
-        "04_asr-translation-speaker.html",
-        "05_tts-speech-generation.html",
-        "06_multistream-omni-architectures.html",
-        "09_full-duplex-dialogue.html",
-        "10_voice-agent-engineering.html",
-        "14_streaming-serving-edge.html",
-        "15_evaluation-benchmarks-selection.html"
+        "00c_audio-llm-interfaces-metrics.html",
+        "06_streaming-asr-core-algorithms.html",
+        "07_flagship-asr-architectures.html",
+        "17_pluggable-speech-output-codecs.html",
+        "18_full-duplex-16step-webrtc-svad.html",
+        "19_full-duplex-parallel-tdm-continuous.html",
+        "20_full-duplex-bypass-ssm-frontiers.html",
+        "21_voice-agents-frameworks-edge-cases.html",
+        "22_streaming-serving-quant-rollback.html"
       ]
     },
-    research: {
-      id: "research",
-      labelZh: "深研轨 · 全量精读（25 站）",
-      shortZh: "深研轨",
-      labelEn: "Research · Full Track (25 stops)",
-      shortEn: "Research Track",
+    tech_lead: {
+      id: "tech_lead",
+      labelZh: "技术负责人 / 业务落地 · 2 天见效",
+      shortZh: "选型落地",
+      labelEn: "Tech Lead & Production · 2 Days",
+      shortEn: "Tech Lead",
+      isFull: false,
       chapters: [
         "00a_quickstart.html",
-        "00_math-foundations.html",
-        "01_problem-definition.html",
-        "02_acoustic-frontends-ssl.html",
-        "03_neural-codecs-tokenizers.html",
-        "04_asr-translation-speaker.html",
-        "05_tts-speech-generation.html",
-        "06_multistream-omni-architectures.html",
-        "07_audio-understanding-reasoning.html",
-        "08_music-sfx-av-generation.html",
-        "09_full-duplex-dialogue.html",
-        "10_voice-agent-engineering.html",
-        "11_data-engineering-and-multimodal-pretraining.html",
-        "12_multimodal-sft-and-preference.html",
-        "13_audio-reinforcement-learning.html",
-        "14_streaming-serving-edge.html",
-        "15_evaluation-benchmarks-selection.html",
-        "16_safety-watermarking-privacy.html",
-        "17_continuous-and-diffusion-audio-lm.html",
-        "18_spatial-array-enhancement-bridge.html",
-        "19_embodied-av-avatars-gui-agents.html",
-        "20_clinical-neuro-and-scientific-acoustics.html",
-        "21_appendix-symbols-math.html",
-        "22_appendix-guide.html",
-        "23_appendix-advanced-math.html"
+        "24_multimodal-sft-offline-preference.html",
+        "27_audio-llm-safety-guardrails.html",
+        "28_forgery-localization-watermarks.html",
+        "31_eval-principles-anti-shortcuts.html",
+        "ecosystem.html"
       ]
+    },
+    full_research: {
+      id: "full_research",
+      labelZh: "全量研究路线（全书 9 卷）",
+      shortZh: "全量",
+      labelEn: "Full Research Edition (All 9 Vols)",
+      shortEn: "Full",
+      isFull: true,
+      chapters: Object.keys(DEFAULT_CHAPTER_TITLES)
     }
   };
+
+  var TRACK_ID_ALIASES = {
+    zero_ramp: "zero_ramp",
+    llm_builder: "llm_builder",
+    tech_lead: "tech_lead",
+    full_research: "full_research",
+    sprint: "tech_lead",
+    weekend: "tech_lead",
+    builder: "llm_builder",
+    agent: "llm_builder",
+    research: "full_research",
+    all: "full_research"
+  };
+
+  var TRACK_ID_V2_FALLBACK = {
+    tech_lead: "weekend",
+    sprint: "weekend",
+    llm_builder: "agent",
+    builder: "agent",
+    zero_ramp: "agent",
+    full_research: "research",
+    all: "research"
+  };
+
+  function normalizeTrackId(rawId, tracksMap) {
+    var map = tracksMap || getTracksMap();
+    var clean = String(rawId || "").toLowerCase().trim();
+    if (!clean) return "";
+    if (map[clean]) return clean;
+    var v3Mapped = TRACK_ID_ALIASES[clean];
+    if (v3Mapped && map[v3Mapped]) return v3Mapped;
+    var v2Mapped = TRACK_ID_V2_FALLBACK[clean];
+    if (v2Mapped && map[v2Mapped]) return v2Mapped;
+    return "";
+  }
 
   function getChapterTitlesMap() {
     var dynamic = root.OMNI_CHAPTER_TITLES;
@@ -326,7 +379,7 @@
 
   function getChapterTitle(pageKey) {
     var titles = getChapterTitlesMap();
-    var rec = titles[pageKey];
+    var rec = titles[pageKey] || STANDALONE_PAGE_TITLES[pageKey];
     if (rec) {
       if (typeof rec === "string") return rec;
       return IS_EN ? (rec.en || rec.zh || pageKey) : (rec.zh || rec.en || pageKey);
@@ -343,61 +396,171 @@
 
   var progressState = null;
 
+  function mergeUniquePages(lists, excludePage) {
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < lists.length; i++) {
+      var arr = lists[i];
+      if (!Array.isArray(arr)) continue;
+      for (var j = 0; j < arr.length; j++) {
+        var k = String(arr[j] || "").trim();
+        if (!k || (excludePage && k === excludePage) || seen[k]) continue;
+        seen[k] = true;
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
+  function readRawProgressStorage() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
   function defaultProgressState() {
     var tracks = getTracksMap();
+    var defId = getDefaultTrackId(tracks);
     return {
       version: 1,
-      activeTrack: getDefaultTrackId(tracks),
+      track: defId,
+      activeTrack: defId,
       readingDepth: "full",
       completedChapters: [],
+      visited: [],
+      lastPage: "",
+      lastTitle: "",
       lastVisited: null,
       updatedAt: Date.now()
     };
   }
 
-  function loadProgressState() {
-    if (progressState) return progressState;
+  function loadProgressState(forceReload) {
+    if (progressState && !forceReload) return progressState;
     var tracks = getTracksMap();
     var base = defaultProgressState();
     try {
-      var raw = localStorage.getItem(PROGRESS_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          if (parsed.activeTrack && tracks[parsed.activeTrack]) {
-            base.activeTrack = parsed.activeTrack;
-          }
-          if (parsed.readingDepth === "beginner" || parsed.readingDepth === "delta" || parsed.readingDepth === "full") {
-            base.readingDepth = parsed.readingDepth;
-          }
-          if (Array.isArray(parsed.completedChapters)) {
-            var dedup = [];
-            for (var i = 0; i < parsed.completedChapters.length; i++) {
-              var k = String(parsed.completedChapters[i] || "").trim();
-              if (k && dedup.indexOf(k) === -1) dedup.push(k);
-            }
-            base.completedChapters = dedup;
-          }
-          if (parsed.lastVisited && typeof parsed.lastVisited === "object" && parsed.lastVisited.page) {
-            base.lastVisited = parsed.lastVisited;
-          }
-          if (Number(parsed.updatedAt) > 0) base.updatedAt = Number(parsed.updatedAt);
+      var parsed = readRawProgressStorage();
+      if (parsed) {
+        var compatTrack = "";
+        try { compatTrack = localStorage.getItem(TRACK_COMPAT_KEY) || ""; } catch (_e2) {}
+        var resolvedTrack =
+          normalizeTrackId(parsed.track, tracks) ||
+          normalizeTrackId(parsed.activeTrack, tracks) ||
+          normalizeTrackId(compatTrack, tracks);
+        if (resolvedTrack) {
+          base.activeTrack = resolvedTrack;
+          base.track = resolvedTrack;
         }
-      } else if (localStorage.getItem(BEGINNER_KEY) === "1") {
-        base.readingDepth = "beginner";
+        if (parsed.readingDepth === "beginner" || parsed.readingDepth === "delta" || parsed.readingDepth === "full") {
+          base.readingDepth = parsed.readingDepth;
+        }
+        base.completedChapters = mergeUniquePages([parsed.completedChapters, parsed.completed]);
+        base.visited = mergeUniquePages([parsed.visited, base.completedChapters]);
+        if (parsed.lastVisited && typeof parsed.lastVisited === "object" && parsed.lastVisited.page) {
+          base.lastVisited = {
+            page: String(parsed.lastVisited.page),
+            title: String(parsed.lastVisited.title || parsed.lastTitle || getChapterTitle(String(parsed.lastVisited.page))),
+            scrollPct: Math.max(0, Math.min(100, Math.round(Number(parsed.lastVisited.scrollPct) || 0))),
+            timestamp: Number(parsed.lastVisited.timestamp) || Date.now()
+          };
+          base.lastPage = base.lastVisited.page;
+          base.lastTitle = base.lastVisited.title;
+        } else if (typeof parsed.lastPage === "string" && parsed.lastPage.trim()) {
+          var lp = parsed.lastPage.trim();
+          var lt = (typeof parsed.lastTitle === "string" && parsed.lastTitle.trim()) ? parsed.lastTitle.trim() : getChapterTitle(lp);
+          base.lastPage = lp;
+          base.lastTitle = lt;
+          base.lastVisited = {
+            page: lp,
+            title: lt,
+            scrollPct: 0,
+            timestamp: Number(parsed.updatedAt) || Date.now()
+          };
+        }
+        if (Number(parsed.updatedAt) > 0) base.updatedAt = Number(parsed.updatedAt);
+      } else {
+        var compatOnly = "";
+        try { compatOnly = localStorage.getItem(TRACK_COMPAT_KEY) || ""; } catch (_e3) {}
+        var normCompat = normalizeTrackId(compatOnly, tracks);
+        if (normCompat) {
+          base.activeTrack = normCompat;
+          base.track = normCompat;
+        }
+        if (localStorage.getItem(BEGINNER_KEY) === "1") {
+          base.readingDepth = "beginner";
+        }
       }
     } catch (_e) {}
     progressState = base;
     return progressState;
   }
 
-  function saveProgressState() {
+  function saveProgressState(opts) {
     if (!progressState) return;
+    var tracks = getTracksMap();
+    var normTrack = normalizeTrackId(progressState.activeTrack || progressState.track, tracks) || getDefaultTrackId(tracks);
+    progressState.activeTrack = normTrack;
+    progressState.track = normTrack;
     progressState.updatedAt = Date.now();
+
+    var removedPage = (opts && typeof opts.removedPage === "string") ? opts.removedPage : "";
+    var existing = readRawProgressStorage() || {};
+    var mergedCompleted = mergeUniquePages([progressState.completedChapters], removedPage);
+    var mergedVisited = mergeUniquePages([existing.visited, progressState.visited, mergedCompleted], removedPage);
+    progressState.completedChapters = mergedCompleted;
+    progressState.visited = mergedVisited;
+
+    var lv = progressState.lastVisited && progressState.lastVisited.page
+      ? progressState.lastVisited
+      : (existing.lastVisited && existing.lastVisited.page ? existing.lastVisited : null);
+    var lastPage = (lv && lv.page) || progressState.lastPage || existing.lastPage || "";
+    var lastTitle = (lv && lv.title) || progressState.lastTitle || existing.lastTitle || (lastPage ? getChapterTitle(lastPage) : "");
+    if (lastPage) {
+      progressState.lastPage = lastPage;
+      progressState.lastTitle = lastTitle;
+      progressState.lastVisited = lv || {
+        page: lastPage,
+        title: lastTitle || lastPage,
+        scrollPct: 0,
+        timestamp: progressState.updatedAt
+      };
+    }
+
+    var trackObj = tracks[normTrack];
+    var payload = Object.assign({}, existing, {
+      version: 1,
+      track: normTrack,
+      activeTrack: normTrack,
+      trackStops: (trackObj && Array.isArray(trackObj.chapters)) ? trackObj.chapters.slice() : existing.trackStops,
+      readingDepth: progressState.readingDepth,
+      completed: mergedCompleted,
+      completedChapters: mergedCompleted,
+      visited: mergedVisited,
+      lastPage: progressState.lastPage || "",
+      lastTitle: progressState.lastTitle || "",
+      lastVisited: progressState.lastVisited || null,
+      updatedAt: progressState.updatedAt
+    });
+
     try {
-      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressState));
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
+      localStorage.setItem(TRACK_COMPAT_KEY, normTrack);
       localStorage.setItem(BEGINNER_KEY, progressState.readingDepth === "beginner" ? "1" : "0");
     } catch (_e) {}
+
+    if (!(opts && opts.silentEvent)) {
+      try {
+        window.dispatchEvent(new CustomEvent("omni:progress-change", {
+          detail: { source: "site-js", track: normTrack }
+        }));
+      } catch (_e) {}
+    }
   }
 
   function getActiveTrackObj() {
@@ -422,13 +585,16 @@
     var changed = false;
     if (done && idx === -1) {
       st.completedChapters.push(pageKey);
+      if (st.visited.indexOf(pageKey) === -1) st.visited.push(pageKey);
       changed = true;
     } else if (!done && idx !== -1) {
       st.completedChapters.splice(idx, 1);
+      var vIdx = st.visited.indexOf(pageKey);
+      if (vIdx !== -1) st.visited.splice(vIdx, 1);
       changed = true;
     }
     if (changed) {
-      saveProgressState();
+      saveProgressState(done ? undefined : { removedPage: pageKey });
       refreshSidebarTrackUI();
       refreshCompletionBarUI();
       if (!silent) {
@@ -442,10 +608,11 @@
 
   function setActiveTrack(trackId, silent) {
     var tracks = getTracksMap();
-    var id = String(trackId || "").toLowerCase().trim();
-    if (!tracks[id]) return false;
+    var id = normalizeTrackId(trackId, tracks);
+    if (!id || !tracks[id]) return false;
     var st = loadProgressState();
     st.activeTrack = id;
+    st.track = id;
     saveProgressState();
     refreshSidebarTrackUI();
     refreshCompletionBarUI();
@@ -469,12 +636,21 @@
     var st = loadProgressState();
     var h1 = document.querySelector(".main h1, .content h1");
     var title = h1 ? (h1.textContent || "").trim() : getChapterTitle(pageKey);
+    var pctVal = Math.max(0, Math.min(100, Math.round(Number(scrollPct) || 0)));
+    if (st.lastVisited && st.lastVisited.page === pageKey && pctVal === 0 && st.lastVisited.scrollPct > 0) {
+      pctVal = st.lastVisited.scrollPct;
+    }
+    st.lastPage = pageKey;
+    st.lastTitle = title || pageKey;
     st.lastVisited = {
       page: pageKey,
       title: title || pageKey,
-      scrollPct: Math.max(0, Math.min(100, Math.round(Number(scrollPct) || 0))),
+      scrollPct: pctVal,
       timestamp: Date.now()
     };
+    if (isTrackableChapterKey(pageKey) && st.visited.indexOf(pageKey) === -1) {
+      st.visited.push(pageKey);
+    }
     saveProgressState();
   }
 
@@ -485,13 +661,15 @@
       var params = new URLSearchParams(search);
       var t = (params.get("track") || "").toLowerCase().trim();
       var tracks = getTracksMap();
-      if (tracks[t]) {
+      var normId = normalizeTrackId(t, tracks);
+      if (normId && tracks[normId]) {
         var st = loadProgressState();
-        var changed = st.activeTrack !== t;
-        st.activeTrack = t;
+        var changed = st.activeTrack !== normId;
+        st.activeTrack = normId;
+        st.track = normId;
         saveProgressState();
         if (changed) {
-          var tr = tracks[t];
+          var tr = tracks[normId];
           setTimeout(function () {
             showToast(IS_EN
               ? ("Activated " + tr.labelEn)
@@ -505,6 +683,8 @@
   function renderHomeResumeBanner() {
     var pageKey = getCurrentPageKey();
     if (pageKey !== "index.html") return;
+    // Course home already ships #course-resume-bar managed by home.js; avoid duplicate banner
+    if (document.getElementById("course-resume-bar")) return;
     var st = loadProgressState();
     if (!st.lastVisited || !st.lastVisited.page || st.lastVisited.page === "index.html") return;
     var targetHref = getSiteRootPrefix() + st.lastVisited.page;
@@ -566,6 +746,87 @@
       } catch (_e) {}
     });
     redrawAllWaveforms();
+  }
+
+  function normalizeContentZoom(value) {
+    var n = parseInt(String(value == null ? "" : value), 10);
+    if (!isFinite(n)) return 100;
+    if (n < ZOOM_MIN) n = ZOOM_MIN;
+    if (n > ZOOM_MAX) n = ZOOM_MAX;
+    var best = ZOOM_LEVELS[0];
+    var bestDist = Math.abs(n - best);
+    for (var i = 1; i < ZOOM_LEVELS.length; i++) {
+      var d = Math.abs(n - ZOOM_LEVELS[i]);
+      if (d < bestDist) {
+        best = ZOOM_LEVELS[i];
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function getContentZoom() {
+    var attr = document.documentElement.dataset.contentZoom;
+    if (attr) return normalizeContentZoom(attr);
+    try {
+      var saved = localStorage.getItem(ZOOM_KEY);
+      if (saved) return normalizeContentZoom(saved);
+    } catch (_e) {}
+    return 100;
+  }
+
+  function syncZoomControlsUI(pct) {
+    var isMin = pct <= ZOOM_MIN;
+    var isMax = pct >= ZOOM_MAX;
+    document.querySelectorAll("[data-zoom-reset]").forEach(function (btn) {
+      btn.textContent = pct + "%";
+      btn.setAttribute(
+        "aria-label",
+        IS_EN
+          ? ("Content zoom " + pct + "%, click to reset to 100%")
+          : ("当前页面缩放 " + pct + "%，点击重置为 100%")
+      );
+    });
+    document.querySelectorAll("[data-zoom-step]").forEach(function (btn) {
+      var step = parseInt(btn.getAttribute("data-zoom-step") || "0", 10);
+      btn.disabled = (step < 0 && isMin) || (step > 0 && isMax);
+    });
+  }
+
+  function applyContentZoom(pct, persist, announce) {
+    var z = normalizeContentZoom(pct);
+    var docEl = document.documentElement;
+    if (z === 100) {
+      delete docEl.dataset.contentZoom;
+      docEl.style.removeProperty("--omni-content-zoom");
+    } else {
+      docEl.dataset.contentZoom = String(z);
+      docEl.style.setProperty("--omni-content-zoom", String(z / 100));
+    }
+    if (persist) {
+      try {
+        if (z === 100) localStorage.removeItem(ZOOM_KEY);
+        else localStorage.setItem(ZOOM_KEY, String(z));
+      } catch (_e) {}
+    }
+    syncZoomControlsUI(z);
+    scheduleFitWideDisplayMath();
+    redrawAllWaveforms();
+    try {
+      window.dispatchEvent(new CustomEvent("omni:content-zoom", { detail: { zoom: z } }));
+    } catch (_e) {}
+    if (announce) {
+      showToast(IS_EN ? ("Content zoom: " + z + "%") : ("内容整体缩放：" + z + "%"));
+    }
+    return z;
+  }
+
+  function stepContentZoom(delta, announce) {
+    var cur = getContentZoom();
+    var idx = ZOOM_LEVELS.indexOf(cur);
+    if (idx < 0) idx = ZOOM_LEVELS.indexOf(100);
+    var nextIdx = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, idx + (delta > 0 ? 1 : -1)));
+    return applyContentZoom(ZOOM_LEVELS[nextIdx], true, announce !== false);
   }
 
   var depthAnnotated = false;
@@ -815,6 +1076,7 @@
     selectEl: null,
     countEl: null,
     fillEl: null,
+    hasExternalSlot: false,
     groups: []
   };
 
@@ -844,6 +1106,7 @@
     }
 
     var isFocusedTrack = !isTrackFull(track);
+    var externalSlotManaged = Boolean(sidebarUi.hasExternalSlot);
     document.querySelectorAll(".sidebar .nav-list a[data-chapter-key]").forEach(function (a) {
       var key = a.dataset.chapterKey || "";
       var inTrack = Boolean(trackSet[key]);
@@ -854,11 +1117,11 @@
       if (inTrack && isFocusedTrack) {
         html += '<span class="nav-track-dot" title="' + escHtml(IS_EN ? "Required in active track" : "当前轨道必读") + '" aria-label="' + escHtml(IS_EN ? "Track required" : "轨道必读") + '"></span>';
       }
-      if (done) {
+      if (done && !externalSlotManaged) {
         html += '<span class="nav-done-badge" title="' + escHtml(IS_EN ? "Mastered" : "已掌握") + '" aria-label="' + escHtml(IS_EN ? "Completed" : "已读") + '">✓</span>';
       }
       badges.innerHTML = html;
-      a.classList.toggle("nav-link-dim", isFocusedTrack && !inTrack && isTrackableChapterKey(key));
+      a.classList.toggle("nav-link-dim", !externalSlotManaged && isFocusedTrack && !inTrack && isTrackableChapterKey(key));
     });
 
     for (var g = 0; g < sidebarUi.groups.length; g++) {
@@ -906,35 +1169,39 @@
     }).join("");
     nav.insertBefore(mobileTabs, nav.firstChild);
 
-    // Top Track Selector & Live Progress Bar (dynamic tracks from OMNI_SITE_TRACKS with fallback)
-    var tracksMap = getTracksMap();
-    var trackOptionHtml = Object.keys(tracksMap).map(function (tid) {
-      var tr = tracksMap[tid];
-      return '<option value="' + escHtml(tr.id) + '">' + escHtml(IS_EN ? tr.labelEn : tr.labelZh) + "</option>";
-    }).join("");
-    var widget = document.createElement("div");
-    widget.className = "sidebar-track-widget";
-    widget.innerHTML =
-      '<div class="sidebar-track-head">' +
-        '<label class="sidebar-track-label" for="omni-sidebar-track-select">' + escHtml(IS_EN ? "Guided Track" : "学习轨道") + "</label>" +
-        '<span class="sidebar-track-count">0 / 0</span>' +
-      "</div>" +
-      '<select id="omni-sidebar-track-select" class="sidebar-track-select" aria-label="' + escHtml(IS_EN ? "Select guided study track" : "选择学习轨道") + '">' +
-        trackOptionHtml +
-      "</select>" +
-      '<div class="sidebar-progress-track" aria-hidden="true"><div class="sidebar-progress-fill"></div></div>' +
-      '<div class="sidebar-track-legend">' +
-        '<span class="sidebar-legend-item"><span class="nav-track-dot"></span> ' + escHtml(IS_EN ? "Track stop" : "轨道必读") + "</span>" +
-        '<span class="sidebar-legend-item"><span class="nav-done-badge">✓</span> ' + escHtml(IS_EN ? "Mastered" : "已掌握") + "</span>" +
-      "</div>";
-    nav.insertBefore(widget, mobileTabs.nextSibling);
+    // Top Track Selector & Live Progress Bar: reuse [data-sidebar-track-slot] when present to avoid dual conflicting track UI
+    var externalTrackSlot = nav.querySelector("[data-sidebar-track-slot]");
+    sidebarUi.hasExternalSlot = Boolean(externalTrackSlot);
+    if (!externalTrackSlot) {
+      var tracksMap = getTracksMap();
+      var trackOptionHtml = Object.keys(tracksMap).map(function (tid) {
+        var tr = tracksMap[tid];
+        return '<option value="' + escHtml(tr.id) + '">' + escHtml(IS_EN ? tr.labelEn : tr.labelZh) + "</option>";
+      }).join("");
+      var widget = document.createElement("div");
+      widget.className = "sidebar-track-widget";
+      widget.innerHTML =
+        '<div class="sidebar-track-head">' +
+          '<label class="sidebar-track-label" for="omni-sidebar-track-select">' + escHtml(IS_EN ? "Guided Track" : "学习轨道") + "</label>" +
+          '<span class="sidebar-track-count">0 / 0</span>' +
+        "</div>" +
+        '<select id="omni-sidebar-track-select" class="sidebar-track-select" aria-label="' + escHtml(IS_EN ? "Select guided study track" : "选择学习轨道") + '">' +
+          trackOptionHtml +
+        "</select>" +
+        '<div class="sidebar-progress-track" aria-hidden="true"><div class="sidebar-progress-fill"></div></div>' +
+        '<div class="sidebar-track-legend">' +
+          '<span class="sidebar-legend-item"><span class="nav-track-dot"></span> ' + escHtml(IS_EN ? "Track stop" : "轨道必读") + "</span>" +
+          '<span class="sidebar-legend-item"><span class="nav-done-badge">✓</span> ' + escHtml(IS_EN ? "Mastered" : "已掌握") + "</span>" +
+        "</div>";
+      nav.insertBefore(widget, mobileTabs.nextSibling);
 
-    sidebarUi.selectEl = widget.querySelector(".sidebar-track-select");
-    sidebarUi.countEl = widget.querySelector(".sidebar-track-count");
-    sidebarUi.fillEl = widget.querySelector(".sidebar-progress-fill");
-    sidebarUi.selectEl.addEventListener("change", function () {
-      setActiveTrack(sidebarUi.selectEl.value, false);
-    });
+      sidebarUi.selectEl = widget.querySelector(".sidebar-track-select");
+      sidebarUi.countEl = widget.querySelector(".sidebar-track-count");
+      sidebarUi.fillEl = widget.querySelector(".sidebar-progress-fill");
+      sidebarUi.selectEl.addEventListener("change", function () {
+        setActiveTrack(sidebarUi.selectEl.value, false);
+      });
+    }
 
     // Support both semantic <details class="nav-group" data-vol="vol0..vol8"> and legacy .nav-part + ul.nav-list
     var groups = [];
@@ -1194,10 +1461,30 @@
           escHtml(nextLabel + getChapterTitle(nextTrack) + " →") +
         "</a>";
     } else if (idx === list.length - 1) {
-      var finishHref = prefix + (track.id === "sprint" ? "00_overview.html?track=builder" : "ecosystem.html");
-      var finishText = track.id === "sprint"
-        ? (IS_EN ? "Sprint Complete! Switch to Builder Track →" : "已完成极速轨全部 6 站 · 进阶实战轨 →")
-        : (IS_EN ? "Builder Complete! Open Ecosystem & Selection →" : "已完成实战轨全部 12 站 · 前往生态选型 →");
+      var allTracks = getTracksMap();
+      var totalStops = list.length;
+      var trackLabel = IS_EN
+        ? (track.labelEn || track.shortEn || track.id)
+        : (track.labelZh || track.shortZh || track.id);
+      var finishHref = prefix + "ecosystem.html";
+      var finishText = "";
+      if (track.id === "zero_ramp" && allTracks.llm_builder) {
+        var nextBuilder = allTracks.llm_builder;
+        finishHref = prefix + "00_overview.html?track=" + encodeURIComponent(nextBuilder.id);
+        finishText = IS_EN
+          ? ("Completed all " + totalStops + " stops (" + trackLabel + ") · Next: " + (nextBuilder.shortEn || nextBuilder.labelEn) + " →")
+          : ("已完成「" + trackLabel + "」全部 " + totalStops + " 站 · 进阶 " + (nextBuilder.shortZh || nextBuilder.labelZh) + " →");
+      } else if (pageKey === "ecosystem.html" && allTracks.full_research) {
+        var fullTr = allTracks.full_research;
+        finishHref = prefix + "00_overview.html?track=" + encodeURIComponent(fullTr.id);
+        finishText = IS_EN
+          ? ("Completed all " + totalStops + " stops (" + trackLabel + ") · Explore " + (fullTr.shortEn || fullTr.labelEn) + " →")
+          : ("已完成「" + trackLabel + "」全部 " + totalStops + " 站 · 探索" + (fullTr.shortZh || fullTr.labelZh) + " →");
+      } else {
+        finishText = IS_EN
+          ? ("Completed all " + totalStops + " stops (" + trackLabel + ") · Open Ecosystem & Selection →")
+          : ("已完成「" + trackLabel + "」全部 " + totalStops + " 站 · 前往生态选型 →");
+      }
       rightHtml += '<a class="pager-track-btn" href="' + escHtml(finishHref) + '">' + escHtml(finishText) + "</a>";
     }
     if (origPagerCache.next && isSafeHref(origPagerCache.next.href)) {
@@ -1688,6 +1975,14 @@
     return true;
   }
 
+  function getZoomScaleForEl(el) {
+    if (!el || typeof el.closest !== "function") return 1;
+    if (!document.documentElement.dataset.contentZoom) return 1;
+    if (!el.closest(".main")) return 1;
+    var pct = parseInt(document.documentElement.dataset.contentZoom, 10);
+    return (pct >= ZOOM_MIN && pct <= ZOOM_MAX) ? (pct / 100) : 1;
+  }
+
   function fitWideDisplayMath() {
     if (mathFitPrinting) return 0;
     var containers = Array.prototype.slice.call(document.querySelectorAll('mjx-container[display="true"]'));
@@ -1704,7 +1999,7 @@
       svg.style.removeProperty("width");
       restoreLabeledViewBoxes(svg);
       c.classList.remove("math-scrollable", "math-scrolled-end");
-      items.push({ c: c, svg: svg });
+      items.push({ c: c, svg: svg, z: getZoomScaleForEl(c) });
     }
     if (!items.length) return 0;
 
@@ -1712,6 +2007,7 @@
     var labeledItems = [];
     for (var j = 0; j < items.length; j++) {
       var item = items[j];
+      var z = item.z || 1;
       var cs = getComputedStyle(item.c);
       var padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
       var availW = item.c.clientWidth - padX;
@@ -1719,30 +2015,34 @@
       var labeled = measureLabeledEquation(item.svg);
       if (labeled) {
         var outerR = item.svg.getBoundingClientRect();
-        var effW = Math.min(availW, outerR.width || availW);
-        var leftGap0 = labeled.bodyRect.left - outerR.left;
+        var outerW = outerR.width / z;
+        var bodyW = labeled.bodyRect.width / z;
+        var labelW = labeled.labelRect.width / z;
+        var gapPx = labeled.gap / z;
+        var effW = Math.min(availW, outerW || availW);
+        var leftGap0 = (labeled.bodyRect.left - outerR.left) / z;
         if (
-          labeled.gap < MATH_FIT_TARGET_TAG_GAP_PX ||
+          gapPx < MATH_FIT_TARGET_TAG_GAP_PX ||
           leftGap0 < -0.5 ||
-          labeled.bodyRect.width > effW ||
-          outerR.width > availW + 1 ||
+          bodyW > effW ||
+          outerW > availW + 1 ||
           item.c.scrollWidth > item.c.clientWidth + 2
         ) {
           var neededW = Math.max(
-            outerR.width,
+            outerW,
             item.c.scrollWidth - padX,
-            labeled.bodyRect.width + 2 * (labeled.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX)
+            bodyW + 2 * (labelW + MATH_FIT_TARGET_TAG_GAP_PX)
           );
           var rawScale = (availW - 6) / Math.max(neededW, 1);
           var scale = Math.max(MATH_FIT_MIN_SCALE, Math.min(1, rawScale));
           plans.push({ c: item.c, svg: item.svg, scale: scale, availW: availW, isLabeled: true });
-          labeledItems.push({ c: item.c, svg: item.svg, scale: scale, availW: availW });
+          labeledItems.push({ c: item.c, svg: item.svg, scale: scale, availW: availW, z: z });
         }
         continue;
       }
-      var naturalW = item.svg.getBoundingClientRect().width;
+      var naturalW = item.svg.getBoundingClientRect().width / z;
       for (var ch = 0; ch < item.svg.children.length; ch++) {
-        var cw = item.svg.children[ch].getBoundingClientRect().width;
+        var cw = item.svg.children[ch].getBoundingClientRect().width / z;
         if (cw > naturalW) naturalW = cw;
       }
       if (naturalW > availW + 1) {
@@ -1757,18 +2057,23 @@
 
     for (var l = 0; l < labeledItems.length; l++) {
       var lItem = labeledItems[l];
+      var lz = lItem.z || 1;
       var lScale = lItem.scale;
       for (var pass = 0; pass < 2; pass++) {
         var afterOuter = lItem.svg.getBoundingClientRect();
         var after = measureLabeledEquation(lItem.svg);
         if (!after) break;
-        var afterLeft = after.bodyRect.left - afterOuter.left;
-        var afterOverflow = afterOuter.width > lItem.availW + 1 || lItem.c.scrollWidth > lItem.c.clientWidth + 2;
-        if (after.gap >= MATH_FIT_MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
+        var afterOuterW = afterOuter.width / lz;
+        var afterBodyW = after.bodyRect.width / lz;
+        var afterLabelW = after.labelRect.width / lz;
+        var afterGap = after.gap / lz;
+        var afterLeft = (after.bodyRect.left - afterOuter.left) / lz;
+        var afterOverflow = afterOuterW > lItem.availW + 1 || lItem.c.scrollWidth > lItem.c.clientWidth + 2;
+        if (afterGap >= MATH_FIT_MIN_TAG_GAP_PX && afterLeft >= -0.5 && !afterOverflow) break;
         if (lScale > MATH_FIT_MIN_SCALE) {
           var denom = Math.max(
-            afterOuter.width,
-            after.bodyRect.width + 2 * after.labelRect.width,
+            afterOuterW,
+            afterBodyW + 2 * afterLabelW,
             1
           );
           var targetSpan = afterOverflow ? (lItem.availW - 6) : (lItem.availW - 2 * MATH_FIT_TARGET_TAG_GAP_PX);
@@ -1784,15 +2089,18 @@
       }
       var floorOuter = lItem.svg.getBoundingClientRect();
       var floorPair = measureLabeledEquation(lItem.svg);
-      if (floorPair && floorPair.gap < MATH_FIT_MIN_TAG_GAP_PX) {
-        var leftSlack = floorPair.bodyRect.left - floorOuter.left;
-        var asymNeeded = floorPair.bodyRect.width + floorPair.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX + 8;
-        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuter.width + 1) {
-          var shiftPx = Math.min(MATH_FIT_TARGET_TAG_GAP_PX - floorPair.gap, leftSlack - 6);
-          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx);
+      if (floorPair && (floorPair.gap / lz) < MATH_FIT_MIN_TAG_GAP_PX) {
+        var floorOuterW = floorOuter.width / lz;
+        var floorBodyW = floorPair.bodyRect.width / lz;
+        var floorLabelW = floorPair.labelRect.width / lz;
+        var leftSlack = (floorPair.bodyRect.left - floorOuter.left) / lz;
+        var asymNeeded = floorBodyW + floorLabelW + MATH_FIT_TARGET_TAG_GAP_PX + 8;
+        if (floorPair.tblSvg && leftSlack > 6 && asymNeeded <= floorOuterW + 1) {
+          var shiftPx = Math.min(MATH_FIT_TARGET_TAG_GAP_PX - (floorPair.gap / lz), leftSlack - 6);
+          if (shiftPx > 0.5) nudgeLabeledTableLeft(floorPair.tblSvg, floorOuter, shiftPx * lz);
         } else {
-          var minSvgW = Math.ceil(floorPair.bodyRect.width + 2 * (floorPair.labelRect.width + MATH_FIT_TARGET_TAG_GAP_PX));
-          if (minSvgW > floorOuter.width + 1) {
+          var minSvgW = Math.ceil(floorBodyW + 2 * (floorLabelW + MATH_FIT_TARGET_TAG_GAP_PX));
+          if (minSvgW > floorOuterW + 1) {
             lItem.svg.style.width = minSvgW + "px";
           }
         }
@@ -1802,11 +2110,12 @@
     for (var s = 0; s < items.length; s++) {
       var eqC = items[s].c;
       var eqSvg = items[s].svg;
+      var sz = items[s].z || 1;
       var eqAnchor = eqC.closest(".equation-anchor");
       var pair = eqAnchor && measureLabeledEquation(eqSvg);
       if (!pair || !pair.tblSvg || !/^eq-[0-9]+[a-z]?-[0-9]+[a-z]?$/.test(eqAnchor.id)) continue;
       var width = eqC.clientWidth;
-      if (width < 48 || eqC.scrollWidth <= width + 2 || pair.bodyRect.width > width - 14) continue;
+      if (width < 48 || eqC.scrollWidth <= width + 2 || (pair.bodyRect.width / sz) > width - 14) continue;
       var oldWidth = eqSvg.style.width;
       var oldBox = pair.tblSvg.getAttribute("viewBox");
       restoreLabeledViewBoxes(eqSvg);
@@ -3640,6 +3949,37 @@
       });
     });
 
+    // Global content zoom controls (+ / - / 100% reset + Alt+/-/=/0 shortcuts)
+    syncZoomControlsUI(getContentZoom());
+    document.querySelectorAll("[data-zoom-step]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var step = parseInt(btn.getAttribute("data-zoom-step") || "0", 10);
+        if (step !== 0) stepContentZoom(step, true);
+      });
+    });
+    document.querySelectorAll("[data-zoom-reset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyContentZoom(100, true, true);
+      });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      var target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+        return;
+      }
+      if (e.key === "=" || e.key === "+") {
+        e.preventDefault();
+        stepContentZoom(1, true);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        stepContentZoom(-1, true);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        applyContentZoom(100, true, true);
+      }
+    });
+
     ensureReadingDepthBar();
     document.querySelectorAll("button[data-reading-depth], .depth-pill[data-reading-depth]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -3854,6 +4194,25 @@
     recordLastVisited(0);
     renderHomeResumeBanner();
 
+    window.addEventListener("omni:progress-change", function (ev) {
+      if (ev && ev.detail && ev.detail.source === "site-js") return;
+      loadProgressState(true);
+      refreshSidebarTrackUI();
+      refreshCompletionBarUI();
+      updateTrackAwarePager();
+    });
+    window.addEventListener("storage", function (ev) {
+      if (ev && ev.key === ZOOM_KEY) {
+        applyContentZoom(ev.newValue || 100, false, false);
+        return;
+      }
+      if (ev && ev.key && ev.key !== PROGRESS_KEY && ev.key !== TRACK_COMPAT_KEY) return;
+      loadProgressState(true);
+      refreshSidebarTrackUI();
+      refreshCompletionBarUI();
+      updateTrackAwarePager();
+    });
+
     bindPrintAndMathFit();
     if (!watchMathStartup()) {
       scheduleFitWideDisplayMath();
@@ -3893,6 +4252,9 @@
     fmtRich: fmtRich,
     showToast: showToast,
     applyTheme: applyTheme,
+    getContentZoom: getContentZoom,
+    applyContentZoom: applyContentZoom,
+    stepContentZoom: stepContentZoom,
     applyBeginnerMode: applyBeginnerMode,
     applyReadingDepth: applyReadingDepth,
     applyReadingMode: applyReadingMode,

@@ -1228,6 +1228,209 @@ class TestSiteJsAudioAndDepthGuards(unittest.TestCase):
         )
         self.assertNotIn("var entry = { ctx: ctx, src: src, gain: gain };", js_text)
 
+    def test_lab_core_default_tools_match_14_active_tools_without_retired_shells(self) -> None:
+        import re
+
+        lab_core_js = (ROOT / "assets" / "readme" / "lab" / "lab_core.js").read_text(encoding="utf-8")
+        m_block = re.search(r"var\s+LAB_TOOLS\s*=\s*\[(.*?)\];", lab_core_js, re.S)
+        self.assertIsNotNone(m_block, "Could not locate default LAB_TOOLS array in assets/readme/lab/lab_core.js")
+        files = re.findall(r'file\s*:\s*["\']([^"\']+)["\']', m_block.group(1))
+        self.assertEqual(
+            len(files),
+            14,
+            f"LAB_TOOLS in lab_core.js must list exactly 14 active tools (got {len(files)}: {files})",
+        )
+        self.assertEqual(len(set(files)), 14, f"Duplicate files in LAB_TOOLS: {files}")
+        self.assertIn("sim21_token_packing_mask_formats.html", files)
+
+        manifest = load_manifest()
+        retired_names = {Path(k).name for k in retired_lab_redirects(manifest).keys()}
+        retired_names.update(
+            {
+                "sim02_frontend_mel_rf.html",
+                "sim14_masked_diffusion_lm.html",
+                "sim18_duplex_timeline_microscope.html",
+                "sim19_serving_rl_step_sandbox.html",
+            }
+        )
+        leaked = sorted(set(files) & retired_names)
+        self.assertEqual(leaked, [], f"Retired redirect shell(s) leaked into lab_core.js LAB_TOOLS: {leaked}")
+
+    def test_all_18_lab_html_files_have_zero_duplicate_static_ids(self) -> None:
+        class _StaticIdCollector(HTMLParser):
+            def __init__(self) -> None:
+                super().__init__(convert_charrefs=False)
+                self.ids: list[str] = []
+                self._skip_depth = 0
+
+            def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+                t = tag.lower()
+                if t in ("script", "style"):
+                    self._skip_depth += 1
+                    return
+                if self._skip_depth > 0:
+                    return
+                for k, v in attrs:
+                    if k.lower() == "id" and v and v.strip():
+                        self.ids.append(v.strip())
+
+            def handle_endtag(self, tag: str) -> None:
+                if tag.lower() in ("script", "style") and self._skip_depth > 0:
+                    self._skip_depth -= 1
+
+        lab_dir = ROOT / "assets" / "readme" / "lab"
+        html_files = sorted(
+            p for p in lab_dir.glob("*.html") if p.name.startswith(("lab", "sim"))
+        )
+        self.assertEqual(
+            len(html_files),
+            18,
+            f"Expected 18 browser lab/sim HTML files under assets/readme/lab/, found {len(html_files)}",
+        )
+        duplicates_by_file: dict[str, list[str]] = {}
+        for html_path in html_files:
+            parser = _StaticIdCollector()
+            parser.feed(html_path.read_text(encoding="utf-8"))
+            parser.close()
+            seen: set[str] = set()
+            dups: list[str] = []
+            for elem_id in parser.ids:
+                if elem_id in seen and elem_id not in dups:
+                    dups.append(elem_id)
+                seen.add(elem_id)
+            if dups:
+                duplicates_by_file[html_path.name] = dups
+        self.assertEqual(
+            duplicates_by_file,
+            {},
+            f"Duplicate static id attributes detected in browser labs: {duplicates_by_file}",
+        )
+
+    def test_architectures_bundle_paper_figures_and_config_diff_linkage(self) -> None:
+        paper_manifest_path = ROOT / "figures" / "papers" / "MANIFEST.json"
+        raw_paper_manifest = json.loads(paper_manifest_path.read_text(encoding="utf-8"))
+        manifest_items = raw_paper_manifest.get("figures") or raw_paper_manifest.get("items") or []
+        self.assertEqual(len(manifest_items), 87)
+
+        for lang in ("zh", "en"):
+            with self.subTest(lang=lang):
+                payload = sdb.parse_architectures_bundle_data(root=ROOT, lang=lang)
+                paper_figures = payload.get("paper_figures") or []
+                self.assertEqual(
+                    len(paper_figures),
+                    87,
+                    f"Expected 87 paper_figures in {lang} architectures bundle, got {len(paper_figures)}",
+                )
+                for idx, pf in enumerate(paper_figures):
+                    pf_id = pf.get("id") or f"paper[{idx}]"
+                    asset = str(pf.get("asset") or "").strip()
+                    self.assertTrue(asset, f"{lang} {pf_id} missing non-empty asset")
+                    disk_rel = asset[3:] if asset.startswith("../") else asset.lstrip("./")
+                    self.assertTrue(
+                        (ROOT / disk_rel).is_file(),
+                        f"{lang} {pf_id} asset does not resolve to an existing file on disk: {asset!r} -> {disk_rel!r}",
+                    )
+                    chapter_href = str(pf.get("chapter_href") or "").strip()
+                    self.assertTrue(chapter_href, f"{lang} {pf_id} missing non-empty chapter_href")
+                    volume = pf.get("volume")
+                    self.assertTrue(
+                        volume not in (None, ""),
+                        f"{lang} {pf_id} missing non-empty volume",
+                    )
+
+                config_ids = {
+                    str(spec.get("id") or "").strip()
+                    for spec in (payload.get("config_specimens") or [])
+                    if isinstance(spec, dict) and str(spec.get("id") or "").strip()
+                }
+                self.assertGreater(len(config_ids), 0, f"{lang} bundle has 0 config_specimens")
+                linked_items = [
+                    item
+                    for item in (*(payload.get("exhibits") or []), *paper_figures)
+                    if isinstance(item, dict) and str(item.get("config_id") or "").strip() in config_ids
+                ]
+                self.assertGreater(
+                    len(linked_items),
+                    0,
+                    f"{lang} architectures bundle must have > 0 items linked to config_specimens (Config Diff filter)",
+                )
+
+    def test_site_js_progress_compat_and_no_stale_12_station_string(self) -> None:
+        import re
+
+        js_text = (ROOT / "scripts" / "site_assets" / "site.js").read_text(encoding="utf-8")
+        self.assertNotIn(
+            "已完成实战轨全部 12 站",
+            js_text,
+            "site.js must not hardcode the stale 12-station builder completion string.",
+        )
+        m_load = re.search(r"function\s+loadProgressState\s*\([^)]*\)\s*\{.*?\n  \}", js_text, re.S)
+        m_save = re.search(r"function\s+saveProgressState\s*\([^)]*\)\s*\{.*?\n  \}", js_text, re.S)
+        self.assertIsNotNone(m_load, "Could not locate loadProgressState in site.js")
+        self.assertIsNotNone(m_save, "Could not locate saveProgressState in site.js")
+        load_src = m_load.group(0)
+        save_src = m_save.group(0)
+        # Compatibility with home.js omni_progress_v1 fields (`track` and `completed`)
+        self.assertRegex(
+            load_src,
+            r"\bparsed\.track\b",
+            "loadProgressState in site.js must read home.js's `track` field from omni_progress_v1",
+        )
+        self.assertRegex(
+            load_src,
+            r"\bparsed\.completed\b",
+            "loadProgressState in site.js must read home.js's `completed` field from omni_progress_v1",
+        )
+        self.assertRegex(
+            save_src,
+            r"\btrack\b",
+            "saveProgressState in site.js must write/sync `track` for home.js omni_progress_v1 compatibility",
+        )
+        self.assertRegex(
+            save_src,
+            r"\bcompleted\b",
+            "saveProgressState in site.js must write/sync `completed` for home.js omni_progress_v1 compatibility",
+        )
+
+    def test_global_content_zoom_topbar_css_prepaint_and_js_contract(self) -> None:
+        import re
+
+        for lang in ("zh", "en"):
+            bar = site_shell.render_topbar(active_tab="overview", lang=lang, rel_prefix="")
+            self.assertIn('class="topnav-zoom"', bar)
+            self.assertIn('data-zoom-step="-1"', bar)
+            self.assertIn("data-zoom-reset", bar)
+            self.assertIn('data-zoom-step="1"', bar)
+            if lang == "en":
+                bar_no_lang = re.sub(r'<a class="topnav-lang"[^>]*>.*?</a>', "", bar)
+                self.assertIsNone(mse.CJK_RE.search(bar_no_lang))
+
+        head_html = site_shell.site_head_links("")
+        self.assertIn("omni_content_zoom", head_html)
+        self.assertIn("--omni-content-zoom", head_html)
+
+        css_text = (ROOT / "scripts" / "site_assets" / "site.css").read_text(encoding="utf-8")
+        self.assertIn("html[data-content-zoom] .main", css_text)
+        self.assertIn("zoom: var(--omni-content-zoom, 1);", css_text)
+        self.assertIn("zoom: 1 !important;", css_text)
+
+        js_text = (ROOT / "scripts" / "site_assets" / "site.js").read_text(encoding="utf-8")
+        for token in (
+            'var ZOOM_KEY = "omni_content_zoom";',
+            "applyContentZoom:",
+            "stepContentZoom:",
+            "getContentZoom:",
+            "getZoomScaleForEl",
+        ):
+            self.assertIn(token, js_text)
+
+        for home_css in (
+            ROOT / "scripts" / "course_home" / "home.css",
+            ROOT / "scripts" / "course_home_en" / "home.css",
+        ):
+            txt = home_css.read_text(encoding="utf-8")
+            self.assertIn("body:not(.course-page) .course > :not(.course-header)", txt)
+
 
 if __name__ == "__main__":
     unittest.main()

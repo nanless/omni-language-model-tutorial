@@ -28,16 +28,13 @@
     { id: "lab05", group: "lab", file: "lab05_grpo_diffro_alignment.html", zh: "Lab 5 · GRPO/GSPO 与 DiffRO 对齐", en: "Lab 5 · GRPO/GSPO & DiffRO Alignment" },
     { id: "lab06", group: "lab", file: "lab06_quantization_vram_spatial.html", zh: "Lab 6 · 异构量化显存与 FOA 空间", en: "Lab 6 · Quantization, VRAM & FOA" },
     { id: "sim01", group: "sim", file: "sim01_math_sampling_stft_rope.html", zh: "Sim-01 · 采样混叠、STFT 与 RoPE", en: "Sim-01 · Aliasing FFT, STFT & RoPE" },
-    { id: "sim02", group: "sim", file: "sim02_frontend_mel_rf.html", zh: "Sim-02 · HTK/Slaney 梅尔与感受野", en: "Sim-02 · HTK/Slaney Mel & Conv RF" },
     { id: "sim04", group: "sim", file: "sim04_ctc_rnnt_lattice.html", zh: "Sim-04 · CTC 与 RNN-T/TDT 格点", en: "Sim-04 · CTC & RNN-T/TDT Lattice" },
     { id: "sim09", group: "sim", file: "sim09_data_mix_replay.html", zh: "Sim-09 · 多域混合、回放与 DPO", en: "Sim-09 · Domain Mix, Replay & DPO" },
     { id: "sim12", group: "sim", file: "sim12_wer_cer_mer_diff.html", zh: "Sim-12 · WER/CER/MER 归一化 Diff", en: "Sim-12 · WER/CER/MER Norm Diff" },
     { id: "sim13", group: "sim", file: "sim13_watermark_privacy.html", zh: "Sim-13 · 水印 BER、McAdams 与合规", en: "Sim-13 · Watermark, McAdams & Law" },
-    { id: "sim14", group: "sim", file: "sim14_masked_diffusion_lm.html", zh: "Sim-14 · 掩码扩散解蔽与 σ-VAE", en: "Sim-14 · Masked Diffusion & σ-VAE" },
     { id: "sim16", group: "sim", file: "sim16_av_lipsync_estop.html", zh: "Sim-16 · 音画同步与语音急停", en: "Sim-16 · AV Lip-Sync & Voice E-Stop" },
     { id: "sim17", group: "sim", file: "sim17_audio_reasoning_sarcasm.html", zh: "Sim-17 · 音频反讽推理", en: "Sim-17 · Audio Sarcasm Reasoning" },
-    { id: "sim18", group: "sim", file: "sim18_duplex_timeline_microscope.html", zh: "Sim-18 · 全双工 5 架构时间轴显微镜", en: "Sim-18 · Full-Duplex 5-Arch Timeline Microscope" },
-    { id: "sim19", group: "sim", file: "sim19_serving_rl_step_sandbox.html", zh: "Sim-19 · 200 ms Serving & GRPO 沙盒", en: "Sim-19 · 200 ms Serving & GRPO Sandbox" }
+    { id: "sim21", group: "sim", file: "sim21_token_packing_mask_formats.html", zh: "Sim-21 · Varlen 打包与 labels=-100 掩码", en: "Sim-21 · Varlen Packing & labels=-100 Mask" }
   ];
 
   /* ---------------- 1. Safe Escaping & Formatting ---------------- */
@@ -524,7 +521,7 @@
     var simRange = simRangeLabel(tools);
     var overview = document.getElementById("labOverviewLink");
     if (overview) {
-      overview.textContent = isEn ? ("All " + toolCount + " Labs") : "实验室总览";
+      overview.textContent = isEn ? ("All " + toolCount + " Labs") : ("全部 " + toolCount + " 个实验");
       overview.setAttribute("data-site-page", "labs.html");
       overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "labs.html");
       overview.setAttribute("aria-label", isEn ? ("Back to all " + toolCount + " interactive labs overview") : ("返回 " + toolCount + " 套交互实验室总览"));
@@ -609,7 +606,7 @@
     overview.setAttribute("data-site-page", "labs.html");
     overview.setAttribute("href", (isEn ? "../../../site_en/" : "../../../site/") + "labs.html");
     overview.setAttribute("aria-label", isEn ? ("Back to all " + toolCount + " interactive labs overview") : ("返回 " + toolCount + " 套交互实验室总览"));
-    overview.textContent = isEn ? ("All " + toolCount + " Labs") : "实验室总览";
+    overview.textContent = isEn ? ("All " + toolCount + " Labs") : ("全部 " + toolCount + " 个实验");
     wrap.appendChild(overview);
 
     var sel = document.createElement("select");

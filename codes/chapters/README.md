@@ -110,9 +110,9 @@
 | [`ch18/audio`](ch18/audio/MANIFEST.json) | 4 | `codes.chapters.ch18.examples.generate_ch18_audio --check` / `--guide` | 数字人口型同步 vs 120 ms 滞后、机械臂接触撞击声与车间噪声下 VoiceGuard 急停 |
 | [`ch19/audio`](ch19/audio/MANIFEST.json) | 10 | `codes.chapters.ch19.examples.generate_ch19_audio --check` / `--guide` | 普通话四声低码率坍塌、口吃与构音障碍、干咳/哮鸣、鸟鸣混叠与轴承 BPFO 故障 |
 
-全仓随仓音频体系由两部分组成：一是 **162 段随仓 WAV**（18 段真实母源 + 9 段 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) LibriVox 真人语音切片 + 112 段章节对照 WAV + 23 段 [`assets/audio/v2/`](../../assets/audio/v2/README.md) Audio Pack v2 专有教学 WAV），由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 与 [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py) 离线审计；二是 **120 段真实基准 Opus 真声库**（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../assets/audio/real_bench/MANIFEST_REAL.json)，按 20 组共享增益分组），由 [`scripts/audit_audio_real_bench.py`](../../scripts/audit_audio_real_bench.py) 离线守卫。
+全仓随仓音频体系由两部分组成：一是 **162 段随仓 WAV**——含 18 段真实母源、9 段 [`assets/audio/real_voice/`](../../assets/audio/real_voice/MANIFEST.json) LibriVox 真人语音切片、112 段章节对照 WAV 与 23 段 [`assets/audio/v2/`](../../assets/audio/v2/README.md) Audio Pack v2 专有教学 WAV，由 [`scripts/audit_audio_inventory.py`](../../scripts/audit_audio_inventory.py) 与 [`scripts/audit_audio_v2.py`](../../scripts/audit_audio_v2.py) 离线审计；二是 **120 段真实基准 Opus 真声库**（[`assets/audio/real_bench/MANIFEST_REAL.json`](../../assets/audio/real_bench/MANIFEST_REAL.json)，按 20 组共享增益分组），由 [`scripts/audit_audio_real_bench.py`](../../scripts/audit_audio_real_bench.py) 离线守卫。
 
-离线浏览器交互方面，[`assets/readme/lab/README.md`](../../assets/readme/lab/README.md) 共维护 **18 枚 HTML 文件**：**14 枚活跃双语交互工具**（6 座综合浏览器实验室 + 8 枚微仿真器，其中 8 枚含音频控件、7 枚挂接 Audio Pack v2，支持 `?embed=1&tab=<name>`）加 **4 枚融合重定向壳**（`sim02` / `sim14` / `sim18` / `sim19`）。
+离线浏览器交互方面，[`assets/readme/lab/README.md`](../../assets/readme/lab/README.md) 共维护 **18 枚 HTML 文件**：**14 枚活跃双语交互工具**（6 座综合浏览器实验室 + 8 枚微仿真器，其中 9 枚含音频控件、8 枚挂接 Audio Pack v2，支持 `?embed=1&tab=<name>`）加 **4 枚融合重定向壳**（`sim02` / `sim14` / `sim18` / `sim19`）。
 
 > **试听安全提示**：试听前请先调低设备音量并关闭系统自动响度均衡；多声道或双耳样本（如 `ch11`、`ch15`）建议佩戴耳机核对左右声像，避免播放器自动混缩为单声道。
 

@@ -1915,11 +1915,6 @@ _CLIENT_JS_TEMPLATE = r"""/* Offline Site Search Engine & UI v3 (dependency-free
     });
 
     dialog.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeDialog();
-        return;
-      }
       if (e.key === "ArrowDown") {
         e.preventDefault();
         moveActive(1);
@@ -2265,6 +2260,11 @@ _CLIENT_JS_TEMPLATE = r"""/* Offline Site Search Engine & UI v3 (dependency-free
     });
 
     doc.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen) {
+        e.preventDefault();
+        closeDialog();
+        return;
+      }
       var key = e.key ? e.key.toLowerCase() : "";
       if ((e.ctrlKey || e.metaKey) && !e.altKey && key === "k") {
         e.preventDefault();

@@ -4,7 +4,7 @@
 
 ## Downloading and Verifying the 18 Release PDF/UA-1 Volumes
 
-Starting with `v3.0.0`, the monograph is published as **nine paired hardcover volumes (`Vol.0`–`Vol.8`, 9 Chinese + 9 English = 18 official PDF/UA-1 volumes)**. Rather than committing large binary PDFs into Git history, all 18 files are distributed via immutable GitHub Releases `v3.0.0` assets and anchored by [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json) (recording exact page counts, byte sizes, `/SourceDigest`, HTML input SHA-256, and final PDF SHA-256).
+The monograph is published as **nine paired hardcover volumes (`Vol.0`–`Vol.8`, 9 Chinese + 9 English = 18 official PDF/UA-1 volumes)**. Rather than committing large binary PDFs into Git history, all 18 files are distributed via immutable GitHub Releases `v3.0.0` assets and anchored by [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json) (recording exact page counts, byte sizes, `/SourceDigest`, HTML input SHA-256, and final PDF SHA-256).
 
 Run these commands from the repository root to check the manifest offline, verify the remote release assets, or fetch individual volumes on demand:
 
@@ -15,8 +15,8 @@ Run these commands from the repository root to check the manifest offline, verif
 # Remote release check: verify all 18 immutable v3.0.0 GitHub Releases URLs and byte lengths
 .venv/bin/python scripts/download_pdfs.py --verify-remote --lang both
 
-# On-demand verified download with SHA-256 check (--lang: zh|en|both; --volume: vol0..vol8)
-.venv/bin/python scripts/download_pdfs.py --lang en --volume vol0
+# On-demand verified download with SHA-256 check (--lang: zh|en|both; --vol: vol0..vol8)
+.venv/bin/python scripts/download_pdfs.py --lang en --vol vol0
 ```
 
 ## Comparing Two Builds
@@ -63,7 +63,7 @@ All 18 PDF/UA-1 volumes share the `2026-12-25` edition cutoff and build date and
 | `zh-vol8` | Chinese Vol.8 (Source Handbooks `HB-00`–`HB-07` & 5 Workshops) | **182** | `7.77 MiB` (`8,151,911 B`) | `5f39da238e6c` | `8978dcb81edd` | [`omni-lm-tutorial-vol8.pdf`](https://github.com/nanless/omni-language-model-tutorial/releases/download/v3.0.0/omni-lm-tutorial-vol8.pdf) |
 | `en-vol8` | English Vol.8 (Source Handbooks `HB-00`–`HB-07` & 5 Workshops) | **193** | `5.58 MiB` (`5,855,704 B`) | `9e5e8d6bef4c` | `a4c0d4841363` | [`omni-lm-tutorial-en-vol8.pdf`](https://github.com/nanless/omni-language-model-tutorial/releases/download/v3.0.0/omni-lm-tutorial-en-vol8.pdf) |
 
-## v3.0.0 Physical Page Inspection Log (Wave 10 R2 · 150 DPI)
+## v3.0.0 Physical Page Inspection Log (150 DPI)
 
 The physical page numbers below refer to the current `v3.0.0` nine-volume release (build date `2026-12-25`, counting each volume cover as page `1`). Ten representative physical pages across covers, dense derivations, wide tables, bilingual SVG/PNG figures, and thick-volume tail sections were rendered to **150 DPI PNG** and inspected by eye. Raster inspection verifies static layout only; live screen-reader playback, accessible reflow, and physical printing remain marked unverified until performed.
 

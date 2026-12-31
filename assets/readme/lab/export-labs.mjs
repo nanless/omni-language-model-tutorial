@@ -66,7 +66,7 @@ const SIMS = [
   { id: "sim13", file: "sim13_watermark_privacy.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "mc", tabId: "tab-mc", panelId: "panel-mc" }, sitePages: ["index.html", "16_safety-watermarking-privacy.html"] },
   { id: "sim14", file: "sim14_masked_diffusion_lm.html", focusTabCheck: { query: "sigma", tabId: "tab-sigma", panelId: "panel-sigma" }, sitePages: ["index.html", "17_continuous-and-diffusion-audio-lm.html"] },
   { id: "sim16", file: "sim16_av_lipsync_estop.html", hasAudio: true, hasV2Audio: true, focusTabCheck: { query: "estop", tabId: "tab-estop", panelId: "panel-estop" }, sitePages: ["index.html", "19_embodied-av-avatars-gui-agents.html"] },
-  { id: "sim17", file: "sim17_audio_reasoning_sarcasm.html", sitePages: ["index.html", "07_audio-understanding-reasoning.html"] },
+  { id: "sim17", file: "sim17_audio_reasoning_sarcasm.html", hasAudio: true, hasV2Audio: true, sitePages: ["index.html", "07_audio-understanding-reasoning.html"] },
   { id: "sim18", file: "sim18_duplex_timeline_microscope.html", sitePages: ["index.html", "09_full-duplex-dialogue.html"] },
   { id: "sim19", file: "sim19_serving_rl_step_sandbox.html", sitePages: ["index.html", "13_audio-reinforcement-learning.html", "14_streaming-serving-edge.html"] },
 ];

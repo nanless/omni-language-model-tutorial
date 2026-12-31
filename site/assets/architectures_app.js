@@ -138,7 +138,7 @@
       license_badge: normText(r.license_badge || ""),
       license_spdx: String(r.license_spdx || "").trim(),
       attribution_text: String(r.attribution_text || "").trim(),
-      source_url: String(r.source_url || "").trim(),
+      source_url: String(r.source_url || r.url || "").trim(),
       aspect_ratio: Number(r.aspect_ratio) || 0,
       tier: Number(r.tier) || 0
     };
@@ -183,7 +183,7 @@
       license_badge: licBadge,
       license_spdx: spdx,
       attribution_text: String(r.attribution_text || r.attribution || "").trim(),
-      source_url: String(r.source_url || "").trim(),
+      source_url: String(r.source_url || r.url || "").trim(),
       aspect_ratio: Number(r.aspect_ratio) || 0,
       tier: Number(r.tier) || 1
     };

@@ -6,6 +6,12 @@ name: Verify course candidate
 # single-edition failure never destroys the peer edition's artifacts.
 on:
   workflow_dispatch:
+    inputs:
+      build_date:
+        description: 'Build date stamped on compiled PDFs (YYYY-MM-DD, defaults to edition cutoff 2026-12-25)'
+        required: false
+        default: '2026-12-25'
+        type: string
 
 permissions:
   contents: read
@@ -21,7 +27,14 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
+      BUILD_DATE: ${{ inputs.build_date || '2026-12-25' }}
     steps:
+      - name: Validate build_date input
+        run: |
+          if [[ ! "$BUILD_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Invalid build_date '$BUILD_DATE' (expected YYYY-MM-DD)"
+            exit 1
+          fi
       - name: Preserve source bytes during checkout
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
@@ -46,7 +59,7 @@ jobs:
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
-          python scripts/verify_pdf_math_preflight.py --build-date "$(git show -s --format=%as HEAD)"
+          python scripts/verify_pdf_math_preflight.py --lang zh --build-date "$BUILD_DATE"
           python - <<'PY'
           from scripts.manifest_utils import load_manifest
           from scripts.quality_check import check_chapters
@@ -66,9 +79,9 @@ jobs:
           python scripts/course_home/export_portable.py
       - name: Compile all active Chinese tagged hardcover volumes
         run: |
-          # Use the author's commit date across editions, even across UTC midnight.
+          # Stamp the explicit workflow_dispatch build_date (default 2026-12-25) across editions.
           # Per-volume page/formula/CTM/size thresholds are enforced internally via volume_pdf_gates.
-          python scripts/build_pdf.py --volume all --build-date "$(git show -s --format=%as HEAD)"
+          python scripts/build_pdf.py --volume all --build-date "$BUILD_DATE"
       - name: Verify Chinese publication gate against compiled local PDFs
         run: python scripts/quality_check.py --pdf-mode local
       - name: Preserve validated Chinese print PDFs and manifest
@@ -88,7 +101,14 @@ jobs:
     env:
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
+      BUILD_DATE: ${{ inputs.build_date || '2026-12-25' }}
     steps:
+      - name: Validate build_date input
+        run: |
+          if [[ ! "$BUILD_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+            echo "::error::Invalid build_date '$BUILD_DATE' (expected YYYY-MM-DD)"
+            exit 1
+          fi
       - name: Preserve source bytes during checkout
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v6
@@ -113,7 +133,8 @@ jobs:
           python scripts/audit_fact_preservation.py --mode check
           python scripts/chapter_anchors.py --check
           python scripts/language_bars.py --check
-          python scripts/verify_pdf_math_preflight.py --build-date "$(git show -s --format=%as HEAD)"
+          python scripts/verify_pdf_math_preflight.py --lang en --build-date "$BUILD_DATE"
+          python scripts/prose_lint_en.py --all-en --strict
           python - <<'PY'
           from scripts.manifest_utils import load_manifest
           from scripts.quality_check_en import check_chapters_en
@@ -130,9 +151,9 @@ jobs:
           python scripts/course_home_en/export_portable.py
       - name: Compile all active English tagged hardcover volumes
         run: |
-          # Use the author's commit date across editions, even across UTC midnight.
+          # Stamp the explicit workflow_dispatch build_date (default 2026-12-25) across editions.
           # Per-volume page/formula/CTM/size thresholds are enforced internally via volume_pdf_gates.
-          python scripts/build_pdf_en.py --volume all --build-date "$(git show -s --format=%as HEAD)"
+          python scripts/build_pdf_en.py --volume all --build-date "$BUILD_DATE"
       - name: Verify English publication gate against compiled local PDFs
         run: python scripts/quality_check_en.py --pdf-mode local
       - name: Preserve validated English print PDFs and manifest
@@ -142,5 +163,97 @@ jobs:
           path: |
             dist/omni-lm-tutorial-en*.pdf
             dist/PDF_MANIFEST.json
+          if-no-files-found: error
+          retention-days: 7
+
+  merge-manifest:
+    needs: [compile-zh, compile-en]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Preserve source bytes during checkout
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Download validated Chinese and English candidate artifacts
+        uses: actions/download-artifact@v6
+        with:
+          name: candidate-print-zh-${{ github.sha }}
+          path: _artifacts/zh
+      - name: Download validated English candidate artifacts
+        uses: actions/download-artifact@v6
+        with:
+          name: candidate-print-en-${{ github.sha }}
+          path: _artifacts/en
+      - name: Merge 9 ZH + 9 EN manifests into unified 18-volume dist/PDF_MANIFEST.json
+        run: |
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+          from scripts.manifest_utils import active_volume_keys, load_manifest
+
+          root = Path(".")
+          zh_dir = root / "_artifacts" / "zh"
+          en_dir = root / "_artifacts" / "en"
+          zh_manifest_path = zh_dir / "dist" / "PDF_MANIFEST.json"
+          en_manifest_path = en_dir / "dist" / "PDF_MANIFEST.json"
+          if not zh_manifest_path.is_file():
+              zh_manifest_path = zh_dir / "PDF_MANIFEST.json"
+          if not en_manifest_path.is_file():
+              en_manifest_path = en_dir / "PDF_MANIFEST.json"
+
+          zh_data = json.loads(zh_manifest_path.read_text(encoding="utf-8"))
+          en_data = json.loads(en_manifest_path.read_text(encoding="utf-8"))
+
+          book_manifest = load_manifest(root)
+          active_vols = active_volume_keys(book_manifest)
+          vol_order = {vkey: idx for idx, vkey in enumerate(active_vols)}
+
+          def _pick(data: dict, lang: str) -> list[dict]:
+              entries = [
+                  e for e in (data.get("volumes") or [])
+                  if isinstance(e, dict)
+                  and ((e.get("lang") or e.get("language")) == lang or str(e.get("id") or "").startswith(f"{lang}-"))
+              ]
+              entries.sort(key=lambda e: vol_order.get(str(e.get("volume") or e.get("vol") or ""), 999))
+              return entries
+
+          zh_vols = _pick(zh_data, "zh")
+          en_vols = _pick(en_data, "en")
+          expected_per_lang = len(active_vols)
+          if len(zh_vols) != expected_per_lang or len(en_vols) != expected_per_lang:
+              raise SystemExit(
+                  f"Expected {expected_per_lang} ZH and {expected_per_lang} EN volumes, "
+                  f"got zh={len(zh_vols)}, en={len(en_vols)}"
+              )
+
+          merged = dict(zh_data)
+          merged["volumes"] = zh_vols + en_vols
+          merged["count"] = len(merged["volumes"])
+
+          dist_dir = root / "dist"
+          dist_dir.mkdir(parents=True, exist_ok=True)
+          for src_root in (zh_dir, en_dir):
+              for pdf_path in sorted(src_root.rglob("omni-lm-tutorial*.pdf")):
+                  shutil.copy2(pdf_path, dist_dir / pdf_path.name)
+
+          out_manifest = dist_dir / "PDF_MANIFEST.json"
+          out_manifest.write_text(json.dumps(merged, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"Merged {len(zh_vols)} ZH + {len(en_vols)} EN = {merged['count']} entries into {out_manifest}")
+          PY
+          python scripts/download_pdfs.py --check-manifest --manifest dist/PDF_MANIFEST.json --dist-dir dist
+      - name: Upload merged 18-volume PDF manifest
+        uses: actions/upload-artifact@v6
+        with:
+          name: candidate-manifest-merged-${{ github.sha }}
+          path: dist/PDF_MANIFEST.json
           if-no-files-found: error
           retention-days: 7

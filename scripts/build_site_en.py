@@ -3260,10 +3260,10 @@ def copy_shared_assets_en(
     peaks_dst = assets_dir / "audio_peaks.json"
     if peaks_src.is_file() and not peaks_dst.is_file():
         shutil.copy2(peaks_src, peaks_dst)
-    opus_peaks_src = root / "assets" / "audio" / "real_bench" / "audio_peaks_opus.json"
-    opus_peaks_dst = assets_dir / "audio_peaks_opus.json"
-    if opus_peaks_src.is_file() and not opus_peaks_dst.is_file():
-        shutil.copy2(opus_peaks_src, opus_peaks_dst)
+    # Opus peaks are merged into audio_peaks.json; clean up any stale standalone copy
+    stale_opus_peaks = assets_dir / "audio_peaks_opus.json"
+    if stale_opus_peaks.is_file():
+        stale_opus_peaks.unlink(missing_ok=True)
 
     write_site_runtime_data_js(assets_dir, manifest, english=True, root=root)
 

@@ -4,7 +4,7 @@
 
 ## 怎样按需下载与校验 18 册正式 PDF/UA-1
 
-自 `v3.0.0` 起，全书由 2.0 三卷扩展为 **九卷精装双语 PDF/UA-1（`Vol.0`–`Vol.8`，中英文各 9 卷，共 18 册）**。18 册二进制成品通过 GitHub Releases `v3.0.0` 不可变标签分发，仓库内以单一权威清单 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json) 锚定全部 18 册的页数、字节数、`/SourceDigest`、HTML 输入摘要与 `SHA-256`（不再在 Git 仓库中提交大体积二进制 PDF）。
+全书当前以 **九卷精装双语 PDF/UA-1（`Vol.0`–`Vol.8`，中英文各 9 卷，共 18 册）** 出版。18 册二进制成品通过 GitHub Releases `v3.0.0` 不可变标签分发，仓库内以单一权威清单 [`dist/PDF_MANIFEST.json`](../dist/PDF_MANIFEST.json) 锚定全部 18 册的页数、字节数、`/SourceDigest`、HTML 输入摘要与 `SHA-256`（不向 Git 仓库提交大体积二进制 PDF）。
 
 在仓库根目录执行以下命令完成本地清单自检、远端发布校验或按需下载：
 
@@ -15,8 +15,8 @@
 # 远端验收：核验 GitHub Releases v3.0.0 全部 18 个不可变 URL 可达且字节与清单一致
 .venv/bin/python scripts/download_pdfs.py --verify-remote --lang both
 
-# 按需下载并自动校验 SHA-256（--lang 可选 zh / en / both；--volume 可选 vol0..vol8）
-.venv/bin/python scripts/download_pdfs.py --lang zh --volume vol0
+# 按需下载并自动校验 SHA-256（--lang 可选 zh / en / both；--vol 可选 vol0..vol8）
+.venv/bin/python scripts/download_pdfs.py --lang zh --vol vol0
 ```
 
 ## 怎样复查两次构建
@@ -63,7 +63,7 @@
 | `zh-vol8` | 中文卷八（`Vol.8`：源码解析手册 `HB-00`–`HB-07` 与 5 座实战营） | **182** | `7.77 MiB`（`8,151,911 B`） | `5f39da238e6c` | `8978dcb81edd` | [`omni-lm-tutorial-vol8.pdf`](https://github.com/nanless/omni-language-model-tutorial/releases/download/v3.0.0/omni-lm-tutorial-vol8.pdf) |
 | `en-vol8` | 英文卷八（`Vol.8`：Source Handbooks & Workshops） | **193** | `5.58 MiB`（`5,855,704 B`） | `9e5e8d6bef4c` | `a4c0d4841363` | [`omni-lm-tutorial-en-vol8.pdf`](https://github.com/nanless/omni-language-model-tutorial/releases/download/v3.0.0/omni-lm-tutorial-en-vol8.pdf) |
 
-## v3.0.0 物理抽查页码与 150 DPI 视觉目检记录（Wave 10 R2）
+## v3.0.0 物理抽查页码与 150 DPI 视觉目检记录
 
 以下抽查针对当前 `v3.0.0` 九卷精装正式版（建档日期 `2026-12-25`，按每册封面为第 `1` 页计数），实测渲染 **150 DPI PNG** 并逐页亲眼核查 **10 个代表物理页**（覆盖封面、多列宽表、密集公式推导、双语 SVG/PNG 插图与厚卷尾页）。转图目检只覆盖静态版面，真人读屏、无障碍重排和实体打印在未实际执行前均保持“未验证”。
 

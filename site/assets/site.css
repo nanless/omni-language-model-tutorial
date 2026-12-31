@@ -666,6 +666,63 @@ html.omni-drawer-open body {
 .topnav-toggle-btn:hover,
 .topnav-lang:hover,
 .topnav-github:hover { border-color: var(--cobalt); color: var(--cobalt); background: var(--cobalt-soft); }
+
+/* Global Content Zoom Capsule (scales <main> cleanly while keeping topbar/rail stable) */
+.topnav-zoom {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-panel);
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: border-color 0.14s, background 0.14s;
+}
+html[data-content-zoom] .topnav-zoom {
+  border-color: var(--cobalt);
+  background: var(--cobalt-soft);
+}
+.topnav-zoom-btn,
+.topnav-zoom-val {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  padding: 5px 7px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.14s, color 0.14s;
+}
+.topnav-zoom-btn {
+  padding: 5px 7px;
+  font-size: 13px;
+}
+.topnav-zoom-val {
+  min-width: 42px;
+  text-align: center;
+  padding: 5px 4px;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  font-size: 11.5px;
+}
+html[data-content-zoom] .topnav-zoom-val {
+  color: var(--cobalt);
+  border-color: var(--cobalt-border);
+}
+.topnav-zoom-btn:hover:not(:disabled),
+.topnav-zoom-val:hover {
+  background: var(--cobalt-soft);
+  color: var(--cobalt);
+}
+.topnav-zoom-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
 .topnav-github-icon,
 .topnav-search-icon { width: 14px; height: 14px; flex-shrink: 0; display: block; }
 .topnav-search-icon { width: 13px; height: 13px; opacity: 0.85; }
@@ -786,6 +843,15 @@ html.omni-drawer-open body {
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: var(--shadow-sm);
+}
+
+html[data-content-zoom] .main {
+  zoom: var(--omni-content-zoom, 1);
+  max-width: min(880px, 100%);
+}
+html[data-content-zoom] body.course-page .main,
+html[data-content-zoom] body.course-page #main-content {
+  max-width: 100%;
 }
 
 body.course-page .main {
@@ -2591,6 +2657,8 @@ html.omni-search-open body {
   .topnav-toggle-btn,
   .topnav-lang,
   .topnav-github { padding: 5px 7px; font-size: 12px; }
+  .topnav-zoom-btn { padding: 5px 6px; font-size: 12px; }
+  .topnav-zoom-val { min-width: 38px; padding: 5px 3px; font-size: 11px; }
   .topnav-github-label { display: none; }
   .topnav-search-btn kbd { display: none; }
 }
@@ -2649,6 +2717,8 @@ html.omni-search-open body {
   .topnav-toggle-btn,
   .topnav-lang,
   .topnav-github { padding: 4px 7px; font-size: 12px; }
+  .topnav-zoom-btn { padding: 4px 6px; font-size: 12px; }
+  .topnav-zoom-val { min-width: 36px; padding: 4px 3px; font-size: 11px; }
   .topnav-github-label { display: none; }
   .topnav-search-btn kbd { display: none; }
   .sidebar-mobile-tabs { display: grid; }
@@ -2689,8 +2759,9 @@ html.omni-search-open body {
   .oad-table-dock, .oad-inline-ab-bar, .oad-td-trigger,
   .awp-file-warn, .code-copy-btn, .page-tools-bar, .beginner-banner,
   .depth-banner, .page-tools-inline, .delta-basic-toggle,
+  .topnav-zoom,
   .term-popover, .term-tooltip { display: none !important; }
   .term-trigger { border-bottom: none !important; }
   .layout { display: block; }
-  .main { border: none; box-shadow: none; margin: 0; padding: 0; max-width: none; }
+  .main, html[data-content-zoom] .main { zoom: 1 !important; border: none; box-shadow: none; margin: 0; padding: 0; max-width: none; }
 }

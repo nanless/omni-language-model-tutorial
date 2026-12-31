@@ -115,45 +115,49 @@
     const researchCount =
       typeof totalChapters === "number" && totalChapters > 0 ? totalChapters : 44;
     return {
-      weekend: {
-        id: "weekend",
-        label: "⚡ 微调、评测与选型（Track 2）",
-        entry: "00a_quickstart.html",
-        stops: [
-          "00_overview.html",
-          "00a_quickstart.html",
-          "00c_audio-llm-interfaces-metrics.html",
-          "01_problem-definition.html",
-          "24_multimodal-sft-offline-preference.html",
-          "27_audio-llm-safety-guardrails.html",
-          "31_eval-principles-anti-shortcuts.html",
-          "ecosystem.html",
-        ],
-      },
-      agent: {
-        id: "agent",
-        label: "🛠️ 零基础与实时 Voice Agent（Track 1）",
-        entry: "00a_quickstart.html",
+      zero_ramp: {
+        id: "zero_ramp",
+        label: "零基础入门 · 3.5 小时通关",
+        entry: "00_overview.html",
         stops: [
           "00_overview.html",
           "00a_quickstart.html",
           "00b_sound-io-and-spectrograms.html",
           "00c_audio-llm-interfaces-metrics.html",
-          "01_problem-definition.html",
-          "03_front-end-enhancement-aec-kws-vad.html",
-          "06_streaming-asr-core-algorithms.html",
-          "12_omni-backbone-tmrope-deltanet.html",
-          "17_pluggable-speech-output-codecs.html",
-          "18_full-duplex-16step-webrtc-svad.html",
-          "21_voice-agents-frameworks-edge-cases.html",
-          "22_streaming-serving-quant-rollback.html",
-          "31_eval-principles-anti-shortcuts.html",
-          "research/07_capstone_voice_agent_and_omni_sft.html",
         ],
       },
-      research: {
-        id: "research",
-        label: `🔬 全栈算法研究（${researchCount} 篇）`,
+      llm_builder: {
+        id: "llm_builder",
+        label: "LLM / 后端老兵 · 3 天搭语音助手",
+        entry: "00c_audio-llm-interfaces-metrics.html",
+        stops: [
+          "00c_audio-llm-interfaces-metrics.html",
+          "06_streaming-asr-core-algorithms.html",
+          "07_flagship-asr-architectures.html",
+          "17_pluggable-speech-output-codecs.html",
+          "18_full-duplex-16step-webrtc-svad.html",
+          "19_full-duplex-parallel-tdm-continuous.html",
+          "20_full-duplex-bypass-ssm-frontiers.html",
+          "21_voice-agents-frameworks-edge-cases.html",
+          "22_streaming-serving-quant-rollback.html",
+        ],
+      },
+      tech_lead: {
+        id: "tech_lead",
+        label: "技术负责人 / 业务落地 · 2 天见效",
+        entry: "00a_quickstart.html",
+        stops: [
+          "00a_quickstart.html",
+          "24_multimodal-sft-offline-preference.html",
+          "27_audio-llm-safety-guardrails.html",
+          "28_forgery-localization-watermarks.html",
+          "31_eval-principles-anti-shortcuts.html",
+          "ecosystem.html",
+        ],
+      },
+      full_research: {
+        id: "full_research",
+        label: `全量研究路线（全书 ${researchCount} 篇）`,
         entry: "00_overview.html",
         stops: [
           "00_overview.html",
@@ -234,22 +238,36 @@
     buildFallbackTracks(resolveTotalChapters(null));
 
   const TRACK_ALIASES = {
-    sprint: "weekend",
-    tech_lead: "weekend",
-    builder: "agent",
-    llm_builder: "agent",
-    zero_ramp: "agent",
-    full_research: "research",
+    sprint: "tech_lead",
     weekend: "tech_lead",
+    builder: "llm_builder",
     agent: "llm_builder",
     research: "full_research",
+    all: "full_research",
+    zero_ramp: "zero_ramp",
+    llm_builder: "llm_builder",
+    tech_lead: "tech_lead",
+    full_research: "full_research",
+  };
+
+  const TRACK_V2_FALLBACK = {
+    tech_lead: "weekend",
+    sprint: "weekend",
+    llm_builder: "agent",
+    builder: "agent",
+    zero_ramp: "agent",
+    full_research: "research",
+    all: "research",
   };
 
   function findTrack(trackId) {
-    if (!trackId) return null;
-    if (TRACKS[trackId]) return TRACKS[trackId];
-    const alt = TRACK_ALIASES[trackId];
+    const clean = String(trackId || "").toLowerCase().trim();
+    if (!clean) return null;
+    if (TRACKS[clean]) return TRACKS[clean];
+    const alt = TRACK_ALIASES[clean];
     if (alt && TRACKS[alt]) return TRACKS[alt];
+    const v2Alt = TRACK_V2_FALLBACK[clean];
+    if (v2Alt && TRACKS[v2Alt]) return TRACKS[v2Alt];
     return null;
   }
 
@@ -327,6 +345,79 @@
     });
   }
 
+  /* Standalone portable page content zoom */
+  const zoomResetBtn = document.querySelector("[data-course-zoom-reset]");
+  if (zoomResetBtn && !document.body.classList.contains("course-page")) {
+    const ZOOM_KEY = "omni_content_zoom";
+    const ZOOM_LEVELS = [70, 80, 90, 100, 110, 120, 130, 140, 150];
+    const normZoom = (val) => {
+      const n = parseInt(String(val == null ? "" : val), 10);
+      if (!Number.isFinite(n)) return 100;
+      const clamped = Math.max(70, Math.min(150, n));
+      return ZOOM_LEVELS.reduce((a, b) => (Math.abs(b - clamped) < Math.abs(a - clamped) ? b : a), 100);
+    };
+    const readZoom = () => {
+      if (document.documentElement.dataset.contentZoom) {
+        return normZoom(document.documentElement.dataset.contentZoom);
+      }
+      try {
+        const saved = localStorage.getItem(ZOOM_KEY);
+        if (saved) return normZoom(saved);
+      } catch (_e) {}
+      return 100;
+    };
+    const applyPortableZoom = (pct, persist) => {
+      const z = normZoom(pct);
+      const r = document.documentElement;
+      if (z === 100) {
+        delete r.dataset.contentZoom;
+        r.style.removeProperty("--omni-content-zoom");
+      } else {
+        r.dataset.contentZoom = String(z);
+        r.style.setProperty("--omni-content-zoom", String(z / 100));
+      }
+      if (persist) {
+        try {
+          if (z === 100) localStorage.removeItem(ZOOM_KEY);
+          else localStorage.setItem(ZOOM_KEY, String(z));
+        } catch (_e) {}
+      }
+      zoomResetBtn.textContent = z + "%";
+      zoomResetBtn.setAttribute("aria-label", "当前页面缩放 " + z + "%，点击重置为 100%");
+      document.querySelectorAll("[data-course-zoom-step]").forEach((btn) => {
+        const s = parseInt(btn.getAttribute("data-course-zoom-step") || "0", 10);
+        btn.disabled = (s < 0 && z <= 70) || (s > 0 && z >= 150);
+      });
+    };
+    applyPortableZoom(readZoom(), false);
+    document.querySelectorAll("[data-course-zoom-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const step = parseInt(btn.getAttribute("data-course-zoom-step") || "0", 10);
+        const cur = readZoom();
+        const idx = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, ZOOM_LEVELS.indexOf(cur) + (step > 0 ? 1 : -1)));
+        applyPortableZoom(ZOOM_LEVELS[idx], true);
+      });
+    });
+    zoomResetBtn.addEventListener("click", () => applyPortableZoom(100, true));
+    document.addEventListener("keydown", (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      if (e.key === "=" || e.key === "+") {
+        e.preventDefault();
+        const idx = Math.min(ZOOM_LEVELS.length - 1, ZOOM_LEVELS.indexOf(readZoom()) + 1);
+        applyPortableZoom(ZOOM_LEVELS[idx], true);
+      } else if (e.key === "-" || e.key === "_") {
+        e.preventDefault();
+        const idx = Math.max(0, ZOOM_LEVELS.indexOf(readZoom()) - 1);
+        applyPortableZoom(ZOOM_LEVELS[idx], true);
+      } else if (e.key === "0") {
+        e.preventDefault();
+        applyPortableZoom(100, true);
+      }
+    });
+  }
+
   /* Hero Right 2-Tab Audible Hook */
   const hookTabs = [...document.querySelectorAll("[data-hook-tab]")];
   const hookPanels = [...document.querySelectorAll("[data-hook-panel]")];
@@ -386,24 +477,122 @@
     }
   }
 
+  function mergeUniqueStrings(lists) {
+    const out = [];
+    const seen = Object.create(null);
+    for (let i = 0; i < lists.length; i += 1) {
+      const cand = lists[i];
+      if (Array.isArray(cand)) {
+        for (let j = 0; j < cand.length; j += 1) {
+          const item = String(cand[j] || "").trim();
+          if (item && !seen[item]) {
+            seen[item] = true;
+            out.push(item);
+          }
+        }
+      } else if (cand && typeof cand === "object") {
+        Object.keys(cand).forEach((k) => {
+          const item = String(k || "").trim();
+          if (cand[k] && item && !seen[item]) {
+            seen[item] = true;
+            out.push(item);
+          }
+        });
+      }
+    }
+    return out;
+  }
+
+  function resolveChapterLabel(pageKey) {
+    const titles = window.OMNI_CHAPTER_TITLES;
+    if (titles && typeof titles === "object" && titles[pageKey]) {
+      const rec = titles[pageKey];
+      if (typeof rec === "string") return rec;
+      if (rec && typeof rec === "object") return rec.zh || rec.en || pageKey;
+    }
+    return "";
+  }
+
   function writeProgress(patch) {
     const prev = readProgress() || {};
-    const next = Object.assign({}, prev, patch, { updatedAt: new Date().toISOString() });
+    const next = Object.assign({ version: 1 }, prev, patch || {});
+    const rawTrack =
+      (patch && (patch.track || patch.activeTrack)) ||
+      prev.track ||
+      prev.activeTrack ||
+      "";
+    const resolvedTrack = findTrack(rawTrack);
+    if (resolvedTrack) {
+      next.track = resolvedTrack.id;
+      next.activeTrack = resolvedTrack.id;
+      next.trackStops = resolvedTrack.stops.slice();
+    }
+    const completed = mergeUniqueStrings([
+      prev.completedChapters,
+      prev.completed,
+      patch && patch.completedChapters,
+      patch && patch.completed,
+    ]);
+    const visited = mergeUniqueStrings([prev.visited, patch && patch.visited, completed]);
+    next.completed = completed;
+    next.completedChapters = completed;
+    next.visited = visited;
+
+    const lastPage =
+      (patch && patch.lastPage) ||
+      (patch && patch.lastVisited && patch.lastVisited.page) ||
+      next.lastPage ||
+      (next.lastVisited && next.lastVisited.page) ||
+      "";
+    const lastTitle =
+      (patch && patch.lastTitle) ||
+      (patch && patch.lastVisited && patch.lastVisited.title) ||
+      next.lastTitle ||
+      (next.lastVisited && next.lastVisited.title) ||
+      (lastPage ? resolveChapterLabel(lastPage) : "");
+    if (lastPage) {
+      next.lastPage = lastPage;
+      if (lastTitle) next.lastTitle = lastTitle;
+      const prevLv = prev.lastVisited && typeof prev.lastVisited === "object" ? prev.lastVisited : null;
+      const keepScroll =
+        prevLv && prevLv.page === lastPage && typeof prevLv.scrollPct === "number"
+          ? prevLv.scrollPct
+          : 0;
+      const patchScroll =
+        patch && patch.lastVisited && typeof patch.lastVisited.scrollPct === "number"
+          ? patch.lastVisited.scrollPct
+          : keepScroll;
+      next.lastVisited = {
+        page: lastPage,
+        title: lastTitle || lastPage,
+        scrollPct: patchScroll,
+        timestamp: Date.now(),
+      };
+    }
+    next.updatedAt = Date.now();
     try {
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
       if (next.track) localStorage.setItem(TRACK_COMPAT_KEY, String(next.track));
+    } catch (_e) {}
+    try {
+      window.dispatchEvent(
+        new CustomEvent("omni:progress-change", {
+          detail: { source: "home-js", track: next.track || "" },
+        })
+      );
     } catch (_e) {}
     return next;
   }
 
   function extractVisitedList(prog) {
     if (!prog || typeof prog !== "object") return [];
-    const cand = prog.completed || prog.visited || prog.pages || prog.chapters;
-    if (Array.isArray(cand)) return cand.map(String);
-    if (cand && typeof cand === "object") {
-      return Object.keys(cand).filter((k) => Boolean(cand[k]));
-    }
-    return [];
+    return mergeUniqueStrings([
+      prog.completedChapters,
+      prog.visited,
+      prog.completed,
+      prog.pages,
+      prog.chapters,
+    ]);
   }
 
   function renderResumeBar() {
@@ -415,9 +604,20 @@
       return;
     }
     const visited = extractVisitedList(prog);
-    const track = findTrack(prog.track);
+    let compatTrack = "";
+    try {
+      compatTrack = localStorage.getItem(TRACK_COMPAT_KEY) || "";
+    } catch (_e) {}
+    const track = findTrack(prog.track || prog.activeTrack || compatTrack);
     const trackId = track ? track.id : "";
-    const lastPage = typeof prog.lastPage === "string" && prog.lastPage ? prog.lastPage : "";
+    const lastPage =
+      (typeof prog.lastPage === "string" && prog.lastPage) ||
+      (prog.lastVisited && typeof prog.lastVisited.page === "string" && prog.lastVisited.page) ||
+      "";
+    const lastTitle =
+      (typeof prog.lastTitle === "string" && prog.lastTitle) ||
+      (prog.lastVisited && typeof prog.lastVisited.title === "string" && prog.lastVisited.title) ||
+      (lastPage ? resolveChapterLabel(lastPage) : "");
     if (!trackId && !lastPage && visited.length === 0) {
       bar.hidden = true;
       return;
@@ -435,7 +635,7 @@
       nextHref = track.stops.find((s) => !visited.includes(s)) || track.entry;
     }
     if (!nextHref) {
-      const firstTrack = TRACKS.weekend || TRACKS.zero_ramp || TRACKS[Object.keys(TRACKS)[0]];
+      const firstTrack = TRACKS.zero_ramp || TRACKS.tech_lead || TRACKS[Object.keys(TRACKS)[0]];
       nextHref = firstTrack ? firstTrack.entry : "00a_quickstart.html";
     }
 
@@ -447,8 +647,8 @@
 
     if (pillEl) pillEl.textContent = track ? track.label : "继续学习";
     if (titleEl) {
-      titleEl.textContent = prog.lastTitle
-        ? `上次停在：${prog.lastTitle}`
+      titleEl.textContent = lastTitle
+        ? `上次停在：${lastTitle}`
         : track
           ? `已为你锁定「${track.label}」`
           : "欢迎回来，继续上次阅读";
@@ -465,12 +665,21 @@
 
     document.querySelectorAll("[data-track-card]").forEach((card) => {
       const cid = card.dataset.trackCard;
-      const active = cid === trackId || (cid && TRACK_ALIASES[cid] === trackId);
+      const cardTrack = cid ? findTrack(cid) : null;
+      const active = Boolean(trackId) && (cid === trackId || (cardTrack && cardTrack.id === trackId));
       card.classList.toggle("is-active-track", Boolean(active));
     });
   }
 
   renderResumeBar();
+  window.addEventListener("omni:progress-change", (ev) => {
+    if (ev && ev.detail && ev.detail.source === "home-js") return;
+    renderResumeBar();
+  });
+  window.addEventListener("storage", (ev) => {
+    if (ev && ev.key && ev.key !== PROGRESS_KEY && ev.key !== TRACK_COMPAT_KEY) return;
+    renderResumeBar();
+  });
 
   const scrollTracksBtn = document.querySelector("[data-scroll-tracks]");
   if (scrollTracksBtn) {
@@ -488,10 +697,19 @@
         (HAS_DYNAMIC_TRACKS && track ? track.entry : btn.dataset.trackEntry) ||
         (track ? track.entry : "00a_quickstart.html");
       if (track) {
+        const entryTitle = resolveChapterLabel(entry) || track.label;
         writeProgress({
           track: track.id,
+          activeTrack: track.id,
           trackStops: track.stops,
           lastPage: entry,
+          lastTitle: entryTitle,
+          lastVisited: {
+            page: entry,
+            title: entryTitle,
+            scrollPct: 0,
+            timestamp: Date.now(),
+          },
         });
       }
       window.location.href = entry;

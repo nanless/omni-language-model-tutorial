@@ -10,7 +10,7 @@
 
 1. **零修改既有物理包**：本目录与 [`codes/chapters/`](../chapters/README.md) 下 23 套物理包（58 个 `core/*.py` 模块）严格隔离，不改写既有章包或覆盖既有回归基线。
 2. **纯 NumPy 离线秒级运行**：沿用仓库根 `pyproject.toml` 核心依赖边界（Python `>=3.10` + `numpy>=1.26`），零 GPU、无外部网络、全确定性随机种子运行。
-3. **非循环双重验证契约**：所有 164 道扩展题与 40 套内核均由独立数学真值与解析不变式守卫，严禁用被测代码输出反写测试期望：
+3. **非循环双重验证契约**：所有 164 道扩展题与 40 套内核均由独立数学真值与解析不变式守卫，不得用被测代码输出反写测试期望：
     - [`scripts/exercise_numeric_checks_v3.py`](../../scripts/exercise_numeric_checks_v3.py)：覆盖全部 164 道 `V3-EXX-YY` 习题，共 **926 项独立数值校验**；
     - [`scripts/exercise_transfer_checks_v3.py`](../../scripts/exercise_transfer_checks_v3.py)：覆盖全部 **40 组核（`G01`–`G40`）、155 个多参数迁移探针**，防范硬编码常量捷径。
 

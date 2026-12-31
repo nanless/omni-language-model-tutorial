@@ -4,11 +4,11 @@
 
 ---
 
-## 1. 永久 CI 禁用门禁清单（21 个禁用 arXiv 编号与 6 个退役/虚构缩写）
+## 1. 永久 CI 禁用门禁清单（24 个禁用 arXiv 编号与 6 个退役/虚构缩写）
 
-`scripts/audit_fact_preservation.py`、`scripts/quality_check.py`、`scripts/quality_check_en.py` 与 `scripts/style_lint.py` 对全仓 Markdown 正文与表格中的 21 项禁用 arXiv 编号及 6 项退役/虚构缩写实施全局零容忍阻断，仅忽略围栏代码块（`mask_fenced_code`）。单一权威源保存在 [`scripts/book_manifest.json`](../../scripts/book_manifest.json)（`denylisted_arxiv_ids` 与 `retired_acronyms`）。
+`scripts/verify_arxiv_ids.py`（Guard `N-01`）对全仓 Markdown 正文与表格中的全部 **24 项禁用 arXiv 编号（21 项清单黑名单 + 3 项历史误引永久黑名单）** 及 **6 项退役/虚构缩写** 实施全局零容忍阻断；`scripts/quality_check.py`、`scripts/quality_check_en.py` 与 `scripts/style_lint.py` 同步对清单中的 21 项禁用 arXiv 编号与 6 项退役缩写执行静态拦截；`scripts/audit_fact_preservation.py` 专责检查清单中的 21 项禁用 arXiv 编号与信息截止日期（上述脚本均忽略围栏代码块 `mask_fenced_code`）。其中 21 项清单黑名单与 6 项退役缩写保存在 [`scripts/book_manifest.json`](../../scripts/book_manifest.json)（`denylisted_arxiv_ids` 与 `retired_acronyms`），3 项历史误引永久黑名单由 [`scripts/verify_arxiv_ids.py`](../../scripts/verify_arxiv_ids.py)（Guard `N-01`）与 [`schema/arxiv_verified_allowlist.json`](../../schema/arxiv_verified_allowlist.json) 永久封锁。
 
-以下围栏 JSON 完整记录全部 **21 项永久禁用 arXiv 编号**（含实际论文与权威替换）及 **6 项退役/虚构基准缩写**，供维护者同步核验，不得在任何非围栏正文或表格中引用：
+以下围栏 JSON 完整记录全部 **24 项永久禁用 arXiv 编号**（21 项清单黑名单 + 3 项历史误引永久黑名单，含实际论文与权威替换）及 **6 项退役/虚构基准缩写**，供维护者同步核验，不得在任何非围栏正文或表格中引用：
 
 ```json
 {
@@ -37,6 +37,11 @@
     {"id": "2609.11919", "actual": "math.LO Borel graph partitions", "use_instead": "Audible World Models: arXiv:2609.38444"},
     {"id": "2610.07823", "actual": "cs.LG TTNet table tennis smart racket", "use_instead": "X2Streaming-ASR: arXiv:2609.08672"}
   ],
+  "historical_misattributed_arxiv_ids_3": [
+    {"id": "1510.01564", "actual": "nlin.CD Multiple resonance and anti-resonance in coupled Duffing oscillators (Jothimurugan et al.)", "use_instead": "Blocked permanently by verify_arxiv_ids.py; verify target audio/speech paper in schema/arxiv_verified_allowlist.json (e.g., MUSAN is arXiv:1510.08484)"},
+    {"id": "2208.13171", "actual": "quant-ph / cond-mat.mtrl-sci Magnetic detection under high pressures using designed silicon vacancy centers in silicon carbide (Wang et al.)", "use_instead": "Blocked permanently by verify_arxiv_ids.py; verify intended audio/speech paper in schema/arxiv_verified_allowlist.json"},
+    {"id": "2602.16686", "actual": "cs.NI Fast-MCS: A Scalable Open-Source Tool to Find Minimal Cut Sets (Janardhanan et al.)", "use_instead": "Blocked permanently by verify_arxiv_ids.py; verify intended audio/speech paper in schema/arxiv_verified_allowlist.json"}
+  ],
   "retired_or_phantom_acronyms_6": [
     {"name": "AudioSafe", "use_instead": "AudioSafetyBench/AudioGuard (2604.08867), SACRED-Bench (2511.10222), JALMBench (2505.17568), AudioTrust (2505.16211)"},
     {"name": "SafetyBench-Audio", "use_instead": "AudioSafetyBench/AudioGuard (2604.08867), AJailBench (2505.15406), Omni-SafetyBench (2508.07173)"},
@@ -51,7 +56,7 @@
 ### 维护者 CI 巡检命令
 
 ```bash
-# Guard N-01 主守卫：全仓 212 份文档 arXiv 白名单（898 项）+ 24 项黑名单（21 manifest + 3 R8）+ 6 项退役缩写校验
+# Guard N-01 主守卫：全仓 234 份文档 arXiv 白名单（898 项）+ 24 项黑名单（21 manifest + 3 历史误引永久黑名单）+ 6 项退役缩写校验
 .venv/bin/python scripts/verify_arxiv_ids.py --check
 
 # 全仓禁用 arXiv 零泄漏 + 截止日期一致性检查
@@ -140,7 +145,7 @@
 
 > **Maintainer Governance Summary (cutoff `2026-12-25`)**. This ledger complements [`HB-06`](../../codes/chapters/ch00/research_en/06_benchmarks_errata_and_licenses.md) by separating CI reference hygiene from reader-facing model selection and the `L01`–`L29` four-layer license registry published on the interactive [English Ecosystem Board](../../site_en/ecosystem.html) (Chinese edition: [Chinese Ecosystem Board](../../site/ecosystem.html)).
 
-1. **Permanent CI denylist (21 arXiv IDs & 6 retired acronyms)**: The single source of truth lives in [`scripts/book_manifest.json`](../../scripts/book_manifest.json) (`denylisted_arxiv_ids` and `retired_acronyms`) and is mirrored exclusively inside the fenced JSON block in Section 1 above. `scripts/audit_fact_preservation.py`, `scripts/quality_check.py`, `scripts/quality_check_en.py`, and `scripts/style_lint.py` enforce zero occurrences outside fenced code blocks across all repository Markdown prose and tables.
+1. **Permanent CI denylist (24 arXiv IDs [21 manifest + 3 historical misattributions] & 6 retired acronyms)**: The 21 manifest denylisted IDs and 6 retired acronyms live in [`scripts/book_manifest.json`](../../scripts/book_manifest.json) (`denylisted_arxiv_ids` and `retired_acronyms`), while the 3 permanently blocked historical misattributions are enforced by `scripts/verify_arxiv_ids.py`; all 24 IDs and 6 acronyms are mirrored exclusively inside the fenced JSON block in Section 1 above. `scripts/verify_arxiv_ids.py` enforces zero occurrences of all 24 IDs and 6 acronyms outside fenced code blocks across the scanned Markdown corpus, `scripts/quality_check.py`, `scripts/quality_check_en.py`, and `scripts/style_lint.py` enforce the 21 manifest IDs and 6 retired acronyms, and `scripts/audit_fact_preservation.py` enforces the 21 manifest IDs alongside cutoff dates.
 2. **High-confusion citation & specification disambiguation**: Sections 2 and 3 record canonical primary identifiers (for example, `arXiv:2111.09344` for The People's Speech, `arXiv:2606.24648` for ParaPairAudioBench, `arXiv:2007.10310` for CoVoST 2, `arXiv:2309.09510` for Dynamic-SUPERB v1, and `arXiv:2505.13404` for NVIDIA Granary) alongside book-wide single-source technical facts (`NeuCodec` 8-D FSQ, `Mimi` 25 Hz / 10.0 s window, `EnCodec` `(2, 4, 5, 8)` strides, `Gemma 4` native-audio model boundary, and `Qwen3-Omni` vs. `Qwen3.5-Omni` licensing).
 3. **18 verified canonical upstream migrations**: Section 4 tracks moved or renamed upstream repositories written into `codes/chapters/ch00/SOURCES.lock.json` (such as `mistral-common`, `fairseq2`, `VITA-MLLM/Freeze-Omni`, `NVIDIA/audio-flamingo`, `verl-project/verl`, `zai-org/GLM-4-Voice`, `ttsds/ttsds`, and `wavmark/wavmark`).
-4. **Routine maintainer checks**: Run `.venv/bin/python scripts/verify_arxiv_ids.py --check` (Guard `N-01`: 212 scanned files / 898 allowlist entries / 24 denylisted arXiv IDs [21 manifest + 3 R8] + 6 retired acronyms), `.venv/bin/python scripts/audit_fact_preservation.py --mode check`, `.venv/bin/python scripts/style_lint.py --strict`, and `.venv/bin/python scripts/style_lint.py --strict --en` before every release or citation batch edit.
+4. **Routine maintainer checks**: Run `.venv/bin/python scripts/verify_arxiv_ids.py --check` (Guard `N-01`: 234 scanned files / 898 allowlist entries / 24 denylisted arXiv IDs [21 manifest + 3 historical misattributions] + 6 retired acronyms), `.venv/bin/python scripts/audit_fact_preservation.py --mode check`, `.venv/bin/python scripts/style_lint.py --strict`, and `.venv/bin/python scripts/style_lint.py --strict --en` before every release or citation batch edit.

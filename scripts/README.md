@@ -4,7 +4,9 @@
 
 **[← 返回项目主页](../README.md)** · **[全书 44 篇导读目录](../chapters/00_overview.md)** · **[教学代码与音频索引](../codes/chapters/README.md)** · **[18 册 PDF 分发清单](../dist/PDF_MANIFEST.json)** · **[PDF 校验下载器](download_pdfs.py)**
 
-本目录集中存放全书 **78 个顶层工具链 Python 脚本**（不含 `__init__.py`），并配 **`course_home/`、`course_home_en/`、`site_assets/`、`svg_kit/` 4 个辅助子目录**（另含 `vendor/`）。核心管线覆盖 **2 × 169 张编号 PNG 插图**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**145 对双语 SVG（98 对教学/v3 原生图 + 47 对原生架构图）与 6 张主页架构 SVG**（[`svg_kit/`](svg_kit/)、[`make_svgs_en.py`](make_svgs_en.py)、[`generate_readme_svgs.py`](generate_readme_svgs.py)）、**87 张一手论文原图许可审计**（[`audit_paper_figures.py`](audit_paper_figures.py)）、**中英离线静态课程站与 HTTP 206 预览器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)、[`serve_site.py`](serve_site.py)）以及 **九卷 18 册标签化 A4 PDF/UA-1 构建与 S2/S3 Releases 分发校验器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py)、[`download_pdfs.py`](download_pdfs.py)）。
+本目录集中存放全书 **77 个顶层工具链 Python 脚本**（不含 `__init__.py`），并配 **`course_home/`、`course_home_en/`、`site_assets/`、`svg_kit/` 4 个辅助子目录**（另含 `vendor/`）。
+
+视觉管线覆盖 **2 × 169 张编号 PNG 插图**（7 个中文制图脚本、[`quant_style.py`](quant_style.py) 与英文重绘器 [`make_figures_en.py`](make_figures_en.py)）、**145 对双语 SVG（98 对教学/v3 原生图 + 47 对原生架构图）与 6 张主页架构 SVG**（[`svg_kit/`](svg_kit/)、[`make_svgs_en.py`](make_svgs_en.py)、[`generate_readme_svgs.py`](generate_readme_svgs.py)），以及 **87 张一手论文原图许可审计**（[`audit_paper_figures.py`](audit_paper_figures.py)）。发布管线包含 **中英离线静态课程站与 HTTP 206 预览器**（[`build_site.py`](build_site.py)、[`build_site_en.py`](build_site_en.py)、[`serve_site.py`](serve_site.py)）和 **九卷 18 册标签化 A4 PDF/UA-1 构建与 S2/S3 Releases 分发校验器**（[`build_pdf.py`](build_pdf.py)、[`build_pdf_en.py`](build_pdf_en.py)、[`build_pdf_both.py`](build_pdf_both.py)、[`download_pdfs.py`](download_pdfs.py)）。
 
 纯 NumPy 教学内核与实验代码分置在 [`codes/kernels/`](../codes/kernels/README.md)（40 套 v3 独立核 `g01`–`g40` + 6 套 164 题扩展包）、[`codes/chapters/`](../codes/chapters/README.md)（23 套向后兼容物理包 / 58 个 `core/*.py` 模块、18 套 112 段 WAV、99 份分图报告）、[`codes/omni_mini/`](../codes/omni_mini/README.md)（6 站端到端流水线）、[`codes/recipes/`](../codes/recipes/README.md)（10 套单卡与实机配方）、[`codes/toys/`](../codes/toys/README.md)（18 套 `<120` 行微玩具）与 [`workshops/`](../workshops/README.md)（5 营 28 项冒烟测试：`6+5+5+6+6`）。核心学习环境在 [`pyproject.toml`](../pyproject.toml) 中仅依赖 `numpy>=1.26`（Python `>=3.10`）；运行完整制图、站点与 PDF 出版脚本时，须在仓库根目录安装 `.[publish]`（兼容 [`requirements.txt`](../requirements.txt)）。
 
@@ -29,7 +31,7 @@
 
 `export_portable.py` 导出单文件 [`assets/readme/course-intro.html`](../assets/readme/course-intro.html) 与 [`assets/readme/course-intro-en.html`](../assets/readme/course-intro-en.html)，校验相对链接与零自动播放约束，英文版同步检查零残留 CJK。只改 `course_home/` 样式不影响 PDF 源摘要。
 
-## 工具链脚本分类清单（78 个顶层 `.py`）
+## 工具链脚本分类清单（77 个顶层 `.py`）
 
 ### 1. 单一事实清单（SSOT）、Wave-0 守卫与文档卫生
 
@@ -37,7 +39,7 @@
 |---|---|---|
 | [`book_manifest.json`](book_manifest.json) | 全书唯一权威清单：登记 44 篇主文档（`Vol.0`–`Vol.7`）、8 篇研究手册（`Vol.8`）、14 活跃交互工具 + 4 重定向壳、18 套微玩具、169 张自绘 PNG、21 禁用 arXiv ID 与 6 退役简称 | 由构建器、文风器与门禁共同读取 |
 | [`manifest_utils.py`](manifest_utils.py) | 共享严格 JSON 加载器（`strict_json_loads` 拒绝重复键与非有限浮点）与 `authored_*`、`is_v3_active` 等辅助函数 | 供脚本导入 |
-| [`verify_arxiv_ids.py`](verify_arxiv_ids.py) | **Guard N-01**：双层 arXiv 零幻觉门禁，拦截 21 禁用 ID 并核验全部引用已登记于 `schema/arxiv_verified_allowlist.json`（898 verified IDs） | `--check`、`--json`、`--files`、`--verbose` |
+| [`verify_arxiv_ids.py`](verify_arxiv_ids.py) | **Guard N-01**：双层 arXiv 零幻觉门禁，拦截 24 项禁用 ID（21 manifest + 3 历史误引永久黑名单）并核验全部引用已登记于 `schema/arxiv_verified_allowlist.json`（898 verified IDs） | `--check`、`--json`、`--files`、`--verbose` |
 | [`sync_counts_ssot.py`](sync_counts_ssot.py) | **Guard N-02**：从磁盘唯一键重算全局计数，守卫 `schema/counts_ssot.json`、`datasets_benchmarks_ssot.json`（269 有效 + `B46` 墓碑）、`exercise_registry_v3.json`（420 活跃 + 82 归档）及 `reports/` 21 文件硬锁 | `--check`、`--write`、`--json` |
 | [`audit_arithmetic_consistency.py`](audit_arithmetic_consistency.py) | **Guard N-03**：纯标准库只读算术与计数闭合一致性审计，拦截正文/清单/表格间的跨文件计数漂移与算术矛盾 | `--strict`、`--check`、`--json` |
 | [`language_bars.py`](language_bars.py) | 同步全仓 **220 份双语配对文档**（110 对：根/导航与资产、44 篇正文、38 册独立题解 + `capstones` + 索引、8 篇手册、4 篇生态看板、1 篇延伸页）顶部 `🌐` 语言切换行 | 无参写回；`--check` 只读核验 |
@@ -46,7 +48,6 @@
 | [`prose_lint_en.py`](prose_lint_en.py) | 原生英文可读性与表达卫生检查器：默认启用 `--strict-fragments` 拦截独立 `Where ...` 残句、机械翻译腔与格式异常 | `--strict`、`--no-strict-fragments`、`--files` |
 | [`sync_ssot_artifacts.py`](sync_ssot_artifacts.py) | 校验、渲染并导出双语单一事实源（符号基准、术语表与 [`docs/beginner_qa.json`](../docs/beginner_qa.json) 问答检索数据） | `--check`、`--render-symbols-md`、`--lang {zh,en}` |
 | [`sync_glossary.py`](sync_glossary.py) | 同步并只读校验 [`docs/glossary.md`](../docs/glossary.md) 中英核心术语表与附录 A 对齐 | `--write`、`--check` |
-| [`extract_exercises_v2.py`](extract_exercises_v2.py) | 历史一次性习题拆离脚本（非幂等，勿在已分离仓库重跑）；现行双语 38 册题解校验由 `check_exercise_catalog.py` 与 `quality_check{,_en}.py` 承担 | 一次性历史迁移脚本 |
 | [`build_markdown_helpers.py`](build_markdown_helpers.py)、[`shared_content_render.py`](shared_content_render.py) | 共享 Markdown 数学/代码/列表边界保护、锚点清理及 Web/PDF 纯内容渲染原语（与站点导航解耦，防止纯站内改动触发 PDF 摘要失效） | 供构建器与文风器导入 |
 | [`omni_lab.py`](omni_lab.py) | 全书统一语义 CLI 路由，提供 **8 个顶层子命令**（`list / labs / run / audio / doctor / toy / check / workshop`），覆盖 44 篇正文、420 道 CLI 题、18 套微玩具、5 营 28 项冒烟、6 站 Omni-Mini 与 14 活跃交互工具 | `omni_lab.py <subcmd> ...` |
 
@@ -90,7 +91,7 @@
 
 | 脚本 | 核验范围与接入状态 | 关键参数 / 失败阻断条件 |
 |---|---|---|
-| [`run_portable_ci.py`](run_portable_ci.py) | **全仓跨平台便携 CI 单入口**，支持 **三档 Profile**（`zh-dev` / `ci-headless` / `full-release`，另支持 `auto`），串联 6 大 Wave-0 守卫（`N-01`–`N-06`）、220 份顶栏、双语文风与英文散文检查、145 对 SVG、14 活跃交互工具 + 4 壳、278 仓锁表、162 WAV + 120 Opus、95 测试套件 / 1,076 单测及双语发布门禁 | `--profile zh-dev\|ci-headless\|full-release\|auto`、`--pdf-mode release-manifest\|local`、`--fail-on-soft-style` |
+| [`run_portable_ci.py`](run_portable_ci.py) | **全仓跨平台便携 CI 单入口**，支持 **三档 Profile**（`zh-dev` / `ci-headless` / `full-release`，另支持 `auto`），串联六大零幻觉守卫（`N-01`–`N-06`）、220 份顶栏、双语文风与英文散文检查、145 对 SVG、14 活跃交互工具 + 4 壳、278 仓锁表、162 WAV + 120 Opus、95 测试套件 / 1,081 单测及双语发布门禁 | `--profile zh-dev\|ci-headless\|full-release\|auto`、`--pdf-mode release-manifest\|local`、`--fail-on-soft-style` |
 | [`quality_check.py`](quality_check.py)、[`quality_check_en.py`](quality_check_en.py) | **中英双语主发布门禁**（默认 `--strict-deep-links`）：核验 44+44 篇正文、38+38 册题解、8+8 篇手册、4+4 生态看板、1+1 延伸页、90 公式前缀互斥命名空间、Wave 10 论文原图/Opus 真声/90 命名空间守卫、101 活页 + 73 重定向 = 174 HTML、416 `<audio>` 播放器与 S2/S3 `release-manifest` 18 册 PDF 契约 | `--pdf-mode release-manifest\|local`、`--no-strict-deep-links` |
 | [`exercise_numeric_checks_v3.py`](exercise_numeric_checks_v3.py)、[`exercise_transfer_checks_v3.py`](exercise_transfer_checks_v3.py) | **v3 非循环独立习题与核验证**：`exercise_numeric_checks_v3.py` 校验全部 164 道 `V3-EXX-YY` 扩展题（**926 项独立数值断言**）；`exercise_transfer_checks_v3.py` 在多组非默认参数下扫描 **40 套核（`G01`–`G40`）、155 个迁移探针** | `--check`、`--id <ID>`、`--json` |
 | [`check_exercise_catalog.py`](check_exercise_catalog.py)、[`review_exercises.py`](review_exercises.py)、[`exercise_numeric_checks.py`](exercise_numeric_checks.py)、[`exercise_transfer_checks.py`](exercise_transfer_checks.py) | 核验全书 420 道活跃 CLI 题 + 82 项归档兼容规格（502 注册规格 / 506 条数值用例）与 38+38 册题解对齐，支持独立数值/迁移抽检 | `check_exercise_catalog.py --run`；`review_exercises.py --verify --transfer` |
@@ -100,7 +101,7 @@
 | [`audit_audio_inventory.py`](audit_audio_inventory.py)、[`replay_duplex.py`](replay_duplex.py)、[`learning_path.py`](learning_path.py)、[`listening_panel.py`](listening_panel.py) | 独立于生成器核验 139 段核心 WAV（加 Audio Pack v2 23 段共 162 WAV）、内存中回放全双工立体声 WAV，并提供导学路径与离线盲听面板工具 | `replay_duplex.py --check reports/replay_duplex.json` |
 | [`verify_site_browser.mjs`](verify_site_browser.mjs) | 零第三方依赖真实浏览器 CDP 自动化验收（Node 22+）：验证 HTTP `206`/`416`/`403`、零 JS 报错、多视口零横向溢出、SVG 越界/重叠与搜索弹窗 | `node scripts/verify_site_browser.mjs --url http://127.0.0.1:8877/site/index.html` |
 
-[`tests/`](../tests/) 目录共组织 **95 个 `test_*.py` 套件（1,076 项单元测试）**（另配 [`workshops/`](../workshops/README.md) **5 座实战营 / 28 项冒烟测试**：`6+5+5+6+6`）：
+[`tests/`](../tests/) 目录共组织 **95 个 `test_*.py` 套件（1,081 项单元测试）**（另配 [`workshops/`](../workshops/README.md) **5 座实战营 / 28 项冒烟测试**：`6+5+5+6+6`）：
 
 | 测试分层 | 套件数 | 代表文件与覆盖范围 |
 |---|---:|---|

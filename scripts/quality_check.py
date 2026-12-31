@@ -12,10 +12,11 @@ and anti-regression verifier covering:
 - Offline interactive browser labs (manifest==disk parity, zero autoplay, zero CDN URLs)
 - ``SOURCES.lock.json`` (100% pinned 40-hex SHAs, >= quality_floors.min_lockfile_pinned)
 - Deterministic audio WAVs & static ``site/`` HTML accessibility/offline/anchor contracts
-- Tagged PDF/UA 3-volume hardcover series ``dist/omni-lm-tutorial-vol{1,2,3}.pdf``
-  plus byte-identical compatibility alias ``dist/omni-lm-tutorial.pdf``: structure,
-  CTM scale, links, bookmarks, cover-page hygiene, XMP ``pdfuaid:part``, and canonical
-  HTML input provenance.
+- Tagged PDF/UA 9-volume hardcover series (v3.0 ``Vol.0–Vol.8``:
+  ``dist/omni-lm-tutorial-vol{0..8}.pdf`` via ``book_manifest.json`` &
+  ``dist/PDF_MANIFEST.json``, preserving legacy compatibility alias checks
+  when configured): structure, CTM scale, links, bookmarks, cover-page hygiene,
+  XMP ``pdfuaid:part``, and canonical HTML input provenance.
 """
 from __future__ import annotations
 
@@ -105,7 +106,7 @@ def resolve_pdf_mode(manifest: dict, pdf_mode: str = "auto") -> str:
 
 
 def active_pdf_volume_keys(manifest: dict) -> list[str]:
-    """Return active PDF volume keys from manifest (falling back to legacy 3-volume tuple)."""
+    """Return active PDF volume keys from manifest (9-volume v3.0 or legacy fallback)."""
     keys = active_volume_keys(manifest)
     return keys if keys else list(build_pdf.THREE_VOLUME_KEYS)
 

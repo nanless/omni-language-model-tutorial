@@ -34,10 +34,15 @@ DEFAULT_ALLOWLIST = ROOT / "schema" / "arxiv_verified_allowlist.json"
 DEFAULT_REFERENCE_TITLES = ROOT / "reports" / "reference_titles.json"
 
 DEFAULT_SCAN_GLOBS: tuple[str, ...] = (
+    "README.md",
+    "README_EN.md",
     "chapters/*.md",
     "chapters_en/*.md",
     "codes/chapters/ch00/research/*.md",
     "codes/chapters/ch00/research_en/*.md",
+    "codes/**/README*.md",
+    "workshops/**/*.md",
+    "assets/eval_recipes/README.md",
     "exercises/*.md",
     "exercises_en/*.md",
     "ecosystem/*.md",

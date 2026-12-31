@@ -251,19 +251,31 @@ def portable(template: str, css: str, script: str) -> str:
     )
     theme_prepaint = (
         "<script>(function(){try{"
+        "var r=document.documentElement;"
         "var t=localStorage.getItem('omni_tutorial_theme');"
         "if(t!=='dark'&&t!=='light'){"
         "t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';"
         "}"
-        "document.documentElement.dataset.theme=t;"
+        "r.dataset.theme=t;"
+        "var z=parseInt(localStorage.getItem('omni_content_zoom')||'',10);"
+        "if(z>=70&&z<=150&&z!==100){r.dataset.contentZoom=String(z);r.style.setProperty('--omni-content-zoom',String(z/100));}"
         "}catch(e){}})();</script>"
     )
     pdf_manifest_script = _inline_pdf_manifest_script()
+    favicon_data_uri = (
+        "data:image/svg+xml,"
+        "%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E"
+        "%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%231C4A86%22%2F%3E"
+        "%3Cpath%20d%3D%22M5%2017c2.4-7%204.8-7%207.2%200s4.8%207%207.2%200%204.8-7%207.6%200%22%20"
+        "fill%3D%22none%22%20stroke%3D%22%23FAF8F2%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%2F%3E"
+        "%3C%2Fsvg%3E"
+    )
     rendered = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="{favicon_data_uri}">
 <title>Omni &amp; Speech Language Model Tutorial: From Foundations to Real-Time Voice Agents</title>
 {theme_prepaint}
 <style>
