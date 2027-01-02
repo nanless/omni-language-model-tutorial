@@ -13,11 +13,17 @@ Pure-NumPy zero-GPU teaching kernel covering three tightly coupled transducer me
 from __future__ import annotations
 
 import json
-from typing import Sequence
+import math
+from typing import Callable, Sequence
 
 import numpy as np
 
 NEG_INF = -np.inf
+
+
+def _log_softmax_last(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - np.max(logits, axis=-1, keepdims=True)
+    return shifted - np.log(np.sum(np.exp(shifted), axis=-1, keepdims=True))
 
 
 def rnnt_forward_lattice(
@@ -97,16 +103,143 @@ def rnnt_forward_lattice(
     }
 
 
+def rnnt_backward_and_grad(
+    logits: np.ndarray,
+    target: Sequence[int],
+    blank_id: int = 0,
+) -> dict[str, np.ndarray | float]:
+    """Compute exact RNN-T log-domain forward-backward and analytical logit gradients.
+
+    Args:
+        logits: Joiner logits of shape ``(T, U + 1, V)``.
+        target: Target non-blank token sequence of length ``U``.
+        blank_id: Index of ``<blank>`` in ``[0, V)``.
+
+    Returns:
+        Dictionary containing ``alpha``, ``beta``, ``log_alpha``, ``log_beta``,
+        ``target_prob``, ``log_target_prob``, ``loss``, ``gamma_node``,
+        ``gamma_blank``, ``gamma_label``, and ``grad_logits`` (``d(-log P)/d(logits)``).
+    """
+    z = np.asarray(logits, dtype=np.float64)
+    tgt = [int(y) for y in target]
+    if z.ndim != 3:
+        raise ValueError("logits must be a 3D array of shape (T, U + 1, V)")
+    T, U_plus_1, V = z.shape
+    U = U_plus_1 - 1
+    if T < 1 or len(tgt) != U:
+        raise ValueError(f"target length ({len(tgt)}) must match logits.shape[1] - 1 ({U})")
+    blank = int(blank_id)
+    if not (0 <= blank < V):
+        raise ValueError(f"blank_id {blank} out of range [0, {V})")
+    if any(y < 0 or y >= V or y == blank for y in tgt):
+        raise ValueError("target must contain valid non-blank token IDs")
+
+    log_probs = _log_softmax_last(z)
+    probs = np.exp(log_probs)
+    log_pb = log_probs[:, :, blank]  # (T, U + 1)
+    log_py = np.empty((T, U), dtype=np.float64)
+    for u_idx, tok in enumerate(tgt):
+        log_py[:, u_idx] = log_probs[:, u_idx, tok]
+
+    # Forward pass in log domain.
+    log_alpha = np.full((T, U_plus_1), NEG_INF, dtype=np.float64)
+    log_alpha[0, 0] = 0.0
+    for t in range(T):
+        for u in range(U_plus_1):
+            if t == 0 and u == 0:
+                continue
+            from_left = log_alpha[t - 1, u] + log_pb[t - 1, u] if t > 0 else NEG_INF
+            from_down = log_alpha[t, u - 1] + log_py[t, u - 1] if u > 0 else NEG_INF
+            if np.isfinite(from_left) and np.isfinite(from_down):
+                log_alpha[t, u] = float(np.logaddexp(from_left, from_down))
+            elif np.isfinite(from_left):
+                log_alpha[t, u] = float(from_left)
+            elif np.isfinite(from_down):
+                log_alpha[t, u] = float(from_down)
+
+    log_z = float(log_alpha[T - 1, U] + log_pb[T - 1, U])
+
+    # Backward pass in log domain.
+    log_beta = np.full((T, U_plus_1), NEG_INF, dtype=np.float64)
+    log_beta[T - 1, U] = log_pb[T - 1, U]
+    for t in range(T - 1, -1, -1):
+        for u in range(U, -1, -1):
+            if t == T - 1 and u == U:
+                continue
+            to_right = log_pb[t, u] + log_beta[t + 1, u] if t + 1 < T else NEG_INF
+            to_up = log_py[t, u] + log_beta[t, u + 1] if u + 1 <= U else NEG_INF
+            if np.isfinite(to_right) and np.isfinite(to_up):
+                log_beta[t, u] = float(np.logaddexp(to_right, to_up))
+            elif np.isfinite(to_right):
+                log_beta[t, u] = float(to_right)
+            elif np.isfinite(to_up):
+                log_beta[t, u] = float(to_up)
+
+    # Edge & node posteriors and exact softmax chain-rule gradient:
+    # d(-log Z) / d(z[t, u, v]) = gamma_node[t, u] * p[t, u, v]
+    #                             - gamma_blank[t, u] * I[v == blank]
+    #                             - gamma_label[t, u] * I[u < U and v == target[u]]
+    gamma_blank = np.zeros((T, U_plus_1), dtype=np.float64)
+    if T > 1:
+        log_gb = log_alpha[: T - 1, :] + log_pb[: T - 1, :] + log_beta[1:, :] - log_z
+        gamma_blank[: T - 1, :] = np.where(np.isfinite(log_gb), np.exp(log_gb), 0.0)
+    log_gb_end = log_alpha[T - 1, U] + log_pb[T - 1, U] - log_z
+    gamma_blank[T - 1, U] = float(np.exp(log_gb_end)) if np.isfinite(log_gb_end) else 0.0
+
+    gamma_label = np.zeros((T, U), dtype=np.float64)
+    if U > 0:
+        log_gy = log_alpha[:, :U] + log_py + log_beta[:, 1:] - log_z
+        gamma_label = np.where(np.isfinite(log_gy), np.exp(log_gy), 0.0)
+
+    gamma_node = gamma_blank.copy()
+    if U > 0:
+        gamma_node[:, :U] += gamma_label
+
+    grad_logits = gamma_node[:, :, None] * probs
+    grad_logits[:, :, blank] -= gamma_blank
+    for u_idx, tok in enumerate(tgt):
+        grad_logits[:, u_idx, tok] -= gamma_label[:, u_idx]
+
+    alpha = np.where(np.isfinite(log_alpha), np.exp(log_alpha), 0.0)
+    beta = np.where(np.isfinite(log_beta), np.exp(log_beta), 0.0)
+    return {
+        "alpha": alpha,
+        "beta": beta,
+        "log_alpha": log_alpha,
+        "log_beta": log_beta,
+        "target_prob": float(np.exp(log_z)) if np.isfinite(log_z) else 0.0,
+        "log_target_prob": log_z,
+        "loss": float(-log_z),
+        "gamma_node": gamma_node,
+        "gamma_blank": gamma_blank,
+        "gamma_label": gamma_label,
+        "grad_logits": grad_logits,
+    }
+
+
 def compute_pruned_rnnt_bounds(
     p_blank_simple: np.ndarray,
     p_label_simple: np.ndarray,
     band_size: int = 5,
+    *,
+    allow_disjoint_bug: bool = False,
 ) -> np.ndarray:
     """Compute monotone per-frame pruning window starts s_begin[t] of width S=band_size.
 
     Uses a lightweight forward-backward pass on simple (factorized) probabilities to locate
-    high-posterior label indices per frame, then constructs a valid monotone band covering
-    (0, 0) and (T-1, U).
+    high-posterior label indices per frame, then constructs a valid monotone connected band
+    covering ``(0, 0)`` and ``(T - 1, U)`` with adjacent-frame overlap ``starts[t] - starts[t-1] <= S - 1``.
+
+    Args:
+        p_blank_simple: Array of shape ``(T, U + 1)``.
+        p_label_simple: Array of shape ``(T, U)``.
+        band_size: Pruning band width ``S >= 1``.
+        allow_disjoint_bug: Counterexample toggle. When ``False`` (default), enforces
+            feasibility ``(T - 1) * (S - 1) >= max_start``, forward connectivity cap
+            ``starts[t] <= min(..., starts[t - 1] + S - 1, max_start)``, and backward
+            reachability lower bound ``starts[t] = max(starts[t], starts[t + 1] - (S - 1))``.
+            When ``True``, reproduces the naive monotone-only bug that can disconnect adjacent
+            frames and collapse pruned probability to 0.0.
     """
     pb = np.asarray(p_blank_simple, dtype=np.float64)
     py = np.asarray(p_label_simple, dtype=np.float64)
@@ -117,6 +250,12 @@ def compute_pruned_rnnt_bounds(
         raise ValueError("band_size must be >= 1")
     if S == U_plus_1:
         return np.zeros(T, dtype=np.int64)
+
+    max_start = U_plus_1 - S
+    if not allow_disjoint_bug and (T - 1) * (S - 1) < max_start:
+        raise ValueError(
+            f"Infeasible pruned band: (T - 1) * (S - 1) = {(T - 1) * (S - 1)} < max_start = {max_start}"
+        )
 
     # Forward alpha from simple predictor.
     fwd = rnnt_forward_lattice(pb, py)
@@ -137,7 +276,6 @@ def compute_pruned_rnnt_bounds(
             beta[t, u] = val
 
     post = alpha * beta
-    max_start = U_plus_1 - S
 
     # Choose s_begin[t] maximizing window mass sum_{u=s}^{s+S-1} post[t, u],
     # subject to monotonicity and covering (0, 0) at t=0 and (T-1, U) at t=T-1.
@@ -155,16 +293,24 @@ def compute_pruned_rnnt_bounds(
     raw_starts[0] = 0
     raw_starts[T - 1] = max_start
 
-    # Enforce monotone non-decreasing bounds while guaranteeing adjacent frame overlap
-    # so horizontal/vertical transitions remain connected inside the pruned band.
     starts = np.empty(T, dtype=np.int64)
     starts[0] = 0
+    if allow_disjoint_bug:
+        for t in range(1, T):
+            candidate = max(int(starts[t - 1]), int(raw_starts[t]))
+            starts[t] = min(candidate, max_start)
+        starts[T - 1] = max_start
+        return starts
+
+    # Forward connectivity upper bound: jump <= S - 1 guarantees overlap [s[t-1], s[t-1]+S-1] ∩ [s[t], s[t]+S-1] != ∅.
     for t in range(1, T):
-        # Also ensure we can reach max_start by t = T - 1 (not needed if jump <= S-1,
-        # which guarantees overlap between [starts[t-1], starts[t-1]+S-1] and [starts[t], starts[t]+S-1]).
         candidate = max(int(starts[t - 1]), int(raw_starts[t]))
-        starts[t] = min(candidate, max_start)
+        starts[t] = min(candidate, int(starts[t - 1]) + S - 1, max_start)
     starts[T - 1] = max_start
+
+    # Backward reachability lower bound: guarantees starts[t+1] - starts[t] <= S - 1 everywhere.
+    for t in range(T - 2, -1, -1):
+        starts[t] = max(int(starts[t]), int(starts[t + 1]) - (S - 1))
     return starts
 
 
@@ -310,6 +456,197 @@ def tdt_greedy_decode(
         "step_reduction_ratio": float(1.0 - steps / T),
         "visited_frames": visited_frames,
         "trace": trace,
+    }
+
+
+def tdt_greedy_decode_3d(
+    token_probs: np.ndarray | None = None,
+    duration_weights: np.ndarray | None = None,
+    *,
+    joiner_fn: Callable[[int, int], tuple[Sequence[float], Sequence[float]]] | None = None,
+    total_frames: int | None = None,
+    blank_id: int = 0,
+    max_symbols_per_step: int = 4,
+    max_tokens: int | None = None,
+) -> dict[str, object]:
+    """Run state-coupled 3D TDT greedy skip decoding over ``(t, u)`` predictor states.
+
+    Unlike the simplified 2D :func:`tdt_greedy_decode`, emitting a non-blank token
+    increments the predictor state ``u += 1`` before the next Joiner query, so
+    same-frame ``d = 0`` emissions genuinely transition to a new predictor state and
+    emit distinct consecutive tokens.
+
+    Callers may pass either:
+    - 3D arrays ``token_probs`` of shape ``(T, U_max + 1, V)`` and ``duration_weights``
+      of shape ``(T, U_max + 1, D + 1)``, or
+    - a dynamic callable ``joiner_fn(t, u) -> (token_probs_1d, duration_weights_1d)``
+      together with ``total_frames=T``.
+    """
+    if joiner_fn is not None:
+        if total_frames is None or int(total_frames) < 1:
+            raise ValueError("total_frames >= 1 is required when using joiner_fn")
+        T = int(total_frames)
+        u_table_max: int | None = None
+        tp3: np.ndarray | None = None
+        dw3: np.ndarray | None = None
+    else:
+        if token_probs is None or duration_weights is None:
+            raise ValueError("provide either (token_probs, duration_weights) or joiner_fn")
+        tp3 = np.asarray(token_probs, dtype=np.float64)
+        dw3 = np.asarray(duration_weights, dtype=np.float64)
+        if tp3.ndim != 3 or dw3.ndim != 3 or tp3.shape[:2] != dw3.shape[:2]:
+            raise ValueError(
+                "token_probs (T, U_max+1, V) and duration_weights (T, U_max+1, D+1) must share (T, U_max+1)"
+            )
+        T = int(tp3.shape[0])
+        u_table_max = int(tp3.shape[1] - 1)
+
+    t = 0
+    u = 0
+    emitted: list[int] = []
+    visited_frames: list[int] = []
+    visited_states: list[tuple[int, int]] = []
+    steps = 0
+    symbols_at_t = 0
+    trace: list[dict[str, object]] = []
+
+    while t < T:
+        steps += 1
+        visited_frames.append(t)
+        visited_states.append((t, u))
+
+        if joiner_fn is not None:
+            tok_raw, dur_raw = joiner_fn(t, u)
+            tok_vec = np.asarray(tok_raw, dtype=np.float64)
+            dur_vec = np.asarray(dur_raw, dtype=np.float64)
+        else:
+            assert tp3 is not None and dw3 is not None
+            tok_vec = tp3[t, u]
+            dur_vec = dw3[t, u]
+
+        tok = int(np.argmax(tok_vec))
+        is_blank = tok == int(blank_id)
+        d_probs = tdt_duration_distribution(dur_vec, is_blank=is_blank)
+        dur = int(np.argmax(d_probs))
+
+        u_before = u
+        if not is_blank:
+            if max_tokens is not None and len(emitted) >= int(max_tokens):
+                # Reached explicit token budget; advance frame to ensure termination.
+                dur = max(dur, 1)
+            else:
+                emitted.append(tok)
+                u = u + 1 if u_table_max is None else min(u + 1, u_table_max)
+                symbols_at_t += 1
+                if dur == 0 and symbols_at_t >= max_symbols_per_step:
+                    dur = 1
+        if dur > 0:
+            symbols_at_t = 0
+
+        trace.append(
+            {
+                "frame": t,
+                "u": u_before,
+                "u_next": u,
+                "token": tok,
+                "is_blank": is_blank,
+                "duration": dur,
+                "duration_probs": [float(x) for x in d_probs],
+            }
+        )
+        t += dur
+
+    return {
+        "tokens": emitted,
+        "joiner_steps": steps,
+        "total_frames": T,
+        "final_u": u,
+        "step_reduction_ratio": float(1.0 - steps / T),
+        "visited_frames": visited_frames,
+        "visited_states": visited_states,
+        "trace": trace,
+    }
+
+
+def tdt_forward_3d(
+    token_probs: np.ndarray,
+    duration_weights: np.ndarray,
+    target: Sequence[int],
+    blank_id: int = 0,
+) -> dict[str, np.ndarray | float]:
+    """Compute exact 3D TDT forward lattice probabilities in log domain (Eq. 6-8).
+
+    Evaluates transitions from ``(t, u)`` over ``t in [0, T - 1], u in [0, U]`` into the
+    terminal virtual frame ``t = T``:
+    - Blank transitions: ``(t, u) -> (t + d, u)`` for ``d in [1, D_max]`` (``d = 0`` strictly masked).
+    - Target label ``y_{u+1}`` transitions: ``(t, u) -> (t + d, u + 1)`` for ``d in [0, D_max]``.
+
+    Args:
+        token_probs: Array of shape ``(T, U + 1, V)`` with per-node token probabilities.
+        duration_weights: Array of shape ``(T, U + 1, D_max + 1)`` with non-negative weights.
+        target: Target non-blank token sequence ``[y_1, ..., y_U]`` of length ``U``.
+        blank_id: Index of ``<blank>`` in ``[0, V)``.
+
+    Returns:
+        Dictionary with ``alpha`` and ``log_alpha`` of shape ``(T + 1, U + 1)``,
+        ``target_prob = alpha[T, U]``, ``log_target_prob``, and ``loss = -log_target_prob``.
+    """
+    tp = np.asarray(token_probs, dtype=np.float64)
+    dw = np.asarray(duration_weights, dtype=np.float64)
+    tgt = [int(y) for y in target]
+    if tp.ndim != 3 or dw.ndim != 3 or tp.shape[:2] != dw.shape[:2]:
+        raise ValueError("token_probs (T, U+1, V) and duration_weights (T, U+1, D+1) must share (T, U+1)")
+    T, U_plus_1, V = tp.shape
+    U = U_plus_1 - 1
+    d_count = int(dw.shape[2])
+    if T < 1 or d_count < 2 or len(tgt) != U:
+        raise ValueError("require T >= 1, D_max >= 1, and len(target) == U")
+    blank = int(blank_id)
+    if not (0 <= blank < V) or any(y < 0 or y >= V or y == blank for y in tgt):
+        raise ValueError("invalid blank_id or target token IDs")
+    if np.any(tp < 0.0) or np.any(dw < 0.0):
+        raise ValueError("token_probs and duration_weights must be non-negative")
+
+    log_alpha = np.full((T + 1, U_plus_1), NEG_INF, dtype=np.float64)
+    log_alpha[0, 0] = 0.0
+
+    for t in range(T):
+        for u in range(U_plus_1):
+            la = float(log_alpha[t, u])
+            if not np.isfinite(la):
+                continue
+
+            # 1. Blank transitions (d >= 1 strictly; d = 0 forbidden and renormalized out).
+            p_b = float(tp[t, u, blank])
+            if p_b > 0.0:
+                d_b = tdt_duration_distribution(dw[t, u], is_blank=True)
+                log_pb = math.log(p_b)
+                for d in range(1, d_count):
+                    if t + d <= T and d_b[d] > 0.0:
+                        cand = la + log_pb + math.log(float(d_b[d]))
+                        cur = float(log_alpha[t + d, u])
+                        log_alpha[t + d, u] = cand if not np.isfinite(cur) else float(np.logaddexp(cur, cand))
+
+            # 2. Target label y_{u+1} transitions (d >= 0 allowed).
+            if u < U:
+                p_y = float(tp[t, u, tgt[u]])
+                if p_y > 0.0:
+                    d_nb = tdt_duration_distribution(dw[t, u], is_blank=False)
+                    log_py = math.log(p_y)
+                    for d in range(d_count):
+                        if t + d <= T and d_nb[d] > 0.0:
+                            cand = la + log_py + math.log(float(d_nb[d]))
+                            cur = float(log_alpha[t + d, u + 1])
+                            log_alpha[t + d, u + 1] = cand if not np.isfinite(cur) else float(np.logaddexp(cur, cand))
+
+    alpha = np.where(np.isfinite(log_alpha), np.exp(log_alpha), 0.0)
+    log_z = float(log_alpha[T, U])
+    return {
+        "alpha": alpha,
+        "log_alpha": log_alpha,
+        "target_prob": float(alpha[T, U]),
+        "log_target_prob": log_z,
+        "loss": float(-log_z) if np.isfinite(log_z) else float("inf"),
     }
 
 

@@ -48,12 +48,12 @@
     "workshops": 5
   },
   "upstream_and_data": {
-    "upstream_locked_repos": 278,
-    "datasets_active": 144,
-    "benchmarks_active": 125,
+    "upstream_locked_repos": 348,
+    "datasets_active": 161,
+    "benchmarks_active": 154,
     "datasets_benchmarks_tombstones": 1,
-    "datasets_benchmarks_active_total": 269,
-    "datasets_benchmarks_total_slots": 270
+    "datasets_benchmarks_active_total": 315,
+    "datasets_benchmarks_total_slots": 316
   },
   "exercises": {
     "registered_textbook_exercises": 420,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "23b32bc4b599424450c535efbfc8a5fe4591888bcc2396e3b2d6338eb854b280"
+  "counts_sha256": "d3d2ceeaf429f93767eb0231a50ac9095609f5da991bb054cafac526fce136c4"
 }

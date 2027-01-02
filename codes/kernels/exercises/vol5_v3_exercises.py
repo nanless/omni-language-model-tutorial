@@ -736,7 +736,13 @@ def _run_v3_e30_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         "corpora_green": light_counts.get("green", 0),
         "corpora_yellow": light_counts.get("yellow", 0),
         "corpora_red": light_counts.get("red", 0),
-        "closure_verified": bool(active_corpora == 144 and active_benchmarks == 125 and tombstones == ["B46"]),
+        "closure_verified": bool(
+            active_corpora == int(ssot.get("counts", {}).get("corpora_active", active_corpora))
+            and active_benchmarks == int(ssot.get("counts", {}).get("benchmarks_active", active_benchmarks))
+            and active_corpora >= 144
+            and active_benchmarks >= 125
+            and tombstones == ["B46"]
+        ),
     }
 
 

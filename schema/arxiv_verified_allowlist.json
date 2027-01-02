@@ -16,7 +16,7 @@
     "retired_acronyms_count": 6
   },
   "stats": {
-    "total_verified_ids": 898,
+    "total_verified_ids": 1261,
     "cited_in_scanned_docs": 627,
     "from_reference_titles_catalog": 832,
     "pre_registered_r11_r14_2026": 31,
@@ -25,7 +25,8 @@
       "docs/errata-2026-12-15.md",
       "docs/errata-2026-12-25.md"
     ],
-    "allowlist_total": 898
+    "allowlist_total": 1261,
+    "v4_delta_verified_20261225": 363
   },
   "verified_ids": {
     "1211.3711": {
@@ -41,7 +42,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2015-10-28"
     },
     "1611.01144": {
       "sources": [
@@ -57,12 +59,22 @@
       "cited_in_docs": false,
       "title": "FMA: A Dataset For Music Analysis"
     },
+    "1706.02737": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Advances in Joint CTC-Attention based End-to-End Speech Recognition with a Deep CNN Encoder and RNN-LM",
+      "verified_date": "2026-12-25",
+      "published": "2017-06-08"
+    },
     "1706.08612": {
       "title": "VoxCeleb: a large-scale speaker identification dataset",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2017-06-26"
     },
     "1709.05522": {
       "sources": [
@@ -70,6 +82,15 @@
       ],
       "cited_in_docs": false,
       "title": "AISHELL-1: An Open-Source Mandarin Speech Corpus and A Speech Recognition Baseline"
+    },
+    "1709.08243": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "A Hybrid DSP/Deep Learning Approach to Real-Time Full-Band Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2017-09-24"
     },
     "1711.00937": {
       "sources": [
@@ -87,40 +108,54 @@
       "cited_in_docs": true,
       "title": "ArcFace: Additive Angular Margin Loss for Deep Face Recognition"
     },
+    "1803.05030": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Deep-FSMN for Large Vocabulary Continuous Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2018-03-04"
+    },
     "1804.03209": {
       "title": "Speech Commands: A Dataset for Limited-Vocabulary Speech Recognition",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-04-09"
     },
     "1804.03619": {
       "title": "Looking to Listen at the Cocktail Party: A Speaker-Independent Audio-Visual Model for Speech Separation",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-04-10"
     },
     "1806.05622": {
       "title": "VoxCeleb2: Deep Speaker Recognition",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-06-14"
     },
     "1806.06053": {
       "title": "Deep Lip Reading: a comparison of models and an online application",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-06-15"
     },
     "1808.00606": {
       "title": "AVA-Speech: A Densely Labeled Dataset of Speech Activity in Movies",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-08-02"
     },
     "1808.02480": {
       "sources": [
@@ -141,7 +176,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-09-03"
     },
     "1809.07454": {
       "sources": [
@@ -157,12 +193,22 @@
       "cited_in_docs": false,
       "title": "MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversations"
     },
+    "1810.04719": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Fully Supervised Speaker Diarization",
+      "verified_date": "2026-12-25",
+      "published": "2018-10-10"
+    },
     "1810.05512": {
       "title": "Federated Learning for Keyword Spotting",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2018-10-09"
     },
     "1810.08398": {
       "sources": [
@@ -171,6 +217,15 @@
       ],
       "cited_in_docs": true,
       "title": "STACL: Simultaneous Translation with Implicit Anticipation and Controllable Latency using Prefix-to-Prefix Framework"
+    },
+    "1811.00002": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WaveGlow: A Flow-based Generative Network for Speech Synthesis",
+      "verified_date": "2026-12-25",
+      "published": "2018-10-31"
     },
     "1812.08466": {
       "sources": [
@@ -203,6 +258,15 @@
       "cited_in_docs": true,
       "title": "CIF: Continuous Integrate-and-Fire for End-to-End Speech Recognition"
     },
+    "1906.01815": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Towards Multimodal Sarcasm Detection (An _Obviously_ Perfect Paper)",
+      "verified_date": "2026-12-25",
+      "published": "2019-06-05"
+    },
     "1907.01160": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -232,12 +296,30 @@
       "cited_in_docs": false,
       "title": "Cutting Music Source Separation Some Slakh: A Dataset to Study the Impact of Training Data Quality and Quantity"
     },
+    "1909.09347": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection",
+      "verified_date": "2026-12-25",
+      "published": "2019-09-20"
+    },
     "1909.12406": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Monotonic Multihead Attention"
+    },
+    "1910.06711": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MelGAN: Generative Adversarial Networks for Conditional Waveform Synthesis",
+      "verified_date": "2026-12-25",
+      "published": "2019-10-08"
     },
     "1910.09387": {
       "sources": [
@@ -267,14 +349,16 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2019-11-05"
     },
     "1911.01799": {
       "title": "CN-CELEB: a challenging Chinese speaker recognition dataset",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2019-10-31"
     },
     "1911.03852": {
       "sources": [
@@ -305,6 +389,15 @@
       "cited_in_docs": false,
       "title": "PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition"
     },
+    "1912.11474": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SoundSpaces: Audio-Visual Navigation in 3D Environments",
+      "verified_date": "2026-12-25",
+      "published": "2019-12-24"
+    },
     "2001.08662": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -317,7 +410,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2020-01-30"
     },
     "2003.12687": {
       "sources": [
@@ -326,6 +420,15 @@
       ],
       "cited_in_docs": true,
       "title": "Serialized Output Training for End-to-End Overlapped Speech Recognition"
+    },
+    "2004.08531": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MatchboxNet: 1D Time-Channel Separable Convolutional Neural Network Architecture for Speech Commands Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2020-04-18"
     },
     "2004.09249": {
       "sources": [
@@ -348,6 +451,15 @@
       ],
       "cited_in_docs": true,
       "title": "Introducing the VoicePrivacy Initiative"
+    },
+    "2005.04686": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpEx+: A Complete Time Domain Speaker Extraction Network",
+      "verified_date": "2026-12-25",
+      "published": "2020-05-10"
     },
     "2005.07143": {
       "sources": [
@@ -379,6 +491,15 @@
       "cited_in_docs": true,
       "title": "Conformer: Convolution-augmented Transformer for Speech Recognition"
     },
+    "2005.09921": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "End-to-End Speaker Diarization for an Unknown Number of Speakers with Encoder-Decoder Based Attractors",
+      "verified_date": "2026-12-25",
+      "published": "2020-05-20"
+    },
     "2005.11262": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -401,6 +522,15 @@
       "cited_in_docs": false,
       "title": "Spot the conversation: speaker diarisation in the wild"
     },
+    "2007.09127": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CTC-Segmentation of Large Corpora for German End-to-end Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2020-07-17"
+    },
     "2007.10310": {
       "sources": [
         "v2.1.0_docs",
@@ -417,6 +547,24 @@
       "cited_in_docs": true,
       "title": "SimulEval: An Evaluation Toolkit for Simultaneous Translation"
     },
+    "2008.04259": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "A Perceptually-Motivated Approach for Low-Complexity, Real-Time Enhancement of Fullband Speech",
+      "verified_date": "2026-12-25",
+      "published": "2020-08-10"
+    },
+    "2008.06412": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Data augmentation and loss normalization for deep noise suppression",
+      "verified_date": "2026-12-25",
+      "published": "2020-08-14"
+    },
     "2008.10010": {
       "sources": [
         "v2.1.0_docs",
@@ -430,7 +578,17 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2020-09-10"
+    },
+    "2009.09761": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DiffWave: A Versatile Diffusion Model for Audio Synthesis",
+      "verified_date": "2026-12-25",
+      "published": "2020-09-21"
     },
     "2010.00475": {
       "sources": [
@@ -462,12 +620,48 @@
       "cited_in_docs": true,
       "title": "TurnGPT: a Transformer-based Language Model for Predicting Turn-taking in Spoken Dialog"
     },
+    "2010.11148": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FastEmit: Low-latency Streaming ASR with Sequence-level Emission Regularization",
+      "verified_date": "2026-12-25",
+      "published": "2020-10-21"
+    },
+    "2010.11255": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "The IDLAB VoxSRC-20 Submission: Large Margin Fine-Tuning and Quality-Aware Score Calibration in DNN Based Speaker Verification",
+      "verified_date": "2026-12-25",
+      "published": "2020-10-21"
+    },
     "2010.11567": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "AISHELL-3: A Multi-speaker Mandarin TTS Corpus and the Baselines"
+    },
+    "2010.13154": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Attention is All You Need in Speech Separation",
+      "verified_date": "2026-12-25",
+      "published": "2020-10-25"
+    },
+    "2010.13886": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MarbleNet: Deep 1D Time-Channel Separable Convolutional Neural Network for Voice Activity Detection",
+      "verified_date": "2026-12-25",
+      "published": "2020-10-26"
     },
     "2010.14337": {
       "sources": [
@@ -484,6 +678,15 @@
       ],
       "cited_in_docs": true,
       "title": "DNSMOS: A Non-Intrusive Perceptual Objective Speech Quality metric to evaluate Noise Suppressors"
+    },
+    "2010.15508": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FullSubNet: A Full-Band and Sub-Band Fusion Model for Real-Time Single-Channel Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2020-10-29"
     },
     "2011.01108": {
       "sources": [
@@ -511,7 +714,17 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2020-12-23"
+    },
+    "2012.14952": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Bayesian HMM clustering of x-vector sequences (VBx) in speaker diarization: theory, implementation and analysis on standard tasks",
+      "verified_date": "2026-12-25",
+      "published": "2020-12-29"
     },
     "2101.00390": {
       "sources": [
@@ -526,6 +739,15 @@
       ],
       "cited_in_docs": false,
       "title": "Interspeech 2021 Deep Noise Suppression Challenge"
+    },
+    "2101.09249": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Towards efficient models for real-time deep noise suppression",
+      "verified_date": "2026-12-25",
+      "published": "2021-01-22"
     },
     "2102.01192": {
       "sources": [
@@ -542,6 +764,15 @@
       "cited_in_docs": false,
       "title": "SEP-28k: A Dataset for Stuttering Event Detection From Podcasts With People Who Stutter"
     },
+    "2104.01378": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "speechocean762: An Open-Source Non-native English Speech Corpus For Pronunciation Assessment",
+      "verified_date": "2026-12-25",
+      "published": "2021-04-03"
+    },
     "2104.01778": {
       "sources": [
         "v2.1.0_docs",
@@ -555,7 +786,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2021-04-05"
     },
     "2104.02518": {
       "sources": [
@@ -592,14 +824,52 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2021-05-05"
     },
     "2105.07031": {
       "title": "The Benefit Of Temporally-Strong Labels In Audio Event Classification",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2021-05-14"
+    },
+    "2105.14762": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Emotional Voice Conversion: Theory, Databases and ESD",
+      "verified_date": "2026-12-25",
+      "published": "2021-05-31"
+    },
+    "2106.02369": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ToyADMOS2: Another dataset of miniature-machine operating sounds for anomalous sound detection under domain shift conditions",
+      "verified_date": "2026-12-25",
+      "published": "2021-06-04"
+    },
+    "2106.04140": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Broadcasted Residual Learning for Efficient Keyword Spotting",
+      "verified_date": "2026-12-25",
+      "published": "2021-06-08"
+    },
+    "2106.06406": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "PriorGrad: Improving Conditional Denoising Diffusion Models with Data-Dependent Adaptive Prior",
+      "verified_date": "2026-12-25",
+      "published": "2021-06-11"
     },
     "2106.06909": {
       "sources": [
@@ -615,6 +885,15 @@
       ],
       "cited_in_docs": true,
       "title": "HuBERT: Self-Supervised Speech Representation Learning by Masked Prediction of Hidden Units"
+    },
+    "2106.10654": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Encoder-Decoder Based Attractors for End-to-End Neural Diarization",
+      "verified_date": "2026-12-25",
+      "published": "2021-06-20"
     },
     "2107.03312": {
       "sources": [
@@ -632,12 +911,31 @@
       "cited_in_docs": true,
       "title": "Layer-wise Analysis of a Self-supervised Speech Representation Model"
     },
+    "2107.12710": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "End-to-End Spectro-Temporal Graph Attention Networks for Speaker Verification Anti-Spoofing and Speech Deepfake Detection",
+      "verified_date": "2026-12-25",
+      "published": "2021-07-27"
+    },
+    "2108.06209": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "W2v-BERT: Combining Contrastive Learning and Masked Language Modeling for Self-Supervised Speech Pre-Training",
+      "verified_date": "2026-12-25",
+      "published": "2021-08-07"
+    },
     "2109.00537": {
       "title": "ASVspoof 2021: accelerating progress in spoofed and deepfake speech detection",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2021-09-01"
     },
     "2109.00627": {
       "sources": [
@@ -677,6 +975,15 @@
       "cited_in_docs": false,
       "title": "Bias-Variance Tradeoffs in Single-Sample Binary Gradient Estimators"
     },
+    "2110.04410": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TitaNet: Neural Model for speaker representation with 1D Depth-wise separable convolutions and global context",
+      "verified_date": "2026-12-25",
+      "published": "2021-10-08"
+    },
     "2110.05069": {
       "sources": [
         "v2.1.0_docs",
@@ -692,6 +999,15 @@
       "cited_in_docs": false,
       "title": "DeepFilterNet: A Low Complexity Speech Enhancement Framework for Full-Band Audio based on Deep Filtering"
     },
+    "2110.06534": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Simple Attention Module based Speaker Verification with Iterative noisy label detection",
+      "verified_date": "2026-12-25",
+      "published": "2021-10-13"
+    },
     "2110.07058": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -706,12 +1022,22 @@
       "cited_in_docs": false,
       "title": "M2MeT: The ICASSP 2022 Multi-Channel Multi-Party Meeting Transcription Challenge"
     },
+    "2110.09784": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SSAST: Self-Supervised Audio Spectrogram Transformer",
+      "verified_date": "2026-12-25",
+      "published": "2021-10-19"
+    },
     "2110.09958": {
       "title": "The Cocktail Fork Problem: Three-Stem Audio Separation for Real-World Soundtracks",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2021-10-19"
     },
     "2110.12561": {
       "sources": [
@@ -766,6 +1092,15 @@
       "cited_in_docs": false,
       "title": "Isometric MT: Neural Machine Translation for Automatic Dubbing"
     },
+    "2201.02184": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Learning Audio-Visual Speech Representation by Masked Multimodal Cluster Prediction",
+      "verified_date": "2026-12-25",
+      "published": "2022-01-05"
+    },
     "2201.03713": {
       "sources": [
         "v2.1.0_docs",
@@ -782,6 +1117,24 @@
       "cited_in_docs": true,
       "title": "How Bad Are Artifacts?: Analyzing the Impact of Speech Enhancement Errors on ASR"
     },
+    "2201.10207": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SPIRAL: Self-supervised Perturbation-Invariant Representation Learning for Speech Pre-Training",
+      "verified_date": "2026-12-25",
+      "published": "2022-01-25"
+    },
+    "2202.00874": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "HTS-AT: A Hierarchical Token-Semantic Audio Transformer for Sound Classification and Detection",
+      "verified_date": "2026-12-25",
+      "published": "2022-02-02"
+    },
     "2202.01855": {
       "sources": [
         "v2.1.0_docs",
@@ -789,6 +1142,15 @@
       ],
       "cited_in_docs": true,
       "title": "Self-supervised Learning with Random-projection Quantizer for Speech Recognition"
+    },
+    "2202.03555": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "data2vec: A General Framework for Self-supervised Learning in Speech, Vision and Language",
+      "verified_date": "2026-12-25",
+      "published": "2022-02-07"
     },
     "2202.12233": {
       "sources": [
@@ -818,7 +1180,17 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-03-21"
+    },
+    "2203.12188": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FullSubNet+: Channel Attention FullSubNet with Complex Spectrograms for Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2022-03-23"
     },
     "2203.14072": {
       "sources": [
@@ -839,7 +1211,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-03-29"
     },
     "2203.15952": {
       "sources": [
@@ -864,6 +1237,15 @@
       "cited_in_docs": true,
       "title": "Generative Spoken Dialogue Language Modeling"
     },
+    "2203.16691": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MAE-AST: Masked Autoencoding Audio Spectrogram Transformer",
+      "verified_date": "2026-12-25",
+      "published": "2022-03-30"
+    },
     "2203.16758": {
       "sources": [
         "v2.1.0_docs",
@@ -877,7 +1259,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-03-31"
     },
     "2204.02152": {
       "sources": [
@@ -891,7 +1274,10 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "SOMOS: The Samsung Open MOS Dataset for the Evaluation of Neural Text-to-Speech Synthesis",
+      "published": "2022-04-06",
+      "verified_date": "2026-12-25"
     },
     "2204.05177": {
       "sources": [
@@ -899,6 +1285,15 @@
       ],
       "cited_in_docs": false,
       "title": "The PartialSpoof Database and Countermeasures for the Detection of Short Fake Speech Segments Embedded in an Utterance"
+    },
+    "2204.06228": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Do You Really Mean That? Content Driven Audio-Visual Deepfake Dataset and Multimodal Method for Temporal Forgery Localization",
+      "verified_date": "2026-12-25",
+      "published": "2022-04-13"
     },
     "2204.14198": {
       "sources": [
@@ -938,6 +1333,15 @@
       "cited_in_docs": true,
       "title": "Voice Activity Projection: Self-supervised Learning of Turn-taking Events"
     },
+    "2205.10237": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "M3ED: Multi-modal Multi-scene Multi-label Emotional Dialogue Database",
+      "verified_date": "2026-12-25",
+      "published": "2022-05-09"
+    },
     "2205.12446": {
       "sources": [
         "v2.1.0_docs",
@@ -946,12 +1350,39 @@
       "cited_in_docs": true,
       "title": "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech"
     },
+    "2205.13660": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Contextual Adapters for Personalized Speech Recognition in Neural Transducers",
+      "verified_date": "2026-12-25",
+      "published": "2022-05-26"
+    },
+    "2205.14135": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "verified_date": "2026-12-25",
+      "published": "2022-05-27"
+    },
     "2205.14807": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "BinauralGrad: A Two-Stage Conditional Diffusion Probabilistic Model for Binaural Audio Synthesis"
+    },
+    "2206.02432": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Online Neural Diarization of Unlimited Numbers of Speakers Using Global and Local Attractors",
+      "verified_date": "2026-12-25",
+      "published": "2022-06-06"
     },
     "2206.04658": {
       "sources": [
@@ -977,6 +1408,15 @@
       "cited_in_docs": true,
       "title": "Over-Generation Cannot Be Rewarded: Length-Adaptive Average Lagging for Simultaneous Speech Translation"
     },
+    "2206.07293": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FRCRN: Boosting Feature Representation using Frequency Recurrence for Monaural Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2022-06-15"
+    },
     "2206.08312": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -984,12 +1424,22 @@
       "cited_in_docs": false,
       "title": "SoundSpaces 2.0: A Simulation Platform for Visual-Acoustic Learning"
     },
+    "2206.08317": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Paraformer: Fast and Accurate Parallel Transformer for Non-autoregressive End-to-End Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2022-06-16"
+    },
     "2206.13236": {
       "title": "Pruned RNN-T for fast, memory-efficient ASR training",
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-06-23"
     },
     "2207.00857": {
       "sources": [
@@ -1027,6 +1477,24 @@
       "cited_in_docs": true,
       "title": "Classifier-Free Diffusion Guidance"
     },
+    "2208.05830": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Speech Enhancement and Dereverberation with Diffusion-based Generative Models",
+      "verified_date": "2026-12-25",
+      "published": "2022-08-11"
+    },
+    "2208.11308": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Deep model with built-in cross-attention alignment for acoustic echo cancellation",
+      "verified_date": "2026-12-25",
+      "published": "2022-08-24"
+    },
     "2209.03143": {
       "sources": [
         "v2.1.0_docs",
@@ -1034,6 +1502,33 @@
       ],
       "cited_in_docs": true,
       "title": "AudioLM: a Language Modeling Approach to Audio Generation"
+    },
+    "2209.15174": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Music Source Separation with Band-split RNN",
+      "verified_date": "2026-12-25",
+      "published": "2022-09-30"
+    },
+    "2209.15352": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioGen: Textually Guided Audio Generation",
+      "verified_date": "2026-12-25",
+      "published": "2022-09-30"
+    },
+    "2210.00077": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "E-Branchformer: Branchformer with Enhanced merging for speech recognition",
+      "verified_date": "2026-12-25",
+      "published": "2022-09-30"
     },
     "2210.02747": {
       "sources": [
@@ -1043,6 +1538,15 @@
       "cited_in_docs": true,
       "title": "Flow Matching for Generative Modeling"
     },
+    "2210.07499": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Bayes risk CTC: Controllable CTC alignment in Sequence-to-Sequence tasks",
+      "verified_date": "2026-12-25",
+      "published": "2022-10-14"
+    },
     "2210.12300": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1050,12 +1554,22 @@
       "cited_in_docs": false,
       "title": "BEANS: The Benchmark of Animal Sounds"
     },
+    "2210.12357": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Information-Transport-based Policy for Simultaneous Translation",
+      "verified_date": "2026-12-25",
+      "published": "2022-10-22"
+    },
     "2210.13352": {
       "title": "ESB: A Benchmark For Multi-Domain End-to-End Speech Recognition",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-10-24"
     },
     "2210.13438": {
       "sources": [
@@ -1080,6 +1594,15 @@
       "cited_in_docs": true,
       "title": "FreeVC: Towards High-Quality Text-Free One-Shot Voice Conversion"
     },
+    "2210.16743": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WeKws: A production first small-footprint end-to-end Keyword Spotting Toolkit",
+      "verified_date": "2026-12-25",
+      "published": "2022-10-30"
+    },
     "2210.17016": {
       "sources": [
         "v2.1.0_docs",
@@ -1102,6 +1625,24 @@
       "cited_in_docs": false,
       "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers"
     },
+    "2211.00589": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SCA: Streaming Cross-attention Alignment for Echo Cancellation",
+      "verified_date": "2026-12-25",
+      "published": "2022-11-01"
+    },
+    "2211.03541": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Multi-blank Transducers for Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2022-11-04"
+    },
     "2211.03929": {
       "sources": [
         "v2.1.0_docs",
@@ -1115,7 +1656,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2022-11-08"
     },
     "2211.06687": {
       "sources": [
@@ -1125,12 +1667,30 @@
       "cited_in_docs": true,
       "title": "Large-scale Contrastive Language-Audio Pretraining with Feature Fusion and Keyword-to-Caption Augmentation"
     },
+    "2211.08553": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Hybrid Transformers for Music Source Separation",
+      "verified_date": "2026-12-25",
+      "published": "2022-11-15"
+    },
     "2211.12433": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "TF-GridNet: Integrating Full- and Sub-Band Modeling for Speech Separation"
+    },
+    "2212.00406": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "High Fidelity Speech Enhancement with Band-split RNN",
+      "verified_date": "2026-12-25",
+      "published": "2022-12-01"
     },
     "2212.02339": {
       "sources": [
@@ -1147,6 +1707,15 @@
       "cited_in_docs": true,
       "title": "Robust Speech Recognition via Large-Scale Weak Supervision"
     },
+    "2212.07525": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Efficient Self-supervised Learning with Contextualized Target Representations for Vision, Speech and Language",
+      "verified_date": "2026-12-25",
+      "published": "2022-12-14"
+    },
     "2212.09058": {
       "sources": [
         "v2.1.0_docs",
@@ -1154,6 +1723,15 @@
       ],
       "cited_in_docs": true,
       "title": "BEATs: Audio Pre-Training with Acoustic Tokenizers"
+    },
+    "2212.11851": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "StoRM: A Diffusion-based Stochastic Regeneration Model for Speech Enhancement and Dereverberation",
+      "verified_date": "2026-12-25",
+      "published": "2022-12-22"
     },
     "2301.02111": {
       "sources": [
@@ -1163,12 +1741,30 @@
       "cited_in_docs": true,
       "title": "Neural Codec Language Models are Zero-Shot Text to Speech Synthesizers"
     },
+    "2301.08237": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LoCoNet: Long-Short Context Network for Active Speaker Detection",
+      "verified_date": "2026-12-25",
+      "published": "2023-01-19"
+    },
     "2301.11325": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "MusicLM: Generating Music From Text"
+    },
+    "2301.12503": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioLDM: Text-to-Audio Generation with Latent Diffusion Models",
+      "verified_date": "2026-12-25",
+      "published": "2023-01-29"
     },
     "2301.12597": {
       "sources": [
@@ -1183,7 +1779,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-02-01"
     },
     "2302.12979": {
       "sources": [
@@ -1192,12 +1789,22 @@
       "cited_in_docs": false,
       "title": "Jointly Optimizing Translations and Speech Timing to Improve Isochrony in Automatic Dubbing"
     },
+    "2303.00332": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CAM++: A Fast and Efficient Network for Speaker Verification Using Context-Aware Masking",
+      "verified_date": "2026-12-25",
+      "published": "2023-03-01"
+    },
     "2303.00628": {
       "title": "MuAViC: A Multilingual Audio-Visual Corpus for Robust Speech Recognition and Robust Speech-to-Text Translation",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-03-01"
     },
     "2303.00747": {
       "sources": [
@@ -1228,14 +1835,25 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-03-11"
     },
     "2303.11510": {
       "title": "ICASSP 2023 Deep Noise Suppression Challenge",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-03-21"
+    },
+    "2303.14307": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Auto-AVSR: Audio-Visual Speech Recognition with Automatic Labels",
+      "verified_date": "2026-12-25",
+      "published": "2023-03-25"
     },
     "2303.17395": {
       "sources": [
@@ -1250,7 +1868,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-03-31"
     },
     "2304.00830": {
       "sources": [
@@ -1258,6 +1877,15 @@
       ],
       "cited_in_docs": false,
       "title": "AUDIT: Audio Editing by Following Instructions with Latent Diffusion Models"
+    },
+    "2304.00860": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Designing and Evaluating Speech Emotion Recognition Systems: A reality check case study with IEMOCAP",
+      "verified_date": "2026-12-25",
+      "published": "2023-04-03"
     },
     "2304.06795": {
       "sources": [
@@ -1288,6 +1916,24 @@
       ],
       "cited_in_docs": false,
       "title": "DiffVoice: Text-to-Speech with Latent Diffusion"
+    },
+    "2304.13731": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Text-to-Audio Generation using Instruction-Tuned LLM and Latent Diffusion Model",
+      "verified_date": "2026-12-25",
+      "published": "2023-04-24"
+    },
+    "2305.01979": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Glitch in the Matrix: A Large Scale Benchmark for Content Driven Audio-Visual Forgery Detection and Localization",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-03"
     },
     "2305.04160": {
       "sources": [
@@ -1343,6 +1989,24 @@
       "cited_in_docs": false,
       "title": "SpeechGPT: Empowering Large Language Models with Intrinsic Cross-Modal Conversational Abilities"
     },
+    "2305.11013": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FunASR: A Fundamental End-to-End Speech Recognition Toolkit",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-18"
+    },
+    "2305.11072": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Self-supervised Fine-tuning for Improved Content Representations by Speaker-invariant Clustering",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-18"
+    },
     "2305.11408": {
       "sources": [
         "v2.1.0_docs",
@@ -1350,6 +2014,15 @@
       ],
       "cited_in_docs": true,
       "title": "AlignAtt: Using Attention-based Audio-Translation Alignments as a Guide for Simultaneous Speech Translation"
+    },
+    "2305.11834": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Pengi: An Audio Language Model for Audio Tasks",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-19"
     },
     "2305.13009": {
       "sources": [
@@ -1374,12 +2047,31 @@
       "cited_in_docs": true,
       "title": "Scaling Speech Technology to 1,000+ Languages"
     },
+    "2305.13686": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MP-SENet: A Speech Enhancement Model with Parallel Denoising of Magnitude and Phase Spectra",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-23"
+    },
+    "2305.16608": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioDec: An Open-source Streaming High-fidelity Neural Audio Codec",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-26"
+    },
     "2305.18283": {
       "title": "CommonAccent: Exploring Large Acoustic Pretrained Models for Accent Classification Based on Common Voice",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-05-29"
     },
     "2305.18290": {
       "sources": [
@@ -1388,6 +2080,15 @@
       ],
       "cited_in_docs": true,
       "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+    },
+    "2305.18474": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Make-An-Audio 2: Temporal-Enhanced Text-to-Audio Generation",
+      "verified_date": "2026-12-25",
+      "published": "2023-05-29"
     },
     "2305.18802": {
       "sources": [
@@ -1419,6 +2120,33 @@
       ],
       "cited_in_docs": true,
       "title": "Vocos: Closing the gap between time-domain and Fourier-based neural vocoders for high-quality audio synthesis"
+    },
+    "2306.00978": {
+      "sources": [
+        "wave4_audit_b_backfill_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration",
+      "verified_date": "2026-12-25",
+      "published": "2023-06-01"
+    },
+    "2306.03177": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DeepVQE: Real Time Deep Voice Quality Enhancement for Joint Acoustic Echo Cancellation, Noise Suppression and Dereverberation",
+      "verified_date": "2026-12-25",
+      "published": "2023-06-05"
+    },
+    "2306.04186": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Self-supervised Audio Teacher-Student Transformer for Both Clip-level and Frame-level Tasks",
+      "verified_date": "2026-12-25",
+      "published": "2023-06-07"
     },
     "2306.05284": {
       "sources": [
@@ -1475,6 +2203,24 @@
       "cited_in_docs": true,
       "title": "Whisper-AT: Noise-Robust Automatic Speech Recognizers are Also Strong General Audio Event Taggers"
     },
+    "2307.06304": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Patch n' Pack: NaViT, a Vision Transformer for any Aspect Ratio and Resolution",
+      "verified_date": "2026-12-25",
+      "published": "2023-07-12"
+    },
+    "2307.08691": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+      "verified_date": "2026-12-25",
+      "published": "2023-07-17"
+    },
     "2307.11394": {
       "sources": [
         "v2.1.0_docs",
@@ -1488,7 +2234,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-07-29"
     },
     "2307.16372": {
       "sources": [
@@ -1527,6 +2274,24 @@
       "cited_in_docs": true,
       "title": "AudioLDM 2: Learning Holistic Audio Generation with Self-supervised Pretraining"
     },
+    "2308.08926": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Explicit Estimation of Magnitude and Phase Spectra in Parallel for High-Quality Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-17"
+    },
+    "2308.10107": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Bayes Risk Transducer: Transducer with Controllable Alignment Prediction",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-19"
+    },
     "2308.11276": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1541,6 +2306,15 @@
       "cited_in_docs": false,
       "title": "SeamlessM4T: Massively Multilingual & Multimodal Machine Translation"
     },
+    "2308.11957": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CED: Consistent ensemble distillation for audio tagging",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-23"
+    },
     "2308.12770": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1548,12 +2322,40 @@
       "cited_in_docs": false,
       "title": "WavMark: Watermarking for Audio Generation"
     },
+    "2308.14395": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "UMMAFormer: A Universal Multimodal-adaptive Transformer Framework for Temporal Forgery Localization",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-28"
+    },
+    "2308.16678": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Dynamic nsNet2: Efficient Deep Noise Suppression with Early Exiting",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-31"
+    },
     "2308.16692": {
       "title": "SpeechTokenizer: Unified Speech Tokenizer for Speech Large Language Models",
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-08-31"
+    },
+    "2309.00169": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "RepCodec: A Speech Representation Codec for Speech Tokenization",
+      "verified_date": "2026-12-25",
+      "published": "2023-08-31"
     },
     "2309.02612": {
       "sources": [
@@ -1562,6 +2364,15 @@
       ],
       "cited_in_docs": true,
       "title": "Music Source Separation with Band-Split RoPE Transformer"
+    },
+    "2309.03036": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "An Efficient Temporary Deepfake Location Approach Based Embeddings for Partially Spoofed Audio Detection",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-06"
     },
     "2309.03199": {
       "sources": [
@@ -1595,6 +2406,15 @@
       "cited_in_docs": true,
       "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention"
     },
+    "2309.07405": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FunCodec: A Fundamental, Reproducible and Integrable Open-source Toolkit for Neural Speech Codec",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-14"
+    },
     "2309.07413": {
       "sources": [
         "v2.1.0_docs",
@@ -1611,6 +2431,33 @@
       "cited_in_docs": true,
       "title": "Libriheavy: a 50,000 hours ASR corpus with punctuation casing and context"
     },
+    "2309.08153": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Fine-tune the pretrained ATST model for sound event detection",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-15"
+    },
+    "2309.08279": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Improving Short Utterance Anti-Spoofing with AASIST2",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-15"
+    },
+    "2309.08730": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MusiLingo: Bridging Music and Text with Pre-trained Language Models for Music Captioning and Query Response",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-15"
+    },
     "2309.09493": {
       "sources": [
         "v2.1.0_docs",
@@ -1625,6 +2472,15 @@
       ],
       "cited_in_docs": false,
       "title": "Dynamic-SUPERB: Towards A Dynamic, Collaborative, and Comprehensive Instruction-Tuning Benchmark for Speech"
+    },
+    "2309.10674": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "USED: Universal Speaker Extraction and Diarization",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-19"
     },
     "2309.11500": {
       "sources": [
@@ -1641,6 +2497,15 @@
       "cited_in_docs": true,
       "title": "FluentEditor: Text-based Speech Editing by Considering Acoustic and Prosody Consistency"
     },
+    "2309.12553": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ICASSP 2023 Acoustic Echo Cancellation Challenge",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-22"
+    },
     "2309.13426": {
       "sources": [
         "v2.1.0_docs",
@@ -1649,6 +2514,24 @@
       "cited_in_docs": true,
       "title": "A Chat About Boring Problems: Studying GPT-based text normalization"
     },
+    "2309.14405": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Joint Audio and Speech Understanding",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-25"
+    },
+    "2309.14509": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DeepSpeed Ulysses: System Optimizations for Enabling Training of Extreme Long Sequence Transformer Models",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-25"
+    },
     "2309.15505": {
       "sources": [
         "v2.1.0_docs",
@@ -1656,6 +2539,33 @@
       ],
       "cited_in_docs": true,
       "title": "Finite Scalar Quantization: VQ-VAE Made Simple"
+    },
+    "2310.00014": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Fewer-token Neural Speech Codec with Time-invariant Codes",
+      "verified_date": "2026-12-25",
+      "published": "2023-09-15"
+    },
+    "2310.01809": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Mel-Band RoFormer for Music Source Separation",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-03"
+    },
+    "2310.01889": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Ring Attention with Blockwise Transformers for Near-Infinite Context",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-03"
     },
     "2310.02943": {
       "sources": [
@@ -1687,6 +2597,33 @@
       "cited_in_docs": false,
       "title": "CompA: Addressing the Gap in Compositional Reasoning in Audio-Language Models"
     },
+    "2310.09424": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SALM: Speech-augmented Language Model with In-context Learning for Speech Recognition and Translation",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-13"
+    },
+    "2310.11230": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Zipformer: A faster and better encoder for automatic speech recognition",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-17"
+    },
+    "2310.13025": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Powerset multi-class cross entropy loss for neural speaker diarization",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-19"
+    },
     "2310.13289": {
       "sources": [
         "v2.1.0_docs",
@@ -1694,6 +2631,15 @@
       ],
       "cited_in_docs": true,
       "title": "SALMONN: Towards Generic Hearing Abilities for Large Language Models"
+    },
+    "2310.19644": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scenario-Aware Audio-Visual TF-GridNet for Target Speech Extraction",
+      "verified_date": "2026-12-25",
+      "published": "2023-10-30"
     },
     "2311.00320": {
       "sources": [
@@ -1711,6 +2657,15 @@
       "cited_in_docs": true,
       "title": "Adapting Frechet Audio Distance for Generative Music Evaluation"
     },
+    "2311.07919": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Qwen-Audio: Advancing Universal Audio Understanding via Unified Large-Scale Audio-Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2023-11-14"
+    },
     "2311.08355": {
       "sources": [
         "v2.1.0_reference_titles",
@@ -1719,6 +2674,15 @@
       "cited_in_docs": false,
       "title": "Mustango: Toward Controllable Text-to-Music Generation"
     },
+    "2311.09117": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "R-Spin: Efficient Speaker and Noise-invariant Representation Learning with Acoustic Pieces",
+      "verified_date": "2026-12-25",
+      "published": "2023-11-15"
+    },
     "2311.10057": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1726,11 +2690,41 @@
       "cited_in_docs": false,
       "title": "The Song Describer Dataset: a Corpus of Audio Captions for Music-and-Language Evaluation"
     },
+    "2311.11545": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "APNet2: High-quality and High-efficiency Neural Vocoder with Direct Prediction of Amplitude and Phase Spectra",
+      "verified_date": "2026-12-25",
+      "published": "2023-11-20"
+    },
+    "2311.15308": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AV-Deepfake1M: A Large-Scale LLM-Driven Audio-Visual Deepfake Dataset",
+      "verified_date": "2026-12-25",
+      "published": "2023-11-26"
+    },
     "2311.18259": {
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "Ego-Exo4D: Understanding Skilled Human Activity from First- and Third-Person Perspectives",
+      "published": "2023-11-30",
+      "verified_date": "2026-12-25"
+    },
+    "2312.00752": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+      "verified_date": "2026-12-25",
+      "published": "2023-12-01"
     },
     "2312.01479": {
       "sources": [
@@ -1763,6 +2757,15 @@
       "cited_in_docs": true,
       "title": "Seamless: Multilingual Expressive and Streaming Speech Translation"
     },
+    "2312.06742": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Honeybee: Locality-enhanced Projector for Multimodal LLM",
+      "verified_date": "2026-12-25",
+      "published": "2023-12-11"
+    },
     "2312.07104": {
       "sources": [
         "v2.1.0_docs",
@@ -1792,7 +2795,8 @@
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-12-19"
     },
     "2312.15185": {
       "sources": [
@@ -1822,7 +2826,8 @@
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2023-12-27"
     },
     "2401.03497": {
       "sources": [
@@ -1853,6 +2858,24 @@
       "cited_in_docs": false,
       "title": "MLAAD: The Multi-Language Audio Anti-Spoofing Dataset"
     },
+    "2401.10774": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads",
+      "verified_date": "2026-12-25",
+      "published": "2024-01-19"
+    },
+    "2401.13276": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SCNet: Sparse Compression Network for Music Source Separation",
+      "verified_date": "2026-12-25",
+      "published": "2024-01-24"
+    },
     "2401.16423": {
       "sources": [
         "v2.1.0_docs",
@@ -1875,6 +2898,15 @@
       ],
       "cited_in_docs": true,
       "title": "Proactive Detection of Voice Cloning with Localized Watermarking"
+    },
+    "2401.17690": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "EnCLAP: Combining Neural Audio Codec and Audio-Text Joint Embedding for Automated Audio Captioning",
+      "verified_date": "2026-12-25",
+      "published": "2024-01-31"
     },
     "2402.01306": {
       "sources": [
@@ -1963,6 +2995,15 @@
       "cited_in_docs": true,
       "title": "An Embarrassingly Simple Approach for LLM with Strong ASR Capacity"
     },
+    "2402.10533": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "APCodec: A Neural Audio Codec with Parallel Amplitude and Phase Spectrum Encoding and Decoding",
+      "verified_date": "2026-12-25",
+      "published": "2024-02-16"
+    },
     "2402.12226": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -1991,6 +3032,15 @@
       ],
       "cited_in_docs": true,
       "title": "Codec-SUPERB: An In-Depth Analysis of Sound Codec Models"
+    },
+    "2402.14740": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs",
+      "verified_date": "2026-12-25",
+      "published": "2024-02-22"
     },
     "2402.16153": {
       "sources": [
@@ -2045,6 +3095,15 @@
       "cited_in_docs": true,
       "title": "Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context"
     },
+    "2403.07691": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ORPO: Monolithic Preference Optimization without Reference Model",
+      "verified_date": "2026-12-25",
+      "published": "2024-03-12"
+    },
     "2403.10380": {
       "sources": [
         "v2.1.0_docs",
@@ -2067,6 +3126,15 @@
       ],
       "cited_in_docs": true,
       "title": "VoiceCraft: Zero-Shot Speech Editing and Text-to-Speech in the Wild"
+    },
+    "2403.19887": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Jamba: A Hybrid Transformer-Mamba Language Model",
+      "verified_date": "2026-12-25",
+      "published": "2024-03-28"
     },
     "2404.00456": {
       "sources": [
@@ -2130,6 +3198,42 @@
       "cited_in_docs": true,
       "title": "Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance"
     },
+    "2404.16014": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Improving Dictionary Learning with Gated Sparse Autoencoders",
+      "verified_date": "2026-12-25",
+      "published": "2024-04-24"
+    },
+    "2404.17113": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MER 2024: Semi-Supervised Learning, Noise Robustness, and Open-Vocabulary Multimodal Emotion Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2024-04-26"
+    },
+    "2404.17806": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "T-CLAP: Temporal-Enhanced Contrastive Language-Audio Pretraining",
+      "verified_date": "2026-12-25",
+      "published": "2024-04-27"
+    },
+    "2405.00233": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SemantiCodec: An Ultra Low Bitrate Semantic Audio Codec for General Sound",
+      "verified_date": "2026-12-25",
+      "published": "2024-04-30"
+    },
     "2405.04880": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2144,6 +3248,15 @@
       ],
       "cited_in_docs": true,
       "title": "SpeechGuard: Exploring the Adversarial Robustness of Multimodal Large Language Models"
+    },
+    "2405.08576": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Hearing Touch: Audio-Visual Pretraining for Contact-Rich Manipulation",
+      "verified_date": "2026-12-25",
+      "published": "2024-05-14"
     },
     "2405.09818": {
       "sources": [
@@ -2185,6 +3298,15 @@
       "cited_in_docs": true,
       "title": "Voice Jailbreak Attacks Against GPT-4o"
     },
+    "2405.21060": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality",
+      "verified_date": "2026-12-25",
+      "published": "2024-05-31"
+    },
     "2405.21075": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2215,6 +3337,15 @@
       "cited_in_docs": true,
       "title": "animal2vec and MeerKAT: A self-supervised transformer for rare-event raw audio input and a large-scale reference dataset for bioacoustics"
     },
+    "2406.02178": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Audio Mamba: Selective State Spaces for Self-Supervised Audio Representations",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-04"
+    },
     "2406.02430": {
       "sources": [
         "v2.1.0_docs",
@@ -2230,12 +3361,30 @@
       "cited_in_docs": false,
       "title": "StreamSpeech: Simultaneous Speech-to-Speech Translation with Multi-task Learning"
     },
+    "2406.03344": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Audio Mamba: Bidirectional State Space Model for Audio Representation Learning",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-05"
+    },
     "2406.03822": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "SilentCipher: Deep Audio Watermarking"
+    },
+    "2406.04093": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scaling and evaluating sparse autoencoders",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-06"
     },
     "2406.04904": {
       "sources": [
@@ -2319,6 +3468,15 @@
       "cited_in_docs": true,
       "title": "Description and Discussion on DCASE 2024 Challenge Task 2: First-Shot Unsupervised Anomalous Sound Detection for Machine Condition Monitoring"
     },
+    "2406.07422": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Single-Codec: Single-Codebook Speech Codec towards High-Performance Speech Generation",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-11"
+    },
     "2406.07507": {
       "sources": [
         "v2.1.0_docs",
@@ -2326,6 +3484,15 @@
       ],
       "cited_in_docs": true,
       "title": "Flow map matching with stochastic interpolants: A mathematical framework for consistency models"
+    },
+    "2406.07522": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Samba: Simple Hybrid State Space Models for Efficient Unlimited Context Language Modeling",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-11"
     },
     "2406.07524": {
       "sources": [
@@ -2371,12 +3538,22 @@
       "cited_in_docs": false,
       "title": "Codecfake: An Initial Dataset for Detecting LLM-based Deepfake Audio"
     },
+    "2406.08196": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FreeV: Free Lunch For Vocoders Through Pseudo Inversed Mel Filter",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-12"
+    },
     "2406.08402": {
       "title": "Understanding Sounds, Missing the Questions: The Challenge of Object Hallucination in Large Audio-Language Models",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-06-12"
     },
     "2406.08801": {
       "sources": [
@@ -2392,6 +3569,24 @@
       ],
       "cited_in_docs": true,
       "title": "ToneUnit: A Speech Discretization Approach for Tonal Language Speech Synthesis"
+    },
+    "2406.10052": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Simul-Whisper: Attention-Guided Streaming Whisper with Truncation Detection",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-14"
+    },
+    "2406.10082": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Whisper-Flamingo: Integrating Visual Features into Whisper for Audio-Visual Speech Recognition and Translation",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-14"
     },
     "2406.11161": {
       "sources": [
@@ -2415,6 +3610,15 @@
       ],
       "cited_in_docs": false,
       "title": "GigaSpeech 2: An Evolving, Large-Scale and Multi-domain ASR Corpus for Low-Resource Languages with Automated Crawling, Transcription and Refinement"
+    },
+    "2406.11768": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "GAMA: A Large Audio-Language Model with Advanced Audio Understanding and Complex Reasoning Abilities",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-17"
     },
     "2406.12045": {
       "sources": [
@@ -2468,6 +3672,24 @@
       "cited_in_docs": true,
       "title": "Towards Open Respiratory Acoustic Foundation Models: Pretraining and Benchmarking"
     },
+    "2406.16858": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "EAGLE-2: Faster Inference of Language Models with Dynamic Draft Trees",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-24"
+    },
+    "2406.17932": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SonicSense: Object Perception from In-Hand Acoustic Vibration",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-25"
+    },
     "2406.18009": {
       "sources": [
         "v2.1.0_docs",
@@ -2476,12 +3698,30 @@
       "cited_in_docs": true,
       "title": "E2 TTS: Embarrassingly Easy Fully Non-Autoregressive Zero-Shot TTS"
     },
+    "2406.18871": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DeSTA: Enhancing Speech Language Models through Descriptive Speech-Text Alignment",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-27"
+    },
     "2406.19464": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "ManiWAV: Learning Robot Manipulation from In-the-Wild Audio-Visual Data"
+    },
+    "2407.00837": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Towards Robust Speech Representation Learning for Thousands of Languages",
+      "verified_date": "2026-12-25",
+      "published": "2024-06-30"
     },
     "2407.02243": {
       "sources": [
@@ -2520,7 +3760,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-07-04"
     },
     "2407.04675": {
       "sources": [
@@ -2551,7 +3792,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-07-09"
     },
     "2407.08136": {
       "sources": [
@@ -2568,6 +3810,15 @@
       "cited_in_docs": true,
       "title": "Autoregressive Speech Synthesis without Vector Quantization"
     },
+    "2407.08608": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-11"
+    },
     "2407.10759": {
       "sources": [
         "v2.1.0_docs",
@@ -2576,12 +3827,30 @@
       "cited_in_docs": true,
       "title": "Qwen2-Audio Technical Report"
     },
+    "2407.11510": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VoxBlink2: A 100K+ Speaker Recognition Corpus and the Open-Set Speaker-Identification Benchmark",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-16"
+    },
     "2407.12707": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "TTSDS -- Text-to-Speech Distribution Score"
+    },
+    "2407.12997": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Multi-Iteration Multi-Stage Fine-Tuning of Transformers for Sound Event Detection with Heterogeneous Datasets",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-17"
     },
     "2407.14358": {
       "sources": [
@@ -2591,12 +3860,39 @@
       "cited_in_docs": true,
       "title": "Stable Audio Open"
     },
+    "2407.14435": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Jumping Ahead: Improving Reconstruction Fidelity with JumpReLU Sparse Autoencoders",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-19"
+    },
     "2407.16447": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "The CHiME-8 DASR Challenge for Generalizable and Array Agnostic Distant Automatic Speech Recognition and Diarization"
+    },
+    "2407.16554": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Coarse-to-Fine Proposal Refinement Framework for Audio Temporal Forgery Detection and Localization",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-23"
+    },
+    "2407.18223": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Reshape Dimensions Network for Speaker Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2024-07-25"
     },
     "2407.21611": {
       "sources": [
@@ -2612,6 +3908,15 @@
       ],
       "cited_in_docs": false,
       "title": "MuChoMusic: Evaluating Music Understanding in Multimodal Audio-Language Models"
+    },
+    "2408.01800": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MiniCPM-V: A GPT-4V Level MLLM on Your Phone",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-03"
     },
     "2408.02622": {
       "sources": [
@@ -2637,6 +3942,33 @@
       "cited_in_docs": true,
       "title": "FLEURS-R: A Restored Multilingual Speech Corpus for Generation Tasks"
     },
+    "2408.07547": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "PeriodWave: Multi-Period Flow Matching for High-Fidelity Waveform Generation",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-14"
+    },
+    "2408.07919": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Advancing Multi-grained Alignment for Contrastive Language-Audio Pre-training",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-15"
+    },
+    "2408.08019": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Accelerating High-Fidelity Waveform Generation via Adversarial Flow Matching Optimization",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-15"
+    },
     "2408.08739": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2658,6 +3990,15 @@
       "cited_in_docs": false,
       "title": "BUT Systems and Analyses for the ASVspoof 5 Challenge"
     },
+    "2408.11743": {
+      "sources": [
+        "wave4_audit_b_backfill_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-21"
+    },
     "2408.13106": {
       "sources": [
         "v2.1.0_docs",
@@ -2665,6 +4006,24 @@
       ],
       "cited_in_docs": true,
       "title": "NEST: Self-supervised Fast Conformer as All-purpose Seasoning to Speech Processing Tasks"
+    },
+    "2408.13608": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpeechCraft: A Fine-grained Expressive Speech Dataset with Natural Language Description",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-24"
+    },
+    "2408.16532": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WavTokenizer: an Efficient Acoustic Discrete Codec Tokenizer for Audio Language Modeling",
+      "verified_date": "2026-12-25",
+      "published": "2024-08-29"
     },
     "2408.16589": {
       "sources": [
@@ -2711,6 +4070,15 @@
       ],
       "cited_in_docs": false,
       "title": "The USTC-NERCSLIP Systems for the CHiME-8 NOTSOFAR-1 Challenge"
+    },
+    "2409.03283": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FireRedTTS: A Foundation Text-To-Speech Framework for Industry-Level Generative Speech Applications",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-05"
     },
     "2409.05377": {
       "sources": [
@@ -2767,6 +4135,15 @@
       ],
       "cited_in_docs": true,
       "title": "Learnings from curating a trustworthy, well-annotated, and useful dataset of disordered English speech"
+    },
+    "2409.09213": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ReCLAP: Improving Zero Shot Audio Classification by Describing Sounds",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-13"
     },
     "2409.09305": {
       "sources": [
@@ -2837,6 +4214,15 @@
       "cited_in_docs": true,
       "title": "Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution"
     },
+    "2409.12319": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Large Language Models are Strong Audio-Visual Speech Recognition Learners",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-18"
+    },
     "2409.12466": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2874,6 +4260,15 @@
       "cited_in_docs": true,
       "title": "Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents"
     },
+    "2409.15799": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WeSep: A Scalable and Flexible Toolkit Towards Generalizable Target Speaker Extraction",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-24"
+    },
     "2409.17285": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -2881,11 +4276,23 @@
       "cited_in_docs": false,
       "title": "SpoofCeleb: Speech Deepfake Detection and SASV In The Wild"
     },
+    "2409.18042": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "EMOVA: Empowering Language Models to See, Hear and Speak with Vivid Emotions",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-26"
+    },
     "2409.18584": {
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "ChildMandarin: A Comprehensive Mandarin Speech Dataset for Young Children Aged 3-5",
+      "published": "2024-09-27",
+      "verified_date": "2026-12-25"
     },
     "2409.19510": {
       "sources": [
@@ -2900,6 +4307,15 @@
       ],
       "cited_in_docs": false,
       "title": "IDEAW: Robust Neural Audio Watermarking with Invertible Dual-Embedding"
+    },
+    "2409.20007": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DeSTA2: Developing Instruction-Following Speech Language Model Without Speech Instruction-Tuning Data",
+      "verified_date": "2026-12-25",
+      "published": "2024-09-30"
     },
     "2410.00037": {
       "sources": [
@@ -2963,6 +4379,15 @@
       ],
       "cited_in_docs": true,
       "title": "Restructuring Vector Quantization with the Rotation Trick"
+    },
+    "2410.06670": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LS-EEND: Long-Form Streaming End-to-End Neural Diarization with Online Attractor Extraction",
+      "verified_date": "2026-12-25",
+      "published": "2024-10-09"
     },
     "2410.06675": {
       "sources": [
@@ -3052,7 +4477,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-10-16"
     },
     "2410.13267": {
       "sources": [
@@ -3066,14 +4492,36 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "Align-ULCNet: Towards Low-Complexity and Robust Acoustic Echo and Noise Reduction",
+      "published": "2024-10-17",
+      "verified_date": "2026-12-25"
     },
     "2410.13720": {
       "title": "Movie Gen: A Cast of Media Foundation Models",
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-10-17"
+    },
+    "2410.14411": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SNAC: Multi-Scale Neural Audio Codec",
+      "verified_date": "2026-12-25",
+      "published": "2024-10-18"
+    },
+    "2410.15316": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Ichigo: Mixed-Modal Early-Fusion Realtime Voice Assistant",
+      "verified_date": "2026-12-25",
+      "published": "2024-10-20"
     },
     "2410.15608": {
       "sources": [
@@ -3082,6 +4530,15 @@
       ],
       "cited_in_docs": true,
       "title": "Moonshine: Speech Recognition for Live Transcription and Voice Commands"
+    },
+    "2410.15764": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LSCodec: Low-Bitrate and Speaker-Decoupled Discrete Speech Codec",
+      "verified_date": "2026-12-25",
+      "published": "2024-10-21"
     },
     "2410.16048": {
       "sources": [
@@ -3111,7 +4568,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-10-23"
     },
     "2410.19168": {
       "sources": [
@@ -3135,6 +4593,15 @@
       ],
       "cited_in_docs": false,
       "title": "$π_0$: A Vision-Language-Action Flow Model for General Robot Control"
+    },
+    "2410.24177": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DC-Spin: A Speaker-invariant Speech Tokenizer for Spoken Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2024-10-31"
     },
     "2411.00774": {
       "sources": [
@@ -3205,6 +4672,15 @@
       "cited_in_docs": true,
       "title": "Who Can Withstand Chat-Audio Attacks? An Evaluation Benchmark for Large Audio-Language Models"
     },
+    "2411.15100": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2024-11-22"
+    },
     "2411.16331": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -3219,6 +4695,15 @@
       ],
       "cited_in_docs": true,
       "title": "SALMONN-omni: A Codec-free LLM for Full-duplex Speech Understanding and Generation"
+    },
+    "2411.18803": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TS3-Codec: Transformer-Based Simple Streaming Single Codec",
+      "verified_date": "2026-12-25",
+      "published": "2024-11-27"
     },
     "2411.18953": {
       "sources": [
@@ -3236,12 +4721,30 @@
       "cited_in_docs": true,
       "title": "Ditto: Motion-Space Diffusion for Controllable Realtime Talking Head Synthesis"
     },
+    "2411.19842": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scaling Transformers for Low-Bitrate High-Quality Speech Coding",
+      "verified_date": "2026-12-25",
+      "published": "2024-11-29"
+    },
     "2412.00733": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Hallo3: Highly Dynamic and Realistic Portrait Image Animation with Video Diffusion Transformer"
+    },
+    "2412.01053": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FreeCodec: A disentangled neural speech codec with fewer tokens",
+      "verified_date": "2026-12-25",
+      "published": "2024-12-02"
     },
     "2412.01218": {
       "sources": [
@@ -3288,6 +4791,15 @@
       "cited_in_docs": false,
       "title": "MEMO: Memory-Guided Diffusion for Expressive Talking Video Generation"
     },
+    "2412.06410": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "BatchTopK Sparse Autoencoders",
+      "verified_date": "2026-12-25",
+      "published": "2024-12-09"
+    },
     "2412.06464": {
       "sources": [
         "v2.1.0_docs",
@@ -3320,6 +4832,15 @@
       "cited_in_docs": true,
       "title": "MMAudio: Taming Multimodal Joint Training for High-Quality Video-to-Audio Synthesis"
     },
+    "2412.15649": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SLAM-Omni: Timbre-Controllable Voice Interaction System with Single-Stage Training",
+      "verified_date": "2026-12-25",
+      "published": "2024-12-20"
+    },
     "2412.16500": {
       "sources": [
         "v2.1.0_docs",
@@ -3333,7 +4854,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2024-12-23"
     },
     "2412.17829": {
       "sources": [
@@ -3341,6 +4863,15 @@
       ],
       "cited_in_docs": false,
       "title": "Decoding individual words from non-invasive brain recordings across 723 participants"
+    },
+    "2412.18603": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Long-Form Speech Generation with Spoken Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2024-12-24"
     },
     "2412.21037": {
       "sources": [
@@ -3366,6 +4897,15 @@
       "cited_in_docs": true,
       "title": "VITA-1.5: Towards GPT-4o Level Real-Time Vision and Speech Interaction"
     },
+    "2501.03262": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "REINFORCE++: Stabilizing Critic-Free Policy Optimization with Global Advantage Normalization",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-04"
+    },
     "2501.04561": {
       "sources": [
         "v2.1.0_docs",
@@ -3380,6 +4920,15 @@
       ],
       "cited_in_docs": false,
       "title": "VoxEval: Benchmarking the Knowledge Understanding Capabilities of End-to-End Spoken Language Models"
+    },
+    "2501.05183": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ZipEnhancer: Dual-Path Down-Up Sampling-based Zipformer for Monaural Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-09"
     },
     "2501.05510": {
       "sources": [
@@ -3419,6 +4968,24 @@
       "cited_in_docs": false,
       "title": "EMO2: End-Effector Guided Audio-Driven Avatar Video Generation"
     },
+    "2501.10811": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MusicEval: A Generative Music Dataset with Expert Ratings for Automatic Text-to-Music Evaluation",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-18"
+    },
+    "2501.13017": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Retrieval-Augmented Neural Field for HRTF Upsampling and Personalization",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-22"
+    },
     "2501.13956": {
       "sources": [
         "v2.1.0_docs",
@@ -3435,6 +5002,24 @@
       "cited_in_docs": true,
       "title": "FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration"
     },
+    "2501.15368": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Baichuan-Omni-1.5 Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-26"
+    },
+    "2501.15417": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AnyEnhance: A Unified Generative Model with Prompt-Guidance and Self-Critic for Voice Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-26"
+    },
     "2501.15442": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -3450,6 +5035,15 @@
       "cited_in_docs": true,
       "title": "Emilia: A Large-Scale, Extensive, Multilingual, and Diverse Dataset for Speech Generation"
     },
+    "2501.18224": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Ambisonics Binaural Rendering via Masked Magnitude Least Squares",
+      "verified_date": "2026-12-25",
+      "published": "2025-01-30"
+    },
     "2502.00735": {
       "sources": [
         "v2.1.0_docs",
@@ -3464,6 +5058,15 @@
       ],
       "cited_in_docs": false,
       "title": "OmniHuman-1: Rethinking the Scaling-Up of One-Stage Conditioned Human Animation Models"
+    },
+    "2502.01547": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "mWhisper-Flamingo for Multilingual Audio-Visual Noise-Robust Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-03"
     },
     "2502.02950": {
       "sources": [
@@ -3509,6 +5112,15 @@
       ],
       "cited_in_docs": false,
       "title": "WorldSense: Evaluating Real-world Omnimodal Understanding for Multimodal LLMs"
+    },
+    "2502.04328": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Ola: Pushing the Frontiers of Omni-Modal Language Model",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-06"
     },
     "2502.04465": {
       "sources": [
@@ -3557,6 +5169,15 @@
       ],
       "cited_in_docs": true,
       "title": "CLaMP 3: Universal Music Information Retrieval Across Unaligned Modalities and Unseen Languages"
+    },
+    "2502.10373": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "OWLS: Scaling Laws for Multilingual Speech Recognition and Translation Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-14"
     },
     "2502.11123": {
       "sources": [
@@ -3611,6 +5232,24 @@
       "cited_in_docs": true,
       "title": "Mind the Gap! Static and Interactive Evaluations of Large Audio Models"
     },
+    "2502.16584": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Audio-FLAN: An Instruction-Following Dataset for Unified Audio Understanding and Generation of Speech, Music, and Sound",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-23"
+    },
+    "2502.17239": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Baichuan-Audio: A Unified Framework for End-to-End Speech Interaction",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-24"
+    },
     "2502.17480": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -3624,6 +5263,15 @@
       ],
       "cited_in_docs": false,
       "title": "URO-Bench: Towards Comprehensive Evaluation for End-to-End Spoken Dialogue Models"
+    },
+    "2502.18186": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Steering Language Model to Stable Speech Emotion Recognition via Contextual Perception and Chain of Thought",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-25"
     },
     "2502.18913": {
       "sources": [
@@ -3639,6 +5287,15 @@
       ],
       "cited_in_docs": true,
       "title": "MegaTTS 3: Sparse Alignment Enhanced Latent Diffusion Transformer for Zero-Shot Speech Synthesis"
+    },
+    "2502.20067": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "UniCodec: Unified Audio Codec with Single Domain-Adaptive Codebook",
+      "verified_date": "2026-12-25",
+      "published": "2025-02-27"
     },
     "2503.00307": {
       "sources": [
@@ -3664,6 +5321,15 @@
       "cited_in_docs": true,
       "title": "Talking Turns: Benchmarking Audio Foundation Models on Turn-Taking Dynamics"
     },
+    "2503.01183": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DiffRhythm: Blazingly Fast and Embarrassingly Simple End-to-End Full-Length Song Generation with Latent Diffusion",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-03"
+    },
     "2503.01485": {
       "sources": [
         "v2.1.0_docs",
@@ -3687,6 +5353,15 @@
       ],
       "cited_in_docs": true,
       "title": "Phi-4-Mini Technical Report: Compact yet Powerful Multimodal Language Models via Mixture-of-LoRAs"
+    },
+    "2503.01840": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-03"
     },
     "2503.02318": {
       "sources": [
@@ -3742,6 +5417,24 @@
       "cited_in_docs": true,
       "title": "R1-Omni: Explainable Omni-Multimodal Emotion Recognition with Reinforcement Learning"
     },
+    "2503.05931": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Training and Inference Efficiency of Encoder-Decoder Speech Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-07"
+    },
+    "2503.06273": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Zero-AVSR: Zero-Shot Audio-Visual Speech Recognition with LLMs by Learning Language-Agnostic Speech Representations",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-08"
+    },
     "2503.08638": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -3765,7 +5458,8 @@
         "docs_benchmark_sources"
       ],
       "cited_in_docs": true,
-      "verified_date": "2026-12-29"
+      "verified_date": "2026-12-25",
+      "published": "2025-03-13"
     },
     "2503.11197": {
       "sources": [
@@ -3774,6 +5468,15 @@
       ],
       "cited_in_docs": true,
       "title": "Reinforcement Learning Outperforms Supervised Fine-Tuning: A Case Study on Audio Question Answering"
+    },
+    "2503.11315": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MMS-LLaMA: Efficient LLM-based Audio-Visual Speech Recognition with Minimal Multimodal Speech Tokens",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-14"
     },
     "2503.14476": {
       "sources": [
@@ -3804,7 +5507,19 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "SeniorTalk: A Chinese Conversation Dataset with Rich Annotations for Super-Aged Seniors",
+      "published": "2025-03-20",
+      "verified_date": "2026-12-25"
+    },
+    "2503.16689": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WaveFM: A High-Fidelity and Efficient Vocoder Based on Flow Matching",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-20"
     },
     "2503.17032": {
       "sources": [
@@ -3813,6 +5528,15 @@
       ],
       "cited_in_docs": true,
       "title": "TaoAvatar: Real-Time Lifelike Full-Body Talking Avatars for Augmented Reality via 3D Gaussian Splatting"
+    },
+    "2503.19786": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Gemma 3 Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-25"
     },
     "2503.20212": {
       "sources": [
@@ -3828,6 +5552,15 @@
       ],
       "cited_in_docs": true,
       "title": "Qwen2.5-Omni Technical Report"
+    },
+    "2503.20499": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FireRedTTS-1S: An Upgraded Streamable Foundation Text-to-Speech System",
+      "verified_date": "2026-12-25",
+      "published": "2025-03-26"
     },
     "2503.20783": {
       "sources": [
@@ -3860,6 +5593,24 @@
       "cited_in_docs": false,
       "title": "FantasyTalking: Realistic Talking Portrait Generation via Coherent Motion Synthesis"
     },
+    "2504.05118": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VAPO: Efficient and Reliable Reinforcement Learning for Advanced Reasoning Tasks",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-07"
+    },
+    "2504.06561": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "A Streamable Neural Audio Codec with Residual Scalar-Vector Quantization for Real-Time Communication",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-09"
+    },
     "2504.08528": {
       "sources": [
         "v2.1.0_docs",
@@ -3876,12 +5627,30 @@
       "cited_in_docs": true,
       "title": "Spatial Audio Processing with Large Language Model on Wearable Devices"
     },
+    "2504.09081": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SIFT-50M: A Large-Scale Multilingual Dataset for Speech Instruction Fine-Tuning",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-12"
+    },
     "2504.09839": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "SafeSpeech: Robust and Universal Voice Protection Against Malicious Speech Synthesis"
+    },
+    "2504.10344": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ALMTokenizer: A Low-bitrate and Semantic-rich Audio Codec Tokenizer for Audio Language Modeling",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-14"
     },
     "2504.12880": {
       "sources": [
@@ -3897,6 +5666,15 @@
       ],
       "cited_in_docs": false,
       "title": "OmniAudio: Generating Spatial Audio from 360-Degree Video"
+    },
+    "2504.15509": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SimulS2S-LLM: Unlocking Simultaneous Inference of Speech LLMs for Speech-to-Speech Translation",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-22"
     },
     "2504.15900": {
       "sources": [
@@ -3920,6 +5698,24 @@
       ],
       "cited_in_docs": true,
       "title": "Kimi-Audio Technical Report"
+    },
+    "2504.19423": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MER 2025: When Affective Computing Meets Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-28"
+    },
+    "2504.20581": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ClonEval: An Open Voice Cloning Benchmark",
+      "verified_date": "2026-12-25",
+      "published": "2025-04-29"
     },
     "2505.01880": {
       "sources": [
@@ -3949,6 +5745,15 @@
       ],
       "cited_in_docs": false,
       "title": "BLAB: Brutally Long Audio Bench"
+    },
+    "2505.03739": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VITA-Audio: Fast Interleaved Cross-Modal Token Generation for Efficient Large Speech-Language Model",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-06"
     },
     "2505.04113": {
       "sources": [
@@ -4036,6 +5841,15 @@
       "cited_in_docs": true,
       "title": "WavReward: Spoken Dialogue Models With Generalist Reward Evaluators"
     },
+    "2505.10793": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SongEval: A Benchmark Dataset for Song Aesthetics Evaluation",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-16"
+    },
     "2505.12969": {
       "sources": [
         "v2.1.0_docs",
@@ -4107,12 +5921,30 @@
       "cited_in_docs": true,
       "title": "S2SBench: A Benchmark for Quantifying Intelligence Degradation in Speech-to-Speech Large Language Models"
     },
+    "2505.15000": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Towards Spoken Mathematical Reasoning: Benchmarking Speech-based Models over Multi-faceted Math Problems",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-21"
+    },
     "2505.15406": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Audio Jailbreak: An Open Comprehensive Benchmark for Jailbreaking Large Audio-Language Models"
+    },
+    "2505.15670": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SALM-Duplex: Efficient and Direct Duplex Modeling for Speech-to-Speech Language Model",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-21"
     },
     "2505.16211": {
       "sources": [
@@ -4168,6 +6000,15 @@
       "cited_in_docs": false,
       "title": "DualTalk: Dual-Speaker Interaction for 3D Talking Head Conversations"
     },
+    "2505.18533": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TS-URGENet: A Three-stage Universal Robust and Generalizable Speech Enhancement Network",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-24"
+    },
     "2505.18825": {
       "sources": [
         "v2.1.0_docs",
@@ -4199,12 +6040,30 @@
       "cited_in_docs": false,
       "title": "FlowSE: Efficient and High-Quality Speech Enhancement via Flow Matching"
     },
+    "2505.20256": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Omni-R1: Reinforcement Learning for Omnimodal Reasoning via Two-System Collaboration",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-26"
+    },
     "2505.20745": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Foundation Model Hidden Representations for Heart Rate Estimation from Auscultation"
+    },
+    "2505.21198": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Universal Speech Enhancement with Regression and Generative Mamba",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-27"
     },
     "2505.22005": {
       "sources": [
@@ -4233,7 +6092,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2025-05-29"
     },
     "2505.23212": {
       "sources": [
@@ -4241,6 +6101,15 @@
       ],
       "cited_in_docs": false,
       "title": "Interspeech 2025 URGENT Speech Enhancement Challenge"
+    },
+    "2505.24437": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SwitchCodec: A High-Fidelity Nerual Audio Codec With Sparse Quantization",
+      "verified_date": "2026-12-25",
+      "published": "2025-05-30"
     },
     "2506.00045": {
       "sources": [
@@ -4262,6 +6131,15 @@
       ],
       "cited_in_docs": false,
       "title": "OWSM v4: Improving Open Whisper-Style Speech Models via Data Scaling and Cleaning"
+    },
+    "2506.00955": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Leveraging Large Language Models for Sarcastic Speech Annotation in Sarcasm Detection",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-01"
     },
     "2506.01611": {
       "sources": [
@@ -4292,6 +6170,42 @@
       "cited_in_docs": false,
       "title": "SAVVY: Spatial Awareness via Audio-Visual LLMs through Seeing and Hearing"
     },
+    "2506.05796": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Diarization-Aware Multi-Speaker Automatic Speech Recognition via Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-06"
+    },
+    "2506.07491": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpatialLM: Training Large Language Models for Structured Indoor Modeling",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-09"
+    },
+    "2506.07520": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LeVo: High-Quality Song Generation with Multi-Preference Alignment",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-09"
+    },
+    "2506.07634": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SongBloom: Coherent Song Generation via Interleaved Autoregressive Sketching and Diffusion Refinement",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-09"
+    },
     "2506.07982": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -4312,7 +6226,8 @@
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2025-06-11"
     },
     "2506.10097": {
       "sources": [
@@ -4336,6 +6251,24 @@
       ],
       "cited_in_docs": true,
       "title": "UITron-Speech: Towards Automated GUI Agents Based on Speech Instructions"
+    },
+    "2506.12672": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SC-SOT: Conditioning the Decoder on Diarized Speaker Information for End-to-End Overlapped Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-15"
+    },
+    "2506.12935": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SoundMind: RL-Incentivized Logic Reasoning for Audio-Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-15"
     },
     "2506.13053": {
       "sources": [
@@ -4390,6 +6323,24 @@
       ],
       "cited_in_docs": true,
       "title": "InstructTTSEval: Benchmarking Complex Natural-Language Instruction Following in Text-to-Speech Systems"
+    },
+    "2506.17077": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Simultaneous Translation with Offline Speech and LLM Models in CUNI Submission to IWSLT 2025",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-20"
+    },
+    "2506.18843": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "USAD: Universal Speech and Audio Representation via Distillation",
+      "verified_date": "2026-12-25",
+      "published": "2025-06-23"
     },
     "2506.19441": {
       "sources": [
@@ -4488,7 +6439,10 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "ContextASR-Bench: A Massive Contextual Speech Recognition Benchmark",
+      "published": "2025-07-08",
+      "verified_date": "2026-12-25"
     },
     "2507.05911": {
       "sources": [
@@ -4562,6 +6516,15 @@
       "cited_in_docs": true,
       "title": "DMOSpeech 2: Reinforcement Learning for Duration Prediction in Metric-Optimized Speech Synthesis"
     },
+    "2507.16343": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Detect Any Sound: Open-Vocabulary Sound Event Detection with Multi-Modal Queries",
+      "verified_date": "2026-12-25",
+      "published": "2025-07-22"
+    },
     "2507.16632": {
       "sources": [
         "v2.1.0_docs",
@@ -4586,6 +6549,15 @@
       "cited_in_docs": true,
       "title": "Seed LiveInterpret 2.0: End-to-end Simultaneous Speech-to-speech Translation with Your Voice"
     },
+    "2507.17765": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ASR-Synchronized Speaker-Role Diarization",
+      "verified_date": "2026-12-25",
+      "published": "2025-07-14"
+    },
     "2507.18071": {
       "sources": [
         "v2.1.0_docs",
@@ -4593,6 +6565,15 @@
       ],
       "cited_in_docs": true,
       "title": "Group Sequence Policy Optimization"
+    },
+    "2507.18181": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpecASR: Accelerating LLM-based Automatic Speech Recognition via Speculative Decoding",
+      "verified_date": "2026-12-25",
+      "published": "2025-07-24"
     },
     "2507.18446": {
       "sources": [
@@ -4617,6 +6598,15 @@
       "cited_in_docs": true,
       "title": "The Interspeech 2025 Speech Accessibility Project Challenge"
     },
+    "2507.22968": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "C3: A Bilingual Benchmark for Spoken Dialogue Models Exploring Challenges in Complex Conversations",
+      "verified_date": "2026-12-25",
+      "published": "2025-07-30"
+    },
     "2507.23159": {
       "sources": [
         "v2.1.0_docs",
@@ -4624,6 +6614,15 @@
       ],
       "cited_in_docs": true,
       "title": "Full-Duplex-Bench v1.5: Evaluating Overlap Handling for Full-Duplex Speech Models"
+    },
+    "2508.02018": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpeechR: A Benchmark for Speech Reasoning in Large Audio-Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-04"
     },
     "2508.02112": {
       "sources": [
@@ -4646,6 +6645,15 @@
       ],
       "cited_in_docs": true,
       "title": "MiDashengLM: Efficient Audio Understanding with General Audio Captions"
+    },
+    "2508.04096": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Efficient Scaling for LLM-based ASR",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-06"
     },
     "2508.04665": {
       "sources": [
@@ -4692,6 +6700,15 @@
       "cited_in_docs": true,
       "title": "Audio-Thinker: Guiding Audio Language Model When and How to Think via Reinforcement Learning"
     },
+    "2508.09294": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Fake-Mamba: Real-Time Speech Deepfake Detection Using Bidirectional Mamba as Self-Attention's Alternative",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-12"
+    },
     "2508.11255": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -4723,6 +6740,24 @@
       "cited_in_docs": true,
       "title": "InfiniteTalk: Audio-driven Video Generation for Sparse-Frame Video Dubbing"
     },
+    "2508.15827": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Mini-Omni-Reasoner: Token-Level Thinking-in-Speaking in Large Speech Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-18"
+    },
+    "2508.15860": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Robust Residual Finite Scalar Quantization for Neural Compression",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-20"
+    },
     "2508.16332": {
       "sources": [
         "v2.1.0_docs",
@@ -4749,7 +6784,10 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "WildSpoof Challenge Evaluation Plan",
+      "published": "2025-08-23",
+      "verified_date": "2026-12-25"
     },
     "2508.16930": {
       "sources": [
@@ -4789,6 +6827,15 @@
       "cited_in_docs": false,
       "title": "FLASepformer: Efficient Speech Separation with Gated Focused Linear Attention Transformer"
     },
+    "2508.20660": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CodecBench: A Comprehensive Benchmark for Acoustic and Semantic Evaluation",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-28"
+    },
     "2508.20717": {
       "sources": [
         "v2.1.0_docs",
@@ -4796,6 +6843,15 @@
       ],
       "cited_in_docs": true,
       "title": "Unified Acoustic Representations for Screening Neurological and Respiratory Pathologies from Voice"
+    },
+    "2508.21243": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Full-Frequency Temporal Patching and Structured Masking for Enhanced Audio Classification",
+      "verified_date": "2026-12-25",
+      "published": "2025-08-28"
     },
     "2509.00685": {
       "sources": [
@@ -4805,6 +6861,15 @@
       "cited_in_docs": true,
       "title": "MPO: Multidimensional Preference Optimization for Language Model-based Text-to-Speech"
     },
+    "2509.01939": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Group Relative Policy Optimization for Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-02"
+    },
     "2509.02020": {
       "sources": [
         "v2.1.0_docs",
@@ -4813,11 +6878,32 @@
       "cited_in_docs": true,
       "title": "FireRedTTS-2: Towards Long Conversational Speech Generation for Podcast and Chatbot"
     },
+    "2509.02349": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioCodecBench: A Comprehensive Benchmark for Audio Codec Evaluation",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-02"
+    },
+    "2509.02523": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Flavors of Moonshine: Tiny Specialized ASR Models for Edge Devices",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-02"
+    },
     "2509.03959": {
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "WenetSpeech-Yue: A Large-scale Cantonese Speech Corpus with Multi-dimensional Annotation",
+      "published": "2025-09-04",
+      "verified_date": "2026-12-25"
     },
     "2509.04093": {
       "sources": [
@@ -4832,6 +6918,15 @@
       ],
       "cited_in_docs": false,
       "title": "Serialized Output Prompting for Large Language Model-based Multi-Talker Speech Recognition"
+    },
+    "2509.06502": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FireRedChat: A Pluggable, Full-Duplex Voice Interaction System with Cascaded and Semi-Cascaded Implementations",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-08"
     },
     "2509.06926": {
       "sources": [
@@ -4866,12 +6961,39 @@
       "cited_in_docs": true,
       "title": "Finite Scalar Quantization Enables Redundant and Transmission-Robust Neural Audio Compression at Low Bit-rates"
     },
+    "2509.09836": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CoDiCodec: Unifying Continuous and Discrete Compressed Representations of Audio",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-11"
+    },
     "2509.12508": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Fun-ASR Technical Report"
+    },
+    "2509.13670": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "A High-Quality and Low-Complexity Streamable Neural Speech Codec with Knowledge Distillation",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-17"
+    },
+    "2509.13927": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DSpAST: Disentangled Representations for Spatial Audio Reasoning with Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-17"
     },
     "2509.14128": {
       "sources": [
@@ -4889,6 +7011,15 @@
       "cited_in_docs": true,
       "title": "Read to Hear: A Zero-Shot Pronunciation Assessment Using Textual Descriptions and LLMs"
     },
+    "2509.14666": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Spatial Audio Motion Understanding and Reasoning",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-18"
+    },
     "2509.14946": {
       "sources": [
         "v2.1.0_docs",
@@ -4896,6 +7027,15 @@
       ],
       "cited_in_docs": true,
       "title": "SynParaSpeech: Automated Synthesis of Paralinguistic Datasets for Speech Generation and Understanding"
+    },
+    "2509.15476": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Evaluating Multimodal Large Language Models on Spoken Sarcasm Detection",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-18"
     },
     "2509.16117": {
       "sources": [
@@ -4913,12 +7053,39 @@
       "cited_in_docs": true,
       "title": "FocalCodec-Stream: Streaming Low-Bitrate Speech Coding via Causal Distillation"
     },
+    "2509.16589": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Benchmarking Contextual and Paralinguistic Reasoning in Speech-LLMs: A Case Study with In-the-Wild Data",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-20"
+    },
     "2509.16622": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Audio-Conditioned Diffusion LLMs for ASR and Deliberation Processing"
+    },
+    "2509.17091": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SVeritas: Benchmark for Robust Speaker Verification under Diverse Conditions",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-21"
+    },
+    "2509.17404": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SongPrep: A Preprocessing Framework and End-to-end Model for Full-song Structure Parsing and Lyrics Transcription",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-22"
     },
     "2509.17765": {
       "sources": [
@@ -4932,7 +7099,19 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "WenetSpeech-Chuan: A Large-Scale Sichuanese Corpus with Rich Annotation for Dialectal Speech Processing",
+      "published": "2025-09-22",
+      "verified_date": "2026-12-25"
+    },
+    "2509.18606": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlexSED: Towards Open-Vocabulary Sound Event Detection",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-23"
     },
     "2509.18928": {
       "sources": [
@@ -4941,6 +7120,15 @@
       ],
       "cited_in_docs": true,
       "title": "Direct Preference Optimization for Speech Autoregressive Diffusion Models"
+    },
+    "2509.20410": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Phoenix-VAD: Streaming Semantic Endpoint Detection for Full-Duplex Speech Interaction",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-24"
     },
     "2509.23238": {
       "sources": [
@@ -4962,7 +7150,28 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "AISHELL6-whisper: A Chinese Mandarin Audio-visual Whisper Speech Dataset with Speech Recognition Baselines",
+      "published": "2025-09-28",
+      "verified_date": "2026-12-25"
+    },
+    "2509.23938": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Easy Turn: Integrating Acoustic and Linguistic Modalities for Robust Turn-Taking in Full-Duplex Spoken Dialogue Systems",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-28"
+    },
+    "2509.24650": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VoxCPM: Tokenizer-Free TTS for Context-Aware Speech Generation and True-to-Life Voice Cloning",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-29"
     },
     "2509.24793": {
       "sources": [
@@ -4979,6 +7188,15 @@
       ],
       "cited_in_docs": true,
       "title": "MGM-Omni: Scaling Omni LLMs to Personalized Long-Horizon Speech"
+    },
+    "2509.26177": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Benchmarking Diarization Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-09-30"
     },
     "2509.26542": {
       "sources": [
@@ -5009,6 +7227,15 @@
       "cited_in_docs": false,
       "title": "Ovi: Twin Backbone Cross-Modal Fusion for Audio-Video Generation"
     },
+    "2510.03723": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Adapting Diarization-Conditioned Whisper for End-to-End Multi-Talker Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-04"
+    },
     "2510.05542": {
       "sources": [
         "v2.1.0_docs",
@@ -5025,6 +7252,15 @@
       "cited_in_docs": true,
       "title": "Data-efficient Targeted Token-level Preference Optimization for LLM-based Text-to-Speech"
     },
+    "2510.06544": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Benchmarking Fake Voice Detection in the Fake Voice Generation Arms Race",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-08"
+    },
     "2510.06961": {
       "sources": [
         "v2.1.0_docs",
@@ -5040,6 +7276,15 @@
       "cited_in_docs": false,
       "title": "AudioMarathon: A Comprehensive Benchmark for Long-Context Audio Understanding and Efficiency in Audio LLMs"
     },
+    "2510.07592": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SALAD-VAE: Semantic Audio Compression with Language-Audio Distillation",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-08"
+    },
     "2510.07838": {
       "sources": [
         "v2.1.0_docs",
@@ -5047,6 +7292,15 @@
       ],
       "cited_in_docs": true,
       "title": "Full-Duplex-Bench-v2: A Multi-Turn Evaluation Framework for Duplex Dialogue Systems with an Automated Examiner"
+    },
+    "2510.07881": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "CS3-Bench: Evaluating and Enhancing Speech-to-Speech LLMs for Mandarin-English Code-Switching",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-09"
     },
     "2510.07978": {
       "sources": [
@@ -5064,12 +7318,30 @@
       "cited_in_docs": true,
       "title": "IntMeanFlow: Few-step Speech Generation with Integral Velocity Distillation"
     },
+    "2510.10396": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MRSAudio: A Large-Scale Multimodal Recorded Spatial Audio Dataset with Refined Annotations",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-12"
+    },
     "2510.10689": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "OmniVideoBench: Towards Audio-Visual Understanding Evaluation for Omni MLLMs"
+    },
+    "2510.10948": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Unify Variables in Neural Scaling Laws for General Audio Representations via Embedding Effective Rank",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-13"
     },
     "2510.12116": {
       "sources": [
@@ -5087,6 +7359,15 @@
       "cited_in_docs": true,
       "title": "Closing the Gap Between Text and Speech Understanding in LLMs"
     },
+    "2510.14276": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Qwen3Guard Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-16"
+    },
     "2510.15227": {
       "sources": [
         "v2.1.0_docs",
@@ -5100,7 +7381,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2025-10-18"
     },
     "2510.16841": {
       "sources": [
@@ -5119,6 +7401,15 @@
       "cited_in_docs": true,
       "title": "SARSteer: Safeguarding Large Audio-Language Models via Safe-Ablated Refusal Steering"
     },
+    "2510.19572": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VBx for End-to-End Neural and Clustering-based Diarization",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-22"
+    },
     "2510.20441": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -5133,6 +7424,15 @@
       ],
       "cited_in_docs": true,
       "title": "Data-Centric Lessons To Improve Speech-Language Pretraining"
+    },
+    "2510.20867": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Incentivizing Consistent, Effective and Scalable Reasoning Capability in Audio LLMs via Reasoning Process Rewards",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-23"
     },
     "2510.21817": {
       "sources": [
@@ -5158,6 +7458,15 @@
       "cited_in_docs": true,
       "title": "DiffRhythm 2: Efficient and High Fidelity Song Generation via Block Flow Matching"
     },
+    "2510.23096": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TwinShift: Benchmarking Audio Deepfake Detection across Synthesizer and Speaker Shifts",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-27"
+    },
     "2510.23969": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -5173,6 +7482,24 @@
       "cited_in_docs": true,
       "title": "Ming-Flash-Omni: A Sparse, Unified Architecture for Multimodal Perception and Generation"
     },
+    "2510.25955": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SPEAR: A Unified SSL Framework for Learning Speech and Audio Representations",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-29"
+    },
+    "2511.00256": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "NaturalVoices: A Large-Scale, Spontaneous and Emotional Podcast Dataset for Voice Conversion",
+      "verified_date": "2026-12-25",
+      "published": "2025-10-31"
+    },
     "2511.00279": {
       "sources": [
         "v2.1.0_docs",
@@ -5180,6 +7507,15 @@
       ],
       "cited_in_docs": true,
       "title": "LongCat-Flash-Omni Technical Report"
+    },
+    "2511.02278": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Multiplexing Neural Audio Watermarks with Adaptive Routing",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-04"
     },
     "2511.03080": {
       "sources": [
@@ -5212,6 +7548,15 @@
       ],
       "cited_in_docs": true,
       "title": "Ming-UniAudio: Speech LLM for Joint Understanding, Generation and Editing with Unified Representation"
+    },
+    "2511.07253": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Omni-AVSR: Towards Unified Multimodal Speech Recognition with Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-10"
     },
     "2511.08093": {
       "sources": [
@@ -5251,6 +7596,15 @@
       "cited_in_docs": false,
       "title": "Speech-Audio Compositional Attacks on Multimodal LLMs and Their Mitigation with SALMONN-Guard"
     },
+    "2511.10262": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MTR-DuplexBench: Towards a Comprehensive Evaluation of Multi-Round Conversations for Full-Duplex Speech Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-13"
+    },
     "2511.10289": {
       "sources": [
         "v2.1.0_docs",
@@ -5258,6 +7612,15 @@
       ],
       "cited_in_docs": true,
       "title": "Music Flamingo: Scaling Music Understanding in Audio Language Models"
+    },
+    "2511.12609": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Uni-MoE-2.0-Omni: Scaling Language-Centric Omnimodal Large Model with Advanced MoE, Training and Data",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-16"
     },
     "2511.13732": {
       "sources": [
@@ -5282,6 +7645,15 @@
       "cited_in_docs": true,
       "title": "Step-Audio-R1 Technical Report"
     },
+    "2511.16046": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Train Short, Infer Long: Speech-LLM Enables Zero-Shot Streamable Joint ASR and Diarization on Long Audio",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-20"
+    },
     "2511.20347": {
       "sources": [
         "v2.1.0_docs",
@@ -5289,6 +7661,15 @@
       ],
       "cited_in_docs": true,
       "title": "Soft Adaptive Policy Optimization"
+    },
+    "2511.21577": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "HarmonicAttack: An Adaptive Cross-Domain Audio Watermark Removal",
+      "verified_date": "2026-12-25",
+      "published": "2025-11-26"
     },
     "2511.23404": {
       "sources": [
@@ -5298,12 +7679,22 @@
       "cited_in_docs": true,
       "title": "LFM2 Technical Report"
     },
+    "2512.02231": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "See, Hear, and Understand: Benchmarking Audiovisual Human Speech Understanding in Multimodal Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2025-12-01"
+    },
     "2512.02306": {
       "title": "OmniGuard: Unified Omni-Modal Guardrails with Deliberate Reasoning",
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2025-12-02"
     },
     "2512.02523": {
       "sources": [
@@ -5312,6 +7703,15 @@
       ],
       "cited_in_docs": true,
       "title": "Generative Multi-modal Feedback for Singing Voice Synthesis Evaluation"
+    },
+    "2512.02699": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Learning What to Attend First: Modality-Importance-Guided Reasoning for Reliable Multimodal Emotion Understanding",
+      "verified_date": "2026-12-25",
+      "published": "2025-12-02"
     },
     "2512.03219": {
       "sources": [
@@ -5336,6 +7736,15 @@
       ],
       "cited_in_docs": true,
       "title": "Singing Timbre Popularity Assessment Based on Multimodal Large Foundation Model"
+    },
+    "2512.07168": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "JEPA as a Neural Tokenizer: Learning Robust Speech Representations with Density Adaptive Attention",
+      "verified_date": "2026-12-25",
+      "published": "2025-12-08"
     },
     "2512.11253": {
       "sources": [
@@ -5368,6 +7777,15 @@
       "cited_in_docs": true,
       "title": "Fun-Audio-Chat Technical Report"
     },
+    "2512.21215": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "USE: A Unified Model for Universal Sound Separation and Extraction",
+      "verified_date": "2026-12-25",
+      "published": "2025-12-24"
+    },
     "2512.21828": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -5383,6 +7801,15 @@
       "cited_in_docs": true,
       "title": "MiMo-Audio: Audio Language Models are Few-Shot Learners"
     },
+    "2512.24052": {
+      "sources": [
+        "repo_ch30_backfill_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AHA: Aligning Large Audio-Language Models for Reasoning Hallucinations via Counterfactual Hard Negatives",
+      "verified_date": "2026-12-25",
+      "published": "2025-12-30"
+    },
     "2601.00664": {
       "sources": [
         "v2.1.0_docs",
@@ -5396,7 +7823,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-01-04"
     },
     "2601.02944": {
       "sources": [
@@ -5437,6 +7865,15 @@
       "cited_in_docs": true,
       "title": "ASVspoof 5: Evaluation of Spoofing, Deepfake, and Adversarial Attack Detection Using Crowdsourced Speech"
     },
+    "2601.04426": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "XGrammar-2: Dynamic and Efficient Structured Generation Engine for Agentic LLMs",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-07"
+    },
     "2601.05543": {
       "sources": [
         "v2.1.0_docs",
@@ -5456,7 +7893,10 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "WenetSpeech-Wu: Datasets, Benchmarks, and Models for a Unified Chinese Wu Dialect Speech Processing Ecosystem",
+      "published": "2026-01-16",
+      "verified_date": "2026-12-25"
     },
     "2601.11846": {
       "sources": [
@@ -5474,6 +7914,15 @@
       "cited_in_docs": true,
       "title": "A Survey on 30+ Years of Automatic Singing Assessment and Singing Information Processing"
     },
+    "2601.13409": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "RLBR: Reinforcement Learning with Biasing Rewards for Contextual Speech Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-19"
+    },
     "2601.13531": {
       "sources": [
         "v2.1.0_docs",
@@ -5489,6 +7938,15 @@
       ],
       "cited_in_docs": true,
       "title": "Qwen3-TTS Technical Report"
+    },
+    "2601.16358": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TidyVoice: A Curated Multilingual Dataset for Speaker Verification Derived from Common Voice",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-22"
     },
     "2601.16449": {
       "sources": [
@@ -5512,6 +7970,24 @@
       ],
       "cited_in_docs": true,
       "title": "VIBEVOICE-ASR Technical Report"
+    },
+    "2601.19673": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "A Benchmark for Audio Reasoning Capabilities of Multimodal Large Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-27"
+    },
+    "2601.19702": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SAM Audio Judge: A Unified Multimodal Framework for Perceptual Evaluation of Audio Separation",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-27"
     },
     "2601.20094": {
       "sources": [
@@ -5544,6 +8020,15 @@
       "cited_in_docs": true,
       "title": "Localizing Speech Deepfakes Beyond Transitions via Segment-Aware Learning"
     },
+    "2601.21960": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TidyVoice 2026 Challenge Evaluation Plan",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-29"
+    },
     "2601.22306": {
       "sources": [
         "v2.1.0_docs",
@@ -5574,6 +8059,15 @@
       ],
       "cited_in_docs": true,
       "title": "VoxServe: Streaming-Centric Serving System for Speech Language Models"
+    },
+    "2602.00443": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "RVCBench: Benchmarking the Robustness of Voice Cloning Across Modern Audio Generation Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-31"
     },
     "2602.00462": {
       "sources": [
@@ -5606,6 +8100,15 @@
       ],
       "cited_in_docs": true,
       "title": "Mechanistic Interpretability of Brain-to-Speech Models Across Speech Modes"
+    },
+    "2602.02204": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "vLLM-Omni: Fully Disaggregated Serving for Any-to-Any Multimodal Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-02-02"
     },
     "2602.04796": {
       "sources": [
@@ -5645,6 +8148,15 @@
       "cited_in_docs": false,
       "title": "Equipping LLM with Directional Multi-Talker Speech Understanding Capabilities"
     },
+    "2602.09040": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Soft Clustering Anchors for Self-Supervised Speech Representation Learning in Joint Embedding Prediction Architectures",
+      "verified_date": "2026-12-25",
+      "published": "2026-01-30"
+    },
     "2602.10934": {
       "sources": [
         "v2.1.0_docs",
@@ -5674,7 +8186,10 @@
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "WavBench: Benchmarking Reasoning, Colloquialism, and Paralinguistics for End-to-End Spoken Dialogue Models",
+      "published": "2026-02-12",
+      "verified_date": "2026-12-25"
     },
     "2602.12241": {
       "sources": [
@@ -5684,6 +8199,33 @@
       "cited_in_docs": true,
       "title": "Moonshine v2: Ergodic Streaming Encoder ASR for Latency-Critical Speech Applications"
     },
+    "2602.14224": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "The Interspeech 2026 Audio Reasoning Challenge: Evaluating Reasoning Process Quality for Audio Reasoning Models and Agents",
+      "verified_date": "2026-12-25",
+      "published": "2026-02-15"
+    },
+    "2602.16687": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scaling Open Discrete Audio Foundation Models with Interleaved Semantic, Acoustic, and Text Tokens",
+      "verified_date": "2026-12-25",
+      "published": "2026-02-18"
+    },
+    "2602.21900": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "EmoOmni: Bridging Emotional Understanding and Expression in Omni-Modal LLMs",
+      "verified_date": "2026-12-25",
+      "published": "2026-02-25"
+    },
     "2603.01502": {
       "sources": [
         "v2.1.0_docs",
@@ -5692,6 +8234,15 @@
       "cited_in_docs": true,
       "title": "Geometric Alignment without Functional Equivalence: A Layer-wise Analysis of the Speech-Text Modality Gap"
     },
+    "2603.01592": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TQCodec: Towards neural audio codec for high-fidelity music streaming",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-02"
+    },
     "2603.02206": {
       "sources": [
         "v2.1.0_docs",
@@ -5699,6 +8250,15 @@
       ],
       "cited_in_docs": true,
       "title": "VoiceAgentRAG: Solving the RAG Latency Bottleneck in Real-Time Voice Agents Using Dual-Agent Architectures"
+    },
+    "2603.03811": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Robust LLM-based Audio-Visual Speech Recognition with Sparse Modality Alignment and Visual Unit-Guided Refinement",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-04"
     },
     "2603.05310": {
       "sources": [
@@ -5723,6 +8283,15 @@
       ],
       "cited_in_docs": true,
       "title": "Fish Audio S2 Technical Report"
+    },
+    "2603.08936": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VoxEmo: Benchmarking Speech Emotion Recognition with Speech LLMs",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-09"
     },
     "2603.09215": {
       "sources": [
@@ -5763,6 +8332,15 @@
       "cited_in_docs": false,
       "title": "Silent Speech Interfaces in the Era of Large Language Models: A Comprehensive Taxonomy and Systematic Review"
     },
+    "2603.11947": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Resurfacing Paralinguistic Awareness in Large Audio Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-12"
+    },
     "2603.13686": {
       "sources": [
         "v2.1.0_docs",
@@ -5786,6 +8364,15 @@
       "cited_in_docs": false,
       "title": "Towards the Vision-Sound-Language-Action Paradigm: The HEAR Framework for Sound-Centric Manipulation"
     },
+    "2603.18023": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "PCOV-KWS: Multi-task Learning for Personalized Customizable Open Vocabulary Keyword Spotting",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-05"
+    },
     "2603.18048": {
       "sources": [
         "v2.1.0_docs",
@@ -5793,6 +8380,51 @@
       ],
       "cited_in_docs": true,
       "title": "DEAF: A Benchmark for Diagnostic Evaluation of Acoustic Faithfulness in Audio Language Models"
+    },
+    "2603.18090": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MOSS-TTS Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-18"
+    },
+    "2603.19739": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MOSS-TTSD: Text to Spoken Dialogue Generation",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-20"
+    },
+    "2603.20638": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "OmniCodec: Low Frame Rate Universal Audio Codec with Semantic-Acoustic Disentanglement",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-21"
+    },
+    "2603.23667": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Echoes: A semantically-aligned music deepfake detection dataset",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-24"
+    },
+    "2603.23938": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "OmniACBench: A Benchmark for Evaluating Context-Grounded Acoustic Control in Omni-Modal Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-03-25"
     },
     "2603.25551": {
       "sources": [
@@ -5818,12 +8450,30 @@
       "cited_in_docs": true,
       "title": "OmniVoice: Towards Omnilingual Zero-Shot Text-to-Speech with Diffusion Language Models"
     },
+    "2604.01832": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "GAP-URGENet: A Generative-Predictive Fusion Framework for Universal Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-02"
+    },
     "2604.02913": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Split and Conquer Partial Deepfake Speech"
+    },
+    "2604.04160": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AffectSpeech: A Large-Scale Emotional Speech Dataset with Fine-Grained Textual Descriptions for Speech Emotion Captioning and Synthesis",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-05"
     },
     "2604.04847": {
       "sources": [
@@ -5872,6 +8522,15 @@
       "cited_in_docs": true,
       "title": "Audio Flamingo Next: Next-Generation Open Audio-Language Models for Speech, Sound, and Music"
     },
+    "2604.12383": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "On the Distillation Loss Functions of Speech VAE for Unified Reconstruction, Understanding, and Generation",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-14"
+    },
     "2604.12527": {
       "sources": [
         "v2.1.0_docs",
@@ -5904,6 +8563,15 @@
       "cited_in_docs": true,
       "title": "Qwen3.5-Omni Technical Report"
     },
+    "2604.17852": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LLM-Codec: Neural Audio Codec Meets Language Model Objectives",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-20"
+    },
     "2604.18105": {
       "sources": [
         "v2.1.0_docs",
@@ -5919,6 +8587,15 @@
       ],
       "cited_in_docs": true,
       "title": "Audio-DeepThinker: Progressive Reasoning-Aware Reinforcement Learning for High-Quality Chain-of-Thought Emergence in Audio Language Models"
+    },
+    "2604.18360": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Omni-Embed-Audio: Leveraging Multimodal LLMs for Robust Audio-Text Retrieval",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-20"
     },
     "2604.19300": {
       "sources": [
@@ -5950,6 +8627,15 @@
       "cited_in_docs": true,
       "title": "Audio2Tool: Speak, Call, Act -- A Dataset for Benchmarking Speech Tool Use"
     },
+    "2604.24416": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scaling Properties of Continuous Diffusion Spoken Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-04-27"
+    },
     "2604.25719": {
       "sources": [
         "v2.1.0_docs",
@@ -5975,6 +8661,15 @@
       "cited_in_docs": true,
       "title": "Do Joint Audio-Video Generation Models Understand Physics?"
     },
+    "2605.08189": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DiffVQE: Hybrid Diffusion Voice Quality Enhancement Under Acoustic Echo and Noise",
+      "verified_date": "2026-12-25",
+      "published": "2026-05-05"
+    },
     "2605.12225": {
       "sources": [
         "v2.1.0_docs",
@@ -5982,6 +8677,15 @@
       ],
       "cited_in_docs": true,
       "title": "On the Interpretability of Whisper Encodings Using Sparse Autoencoders"
+    },
+    "2605.17085": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Taming Audio VAEs via Target-KL Regularization",
+      "verified_date": "2026-12-25",
+      "published": "2026-05-16"
     },
     "2605.18222": {
       "sources": [
@@ -5999,6 +8703,15 @@
       "cited_in_docs": true,
       "title": "DuplexSLA: A Full-Duplex Spoken Language Model with Synchronized Speech, Language, and Action"
     },
+    "2605.22791": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention",
+      "verified_date": "2026-12-25",
+      "published": "2026-05-21"
+    },
     "2605.23463": {
       "sources": [
         "v2.1.0_docs",
@@ -6014,6 +8727,15 @@
       ],
       "cited_in_docs": true,
       "title": "VoiceGiraffe: A Benchmark for Extreme Long-Context Audio-Language Understanding"
+    },
+    "2605.29209": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "The WER Trap: Shattering the Illusion of Unified Tokens in Speech Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-05-28"
     },
     "2605.30748": {
       "sources": [
@@ -6036,7 +8758,44 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-05-31"
+    },
+    "2606.03614": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "OmniHalluc-L: Counterfactual Benchmarking and Modality-Perturbation Reliability Calibration for Long-Form Omni Hallucination",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-02"
+    },
+    "2606.03967": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AlignAtt4LLM: Fast AlignAtt for Decoder-Only LLMs at IWSLT 2026 Simultaneous Speech Translation Task",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-02"
+    },
+    "2606.05571": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Sound Effects Dataset Unification With the Universal Category System",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-04"
+    },
+    "2606.06444": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "USAD 2.0: Scaling Representation Distillation for Universal Audio Understanding",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-04"
     },
     "2606.06928": {
       "sources": [
@@ -6061,6 +8820,15 @@
       "cited_in_docs": true,
       "title": "Whisper Hallucination Detection and Mitigation via Hidden Representation Steering and Sparse AutoEncoders"
     },
+    "2606.09186": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DuplexOmni: Real-Time Listening, Seeing, Thinking, and Speaking for Full-Duplex Interaction",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-08"
+    },
     "2606.10738": {
       "sources": [
         "v2.1.0_docs",
@@ -6077,6 +8845,15 @@
       "cited_in_docs": true,
       "title": "Multi-Faceted Interactivity Alignment in Full-Duplex Speech Models"
     },
+    "2606.11279": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Massive Open-Vocabulary Keyword Spotting",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-09"
+    },
     "2606.11400": {
       "sources": [
         "v2.1.0_docs",
@@ -6084,6 +8861,33 @@
       ],
       "cited_in_docs": true,
       "title": "Steering Where to Listen: Instruction-Based Activation Steering Redirects Temporal Attention in Large Audio-Language Models"
+    },
+    "2606.12940": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Self-Guidance: Enhancing Neural Codecs via Decoder Manifold Alignment",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-11"
+    },
+    "2606.14528": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "BayLing-Duplex: Native Full-Duplex Speech Dialogue with a Single Autoregressive LLM",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-12"
+    },
+    "2606.15187": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VoxWatermark: A Large-Scale Benchmark for Audio Watermark Detection under Perturbations",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-13"
     },
     "2606.16969": {
       "sources": [
@@ -6100,6 +8904,15 @@
       "cited_in_docs": false,
       "title": "One-Step Token-to-Waveform Generation with MeanFlow in Latent Space"
     },
+    "2606.18094": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Next-Turn: Duration-Aware Streaming Endpoint Detection via Time-to-Next-Speech-Onset Prediction",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-16"
+    },
     "2606.19453": {
       "sources": [
         "v2.1.0_docs",
@@ -6107,6 +8920,15 @@
       ],
       "cited_in_docs": true,
       "title": "A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine"
+    },
+    "2606.20106": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Personalized Keyword Spotting for User-Defined Keywords Leveraging Text-Independent Speaker Verification",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-18"
     },
     "2606.20518": {
       "sources": [
@@ -6146,6 +8968,15 @@
       "cited_in_docs": false,
       "title": "LeVo 2: Stable and Melodious Song Generation via Hierarchical Representation Modeling and Progressive Post-Training"
     },
+    "2606.31093": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Omni-Flow: A Decoupled Inference Framework for Compound Multimodal Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-06-30"
+    },
     "2607.02770": {
       "sources": [
         "v2.1.0_docs",
@@ -6170,12 +9001,48 @@
       "cited_in_docs": true,
       "title": "Decoupling Conversational Dynamics in Full-Duplex Spoken Models through Reinforcement Learning"
     },
+    "2607.09001": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Optimal Transport-based Semantic Alignment for LLM-based Audio-Visual Speech Recognition",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-10"
+    },
+    "2607.11706": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "VoxENES 2026: Benchmarking Generalization of Speech Spoofing Detectors Against LLM-Era TTS and Voice Conversion",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-13"
+    },
+    "2607.11738": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Qwen-Audio-VAE Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-13"
+    },
     "2607.13013": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Audio-Native Speech Recognition with a Frozen Discrete-Diffusion Language Model"
+    },
+    "2607.13158": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Do LLMs Need Architectural Changes for Simultaneous Speech Translation? A Prefix-to-Prefix Data Driven Approach",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-14"
     },
     "2607.18934": {
       "sources": [
@@ -6191,6 +9058,24 @@
       "cited_in_docs": false,
       "title": "Investigating Codec-Internal Latent Audio Watermarking for Neural Codec Robustness"
     },
+    "2607.23808": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Indic DiarBench: A Multilingual Joint Diarization and ASR Benchmark for Indian Languages",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-26"
+    },
+    "2607.25085": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Text-Prompted CLAP: Learning Text-Conditioned Audio Representations via Contrastive Learning",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-27"
+    },
     "2607.28165": {
       "sources": [
         "v2.1.0_docs",
@@ -6198,6 +9083,15 @@
       ],
       "cited_in_docs": true,
       "title": "Piggybacking on Perception: Stealthy Concurrent Audio Prompt Injections against Multimodal LLM Agents"
+    },
+    "2607.29125": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "M3-DuplexBench: A Multi-Turn, Multilingual, Multidomain Benchmark for Full-Duplex Spoken Dialogue Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-07-31"
     },
     "2608.00146": {
       "sources": [
@@ -6214,6 +9108,15 @@
       "cited_in_docs": true,
       "title": "Reinforcement Learning with Evolving Rubrics as Rewards for Audio Reasoning"
     },
+    "2608.07631": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "PACE: A Playback-Aligned Context Engine for LLM-Based Full-Duplex Voice Dialogue",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-07"
+    },
     "2608.08794": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -6229,12 +9132,48 @@
       "cited_in_docs": true,
       "title": "MiDashengLM-Gen: Unified Audio Scene Generation via LLM-Driven Autoregressive Flow Matching"
     },
+    "2608.17492": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FireRedTTS3: Unified Speech Generation and Editing with Semantically Enriched Speech Representations",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-18"
+    },
+    "2608.17931": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SpeechSense: A Paralinguistic-Focused Dataset for Fine-Grained Speech Sentiment Analysis",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-18"
+    },
     "2608.18114": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Accurate Decoding of Natural Sentences from Non-Invasive Brain Recordings"
+    },
+    "2608.22111": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlowSep 2: Self-Supervised Flow Matching for Language-Queried Audio Source Separation",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-22"
+    },
+    "2608.23363": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DF-MoE: Generalizable Deepfake Detection via Multimodal Sparse Mixture-of-Experts",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-24"
     },
     "2608.28630": {
       "sources": [
@@ -6276,6 +9215,15 @@
       "cited_in_docs": true,
       "title": "Dual-Form ASR: Semantics-Aware Inverse Text Normalization for Chinese Speech Recognition"
     },
+    "2609.04240": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "TurnFSM for Full-Duplex Dialogue System: Internalizing State-Machine Logic for Streaming Semantic Voice Activity Detection and Utterance-Level Rejection",
+      "verified_date": "2026-12-25",
+      "published": "2026-08-05"
+    },
     "2609.04561": {
       "sources": [
         "v2.1.0_docs",
@@ -6316,12 +9264,30 @@
       "cited_in_docs": true,
       "title": "Multimodal Duplex Interaction Agent"
     },
+    "2609.09672": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SEA-SpeechBench: A Large-Scale Multitask Benchmark for Speech Understanding Across Southeast Asia",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-09"
+    },
     "2609.10051": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "Zero-Shot Temporal Localisation of Audio Deepfakes in Multi-Speaker Conversations"
+    },
+    "2609.11252": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioICL-Bench: A Benchmark for Large Audio Language Model In-Context Learning",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-10"
     },
     "2609.11642": {
       "sources": [
@@ -6338,6 +9304,15 @@
       ],
       "cited_in_docs": true,
       "title": "StepAudio 3 Gen Technical Report"
+    },
+    "2609.13602": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "$τ$-Elicitation: Benchmarking multi-turn entity extraction in voice agents",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-11"
     },
     "2609.14005": {
       "sources": [
@@ -6381,6 +9356,24 @@
       "cited_in_docs": true,
       "title": "COT-TTS: Audio Context-Aware Text-to-Speech with Chain-of-Thought Reasoning"
     },
+    "2609.22771": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ParA-LLM: A Unified Approach to Paralinguistic and Acoustic Speech Understanding",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-19"
+    },
+    "2609.23407": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "OmniEcho: Audio-Visual Spatial Understanding for Omni-Modal Embodied Agents",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-20"
+    },
     "2609.25611": {
       "sources": [
         "v2.1.0_docs",
@@ -6419,6 +9412,15 @@
       "cited_in_docs": true,
       "title": "Text Scores Do Not Establish Performance on Lexically Non-Diagnostic Speech Tasks: A Qwen2-Audio Quantization Case Study"
     },
+    "2609.29040": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "The Vulnerability of Neural Audio Watermarks under Speech Enhancement",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-24"
+    },
     "2609.29217": {
       "sources": [
         "v2.1.0_docs",
@@ -6435,6 +9437,33 @@
       ],
       "cited_in_docs": true,
       "title": "YODAS v3: Over 1 Million Hours of High-Bandwidth, Stereophonic, Multilingual Speech"
+    },
+    "2609.29780": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Joint Analysis of Latent Dimensionality and Frame Rate in Continuous Audio Encoders",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-24"
+    },
+    "2609.30083": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "COSED: Setting the Bar for Open-Vocabulary Sound Event Detection",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-24"
+    },
+    "2609.30416": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "All In Good Time: Causality-Aware Framework for LLM-Based Simultaneous Speech-to-Speech Translation",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-24"
     },
     "2609.30798": {
       "sources": [
@@ -6479,7 +9508,8 @@
       "sources": [
         "wave1a_w7_arxiv_api_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-09-27"
     },
     "2609.34347": {
       "sources": [
@@ -6488,6 +9518,42 @@
       ],
       "cited_in_docs": true,
       "title": "SAIL: Spatial Audio Intelligence with Large Language Models via Disentangled Acoustic-Spatial Encoding and Dual-Stream Q-Former"
+    },
+    "2609.35791": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FD-VAD: Semantic Endpoint Detection for Streaming Full-Duplex Speech",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-16"
+    },
+    "2609.35820": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "$τ$-Multilingual: Benchmarking Voice Agents Across Languages",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-21"
+    },
+    "2609.37014": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ReDimNet2+: Multi-Corpus Data Scaling for Robust Speaker Verification",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-29"
+    },
+    "2609.37617": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AS$^2$D: Accelerating On-Demand Audio Understanding on Mobile Devices",
+      "verified_date": "2026-12-25",
+      "published": "2026-09-29"
     },
     "2609.38444": {
       "sources": [
@@ -6519,6 +9585,24 @@
       "cited_in_docs": false,
       "title": "Factorized Delayed Streams Modeling for LLM-based Streaming ASR"
     },
+    "2610.06226": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LeAVJEPA: A Minimalist Architecture for Audio-Visual Self-Supervised Learning",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-05"
+    },
+    "2610.09307": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "vLLM-Omni Technical Report: A Unified Serving Runtime for Omni-Modality Generation",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-07"
+    },
     "2610.10663": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -6533,6 +9617,15 @@
       ],
       "cited_in_docs": true,
       "title": "MiDashengLM-Spatial: Unifying General Audio Understanding and Spatial Awareness"
+    },
+    "2610.11488": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "MARC: Multi-Bit Watermarking for Autoregressive Audio Generation against Codec Attacks",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-08"
     },
     "2610.13506": {
       "sources": [
@@ -6555,14 +9648,16 @@
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-10-09"
     },
     "2610.14607": {
       "title": "Window Size Matters: Benchmarking Voice Activity Detectors in Noise",
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-10-10"
     },
     "2610.16313": {
       "sources": [
@@ -6587,6 +9682,15 @@
       "cited_in_docs": false,
       "title": "Towards Efficient Simultaneous Inverse Text Normalization with Pretrained Text-to-Text Language Model and Read-Tag-Write Policy"
     },
+    "2610.20400": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "HRTF Upsampling and Personalization via Neural Operators",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-14"
+    },
     "2610.21588": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -6600,6 +9704,15 @@
       ],
       "cited_in_docs": false,
       "title": "AudioScorer: Learning Question-Aware Token Relevance for Large Audio Language Models"
+    },
+    "2610.32749": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Efficient Streaming Audio-Visual Target Speaker Extraction for Real-World Acoustic Scenes",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-23"
     },
     "2610.34609": {
       "sources": [
@@ -6625,6 +9738,15 @@
       "cited_in_docs": true,
       "title": "Cross-Codec Robustness in Speech Watermarking"
     },
+    "2611.05406": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "When Does Sharing Work? Scaling a Shared SigLIP2 Across Image, Video, Audio, and Audio-Visual Representations",
+      "verified_date": "2026-12-25",
+      "published": "2026-10-20"
+    },
     "2611.06982": {
       "sources": [
         "v2.1.0_docs",
@@ -6634,6 +9756,42 @@
       "cited_in_docs": true,
       "title": "Decode Before You Hear: Speculative Listening for Chunk-Interleaved Full-Duplex Speech Language Models"
     },
+    "2611.09358": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "GTCRN-SS: Lightweight Causal Speech Separation with Residual Allocation and Reconstruction Refinement",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-06"
+    },
+    "2611.11592": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LAION-Audio-XL: A Web-Scale Corpus and Scaling Studies for Contrastive Language-Audio Pretraining",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-08"
+    },
+    "2611.12375": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AudioCodex: Streaming Autoencoders for Live Audio",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-09"
+    },
+    "2611.12527": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "WaveGen: Truly End-to-End Waveform Generation via Internal Spectral Trajectory Learning",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-09"
+    },
     "2611.13614": {
       "sources": [
         "v2.1.0_docs",
@@ -6641,6 +9799,42 @@
       ],
       "cited_in_docs": true,
       "title": "Emilia2: A Large-Scale Dataset for Controllable Long-Form Speech Generation"
+    },
+    "2611.14043": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ESDCodec: Ultra-Low Bitrate Speech Codec with Enhanced Semantic Disentanglement and Subband Decoding",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-10"
+    },
+    "2611.16525": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "ZONOS3-Mini Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-12"
+    },
+    "2611.18898": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Factorized Self-Supervised Speech Tokenization",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-13"
+    },
+    "2611.19136": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Low-Latency LLM-Based Streaming Multi-Talker ASR with Verifiable Rewards",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-14"
     },
     "2611.19984": {
       "sources": [
@@ -6650,6 +9844,24 @@
       "cited_in_docs": true,
       "title": "VoiceGuard: An Audio-Native LLM-VLA Pipeline for Wheelchair-Mounted Assistive Manipulation"
     },
+    "2611.22593": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "High-Fidelity Binarized Neural Vocoder",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-17"
+    },
+    "2611.25569": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "UMelCodec: An Ultra-Low-Bitrate and Lightweight Mel-Domain Neural Speech Codec",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-19"
+    },
     "2611.25789": {
       "sources": [
         "v2.1.0_docs",
@@ -6658,18 +9870,85 @@
       "cited_in_docs": true,
       "title": "From Attention to Semantics: Detecting and Mitigating Sound Event Hallucinations in Large Audio-Language Models"
     },
+    "2611.32795": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Is Prosody Encoded in the Neural Audio Codec Mimi?",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-24"
+    },
+    "2611.34051": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "KDA+: Understanding and Mitigating Recurrent State Instability",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-25"
+    },
+    "2611.36094": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Codec training with implicit bandwidth extension for high fidelity speech synthesis",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-26"
+    },
+    "2611.36761": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "SoundVote: Selecting Test-Time Transformations for Reliable Audio Event Detection",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-27"
+    },
+    "2612.00514": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LFM3 Technical Report",
+      "verified_date": "2026-12-25",
+      "published": "2026-11-30"
+    },
+    "2612.08872": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "LyCodec: Scaling Neural Audio Codecs for High-Bitrate Music Streaming with Coordinated Band Modeling",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-05"
+    },
     "2612.10316": {
       "sources": [
         "r11_r14_2026_verified"
       ],
-      "cited_in_docs": false
+      "cited_in_docs": false,
+      "title": "Cloak: Acoustic Jailbreak Beats Test-Time Defenses in Large Audio-Language Models",
+      "published": "2026-12-07",
+      "verified_date": "2026-12-25"
     },
     "2612.10637": {
       "title": "SONATINE: Spatial Audio Understanding via Tool-Integrated Reasoning in Audio LLMs",
       "sources": [
         "wave1a_paper_figures_verified"
       ],
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-25",
+      "published": "2026-12-07"
+    },
+    "2612.11004": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AV-DuplexBench: Benchmarking Interaction Dynamics in Full-Duplex Audio-Visual Dialogue",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-07"
     },
     "2612.11226": {
       "sources": [
@@ -6677,6 +9956,15 @@
       ],
       "cited_in_docs": false,
       "title": "ELLSA-Bench: Towards Omnimodal Benchmarking of Closed-Loop Human-Scene-Robot Interaction"
+    },
+    "2612.12071": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Beyond Mel-Spectrograms: Continuous Codec Latents as Acoustic Targets for Alignment-Free Flow-Matching TTS",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-07"
     },
     "2612.12131": {
       "sources": [
@@ -6838,6 +10126,33 @@
       "cited_in_docs": true,
       "title": "Comparative Study and Analysis of Language-Queried Audio Source Separation Methods and Metrics"
     },
+    "2612.23279": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AASIST4: A Large-Scale Study of Speech Deepfake Detection across Foundation Models, Data and Benchmarks",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-14"
+    },
+    "2612.23558": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Bridge-Duplex: Bridging Semantic and Generative Streams for Full-Duplex Speech-to-Speech Dialogue",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-15"
+    },
+    "2612.24604": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Scaling Laws for Speech-Only Language Models",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-15"
+    },
     "2612.28729": {
       "sources": [
         "v2.1.0_reference_titles"
@@ -6845,12 +10160,57 @@
       "cited_in_docs": false,
       "title": "Duplex-Qwen3-4B: A Full-Duplex Language Model That Listens While It Speaks"
     },
+    "2612.32416": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "DuplexCUA-Bench: Benchmarking Full-Duplex Voice Agents for Computer Use",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-19"
+    },
+    "2612.34177": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "FlowVQ: A Flow-based Speech Quantification and Reconstruction Method for Neural Codec in Speech Communication",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-21"
+    },
+    "2612.35814": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Baseline Systems for the Second Low-Resource Audio Codec Challenge (LRAC 2.0)",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-21"
+    },
     "2612.37240": {
       "sources": [
         "v2.1.0_reference_titles"
       ],
       "cited_in_docs": false,
       "title": "dots.scribe Technical Report"
+    },
+    "2612.37562": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "AnyEnhance2: Controlling Generative Freedom for Faithful and Universal Audio Restoration",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-22"
+    },
+    "2612.38256": {
+      "sources": [
+        "wave2_20261225_verified"
+      ],
+      "cited_in_docs": false,
+      "title": "Agreeing on Allocation: Shared-Prefix Selective Adaptation for Frozen Speech Codecs",
+      "verified_date": "2026-12-25",
+      "published": "2026-12-23"
     },
     "2612.38500": {
       "sources": [

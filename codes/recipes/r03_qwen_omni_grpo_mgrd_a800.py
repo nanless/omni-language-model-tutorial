@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Recipe R03: Thinker Online RLVR / DAPO / GSPO (4e-4) / MGRD Audio-Masking Gate.
+"""Recipe R03: Thinker Online RLVR / DAPO / GSPO (4e-4) / CF-Gate & Step-Audio-R1 MGRD.
 
 Hardware & Dependency Contract:
   - Supports both 1x A800-80GB (single-GPU LoRA RLVR) and multi-node/multi-GPU DDP
@@ -8,7 +8,11 @@ Hardware & Dependency Contract:
   - `--mode dry-run`: pure CPU (stdlib + NumPy) verifying:
       1. DAPO dynamic sampling filter (drops zero-variance tie groups sigma_R == 0);
       2. GSPO sequence-level geometric-mean importance ratio with tight clip `4e-4`;
-      3. MGRD counterfactual audio-masking gate (`theta_g = 0.65`) blocking text shortcuts.
+      3. Engineering Counterfactual Audio-Masking Gate (`CF-Gate`: default
+         `theta_grd = 0.50`, `theta_delta_p = 0.25`) blocking text shortcuts;
+      4. Step-Audio-R1 (arXiv:2511.15848) MGRD sample filter (`pass@8 in [3, 6]`
+         with verifiable composite reward `0.8 * Acc + 0.2 * Fmt`), explicitly
+         distinguished from the engineering `CF-Gate`.
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ from codes.recipes import (  # noqa: E402
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="R03: Thinker online RLVR / DAPO / GSPO(4e-4) / MGRD recipe."
+        description="R03: Thinker online RLVR / DAPO / GSPO(4e-4) / CF-Gate & Step-Audio-R1 MGRD recipe."
     )
     p.add_argument("--mode", choices=("dry-run", "train"), default="dry-run")
     p.add_argument("--arch", choices=("sm_80", "sm_89", "sm_120", "cpu"), default="sm_80")
@@ -44,11 +48,47 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--gspo-clip-low", type=float, default=3e-4)
     p.add_argument("--gspo-clip-high", type=float, default=4e-4)
     p.add_argument("--kl-beta", type=float, default=0.01)
-    p.add_argument("--mgrd-theta-g", type=float, default=0.65)
+    p.add_argument(
+        "--cf-theta-grd",
+        "--mgrd-theta-g",
+        dest="cf_theta_grd",
+        type=float,
+        default=0.50,
+        help="CF-Gate counterfactual grounding drop threshold (default 0.50; --mgrd-theta-g is a compat alias).",
+    )
+    p.add_argument(
+        "--cf-theta-delta-p",
+        type=float,
+        default=0.25,
+        help="CF-Gate counterfactual probability drop threshold delta_p (default 0.25).",
+    )
     p.add_argument("--num-gpus", type=int, default=1)
     p.add_argument("--num-nodes", type=int, default=1)
     p.add_argument("--seed", type=int, default=42)
     return p
+
+
+def _simulate_step_audio_r1_mgrd_filter() -> dict[str, Any]:
+    """Verify Step-Audio-R1 (arXiv:2511.15848) MGRD: pass@8 in [3, 6] & 0.8*Acc + 0.2*Fmt."""
+    candidate_pass_at_8 = [8, 1, 4, 6]
+    kept_ids = [i for i, k in enumerate(candidate_pass_at_8) if 3 <= k <= 6]
+    dropped_ids = [i for i, k in enumerate(candidate_pass_at_8) if not (3 <= k <= 6)]
+    probe_pairs = [
+        {"acc": 1.0, "fmt": 1.0, "reward": round(0.8 * 1.0 + 0.2 * 1.0, 4)},
+        {"acc": 1.0, "fmt": 0.0, "reward": round(0.8 * 1.0 + 0.2 * 0.0, 4)},
+        {"acc": 0.0, "fmt": 1.0, "reward": round(0.8 * 0.0 + 0.2 * 1.0, 4)},
+    ]
+    return {
+        "paper_arxiv_id": "2511.15848",
+        "method": "Step-Audio-R1 Modality-Grounded Reasoning Distillation (MGRD)",
+        "pass_at_8_range": [3, 6],
+        "candidate_pass_at_8": candidate_pass_at_8,
+        "kept_sample_ids": kept_ids,
+        "dropped_sample_ids": dropped_ids,
+        "reward_formula": "0.8 * Acc + 0.2 * Fmt",
+        "reward_probes": probe_pairs,
+        "distinct_from_cf_gate": True,
+    }
 
 
 def _simulate_rlvr_dapo_gspo_mgrd(
@@ -56,7 +96,8 @@ def _simulate_rlvr_dapo_gspo_mgrd(
     clip_low: float,
     clip_high: float,
     kl_beta: float,
-    theta_g: float,
+    theta_grd: float,
+    theta_delta_p: float,
     seed: int,
 ) -> dict[str, Any]:
     rng = np.random.default_rng(seed)
@@ -78,29 +119,36 @@ def _simulate_rlvr_dapo_gspo_mgrd(
     kept_groups = [idx for idx, r in enumerate(group_rewards) if float(np.std(r)) > 1e-8]
     dropped_tie_groups = [idx for idx, r in enumerate(group_rewards) if float(np.std(r)) <= 1e-8]
 
-    # 2. MGRD counterfactual audio-masking gate on the active group:
+    # 2. Engineering CF-Gate (Counterfactual Audio-Masking Gate, distinct from Step-Audio-R1 MGRD):
+    #    Default thresholds: theta_grd = 0.50, theta_delta_p = 0.25.
     #    Trajectory 0 is a TEXT SHORTCUT: scores 1.0 on intact audio AND 0.95 on masked audio
-    #    -> grounding score = 1 - R_masked / max(R_intact, eps) = 0.05 < theta_g (0.65) -> REJECTED!
-    #    Trajectories 2, 4, 5 are truly audio-grounded: R_intact=1.0, R_masked=0.10 -> grounding=0.90 >= 0.65 -> KEPT!
+    #    (p_intact=0.90, p_masked=0.86 -> delta_p=0.04 < 0.25, grounding=0.05 < 0.50) -> REJECTED!
+    #    Trajectories 2, 4, 5 are truly audio-grounded: R_intact=1.0, R_masked=0.10,
+    #    p_intact=0.90, p_masked=0.20 -> grounding=0.90 >= 0.50 and delta_p=0.70 >= 0.25 -> KEPT!
     r_intact = group_rewards[2].copy()
     r_masked = np.where(r_intact > 0.5, 0.10, 0.05)
     r_masked[0] = 0.95  # inject explicit text-only shortcut trajectory
+
+    p_intact = np.where(r_intact > 0.5, 0.90, 0.20)
+    p_masked = np.where(r_intact > 0.5, 0.20, 0.18)
+    p_masked[0] = 0.86  # text shortcut stays confident even when audio is masked
+    delta_p = np.maximum(0.0, p_intact - p_masked)
 
     grounding_score = np.where(
         r_intact > 1e-6,
         np.clip((r_intact - r_masked) / np.maximum(r_intact, 1e-6), 0.0, 1.0),
         0.0,
     )
-    mgrd_pass_mask = (r_intact <= 0.5) | (grounding_score >= theta_g)
-    r_mgrd = np.where(mgrd_pass_mask, r_intact, 0.0)
+    cf_pass_mask = (r_intact <= 0.5) | ((grounding_score >= theta_grd) & (delta_p >= theta_delta_p))
+    r_gated = np.where(cf_pass_mask, r_intact, 0.0)
     rejected_shortcut_indices = [
-        int(i) for i in range(group_size) if (r_intact[i] > 0.5 and not mgrd_pass_mask[i])
+        int(i) for i in range(group_size) if (r_intact[i] > 0.5 and not cf_pass_mask[i])
     ]
 
-    # Group-relative advantages after MGRD gating
-    mean_r = float(np.mean(r_mgrd))
-    std_r = float(np.std(r_mgrd)) + 1e-8
-    advantages = (r_mgrd - mean_r) / std_r
+    # Group-relative advantages after CF-Gate filtering
+    mean_r = float(np.mean(r_gated))
+    std_r = float(np.std(r_gated)) + 1e-8
+    advantages = (r_gated - mean_r) / std_r
 
     # 3. GSPO sequence-level geometric-mean importance ratio:
     #    s_j(theta) = exp((1 / |y_j|) * sum_t (log pi_theta - log pi_old))
@@ -122,20 +170,40 @@ def _simulate_rlvr_dapo_gspo_mgrd(
     kl_k3 = float(np.mean(np.exp(log_r_ref) - log_r_ref - 1.0))
     gspo_loss = float(-np.mean(np.minimum(surr1, surr2)) + kl_beta * kl_k3)
 
+    cf_gate_payload = {
+        "gate_type": "engineering_counterfactual_audio_masking_gate",
+        "theta_grd": theta_grd,
+        "theta_delta_p": theta_delta_p,
+        "r_intact": [round(float(x), 3) for x in r_intact],
+        "r_masked": [round(float(x), 3) for x in r_masked],
+        "p_intact": [round(float(x), 3) for x in p_intact],
+        "p_masked": [round(float(x), 3) for x in p_masked],
+        "delta_p": [round(float(x), 3) for x in delta_p],
+        "grounding_scores": [round(float(x), 3) for x in grounding_score],
+        "rejected_shortcut_indices": rejected_shortcut_indices,
+        "shortcut_blocked": 0 in rejected_shortcut_indices,
+    }
+    mgrd_compat_payload = {
+        "deprecated_alias_of": "cf_gate",
+        "theta_g": theta_grd,
+        "theta_grd": theta_grd,
+        "theta_delta_p": theta_delta_p,
+        "r_intact": cf_gate_payload["r_intact"],
+        "r_masked": cf_gate_payload["r_masked"],
+        "grounding_scores": cf_gate_payload["grounding_scores"],
+        "rejected_shortcut_indices": rejected_shortcut_indices,
+        "shortcut_blocked": cf_gate_payload["shortcut_blocked"],
+    }
+
     return {
         "dapo_filter": {
             "total_groups": len(group_rewards),
             "kept_group_ids": kept_groups,
             "dropped_zero_variance_group_ids": dropped_tie_groups,
         },
-        "mgrd_gate": {
-            "theta_g": theta_g,
-            "r_intact": [round(float(x), 3) for x in r_intact],
-            "r_masked": [round(float(x), 3) for x in r_masked],
-            "grounding_scores": [round(float(x), 3) for x in grounding_score],
-            "rejected_shortcut_indices": rejected_shortcut_indices,
-            "shortcut_blocked": 0 in rejected_shortcut_indices,
-        },
+        "cf_gate": cf_gate_payload,
+        "step_audio_r1_mgrd_filter": _simulate_step_audio_r1_mgrd_filter(),
+        "mgrd_gate": mgrd_compat_payload,
         "gspo_objective": {
             "clip_low": clip_low,
             "clip_high": clip_high,
@@ -156,7 +224,8 @@ def run_dry_run(args: argparse.Namespace, hw: dict[str, Any]) -> dict[str, Any]:
         clip_low=args.gspo_clip_low,
         clip_high=args.gspo_clip_high,
         kl_beta=args.kl_beta,
-        theta_g=args.mgrd_theta_g,
+        theta_grd=args.cf_theta_grd,
+        theta_delta_p=args.cf_theta_delta_p,
         seed=args.seed,
     )
     world_size = args.num_gpus * args.num_nodes

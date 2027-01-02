@@ -141,23 +141,35 @@ class TestG11ShallowFusionIlme(unittest.TestCase):
     def test_homophone_worked_example_and_over_subtraction_alarm(self) -> None:
         demo = g11.run_demo()
 
-        # Pure ASR chooses generic high-prior homophone y1 (-2.0 > -2.4 > -5.0).
+        # Pure ASR chooses generic high-prior homophone y1 (-1.5 > -3.5 > -5.0).
         self.assertEqual(demo["pure_asr"]["best_id"], "y1")
-        self.assertAlmostEqual(demo["pure_asr"]["scores"]["y1"], -2.0, places=12)
+        self.assertAlmostEqual(demo["pure_asr"]["scores"]["y1"], -1.5, places=12)
+        self.assertAlmostEqual(demo["pure_asr"]["scores"]["y2"], -3.5, places=12)
+        self.assertAlmostEqual(demo["pure_asr"]["scores"]["y3"], -5.0, places=12)
         self.assertFalse(demo["pure_asr"]["alarm"])
 
-        # Balanced ILME (lam_ilm=0.4 <= lam_ext=0.5) rescues domain homophone y2.
+        # Regime 1 (Ch06 §6.3.2): Pure shallow fusion (lam_ilm=0.0, lam_ext=0.5) ties y1 and y2 at -4.0.
+        sf = demo["shallow_fusion"]
+        self.assertAlmostEqual(sf["scores"]["y1"], -1.5 + 0.5 * (-5.0), places=12)
+        self.assertAlmostEqual(sf["scores"]["y2"], -3.5 + 0.5 * (-1.0), places=12)
+        self.assertAlmostEqual(sf["scores"]["y3"], -5.0 + 0.5 * (-4.0), places=12)
+        self.assertAlmostEqual(sf["scores"]["y1"], sf["scores"]["y2"], places=12)
+        self.assertFalse(sf["alarm"])
+
+        # Regime 2 (Ch06 §6.3.2): Balanced ILME (lam_ilm=0.5, lam_ext=0.5) rescues domain homophone y2 (-1.5).
         bal = demo["balanced_ilme"]
         self.assertEqual(bal["best_id"], "y2")
-        self.assertAlmostEqual(bal["scores"]["y1"], -2.0 - 0.4 * (-1.0) + 0.5 * (-5.0), places=12)
-        self.assertAlmostEqual(bal["scores"]["y2"], -2.4 - 0.4 * (-4.0) + 0.5 * (-1.5), places=12)
-        self.assertAlmostEqual(bal["scores"]["y3"], -5.0 - 0.4 * (-10.0) + 0.5 * (-8.0), places=12)
+        self.assertAlmostEqual(bal["scores"]["y1"], -1.5 - 0.5 * (-1.0) + 0.5 * (-5.0), places=12)
+        self.assertAlmostEqual(bal["scores"]["y2"], -3.5 - 0.5 * (-5.0) + 0.5 * (-1.0), places=12)
+        self.assertAlmostEqual(bal["scores"]["y3"], -5.0 - 0.5 * (-10.0) + 0.5 * (-4.0), places=12)
         self.assertFalse(bal["alarm"])
 
-        # Over-subtraction (lam_ilm=0.8 > lam_ext=0.2) causes rare trap y3 to win & fires alarm.
+        # Regime 3 (Ch06 §6.3.2): Over-subtraction (lam_ilm=1.0 > lam_ext=0.5) lets rare trap y3 (+3.0) win & fires alarm.
         over = demo["over_subtraction"]
         self.assertEqual(over["best_id"], "y3")
-        self.assertAlmostEqual(over["scores"]["y3"], -5.0 - 0.8 * (-10.0) + 0.2 * (-8.0), places=12)
+        self.assertAlmostEqual(over["scores"]["y1"], -1.5 - 1.0 * (-1.0) + 0.5 * (-5.0), places=12)
+        self.assertAlmostEqual(over["scores"]["y2"], -3.5 - 1.0 * (-5.0) + 0.5 * (-1.0), places=12)
+        self.assertAlmostEqual(over["scores"]["y3"], -5.0 - 1.0 * (-10.0) + 0.5 * (-4.0), places=12)
         self.assertTrue(over["alarm"])
         self.assertIn("OVER_SUBTRACTION_ALARM", over["alarm_reason"])
 
@@ -177,6 +189,40 @@ class TestG11ShallowFusionIlme(unittest.TestCase):
             np.log(_independent_softmax(logits[0])[1]) + np.log(_independent_softmax(logits[1])[2])
         )
         self.assertAlmostEqual(ilm_lp, expected, places=12)
+
+    def test_rnnt_ilm_without_blank_shift_invariance(self) -> None:
+        rng = np.random.default_rng(1101)
+        logits = rng.normal(0.0, 1.2, size=(4, 5))
+        for blank_id, tok_ids in ((0, [1, 3, 2, 4]), (2, [0, 4, 1, 3])):
+            with self.subTest(blank_id=blank_id):
+                base_val = g11.estimate_rnnt_ilm_without_blank(logits, tok_ids, blank_id=blank_id)
+
+                # Independent oracle: drop blank column, compute softmax over remaining V-1 classes.
+                keep = [v for v in range(logits.shape[1]) if v != blank_id]
+                nb_probs = _independent_softmax(logits[:, keep])
+                oracle = sum(
+                    math.log(float(nb_probs[step, keep.index(tok)]))
+                    for step, tok in enumerate(tok_ids)
+                )
+                self.assertAlmostEqual(base_val, oracle, places=12)
+
+                # Strict shift invariance under blank_logit += 10.0 and -= 10.0.
+                shifted_plus = logits.copy()
+                shifted_plus[:, blank_id] += 10.0
+                shifted_minus = logits.copy()
+                shifted_minus[:, blank_id] -= 10.0
+                val_plus = g11.estimate_rnnt_ilm_without_blank(shifted_plus, tok_ids, blank_id=blank_id)
+                val_minus = g11.estimate_rnnt_ilm_without_blank(shifted_minus, tok_ids, blank_id=blank_id)
+                self.assertEqual(val_plus, base_val)
+                self.assertEqual(val_minus, base_val)
+
+                # Contrast: naive estimate_zero_encoder_ilm drifts dramatically when blank_logit += 10.0.
+                naive_base = g11.estimate_zero_encoder_ilm(logits, tok_ids)
+                naive_plus = g11.estimate_zero_encoder_ilm(shifted_plus, tok_ids)
+                self.assertGreater(abs(naive_plus - naive_base), 10.0)
+
+        with self.assertRaises(ValueError):
+            g11.estimate_rnnt_ilm_without_blank(logits, [0, 1, 2, 3], blank_id=0)
 
 
 class TestG12PrunedRnntTdt(unittest.TestCase):
@@ -252,6 +298,158 @@ class TestG12PrunedRnntTdt(unittest.TestCase):
         self.assertEqual(dec["tokens"], [])
         self.assertEqual(dec["joiner_steps"], 5)  # jumps d=2 each time over 10 frames
         self.assertTrue(all(step["duration"] >= 1 for step in dec["trace"]))
+
+    def test_pruned_rnnt_steep_step_disjoint_bug_vs_connected_fix(self) -> None:
+        # Steep step alignment: T=6, U=8 (U+1=9), band_size S=3 (max_start=6).
+        # Frames t=0..2 stay at u=0 (strong blank); frame t=3 emits all 8 labels sharply
+        # to u=8; frames t=4..5 stay at u=8.
+        T, U, S = 6, 8, 3
+        p_blank = np.full((T, U + 1), 0.05, dtype=np.float64)
+        p_label = np.full((T, U), 0.05, dtype=np.float64)
+        for t in (0, 1, 2):
+            p_blank[t, 0] = 0.90
+        p_label[3, :] = 0.90
+        p_blank[3, U] = 0.90
+        for t in (4, 5):
+            p_blank[t, U] = 0.90
+
+        full = g12.rnnt_forward_lattice(p_blank, p_label)
+        self.assertGreater(float(full["target_prob"]), 0.0)
+
+        # Buggy mode: jump from s_begin=0 at t=2 directly to s_begin=6 at t=3 (> S-1=2) disconnects lattice -> prob == 0.0.
+        buggy_bounds = g12.compute_pruned_rnnt_bounds(
+            p_blank, p_label, band_size=S, allow_disjoint_bug=True
+        )
+        self.assertGreater(int(np.max(np.diff(buggy_bounds))), S - 1)
+        buggy_fwd = g12.pruned_rnnt_forward(p_blank, p_label, buggy_bounds, band_size=S)
+        self.assertEqual(float(buggy_fwd["target_prob"]), 0.0)
+
+        # Default fixed mode: connected monotone bounds with diff <= S - 1 and strictly positive probability.
+        fixed_bounds = g12.compute_pruned_rnnt_bounds(p_blank, p_label, band_size=S)
+        self.assertEqual(int(fixed_bounds[0]), 0)
+        self.assertEqual(int(fixed_bounds[-1]), U + 1 - S)
+        self.assertTrue(np.all(np.diff(fixed_bounds) >= 0))
+        self.assertTrue(np.all(np.diff(fixed_bounds) <= S - 1))
+        fixed_fwd = g12.pruned_rnnt_forward(p_blank, p_label, fixed_bounds, band_size=S)
+        self.assertGreater(float(fixed_fwd["target_prob"]), 0.0)
+        self.assertLessEqual(float(fixed_fwd["target_prob"]), float(full["target_prob"]) + 1e-12)
+
+        # Infeasible band: (T-1)*(S-1) = 2*2 = 4 < max_start = 6 must raise ValueError.
+        with self.assertRaises(ValueError):
+            g12.compute_pruned_rnnt_bounds(p_blank[:3], p_label[:3], band_size=3)
+
+    def test_tdt_3d_same_frame_d0_switches_predictor_state_and_forward_3d(self) -> None:
+        # 3D TDT greedy decode: at frame t=0, d=0 emissions increment u=0 -> 1 -> 2,
+        # switching predictor states to emit distinct tokens [1, 2, 3] before skipping frames.
+        T, U_max, V, D = 4, 3, 4, 2
+        tp3 = np.full((T, U_max + 1, V), 0.02, dtype=np.float64)
+        dw3 = np.ones((T, U_max + 1, D + 1), dtype=np.float64)
+
+        # Frame 0: u=0 -> tok 1 (d=0), u=1 -> tok 2 (d=0), u=2 -> tok 3 (d=2)
+        tp3[0, 0] = [0.05, 0.85, 0.05, 0.05]
+        dw3[0, 0] = [8.0, 1.0, 1.0]
+        tp3[0, 1] = [0.05, 0.05, 0.85, 0.05]
+        dw3[0, 1] = [8.0, 1.0, 1.0]
+        tp3[0, 2] = [0.05, 0.05, 0.05, 0.85]
+        dw3[0, 2] = [1.0, 1.0, 8.0]
+        # Frame 2, u=3: blank with huge d=0 weight -> blank mask forces d=2 to terminate at t=4
+        tp3[2, 3] = [0.90, 0.04, 0.03, 0.03]
+        dw3[2, 3] = [100.0, 1.0, 5.0]
+
+        dec_arr = g12.tdt_greedy_decode_3d(tp3, dw3, blank_id=0)
+        self.assertEqual(dec_arr["tokens"], [1, 2, 3])
+        self.assertEqual(dec_arr["visited_states"], [(0, 0), (0, 1), (0, 2), (2, 3)])
+        self.assertEqual(dec_arr["final_u"], 3)
+        self.assertEqual(dec_arr["joiner_steps"], 4)
+
+        # Callback joiner_fn(t, u) mode must yield identical trajectory and tokens.
+        dec_fn = g12.tdt_greedy_decode_3d(
+            joiner_fn=lambda t, u: (tp3[t, u], dw3[t, u]),
+            total_frames=T,
+            blank_id=0,
+        )
+        self.assertEqual(dec_fn["tokens"], [1, 2, 3])
+        self.assertEqual(dec_fn["visited_states"], [(0, 0), (0, 1), (0, 2), (2, 3)])
+
+        # Independent recursive brute-force oracle for tdt_forward_3d on (T=3, U=2, V=3, D=2).
+        rng = np.random.default_rng(1203)
+        Tf, Uf, Vf, Df = 3, 2, 3, 2
+        tgt = [1, 2]
+        raw_tp = rng.uniform(0.1, 1.0, size=(Tf, Uf + 1, Vf))
+        tp_f = raw_tp / np.sum(raw_tp, axis=-1, keepdims=True)
+        dw_f = rng.uniform(0.5, 3.0, size=(Tf, Uf + 1, Df + 1))
+
+        fwd = g12.tdt_forward_3d(tp_f, dw_f, target=tgt, blank_id=0)
+
+        def _oracle_paths(t_cur: int, u_cur: int) -> float:
+            if t_cur == Tf and u_cur == Uf:
+                return 1.0
+            if t_cur >= Tf:
+                return 0.0
+            total = 0.0
+            # Blank transitions d = 1..Df
+            w_b = dw_f[t_cur, u_cur].copy()
+            w_b[0] = 0.0
+            p_db = w_b / np.sum(w_b)
+            for d in range(1, Df + 1):
+                if t_cur + d <= Tf:
+                    total += float(tp_f[t_cur, u_cur, 0] * p_db[d]) * _oracle_paths(t_cur + d, u_cur)
+            # Label transitions d = 0..Df
+            if u_cur < Uf:
+                p_dnb = dw_f[t_cur, u_cur] / np.sum(dw_f[t_cur, u_cur])
+                for d in range(0, Df + 1):
+                    if t_cur + d <= Tf:
+                        total += float(tp_f[t_cur, u_cur, tgt[u_cur]] * p_dnb[d]) * _oracle_paths(t_cur + d, u_cur + 1)
+            return total
+
+        oracle_z = _oracle_paths(0, 0)
+        self.assertAlmostEqual(float(fwd["target_prob"]), oracle_z, places=12)
+        self.assertAlmostEqual(float(fwd["loss"]), -math.log(oracle_z), places=12)
+
+    def test_rnnt_backward_and_grad_matches_central_finite_diff(self) -> None:
+        rng = np.random.default_rng(1204)
+        cases = [
+            (3, [1, 2], 4, 0),
+            (4, [1, 1, 2], 3, 0),
+            (3, [0, 1], 3, 2),
+        ]
+        eps = 1e-6
+        for T, target, V, blank_id in cases:
+            with self.subTest(T=T, target=target, V=V, blank_id=blank_id):
+                U = len(target)
+                logits = rng.normal(0.0, 0.8, size=(T, U + 1, V))
+                res = g12.rnnt_backward_and_grad(logits, target=target, blank_id=blank_id)
+
+                # Cross-check forward/backward log-likelihood agreement and softmax gradient sum-to-zero.
+                self.assertAlmostEqual(
+                    float(res["log_beta"][0, 0]), float(res["log_target_prob"]), places=12
+                )
+                np.testing.assert_allclose(
+                    np.sum(res["grad_logits"], axis=-1), np.zeros((T, U + 1)), atol=1e-12
+                )
+
+                # Cross-check forward probability against rnnt_forward_lattice.
+                probs = _independent_softmax(logits)
+                p_b = probs[:, :, blank_id]
+                p_y = np.stack([probs[:, u, tok] for u, tok in enumerate(target)], axis=1)
+                fwd_ref = g12.rnnt_forward_lattice(p_b, p_y)
+                self.assertAlmostEqual(float(res["target_prob"]), float(fwd_ref["target_prob"]), places=12)
+
+                # Independent central finite difference check across every (t, u, v) logit entry (< 1e-6).
+                fd_grad = np.zeros_like(logits)
+                for t in range(T):
+                    for u in range(U + 1):
+                        for v in range(V):
+                            z_p = logits.copy()
+                            z_m = logits.copy()
+                            z_p[t, u, v] += eps
+                            z_m[t, u, v] -= eps
+                            lp = float(g12.rnnt_backward_and_grad(z_p, target=target, blank_id=blank_id)["loss"])
+                            lm = float(g12.rnnt_backward_and_grad(z_m, target=target, blank_id=blank_id)["loss"])
+                            fd_grad[t, u, v] = (lp - lm) / (2.0 * eps)
+
+                max_err = float(np.max(np.abs(res["grad_logits"] - fd_grad)))
+                self.assertLess(max_err, 1e-6)
 
 
 class TestG13WhisperSeekWindow(unittest.TestCase):

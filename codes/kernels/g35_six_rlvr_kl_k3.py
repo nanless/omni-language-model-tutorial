@@ -1,7 +1,9 @@
-"""G35 (Ch25): Six critic-free RLVR optimizers (GRPO/DAPO/Dr.GRPO/GSPO/CISPO/SAPO) & KL k3 direction.
+"""G35 (Ch25): Six critic-free RLVR optimizers (GRPO/DAPO/Dr.GRPO/GSPO/CISPO/SAPO),
+RLOO / REINFORCE++ advantages, first-minibatch rho=1 verification & KL k3 direction.
 
 Pure-NumPy standalone teaching kernel demonstrating:
-1. Schulman `k3` KL-estimator gradient direction verification:
+1. Schulman `k3` KL-estimator gradient direction verification & analytic non-negativity
+   ``k3(r) = r - 1 - log(r) >= 0`` (unique minimum at ``r = 1``):
    - Autodiff through ``E_{y ~ sg(p)}[q/p - log(q/p) - 1]`` yields the **forward KL**
      gradient ``d/dz D_KL(q || p)`` (at ``p=[0.75, 0.25], q=[0.5, 0.5]``, exact ``+0.25``).
    - Stop-gradient reverse-KL surrogate ``E_{y ~ sg(p)}[sg(log(p/q)) * log p]`` (and
@@ -11,7 +13,12 @@ Pure-NumPy standalone teaching kernel demonstrating:
    and its derivative gate ``f'(rho) = 4 * s * (1 - s)``, verified at analytic points
    ``f'(rho) in {1, 3/4, 7/16}``.
 3. Unified critic-free RLVR optimizer step for GRPO, DAPO, Dr.GRPO, GSPO (`eps=4e-4`),
-   CISPO, and SAPO.
+   CISPO, and SAPO, supporting both ``kl_mode="reward_penalty"`` (maximize
+   ``J_surr - beta_kl * k3``) and ``kl_mode="minimize_loss"`` (minimize
+   ``-J_surr + beta_kl * k3``).
+4. ``rloo_advantage`` (Leave-One-Out unbiased baseline), ``reinforce_pp_advantage``
+   (global batch whitening), and ``verify_first_minibatch_rho_unity`` proving that
+   clipping is strictly inactive when ``logp_new == logp_old``.
 """
 
 from __future__ import annotations
@@ -151,6 +158,48 @@ def sapo_weight_and_grad(
     }
 
 
+def rloo_advantage(rewards: Sequence[float] | np.ndarray) -> np.ndarray:
+    """Compute RLOO (REINFORCE Leave-One-Out) unbiased group advantages.
+
+    For a prompt group of ``G >= 2`` rollout rewards ``r_1, ..., r_G``:
+    ``b_{-j} = (sum_i r_i - r_j) / (G - 1)`` is independent of trajectory ``j``,
+    yielding ``A_j^{RLOO} = r_j - b_{-j} = (G / (G - 1)) * (r_j - mean(r))``.
+    """
+    rew = np.asarray(rewards, dtype=np.float64)
+    if rew.ndim != 1 or rew.size < 2 or not np.all(np.isfinite(rew)):
+        raise ValueError("rewards must be a finite 1-D array with at least G >= 2 trajectories.")
+    g = float(rew.size)
+    total = float(np.sum(rew))
+    leave_one_out_baseline = (total - rew) / (g - 1.0)
+    return rew - leave_one_out_baseline
+
+
+def reinforce_pp_advantage(
+    rewards: Sequence[float] | np.ndarray,
+    *,
+    batch_mean: float | None = None,
+    batch_std: float | None = None,
+    eps: float = 1e-8,
+) -> np.ndarray:
+    """Compute REINFORCE++ global batch-whitened advantages.
+
+    Unlike per-prompt group normalization (GRPO), REINFORCE++ normalizes rewards
+    using global batch statistics ``(r - mu_batch) / (sigma_batch + eps)`` across
+    all prompts/trajectories, avoiding tie-group collapse on single-prompt batches
+    when other prompts in the batch carry reward variance.
+    """
+    rew = np.asarray(rewards, dtype=np.float64)
+    if rew.size == 0 or not np.all(np.isfinite(rew)):
+        raise ValueError("rewards must be a non-empty finite array.")
+    if eps < 0.0:
+        raise ValueError("eps must be >= 0.")
+    mu = float(np.mean(rew)) if batch_mean is None else float(batch_mean)
+    sigma = float(np.std(rew, ddof=0)) if batch_std is None else float(batch_std)
+    if sigma <= 1e-12:
+        return np.zeros_like(rew, dtype=np.float64)
+    return (rew - mu) / (sigma + float(eps))
+
+
 def rlvr_optimizer_step(
     method: str,
     logp_new: Sequence[np.ndarray],
@@ -163,6 +212,7 @@ def rlvr_optimizer_step(
     l_max: int | None = None,
     tau_pos: float = 1.0,
     tau_neg: float = 1.05,
+    kl_mode: str = "reward_penalty",
 ) -> dict[str, object]:
     """Compute surrogate objective and exact ``dJ/d(logp_new)`` for 6 critic-free RLVR methods.
 
@@ -173,7 +223,16 @@ def rlvr_optimizer_step(
     - ``"gspo"``: Sequence-level geometric-mean ratio with narrow clip ``eps=4e-4``.
     - ``"cispo"``: ``sg(clip(rho)) * A * logp_new`` (capped weight, continuous non-zero gradient).
     - ``"sapo"``: Smooth soft-gate ``f(rho) * A`` with derivative ``rho * f'(rho) * A``.
+
+    ``kl_mode`` controls objective sign convention:
+    - ``"reward_penalty"`` (default): maximize ``J = J_surr - beta_kl * k3``.
+    - ``"minimize_loss"``: minimize ``L = -J_surr + beta_kl * k3`` (exact negation of
+      reward-maximization convention, adding ``+beta_kl * k3`` to the loss).
     """
+    if kl_mode not in ("reward_penalty", "minimize_loss"):
+        raise ValueError(
+            f"Unsupported kl_mode={kl_mode!r}; expected 'reward_penalty' or 'minimize_loss'."
+        )
     key = method.strip().lower().replace("-", "_").replace(".", "_")
     if key == "drgrpo":
         key = "dr_grpo"
@@ -216,6 +275,7 @@ def rlvr_optimizer_step(
     if dropped_tie_group:
         return {
             "method": key,
+            "kl_mode": kl_mode,
             "dropped_tie_group": True,
             "advantages": advantages,
             "objective": 0.0,
@@ -272,7 +332,7 @@ def rlvr_optimizer_step(
             use_unclipped = unclipped <= clipped
             seq_surr = unclipped if use_unclipped else clipped
             # Total sequence contribution equals mean_t(seq_surr) / G.
-            obj_total += seq_surr / float(g_size)
+            surr_j = seq_surr / float(g_size)
             # ds_j / d(ln_new_t) = s_j / l_j
             if use_unclipped:
                 grad_j = np.full_like(ln_new, (s_j * a_j) / (float(g_size) * l_j))
@@ -289,7 +349,7 @@ def rlvr_optimizer_step(
                 clipped = rho_clip * a_j
                 use_unclipped = unclipped <= clipped
                 surr = np.where(use_unclipped, unclipped, clipped)
-                obj_total += float(np.sum(surr)) * token_scale
+                surr_j = float(np.sum(surr)) * token_scale
                 # d(rho * A)/d(ln_new) = rho * A when unclipped, else 0.
                 grad_j = np.where(use_unclipped, rho * a_j, 0.0) * token_scale
                 active_count += int(np.sum(use_unclipped))
@@ -297,7 +357,7 @@ def rlvr_optimizer_step(
                 # sg(clip(rho)) * A * ln_new: weight capped, gradient never zeroed out.
                 w_cap = np.clip(rho, 1.0 - e_low, 1.0 + e_high)
                 surr = w_cap * a_j * ln_new
-                obj_total += float(np.sum(surr)) * token_scale
+                surr_j = float(np.sum(surr)) * token_scale
                 grad_j = (w_cap * a_j) * token_scale
                 active_count += int(l_j)
             else:
@@ -305,23 +365,36 @@ def rlvr_optimizer_step(
                 tau_use = float(tau_pos if a_j > 0.0 else tau_neg)
                 sapo_res = sapo_weight_and_grad(rho, tau_sapo=tau_use)
                 surr = sapo_res["f_rho"] * a_j
-                obj_total += float(np.sum(surr)) * token_scale
+                surr_j = float(np.sum(surr)) * token_scale
                 grad_j = (sapo_res["logp_grad_weight"] * a_j) * token_scale
                 active_count += int(l_j)
 
-        # Optional KL k3 penalty: -beta_kl * k3, where d(k3)/d(ln_new) = 1 - exp(ln_ref - ln_new).
+        if kl_mode == "minimize_loss":
+            obj_total -= surr_j
+            grad_j = -grad_j
+        else:
+            obj_total += surr_j
+
+        # Optional KL k3 penalty:
+        # - reward_penalty: J = J_surr - beta_kl * k3  (d(k3)/d(ln_new) = 1 - r_ref)
+        # - minimize_loss:  L = -J_surr + beta_kl * k3
         if ref_seqs is not None and beta_kl > 0.0:
             r_ref = np.exp(np.clip(ref_seqs[j] - ln_new, -20.0, 20.0))
             k3_tok = r_ref - (ref_seqs[j] - ln_new) - 1.0
             kl_j = float(np.sum(k3_tok)) * token_scale
             kl_total += kl_j
-            obj_total -= float(beta_kl) * kl_j
-            grad_j = grad_j - float(beta_kl) * (1.0 - r_ref) * token_scale
+            if kl_mode == "minimize_loss":
+                obj_total += float(beta_kl) * kl_j
+                grad_j = grad_j + float(beta_kl) * (1.0 - r_ref) * token_scale
+            else:
+                obj_total -= float(beta_kl) * kl_j
+                grad_j = grad_j - float(beta_kl) * (1.0 - r_ref) * token_scale
 
         grads.append(grad_j)
 
     return {
         "method": key,
+        "kl_mode": kl_mode,
         "dropped_tie_group": False,
         "advantages": advantages,
         "ratios": ratios_out,
@@ -331,6 +404,65 @@ def rlvr_optimizer_step(
         "active_ratio_count": active_count,
         "eps_low": e_low,
         "eps_high": e_high,
+    }
+
+
+def verify_first_minibatch_rho_unity(
+    logp_old: Sequence[np.ndarray],
+    rewards: Sequence[float] | np.ndarray,
+    *,
+    method: str = "grpo",
+    clip_pairs: Sequence[tuple[float, float]] = ((0.2, 0.2), (0.2, 0.28), (0.05, 0.50)),
+    beta_kl: float = 0.0,
+) -> dict[str, object]:
+    """Verify that on the first on-policy minibatch (``logp_new == logp_old``):
+
+    1. Every importance sampling ratio satisfies ``rho == 1.0`` identically;
+    2. All tokens remain strictly unclipped (clipping term is completely inactive);
+    3. Varying ``(eps_low, eps_high)`` (e.g. symmetric GRPO vs DAPO Clip-Higher)
+       produces exact zero difference in both objective and gradients, proving that
+       PPO/GRPO/DAPO clipping only activates on subsequent off-policy minibatches.
+    """
+    old_seqs = [np.asarray(x, dtype=np.float64) for x in logp_old]
+    new_seqs = [x.copy() for x in old_seqs]
+    total_tokens = sum(int(x.size) for x in old_seqs)
+
+    outputs = [
+        rlvr_optimizer_step(
+            method,
+            logp_new=new_seqs,
+            logp_old=old_seqs,
+            rewards=rewards,
+            eps_low=el,
+            eps_high=eh,
+            beta_kl=beta_kl,
+        )
+        for el, eh in clip_pairs
+    ]
+
+    ref_out = outputs[0]
+    max_rho_err = max(
+        float(np.max(np.abs(r - 1.0))) for r in ref_out["ratios"]
+    )
+    max_obj_diff = max(
+        abs(float(o["objective"]) - float(ref_out["objective"])) for o in outputs[1:]
+    ) if len(outputs) > 1 else 0.0
+    max_grad_diff = 0.0
+    for o in outputs[1:]:
+        for g_ref, g_cur in zip(ref_out["grads_logp_new"], o["grads_logp_new"]):
+            max_grad_diff = max(max_grad_diff, float(np.max(np.abs(g_cur - g_ref))))
+
+    all_unclipped = all(int(o["active_ratio_count"]) == total_tokens for o in outputs)
+    return {
+        "method": ref_out["method"],
+        "total_tokens": total_tokens,
+        "max_rho_err": max_rho_err,
+        "all_unclipped": all_unclipped,
+        "clip_active": not all_unclipped,
+        "max_obj_diff_across_clips": max_obj_diff,
+        "max_grad_diff_across_clips": max_grad_diff,
+        "objective": float(ref_out["objective"]),
+        "grads_logp_new": ref_out["grads_logp_new"],
     }
 
 

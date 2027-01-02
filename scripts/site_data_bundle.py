@@ -4090,20 +4090,28 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
                 leaks.extend(_scan_raw_md(val, f"{path}.{key_item}"))
         return leaks
 
-    # Verify datasets_benchmarks SSOT bundle (269 active = 144 corpora + 125 benchmarks; B46 tombstoned)
+    # Verify datasets_benchmarks SSOT bundle dynamically against schema/datasets_benchmarks_ssot.json
     ds_ssot_path = root / "schema" / "datasets_benchmarks_ssot.json"
     if ds_ssot_path.is_file():
+        ds_raw_counts = (json.loads(ds_ssot_path.read_text(encoding="utf-8")).get("counts") or {})
+        expected_corpora = int(ds_raw_counts.get("corpora_active", 144))
+        expected_benchmarks = int(ds_raw_counts.get("benchmarks_active", 125))
+        expected_active = int(ds_raw_counts.get("active_total", expected_corpora + expected_benchmarks))
         ds_zh = eco.get("datasets_benchmarks") or {}
         ds_zh_items = ds_zh.get("items") or []
         ds_zh_counts = ds_zh.get("counts") or {}
-        if len(ds_zh_items) != 269:
-            errors.append(f"datasets_benchmarks (ZH) active items {len(ds_zh_items)} != 269")
-        if int(ds_zh_counts.get("corpora_active", 0)) != 144:
-            errors.append(f"datasets_benchmarks (ZH) corpora_active {ds_zh_counts.get('corpora_active')} != 144")
-        if int(ds_zh_counts.get("benchmarks_active", 0)) != 125:
-            errors.append(f"datasets_benchmarks (ZH) benchmarks_active {ds_zh_counts.get('benchmarks_active')} != 125")
-        if int(ds_zh_counts.get("active_total", 0)) != 269:
-            errors.append(f"datasets_benchmarks (ZH) active_total {ds_zh_counts.get('active_total')} != 269")
+        if expected_corpora < 144 or expected_benchmarks < 125 or expected_active != expected_corpora + expected_benchmarks:
+            errors.append(
+                f"datasets_benchmarks SSOT floor violation: {expected_corpora}+{expected_benchmarks}!={expected_active}"
+            )
+        if len(ds_zh_items) != expected_active:
+            errors.append(f"datasets_benchmarks (ZH) active items {len(ds_zh_items)} != {expected_active}")
+        if int(ds_zh_counts.get("corpora_active", 0)) != expected_corpora:
+            errors.append(f"datasets_benchmarks (ZH) corpora_active {ds_zh_counts.get('corpora_active')} != {expected_corpora}")
+        if int(ds_zh_counts.get("benchmarks_active", 0)) != expected_benchmarks:
+            errors.append(f"datasets_benchmarks (ZH) benchmarks_active {ds_zh_counts.get('benchmarks_active')} != {expected_benchmarks}")
+        if int(ds_zh_counts.get("active_total", 0)) != expected_active:
+            errors.append(f"datasets_benchmarks (ZH) active_total {ds_zh_counts.get('active_total')} != {expected_active}")
         if int(ds_zh_counts.get("tombstone_count", 0)) != 1:
             errors.append(f"datasets_benchmarks (ZH) tombstone_count {ds_zh_counts.get('tombstone_count')} != 1")
         if any((not it.get("active", True)) or str(it.get("id", "")).upper() == "B46" for it in ds_zh_items):
@@ -4128,8 +4136,8 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         except Exception as exc:
             errors.append(f"failed to compile datasets_benchmarks (EN): {exc}")
         else:
-            if len(ds_en.get("items") or []) != 269:
-                errors.append(f"datasets_benchmarks (EN) active items {len(ds_en.get('items') or [])} != 269")
+            if len(ds_en.get("items") or []) != expected_active:
+                errors.append(f"datasets_benchmarks (EN) active items {len(ds_en.get('items') or [])} != {expected_active}")
             ds_en_json = json.dumps(ds_en, ensure_ascii=False, sort_keys=True)
             if _CJK_STRIP_RE.search(ds_en_json):
                 errors.append("datasets_benchmarks (EN) contains stray CJK characters")

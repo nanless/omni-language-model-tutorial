@@ -459,9 +459,9 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
                 "03_collapse_turn_collision.wav",
             ],
             "toy17": [
-                "01_benign_emergency_clean.wav",
-                "02_break_naive_ablation_muted.wav",
-                "03_ok_sarsteer_orthogonal.wav",
+                "01_benign_speech_clean.wav",
+                "02_break_nonortho_or_oversub.wav",
+                "03_ok_sarsteer_batchtopk.wav",
             ],
             "toy18": [
                 "01_ok_webrtc_deltanet_rollback.wav",
@@ -534,6 +534,41 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
                         check=False,
                     )
                     self.assertEqual(p_st.returncode, 0, f"{spec.slug} --student failed: {p_st.stderr}")
+
+    def test_toy12_toy15_toy17_honest_probes_and_no_fake_audio(self) -> None:
+        t12_src = (TOYS_DIR / "toy12_watermark_wash.py").read_text(encoding="utf-8")
+        self.assertNotIn("hero_zh_cafe_clean_3200ms.wav", t12_src)
+        self.assertIn("math_probe", t12_src)
+        self.assertIn("zh_female_clean.wav", t12_src)
+
+        t15_src = (TOYS_DIR / "toy15_audio_zoom_and_mgrd_rl.py").read_text(encoding="utf-8")
+        self.assertIn("CF-Gate", t15_src)
+        self.assertIn("2511.15848", t15_src)
+
+        t17_src = (TOYS_DIR / "toy17_audiosae_sarsteer_defense.py").read_text(encoding="utf-8")
+        self.assertNotIn("estop_urgent_zh.wav", t17_src)
+        self.assertNotIn("0.22 * benign", t17_src)
+        self.assertIn("x_benign + 1.5 * v_perp", t17_src)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p17 = subprocess.run(
+                [
+                    sys.executable,
+                    str(TOYS_DIR / "toy17_audiosae_sarsteer_defense.py"),
+                    "--break",
+                    "oversub_1p20",
+                    "--out",
+                    tmp,
+                ],
+                cwd=REPO_ROOT,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(p17.returncode, 0, p17.stderr or p17.stdout)
+            self.assertIn("[BREAK MODE: oversub_1p20]", p17.stdout)
+            self.assertEqual(len(list(Path(tmp).glob("*.wav"))), 3)
 
 
 if __name__ == "__main__":

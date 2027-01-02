@@ -859,8 +859,10 @@ def _run_v3_e06_09(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
 def _run_v3_e06_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
     """V3-E06-10: External LM shallow fusion, ILME subtraction & over-subtraction hallucination."""
     demo = g11.run_demo()
+    sf = demo["shallow_fusion"]
     bal = demo["balanced_ilme"]
     over = demo["over_subtraction"]
+    sf_scores = {k: round(float(v), 6) for k, v in sf["scores"].items()}
     bal_scores = {k: round(float(v), 6) for k, v in bal["scores"].items()}
     over_scores = {k: round(float(v), 6) for k, v in over["scores"].items()}
 
@@ -868,13 +870,16 @@ def _run_v3_e06_10(trace: bool = False, lang: str = "zh") -> dict[str, Any]:
         trace,
         lang,
         [
-            ("均衡 ILME (0.4, 0.5) 胜出候选与分数", "Balanced ILME (0.4, 0.5) winner & scores", (bal["best_id"], bal_scores), ""),
-            ("过度扣除 (0.8, 0.2) 幻觉胜出候选", "Over-subtraction (0.8, 0.2) hallucination winner", over["best_id"], ""),
+            ("纯浅融合 (0.0, 0.5) 候选分数 (y1 与 y2 打平)", "Pure shallow fusion (0.0, 0.5) scores (y1/y2 tie)", sf_scores, ""),
+            ("均衡 ILME (0.5, 0.5) 胜出候选与分数", "Balanced ILME (0.5, 0.5) winner & scores", (bal["best_id"], bal_scores), ""),
+            ("过度扣除 (1.0, 0.5) 幻觉胜出候选", "Over-subtraction (1.0, 0.5) hallucination winner", over["best_id"], ""),
             ("过扣警报触发状态", "Over-subtraction alarm triggered", over["alarm"], ""),
         ],
     )
     return {
         "pure_asr_winner": str(demo["pure_asr"]["best_id"]),
+        "shallow_fusion_score_y1": sf_scores["y1"],
+        "shallow_fusion_score_y2": sf_scores["y2"],
         "balanced_ilme_winner": str(bal["best_id"]),
         "balanced_score_y1": bal_scores["y1"],
         "balanced_score_y2": bal_scores["y2"],

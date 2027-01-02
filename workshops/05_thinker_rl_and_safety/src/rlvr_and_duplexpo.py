@@ -1,4 +1,4 @@
-"""Workshop 5 (WS05-02 & WS05-03): Six RLVR optimizers, KL k3 finite diff, MGRD & DuplexPO."""
+"""Workshop 5 (WS05-02 & WS05-03): Six RLVR optimizers, KL k3, CF-Gate, Step-Audio-R1 MGRD & DuplexPO."""
 from __future__ import annotations
 
 from typing import Any, Sequence
@@ -148,31 +148,97 @@ def evaluate_six_rlvr_optimizers() -> dict[str, Any]:
     }
 
 
-def apply_mgrd_counterfactual_reward(
+def apply_cf_gate_counterfactual_reward(
     audio_rewards: Sequence[float],
     counterfactual_correct: Sequence[bool],
+    *,
+    theta_grd: float = 0.50,
+    theta_delta_p: float = 0.25,
+    p_audio: Sequence[float] | None = None,
+    p_muted: Sequence[float] | None = None,
 ) -> dict[str, Any]:
-    """MGRD: strip positive rewards from audio-blind samples that stay correct without audio.
+    """Engineering CF-Gate: strip positive rewards from audio-blind text shortcuts.
+
+    Distinction vs. Step-Audio-R1 (arXiv:2511.15848) MGRD:
+      - ``CF-Gate`` (this function) is an engineering counterfactual audio-masking gate
+        (unified defaults ``theta_grd=0.50``, ``theta_delta_p=0.25``) that zeroes out
+        positive rewards when a trajectory stays correct or overly confident without audio.
+      - True Step-Audio-R1 ``MGRD`` (see :func:`evaluate_step_audio_r1_mgrd_filter`) is a
+        ``pass@8 in [3, 6]`` difficulty filter paired with ``0.8 * Acc + 0.2 * Fmt`` reward.
 
     Example: ``[+1, +1, -1, -1]`` with ``[False, True, False, False]`` -> ``[+1, 0, -1, -1]``.
     """
     if len(audio_rewards) != len(counterfactual_correct):
         raise ValueError("audio_rewards and counterfactual_correct must have equal length")
+    if (p_audio is None) != (p_muted is None):
+        raise ValueError("p_audio and p_muted must be provided together or both omitted")
+    if p_audio is not None and len(p_audio) != len(audio_rewards):
+        raise ValueError("p_audio and p_muted must match audio_rewards length")
+
     adjusted: list[float] = []
     stripped_indices: list[int] = []
     for idx, (r, blind_ok) in enumerate(zip(audio_rewards, counterfactual_correct)):
         val = float(r)
-        if val > 0.0 and bool(blind_ok):
-            adjusted.append(0.0)
-            stripped_indices.append(idx)
+        if val > 0.0:
+            r_masked = val if bool(blind_ok) else 0.0
+            grd = (val - r_masked) / max(val, 1e-6)
+            delta_p = (
+                max(0.0, float(p_audio[idx]) - float(p_muted[idx]))
+                if p_audio is not None and p_muted is not None
+                else (0.0 if bool(blind_ok) else 1.0)
+            )
+            if bool(blind_ok) or grd < theta_grd or delta_p < theta_delta_p:
+                adjusted.append(0.0)
+                stripped_indices.append(idx)
+            else:
+                adjusted.append(val)
         else:
             adjusted.append(val)
     return {
+        "gate_type": "cf_gate_engineering",
+        "theta_grd": float(theta_grd),
+        "theta_delta_p": float(theta_delta_p),
         "raw_rewards": [float(r) for r in audio_rewards],
         "adjusted_rewards": adjusted,
         "stripped_indices": stripped_indices,
         "stripped_count": len(stripped_indices),
     }
+
+
+def evaluate_step_audio_r1_mgrd_filter(
+    pass_at_8_counts: Sequence[int],
+    acc_scores: Sequence[float],
+    fmt_scores: Sequence[float],
+) -> dict[str, Any]:
+    """Step-Audio-R1 (arXiv:2511.15848) true MGRD: pass@8 in [3, 6] & 0.8*Acc + 0.2*Fmt."""
+    if not (len(pass_at_8_counts) == len(acc_scores) == len(fmt_scores)):
+        raise ValueError("pass_at_8_counts, acc_scores, and fmt_scores must have equal length")
+    kept_indices = [i for i, c in enumerate(pass_at_8_counts) if 3 <= int(c) <= 6]
+    dropped_indices = [i for i, c in enumerate(pass_at_8_counts) if not (3 <= int(c) <= 6)]
+    composite_rewards = [
+        round(0.8 * float(a) + 0.2 * float(f), 6) for a, f in zip(acc_scores, fmt_scores)
+    ]
+    return {
+        "paper_arxiv_id": "2511.15848",
+        "pass_at_8_range": [3, 6],
+        "kept_indices": kept_indices,
+        "dropped_indices": dropped_indices,
+        "reward_formula": "0.8 * Acc + 0.2 * Fmt",
+        "composite_rewards": composite_rewards,
+    }
+
+
+def apply_mgrd_counterfactual_reward(
+    audio_rewards: Sequence[float],
+    counterfactual_correct: Sequence[bool],
+) -> dict[str, Any]:
+    """Backward-compatible alias for :func:`apply_cf_gate_counterfactual_reward`.
+
+    Note: This implements the engineering counterfactual audio-masking gate ``CF-Gate``
+    (default ``theta_grd=0.50``, ``theta_delta_p=0.25``), not Step-Audio-R1 (2511.15848)
+    ``pass@8 in [3, 6]`` MGRD filtering.
+    """
+    return apply_cf_gate_counterfactual_reward(audio_rewards, counterfactual_correct)
 
 
 def compute_duplexpo_key_window_gradients(

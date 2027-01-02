@@ -382,13 +382,13 @@ CH20_EN_SEC20_3_REPLACEMENTS: list[tuple[str, str]] = [
 ]
 
 EN_GROUPS: list[tuple[str, str, str, int, int]] = [
-    ("en-group-1", "1. Signal Processing, Math Foundations & Acoustic Front-Ends (Vol.0 & Chapters 1–5)", "Vol.0 & Ch 1–5", 1, 30),
-    ("en-group-2", "2. Neural Audio Codecs, Discrete Quantizers & Streaming Vocoders (Chapter 17)", "Ch 17", 31, 47),
-    ("en-group-3", "3. ASR, TTS, Multi-Stream Omni Backbones & Audio-Visual Generation (Chapters 6–16, 35–36)", "Ch 6–16, 35–36", 48, 78),
-    ("en-group-4", "4. Data Engineering, Multimodal Pretraining, Preference Optimization & Audio RL (Chapters 23–26, 29)", "Ch 23–26, 29", 79, 92),
-    ("en-group-5", "5. Full-Duplex Spoken Dialogue & Real-Time Voice Agent Engineering (Chapters 3, 18–21)", "Ch 3, 18–21", 93, 109),
-    ("en-group-6", "6. Streaming Serving, Heterogeneous Edge Quantization & Evaluation Benchmarks (Chapters 22, 31–34)", "Ch 22, 31–34", 110, 124),
-    ("en-group-7", "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio & Proofs (Chapters 27–28, 35, 37, App A–C & Web Ext.)", "Ch 27–28, 35, 37, App A–C & Web Ext.", 125, 151),
+    ("en-group-1", "1. Signal Processing, Math Foundations and Acoustic Front-Ends (Vol.0 and Chapters 1–5)", "Vol.0 & Ch 1–5", 1, 30),
+    ("en-group-2", "2. Neural Audio Codecs, Discrete Quantizers and Streaming Vocoders (Chapter 17)", "Ch 17", 31, 47),
+    ("en-group-3", "3. ASR, TTS, Multi-Stream Omni Backbones and Audio-Visual Generation (Chapters 6–16, 35–36)", "Ch 6–16, 35–36", 48, 78),
+    ("en-group-4", "4. Data Engineering, Multimodal Pretraining, Preference Optimization and Audio RL (Chapters 23–26, 29)", "Ch 23–26, 29", 79, 92),
+    ("en-group-5", "5. Full-Duplex Spoken Dialogue and Real-Time Voice Agent Engineering (Chapters 3, 18–21)", "Ch 3, 18–21", 93, 109),
+    ("en-group-6", "6. Streaming Serving, Heterogeneous Edge Quantization and Evaluation Benchmarks (Chapters 22, 31–34)", "Ch 22, 31–34", 110, 124),
+    ("en-group-7", "7. Spatial Acoustics, Continuous Diffusion, Safety, Embodied Avatars, Clinical/Scientific Audio and Proofs (Chapters 27–28, 35, 37, App A–C and Web Ext.)", "Ch 27–28, 35, 37, App A–C & Web Ext.", 125, 151),
 ]
 
 # Canonical English SSOT: id -> (term, one_sentence_definition_and_pitfall, canonical_chapter)
@@ -416,7 +416,7 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "020": ("Real-Time Factor (RTF)", "Wall-clock compute time divided by audio duration (normalized strictly by new hop duration $D_{\\mathrm{hop}}$ in streaming mode); real-time serving requires $\\mathrm{RTF} < 1$.", "`Ch 1 §1.4`"),
     "021": ("Voice-to-Voice Latency (V2V)", "End-to-end physical wait time from the user's final syllable to the first audible sample of the system's spoken reply (`<500 ms` natural target).", "`Ch 1 §1.4`"),
     "022": ("Voice Tax", "Accuracy drop in reasoning or instruction following when the same multimodal backbone processes spoken audio rather than equivalent clean text.", "`Ch 1 §1.4`"),
-    "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §38.6 / App B §39.3`"),
+    "023": ("Cepstral Mean and Variance Normalization (CMVN)", "Per-utterance or streaming z-normalization across time frames that subtracts mean and divides by std to cancel microphone gain and steady channel tilt.", "`App A §A.6 / App B §B.3`"),
     "024": ("Mel-Frequency Cepstral Coefficients (MFCC)", "Compact acoustic features formed by applying an orthogonal DCT-II transform to Log-Mel energies and keeping the low-order spectral envelope coefficients.", "`Ch 2 §2.5`"),
     "025": ("SpecAugment", "Training-time regularization that randomly masks contiguous time-frame bands and frequency-channel bands on the Log-Mel spectrogram.", "`Ch 10 §10.1`"),
     "026": ("Self-Supervised Speech Representation Learning (Speech SSL)", "Pre-training paradigm (e.g., HuBERT, WavLM) learning phonetic and semantic structure from unlabeled speech via masked frame prediction or pseudo-label clustering.", "`Ch 5 §5.1`"),
@@ -553,8 +553,8 @@ EN_ENTRIES: dict[str, tuple[str, str, str]] = {
     "145": ("Clinical Acoustic Hardware Confounding Shortcut", "Statistical failure where clinical audio models latch onto clinic microphone response or room noise instead of pathology, collapsing on external hospital validation.", "`Ch 31 §31.4 / Web Ext §1`"),
     "146": ("Intracortical / ECoG Speech Neuroprosthesis", "Brain–computer interface decoding motor-cortex microelectrode or ECoG signals in real time to restore phoneme text and personalized speech for anarthria patients.", "`Web Ext §2`"),
     "147": ("Passive Acoustic Monitoring & Anomalous Sound Detection (PAM/ASD)", "Applies self-supervised audio foundation models to wildlife field recordings and industrial rotating-machine noise for zero-shot species surveys and early fault alerts.", "`Web Ext §3–§4`"),
-    "148": ("Global Notation & Tensor Axis Bridge (N1–N9)", "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.", "`App A §38.1`"),
-    "149": ("On-Call Production Symptom Triage Playbook", "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.", "`App B §39.3`"),
+    "148": ("Global Notation & Tensor Axis Bridge (N1–N9)", "Monograph-wide symbol contract separating sample, STFT, token, and continuous flow-time indices while bridging tensor memory layouts across open-source repos.", "`App A §A.1`"),
+    "149": ("On-Call Production Symptom Triage Playbook", "Diagnostic guide tracing live failure symptoms (TTFA timeouts, phase clicks, tone flips, crosstalk) back to minimal mathematical root causes and fixes.", "`App B §B.3`"),
     "150": ("Pollaczek–Khinchine M/G/1 Queueing Waiting Law", "Queueing theorem proving streaming wait time scales linearly with service-time variance, showing why eliminating kernel jitter can halve tail latency.", "`App C §C.6`"),
     "151": ("Hessian-Trace KKT Optimal Bit-Allocation Law", "Mixed-precision theorem proving optimal inter-subsystem bit-width differences scale logarithmically with Hessian-trace curvature sensitivity under second-order loss.", "`App C §C.6`"),
 }
@@ -1529,9 +1529,11 @@ def main() -> int:
     if not zh_only and orig_ch20_en != new_ch20_en:
         drifts.append(en_label)
 
-    glossary_path.write_text(new_glossary, encoding="utf-8")
-    ch20_zh_path.write_text(new_ch20_zh, encoding="utf-8")
-    if not zh_only:
+    if orig_glossary != new_glossary:
+        glossary_path.write_text(new_glossary, encoding="utf-8")
+    if orig_ch20_zh != new_ch20_zh:
+        ch20_zh_path.write_text(new_ch20_zh, encoding="utf-8")
+    if not zh_only and orig_ch20_en != new_ch20_en:
         ch20_en_path.write_text(new_ch20_en, encoding="utf-8")
     print(f"[WROTE] Updated {len(drifts)} file(s): {', '.join(drifts) if drifts else '(already in sync)'}")
     return 0

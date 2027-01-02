@@ -45,7 +45,19 @@ class TestKernelContractsAndLatency(unittest.TestCase):
         ("G05", g05, ("levinson_durbin", "ortho_dct2_matrix", "real_cepstrum", "compute_mfcc", "run_demo")),
         ("G06", g06, ("wiener_gain", "spectral_subtraction_enhance", "wiener_enhance_signal", "run_demo")),
         ("G07", g07, ("schmitt_vad_fsm", "run_demo")),
-        ("G08", g08, ("build_chunk_causal_mask", "full_sequence_chunk_block", "streaming_chunk_block", "run_demo")),
+        (
+            "G08",
+            g08,
+            (
+                "build_chunk_causal_mask",
+                "sinusoidal_rel_pos_emb",
+                "rel_shift",
+                "rel_pos_mhsa",
+                "full_sequence_chunk_block",
+                "streaming_chunk_block",
+                "run_demo",
+            ),
+        ),
     )
 
     def test_exports_determinism_json_and_latency(self) -> None:
@@ -505,6 +517,76 @@ class TestG08CacheAwareChunkAttn(unittest.TestCase):
             y1, _ = g08.streaming_chunk_block(x, params, chunk_size=4, left_context=6, right_context=c_r)
             y2, _ = g08.streaming_chunk_block(x_pert, params, chunk_size=4, left_context=6, right_context=c_r)
             self.assertEqual(float(np.max(np.abs(y1[:8] - y2[:8]))), 0.0)
+
+    def test_rel_shift_matches_bruteforce_double_loop(self) -> None:
+        rng = np.random.default_rng(810)
+        # (H, L_q, L_k, cache_offset) covering full-sequence square, streaming with C_R > 0, and tail chunk
+        cases = [
+            (4, 7, 7, 0),
+            (3, 4, 12, 6),
+            (2, 4, 14, 8),
+            (4, 1, 9, 8),
+        ]
+        for n_heads, l_q, l_k, offset in cases:
+            with self.subTest(case=(n_heads, l_q, l_k, offset)):
+                bd_raw = rng.standard_normal((n_heads, l_q, 2 * l_k - 1))
+                got = g08.rel_shift(bd_raw, key_len=l_k, cache_offset=offset)
+                self.assertEqual(got.shape, (n_heads, l_q, l_k))
+
+                # Independent double-loop brute-force oracle:
+                # column p = (L_k - 1) - (r - c + offset) = (L_k - 1 - offset) - r + c
+                ref = np.empty((n_heads, l_q, l_k), dtype=np.float64)
+                for h in range(n_heads):
+                    for r in range(l_q):
+                        for c in range(l_k):
+                            rel_dist = r - c + offset
+                            pos_idx = (l_k - 1) - rel_dist
+                            ref[h, r, c] = bd_raw[h, r, pos_idx]
+
+                self.assertLess(float(np.max(np.abs(got - ref))), 1e-12)
+
+        # Also verify direct dot product Q_v[r] . P[i - j] against sinusoidal_rel_pos_emb + rel_shift
+        d_model, n_heads, l_q, l_k, offset = 12, 3, 4, 10, 5
+        d_head = d_model // n_heads
+        q_v = rng.standard_normal((n_heads, l_q, d_head))
+        w_p = rng.standard_normal((d_model, d_model)) * 0.3
+        pe = g08.sinusoidal_rel_pos_emb(l_k, d_model)
+        p_proj = (pe @ w_p).reshape(2 * l_k - 1, n_heads, d_head).transpose(1, 0, 2)
+        bd_shifted = g08.rel_shift(np.matmul(q_v, p_proj.transpose(0, 2, 1)), key_len=l_k, cache_offset=offset)
+
+        direct = np.empty((n_heads, l_q, l_k), dtype=np.float64)
+        for h in range(n_heads):
+            for r in range(l_q):
+                for c in range(l_k):
+                    d_ij = r - c + offset
+                    direct[h, r, c] = float(np.dot(q_v[h, r], p_proj[h, (l_k - 1) - d_ij]))
+        self.assertLess(float(np.max(np.abs(bd_shifted - direct))), 1e-12)
+
+    def test_wrong_offset_counterexample_exceeds_threshold(self) -> None:
+        rng = np.random.default_rng(20260801)
+        x = rng.standard_normal((29, 16))
+        params = g08._init_block_params(d_model=16, n_heads=4, conv_kernel=5, seed=202608)
+
+        y_full = g08.full_sequence_chunk_block(x, params, chunk_size=4, left_context=8, right_context=0)
+        y_ok, stats_ok = g08.streaming_chunk_block(
+            x, params, chunk_size=4, left_context=8, right_context=0, wrong_offset=False
+        )
+        y_bad, stats_bad = g08.streaming_chunk_block(
+            x, params, chunk_size=4, left_context=8, right_context=0, wrong_offset=True
+        )
+
+        self.assertFalse(stats_ok["wrong_offset"])
+        self.assertTrue(stats_bad["wrong_offset"])
+        self.assertLess(float(np.max(np.abs(y_full - y_ok))), 1e-12)
+        # Chunk 0 has L_hist=0, so wrong_offset=True still matches on frames [0, 4).
+        self.assertLess(float(np.max(np.abs(y_full[:4] - y_bad[:4]))), 1e-12)
+        # Once KV history is populated (frames >= 4), omitting cache_offset causes large divergence (> 0.25).
+        self.assertGreater(float(np.max(np.abs(y_full - y_bad))), 0.25)
+
+        demo = g08.run_demo()
+        self.assertLess(float(demo["max_abs_diff_cr0"]), 1e-12)
+        self.assertLess(float(demo["max_abs_diff_cr2"]), 1e-12)
+        self.assertGreater(float(demo["max_abs_diff_wrong_offset_cr0"]), 0.25)
 
 
 if __name__ == "__main__":

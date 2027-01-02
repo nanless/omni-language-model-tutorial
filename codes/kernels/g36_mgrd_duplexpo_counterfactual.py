@@ -1,12 +1,18 @@
-"""G36 (Ch26): MGRD counterfactual audio-blind dual-gate, ATAR & DuplexPO critical-window mask.
+"""G36 (Ch26): Step-Audio-R1 True MGRD Filter, CF-Gate Counterfactual Audio-Blind Dual-Gate,
+ATAR & DuplexPO Critical-Window Mask.
 
 Pure-NumPy standalone teaching kernel demonstrating:
-1. MGRD (Modality-Grounded Reasoning Distillation) counterfactual audio-blind dual-gate:
+1. Step-Audio-R1 true MGRD (Modality-Grounded Reasoning Distillation, arXiv:2511.15848):
+   - ``step_audio_r1_true_mgrd_filter``: difficulty-band filtering ``pass@8 in [3, 6]``
+     and composite verifiable reward ``R = 0.8 * Acc + 0.2 * Fmt``.
+2. CF-Gate counterfactual audio-blind dual-gate anti-shortcut plugin
+   (``cf_gate_counterfactual_reward(..., theta_delta_p=0.25, theta_grd=0.50)``;
+   legacy compatibility alias ``mgrd_counterfactual_gate`` retained):
    - Suppresses text-shortcut trajectories that still score positively when audio is blinded.
    - Worked 4-trajectory example: ``[+1, +1, -1, -1] -> [+1, 0, -1, -1]``.
-2. ATAR (Audio-to-Text Attribution Ratio) quantification of true acoustic reliance vs
+3. ATAR (Audio-to-Text Attribution Ratio) quantification of true acoustic reliance vs
    text-shortcut contamination.
-3. DuplexPO dynamic critical-window gradient mask:
+4. DuplexPO dynamic critical-window gradient mask:
    - On a 20-frame turn-taking rollout, only critical window frames ``10..13`` (inclusive)
      receive policy gradient updates; all non-critical frames have exact ``0.0`` policy gradient.
 """
@@ -54,34 +60,118 @@ def compute_atar_metrics(
     }
 
 
-def mgrd_counterfactual_gate(
+def step_audio_r1_true_mgrd_filter(
+    pass_counts: Sequence[int] | np.ndarray,
+    *,
+    k: int = 8,
+    min_pass: int = 3,
+    max_pass: int = 6,
+    acc_scores: Sequence[float] | np.ndarray | None = None,
+    fmt_scores: Sequence[float] | np.ndarray | None = None,
+) -> dict[str, object]:
+    """Step-Audio-R1 (arXiv:2511.15848) true MGRD ``pass@k`` filter and ``0.8*Acc + 0.2*Fmt`` reward.
+
+    In the original Step-Audio-R1 MGRD pipeline:
+    - Each prompt is rolled out ``k = 8`` times and kept iff ``min_pass <= pass_count <= max_pass``
+      (default ``pass@8 in [3, 6]``), discarding trivially saturated prompts (7, 8) and
+      unsolvable prompts (0, 1, 2).
+    - When accuracy and format indicators are supplied, computes the exact verifiable reward
+      ``R = 0.8 * Acc + 0.2 * Fmt``.
+    """
+    counts = np.asarray(pass_counts, dtype=np.int64)
+    if counts.ndim != 1 or counts.size == 0:
+        raise ValueError("pass_counts must be a non-empty 1-D integer array.")
+    k_int = int(k)
+    lo = int(min_pass)
+    hi = int(max_pass)
+    if k_int < 1 or not (0 <= lo <= hi <= k_int):
+        raise ValueError(f"Invalid pass@k bounds: k={k_int}, min_pass={lo}, max_pass={hi}.")
+    if np.any(counts < 0) or np.any(counts > k_int):
+        raise ValueError(f"All pass_counts must lie in [0, {k_int}].")
+
+    keep_mask = (counts >= lo) & (counts <= hi)
+    too_hard_mask = counts < lo
+    too_easy_mask = counts > hi
+
+    rewards: np.ndarray | None = None
+    kept_rewards: np.ndarray | None = None
+    if acc_scores is not None or fmt_scores is not None:
+        if acc_scores is None or fmt_scores is None:
+            raise ValueError("acc_scores and fmt_scores must both be provided or both be None.")
+        acc = np.asarray(acc_scores, dtype=np.float64)
+        fmt = np.asarray(fmt_scores, dtype=np.float64)
+        if acc.shape != counts.shape or fmt.shape != counts.shape:
+            raise ValueError("acc_scores and fmt_scores must match pass_counts shape.")
+        if not (np.all(np.isfinite(acc)) and np.all(np.isfinite(fmt))):
+            raise ValueError("acc_scores and fmt_scores must contain finite values.")
+        rewards = 0.8 * acc + 0.2 * fmt
+        kept_rewards = rewards[keep_mask]
+
+    return {
+        "k": k_int,
+        "min_pass": lo,
+        "max_pass": hi,
+        "pass_counts": counts,
+        "pass_rates": counts.astype(np.float64) / float(k_int),
+        "keep_mask": keep_mask,
+        "kept_indices": np.flatnonzero(keep_mask).tolist(),
+        "too_hard_mask": too_hard_mask,
+        "too_easy_mask": too_easy_mask,
+        "n_total": int(counts.size),
+        "n_kept": int(np.sum(keep_mask)),
+        "n_too_hard": int(np.sum(too_hard_mask)),
+        "n_too_easy": int(np.sum(too_easy_mask)),
+        "keep_rate": float(np.mean(keep_mask)),
+        "rewards": rewards,
+        "kept_rewards": kept_rewards,
+    }
+
+
+def cf_gate_counterfactual_reward(
     rewards_audio: Sequence[float] | np.ndarray,
     rewards_blind: Sequence[float] | np.ndarray,
     acoustic_grounding: Sequence[float] | np.ndarray | None = None,
-    grounding_threshold: float = 0.5,
-    min_counterfactual_drop: float = 1e-9,
+    *,
+    theta_delta_p: float = 0.25,
+    theta_grd: float = 0.50,
+    delta_p: Sequence[float] | np.ndarray | None = None,
+    strict_cf: bool = False,
 ) -> dict[str, object]:
-    """Apply MGRD counterfactual audio-blind dual-gate to group trajectory rewards.
+    """CF-Gate engineering counterfactual audio-blind dual-gate reward plugin.
 
-    Dual-gate condition for any positive-reward trajectory (``r_audio > 0``):
-    - Gate 1 (Counterfactual audio-blind drop): ``r_audio - r_blind > min_counterfactual_drop``
-      (removing audio must genuinely hurt the trajectory; otherwise it used a text shortcut).
-    - Gate 2 (Acoustic grounding score, when supplied): ``acoustic_grounding >= grounding_threshold``.
+    Unified dual-threshold anti-shortcut gate for positive-reward trajectories
+    (``r_audio > 0``):
+    - Gate 1 (Counterfactual audio-blind drop): ``cf_drop >= theta_delta_p``
+      (default ``theta_delta_p = 0.25``; uses ``delta_p`` if supplied, else
+      ``rewards_audio - rewards_blind``; strict ``>`` when ``strict_cf=True``).
+    - Gate 2 (Acoustic grounding score, when supplied):
+      ``acoustic_grounding >= theta_grd`` (default ``theta_grd = 0.50``).
 
-    Positive trajectories failing either gate have their reward zeroed (``0.0``), while
-    negative trajectories retain their negative penalty unchanged.
+    Positive trajectories failing either gate have their reward zeroed (``0.0``),
+    while negative trajectories retain their negative penalty unchanged.
     """
     r_aud = np.asarray(rewards_audio, dtype=np.float64)
     r_bld = np.asarray(rewards_blind, dtype=np.float64)
     if r_aud.ndim != 1 or r_aud.shape != r_bld.shape or r_aud.size == 0:
         raise ValueError("rewards_audio and rewards_blind must be non-empty 1-D arrays of equal shape.")
 
-    gate_cf = (r_aud - r_bld) > float(min_counterfactual_drop)
+    if delta_p is not None:
+        cf_drop = np.asarray(delta_p, dtype=np.float64)
+        if cf_drop.shape != r_aud.shape:
+            raise ValueError("delta_p must match rewards_audio shape.")
+    else:
+        cf_drop = r_aud - r_bld
+
+    if strict_cf or float(theta_delta_p) == 0.0:
+        gate_cf = cf_drop > float(theta_delta_p)
+    else:
+        gate_cf = cf_drop >= float(theta_delta_p)
+
     if acoustic_grounding is not None:
         g_score = np.asarray(acoustic_grounding, dtype=np.float64)
         if g_score.shape != r_aud.shape:
             raise ValueError("acoustic_grounding must match rewards_audio shape.")
-        gate_ground = g_score >= float(grounding_threshold)
+        gate_ground = g_score >= float(theta_grd)
     else:
         gate_ground = np.ones_like(r_aud, dtype=bool)
 
@@ -102,6 +192,9 @@ def mgrd_counterfactual_gate(
     return {
         "rewards_audio": r_aud,
         "rewards_blind": r_bld,
+        "cf_drop": cf_drop,
+        "theta_delta_p": float(theta_delta_p),
+        "theta_grd": float(theta_grd),
         "gate_counterfactual": gate_cf,
         "gate_grounding": gate_ground,
         "dual_gate_pass": dual_pass,
@@ -111,6 +204,35 @@ def mgrd_counterfactual_gate(
         "atar": float(atar_info["atar"]),
         "n_suppressed_shortcuts": int(np.sum((r_aud > 0.0) & (~dual_pass))),
     }
+
+
+def mgrd_counterfactual_gate(
+    rewards_audio: Sequence[float] | np.ndarray,
+    rewards_blind: Sequence[float] | np.ndarray,
+    acoustic_grounding: Sequence[float] | np.ndarray | None = None,
+    grounding_threshold: float = 0.5,
+    min_counterfactual_drop: float = 1e-9,
+) -> dict[str, object]:
+    """Legacy compatibility alias for ``cf_gate_counterfactual_reward``.
+
+    Erratum note:
+        In Step-Audio-R1 (arXiv:2511.15848), MGRD specifically denotes
+        Modality-Grounded Reasoning Distillation with ``pass@8 in [3, 6]``
+        filtering and ``R = 0.8 * Acc + 0.2 * Fmt`` (implemented in
+        ``step_audio_r1_true_mgrd_filter``). The counterfactual audio-blind
+        dual-gate engineering plugin is canonically named
+        ``cf_gate_counterfactual_reward(..., theta_delta_p=0.25, theta_grd=0.50)``.
+        This alias is preserved with its original signature and defaults to keep
+        all existing callers and tests backward-compatible.
+    """
+    return cf_gate_counterfactual_reward(
+        rewards_audio=rewards_audio,
+        rewards_blind=rewards_blind,
+        acoustic_grounding=acoustic_grounding,
+        theta_delta_p=float(min_counterfactual_drop),
+        theta_grd=float(grounding_threshold),
+        strict_cf=True,
+    )
 
 
 def duplexpo_window_grad_mask(

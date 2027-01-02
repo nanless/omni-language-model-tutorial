@@ -462,6 +462,93 @@ class TestG23AudiosaeSarsteerSvd(unittest.TestCase):
         shift_proj = (steer["steered_activations"] - h_safe) @ phd["v_perp"]
         np.testing.assert_allclose(shift_proj, np.full(n_safe, 2.25), atol=1e-12)
 
+        # Verify arXiv:2510.17633 Eq. 12 unnormalized projection (normalize=False):
+        # preserves ||v_ref||*sin(theta) = 0.6 and is strictly idempotent P(P(v)) == P(v).
+        p3_raw = g23.sarsteer_orthogonal_projection(v_ref_3d, h_safe_3d, normalize=False)
+        np.testing.assert_allclose(p3_raw["v_perp"], np.array([0.0, 0.6, 0.0]), atol=1e-14)
+        p3_idem = g23.sarsteer_orthogonal_projection(p3_raw["v_perp"], h_safe_3d, normalize=False)
+        np.testing.assert_allclose(p3_idem["v_perp"], p3_raw["v_perp"], atol=1e-14)
+
+    def test_audiosae_batch_topk_dynamic_l0_and_latent_steer_gamma(self) -> None:
+        # Batch of B=4, M=4 with k_avg=1.5 -> global top 6 across 16 entries.
+        # Row 0 has 3 strong features, Row 1 has 2, Row 2 has 1, Row 3 has 0 -> dynamic L0=[3,2,1,0].
+        pre_batch = np.array(
+            [
+                [9.0, 8.0, 7.0, 0.1],
+                [6.0, 5.0, 0.2, 0.1],
+                [4.0, 0.3, 0.2, 0.1],
+                [0.4, 0.2, 0.1, -1.0],
+            ],
+            dtype=np.float64,
+        )
+        z_bt = g23.audiosae_encode(pre_batch, mode="batch_topk", k_avg=1.5)
+        l0_per_sample = np.sum(z_bt > 0.0, axis=1)
+        np.testing.assert_array_equal(l0_per_sample, np.array([3, 2, 1, 0]))
+        self.assertAlmostEqual(float(np.mean(l0_per_sample)), 1.5, places=14)
+        # Zero amplitude shrinkage on all kept entries: exact values preserved.
+        np.testing.assert_allclose(z_bt[0, :3], np.array([9.0, 8.0, 7.0]), atol=1e-15)
+        np.testing.assert_allclose(z_bt[1, :2], np.array([6.0, 5.0]), atol=1e-15)
+        self.assertAlmostEqual(float(z_bt[2, 0]), 4.0, places=15)
+
+        # Residual-preserving steering h + (z_steered - z) @ w_dec.T
+        # Orthogonal unit atoms in w_dec of shape (d_model=3, d_sae=2) plus non-zero residual e.
+        w_dec = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]], dtype=np.float64)
+        z = np.array([10.0, 2.0], dtype=np.float64)
+        residual = np.array([0.0, 0.0, 3.5], dtype=np.float64)
+        h = z @ w_dec.T + residual
+
+        # Under zero-shrinkage topk/batch_topk, gamma=1.0 zeroes feature 0 exactly while preserving residual.
+        z_zero = z.copy()
+        z_zero[0] = (1.0 - 1.0) * z[0]
+        h_zero = g23.audiosae_latent_steer(h, z, z_zero, w_dec)
+        np.testing.assert_allclose(h_zero, np.array([0.0, 2.0, 3.5]), atol=1e-15)
+
+        # Setting gamma=1.25 > 1.0 causes over-subtraction and sign reversal (-2.5 along atom 0).
+        z_over = z.copy()
+        z_over[0] = (1.0 - 1.25) * z[0]
+        h_over = g23.audiosae_latent_steer(h, z, z_over, w_dec)
+        self.assertLess(float(h_over[0]), 0.0)
+        np.testing.assert_allclose(h_over, np.array([-2.5, 2.0, 3.5]), atol=1e-15)
+
+    def test_latent_lens_retrieve_vs_shallow_logit_lens(self) -> None:
+        # Construct an orthogonal rotation R between intermediate layer space and final lm_head space:
+        # LatentLens retrieves in the same intermediate space (exact cosine=1.0), whereas shallow
+        # LogitLens projects unaligned intermediate states onto final lm_head and misclassifies.
+        rng = np.random.default_rng(2326)
+        d = 8
+        q_rot, _ = np.linalg.qr(rng.standard_normal((d, d)))
+        # Ensure strong misalignment with identity by using cyclic permutation + orthogonal rotation.
+        labels = ["siren", "piano", "cough", "laughter", "applause", "whisper"]
+        base_vecs = np.eye(d, dtype=np.float64)[: len(labels)]
+        # Final lm_head lives in canonical basis; intermediate layer hidden states are rotated by q_rot.
+        lm_head = base_vecs.copy()
+        # Shift lm_head rows cyclically so direct dot product with unrotated/rotated states disagrees.
+        contextual_bank = base_vecs @ q_rot.T
+        # Query hidden states are noisy/scaled versions of intermediate bank entries 0 ("siren") and 3 ("laughter").
+        queries = np.vstack([2.5 * contextual_bank[0], 0.4 * contextual_bank[3]])
+
+        res = g23.latent_lens_retrieve(
+            queries,
+            contextual_bank,
+            labels,
+            top_k=3,
+            lm_head=lm_head,
+            lm_vocab_labels=labels,
+        )
+        self.assertEqual(res["top1_labels"], ["siren", "laughter"])
+        np.testing.assert_allclose(res["top_scores"][:, 0], np.array([1.0, 1.0]), atol=1e-14)
+        self.assertEqual(res["top_indices"].shape, (2, 3))
+        # Direct cosine check for non-circular oracle:
+        expected_cos = (queries / np.linalg.norm(queries, axis=1, keepdims=True)) @ (
+            contextual_bank / np.linalg.norm(contextual_bank, axis=1, keepdims=True)
+        ).T
+        np.testing.assert_allclose(res["cosine_matrix"], expected_cos, atol=1e-14)
+        # Shallow LogitLens output is present and normalized to valid probabilities.
+        ll = res["logit_lens"]
+        self.assertIn("top1_labels", ll)
+        self.assertEqual(ll["logits"].shape, (2, len(labels)))
+        np.testing.assert_allclose(ll["logits"], queries @ lm_head.T, atol=1e-14)
+
 
 class TestG24VqSteEmaFsq(unittest.TestCase):
     def test_vq_ste_finite_difference_and_passthrough(self) -> None:

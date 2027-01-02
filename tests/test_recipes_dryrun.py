@@ -121,6 +121,8 @@ class TestRecipesDryRun(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         data = json.loads(proc.stdout)
         pk = data["packing_contract"]
+        self.assertEqual(pk["audio_token_rate_hz"], 25.0)
+        self.assertEqual(pk["total_audio_pad_tokens"], 660)
         self.assertEqual(pk["cross_sample_leakage"], 0)
         self.assertTrue(pk["audio_pad_masked_with_neg100"])
         self.assertTrue(pk["segmented_rope_resets_ok"])
@@ -130,6 +132,23 @@ class TestRecipesDryRun(unittest.TestCase):
             f"Expected VRAM in [27.1, 33.7] GiB, got {vram['total_estimated_vram_gib']}",
         )
 
+    def test_r02_qwen3_omni_12p5hz_audio_pad_count(self) -> None:
+        proc = _run_script(
+            "codes/recipes/r02_qwen_omni_thinker_sft_a800.py",
+            "--mode",
+            "dry-run",
+            "--variant",
+            "qwen3_omni_30b_a3b",
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        data = json.loads(proc.stdout)
+        pk = data["packing_contract"]
+        self.assertEqual(pk["audio_token_rate_hz"], 12.5)
+        self.assertEqual(pk["total_audio_pad_tokens"], 330)
+        self.assertEqual(pk["cross_sample_leakage"], 0)
+        self.assertTrue(pk["audio_pad_masked_with_neg100"])
+        self.assertTrue(pk["segmented_rope_resets_ok"])
+
     def test_r03_grpo_dapo_gspo_mgrd_invariants(self) -> None:
         proc = _run_script("codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py", "--mode", "dry-run")
         self.assertEqual(proc.returncode, 0)
@@ -137,9 +156,26 @@ class TestRecipesDryRun(unittest.TestCase):
         rl = data["rl_verification"]
         self.assertEqual(rl["dapo_filter"]["dropped_zero_variance_group_ids"], [0, 1])
         self.assertTrue(rl["mgrd_gate"]["shortcut_blocked"])
+        # Distinguish engineering CF-Gate vs Step-Audio-R1 (2511.15848) true MGRD
+        cf = rl["cf_gate"]
+        self.assertAlmostEqual(cf["theta_grd"], 0.50)
+        self.assertAlmostEqual(cf["theta_delta_p"], 0.25)
+        self.assertTrue(cf["shortcut_blocked"])
+        paper_mgrd = rl["step_audio_r1_mgrd_filter"]
+        self.assertEqual(paper_mgrd["paper_arxiv_id"], "2511.15848")
+        self.assertEqual(paper_mgrd["pass_at_8_range"], [3, 6])
+        self.assertEqual(paper_mgrd["kept_sample_ids"], [2, 3])
+        self.assertEqual(paper_mgrd["reward_formula"], "0.8 * Acc + 0.2 * Fmt")
         self.assertAlmostEqual(rl["gspo_objective"]["clip_high"], 4e-4)
         self.assertGreaterEqual(rl["gspo_objective"]["num_clipped_trajectories"], 1)
         self.assertTrue(rl["gspo_objective"]["loss_finite"])
+        # Verify --cf-theta-grd and backward-compat alias --mgrd-theta-g
+        p_alias = _run_script("codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py", "--mode", "dry-run", "--mgrd-theta-g", "0.60")
+        self.assertEqual(p_alias.returncode, 0)
+        self.assertAlmostEqual(json.loads(p_alias.stdout)["rl_verification"]["cf_gate"]["theta_grd"], 0.60)
+        p_new = _run_script("codes/recipes/r03_qwen_omni_grpo_mgrd_a800.py", "--mode", "dry-run", "--cf-theta-grd", "0.55")
+        self.assertEqual(p_new.returncode, 0)
+        self.assertAlmostEqual(json.loads(p_new.stdout)["rl_verification"]["cf_gate"]["theta_grd"], 0.55)
 
     def test_r04_parakeet_streaming_parity(self) -> None:
         proc = _run_script("codes/recipes/r04_parakeet_tdt_streaming_export.py", "--mode", "dry-run")
@@ -184,9 +220,64 @@ class TestRecipesDryRun(unittest.TestCase):
         self.assertTrue(gv["sarsteer_svd_guard"]["zero_benign_drift_verified"])
         self.assertLess(gv["sarsteer_svd_guard"]["benign_subspace_max_drift"], 1e-10)
         self.assertGreater(gv["audiosae_topk"]["hallucination_reduction_pct"], 70.0)
+        self.assertTrue(gv["hook_spec_contract"]["token_mask_isolation_verified"])
         # Over-steering gamma > 1.8 must fail closed
         proc_bad = _run_script("codes/recipes/r07_sarsteer_audiosae_guard_a800.py", "--mode", "dry-run", "--gamma", "2.1")
         self.assertNotEqual(proc_bad.returncode, 0)
+
+    def test_r07_batch_topk_exact_zero_and_gamma_1p20_sign_flip(self) -> None:
+        # Default batch_topk + gamma=1.0 zeros hallucination cleanly with zero sign flip
+        proc_default = _run_script("codes/recipes/r07_sarsteer_audiosae_guard_a800.py", "--mode", "dry-run")
+        self.assertEqual(proc_default.returncode, 0, proc_default.stderr)
+        sae_def = json.loads(proc_default.stdout)["guard_verification"]["audiosae_topk"]
+        self.assertEqual(sae_def["sae_mode"], "batch_topk")
+        self.assertAlmostEqual(sae_def["gamma"], 1.0)
+        self.assertAlmostEqual(sae_def["hallucination_signed_proj_before"], 2.5, places=4)
+        self.assertAlmostEqual(sae_def["hallucination_signed_proj_after"], 0.0, places=4)
+        self.assertFalse(sae_def["over_subtract_sign_flip"])
+
+        # Explicit --gamma 1.20 on zero-shrinkage batch_topk exposes -0.5 over-subtraction sign flip
+        proc_over = _run_script(
+            "codes/recipes/r07_sarsteer_audiosae_guard_a800.py",
+            "--mode",
+            "dry-run",
+            "--gamma",
+            "1.20",
+        )
+        self.assertEqual(proc_over.returncode, 0, proc_over.stderr)
+        sae_over = json.loads(proc_over.stdout)["guard_verification"]["audiosae_topk"]
+        self.assertTrue(sae_over["over_subtract_sign_flip"])
+        self.assertLess(sae_over["hallucination_signed_proj_after"], -0.4)
+
+        # Direct unit check of (M, d) + token_mask residual-preserving hook factory
+        import numpy as np
+        from codes.recipes.r07_sarsteer_audiosae_guard_a800 import build_audiosae_sarsteer_hook_spec
+
+        w_dec_md = np.eye(8, dtype=np.float64)
+        q_safe = np.eye(8, 2, dtype=np.float64)
+        v_ref = np.array([0.8, 0.0, 0.6, 0.0, 0.0, 0.0, 0.0, 0.0])
+        spec = build_audiosae_sarsteer_hook_spec(
+            w_dec_md,
+            [3],
+            gamma=1.0,
+            sae_mode="batch_topk",
+            top_k=4,
+            q_safe=q_safe,
+            v_refusal=v_ref,
+            eta=0.5,
+        )
+        self.assertEqual(spec["layout"], "(M, d)")
+        self.assertLess(spec["sarsteer_ortho_drift"], 1e-12)
+        h = np.zeros((1, 3, 8), dtype=np.float64)
+        h[0, :, 0] = 1.5
+        h[0, :, 3] = 2.5
+        mask = np.array([[False, True, False]])
+        out = spec["apply_hook"](h, token_mask=mask)
+        np.testing.assert_allclose(out[0, 0], h[0, 0], atol=1e-12)
+        np.testing.assert_allclose(out[0, 2], h[0, 2], atol=1e-12)
+        self.assertAlmostEqual(float(out[0, 1, 3]), 0.0, places=12)
+        self.assertAlmostEqual(float(out[0, 1, 0]), 1.5, places=12)
+        self.assertAlmostEqual(float(out[0, 1, 2]), 0.5, places=12)
 
     def test_r08_codec_vocoder_hetero_quant(self) -> None:
         proc = _run_script("codes/recipes/r08_codec_vocoder_hetero_quant.py", "--mode", "dry-run")

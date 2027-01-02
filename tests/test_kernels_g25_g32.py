@@ -90,6 +90,110 @@ class TestKernelG26PbfdafAecDtd(unittest.TestCase):
             float(demo["erle_post_dt_without_dtd_db"]) + 8.0,
         )
 
+    def test_aec3_delay_estimator_gcc_and_nlp_wiener_cng(self) -> None:
+        rng = np.random.default_rng(2601)
+        n = 1024
+        far = rng.normal(0.0, 1.0, size=n)
+        for true_delay in (0, 19, 73):
+            mic = np.zeros(n, dtype=np.float64)
+            if true_delay == 0:
+                mic[:] = 0.6 * far
+            else:
+                mic[true_delay:] = 0.6 * far[:-true_delay]
+            mic += rng.normal(0.0, 0.02, size=n)
+            est = g26.aec3_delay_estimator_gcc(far, mic, max_lag=128)
+            self.assertEqual(est["delay_samples"], true_delay)
+            self.assertEqual(est["causal_delay_samples"], true_delay)
+            self.assertGreater(float(est["peak_to_mean_ratio"]), 10.0)
+
+        # NLP Wiener + CNG: strongly suppresses correlated residual echo, preserves uncorrelated near-end.
+        echo_est = rng.normal(0.0, 0.8, size=2048)
+        residual_echo = 0.25 * echo_est
+        near_end = rng.normal(0.0, 0.5, size=2048)
+
+        res_echo_only = g26.aec3_nlp_wiener_cng(
+            residual_echo, echo_est, over_subtraction=1.5, min_gain=0.05, cng_level=1e-3, seed=7
+        )
+        res_near_only = g26.aec3_nlp_wiener_cng(
+            near_end, echo_est, over_subtraction=1.5, min_gain=0.05, cng_level=0.0, seed=7
+        )
+        self.assertGreater(float(res_echo_only["suppression_db"]), 10.0)
+        self.assertLess(float(res_echo_only["mean_gain"]), 0.35)
+        self.assertGreater(float(np.std(res_echo_only["cng_signal"])), 1e-4)
+        # Uncorrelated near-end speech suffers minimal attenuation (< 2.5 dB).
+        self.assertLess(float(res_near_only["suppression_db"]), 2.5)
+        self.assertGreater(float(res_near_only["mean_gain"]), 0.75)
+
+    def test_rir_sudden_change_geigel_freeze_vs_main_shadow_recovery(self) -> None:
+        # Counterexample: Phase 1 has low-gain RIR h1 (|h1| small so Geigel allows convergence).
+        # At block 30, RIR abruptly changes to a shifted, higher-gain echo path h2 (peak gain > 0.65 > tau=0.5).
+        # Single-filter PBFDAF + Geigel DTD permanently mistakes the louder echo for double-talk
+        # and freezes forever (low ERLE), whereas AEC3 Main+Shadow continuously adapts Shadow,
+        # triggers atomic weight copy takeover, and rapidly recovers high ERLE.
+        rng = np.random.default_rng(2626)
+        block_size = 32
+        n_partitions = 2
+        filter_len = block_size * n_partitions
+        n_blocks = 110
+        n_samples = n_blocks * block_size
+        switch_block = 30
+        switch_sample = switch_block * block_size
+
+        t_idx = np.arange(filter_len, dtype=np.float64)
+        h1 = rng.normal(0.0, 1.0, size=filter_len) * np.exp(-t_idx / 16.0)
+        h1 *= 0.25 / max(float(np.sum(np.abs(h1))), 1e-12)
+
+        # Abrupt RIR change: shifted dominant reflection with higher coupling (> Geigel threshold 0.5).
+        h2 = np.zeros(filter_len, dtype=np.float64)
+        h2[7] = 0.72
+        h2[15] = -0.22
+        h2[24] = 0.12
+
+        far_end = rng.normal(0.0, 0.5, size=n_samples)
+        echo_h1 = g26.overlap_save_linear_conv(far_end, h1, block_size=block_size)
+        echo_h2 = g26.overlap_save_linear_conv(far_end, h2, block_size=block_size)
+        true_echo = np.concatenate([echo_h1[:switch_sample], echo_h2[switch_sample:]])
+        mic = true_echo + rng.normal(0.0, 1e-4, size=n_samples)
+
+        single_geigel = g26.pbfdaf_aec_run(
+            far_end,
+            mic,
+            block_size=block_size,
+            n_partitions=n_partitions,
+            step_size=0.60,
+            power_smooth=0.75,
+            enable_dtd=True,
+            dtd_threshold=0.5,
+            true_echo=true_echo,
+        )
+        main_shadow = g26.aec3_main_shadow_run(
+            far_end,
+            mic,
+            block_size=block_size,
+            n_partitions=n_partitions,
+            mu_main=0.35,
+            mu_shadow=0.75,
+            power_smooth=0.75,
+            enable_main_dtd=True,
+            dtd_threshold=0.5,
+            takeover_ratio=0.75,
+            takeover_hold_blocks=2,
+            true_echo=true_echo,
+        )
+
+        # Evaluate steady-state post-switch window (blocks 75..110).
+        post = slice(75 * block_size, n_samples)
+        erle_single_post = g26._compute_erle_db(true_echo[post], single_geigel["echo_est"][post])
+        erle_ms_post = g26._compute_erle_db(true_echo[post], main_shadow["echo_est"][post])
+
+        # Single-filter Geigel is stuck frozen at h1 -> terrible ERLE (< 3 dB).
+        self.assertLess(erle_single_post, 3.0)
+        # Main+Shadow performs at least one atomic takeover after switch_block and recovers > 20 dB ERLE!
+        self.assertGreaterEqual(int(main_shadow["takeover_count"]), 1)
+        self.assertTrue(any(b >= switch_block for b in main_shadow["takeover_blocks"]))
+        self.assertGreater(erle_ms_post, 20.0)
+        self.assertGreater(erle_ms_post - erle_single_post, 18.0)
+
 
 class TestKernelG27VapTurnProjection(unittest.TestCase):
     def test_bit_encoding_bijection_16_and_256(self) -> None:
@@ -207,6 +311,197 @@ class TestKernelG29XgrammarFsmMask(unittest.TestCase):
             g29.truncate_by_played_ms(words, played_ms=549.0, theta_cov=0.75)["kept_words"],
             ["Hello", "world"],
         )
+
+    def test_byte_pda_depth4_nested_json_and_bpe_ci_cd_compilation(self) -> None:
+        # 1. PersistentTreeStack O(1) branching & rollback without copying.
+        stk = g29.PersistentTreeStack()
+        s0 = stk.root_id
+        s1 = stk.push(s0, "OBJ")
+        s2a = stk.push(s1, "ARR")
+        s2b = stk.push(s1, "OBJ")
+        self.assertEqual(stk.to_tuple(s2a), ("OBJ", "ARR"))
+        self.assertEqual(stk.to_tuple(s2b), ("OBJ", "OBJ"))
+        self.assertEqual(stk.depth(s1), 1)
+        sym, parent = stk.pop(s2a)
+        self.assertEqual((sym, parent), ("ARR", s1))
+
+        # 2. BytePDAGrammar on depth d=4 nested JSON objects and arrays:
+        # Depth trace: { (1:OBJ) -> [ (2:ARR) -> { (3:OBJ) -> [ (4:ARR) ... ] } ] }
+        pda = g29.BytePDAGrammar()
+        nested_d4 = '{"lvl1":[{"lvl2":[1,-2.5e2,true,false,null,"ok\\n"]},[]]}'
+        self.assertEqual(json.loads(nested_d4)["lvl1"][0]["lvl2"][0], 1)
+
+        state, stack_id = pda.initial_state()
+        max_depth_seen = 0
+        for b in nested_d4.encode("utf-8"):
+            allowed_b = pda.allowed_bytes(state, stack_id)
+            self.assertTrue(bool(allowed_b[b]), f"Legal byte {chr(b)!r} was wrongly masked at {state}")
+            nxt = pda.step_byte(state, stack_id, b)
+            self.assertIsNotNone(nxt)
+            state, stack_id = nxt
+            max_depth_seen = max(max_depth_seen, pda.stack_depth(stack_id))
+
+        self.assertEqual(max_depth_seen, 4)
+        self.assertTrue(pda.is_accepting(state, stack_id))
+        self.assertTrue(pda.validate_bytes(nested_d4))
+        # Also verify deeper arbitrary nesting (depth 5) passes cleanly.
+        self.assertTrue(pda.validate_bytes('{"lvl1":[{"lvl2":{"lvl3":[1,true]}}]}'))
+
+        # Illegal byte masking checks at depth 4 (wrong bracket type, trailing comma, unclosed, bad key):
+        prefix_in_d4_arr = '{"a":[{"b":[1'
+        st4, stk4 = pda.step_bytes(*pda.initial_state(), prefix_in_d4_arr)
+        self.assertEqual(pda.stack_depth(stk4), 4)
+        mask4 = pda.allowed_bytes(st4, stk4)
+        self.assertTrue(bool(mask4[ord("]")]))   # legal: closes inner ARR
+        self.assertTrue(bool(mask4[ord(",")]))   # legal: next element in ARR
+        self.assertFalse(bool(mask4[ord("}")]))  # illegal: top of stack is ARR, not OBJ!
+        self.assertFalse(bool(mask4[ord(":")]))  # illegal: colon inside array
+
+        for invalid_payload in (
+            '{"a":[{"b":[1}]}]}',        # mismatched bracket inside d=4
+            '{"a":[{"b":[1,]}]}',        # trailing comma at d=4
+            '{"a":[{"b":[1]}]',          # unclosed outer object (depth=1 != 0)
+            '{"a":[{b:[1]}]}',           # unquoted key at d=3
+        ):
+            self.assertFalse(pda.validate_bytes(invalid_payload), f"Must reject {invalid_payload!r}")
+
+        # 3. BPEPrefixTrie + xgrammar_pda_compile_ci_cd exact parity & explicit CI/CD split.
+        bpe_vocab = [
+            "{", "}", "[", "]", ":", ",", '"',
+            '"lvl1"', '"lvl2"', '"lvl3"', '"ok"',
+            "1", "2", "true", "false", "null",
+            '{"', '":', ':[', '[{"', '":{' , '}]', ']}', '}}', ']]', '],', '},',
+            # Adversarial illegal BPE distractors:
+            "::", ",,", "{{", "{]", "[}", "bad", "<EOS>",
+        ]
+        eos_id = len(bpe_vocab) - 1
+        compiled = g29.xgrammar_pda_compile_ci_cd(bpe_vocab, pda=pda, eos_token_id=eos_id)
+        trie = compiled["trie"]
+
+        # Explicit CI + CD partition sums to 1.0 globally and at every state; CI dominates (> 75%).
+        self.assertAlmostEqual(
+            float(compiled["ci_fraction"]) + float(compiled["cd_fraction"]), 1.0, places=12
+        )
+        self.assertGreater(float(compiled["ci_fraction"]), 0.75)
+        self.assertGreater(float(compiled["cd_fraction"]), 0.0)
+
+        # Replay a full depth-4 BPE token sequence verifying xgrammar_pda_mask_step == exact trie DFS!
+        d4_tokens = [
+            "{", '"lvl1"', ":", "[", "{", '"lvl2"', ":", "{", '"lvl3"', ":",
+            "[", "1", ",", "true", ",", '"ok"', "]", "}", "}", "]", "}", "<EOS>",
+        ]
+        d4_ids = [bpe_vocab.index(t) for t in d4_tokens]
+        cur_s, cur_stk = pda.initial_state()
+        logits = np.linspace(-1.0, 2.0, len(bpe_vocab))
+        for step_idx, tid in enumerate(d4_ids):
+            exact_mask = trie.match_allowed_tokens(pda, cur_s, cur_stk)
+            step_out = g29.xgrammar_pda_mask_step(logits, cur_s, cur_stk, compiled, pda)
+            np.testing.assert_array_equal(
+                step_out["allowed_mask"],
+                exact_mask,
+                err_msg=f"CI+CD mask diverged from exact trie DFS at step {step_idx} ({cur_s})",
+            )
+            self.assertTrue(bool(step_out["allowed_mask"][tid]))
+            # Malformed BPE distractors must NEVER be allowed.
+            for bad_tok in ("::", ",,", "{{", "{]", "[}", "bad"):
+                self.assertFalse(bool(step_out["allowed_mask"][bpe_vocab.index(bad_tok)]))
+            if tid != eos_id:
+                nxt = pda.step_bytes(cur_s, cur_stk, bpe_vocab[tid])
+                self.assertIsNotNone(nxt)
+                cur_s, cur_stk = nxt
+        self.assertTrue(pda.is_accepting(cur_s, cur_stk))
+
+    def test_byte_pda_utf8_multibyte_state_machine_and_invalid_bytes(self) -> None:
+        pda = g29.BytePDAGrammar()
+
+        # 1. Valid 1/2/3/4-byte UTF-8 sequences in both JSON keys and string values must pass.
+        for payload in (
+            '{"café":"语音😀"}',
+            '{"k":"\\u4e2d\\nASCII-0x7f-\x7f"}',
+            '{"π":"日本語🎤"}',
+        ):
+            self.assertTrue(pda.validate_bytes(payload.encode("utf-8")), f"Valid UTF-8 rejected: {payload!r}")
+
+        # 2. Step-by-step utf8_remaining tracking across 4-byte emoji (😀 = F0 9F 98 80).
+        st, stk = pda.step_bytes(*pda.initial_state(), b'{"k":"')
+        self.assertEqual(pda.utf8_remaining(st), 0)
+        emoji_bytes = "😀".encode("utf-8")
+        self.assertEqual(len(emoji_bytes), 4)
+        expected_rem = (3, 2, 1, 0)
+        for b, rem in zip(emoji_bytes, expected_rem):
+            nxt = pda.step_byte(st, stk, b)
+            self.assertIsNotNone(nxt)
+            st, stk = nxt
+            self.assertEqual(pda.utf8_remaining(st), rem)
+        self.assertTrue(pda.is_accepting(*pda.step_bytes(st, stk, b'"}')))
+
+        # 3. Byte-level mask in KEY_STR_BODY / VAL_STR_BODY must reject all illegal UTF-8 lead bytes.
+        for prefix in (b'{"', b'{"k":"'):
+            s_str, stk_str = pda.step_bytes(*pda.initial_state(), prefix)
+            mask = pda.allowed_bytes(s_str, stk_str)
+            # Disallowed control chars (< 0x20), lone continuations (0x80..0xBF), overlong leads (0xC0..0xC1), 0xF5..0xFF.
+            for bad_b in (
+                list(range(0x00, 0x20))
+                + list(range(0x80, 0xC2))
+                + list(range(0xF5, 0x100))
+            ):
+                self.assertFalse(bool(mask[bad_b]), f"Illegal UTF-8 byte 0x{bad_b:02X} allowed in {s_str}")
+            # Valid lead bytes must be allowed.
+            for good_b in (0x20, 0x7F, 0xC2, 0xDF, 0xE0, 0xEF, 0xF0, 0xF4):
+                self.assertTrue(bool(mask[good_b]), f"Legal UTF-8 lead 0x{good_b:02X} rejected in {s_str}")
+
+        # 4. Negative payloads: raw invalid bytes, lone continuations, truncated multibyte, overlong, surrogates, >U+10FFFF.
+        invalid_utf8_payloads = (
+            b'{"k":"\xff"}',              # 0xFF illegal
+            b'{"k":"\xfe"}',              # 0xFE illegal
+            b'{"k":"\xc0\xaf"}',          # 0xC0 overlong
+            b'{"k":"\xc1\xbf"}',          # 0xC1 overlong
+            b'{"k":"\x80"}',              # lone continuation 0x80
+            b'{"k":"\xbf"}',              # lone continuation 0xBF
+            b'{"\x80":"v"}',              # lone continuation in key
+            b'{"k":"\xc3"}',              # truncated 2-byte sequence before closing quote
+            b'{"k":"\xe4\xb8"}',          # truncated 3-byte sequence before closing quote
+            b'{"k":"\xf0\x9f\x98"}',      # truncated 4-byte sequence before closing quote
+            b'{"k":"\xe0\x80\xaf"}',      # overlong 3-byte sequence (< U+0800)
+            b'{"k":"\xed\xa0\x80"}',      # UTF-16 high surrogate U+D800
+            b'{"k":"\xf0\x80\x80\xaf"}',  # overlong 4-byte sequence (< U+10000)
+            b'{"k":"\xf4\x90\x80\x80"}',  # > U+10FFFF
+        )
+        for bad_payload in invalid_utf8_payloads:
+            self.assertFalse(pda.validate_bytes(bad_payload), f"Invalid UTF-8 payload accepted: {bad_payload!r}")
+
+        # 5. BPE CI/CD mask parity with split multibyte UTF-8 tokens and invalid byte tokens.
+        utf8_vocab: list[bytes] = [
+            b"{", b"}", b":", b'"',
+            b'"k"',
+            b"\xe4\xb8",   # valid first 2 bytes of '中' (E4 B8 AD)
+            b"\xad",       # valid final continuation byte of '中'
+            b"\xff",       # illegal UTF-8 byte
+            b"\xfe",       # illegal UTF-8 byte
+            b"\xc0\xaf",   # illegal overlong UTF-8
+            b"\x80",       # lone continuation (only legal inside UTF8_C* states)
+            b"<EOS>",
+        ]
+        eos_id = len(utf8_vocab) - 1
+        compiled = g29.xgrammar_pda_compile_ci_cd(utf8_vocab, pda=pda, eos_token_id=eos_id)
+        trie = compiled["trie"]
+        logits = np.zeros(len(utf8_vocab), dtype=np.float64)
+
+        cur_s, cur_stk = pda.step_bytes(*pda.initial_state(), b'{"k":"')
+        out_body = g29.xgrammar_pda_mask_step(logits, cur_s, cur_stk, compiled, pda)
+        np.testing.assert_array_equal(out_body["allowed_mask"], trie.match_allowed_tokens(pda, cur_s, cur_stk))
+        self.assertTrue(bool(out_body["allowed_mask"][utf8_vocab.index(b"\xe4\xb8")]))
+        for bad_tok in (b"\xff", b"\xfe", b"\xc0\xaf", b"\x80", b"\xad"):
+            self.assertFalse(bool(out_body["allowed_mask"][utf8_vocab.index(bad_tok)]))
+
+        # Advance by b"\xe4\xb8" -> expects 1 continuation byte; closing quote '"' must be masked, b"\xad" allowed.
+        cur_s, cur_stk = pda.step_bytes(cur_s, cur_stk, b"\xe4\xb8")
+        self.assertEqual(pda.utf8_remaining(cur_s), 1)
+        out_cont = g29.xgrammar_pda_mask_step(logits, cur_s, cur_stk, compiled, pda)
+        np.testing.assert_array_equal(out_cont["allowed_mask"], trie.match_allowed_tokens(pda, cur_s, cur_stk))
+        self.assertTrue(bool(out_cont["allowed_mask"][utf8_vocab.index(b"\xad")]))
+        self.assertFalse(bool(out_cont["allowed_mask"][utf8_vocab.index(b'"')]))
+        self.assertFalse(bool(out_cont["allowed_mask"][utf8_vocab.index(b"\xff")]))
 
 
 class TestKernelG30FlashOnlineSoftmax(unittest.TestCase):

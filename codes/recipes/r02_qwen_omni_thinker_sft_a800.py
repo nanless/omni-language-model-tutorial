@@ -115,6 +115,7 @@ def _pack_utterances_and_verify(
         "per_sample_lengths": seq_lens,
         "cu_seqlens": cu_seqlens,
         "total_packed_tokens": total_tokens,
+        "audio_token_rate_hz": token_rate_hz,
         "audio_pad_token_id": audio_token_id,
         "total_audio_pad_tokens": int(np.sum(audio_mask)),
         "supervised_response_tokens": int(np.sum(packed_labels != -100)),
@@ -199,12 +200,13 @@ def run_dry_run(args: argparse.Namespace, hw: dict[str, Any]) -> dict[str, Any]:
         or (151646 if args.variant == "qwen2_5_omni_7b" else 151675)
     )
 
+    token_rate_hz = 25.0 if args.variant == "qwen2_5_omni_7b" else 12.5
     packing = _pack_utterances_and_verify(
         audio_durations_s=[2.4, 6.0, 14.8, 3.2],
         prompt_lens=[18, 22, 16, 20],
         response_lens=[24, 48, 96, 32],
         audio_token_id=audio_token_id,
-        token_rate_hz=25.0,
+        token_rate_hz=token_rate_hz,
     )
     vram = _estimate_a800_sft_vram(
         variant=args.variant,

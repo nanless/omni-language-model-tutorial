@@ -5,8 +5,8 @@
   "source_script_digest": "30b2f1cf8727d2f9",
   "source_script_sha256": "30b2f1cf8727d2f9d68f565dd2cdfd2a493bfd83141f4e1b2d810c5391aa1365",
   "figure_count": 55,
-  "total_bytes": 6342175,
-  "total_mib": 6.048,
+  "total_bytes": 6343111,
+  "total_mib": 6.049,
   "figures": [
     {
       "figure": "fig45_ch09_trp_human_gap_hist.png",
@@ -982,28 +982,28 @@
       "chapter": "ch14",
       "seed": null,
       "path": "figures/fig68_ch13_license_4layer_risk.png",
-      "size_bytes": 85310,
+      "size_bytes": 86246,
       "source_script": "scripts/make_quant_part2.py",
       "source_script_digest": "30b2f1cf8727d2f9",
       "source_script_sha256": "30b2f1cf8727d2f9d68f565dd2cdfd2a493bfd83141f4e1b2d810c5391aa1365",
       "numerical_report": "codes/chapters/ch14/reports/figure68_ch13_license_4layer_risk.json",
-      "numerical_report_digest": "359c2f5b3a13c45f50876b00657417959295eeb694c12e2f8a71e0fc147b352a",
+      "numerical_report_digest": "af32a7e1ea39c458957308d1d705fbcc4b8b4a9b6418b9493e6f35e776c70c7c",
       "generator_inputs": {
-        "codes/chapters/ch00/SOURCES.lock.json": "ac281a7f69ef6e2197e75b29f0a8d7159bd0dab542db07164a9604f1e015f757",
+        "codes/chapters/ch00/SOURCES.lock.json": "bd398fb31bcec4a7add350e7c50ce8c32384fe942d5ed6bea6ec49700c523cfe",
         "codes/chapters/ch00/io_contracts.py": "ddcb2764b5360b17182cf6a25316d138b28328fbc75ce239b57b0dcce78788fc",
         "scripts/figure_dependencies.py": "8f05313eef69d74885a536d9398e1f50429c812cc12cef3a2311f0b5227b6aee",
         "scripts/make_quant_part2.py": "30b2f1cf8727d2f9d68f565dd2cdfd2a493bfd83141f4e1b2d810c5391aa1365",
         "scripts/quant_style.py": "7525ac5b8004a69c8dac6752b7c46e467183da138737221096f61eee7c7edcef"
       },
       "metrics": {
-        "total_repos_audited": 278,
-        "clean_pass_repos": 206,
+        "total_repos_audited": 348,
+        "clean_pass_repos": 256,
         "conditional_warn_repos": 4,
-        "blocked_repos": 68,
-        "non_commercial_research": 66,
-        "strong_copyleft": 2,
+        "blocked_repos": 88,
+        "non_commercial_research": 84,
+        "strong_copyleft": 4,
         "closed_api_metadata_only": 0,
-        "default_fetch": 210
+        "default_fetch": 260
       }
     },
     {

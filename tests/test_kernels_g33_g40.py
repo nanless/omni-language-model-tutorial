@@ -292,6 +292,93 @@ class TestG35SixRLVRKLk3(unittest.TestCase):
         self.assertGreater(float(g_cispo), 0.0)
         self.assertGreater(float(g_sapo), 0.0)
 
+    def test_k3_nonnegative_analytic_extremum_and_kl_mode_minimize_loss(self) -> None:
+        # Independent analytic extremum check: k3(r) = r - 1 - log(r) >= 0 for all r > 0,
+        # with unique global minimum k3(1) = 0, k3'(1) = 0, k3''(1) = 1 > 0.
+        r_grid = np.concatenate(
+            [np.geomspace(1e-4, 0.999, 200), np.array([1.0]), np.geomspace(1.001, 1e3, 200)]
+        )
+        k3_vals = r_grid - 1.0 - np.log(r_grid)
+        self.assertTrue(np.all(k3_vals >= -1e-15))
+        idx_one = int(np.argmin(np.abs(r_grid - 1.0)))
+        self.assertAlmostEqual(float(k3_vals[idx_one]), 0.0, places=15)
+        # Strictly positive for all r != 1; strictly decreasing on (0, 1) and increasing on (1, inf).
+        self.assertTrue(np.all(k3_vals[:idx_one] > 0.0))
+        self.assertTrue(np.all(k3_vals[idx_one + 1 :] > 0.0))
+        self.assertTrue(np.all(np.diff(k3_vals[: idx_one + 1]) < 0.0))
+        self.assertTrue(np.all(np.diff(k3_vals[idx_one:]) > 0.0))
+
+        # kl_mode="minimize_loss" computes L = -J_surr + beta_kl * k3 (exact negation of reward_penalty).
+        logp_old = [np.array([-1.0, -1.2]), np.array([-0.8, -1.1, -0.9])]
+        logp_new = [np.array([-0.90, -1.25]), np.array([-0.85, -1.05, -0.95])]
+        logp_ref = [np.array([-1.10, -1.15]), np.array([-0.75, -1.20, -0.85])]
+        rewards = np.array([1.0, -1.0])
+
+        out_rew = g35.rlvr_optimizer_step(
+            "grpo", logp_new, logp_old, rewards, logp_ref=logp_ref, beta_kl=0.05, kl_mode="reward_penalty"
+        )
+        out_loss = g35.rlvr_optimizer_step(
+            "grpo", logp_new, logp_old, rewards, logp_ref=logp_ref, beta_kl=0.05, kl_mode="minimize_loss"
+        )
+        out_loss_no_kl = g35.rlvr_optimizer_step(
+            "grpo", logp_new, logp_old, rewards, logp_ref=logp_ref, beta_kl=0.0, kl_mode="minimize_loss"
+        )
+        self.assertGreater(float(out_loss["kl_penalty"]), 0.0)
+        # Adding +beta_kl * k3 strictly increases minimized loss by exact +0.05 * kl_penalty.
+        self.assertAlmostEqual(
+            float(out_loss["objective"]) - float(out_loss_no_kl["objective"]),
+            0.05 * float(out_loss["kl_penalty"]),
+            places=12,
+        )
+        self.assertAlmostEqual(float(out_loss["objective"]), -float(out_rew["objective"]), places=12)
+        for g_l, g_r in zip(out_loss["grads_logp_new"], out_rew["grads_logp_new"]):
+            np.testing.assert_allclose(g_l, -g_r, atol=1e-12)
+
+        # Independent FD verification of dL/d(logp_new) under kl_mode="minimize_loss".
+        eps = 1e-6
+        for j in range(len(logp_new)):
+            for t in range(logp_new[j].size):
+                p_s = [a.copy() for a in logp_new]
+                m_s = [a.copy() for a in logp_new]
+                p_s[j][t] += eps
+                m_s[j][t] -= eps
+                lp = g35.rlvr_optimizer_step(
+                    "grpo", p_s, logp_old, rewards, logp_ref=logp_ref, beta_kl=0.05, kl_mode="minimize_loss"
+                )["objective"]
+                lm = g35.rlvr_optimizer_step(
+                    "grpo", m_s, logp_old, rewards, logp_ref=logp_ref, beta_kl=0.05, kl_mode="minimize_loss"
+                )["objective"]
+                self.assertLess(abs((lp - lm) / (2.0 * eps) - out_loss["grads_logp_new"][j][t]), 1e-6)
+
+    def test_rloo_reinforce_pp_and_first_minibatch_rho_unity(self) -> None:
+        # 1. RLOO exact Leave-One-Out hand calculation for r = [1, 0, 0, 3]:
+        # sum = 4, G = 4 -> b_{-j} = [1.0, 4/3, 4/3, 1/3] -> A = [0, -4/3, -4/3, 8/3].
+        r = np.array([1.0, 0.0, 0.0, 3.0], dtype=np.float64)
+        a_rloo = g35.rloo_advantage(r)
+        np.testing.assert_allclose(a_rloo, np.array([0.0, -4.0 / 3.0, -4.0 / 3.0, 8.0 / 3.0]), atol=1e-14)
+        self.assertAlmostEqual(float(np.sum(a_rloo)), 0.0, places=14)
+        # Verify exact algebraic equivalence A_j = (G/(G-1))*(r_j - mean(r)).
+        np.testing.assert_allclose(a_rloo, (4.0 / 3.0) * (r - np.mean(r)), atol=1e-14)
+
+        # 2. REINFORCE++ global batch whitening preserves signal across per-prompt tie groups.
+        batch_rewards = np.array([[1.0, 1.0], [0.0, 0.0]], dtype=np.float64)
+        a_rpp = g35.reinforce_pp_advantage(batch_rewards, eps=0.0)
+        np.testing.assert_allclose(a_rpp, np.array([[1.0, 1.0], [-1.0, -1.0]]), atol=1e-14)
+
+        # 3. First minibatch (logp_new == logp_old): rho == 1 identically, clipping inactive.
+        logp_old = [np.array([-1.2, -0.7, -2.1]), np.array([-0.9, -1.4]), np.array([-1.5, -1.1])]
+        res_u = g35.verify_first_minibatch_rho_unity(
+            logp_old,
+            rewards=[1.0, 0.2, -1.0],
+            method="dapo",
+            clip_pairs=((0.2, 0.2), (0.2, 0.28), (0.01, 0.50)),
+        )
+        self.assertEqual(res_u["max_rho_err"], 0.0)
+        self.assertTrue(res_u["all_unclipped"])
+        self.assertFalse(res_u["clip_active"])
+        self.assertEqual(res_u["max_obj_diff_across_clips"], 0.0)
+        self.assertEqual(res_u["max_grad_diff_across_clips"], 0.0)
+
 
 class TestG36MGRDDuplexPO(unittest.TestCase):
     def test_mgrd_4_trajectory_worked_example(self) -> None:
@@ -328,6 +415,49 @@ class TestG36MGRDDuplexPO(unittest.TestCase):
         np.testing.assert_array_equal(res["policy_grads"][14:], np.zeros((6, 3)))
         # Critical frames 10..13 match exact scaled raw gradients.
         np.testing.assert_allclose(res["policy_grads"][10:14], 2.0 * raw[10:14], atol=1e-15)
+
+    def test_step_audio_r1_true_mgrd_filter_pass8_and_reward(self) -> None:
+        # Exact Step-Audio-R1 (arXiv:2511.15848) pass@8 in [3, 6] boundary check across 0..8.
+        pass_counts = np.array([0, 1, 2, 3, 4, 5, 6, 7, 8], dtype=np.int64)
+        acc = np.array([0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0], dtype=np.float64)
+        fmt = np.array([0.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0], dtype=np.float64)
+        out = g36.step_audio_r1_true_mgrd_filter(
+            pass_counts, k=8, min_pass=3, max_pass=6, acc_scores=acc, fmt_scores=fmt
+        )
+        expected_keep = np.array([False, False, False, True, True, True, True, False, False])
+        np.testing.assert_array_equal(out["keep_mask"], expected_keep)
+        self.assertEqual(out["kept_indices"], [3, 4, 5, 6])
+        self.assertEqual(out["n_too_hard"], 3)
+        self.assertEqual(out["n_kept"], 4)
+        self.assertEqual(out["n_too_easy"], 2)
+        # Exact R = 0.8 * Acc + 0.2 * Fmt on kept indices [3, 4, 5, 6] -> [1.0, 0.8, 0.2, 1.0].
+        np.testing.assert_allclose(out["kept_rewards"], np.array([1.0, 0.8, 0.2, 1.0]), atol=1e-14)
+        np.testing.assert_allclose(out["rewards"], 0.8 * acc + 0.2 * fmt, atol=1e-14)
+
+    def test_cf_gate_counterfactual_reward_default_thresholds_and_alias(self) -> None:
+        # Default dual thresholds: theta_delta_p = 0.25, theta_grd = 0.50.
+        # Traj 0: delta_p=0.30 >= 0.25 & grd=0.60 >= 0.50 -> PASS (+1.0)
+        # Traj 1: delta_p=0.20 <  0.25 & grd=0.90 >= 0.50 -> FAIL Gate 1 -> 0.0
+        # Traj 2: delta_p=0.40 >= 0.25 & grd=0.49 <  0.50 -> FAIL Gate 2 -> 0.0
+        # Traj 3: negative trajectory (-1.0) stays -1.0 regardless of gates.
+        res = g36.cf_gate_counterfactual_reward(
+            rewards_audio=[1.0, 1.0, 1.0, -1.0],
+            rewards_blind=[0.70, 0.80, 0.60, -1.0],
+            acoustic_grounding=[0.60, 0.90, 0.49, 0.10],
+        )
+        self.assertAlmostEqual(res["theta_delta_p"], 0.25, places=14)
+        self.assertAlmostEqual(res["theta_grd"], 0.50, places=14)
+        np.testing.assert_array_equal(res["gated_rewards"], np.array([1.0, 0.0, 0.0, -1.0]))
+        self.assertEqual(res["n_suppressed_shortcuts"], 2)
+
+        # Compatibility alias mgrd_counterfactual_gate matches cf_gate_counterfactual_reward.
+        alias = g36.mgrd_counterfactual_gate(
+            rewards_audio=[1.0, 1.0, -1.0, -1.0],
+            rewards_blind=[-1.0, 1.0, -1.0, -1.0],
+            acoustic_grounding=[0.80, 0.80, 0.20, 0.20],
+            grounding_threshold=0.5,
+        )
+        np.testing.assert_array_equal(alias["gated_rewards"], np.array([1.0, 0.0, -1.0, -1.0]))
 
 
 class TestG37MinTDCFMcAdamsWatermark(unittest.TestCase):
