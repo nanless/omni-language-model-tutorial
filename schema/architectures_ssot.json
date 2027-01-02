@@ -474,7 +474,7 @@
         "boundary_zh": "跳过文本卫生会令 TTS 朗读星号/表格或把“银行行长”误读为 xíng；须与 Post-ASR ITN 成对做端到端回归测试防符号漂移",
         "boundary_en": "Skipping text hygiene causes TTS to read Markdown/URLs verbatim or mispronounce polyphones; production deployments require paired regression tests with Post-ASR ITN"
       },
-      "chapter_href_zh": "06_discrete-quantization-neural-codecs-part1.html#sec-6-1-3",
+      "chapter_href_zh": "34_pluggable-talker-text-frontend-vocoders.html#sec-34-1-1",
       "chapter_href_en": "17_pluggable-speech-output-codecs.html#sec-17-1-3",
       "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-2-3",
       "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-2-3",
@@ -1343,7 +1343,7 @@
         "boundary_zh": "CLAP 存在片段标签与帧级事件定位的分辨率裂痕；计数与精确定位须守 >= 12.5 Hz；情感与反讽须结合帧+句双粒表征并切断词义捷径（防字面盲点）",
         "boundary_en": "CLAP lacks frame-level event localization; counting and timing require >= 12.5 Hz; emotion and irony detection need frame+utterance cues and text-shortcut isolation"
       },
-      "chapter_href_zh": "09_general-audio-sed-clap.html#sec-9-1-1",
+      "chapter_href_zh": "09_general-audio-sed-clap.html#sec-9-5-1",
       "chapter_href_en": "10_general-audio-sed-music-lalm.html#sec-10-1-1",
       "hb_href_zh": "research/02_asr_tts_and_omni_models.html#sec-4-6",
       "hb_href_en": "research/02_asr_tts_and_omni_models.html#sec-4-6",

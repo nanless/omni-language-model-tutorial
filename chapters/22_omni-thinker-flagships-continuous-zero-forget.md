@@ -92,7 +92,14 @@ $$
 
 ## 22.2 双脑稀疏专家四代演进：Qwen2.5-Omni 至 Qwen3.8-Omni-Flash
 
-在开源全模态主干的演进脉络中，阿里通义团队的 `Qwen-Omni` 系列是极少数连续四代系统性迭代并公开核心机理的工业标杆。理解它从 `Qwen2.5-Omni`（`arXiv:2503.20215`）、`Qwen3-Omni`（`arXiv:2509.17765`）、`Qwen3.5-Omni`（`arXiv:2604.15804`）到 `Qwen3.8-Omni-Flash`（`arXiv:2609.25611`）的每一次手术，基本就看清了现代双脑稀疏专家路线的全部底层逻辑。
+在开源全模态主干的演进脉络中，阿里通义团队的 `Qwen-Omni` 系列是极少数连续四代系统性迭代并公开核心机理的工业标杆。理解它从早期纯音频理解先驱 `Qwen2-Audio`（Chu et al., 2024，`arXiv:2407.10759`）过渡到 `Qwen2.5-Omni`（`arXiv:2503.20215`）、`Qwen3-Omni`（`arXiv:2509.17765`）、`Qwen3.5-Omni`（`arXiv:2604.15804`）再到 `Qwen3.8-Omni-Flash`（`arXiv:2609.25611`）的每一次手术，基本就看清了现代双脑稀疏专家路线的全部底层逻辑。
+
+> **早期连续编码器先驱原图（站内查阅）**：[图 PF-11：Qwen2-Audio 极简音频编码器、自然语言多任务预训练、双轨 SFT 与 DPO 架构原图（CC BY 4.0，源自 arXiv:2407.10759 Fig. 2）](../figures/papers/tier2/PF-11.png)
+> *图 PF-11 导读（Chu et al., 2024，`arXiv:2407.10759` Fig. 2，CC BY 4.0）：中央仅保留 `Audio Encoder` 与 `QwenLM` 两块极简骨架，把音频与文本序列直接拼接执行 `Next Token Prediction`；左侧自上而下依次展示自然语言提示驱动的 `Multi-Task Pre-training`（ASR 与 AAC）、双轨 `SFT`（`Voice Chat` 情绪共情回复与 `Audio Analysis` 说话人情绪分析），以及依据偏好打分反馈优化的 `DPO` 阶段。*
+
+![图 22-0：大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈](../figures/fig110_concept_lalm_caption_aqa.png)
+
+*图 22-0 以一条 10 秒录音为例，直观展示音频经统一单塔编码器（`50 Hz`、500 帧）与保序降采样投影器（压至 `12.5 Hz`、125 帧）保留精确先后顺序并汇入语言主干执行字幕与音频问答的典型管线。*
 
 ![图 13-1 Qwen-Omni 四代架构演进总图（2.5 至 3.8-Omni-Flash）：从 25 Hz 稠密双脑到 6.25 Hz 空间听觉与混合线性 MoE](../figures/svg/svg_v3_v2_07_qwen_omni_evolution.svg)
 

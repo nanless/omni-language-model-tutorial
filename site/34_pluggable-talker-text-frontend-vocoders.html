@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 34 章 · 可插拔流式语音输出架构（Talker）、文本前端规整与因果神经声码器 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -151,7 +151,7 @@ window.MathJax = {
 <li><a href="#sec-34-1">34.1 问题边界与核心直觉</a></li>
 <li><a href="#sec-34-1-1">34.1.1 核心任务定义与系统位置</a></li>
 <li><a href="#sec-34-2">34.2 关键机制与数学建模框架</a></li>
-<li><a href="#sec-34-2-1">34.2.1 数学模型与退化极限检验</a></li>
+<li><a href="#sec-34-2-1">34.2.1 因果直解与滑窗流式声码器的延迟分水岭</a></li>
 <li><a href="#sec-34-3">34.3 工程实现契约、算例核验与失效边界</a></li>
 <li><a href="#sec-34-3-1">34.3.1 工程选型清单与跨卷衔接锚点</a></li>
 </ul>
@@ -374,8 +374,14 @@ window.MathJax = {
 <p>在真实实时语音与全模态系统中，单一模块的设计抉择往往同时受到声学物理特性、计算延迟预算与下游表征对齐目标的三重约束。本小节围绕核心输入信号形态、输出目标与上下游接口边界展开梳理，明确本章与其他章节的单一事实归口分工，避免跨卷重复推导或口径偏移。</p>
 <h2 id="sec-34-2">34.2 关键机制与数学建模框架</h2>
 <p>本节将围绕核心算法机理展开逐行数学推导、退化极限检验与可复现数值算例设计，重点剖析关键超参数对信息保留度、计算复杂度与流式因果前瞻窗的定量影响。所有公式将严格遵守附录 A 规定的九条全局符号基准，并在推导后给出可直接对照的纯 NumPy 零 GPU 验证入口。</p>
-<h3 id="sec-34-2-1">34.2.1 数学模型与退化极限检验</h3>
-<p>围绕本章核心算子与目标函数，先给出最小维度的手算玩具算例，再展开完整的矩阵或概率推导，并在零噪声、无限带宽或单步前瞻等边界条件下进行退化极限自检。通过对比不同架构路线在速率压缩、表征保真度与显存占用之间的权衡，为后续工程选型提供量化依据。</p>
+<h3 id="sec-34-2-1">34.2.1 因果直解与滑窗流式声码器的延迟分水岭</h3>
+<p>在可插拔发声端（Talker），流式声码器把上游离散语音编码或隐特征还原为实时波形时面临两道核心工程分水岭：一是<strong>零前瞻单步因果直解（Code2Wav）与多步滑窗扩散/流匹配（DiT）之间的首包延迟权衡</strong>，二是<strong>分块拼接处硬切咔哒伪影、互补 Hann OLA 与因果环形缓存之间的冗余算力权衡</strong>。</p>
+<figure id="fig-100" class="book-figure"><a class="figure-original" href="../figures/fig100_concept_code2wav_vs_dit.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 34-1：两阶段滑窗 DiT 流匹配 Detokenizer 与零前瞻单步因果直解 Code2Wav 路线对比" src="../figures/fig100_concept_code2wav_vs_dit.png" /></a><figcaption>图 34-1：两阶段滑窗 DiT 流匹配 Detokenizer 与零前瞻单步因果直解 Code2Wav 路线对比</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-100">图 34-1</a> 展示流式声码端的核心延迟分水岭：两阶段滑窗 DiT 须等待前瞻块并串联多步 ODE，而单步因果 Code2Wav 零前瞻直出波形。</em></p>
+<figure id="fig-18" class="book-figure"><a class="figure-original" href="../figures/fig18_ch03_vocoder_streaming_ola.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 34-2：流式声码器分块硬切跳崖、互补 Hann OLA 与零冗余因果环形缓存对比及算力代价曲线" src="../figures/fig18_ch03_vocoder_streaming_ola.png" /></a><figcaption>图 34-2：流式声码器分块硬切跳崖、互补 Hann OLA 与零冗余因果环形缓存对比及算力代价曲线</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-18">图 34-2</a> 左栏直观对比了 <code>20 ms</code> 接缝处的硬切跳崖（红）、<code>4 ms</code> 互补 Hann OLA（蓝）与零误差因果环形缓存（青绿）；右栏刻画了 OLA 重叠占比达 <code>50%</code> 时冗余算力跃升至 <code>100%</code> 的代价曲线。播放前请先调低音量，可对比试听仓内真声：硬切咔哒版 <a href="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav"><code>ch03_chunk_hard_click.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_hard_click.wav" src="../codes/chapters/ch03/audio/ch03_chunk_hard_click.wav">请使用上方 WAV 链接下载。</audio> 与平滑 OLA 版 <a href="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav"><code>ch03_chunk_ola_smooth.wav</code></a><audio class="audio-sample" controls preload="none" aria-label="ch03_chunk_ola_smooth.wav" src="../codes/chapters/ch03/audio/ch03_chunk_ola_smooth.wav">请使用上方 WAV 链接下载。</audio>（共享增益 <code>0.944</code>）。</em></p>
+<figure id="fig-19" class="book-figure"><a class="figure-original" href="../figures/fig19_ch03_causal_vs_dit_latency.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 34-3：因果直解与滑窗 DiT 首包延迟分解及多步扩散 NFE 与 CFG 计算放大对照" src="../figures/fig19_ch03_causal_vs_dit_latency.png" /></a><figcaption>图 34-3：因果直解与滑窗 DiT 首包延迟分解及多步扩散 NFE 与 CFG 计算放大对照</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-19">图 34-3</a> 直观对比了零前瞻因果声码与多步滑窗 DiT 的延迟构成分歧，揭示为何全双工场景必须优先消灭前瞻块与多步迭代。</em></p>
 <h2 id="sec-34-3">34.3 工程实现契约、算例核验与失效边界</h2>
 <p>本节聚焦线上部署与评测实践中的关键工程契约，涵盖延迟与内存预算核算、典型失效模式诊断以及跨硬件平台的吞吐边界。评测对比均严格遵守全书四条音频评测红线与八要素性能口径，并将配套代码核、微玩具与源码研究手册入口统一汇入本节结尾的衔接清单。</p>
 <h3 id="sec-34-3-1">34.3.1 工程选型清单与跨卷衔接锚点</h3>
@@ -384,7 +390,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="33_deepfake-tfl-anonymization-watermarks.html">← 第 33 章 · 被动深度伪造鉴伪、局部篡改定位（TFL）、声纹匿名化、三代深度水印与合规门禁</a><a href="35_full-duplex-16step-asrc-aec3.html">第 35 章 · 全双工工程地基（上）：进麦到回耳 16 步全景账本、ASRC 时钟同步与 WebRTC AEC3 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

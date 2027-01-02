@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 1 章 · 问题定义、速率失配、信息论文本漏斗与全模态演进地图 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -68,25 +68,26 @@ window.MathJax = {
 <ul class="toc-sub">
 <li><a href="#sec-1-1">1.1 五类核心系统的严格边界（ALM、SLM、SDM、OLM 与 Voice Agent）</a></li>
 <li><a href="#sec-1-1-1">1.1.1 模态域契约与五类系统区分</a></li>
-<li><a href="#sec-1-1-2">1.1.2 全双工 L0～L3 层级与包含关系</a></li>
-<li><a href="#sec-1-2">1.2 模态速率鸿沟、上下文爆炸与 KV 显存账本</a></li>
-<li><a href="#sec-1-2-1">1.2.1 速率鸿沟与多流排布：3 秒、60 秒与 10 分钟手算阶梯</a></li>
-<li><a href="#sec-1-2-2">1.2.2 离散音频码率与相对 PCM 压缩比</a></li>
-<li><a href="#sec-1-2-3">1.2.3 二次注意力算力缩放与 KV 缓存显存账本</a></li>
-<li><a href="#sec-1-3">1.3 六大架构范式全景（范式 A～F）与演化因果链</a></li>
-<li><a href="#sec-1-3-1">1.3.1 一句反讽语音串起六大范式的因果演进</a></li>
-<li><a href="#sec-1-3-2">1.3.2 六大范式拓扑图解与横向契约对照</a></li>
-<li><a href="#sec-1-3-3">1.3.3 Case-01：同一批真实语音在六大范式中的横切走查</a></li>
-<li><a href="#sec-1-3-4">1.3.4 奠基双原型紧凑架构卡：AudioLM 与 Spirit-LM</a></li>
-<li><a href="#sec-1-4">1.4 实时性度量、级联信息瓶颈与“语音税”现象</a></li>
-<li><a href="#sec-1-4-1">1.4.1 帧移归一化 RTF、窗长陷阱与因果首包延迟</a></li>
-<li><a href="#sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</a></li>
-<li><a href="#sec-1-4-3">1.4.3 数据处理不等式：为何 0% 词错率仍会蒸发 81.13% 的意图信息？</a></li>
-<li><a href="#sec-1-4-4">1.4.4 “语音税”现象：VoiceBench 与 VERA 双协议实证与机理拆解</a></li>
-<li><a href="#sec-1-4-5">1.4.5 四条音频评测红线、八要素性能口径与四层许可门禁</a></li>
-<li><a href="#sec-1-5">1.5 本章小结、选型起点与配套实践</a></li>
-<li><a href="#sec-1-5-1">1.5.1 核心锚点与业务场景选型起点</a></li>
-<li><a href="#sec-1-5-2">1.5.2 配套微玩具与核心练习（核心题干速览）</a></li>
+<li><a href="#sec-1-1-2">1.1.2 全双工 L0～L3 控制层级</a></li>
+<li><a href="#sec-1-2">1.2 根问题一：速率失配、2 秒对话张量账本与 $N^* = 6d$ 算力拐点</a></li>
+<li><a href="#sec-1-2-1">1.2.1 逐级压缩公式与 2 秒真实对话的完整张量维度账本</a></li>
+<li><a href="#sec-1-2-2">1.2.2 离散音频净载荷码率与相对原始采样压缩比</a></li>
+<li><a href="#sec-1-2-3">1.2.3 二次注意力算力、$N^* = 6d$ 拐点推导与增量缓存显存账本</a></li>
+<li><a href="#sec-1-3">1.3 根问题二：信息论文本漏斗（Text-Funnel Information Bottleneck）</a></li>
+<li><a href="#sec-1-3-1">1.3.1 从 1-bit 直观到数据处理不等式（DPI）零跳步证明</a></li>
+<li><a href="#sec-1-3-2">1.3.2 1D 离散信道手算反例：反讽、声调、停顿与环境声究竟蒸发多少比特？</a></li>
+<li><a href="#sec-1-4">1.4 根问题三：声学连续性、长时上下文与全双工时间箭头的三重矛盾</a></li>
+<li><a href="#sec-1-4-1">1.4.1 帧移归一化 RTF、窗长陷阱与严格因果算法延迟</a></li>
+<li><a href="#sec-1-4-2">1.4.2 人类 200 ms 话轮节拍与级联 P50 = 785 ms vs P95 = 1,150 ms 延迟瀑布</a></li>
+<li><a href="#sec-1-5">1.5 根问题四：全模态与语音大模型的五代演进地图与六大抽象范式</a></li>
+<li><a href="#sec-1-5-1">1.5.1 五代演进地图（因果推进全景）</a></li>
+<li><a href="#sec-1-5-2">1.5.2 六大抽象范式拓扑对照与横向契约表</a></li>
+<li><a href="#sec-1-6">1.6 “语音税”双轨实证、四条音频评测红线与八要素口径</a></li>
+<li><a href="#sec-1-6-1">1.6.1 VoiceBench 与 VERA 双协议实证、SAKURA 多跳断崖与几何根因</a></li>
+<li><a href="#sec-1-6-2">1.6.2 四条音频评测红线、八要素口径与四层许可门禁</a></li>
+<li><a href="#sec-1-7">1.7 本章小结、业务选型起点与配套实践</a></li>
+<li><a href="#sec-1-7-1">1.7.1 核心锚点与业务场景选型起点</a></li>
+<li><a href="#sec-1-7-2">1.7.2 配套微玩具与核心练习（核心题干速览）</a></li>
 <li><a href="#h2-参考文献与延伸阅读">参考文献与延伸阅读</a></li>
 </ul>
 </li>
@@ -382,27 +383,29 @@ window.MathJax = {
     <div class="content">
       <h1>第 1 章 · 问题定义、速率失配、信息论文本漏斗与全模态演进地图</h1>
 <blockquote>
-<p><strong>阅读节奏</strong>：精读 35 分钟 · 试听 4 分钟 · 微模拟器与微玩具 10 分钟</p>
-<p><strong>LLM 工程师快速差分通道（Skip-to-Audio-Delta）</strong>：若已熟悉文本大模型的自注意力复杂度与 KV 显存公式，可快速扫过 §1.2.3，重点阅读 <strong>6,000× 速率鸿沟（§1.2）、范式 A～F 因果链与 Case-01（§1.3）、帧移 RTF 窗长陷阱（§1.4.1）、DPI 漏斗（§1.4.3）与 VoiceBench/VERA 语音税（§1.4.4）</strong>，约 15 分钟即可建立全模态系统直觉。</p>
+<p><strong>阅读节奏</strong>：精读 40 分钟 · 试听 5 分钟 · 微模拟器与微玩具 10 分钟</p>
+<p><strong>LLM 工程师快速差分通道（Skip-to-Audio-Delta）</strong>：若已熟悉文本大模型的自注意力计算复杂度与显存开销，可快速扫过 §1.2.3 的常规推导，重点阅读 <strong>2 秒对话逐级张量维度账本与 $N^* = 6d$ 算力拐点（§1.2）、数据处理不等式反讽与声调信息漏斗（§1.3）、级联 <code>P50 = 785 ms</code> 对比 <code>P95 = 1,150 ms</code> 延迟拆解（§1.4）、五代演进地图与三张一手论文原图导读（§1.5）以及双轨语音税实证（§1.6）</strong>，约 18 分钟即可建立全模态语音系统的核心标尺。</p>
 </blockquote>
-<p>先戴上耳机听两段一字不差的中文录音。两段话说的都是完全相同的 8 个汉字——<strong>“行啊，那你可真棒！”</strong>——送入高精度语音识别模型，转写文本分毫不差，字错率为 <strong><code>0%</code></strong>。可按下播放键听一秒，你就能立刻分辨出相反意图：前一句明快上扬，是真心夸奖；后一句先发叹息，再压低基频并拉长停顿，是典型反讽吐槽。</p>
+<p>先戴上耳机听两组真实录音。第一组是来自公开真实剧集对话数据集 MUStARD 的两段英文原声（同一说话人、共享增益 <code>1.007578</code> 导出）：前一句是真诚赞叹，后一句字面写着满屏褒奖——<em>"It's just a privilege to watch your mind at work."</em>——送入高精度语音识别系统，哪怕转写得一字不差，单看文字依然像真心夸奖；可只要按下播放键听一秒，你立刻能从拉长重音与宽幅波动的语调里听出辛辣反讽。第二组则是两段真实中文母带：一段是普通话四声朗读 <em>"mā, má, mǎ, mà"</em>，另一段是清晰中文女声朗读基准。把四声压成无调拼音 <code>"ma"</code>，四个完全不同的词瞬间混作一团。</p>
 <blockquote>
-<p><strong>听觉对照</strong>（点击播放前请先调低音量；两段采用相同说话人与共享增益导出）：</p>
+<p><strong>章首实盘真声听诊室</strong>（点击播放前请先调低音量；以下四段均为磁盘实存公开真声，默认禁用自动播放）：</p>
 <ul>
-<li><strong>真诚赞许（<code>1.22 s</code>，中位基频 <code>303 Hz</code>，明快上扬）</strong>：<a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">请使用上方 WAV 链接下载。</audio></li>
-<li><strong>叹气反讽（<code>3.14 s</code>，中位基频 <code>139 Hz</code>，先叹气后拉长停顿）</strong>：<a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><strong>英文真诚语句（<code>9.00 s</code>，<code>16 kHz</code> WAV，中位基频 <code>198.55 Hz</code>，四分位距 <code>123.54 Hz</code>）</strong>：<audio controls preload="none" src="../assets/audio/v2/scenes/sarcasm_en_sincere.wav"></audio> <a href="../assets/audio/v2/scenes/sarcasm_en_sincere.wav">sarcasm_en_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_en_sincere.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><strong>英文反讽赞许（<code>4.01 s</code>，<code>16 kHz</code> WAV，中位基频 <code>182.97 Hz</code>，四分位距放大至 <code>189.51 Hz</code>）</strong>：<audio controls preload="none" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav"></audio> <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">sarcasm_en_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">请使用上方 WAV 链接下载。</audio></li>
+<li><strong>普通话四声调实录（<code>4.45 s</code>，Opus，共享增益 <code>0.955112</code>，<code>mā / má / mǎ / mà</code> 完整基频轮廓）</strong>：<audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_12.ogg"></audio> <a href="../assets/audio/real_bench/part1/rb_t0_12.ogg">rb_t0_12.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_12.ogg" src="../assets/audio/real_bench/part1/rb_t0_12.ogg">请使用上方 OGG 音频链接下载。</audio></li>
+<li><strong>清晰中文女声原声基准（<code>3.77 s</code>，Opus，共享增益 <code>0.955112</code>，实测均方根 <code>-18.75 dBFS</code>）</strong>：<audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_01.ogg"></audio> <a href="../assets/audio/real_bench/part1/rb_t0_01.ogg">rb_t0_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_01.ogg" src="../assets/audio/real_bench/part1/rb_t0_01.ogg">请使用上方 OGG 音频链接下载。</audio></li>
 </ul>
 </blockquote>
-<p>这两段录音直指全书的根本矛盾：<strong>在 <code>[教学合成例 · 25%反讽率二元对称信道]</code> 下，把声音压成零错字纯文本那一刻，就永久蒸发了 <code>81.13%</code> 的意图信息</strong>（<a href="#sec-1-4-3">§1.4.3</a> 给出完整推导）。然而撤掉文字转写、让语言模型直接听原始波形，每秒数万采样点又会迅速撑爆上下文与显存，甚至让模型在语音交互中出现大幅智力下滑。</p>
-<p>本章仅需实数运算、对数与离散信息熵即可通读，带你搭建四块全书骨架：划清五类核心系统与全双工 L0～L3 边界；算清速率鸿沟与 <code>128 KiB/token</code> 显存账本；顺着这句反讽改签语音因果推演范式 A～F 并走查真实音频分叉；用帧移归一化 <code>RTF</code>、<code>V2V</code> 延迟瀑布、数据处理不等式、<code>VoiceBench</code> 与 <code>VERA</code> 双轨语音税以及四条音频评测红线和八要素口径，建立可复核的系统标尺。本章数值算例均由纯 NumPy 核 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>rate_mismatch.py</code></a> 离线复现。</p>
+<p>这两组真声直指全模态与语音大模型的四个根本难题：把声音压成纯文本会在入口处永久蒸发大量韵律与副语言比特；直接把每秒数万采样点的原始声波塞进大语言模型又会立刻撑爆上下文窗口与显存；实时双向对话要求亚秒级因果响应，却与长上下文及深度思考天然拉扯；而端到端语音模型在复杂推理上往往还要缴纳沉重的“语音税”。</p>
+<p>本章仅需初等代数、对数与离散信息熵即可通读，严守“零先用后定义”原则，为全书搭建四根承重柱：界定五类语音与全模态系统边界及双工层级；用 2 秒对话逐级张量维度账本与 $N^* = 6 d_{\mathrm{model}}$ 算力拐点算清速率失配；用数据处理不等式与离散信道反例算透文本漏斗；拆解时间因果与延迟预算、绘出五代演进地图，并立起双轨语音税实证与四条音频评测红线。本章全部数值算例均由纯 NumPy 核 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>rate_mismatch.py</code></a> 离线复现。</p>
 <hr />
 <h2 id="sec-1-1">1.1 五类核心系统的严格边界（ALM、SLM、SDM、OLM 与 Voice Agent）</h2>
-<p>论文与工程稿常把音频模型、语音模型、对话模型、全模态模型与语音智能体混为一谈。把刚才那句叹气反讽放进真实业务场景：你在嘈杂咖啡馆里说完“行啊，那你可真棒！”，紧接着补一句“顺便帮我把明早去上海的航班改晚两小时”。在 <code>16 kHz</code> 采样率下，这段 3 秒声波是 <strong><code>48,000</code> 个连续采样点</strong>，同一条气压曲线里叠加了四层信息。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（信息层次 / 3 秒反讽语音中的载体）"><table>
+<p>文献与工程文档常把音频模型、语音模型、口语对话模型、全模态模型与语音智能体混为一谈。不妨把一条真实业务请求拆开来看：用户在嘈杂咖啡馆里用反讽口吻抱怨一句，紧接着要求改签明早航班。在 <code>16 kHz</code> 采样率下，这段 <code>3 s</code> 单声道声波由 <strong><code>48,000</code> 个连续气压采样点</strong>组成，同一条一维曲线里同时叠加了四层信息。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（信息层次 / 3 秒语音中的声学载体）"><table>
 <thead>
 <tr>
 <th scope="col">信息层次</th>
-<th scope="col">3 秒反讽语音中的载体</th>
+<th scope="col">3 秒语音中的声学载体</th>
 <th scope="col">近似信息率</th>
 <th scope="col">纯文字转写能否保留</th>
 </tr>
@@ -410,40 +413,39 @@ window.MathJax = {
 <tbody>
 <tr>
 <td><strong>① 字面词义</strong></td>
-<td>“行啊……把明早去上海的航班改晚两小时”</td>
+<td>说话人表达的字词与语法命题</td>
 <td>约 <code>40 bps</code></td>
-<td>能保留（<code>12–25</code> 个汉字）</td>
+<td>能保留（约 <code>10～20</code> 个汉字或词）</td>
 </tr>
 <tr>
 <td><strong>② 声调与韵律</strong></td>
-<td>拖长的重音、压低到 <code>139 Hz</code> 的反讽语调</td>
-<td>约 <code>50–100 bps</code></td>
+<td>普通话四声调廓、重音拉长与反讽语调拐折</td>
+<td>约 <code>50～100 bps</code></td>
 <td><strong>丢失</strong>（字面像夸奖，实为吐槽）</td>
 </tr>
 <tr>
 <td><strong>③ 说话人副语言</strong></td>
-<td>开头叹气、音色情绪与 <code>360 ms</code> 停顿节奏</td>
-<td>约 <code>100–300 bps</code></td>
-<td><strong>丢失</strong>（听不出说话人与急缓）</td>
+<td>叹息、笑声、音色身份与停顿急缓节奏</td>
+<td>约 <code>100～300 bps</code></td>
+<td><strong>丢失</strong>（无法判断情绪与说话人）</td>
 </tr>
 <tr>
 <td><strong>④ 声学环境线索</strong></td>
-<td>咖啡馆人声、杯碟声或身后登机广播</td>
+<td>咖啡馆杯碟碰撞、背景人声或登机广播</td>
 <td>数百至数千 <code>bps</code></td>
-<td><strong>完全丢失</strong>（识别器前端滤除）</td>
+<td><strong>完全丢失</strong>（前端通常主动滤除）</td>
 </tr>
 </tbody>
 </table></div>
-<p>不同业务需要保留的层数与交互节拍各异，业界据此按输入输出模态域、双工时钟与外部工具动作分化出五类边界清晰的系统。</p>
+<p>不同应用需要保留的层数、是否要求开口发声、是否支持边听边插话以及是否调用外部接口各不相同，由此分化出五类边界清晰的系统。</p>
 <h3 id="sec-1-1-1">1.1.1 模态域契约与五类系统区分</h3>
-<p>拿咖啡馆改签一句话区分五类角色：听懂语音与杯碟环境声、写文字答复的是 <strong>ALM</strong>；专攻人类口语、绕开文字直接听说的是 <strong>SLM</strong>；边听边能插话让权的是 <strong>SDM</strong>；顺带接上摄像头看画面的多模态主干是 <strong>OLM</strong>；听懂反讽改签并调用航空接口把票改完的整套工程应用，才是 <strong>Voice Agent</strong>。</p>
-<p>用简洁集合记号写实契约：文本为 $\mathcal{T}$、口语波形为 $\mathcal{S}$、广义声学波形为 $\mathcal{A} = \mathcal{S} \cup \mathcal{M} \cup \mathcal{E}$（口语加音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$）、图像为 $\mathcal{I}$、视频为 $\mathcal{V}$、外部工具动作为 $\mathcal{U}_{\mathrm{tool}}$（$\times$ 表同时输入，$\cup$ 表任选或混合输入）：</p>
+<p>用简洁集合记号刻画输入与输出契约：文本域记为 $\mathcal{T}$，人类口语波形域记为 $\mathcal{S}$，广义声学波形域记为 $\mathcal{A} = \mathcal{S} \cup \mathcal{M} \cup \mathcal{E}$（口语叠加音乐 $\mathcal{M}$ 与环境声 $\mathcal{E}$），图像域记为 $\mathcal{I}$，视频域记为 $\mathcal{V}$，外部工具动作域记为 $\mathcal{U}_{\mathrm{tool}}$（$\times$ 表示同时输入，$\cup$ 表示任选或混合输入）：</p>
 <ul>
-<li><strong>音频语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解（$\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，如 Qwen2-Audio、Audio Flamingo 3，见卷二第 10～11 章）或生成模型（$\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，如 AudioLM、MusicGen，见卷六第 36 章），理解类多为离线回合制。</li>
-<li><strong>语音语言模型（SLM / SpeechLM）</strong>：聚焦人类口语 $\mathcal{S}$，绕开显式纯文本中转。参照 Arora 等人（<code>arXiv:2504.08528</code>）与 Cui 等人（<code>arXiv:2410.03751</code>），含纯语音模型 $\mathcal{S} \to \mathcal{S}$（GSLM、TWIST）与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（Spirit-LM、GLM-4-Voice，见卷二第 12 章）。</li>
-<li><strong>口语对话模型（SDM）</strong>：面向实时多轮交互，显式建模停顿、回馈词与打断。<strong>半双工 SDM</strong> 轮流听说（LLaMA-Omni）；<strong>全双工 SDM</strong> 在共享时钟上同步吞吐用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（Moshi、PersonaPlex，见卷三第 18 章）。</li>
-<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一架构原生接收至少三种模态（如 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音），开源代表如 Qwen3/3.5-Omni、MiniCPM-o 4.5（见卷二第 12～14 章），闭源契约与压测基线见 <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>。</li>
-<li><strong>语音智能体（Voice Agent）</strong>：任务闭环的系统级应用（Negi 等人，<code>arXiv:2609.30798</code>）。无论内核采用级联编排（LiveKit、Pipecat）还是原生语音接口，上线须组合实时传输、回声消除、打断状态机、外部工具 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（见卷三第 21 章）。</li>
+<li><strong>听觉语言模型（ALM / LALM）</strong>：面向广义声学域 $\mathcal{A}$ 的理解模型（$\mathcal{A} \times \mathcal{T} \to \mathcal{T}$，详见第 9 章与第 22 章）或广义音频生成模型（$\mathcal{A} \cup \mathcal{T} \to \mathcal{A} \cup \mathcal{T}$，详见第 59 章）。理解型 ALM 能听懂口语、音乐与环境声并用文字作答，多为离线回合制交互。</li>
+<li><strong>语音语言模型（SLM / SpeechLM）</strong>：聚焦人类口语域 $\mathcal{S}$，绕开显式纯文本中转直接建模口语流。参照 Arora 等人（<code>arXiv:2504.08528</code>）与 Cui 等人（<code>arXiv:2410.03751</code>），包括纯语音续写模型 $\mathcal{S} \to \mathcal{S}$ 与语音-文本联合模型 $\mathcal{S} \cup \mathcal{T} \to \mathcal{S} \cup \mathcal{T}$（详见第 23 章）。</li>
+<li><strong>口语对话模型（SDM）</strong>：面向实时多轮人机对话，显式建模停顿、附和与插话让权。<strong>半双工 SDM</strong> 遵循“你说完我再说”的回合接力；<strong>全双工 SDM</strong> 在统一时钟上同步处理用户流 $\mathbf{x}^{(\mathrm{usr})}(t)$ 与系统流 $\mathbf{y}^{(\mathrm{sys})}(t)$（详见第 37～40 章）。</li>
+<li><strong>全模态语言模型（OLM / Omni-MLLM）</strong>：单一架构原生接收至少三种模态（典型为 $\mathcal{T} \cup \mathcal{A} \cup \mathcal{I} \cup \mathcal{V}$）并原生输出至少两种模态（典型为流式文本与语音，详见第 18～25 章），在云端大模型与端侧小模型两翼并行演进。</li>
+<li><strong>语音智能体（Voice Agent）</strong>：面向业务任务闭环的完整系统级应用（Negi 等人，<code>arXiv:2609.30798</code>）。无论底层内核采用模块串联编排还是原生语音接口，线上交付都必须组合实时传输、回声抑制、打断状态机、外部工具调用 $\mathcal{U}_{\mathrm{tool}}$ 与状态回滚（详见第 43 章）。</li>
 </ul>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（系统类别 / 输入模态域）"><table>
 <thead>
@@ -451,9 +453,9 @@ window.MathJax = {
 <th scope="col">系统类别</th>
 <th scope="col">输入模态域</th>
 <th scope="col">输出模态域</th>
-<th scope="col">交互模式</th>
+<th scope="col">交互节拍</th>
 <th scope="col">外部工具 $\mathcal{U}_{\mathrm{tool}}$</th>
-<th scope="col">典型代表</th>
+<th scope="col">核心主讲章节</th>
 </tr>
 </thead>
 <tbody>
@@ -463,7 +465,7 @@ window.MathJax = {
 <td>$\mathcal{T}$ 或 $\mathcal{A} \cup \mathcal{T}$</td>
 <td>离线 / 回合制</td>
 <td>可选</td>
-<td>SALMONN、Qwen2-Audio、Audio Flamingo 3</td>
+<td>第 9、22、59 章</td>
 </tr>
 <tr>
 <td><strong>SLM / SpeechLM</strong></td>
@@ -471,7 +473,7 @@ window.MathJax = {
 <td>$\mathcal{S}$ 与 $\mathcal{T}$</td>
 <td>离线 / 流式</td>
 <td>可选</td>
-<td>GSLM、AudioLM、Spirit-LM、GLM-4-Voice</td>
+<td>第 6～8、23 章</td>
 </tr>
 <tr>
 <td><strong>SDM（半双工）</strong></td>
@@ -479,7 +481,7 @@ window.MathJax = {
 <td>$\mathcal{S}$ 与 $\mathcal{T}$</td>
 <td>流式轮流听说</td>
 <td>可选</td>
-<td>LLaMA-Omni、LLaMA-Omni 2</td>
+<td>第 34、38 章</td>
 </tr>
 <tr>
 <td><strong>SDM（全双工）</strong></td>
@@ -487,7 +489,7 @@ window.MathJax = {
 <td>连续 $\mathcal{S}^{(\mathrm{sys})}(t)$ 与 $\mathcal{T}$</td>
 <td>同步双工 L0～L3</td>
 <td>可选</td>
-<td>dGSLM、Moshi、Freeze-Omni、PersonaPlex</td>
+<td>第 35～40 章</td>
 </tr>
 <tr>
 <td><strong>OLM / Omni</strong></td>
@@ -495,37 +497,35 @@ window.MathJax = {
 <td>$\mathcal{T} \cup \mathcal{S}$ 或含图像</td>
 <td>回合制 / 全双工</td>
 <td>原生或接口</td>
-<td>GPT-4o、Gemini Live、Qwen3/3.5-Omni、MiniCPM-o 4.5</td>
+<td>第 18～25 章</td>
 </tr>
 <tr>
 <td><strong>Voice Agent</strong></td>
 <td>实时语音，可含视觉</td>
 <td>语音，按需调工具</td>
 <td>实时状态与任务闭环</td>
-<td><strong>按任务配置</strong></td>
-<td>LiveKit/Pipecat、OpenAI/Gemini Live API</td>
+<td><strong>按任务必需</strong></td>
+<td>第 41～43 章</td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-93" class="book-figure"><a class="figure-original" href="../figures/fig93_concept_five_model_boundaries.png" title="点击查看原尺寸图"><img loading="lazy" alt="图93 五类模型概念边界与 L0～L3 全双工包含关系" src="../figures/fig93_concept_five_model_boundaries.png" /></a><figcaption>图93 五类模型概念边界与 L0～L3 全双工包含关系</figcaption></figure>
-<p><a class="fig-ref" href="#fig-93">图 93</a> 左半幅用递进卡片划清五类系统的能力边界：只出文本不调工具的属 ALM，直接续写口语流的属 SLM，播放时闭麦的最多属半双工 SDM，原生融通听觉与视觉的属 OLM/Omni，最外侧 Voice Agent 打包了传输、回声消除与工具闭环；右半幅展示双工控制权如何从外部脚本（L0）一路下沉至同步双流（L2）乃至连续潜态（L3）。</p>
-<h3 id="sec-1-1-2">1.1.2 全双工 L0～L3 层级与包含关系</h3>
-<p>Lu 等人（<code>arXiv:2606.19453</code>）按“决定续说还是停嘴让权的状态机放在哪一层”，把全双工口语对话分成 <strong>L0～L3 四级</strong>：</p>
+<p><a class="fig-ref" href="#fig-93">图 93</a> 左半幅用逐层外扩的卡片划清了五类系统的能力边界：只听声音写文字的归属 ALM，直接续写口语流的归属 SLM，播放期间无法倾听打断的最多算半双工 SDM，原生融通视听文的归属 OLM，最外层 Voice Agent 则把传输、声学前端与工具调用打包成完整闭环；右半幅则呈现了双工控制权如何从外部脚本一步步下沉到模型内部。</p>
+<h3 id="sec-1-1-2">1.1.2 全双工 L0～L3 控制层级</h3>
+<p>Lu 等人（<code>arXiv:2606.19453</code>）按“决定继续发声还是立刻停嘴让权的状态机部署在系统哪一层”，将全双工口语交互严格划分为 <strong>L0～L3 四级</strong>：</p>
 <ul>
-<li><strong>L0（外部模块控制）</strong>：靠外部语音活动检测（VAD）和编排脚本截断播放（LiveKit/Pipecat 级联）。热插拔灵活，但纯声学阈值易把轻声附和“嗯”误判成插话。</li>
-<li><strong>L1（隐状态旁路预测）</strong>：主干读完一小块语音算出内部隐状态，外挂轻量分类头判定续说或让权（Freeze-Omni、MinMo），可结合语义区分附和与真打断。</li>
-<li><strong>L2（token 级同步双流）</strong>：单模型在固定帧时钟上同步追踪用户与系统双轨——两条轨道并行推进（Moshi），或用<strong>时分复用（TDM）</strong>在单时间线上交错排入两路短片（MiniCPM-o 4.5），原生习得附和保流与毫秒级停嘴：</li>
+<li><strong>L0（外部模块控制）</strong>：依靠外部语音端点检测与编排脚本在检测到用户发声时硬截断系统播放（详见第 4 章与第 36 章）。模块解耦、热插拔灵活，但纯声学能量门限极易把轻声附和“嗯、对”误判成真实插话，打断系统正常讲述。</li>
+<li><strong>L1（隐状态旁路预测）</strong>：主干读取一小段实时语音并产出内部隐状态后，由外挂轻量分类头结合语义决定续说或让权（详见第 39 章），能够分辨礼貌附和与真正改口打断。</li>
+<li><strong>L2（符号级同步双流）</strong>：单一模型在固定帧时钟上同时追踪用户与系统两条轨道——既可双轨并行推进，也可在单条时间线上按固定时间片交错排布用户片段与系统片段（详见第 37～38 章），原生习得附和保流与毫秒级停嘴让权。</li>
+<li><strong>L3（共享连续潜态）</strong>：输入与输出声波在无离散切片边界的连续潜空间中因果协同演化，目前仍处于前沿探索阶段，尚未形成大规模商用落地。检验交互智能体在多轮干扰下的持续感知与状态追踪能力，同样已成为新一代全双工评测焦点（如 DuplexWorld-Omni，<code>arXiv:2612.14354</code>）。</li>
 </ul>
-<pre><code class="language-text">TDM 单时间线交错槽:  [用户片 1 | 系统片 1 | 用户片 2 | 系统片 2 | 用户片 3 | 系统片 3]
+<pre><code class="language-text">单时间线交错槽示意:  [用户片 1 | 系统片 1 | 用户片 2 | 系统片 2 | 用户片 3 | 系统片 3]
 </code></pre>
-<ul>
-<li><strong>L3（共享连续潜态）</strong>：输入与输出音频因果共同更新连续潜状态，无离散切片边界；当前仍属前沿探索，尚无量产系统。检验交互智能体持续感知能力还须考察动作执行后的多阶段跟踪（如 DuplexWorld-Omni，<code>arXiv:2612.14354</code>，在阶段推进中混入干扰提示）。</li>
-</ul>
 <hr />
-<h2 id="sec-1-2">1.2 模态速率鸿沟、上下文爆炸与 KV 显存账本</h2>
-<p>既然纯文字转写会丢失韵律与副语言，为什么不直接把麦克风采到的原始声波送进大语言模型？答案是一道跨越近四个数量级的物理与硬件鸿沟：原始波形的时间步密度远高于自然口语文本，经过自注意力平方计算量与 KV 缓存显存放大后，会立刻击穿上下文窗口和单卡显存边界。</p>
-<h3 id="sec-1-2-1">1.2.1 速率鸿沟与多流排布：3 秒、60 秒与 10 分钟手算阶梯</h3>
-<p>把一段连续声波压缩为离散序列，最直接的计量口径是“每秒产出多少时间帧，每帧并行挂多少层码本”。多层离散码本（$Q > 1$）如同分层素描：第 1 层码本先定下词义与语调骨架，第 2～8 层逐层补全说话人音色、气声与高频摩擦细节。如果把这 $Q$ 层码本首尾展平成一条一维长链送进主干模型，序列总长度会瞬间放大 $Q$ 倍：</p>
+<h2 id="sec-1-2">1.2 根问题一：速率失配、2 秒对话张量账本与 $N^* = 6d$ 算力拐点</h2>
+<p>既然纯文字转写会抹掉语调、停顿与环境声，为何不直接把麦克风采到的原始声波送进大语言模型？根源在于一道横跨近四个数量级的<strong>速率失配（Modality Rate Mismatch）</strong>：原始音频的时间采样密度远超自然口语文本，经自注意力平方计算量与增量缓存显存放大后，会瞬间击穿上下文窗口与单卡显存。</p>
+<h3 id="sec-1-2-1">1.2.1 逐级压缩公式与 2 秒真实对话的完整张量维度账本</h3>
+<p>任何音频进入序列模型，都必须经过“原始采样波形 → 短时频谱帧 → 神经中间表征 → 超低帧率离散或连续步”的逐级时间压缩。计量一段音频占用序列长度的核心口径是两个参数：每秒产出多少时间步（输出帧率 $f_r$，单位 <code>Hz</code>，严格区别于原始波形采样率 $f_s$），以及每个时间步并行挂接多少层离散编码流（码本层数 $Q \ge 1$，详见第 6 章）。若把 $Q$ 层流首尾展平为单条一维序列，总步数会直接放大 $Q$ 倍：</p>
 <p id="eq-1-1" class="equation-anchor">$$
 \begin{aligned}
 T_{\mathrm{aud}} &= \lfloor f_r D \rfloor, \\
@@ -533,11 +533,8 @@ N_{\mathrm{flat}} &= T_{\mathrm{aud}} \cdot Q = \lfloor f_r D \rfloor \cdot Q
 \end{aligned}
 \tag{1-1}
 $$</p>
-<p>其中 $D$ 是单声道音频时长（单位 <code>s</code>），$f_r$ 是当前表征的输出帧率（单位 <code>Hz</code>，区分于原始波形采样率 $f_s$），$Q$ 是每步并行的离散码本层数，$T_{\mathrm{aud}}$ 是占用的时间步数，$N_{\mathrm{flat}}$ 是将 $Q$ 条码本流展平后的主干总 token 数。该式适用于固定帧率表征；采用静音跳过或变帧率压缩时，序列长度会随说话语速动态起伏。</p>
-<blockquote>
-<p><strong>15 秒手算（3 秒、60 秒与 10 分钟三级阶梯）</strong>：回到开头那段 <strong><code>3 s</code></strong> 反讽改签语音。在 <code>16 kHz</code> 采样率下原始波形占 <code>48,000</code> 个采样点；压到 <code>100 Hz</code> 梅尔谱缩减为 <code>300</code> 帧；压到 <code>12.5 Hz</code> 单时间步编解码仅剩 <code>37</code> 步；而按自然口语 <code>4 tok/s</code> 换算的文本只有 <code>12</code> 个 token。拉长到 <strong><code>60 s</code></strong> 对话：<code>24 kHz</code> 波形高达 <code>1,440,000</code> 点，<code>75 Hz × 8</code> 展平 EnCodec 占 <code>36,000</code> token，<code>12.5 Hz</code> 时间步仅 <code>750</code> 步，文本仅 <code>240</code> 个 token。再拉长到 <strong><code>10 min</code>（<code>600 s</code>）</strong> 会议通话：文本仅 <code>2,400</code> 步，<code>24 kHz</code> 原始波形膨胀至 <code>1,440 万</code> 点（相对文本 <strong><code>6,000×</code></strong>），展平 EnCodec 高达 <code>36 万</code> token（<strong><code>150×</code></strong>），而 <code>12.5 Hz</code> 单时间步锁在 <code>7,500</code> 步（仅 <strong><code>3.125×</code></strong>）。</p>
-</blockquote>
-<p>为了既保留多层码本的高音质、又避免展平撑爆主干上下文，多流音频大模型普遍采用两种结构化排布：<strong>对角延迟排布</strong>（相邻码本层像轮唱一样各自错开 1 步并行推进，开头只多耗 $Q - 1$ 步预热，详见卷二第 12 章）以及<strong>时间步并行</strong>（每个主干时间步内挂一只轻量深度子网一次性解出全部 $Q$ 层码本）。两种排布把主干步数重新拉回时间步量级：</p>
+<p>其中 $D$ 是单声道音频时长（单位 <code>s</code>），$f_r$ 是当前层级的输出帧率（单位 <code>Hz</code>），$Q$ 是每步并行的编码层数，$T_{\mathrm{aud}}$ 是占用的时间步数，$N_{\mathrm{flat}}$ 是展平后的总序列步数。该式适用于固定帧率表征；若采用变帧率静音跳过，步数会随语速动态起伏。</p>
+<p>为避免多层编码展平撑爆上下文，现代音频大模型普遍采用两种结构化排布（详见第 18 章）：<strong>对角延迟排布</strong>让相邻编码层各自错开 1 步并行推进，开头仅多耗 $Q - 1$ 步预热；<strong>时间步并行</strong>则在每个主干时间步内挂接一只轻量深度头，一步之内解出全部 $Q$ 层编码。两者把主干步数重新拉回时间步量级：</p>
 <p id="eq-1-2" class="equation-anchor">$$
 \begin{aligned}
 N_{\mathrm{delay}} &= T_{\mathrm{aud}} + Q - 1, \\
@@ -545,19 +542,93 @@ N_{\mathrm{par}} &= T_{\mathrm{aud}}
 \end{aligned}
 \tag{1-2}
 $$</p>
-<p>其中 $T_{\mathrm{aud}}$ 是音频时间步数，$Q$ 是并行码本层数，$N_{\mathrm{delay}}$ 是对角延迟排布下的主干总步数，$N_{\mathrm{par}}$ 是时间步并行下的主干步数。当 $Q = 1$ 时，<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 与<a class="eq-ref" href="#eq-1-2">式 (1-2)</a> 三者完全重合；采用时间步并行时，主干长度虽不再随 $Q$ 增长，每一步仍须承担深度子网的步内解码计算量。拿极小算例 $T_{\mathrm{aud}} = 4, Q = 3$ 排一遍，展平需要 <code>12</code> 步，而对角延迟只需要 <code>4 + 3 - 1 = 6</code> 步：</p>
+<p>其中 $T_{\mathrm{aud}}$ 是时间步数，$Q$ 是并行层数，$N_{\mathrm{delay}}$ 是对角延迟排布下的主干总步数，$N_{\mathrm{par}}$ 是时间步并行下的主干步数。检验边界退化：当 $Q = 1$ 时，<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 与<a class="eq-ref" href="#eq-1-2">式 (1-2)</a> 三者完全重合；而当 $T_{\mathrm{aud}} = 4,\; Q = 3$ 时，展平需 <code>12</code> 步，对角延迟仅需 <code>4 + 3 - 1 = 6</code> 步：</p>
 <pre><code class="language-text">主干步号:    步1    步2    步3    步4    步5    步6
-码本层 q=1: c1,1   c1,2   c1,3   c1,4    -      -
-码本层 q=2:  -     c2,1   c2,2   c2,3   c2,4    -
-码本层 q=3:  -      -     c3,1   c3,2   c3,3   c3,4
+编码层 q=1: c1,1   c1,2   c1,3   c1,4    -      -
+编码层 q=2:  -     c2,1   c2,2   c2,3   c2,4    -
+编码层 q=3:  -      -     c3,1   c3,2   c3,3   c3,4
 </code></pre>
-<p>拿典型的 <code>128k</code> 上下文窗口（$128 \times 1{,}024 = 131{,}072$ 步）换算最长连续对话续航：<code>75 Hz × 8</code> EnCodec 展平（<code>600 tok/s</code>）仅能维持 <strong><code>3.6 分钟</code></strong>；改用对角延迟排布，续航立刻扩展到 <strong><code>29.1 分钟</code></strong>；换成 <code>12.5 Hz × 8</code> Mimi 时间步并行，续航直接放大 <code>48×</code> 达到 <strong><code>174.8 分钟</code></strong>（近 3 小时）。下表列出七档主流表征在 60 秒与 10 分钟下的长度账本：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（音频表征层级 / 帧率 （Hz））"><table>
+<blockquote>
+<p><strong>15 秒手算（2 秒真实对话的完整张量维度账本）</strong>：取一段时长 $D = 2.0\ \mathrm{s}$ 的单声道真实口语（按自然语速 <code>3～5 tok/s</code> 折算，中位仅 <code>8</code> 个文本 token），顺着音频处理管线逐级核算张量形状、标量元素总数、以 16-bit 整数或半精度浮点击算的裸载荷字节，以及时间步相对 <code>4 tok/s</code> 文本基线的倍率：</p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（处理层级与物理含义 / 帧率 / 采样率）"><table>
+<thead>
+<tr>
+<th scope="col">处理层级与物理含义</th>
+<th scope="col" style="text-align: right;">帧率 / 采样率</th>
+<th scope="col">2 秒单声道张量形状</th>
+<th scope="col" style="text-align: right;">元素总数</th>
+<th scope="col" style="text-align: right;">单路裸载荷</th>
+<th scope="col" style="text-align: right;">时间步相对文本倍率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>全频带广播采集波形</strong></td>
+<td style="text-align: right;"><code>48,000 Hz</code></td>
+<td><code>(1, 96000)</code>（16-bit 整数）</td>
+<td style="text-align: right;"><code>96,000</code></td>
+<td style="text-align: right;"><code>187.50 KiB</code></td>
+<td style="text-align: right;"><code>12,000×</code></td>
+</tr>
+<tr>
+<td><strong>高保真合成波形</strong></td>
+<td style="text-align: right;"><code>24,000 Hz</code></td>
+<td><code>(1, 48000)</code>（16-bit 整数）</td>
+<td style="text-align: right;"><code>48,000</code></td>
+<td style="text-align: right;"><code>93.75 KiB</code></td>
+<td style="text-align: right;"><code>6,000×</code></td>
+</tr>
+<tr>
+<td><strong>宽带语音识别波形</strong></td>
+<td style="text-align: right;"><code>16,000 Hz</code></td>
+<td><code>(1, 32000)</code>（16-bit 整数）</td>
+<td style="text-align: right;"><code>32,000</code></td>
+<td style="text-align: right;"><code>62.50 KiB</code></td>
+<td style="text-align: right;"><code>4,000×</code></td>
+</tr>
+<tr>
+<td><strong>标准时频特征帧（详见第 2 章）</strong></td>
+<td style="text-align: right;"><code>100 Hz</code></td>
+<td><code>(200, 80)</code>（<code>FP16</code>）</td>
+<td style="text-align: right;"><code>16,000</code></td>
+<td style="text-align: right;"><code>31.25 KiB</code></td>
+<td style="text-align: right;"><code>25×</code></td>
+</tr>
+<tr>
+<td><strong>编码器中层帧表征（详见第 5 章）</strong></td>
+<td style="text-align: right;"><code>50 Hz</code></td>
+<td><code>(100, 768)</code>（<code>FP16</code>）</td>
+<td style="text-align: right;"><code>76,800</code></td>
+<td style="text-align: right;"><code>150.00 KiB</code></td>
+<td style="text-align: right;"><code>12.5×</code></td>
+</tr>
+<tr>
+<td><strong>低帧率连续或离散步（详见第 6 章）</strong></td>
+<td style="text-align: right;"><code>12.5 Hz</code></td>
+<td><code>(25, 1)</code> 或 <code>(25, 8)</code>（整数索引）</td>
+<td style="text-align: right;"><code>25</code> 或 <code>200</code></td>
+<td style="text-align: right;"><code>0.05～0.39 KiB</code></td>
+<td style="text-align: right;"><code>3.125×</code>（展平 <code>25×</code>）</td>
+</tr>
+<tr>
+<td><strong>自然口语文本基线（<code>3～5 tok/s</code>）</strong></td>
+<td style="text-align: right;"><code>4 tok/s</code></td>
+<td><code>(8,)</code>（整数词表索引）</td>
+<td style="text-align: right;"><code>8</code></td>
+<td style="text-align: right;"><code>0.016 KiB</code></td>
+<td style="text-align: right;"><strong><code>1.0×</code></strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>看清这张 2 秒张量账本就能瞬间理解音频系统的设计重心：原始 <code>48 kHz</code> 波形的时间步密度高达口语文本的 <strong><code>12,000×</code></strong>，<code>24 kHz</code> 高达 <strong><code>6,000×</code></strong>，<code>16 kHz</code> 也有 <strong><code>4,000×</code></strong>。把它压到 <code>100 Hz</code> 频谱帧虽已缩小 <code>160×～480×</code>，步数仍是文本的 <code>25×</code>；只有继续压到 <code>12.5～25 Hz</code> 区间，2 秒对话才收敛到 <code>25～50</code> 步，正式进入与文本同一数量级的建模区。</p>
+<p>把时长拉长到 <code>60 s</code> 与 <code>10 min</code>（<code>600 s</code>）会议场景，不同表征的长度分叉更加惊人。拿常见的 <code>128k</code> 上下文窗口（$128 \times 1{,}024 = 131{,}072$ 步）折算单次连续对话极限续航：<code>75 Hz × 8</code> 展平多码本流（<code>600 tok/s</code>）仅能撑 <strong><code>3.6 分钟</code></strong>；改为对角延迟排布，续航立刻翻倍至 <strong><code>29.1 分钟</code></strong>；换成 <code>12.5 Hz × 8</code> 时间步并行，续航再放大至 <strong><code>174.8 分钟</code></strong>（近 3 小时）。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（音频表征层级 / 帧率 （Hz））"><table>
 <thead>
 <tr>
 <th scope="col">音频表征层级</th>
 <th scope="col" style="text-align: right;">帧率 $f_r$（Hz）</th>
-<th scope="col" style="text-align: right;">流数 $Q$</th>
+<th scope="col" style="text-align: right;">并行层数 $Q$</th>
 <th scope="col" style="text-align: right;">60 秒（步数 / 展平）</th>
 <th scope="col" style="text-align: right;">10 分钟（步数 / 展平）</th>
 <th scope="col" style="text-align: right;">展平相对文本倍率</th>
@@ -565,7 +636,7 @@ $$</p>
 </thead>
 <tbody>
 <tr>
-<td><strong>24 kHz 原始 PCM</strong></td>
+<td><strong>24 kHz 无压缩原始波形（详见第 2 章）</strong></td>
 <td style="text-align: right;">24,000</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">1,440,000 / 1,440,000</td>
@@ -573,7 +644,7 @@ $$</p>
 <td style="text-align: right;"><code>6,000×</code></td>
 </tr>
 <tr>
-<td><strong>100 Hz Log-Mel</strong></td>
+<td><strong>100 Hz 时频特征帧（详见第 2 章）</strong></td>
 <td style="text-align: right;">100</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">6,000 / 6,000</td>
@@ -581,7 +652,7 @@ $$</p>
 <td style="text-align: right;"><code>25×</code></td>
 </tr>
 <tr>
-<td><strong>50 Hz SSL 编码</strong></td>
+<td><strong>50 Hz 自监督语音帧（详见第 8 章）</strong></td>
 <td style="text-align: right;">50</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">3,000 / 3,000</td>
@@ -589,7 +660,7 @@ $$</p>
 <td style="text-align: right;"><code>12.5×</code></td>
 </tr>
 <tr>
-<td><strong>75 Hz × 8 EnCodec</strong></td>
+<td><strong>75 Hz × 8 经典多码本流（详见第 7 章）</strong></td>
 <td style="text-align: right;">75</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">4,500 / 36,000</td>
@@ -597,7 +668,7 @@ $$</p>
 <td style="text-align: right;"><code>150×</code></td>
 </tr>
 <tr>
-<td><strong>12.5 Hz × 8 Mimi</strong></td>
+<td><strong>12.5 Hz × 8 超低帧率多码本（详见第 7 章）</strong></td>
 <td style="text-align: right;">12.5</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">750 / 6,000</td>
@@ -605,7 +676,7 @@ $$</p>
 <td style="text-align: right;"><code>25×</code>（步数 <code>3.125×</code>）</td>
 </tr>
 <tr>
-<td><strong>12.5 Hz × 1 单码本</strong></td>
+<td><strong>12.5 Hz × 1 单码本流（详见第 7 章）</strong></td>
 <td style="text-align: right;">12.5</td>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">750 / 750</td>
@@ -623,9 +694,9 @@ $$</p>
 </tbody>
 </table></div>
 <figure id="fig-6" class="book-figure"><a class="figure-original" href="../figures/fig06_ch01_rate_mismatch_ladder.png" title="点击查看原尺寸图"><img loading="lazy" alt="图6 九级音频到文本速率阶梯与帧率-单帧延迟双曲线制约" src="../figures/fig06_ch01_rate_mismatch_ladder.png" /></a><figcaption>图6 九级音频到文本速率阶梯与帧率-单帧延迟双曲线制约</figcaption></figure>
-<p><a class="fig-ref" href="#fig-6">图 6</a> 左栏的对数坐标轴清晰暴露了跨越近四个数量级的速率悬崖，右栏则解释了为何帧率不能无止境地向下压缩：任何帧率为 $f_r$ 的流式编解码器都受物理攒帧时间 $T_{\mathrm{frame}} = 1 / f_r$ 的双曲线制约。一旦把帧率压到 <code>5 Hz</code>，光等齐 1 帧输入就要耗掉 <code>200 ms</code>，直接撞上人类自然对话的停顿上限。因此 <strong><code>12.5 Hz</code></strong>（单帧缓冲 <code>80 ms</code>、时间步仅为文本的 <code>3.125×</code>）成为实时语音系统的黄金工程拐点。</p>
-<h3 id="sec-1-2-2">1.2.2 离散音频码率与相对 PCM 压缩比</h3>
-<p>除了序列长度，衡量语音 Tokenizer 压缩强度的另一把统一标尺是每秒载荷比特数——<strong>十进制码率 $R$</strong>（按通信惯例 $1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$）以及相对原始 PCM 的压缩倍数。给 $V_q$ 个候选码点分配定长二进制编号需要 $\log_2 V_q$ 比特（例如 $2{,}048 = 2^{11}$ 对应 <code>11 bit</code>）：</p>
+<p><a class="fig-ref" href="#fig-6">图 6</a> 左栏的对数阶梯把近四个数量级的速率鸿沟可视化了出来，右栏则点出了另一侧的物理硬约束：任何帧率为 $f_r$ 的流式前端，光等齐一帧新声音所需的物理攒帧时长就是双曲线 $T_{\mathrm{frame}} = 1 / f_r$。一旦把帧率压到 <code>5 Hz</code>，单帧等待便高达 <code>200 ms</code>，直接撞上人类自然对话的停顿上限；因此 <strong><code>12.5 Hz</code></strong>（攒帧 <code>80 ms</code>、时间步仅为文本的 <code>3.125×</code>）成为实时语音大模型的黄金工程拐点。</p>
+<h3 id="sec-1-2-2">1.2.2 离散音频净载荷码率与相对原始采样压缩比</h3>
+<p>除了时间步密度，衡量离散音频压缩强度的另一把硬标尺是<strong>十进制净载荷码率 $R$</strong>（按通信惯例 $1\ \mathrm{kbps} = 1{,}000\ \mathrm{bps}$）与相对无压缩采样的压缩倍率。给包含 $V_q$ 个候选码字的词表分配定长二进制编号需要 $\log_2 V_q$ 比特（例如 $2{,}048 = 2^{11}$ 对应 <code>11 bit</code>）：</p>
 <p id="eq-1-3" class="equation-anchor">$$
 \begin{aligned}
 R &= f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \\
@@ -633,268 +704,71 @@ R &= f_r \sum_{q=1}^{Q} \log_2 V_q \quad [\mathrm{bps}], \\
 \end{aligned}
 \tag{1-3}
 $$</p>
-<p>其中 $f_r$ 是帧率（$\mathrm{Hz}$），$Q$ 是码本层数，$V_q$ 是第 $q$ 层码本词表大小，$f_s$ 与 $B_{\mathrm{bit}}$ 是原始 PCM 的采样率与量化位深，$R$ 是理论定长净载荷码率（不含封装头与熵编码收益），$\rho_{\mathrm{comp}}$ 是相对原始 PCM 的压缩倍率。</p>
+<p>其中 $f_r$ 是输出帧率（$\mathrm{Hz}$），$Q$ 是并行码本层数，$V_q$ 是第 $q$ 层词表大小，$f_s$ 与 $B_{\mathrm{bit}}$ 是原始音频采样率与量化位深，$R$ 是理论定长净载荷码率（不含容器头与熵编码收益），$\rho_{\mathrm{comp}}$ 是压缩倍率。</p>
 <blockquote>
-<p><strong>15 秒手算（六款代表性语音 Tokenizer 对照）</strong>：</p>
+<p><strong>15 秒手算（三档典型离散语音码率对比，各代编解码细节详见第 7 章）</strong>：</p>
 <ul>
-<li><strong>GLM-4-Voice</strong>（<code>arXiv:2412.02612</code>）：$12.5\ \mathrm{Hz} \times 1 \times 14\ \mathrm{bit} = \mathbf{175\ \mathrm{bps}}$，相对 <code>16 kHz / 16-bit</code> PCM（<code>256 kbps</code>）压缩 <strong><code>1,463×</code></strong>；</li>
-<li><strong>Single-Codec</strong>：$23.44\ \mathrm{Hz} \times 1 \times 13\ \mathrm{bit} \approx \mathbf{305\ \mathrm{bps}}$；</li>
-<li><strong>Step-Audio 双流</strong>（<code>arXiv:2502.11946</code>）：<code>16.7 Hz × 10 bit</code> 与 <code>25 Hz × 12 bit</code> 交错，合计 <strong><code>467 bps</code></strong>；</li>
-<li><strong>NeuCodec</strong>：<code>50 Hz</code> 单流 $V_1 = 65{,}536$（<code>16 bit</code>，8 维 FSQ 隐式格点，详见卷二第 12 章与卷三第 17 章），码率 <strong><code>800 bps</code></strong>，相对 <code>16 kHz</code> PCM 压缩 <strong><code>320×</code></strong>；</li>
-<li><strong>Mimi</strong>（<code>arXiv:2410.00037</code>）：$12.5\ \mathrm{Hz} \times 8 \times 11\ \mathrm{bit} = \mathbf{1.1\ \mathrm{kbps}}$，相对 <code>24 kHz / 16-bit</code> PCM（<code>384 kbps</code>）压缩 <strong><code>349×</code></strong>；</li>
-<li><strong>EnCodec 24 kHz</strong>：$75\ \mathrm{Hz} \times 8 \times 10\ \mathrm{bit} = \mathbf{6.0\ \mathrm{kbps}}$，相对 <code>24 kHz</code> PCM 压缩 <strong><code>64×</code></strong>。</li>
+<li><strong>极低码率单流档</strong>（$f_r = 12.5\ \mathrm{Hz},\; Q = 1,\; V_1 = 16{,}384 = 2^{14}$）：$R = 12.5 \times 14 = \mathbf{175\ \mathrm{bps}}$，相对 <code>16 kHz / 16-bit</code> 原始波形（<code>256 kbps</code>）压缩 <strong><code>1,463×</code></strong>；</li>
+<li><strong>实时全双工主流档</strong>（$f_r = 12.5\ \mathrm{Hz},\; Q = 8,\; V_q = 2{,}048 = 2^{11}$）：$R = 12.5 \times 8 \times 11 = \mathbf{1.1\ \mathrm{kbps}}$，相对 <code>24 kHz / 16-bit</code> 原始波形（<code>384 kbps</code>）压缩 <strong><code>349×</code></strong>；</li>
+<li><strong>高码率经典多流档</strong>（$f_r = 75\ \mathrm{Hz},\; Q = 8,\; V_q = 1{,}024 = 2^{10}$）：$R = 75 \times 8 \times 10 = \mathbf{6.0\ \mathrm{kbps}}$，相对 <code>24 kHz / 16-bit</code> 原始波形压缩 <strong><code>64×</code></strong>。</li>
 </ul>
 </blockquote>
-<h3 id="sec-1-2-3">1.2.3 二次注意力算力缩放与 KV 缓存显存账本</h3>
-<p>压缩帧率会同步改写两笔最刚性的硬件开销：<strong>计算账（稠密自注意力 FLOPs）</strong>与<strong>显存账（增量推理 KV 缓存）</strong>。</p>
-<p>标准全局稠密自注意力在长度为 $N$ 的序列上计算两两相关性，注意力打分点积 $\mathbf{Q}\mathbf{K}^\top$ 与加权求和 $\mathbf{A}\mathbf{V}$ 各消耗 $2 N^2 d_{\mathrm{model}}$ 次浮点运算（一次乘加计作 <code>2 FLOPs</code>），单层合计 $4 N^2 d_{\mathrm{model}}$。由此可知，把前端帧率从 $f_{r,1}$ 压低到 $f_{r,2}$，单层自注意力计算量按帧率之比的平方同步缩放：</p>
+<h3 id="sec-1-2-3">1.2.3 二次注意力算力、$N^* = 6d$ 拐点推导与增量缓存显存账本</h3>
+<p>压低前端帧率直接改写两笔最刚性的硬件账：<strong>单层计算账（稠密自注意力对比前馈网络）</strong>与<strong>显存账（增量推理键值缓存）</strong>。</p>
+<p>在单层标准 Transformer 解码器（隐维 $d_{\mathrm{model}}$，序列长 $N$）中，前馈网络与线性投影对每个时间步独立运算，算力随 $N$ 呈<strong>线性增长</strong>；而全局稠密自注意力的打分矩阵乘法与加权求和各需 $2 N^2 d_{\mathrm{model}}$ 次浮点运算（一次乘加计作 <code>2 FLOPs</code>），合计 $4 N^2 d_{\mathrm{model}}$，呈<strong>二次爆炸</strong>。记含投影层与前馈网络的每层线性算力基线为 $C_{\mathrm{lin}} = 24 N d_{\mathrm{model}}^2$（对应四组 $d \times d$ 注意力投影占 $8 N d^2$，加标准前馈网络双线性层共占 $16 N d^2$，合计 $24 N d^2$），令二次项与线性项相等即可解出<strong>算力主导权拐点 $N^*$</strong>：</p>
 <p id="eq-1-4" class="equation-anchor">$$
 \begin{aligned}
-C_{\mathrm{attn}} &= 4 N^2 d_{\mathrm{model}}, \\
-\frac{C_{\mathrm{attn}}(f_{r,1})}{C_{\mathrm{attn}}(f_{r,2})}
-&= \frac{N_1^2}{N_2^2}
- = \left(\frac{f_{r,1} D}{f_{r,2} D}\right)^2
- = \left(\frac{f_{r,1}}{f_{r,2}}\right)^2
+C_{\mathrm{attn}}(N) &= 4 N^2 d_{\mathrm{model}}, \qquad C_{\mathrm{lin}}(N) = 24 N d_{\mathrm{model}}^2, \\
+C_{\mathrm{attn}}(N^*) &= C_{\mathrm{lin}}(N^*) \implies N^* = 6\, d_{\mathrm{model}}, \\
+\frac{C_{\mathrm{attn}}(f_{r,1})}{C_{\mathrm{attn}}(f_{r,2})} &= \left(\frac{f_{r,1}}{f_{r,2}}\right)^2
 \end{aligned}
 \tag{1-4}
 $$</p>
-<p>其中 $N = f_r D$ 是送入自注意力层的序列步数，$d_{\mathrm{model}}$ 是主干隐藏维度（7B～8B 模型常见 <code>4,096</code>），$C_{\mathrm{attn}}$ 是单层稠密自注意力的浮点运算量。若主干改用局部滑动窗口或混合线性注意力，长序列复杂度可由二次降为线性。拿 <code>10 min</code> 音频（$d_{\mathrm{model}} = 4{,}096$）核算：<code>100 Hz</code> 对数梅尔谱（<code>60,000</code> 帧）单层耗费 <code>58,982 GFLOPs</code>；压到 <code>50 Hz</code> 降为 <code>1/4</code>；压到 <code>12.5 Hz</code>（<code>7,500</code> 步）则整整缩小 <strong><code>64×</code></strong> 至 <code>922 GFLOPs</code>，同时也回落到前馈网络与注意力的算力拐点 $N \sim 6 d_{\mathrm{model}} \approx 24{,}576$ 步以下，不再被二次项拖垮。</p>
-<p>再核对<strong>流式 KV 缓存显存</strong>。把 32 层因果 Transformer 想象成一座 32 层档案楼：为了在生成新一步时不重复计算历史特征，每一层都要为历史每一步留下一对定长便签——用于检索匹配的 <strong>Key</strong> 与承载内容的 <strong>Value</strong>。借助分组查询注意力（GQA，让多个查询头共享同一组键值头），总 KV 缓存字节数等于七个维度的连乘：</p>
+<p>其中 $N = f_r D$ 是送入主干的序列步数，$d_{\mathrm{model}}$ 是主干隐维（7B～8B 模型常见 <code>4,096</code>），$N^*$ 是二次注意力开销追平全部线性矩阵乘法的精确序列长度拐点。当 $N \ll N^*$ 时，模型算力由线性矩阵乘法主导；一旦越过 $N^*$，全局自注意力的平方项迅速吞噬绝大部分算力（采用混合线性注意力可打破此二次墙，详见第 19 章）。</p>
+<blockquote>
+<p><strong>15 秒手算（$d_{\mathrm{model}} = 4{,}096$ 下的 10 分钟音频算力账）</strong>：由<a class="eq-ref" href="#eq-1-4">式 (1-4)</a> 得精确拐点 $N^* = 6 \times 4{,}096 = \mathbf{24{,}576}$ 步。现在把 <code>10 min</code>（<code>600 s</code>）音频送进单层主干：<code>100 Hz</code> 频谱帧长为 <code>60,000</code> 步（达到 $2.44 N^*$），二次注意力高达 <code>58,982 GFLOPs</code>，彻底压倒线性项；压到 <code>50 Hz</code>（<code>30,000</code> 步）仍高于 $N^*$；直到压进 <strong><code>12.5 Hz</code></strong>（<code>7,500</code> 步，仅约 $0.31 N^*$），二次注意力才骤降 <strong><code>64×</code></strong> 至 <code>922 GFLOPs</code>，重新退回线性计算主导的健康区间！</p>
+</blockquote>
+<p>再核算<strong>增量推理键值缓存（KV Cache，详见第 5 章）显存</strong>。为避免自回归每生成一步都把全部历史重算一遍，解码器的每一层都必须为历史每一步缓存一对定长键值向量。借助多查询共享键值头的缓存压缩机制（详见第 5 章），单批增量缓存总字节数为七个参数的连乘：</p>
 <p id="eq-1-5" class="equation-anchor">$$
 \mathrm{VRAM}_{\mathrm{KV}} = 2 L_{\mathrm{lyr}} B n_{\mathrm{kv}} N d_k b_{\mathrm{elem}} \quad [\mathrm{bytes}]
 \tag{1-5}
 $$</p>
-<p>其中常数 <code>2</code> 表示 Key 与 Value 各存一份，$L_{\mathrm{lyr}}$ 是解码器层数，$B$ 是并发对话路数，$n_{\mathrm{kv}}$ 是每层实际缓存的键值头数，$N$ 是累计上下文步数，$d_k$ 是单头维度，$b_{\mathrm{elem}}$ 是单元素精度字节数（FP16/BF16 取 <code>2 B</code>，INT8 取 <code>1 B</code>），$\mathrm{VRAM}_{\mathrm{KV}}$ 严格按二进制 <code>1,024</code> 进位换算为 <code>KiB / MiB / GiB</code>。</p>
+<p>其中常数 <code>2</code> 代表 Key 与 Value 各存一份，$L_{\mathrm{lyr}}$ 是解码器层数，$B$ 是并发路数，$n_{\mathrm{kv}}$ 是每层键值头数，$N$ 是累计步数，$d_k$ 是单头维度，$b_{\mathrm{elem}}$ 是单元素字节数（<code>FP16/BF16</code> 取 <code>2 B</code>，<code>INT8</code> 取 <code>1 B</code>），显存严格按二进制 <code>1,024</code> 进位换算为 <code>KiB / MiB / GiB</code>。</p>
 <blockquote>
-<p><strong>15 秒手算（记住 <code>128 KiB/token</code> 黄金单价）</strong>：取主流 7B～8B FP16 主干配置 $L_{\mathrm{lyr}} = 32, B = 1, n_{\mathrm{kv}} = 8, d_k = 128, b_{\mathrm{elem}} = 2\ \mathrm{B}$。</p>
+<p><strong>15 秒手算（记住 <code>128 KiB/token</code> 黄金单价）</strong>：取主流 8B <code>FP16</code> 配置 $L_{\mathrm{lyr}} = 32,\; B = 1,\; n_{\mathrm{kv}} = 8,\; d_k = 128,\; b_{\mathrm{elem}} = 2\ \mathrm{B}$。</p>
 <ul>
-<li><strong>单步显存单价</strong>：$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB/token}}$（等价于<strong>每 8 步恰好占 <code>1 MiB</code></strong>，极易心算）；</li>
-<li><strong>10 分钟对话对照</strong>：<code>4 tok/s</code> 文本（<code>2,400</code> 步）仅占 <code>300.0 MiB</code>；<code>12.5 Hz</code> 语音时间步（<code>7,500</code> 步）占 <strong><code>937.5 MiB</code></strong>；<code>50 Hz</code> SSL 特征（<code>30,000</code> 步）占 <strong><code>3.66 GiB</code></strong>；而 <code>600 tok/s</code> 展平 EnCodec（<code>360,000</code> 步）飙升至 <strong><code>43.95 GiB</code></strong>，仅 KV 缓存本身就击穿单张 <code>24 GiB</code> 消费级显卡；</li>
-<li><strong>1 小时通话与多路并发</strong>：<code>12.5 Hz</code> 单路 1 小时（<code>45,000</code> 步）占 <strong><code>5.49 GiB</code></strong>；一旦线上并发拉到 $B = 16$ 路，纯 KV 缓存立刻达到 <strong><code>87.89 GiB</code></strong>，越过 <code>80 GiB</code> 数据中心卡总显存（实际线上部署还须先扣除模型权重与激活显存，并配合 KV 量化或滑动窗口淘汰策略）。</li>
+<li><strong>单步显存单价</strong>：$2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B} = \mathbf{128\ \mathrm{KiB/token}}$（即<strong>每 <code>8</code> 步正好占 <code>1 MiB</code></strong>，便于随时心算）；</li>
+<li><strong>10 分钟对话对照</strong>：<code>4 tok/s</code> 文本（<code>2,400</code> 步）仅占 <code>300.0 MiB</code>；<code>12.5 Hz</code> 时间步（<code>7,500</code> 步）占 <strong><code>937.5 MiB</code></strong>；<code>50 Hz</code> 特征（<code>30,000</code> 步）占 <strong><code>3.66 GiB</code></strong>；而 <code>600 tok/s</code> 展平多码本（<code>360,000</code> 步）暴涨至 <strong><code>43.95 GiB</code></strong>，仅缓存一项就击穿 <code>24 GiB</code> 显卡；</li>
+<li><strong>1 小时通话与多路并发</strong>：<code>12.5 Hz</code> 单路 1 小时（<code>45,000</code> 步）占 <strong><code>5.49 GiB</code></strong>；线上并发拉到 $B = 16$ 路时，纯缓存高达 <strong><code>87.89 GiB</code></strong>，越过 <code>80 GiB</code> 数据中心卡总显存（线上服务必须叠加缓存量化或滑动窗口淘汰，详见第 41 章）。</li>
 </ul>
 </blockquote>
 <figure id="fig-7" class="book-figure"><a class="figure-original" href="../figures/fig07_ch01_context_token_explosion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图7 不同音频表示的上下文 token 爆炸曲线与二次注意力计算倍率" src="../figures/fig07_ch01_context_token_explosion.png" /></a><figcaption>图7 不同音频表示的上下文 token 爆炸曲线与二次注意力计算倍率</figcaption></figure>
-<p><a class="fig-ref" href="#fig-7">图 7</a> 将上述两本硬件账浓缩为一条工程铁律：前端帧率每放大 10 倍，同等上下文窗口的时长续航就缩水 10 倍，稠密自注意力计算量更是暴涨 100 倍（展平 <code>EnCodec 600 Hz</code> 的注意力算力高达自然口语文本的 <strong><code>22,500×</code></strong>）。因此，把时间帧率压到 <code>12.5–25 Hz</code> 区间并避免多码本展平，是长音频进入生产可用区的先决条件。</p>
+<p><a class="fig-ref" href="#fig-7">图 7</a> 将上述两本硬件账浓缩为一条刚性铁律：前端帧率每放宽 10 倍，同等上下文的时长续航就缩水 10 倍，全局自注意力算力更是放大 100 倍（展平 <code>600 Hz</code> 流的注意力算力高达口语文本的 <strong><code>22,500×</code></strong>）。将主干时间时钟压至 <code>12.5～25 Hz</code> 且拒绝多流展平，是长语音系统进入生产区的必要条件。</p>
 <hr />
-<h2 id="sec-1-3">1.3 六大架构范式全景（范式 A～F）与演化因果链</h2>
-<p>现代语音与全模态大模型架构并非六个彼此孤立的陈列柜。只要拿着章首那句“带着叹气反讽改签航班”的真实语音一路推进，就能清楚看到六大范式（范式 A～F）是沿着“上一代痛点 → 这一代破局 → 引入的新代价”这条因果链演化而来的。完整的 268 仓模型编年台账收录于<a href="../site/ecosystem.html#tab-sota">全景生态看板</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3"><code>HB-06 §2.3</code></a>，闭源实时接口压测基线汇总于 <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>。</p>
-<figure id="fig-svg_v3_v1_00_funnel_paradigms" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_00_funnel_paradigms.svg" title="点击查看原尺寸图"><img alt="图 1-1：信息漏斗与六类全模态架构范式因果演化全景" src="../figures/svg/svg_v3_v1_00_funnel_paradigms.svg" /></a><figcaption>图 1-1：信息漏斗与六类全模态架构范式因果演化全景</figcaption></figure>
-<p>图 1-1 把信息瓶颈漏斗与六大范式放在同一幅全景图上：上半区标示纯文本级联如何在入口处滤掉韵律与环境线索，下半区按拓扑演进展开六类系统如何一步步拆掉文本窄门、降低首包延迟并在“语音保真、全双工响应与推理智力”之间寻找新的平衡点。</p>
-<h3 id="sec-1-3-1">1.3.1 一句反讽语音串起六大范式的因果演进</h3>
-<ul>
-<li><strong>范式 A（级联管线）</strong>：采用 $\mathbf{x}_{\mathrm{aud}} \xrightarrow{\mathrm{ASR}} \hat{\mathbf{w}}_{\mathrm{in}} \xrightarrow{\mathrm{LLM}} \hat{\mathbf{w}}_{\mathrm{out}} \xrightarrow{\mathrm{TTS}} \mathbf{y}_{\mathrm{aud}}$ 三段串行架构跑通航班改签。它的最大优势是文本推理智力近乎零损耗、中间转写与业务工具日志全留痕、各模块可随时热替换；硬伤在于两道纯文本窄门把叹气与反讽抹得一干二净，且五段串行等待将冷启动首响拖至 <code>700–1,500 ms</code>（详见<a href="10_streaming-asr-core-algorithms.html">卷一第 6～8 章</a>、卷三第 17 章与第 19～20 章）。</li>
-<li><strong>范式 B（连续编码器加适配器接入文本 LLM）</strong>：针对范式 A 丢光声学线索的痛点，撤掉文本转写，将连续声学编码器（如 Whisper 或 <code>12.5 Hz</code> AuT）输出的连续帧特征经投影适配器直接送入语言模型（Qwen2-Audio、SALMONN、Audio Flamingo 3）。连续特征免除了离散量化失真，能准确听出咖啡馆杯碟声与反讽压低音调；新代价是右侧只会输出文字，无法直接开口回应（详见<a href="05_neural-bridge-continuous-encoders.html">卷一第 4 章</a>与卷二第 10～11 章）。</li>
-<li><strong>范式 C（单流或交错离散自回归 AR）</strong>：针对范式 B 只听不说的局限，将离散语音 token 扩充进文本词表，在统一因果主干中交替预测文字与语音（如 GLM-4-Voice 以 <code>1:2</code> 交错 <code>12.5 Hz</code> 单码本，Step-Audio 以 <code>2:3</code> 交错双流）。它在不重构主干的前提下实现了 <code>300–800 ms</code> 原生发声；代价是极低码率单码本装不下细腻音色与微弱气声，且全参联训必须依赖高比例文本数据回放来抑制推理退化（详见卷二第 12 章与卷四第 25 章）。</li>
-<li><strong>范式 D（多流与时间-深度分层 AR）</strong>：针对单码本音色发干、而直接展平多码本又击穿上下文的两难，架构演化为对角延迟排布（MusicGen）或时间-深度双层主干（Moshi 每 <code>80 ms</code> 汇总用户与系统双轨共 16 路音频外加 1 路内心独白文本草稿，再由轻量深度头步内逐层解码 <code>Mimi 8-RVQ</code>）。这一设计将主干时钟锁在 <code>12.5 Hz</code>，实现了原生 L2 全双工与 <code>160–250 ms</code> 超低首包；代价是刚性时钟在静音段仍持续占用 KV 缓存，且锁步实时发声压缩了复杂长链推理的思考空间（详见卷二第 12～13 章与卷三第 18 章）。</li>
-<li><strong>范式 E（Thinker–Talker 双脑解耦）</strong>：针对单脑锁步发声拖垮深度推理的痛点，采用<strong>“脑想词、嘴听声”</strong>的双轨解耦设计（Qwen2.5/3/3.5-Omni、Freeze-Omni、LLaMA-Omni 2、端侧全双工 MiniCPM-o 4.5）。大脑（Thinker，典型为混合专家 MoE 主干）专职多模态理解与深度思考并输出近零语音税文本；嘴巴（Talker）一方面承接大脑语义、另一方面通过声学旁路直听原声语气，再由因果声码器 <code>Code2Wav</code> 实时合声，兼得 <code>210–250 ms</code> 首包与 L1/L2-TDM 双工；代价是双主干 KV 调度更复杂，用户中途打断时必须按实际已播音频进度精确回写大脑对话历史（详见卷二第 12～13 章与卷三第 18、21 章）。</li>
-<li><strong>范式 F（无 Tokenizer 连续潜空间与扩散流）</strong>：针对离散码本固有的量化失真与自回归逐帧生成难以局部编辑的局限，直接在连续压缩潜块（<code>VAE</code>）或梅尔谱上通过流匹配平滑演化出声（MELLE、F5-TTS、VibeVoice、VoxCPM2），或借助离散扩散多步并行擦除掩码还原整段音频（MaskGCT、DIFFA-2）。它把合成音质与局部改词能力推至播客级标杆；代价是非自回归整句常需预先估计时长，多步迭代去噪也提高了流式低延迟单块算力门槛（详见卷三第 17 章与卷六第 35 章）。</li>
-</ul>
-<h3 id="sec-1-3-2">1.3.2 六大范式拓扑图解与横向契约对照</h3>
-<figure id="fig-94" class="book-figure"><a class="figure-original" href="../figures/fig94_concept_six_paradigms_io.png" title="点击查看原尺寸图"><img loading="lazy" alt="图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比" src="../figures/fig94_concept_six_paradigms_io.png" /></a><figcaption>图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比</figcaption></figure>
-<p><a class="fig-ref" href="#fig-94">图 94</a> 上排逐级展示如何拆除范式 A 的红色虚线纯文本窄门，经由范式 B 的连续听觉编码过渡到范式 C 的单流交错发声；下排并列呈现三大高阶拓扑——范式 D 的时间-深度分层主干、范式 E（Qwen3-Omni）的 Thinker 语义通道叠加左侧直连 Talker 的声学旁路，以及范式 F 的连续潜空间流匹配与扩散去噪。越靠近原生全双工与无量化保真，系统的状态调度与防遗忘成本就越高。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（对比维度 / 范式 A：级联）"><table>
-<thead>
-<tr>
-<th scope="col">对比维度</th>
-<th scope="col">范式 A：级联</th>
-<th scope="col">范式 B：编码器与适配</th>
-<th scope="col">范式 C：单流离散 AR</th>
-<th scope="col">范式 D：多流与时间-深度</th>
-<th scope="col">范式 E：Thinker–Talker</th>
-<th scope="col">范式 F：连续与扩散</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>典型 I/O</strong></td>
-<td>$\mathcal{S} \to \mathcal{S}$</td>
-<td>$\mathcal{A}, \mathcal{T} \to \mathcal{T}$</td>
-<td>$\mathcal{S}, \mathcal{T} \to \mathcal{S}, \mathcal{T}$</td>
-<td>$\mathcal{S}^{(\mathrm{usr})} \leftrightarrow \mathcal{S}^{(\mathrm{sys})}, \mathcal{T}$</td>
-<td>$\mathcal{T}, \mathcal{A}, \mathcal{I}, \mathcal{V} \to \mathcal{T}, \mathcal{S}$</td>
-<td>$\mathcal{A}, \mathcal{T} \to \mathcal{A}, \mathcal{T}$</td>
-</tr>
-<tr>
-<td><strong>10 分钟主干步数</strong></td>
-<td>约 <code>2,400</code> 步</td>
-<td>约 <code>7,500</code> 步</td>
-<td>约 <code>7,500</code> 步</td>
-<td>约 <code>7,500</code> 步</td>
-<td>约 <code>7,500</code> 步</td>
-<td>视块长与去噪步而定</td>
-</tr>
-<tr>
-<td><strong>副语言保真</strong></td>
-<td>转写窄门丢失</td>
-<td>仅输入侧保留</td>
-<td>受限于单码本容量</td>
-<td>高（多码本双轨）</td>
-<td>高（连续感知与多码本）</td>
-<td>极高（无量化损）</td>
-</tr>
-<tr>
-<td><strong>文本智力保持</strong></td>
-<td><strong>几乎零损耗</strong></td>
-<td>较稳健</td>
-<td>需高比例文本回放</td>
-<td>受锁步时钟制约</td>
-<td><strong>近零损耗（双脑解耦）</strong></td>
-<td>视主干是否冻结而定</td>
-</tr>
-<tr>
-<td><strong>冷启动 TTFA</strong></td>
-<td><code>700–1,500 ms</code></td>
-<td>不适用</td>
-<td><code>300–800 ms</code></td>
-<td><strong><code>160–250 ms</code></strong></td>
-<td><strong><code>210–250 ms</code></strong></td>
-<td><code>150 ms</code>（分块）～<code>&gt; 1 s</code></td>
-</tr>
-<tr>
-<td><strong>原生全双工</strong></td>
-<td>仅 L0 外部截断</td>
-<td>否</td>
-<td>需时间片交错 L2</td>
-<td><strong>原生 L2</strong></td>
-<td><strong>L1 或 L2-TDM</strong></td>
-<td>前沿探索中</td>
-</tr>
-<tr>
-<td><strong>深入主讲章节</strong></td>
-<td><a href="10_streaming-asr-core-algorithms.html">卷一第 6～8 章</a>、卷三第 17、19 章</td>
-<td><a href="05_neural-bridge-continuous-encoders.html">卷一第 4 章</a>、卷二第 10～11 章</td>
-<td>卷二第 12 章、卷四第 25 章</td>
-<td>卷二第 12～13 章、卷三第 18 章</td>
-<td>卷二第 12～13 章、卷三第 18、21 章</td>
-<td>卷三第 17 章、卷六第 35 章</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-1-3-3">1.3.3 Case-01：同一批真实语音在六大范式中的横切走查</h3>
-<p>把同一批受控真实录音送进六条管线，最能看清它们在真实业务中的行为分叉。请调低音量试听三组同源样本：同句反讽对照 <a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio>（<code>3.14 s</code>、$f_0 = 139\ \mathrm{Hz}$）对比 <a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">请使用上方 WAV 链接下载。</audio>（<code>1.22 s</code>、$f_0 = 303\ \mathrm{Hz}$）；同句情绪对照 <a href="../assets/audio/v2/scenes/emo_same_text_neutral.wav">emo_same_text_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_neutral.wav" src="../assets/audio/v2/scenes/emo_same_text_neutral.wav">请使用上方 WAV 链接下载。</audio>（<code>3.24 s</code>）对比 <a href="../assets/audio/v2/scenes/emo_same_text_angry.wav">emo_same_text_angry.wav</a><audio class="audio-sample" controls preload="none" aria-label="emo_same_text_angry.wav" src="../assets/audio/v2/scenes/emo_same_text_angry.wav">请使用上方 WAV 链接下载。</audio>（<code>2.09 s</code>）；咖啡馆渐进含噪对照 <a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio>（干净）、<a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">请使用上方 WAV 链接下载。</audio>（<code>+10 dB</code>）与 <a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">请使用上方 WAV 链接下载。</audio>（<code>+5 dB</code>）。同时可对照全书跨卷双语真声基准锚点（分组 <code>golden_bundle</code>，共享导出增益 <code>0.961442</code>）：中文双语者多句连续朗读 <a href="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">golden_zh_multi.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_zh_multi.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>7.21 s</code>，Public Domain Mark 1.0）与英文双人轻混响会议对话 <a href="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">golden_en_meeting.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_en_meeting.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>7.21 s</code>，含轻度混响与轮转重叠），直观感受多语者长语流跨范式流转时的速率与副语言保真差异。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（架构范式 / 输入主干信号）"><table>
-<thead>
-<tr>
-<th scope="col">架构范式</th>
-<th scope="col">输入主干信号</th>
-<th scope="col">反讽与愤怒同句对照</th>
-<th scope="col">咖啡馆 <code>+5 dB</code> 强噪改口流</th>
-<th scope="col">输出与核心代价</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>范式 A（级联）</strong></td>
-<td>纯文本约 <code>12 tok</code></td>
-<td>窄门抹光 <code>139 Hz</code> 低基频、叹气与 <code>360 ms</code> 停顿，按字面夸奖引发<strong>意图误判</strong></td>
-<td>强噪抬高错字与静音等待，易把“嘶——算了”提前截断</td>
-<td>文本推理零扣税，但副语言全丢、首响 <code>700–1,500 ms</code></td>
-</tr>
-<tr>
-<td><strong>范式 B（编码器加适配）</strong></td>
-<td><code>12.5 Hz</code> 连续特征</td>
-<td>无量化损保留 $f_0$ 下坠与气声叹息，准确辨出反讽与愤怒</td>
-<td>同时听清主语音与背景杯碟人声</td>
-<td>只输出文字，无法直接开口安抚</td>
-</tr>
-<tr>
-<td><strong>范式 C（单流离散 AR）</strong></td>
-<td><code>12.5 Hz</code> 单流 token</td>
-<td>保住主体语调并开口安抚，但低码率单码本刻画微弱叹气较粗</td>
-<td>粗离散量化易受 <code>+5 dB</code> 谈笑干扰</td>
-<td>原生发声 <code>300–800 ms</code>，须靠文本回放防滑坡</td>
-</tr>
-<tr>
-<td><strong>范式 D（多流与时间-深度）</strong></td>
-<td>双轨 <code>12.5 Hz × 8</code></td>
-<td>8 层码本保住 $f_0$ 轮廓与停顿节奏，约 <code>200 ms</code> 内边听边接话</td>
-<td>句中改口可原生即时转向，免等静音超时</td>
-<td>全双工手感最佳，但锁步限制深层长逻辑</td>
-</tr>
-<tr>
-<td><strong>范式 E（Thinker–Talker）</strong></td>
-<td>连续感知加多码本出声</td>
-<td>大脑无损读入反讽并近零语音税调工具，嘴巴听原声自然安抚</td>
-<td>抗噪与改口理解兼顾，守住复杂业务校验</td>
-<td>综合最均衡，双主干 KV 与打断回写复杂</td>
-</tr>
-<tr>
-<td><strong>范式 F（连续与扩散）</strong></td>
-<td>连续 VAE 或梅尔流</td>
-<td>跳过码本保住气声与颤音，复述改词自然度最高</td>
-<td>多步去噪细节还原强，但单块算力与时长预测更紧</td>
-<td>播客级音质标杆，极低延迟流式门槛更高</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="sec-1-3-4">1.3.4 奠基双原型紧凑架构卡：AudioLM 与 Spirit-LM</h3>
-<ul>
-<li><strong>AudioLM（<code>arXiv:2209.03143</code>，分级语义-声学纯语音先驱）</strong>：入口并联冻结自监督 <code>25 Hz</code> 粗语义 token 与 SoundStream <code>50 Hz</code> RVQ 声学 token，生成端按“语义自回归 → 粗声学补全 → 细声学精修”三级级联，首次证明无需文字转写即可连贯续写口语并保持原音色。<strong>可证伪失效边界</strong>：三级串行延迟高且缺少文本词表对齐，几乎不具备开放事实问答与逻辑推理能力（详见 <a href="research/01_codecs_and_tokenizers.html#sec-2"><code>HB-01 §2</code></a>）。</li>
-<li><strong>Spirit-LM（<code>arXiv:2402.05755</code>，文本-语音词级交错联合代表）</strong>：在 Llama 2 文本主干上扩充离散语音词表，按词边界交错“文本词加 <code>25 Hz</code> 语音单元”续训，Expressive 版额外串入离散 $f_0$ 与风格 token 以保住反讽语调。<strong>可证伪失效边界</strong>：离线交替序列仍属非同步回合制，原生全双工与实时打断须演化至卷三第 18 章双流架构（见 <a href="research/04_serving_edge_and_voice_agents.html#sec-1"><code>HB-04 §1</code></a>）。</li>
-</ul>
-<hr />
-<h2 id="sec-1-4">1.4 实时性度量、级联信息瓶颈与“语音税”现象</h2>
-<p>把语音大模型送上真实通话，必须同时过三道硬关：实时吞吐与延迟构成的<strong>时间墙</strong>、纯文本窄门造成的<strong>信息漏斗</strong>，以及“听清了字却智力骤降”构成的<strong>语音税墙</strong>。</p>
-<h3 id="sec-1-4-1">1.4.1 帧移归一化 RTF、窗长陷阱与因果首包延迟</h3>
-<p>把流式推理想象成匀速传送带：每隔帧移 $D_{\mathrm{hop}}$ 送来一块新音频，单步计算耗墙钟时间 $T_{\mathrm{proc}}$。只要处理慢于到达，未算完的帧就会在队列里越堆越高，因此衡量可持续实时的<strong>唯一合法分母是新增帧移时长 $D_{\mathrm{hop}}$</strong>：</p>
+<h2 id="sec-1-3">1.3 根问题二：信息论文本漏斗（Text-Funnel Information Bottleneck）</h2>
+<p>算清速率鸿沟后，自然会冒出第二个追问：既然纯文本 <code>4 tok/s</code> 既省算力又省显存，为何不能靠极高精度的语音识别把一切语音转成文字，再交给大语言模型一劳永逸？答案写在信息论的一条不可违背的铁律里——<strong>文本漏斗信息瓶颈</strong>。</p>
+<h3 id="sec-1-3-1">1.3.1 从 1-bit 直观到数据处理不等式（DPI）零跳步证明</h3>
+<p>先建立对 <strong><code>1 bit</code></strong> 信息的物理直觉：抛一枚均匀硬币，正面与反面概率各占 <code>0.5</code>，揭晓结果前你心中正好有 <code>1 bit</code> 的不确定度；猜普通话四个等概率声调（<code>mā / má / mǎ / mà</code>），需要回答两个“是/否”问题才能唯一锁定，因此总不确定度恰好是 $\log_2 4 = \mathbf{2.0\ \mathrm{bit}}$。香农熵 $H(Y)$ 正是随机变量 $Y$ 所需平均最短“是/否”提问次数；看到观测变量 $Z$ 后心中残余的提问次数记为条件熵 $H(Y \mid Z)$；两者之差 $I(Y; Z) = H(Y) - H(Y \mid Z)$ 即观测 $Z$ 帮你省下来的有效信息量（互信息）。</p>
+<p>设说话人真实意图为 $Y$、完整声波为 $X$、经语音识别输出的纯文本转写为 $T$。因为识别器只能听着声波工作、无法绕过声音直接偷看说话人的大脑，三者严格构成马尔可夫链 $Y \to X \to T$（给定 $X$ 时，$T$ 与 $Y$ 条件独立，故 $I(Y; T \mid X) = 0$）。对三元互信息 $I(Y; X, T)$ 按两种顺序展开链式法则，零跳步即可证明<strong>数据处理不等式（DPI）</strong>：</p>
 <p id="eq-1-6" class="equation-anchor">$$
 \begin{aligned}
-\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \\
-\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{D_{\mathrm{hop}}}{T_{\mathrm{proc}}}
+I(Y; X, T) &= I(Y; X) + I(Y; T \mid X) = I(Y; T) + I(Y; X \mid T), \\
+I(Y; T \mid X) &= 0, \qquad I(Y; X \mid T) \ge 0 \\
+\implies I(X; Y) - I(T; Y) &= I(Y; X \mid T) \ge 0 \implies I(X; Y) \ge I(T; Y)
 \end{aligned}
 \tag{1-6}
 $$</p>
-<p>其中 $D_{\mathrm{hop}} > 0$ 是相邻两步推进的新增帧移（<code>ms</code>），$T_{\mathrm{proc}}$ 是单步墙钟耗时（<code>ms</code>），$\mathrm{RTF}$ 是实时因子（可持续须 $\le 1$，生产多路并发常留 $\le 0.5$），$\mathrm{RTFx}$ 是实时吞吐倍率（须 $\ge 1\times$）。</p>
-<p>工程报告中最隐蔽的误算，是错拿重叠分帧的<strong>分析窗长</strong> $D_{\mathrm{win}}$ 作分母去算虚假 $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / D_{\mathrm{win}}$。只要窗有重叠（$D_{\mathrm{win}} > D_{\mathrm{hop}}$），就会系统性低估负载并掩盖队列积压：</p>
-<p id="eq-1-7" class="equation-anchor">$$
-\begin{aligned}
-\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}, \\
-\Delta_{\mathrm{q}}(D) &= D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
-\end{aligned}
-\tag{1-7}
-$$</p>
-<p>其中 $D_{\mathrm{win}}$ 是单帧分析窗时长，$D$ 是持续推流时长（<code>s</code>），$\Delta_{\mathrm{q}}(D)$ 是推流 $D$ 秒后累计不可消除的队列滞后。</p>
+<p>其中 $I(X; Y)$ 是完整声波保留的意图互信息（单位 <code>bit</code>），$I(T; Y)$ 是纯文本转写保留的意图互信息，差值 $I(Y; X \mid T) \ge 0$ 正是被纯文本漏斗永久滤掉的<strong>条件残余声学信息</strong>（韵律、声调、情绪、停顿、重叠话语与环境声）。<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 揭示了一条冷酷的数学边界：只要某类任务答案依赖 $X$ 中未被文字 $T$ 记录的线索，无论下游纯文本大语言模型参数规模扩大多少倍，都绝对不可能凭空把已蒸发的比特变回来。</p>
+<h3 id="sec-1-3-2">1.3.2 1D 离散信道手算反例：反讽、声调、停顿与环境声究竟蒸发多少比特？</h3>
+<p>现在回到章首试听的两组真声，用三笔可纸笔复算的 1D 离散信道算例，把文本漏斗的比特损耗算到小数点后两位。先标清证据边界：下述反讽计算属于 <strong><code>[教学合成例 · 25% 反讽率二元对称信道]</code></strong>，旨在以最小闭合模型量化级联窄门的理论天花板，并非声称真实日常语料的反讽先验恒定为 <code>25%</code>。</p>
 <blockquote>
-<p><strong>15 秒手算（窗长陷阱与波动排班）</strong>：设 <code>16 kHz</code> 前端 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、$D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按帧移算，$\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$（无法实时），推流 <code>60 s</code> 积压 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 滞后；错除 <code>25 ms</code> 窗长则算出假象 $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} \lt  1$，把负载低估 <strong><code>2.5×</code></strong>。反过来，若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间交替，平均负载 $\overline{\mathrm{RTF}} = 0.95 \le 1$，队列只在 <code>0</code> 与 <code>5 ms</code> 间有界循环而不发散。</p>
-</blockquote>
-<p>此外，流式系统必须分清 <strong><code>streaming</code></strong> 与 <strong><code>strictly causal</code></strong>（仅前瞻帧数 $N_{\mathrm{look}} = 0$ 才称严格因果），稳态算法延迟与首包延迟下界为：</p>
-<p id="eq-1-8" class="equation-anchor">$$
-\begin{aligned}
-L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \\
-L_{\mathrm{TTFA}} &= L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
-\end{aligned}
-\tag{1-8}
-$$</p>
-<p>其中 $N_{\mathrm{look}} \ge 0$ 是未来前瞻帧数，$D_{\mathrm{hop}}$ 是稳态帧移，$L_{\mathrm{net}}$ 是双程网络加抖动缓冲，$L_{\mathrm{alg}}$ 与 $L_{\mathrm{TTFA}}$ 分别是纯算法与端到端首包延迟下界。对 <code>12.5 Hz</code> 系统（$D_{\mathrm{hop}} = 80\ \mathrm{ms}$、$T_{\mathrm{proc}} = 35\ \mathrm{ms}$、$L_{\mathrm{net}} = 60\ \mathrm{ms}$），严格因果总 TTFA 为 <strong><code>175 ms</code></strong>；加 <code>3</code> 帧前瞻后多耗 <code>240 ms</code>，总 TTFA 跳涨至 <strong><code>415 ms</code></strong>（冷启动第 0 帧不补零还须多等 $D_{\mathrm{win}} - D_{\mathrm{hop}}$）。</p>
-<h3 id="sec-1-4-2">1.4.2 人类 200 ms 对话停顿与机器 V2V 延迟瀑布</h3>
-<p>Stivers 等人（2009）跨十种语言发现，人类自然话轮停顿集中在 <strong><code>200 ms</code></strong>；Levinson（2016）指出人脑组织开口需超 <code>600 ms</code>，全靠提前约 <code>400 ms</code> 边听边预判起跑才卡住 <code>200 ms</code>。反观范式 A 级联管线，五段耗时串行相加：</p>
-<p id="eq-1-9" class="equation-anchor">$$
-L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{VAD/EOT}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}
-\tag{1-9}
-$$</p>
-<p>其中五项依次为静音判停、转写封口、语言模型首字、合成首包与双程网络缓冲。对照三档标准口径：传统级联为 $300 + 200 + 350 + 220 + 80 = \mathbf{1{,}150\ \mathrm{ms}}$（含噪将判停放宽至 <code>650 ms</code> 时达 <strong><code>1,500 ms</code></strong>，判停独占 <strong><code>43.33%</code></strong>）；流式优化级联为 <code>150 + 100 + 140 + 100 + 60 = 550 ms</code>（快 <code>2.09×</code>，投机预生成可压至 <code>370–410 ms</code>）；原生全双工 S2S 机内仅 <code>80 + 100 + 60 = 240 ms</code>，加 <code>80 ms</code> 网络合计 <strong><code>320 ms</code></strong>（提速 <strong><code>3.59×</code></strong>，详见卷三第 19 章）。</p>
-<figure id="fig-svg_ch01_v2v_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch01_v2v_waterfall.svg" title="点击查看原尺寸图"><img alt="图 1-SVG 级联与全双工延迟瀑布对比" src="../figures/svg/svg_ch01_v2v_waterfall.svg" /></a><figcaption>图 1-SVG 级联与全双工延迟瀑布对比</figcaption></figure>
-<p><a class="fig-ref" href="#fig-svg_ch01_v2v_waterfall">图 1-SVG</a> 将四条时间线对齐在同一毫秒标尺上：原生全双工拆掉静音干等与文本中转后，把响应拉回人类自然接话体感区（也可打开<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4</a>亲耳试听对比）。</p>
-<h3 id="sec-1-4-3">1.4.3 数据处理不等式：为何 0% 词错率仍会蒸发 81.13% 的意图信息？</h3>
-<p>现在正式回到章首那两段一字不差的“行啊，那你可真棒！”，把纯文本转写的信息损耗算到小数点后两位。先明确设定边界：下述 <strong><code>81.13%</code></strong> 的精确数值属于 <strong><code>[教学合成例 · 25%反讽率二元对称信道]</code></strong>，用于以可手算的最小数学模型揭示级联窄门的信息论天花板，而非声称所有真实日常语料的反讽率恒为 <code>25%</code>。</p>
-<p>设说话人的真实意图为随机变量 $Y$、完整声波为 $X$、经语音识别得到的纯文本转写为 $\hat{W}$。三者构成马尔可夫链 $Y \to X \to \hat{W}$，因为转写器只能听着声波工作，无法绕过声音直接读取说话人脑中的想法。香农熵 $H(Y)$ 衡量未听语音前对意图的总不确定度，条件熵 $H(Y \mid \hat{W})$ 衡量看完文字后心中残留的疑惑，两者的差值就是文字保留下来的互信息 $I(Y; \hat{W})$。信息论中的<strong>数据处理不等式（DPI）</strong>保证，经过任何确定性或随机压缩窄门后，互信息只可能持平或减少，不可能凭空增加：</p>
-<p id="eq-1-10" class="equation-anchor">$$
-\begin{aligned}
-H(Y) &= -\sum_{y} P(y)\log_2 P(y), \\
-I(Y; \hat{W}) &= H(Y) - H(Y \mid \hat{W}) \le I(Y; X)
-\end{aligned}
-\tag{1-10}
-$$</p>
-<p>其中 $H(Y)$ 是真实意图的香农熵（单位 <code>bit</code>），$H(Y \mid \hat{W})$ 是给定纯文本后的条件熵，$I(Y; X)$ 与 $I(Y; \hat{W})$ 分别是完整声波与纯文本转写所保留的意图互信息。</p>
-<p>在 <code>[教学合成例 · 25%反讽率二元对称信道]</code> 中，设字面正负各占一半 $W \in \{0, 1\}$，独立反讽标志 $S \in \{0, 1\}$ 以概率 $p_{\mathrm{irony}} = 0.25$ 翻转字面极性，即真实意图满足异或关系 $Y = W \oplus S$（字面与反讽相同取 <code>0</code>、不同取 <code>1</code>）。</p>
-<blockquote>
-<p><strong>15 秒手算（无噪 <code>0% WER</code> 对比有噪真实信道）</strong>：</p>
+<p><strong>15 秒手算（反例一：零错字纯文本蒸发 <code>81.13%</code> 反讽意图信息）</strong>：设字面赞贬极性 $W \in \{0, 1\}$ 等概率各半，独立反讽开关 $S \in \{0, 1\}$ 以概率 $p_{\mathrm{irony}} = 0.25$ 翻转字面极性，真实意图满足异或关系 $Y = W \oplus S$。</p>
 <ul>
-<li><strong>无噪理想情形（<code>[教学合成例 · 25%反讽率二元对称信道]</code>）</strong>：真实正负意图各半，先验熵 $H(Y) = \mathbf{1.0\ \mathrm{bit}}$。听完整声波 $X = (W, S)$ 能一秒分辨真诚还是叹气反讽，保留满格互信息 $I(Y; X) = \mathbf{1.0\ \mathrm{bit}}$（理论判别准确率 <code>100%</code>）。然而一旦压成零错字纯文本 $\hat{W} = W$，由于不知反讽与否，仍有 <code>0.25</code> 概率翻面，残留条件熵 $H_2(0.25) = -(0.25\log_2 0.25 + 0.75\log_2 0.75) \approx \mathbf{0.811278\ \mathrm{bit}}$。纯文本仅剩 $I(Y; \hat{W}) \approx \mathbf{0.188722\ \mathrm{bit}}$——<strong>永久蒸发 <code>81.13%</code> 的意图信息</strong>，任何只读文字的大语言模型准确率都被数学硬封顶在 <strong><code>75%</code></strong>。若极端场景下反讽率升至 <code>50%</code>，纯文本互信息彻底归零（<code>0.0 bit</code>）。</li>
-<li><strong>有噪真实信道（$\epsilon_a = 0.10,\ \epsilon_w = 0.05$）</strong>：即便声学反讽判别器有 <code>10%</code> 错率、语音识别有 <code>5%</code> 错字率，由下方 2×2 联合概率表直接算后验可知，完整声波通道依然保留 <strong><code>0.601 bit</code></strong>，而纯文本通道进一步跌至 <strong><code>0.151 bit</code></strong>（完整声波仍高出近 <strong><code>4×</code></strong>）。只有当半级联系统通过旁路通道把韵律与声学特征透传给语言模型时，才能突破纯文本单通道的信息天花板。</li>
+<li><strong>理想无噪对照</strong>：真实正负意图各半，先验熵 $H(Y) = \mathbf{1.0\ \mathrm{bit}}$。听完整声波 $X = (W, S)$ 可辨出章首 <a href="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">sarcasm_en_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_en_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_en_ironic.wav">请使用上方 WAV 链接下载。</audio> 的反讽语调，保留满格互信息 $I(X; Y) = \mathbf{1.0\ \mathrm{bit}}$（理论判别上限 <code>100%</code>）。可一旦压为零错字纯文本 $T = W$，因不知是否反讽，字面仍有 <code>0.25</code> 概率翻面，残余条件熵 $H_2(0.25) = -(0.25\log_2 0.25 + 0.75\log_2 0.75) \approx \mathbf{0.811278\ \mathrm{bit}}$。纯文本仅剩 $I(T; Y) \approx \mathbf{0.188722\ \mathrm{bit}}$——<strong>整整蒸发 <code>81.13%</code> 的意图信息</strong>，任何只读文字的大模型准确率都被数学硬封顶在 <strong><code>75%</code></strong>！若极端场景反讽先验升至 <code>50%</code>，纯文本互信息彻底归零（<code>0.0 bit</code>）。</li>
+<li><strong>有噪真实信道对照（声学反讽误判率 $\epsilon_a = 0.10$、语音转写错字率 $\epsilon_w = 0.05$）</strong>：纯文本通道叠加两个独立翻转，净翻转率 $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$，互信息进一步跌至 $I(T; Y) = 1 - H_2(0.275) \approx \mathbf{0.151452\ \mathrm{bit}}$。而声学通道中，按下方 $2 \times 2$ 联合概率表直接算后验，$P(S=1 \mid A=1) = 0.225 / 0.300 = 0.75$、$P(S=1 \mid A=0) = 0.025 / 0.700 = 1/28$，加权条件熵 $H(S \mid A) = 0.30 H_2(0.75) + 0.70 H_2(1/28) \approx 0.398983\ \mathrm{bit}$，完整声波通道仍守住 $I(X; Y) \approx \mathbf{0.601017\ \mathrm{bit}}$——几乎是纯文本通道的 <strong><code>4×</code></strong>！</li>
 </ul>
 </blockquote>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（真实反讽 与声学判别 / 判为反讽）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（真实反讽 与声学判别 / 判为反讽）"><table>
 <thead>
 <tr>
 <th scope="col">真实反讽 $S$ 与声学判别 $A$</th>
@@ -924,21 +798,22 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<details class="tutorial-disclosure">
-<summary>展开推导：DPI 链式法则完整证明与有噪信道贝叶斯验算（ε_a = 0.10, ε_w = 0.05）</summary>
-<p>对三元互信息 $I(Y; X, \hat{W})$ 分别按两种顺序应用链式法则，得到恒等式：
-$$I(Y; X) + I(Y; \hat{W} \mid X) = I(Y; \hat{W}) + I(Y; X \mid \hat{W})$$
-由马尔可夫链 $Y \to X \to \hat{W}$ 知给定 $X$ 后 $Y$ 与 $\hat{W}$ 条件独立，故 $I(Y; \hat{W} \mid X) = 0$。又因为任意条件互信息非负 $I(Y; X \mid \hat{W}) \ge 0$，于是 $I(Y; \hat{W}) = I(Y; X) - I(Y; X \mid \hat{W}) \le I(Y; X)$。</p>
-<p>在有噪信道下验算：纯文本通道的净翻转概率为两个独立翻转的异或概率 $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$，因此 $I(Y; \hat{W}) = 1 - H_2(0.275) \approx 0.151452\ \mathrm{bit}$。声学通道中，由上表边缘概率得后验 $P(S=1 \mid A=1) = 0.225 / 0.300 = 0.75$ 与 $P(S=1 \mid A=0) = 0.025 / 0.700 = 1/28$，加权条件熵 $H(S \mid A) = 0.30\,H_2(0.75) + 0.70\,H_2(1/28) \approx 0.398983\ \mathrm{bit}$，因而完整声波通道保留互信息 $I(Y; X) = 1 - H(S \mid A) \approx 0.601017\ \mathrm{bit}$。</p>
-</details>
+<blockquote>
+<p><strong>15 秒手算（反例二：声调、停顿、重叠话语与环境声的比特蒸发清单）</strong>：</p>
+<ul>
+<li><strong>普通话四声信道</strong>（对照章首 <a href="../assets/audio/real_bench/part1/rb_t0_12.ogg">rb_t0_12.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_12.ogg" src="../assets/audio/real_bench/part1/rb_t0_12.ogg">请使用上方 OGG 音频链接下载。</audio>）：孤立音节 <code>"ma"</code> 承载四声等概率信息 $\log_2 4 = \mathbf{2.00\ \mathrm{bit}}$；若只转写为无调拼音，四声条件熵 <code>2.00 bit</code> 全部归入漏斗损失 $I(Y; X \mid T)$。</li>
+<li><strong>句中犹豫停顿 vs 句末让权</strong>：设用户在停顿处有 <code>50%</code> 概率只是想词、有 <code>50%</code> 概率说完等待回复（熵 <code>1.00 bit</code>）；纯文本没有时长与语调拖尾标记，仅靠句尾标点猜测，极易误抢话或干等超时。</li>
+<li><strong>双人重叠话语与背景警报声</strong>：两路同时说话若被单轨识别器丢弃其中一路（信息折损 <code>&gt;= 50%</code>），或身后火灾警报、咳嗽、叹息被识别器前端当噪声滤除，下游文本模型对物理世界发生的紧急声学事件处于彻底“失聪”状态。</li>
+</ul>
+</blockquote>
+<p><strong>失效边界</strong>：数据处理不等式并不意味着纯文本通道在所有任务上都逊于声波通道。如果任务本质完全由字面命题决定（如口述一道多步数学题或法律条款查询），且噪声环境下专用语音识别器的抗噪鲁棒性显著强于端到端语音大模型，则 $I(Y; X \mid T) \approx 0$，此时显式转写反而能规避端到端语音理解的精度折损。</p>
 <figure id="fig-svg_ch01_dpi_prosody_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch01_dpi_prosody_funnel.svg" title="点击查看原尺寸图"><img alt="图 1-SVG-2：数据处理不等式与反讽语气信息漏斗" src="../figures/svg/svg_ch01_dpi_prosody_funnel.svg" /></a><figcaption>图 1-SVG-2：数据处理不等式与反讽语气信息漏斗</figcaption></figure>
-<p><a class="fig-ref" href="#fig-svg_ch01_dpi_prosody_funnel">图 1-SVG-2</a> 把这笔信息论账本画成一只漏斗：左侧完整声波满载 <code>1.00 bit</code> 真实意图，撞上中间红色的 ASR 纯文本窄缝后，韵律与副语言被尽数挡在缝外，无论理想无噪还是现实有噪，纯文本出口只剩不到四分之一的有效意图信息。</p>
-<p>读者可以在下方嵌入的交互微模拟器中亲手调节反讽先验概率 $p_{\mathrm{irony}}$、声学误判率与语音识别词错率，观察互信息曲线与“Audio-Blind 仅读文本”截断效应如何实时变动：</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1&amp;tab=sarcasm" data-sim-title="Sim-17 音频反讽推理与 Audio-CoT / SARSteer 仿真器">
+<p><a class="fig-ref" href="#fig-svg_ch01_dpi_prosody_funnel">图 1-SVG-2</a> 把上述信息论账本画成一只直观漏斗：左侧完整声波满载 <code>1.00 bit</code> 意图信息，撞上红色纯文本窄缝后，韵律与副语言被尽数挡在缝外，无论无噪还是有噪，纯文本出口仅剩不到四分之一的有效意图信息。读者可在下方交互微模拟器中亲手拖动反讽概率与误码率滑块，实时观察互信息曲线变动：</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1&amp;tab=sarcasm" data-sim-title="Sim-17 音频反讽推理与 Audio-Blind 截断仿真器">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      微模拟器：Sim-17 音频反讽推理与 Audio-Blind 截断实验室
-      <span class="sim-embed-sub">按需加载 · 交互调节反讽概率与声学/文本误码率，对比真诚赞许与叹气反讽的基频轮廓、互信息衰减与推理分叉</span>
+      微模拟器：Sim-17 音频反讽推理与纯文本盲测截断实验室
+      <span class="sim-embed-sub">按需加载 · 交互调节反讽概率与声学/文本误码率，对比真诚与反讽的基频轮廓及互信息衰减曲线</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
@@ -948,8 +823,232 @@ $$I(Y; X) + I(Y; \hat{W} \mid X) = I(Y; \hat{W}) + I(Y; X \mid \hat{W})$$
   <div class="sim-embed-stage"></div>
 </div>
 
-<h3 id="sec-1-4-4">1.4.4 “语音税”现象：VoiceBench 与 VERA 双协议实证与机理拆解</h3>
-<p>既然原生语音模型既保住了反讽语气又把端到端延迟压到 <code>320 ms</code>，为何金融合规、医疗问诊与复杂多步推理场景仍常常保留级联管线或双脑解耦架构？症结在于学界与工业界系统量化的<strong>“语音税”（Voice Tax）</strong>：面对完全同一道指令或推理题，用清晰口语向原生语音模型发问，其任务得分与安全防线往往显著低于直接输入等义纯文本。记文本输入得分为 $A_{\mathrm{text}}$、等义语音输入得分为 $A_{\mathrm{voice}}$，绝对跌幅与相对语音税定义为：</p>
+<hr />
+<h2 id="sec-1-4">1.4 根问题三：声学连续性、长时上下文与全双工时间箭头的三重矛盾</h2>
+<p>解决“怎么听得全”之后，把语音模型放进真实实时通话立刻撞上第三重硬约束：声学信号在时间轴上连续流动且不可倒带，但高质量语义理解需要尽量看清整句甚至多轮历史上下文，而自然对话又要求系统像真人一样在几百毫秒内开口接话。这一矛盾集中体现为三把可精确计算的工程标尺：<strong>实时率 <code>RTF</code>、因果前瞻延迟、以及端到端往返延迟 <code>V2V</code> 瀑布</strong>。</p>
+<h3 id="sec-1-4-1">1.4.1 帧移归一化 <code>RTF</code>、窗长陷阱与严格因果算法延迟</h3>
+<p>把流式语音推理想象成一条匀速传送带：每隔新增帧移时长 $D_{\mathrm{hop}}$ 就会到达一块新音频，单步计算耗去墙钟时间 $T_{\mathrm{proc}}$。只要处理速度慢于新数据到达速度，积压帧就会在缓冲区里无限膨胀。因此，判定系统能否持续实时的<strong>唯一合法分母是新增帧移时长 $D_{\mathrm{hop}}$</strong>：</p>
+<p id="eq-1-7" class="equation-anchor">$$
+\begin{aligned}
+\mathrm{RTF} &= \frac{T_{\mathrm{proc}}}{D_{\mathrm{hop}}}, \\
+\mathrm{RTFx} &= \frac{1}{\mathrm{RTF}} = \frac{D_{\mathrm{hop}}}{T_{\mathrm{proc}}}
+\end{aligned}
+\tag{1-7}
+$$</p>
+<p>其中 $D_{\mathrm{hop}} > 0$ 是相邻两步推进的新增帧移（单位 <code>ms</code>），$T_{\mathrm{proc}}$ 是单步墙钟处理耗时（单位 <code>ms</code>），$\mathrm{RTF}$ 是实时率（可持续底线 $\le 1.0$，多路生产常压至 $\le 0.5$），$\mathrm{RTFx}$ 是实时吞吐倍率（须 $\ge 1\times$）。</p>
+<p>行业评测中最隐蔽的造假或误算，是错拿重叠分帧的<strong>分析窗长</strong> $D_{\mathrm{win}}$ 充当分母算出虚假 $\mathrm{RTF}_{\mathrm{fake}} = T_{\mathrm{proc}} / D_{\mathrm{win}}$。只要相邻两帧存在重叠（$D_{\mathrm{win}} > D_{\mathrm{hop}}$），就会系统性低估负载并掩盖必然发生的队列积压：</p>
+<p id="eq-1-8" class="equation-anchor">$$
+\begin{aligned}
+\frac{\mathrm{RTF}_{\mathrm{true}}}{\mathrm{RTF}_{\mathrm{fake}}} &= \frac{D_{\mathrm{win}}}{D_{\mathrm{hop}}}, \\
+\Delta_{\mathrm{q}}(D) &= D \cdot \max\!\left(0,\; \mathrm{RTF}_{\mathrm{true}} - 1\right)
+\end{aligned}
+\tag{1-8}
+$$</p>
+<p>其中 $D_{\mathrm{win}}$ 是单帧分析窗时长，$D$ 是持续推流时长（单位 <code>s</code>），$\Delta_{\mathrm{q}}(D)$ 是推流 $D$ 秒后累计不可消除的队列滞后。</p>
+<blockquote>
+<p><strong>15 秒手算（窗长陷阱与有界波动排班）</strong>：设 <code>16 kHz</code> 前端分析窗 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测单步耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按帧移核算，$\mathrm{RTF}_{\mathrm{true}} = 12 / 10 = \mathbf{1.20} > 1$（根本无法实时），持续推流 <code>60 s</code> 会堆出 $60 \times 0.20 = \mathbf{12.0\ \mathrm{s}}$ 不可逆滞后；误除以 <code>25 ms</code> 窗长却得出假象 $\mathrm{RTF}_{\mathrm{fake}} = \mathbf{0.48} \lt  1$，把负载整整低估 <strong><code>2.5×</code></strong>！反过来，若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间周期交替，均值为 <code>9.5 ms</code>（平均 $\overline{\mathrm{RTF}} = 0.95 \le 1$），队列只在 <code>0</code> 与 <code>5 ms</code> 间有界振荡而绝不发散。</p>
+</blockquote>
+<p>此外，工程声明必须严格区分 <strong><code>streaming</code>（流式分块，允许偷看若干未来帧）</strong> 与 <strong><code>strictly causal</code>（严格因果，前瞻帧数 $N_{\mathrm{look}} = 0$）</strong>。前瞻帧虽能换取更高的识别或增强精度，但每一帧前瞻都会原封不动地折算为必须干等的物理延迟：</p>
+<p id="eq-1-9" class="equation-anchor">$$
+\begin{aligned}
+L_{\mathrm{alg}} &= (1 + N_{\mathrm{look}})\, D_{\mathrm{hop}}, \\
+L_{\mathrm{first}} &= L_{\mathrm{alg}} + T_{\mathrm{proc}} + L_{\mathrm{net}}
+\end{aligned}
+\tag{1-9}
+$$</p>
+<p>其中 $N_{\mathrm{look}} \ge 0$ 是未来前瞻帧数，$D_{\mathrm{hop}}$ 是稳态帧移，$L_{\mathrm{net}}$ 是双程网络传输加抖动缓冲，$L_{\mathrm{alg}}$ 与 $L_{\mathrm{first}}$ 分别是稳态纯算法延迟与端到端首包发声延迟下界。代入 <code>12.5 Hz</code> 流式系统（$D_{\mathrm{hop}} = 80\ \mathrm{ms},\; T_{\mathrm{proc}} = 35\ \mathrm{ms},\; L_{\mathrm{net}} = 60\ \mathrm{ms}$）：严格因果（$N_{\mathrm{look}} = 0$）首包仅 <strong><code>175 ms</code></strong>；一旦开启 <code>3</code> 帧前瞻，仅前瞻等待就多耗 <code>240 ms</code>，首包瞬间跳涨至 <strong><code>415 ms</code></strong>。</p>
+<h3 id="sec-1-4-2">1.4.2 人类 200 ms 话轮节拍与级联 <code>P50 = 785 ms</code> vs <code>P95 = 1,150 ms</code> 延迟瀑布</h3>
+<p>Stivers 等人（2009）跨十种语言统计表明，人类自然对话的轮次交接停顿集中在 <strong><code>200 ms</code></strong>；Levinson（2016）进一步指出，人脑从组织语言到声带发声需要超过 <code>600 ms</code>，全靠在听对方说话的最后约 <code>400 ms</code> 里同步预判起跑，才把体感空白卡进 <code>200 ms</code>。反观传统级联语音管线，五段串行延迟首尾累加：</p>
+<p id="eq-1-10" class="equation-anchor">$$
+L_{\mathrm{V2V}}^{\mathrm{casc}} = L_{\mathrm{end}} + L_{\mathrm{ASR}} + L_{\mathrm{LLM}} + L_{\mathrm{TTS}} + L_{\mathrm{net}}
+\tag{1-10}
+$$</p>
+<p>其中五项依次为语音端点判停等待、识别封口输出、语言模型首字生成、语音合成首包输出以及双程网络与抖动缓冲。生产压测切忌只报单一均值，必须同时披露典型中位（<code>P50</code>）与严苛长尾（<code>P95</code>）预算账本：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（管线形态与分位口径 / 端点判停）"><table>
+<thead>
+<tr>
+<th scope="col">管线形态与分位口径</th>
+<th scope="col" style="text-align: right;">端点判停 $L_{\mathrm{end}}$</th>
+<th scope="col" style="text-align: right;">识别封口 $L_{\mathrm{ASR}}$</th>
+<th scope="col" style="text-align: right;">主干首字 $L_{\mathrm{LLM}}$</th>
+<th scope="col" style="text-align: right;">合成首包 $L_{\mathrm{TTS}}$</th>
+<th scope="col" style="text-align: right;">网络缓冲 $L_{\mathrm{net}}$</th>
+<th scope="col" style="text-align: right;">总计 <code>V2V</code>（相对 <code>P95</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>传统级联（<code>P50</code> 中位典型）</strong></td>
+<td style="text-align: right;"><code>180 ms</code></td>
+<td style="text-align: right;"><code>135 ms</code></td>
+<td style="text-align: right;"><code>240 ms</code></td>
+<td style="text-align: right;"><code>150 ms</code></td>
+<td style="text-align: right;"><code>80 ms</code></td>
+<td style="text-align: right;"><strong><code>785 ms</code></strong>（<code>1.46×</code>）</td>
+</tr>
+<tr>
+<td><strong>传统级联（<code>P95</code> 长尾基线）</strong></td>
+<td style="text-align: right;"><code>300 ms</code></td>
+<td style="text-align: right;"><code>200 ms</code></td>
+<td style="text-align: right;"><code>350 ms</code></td>
+<td style="text-align: right;"><code>220 ms</code></td>
+<td style="text-align: right;"><code>80 ms</code></td>
+<td style="text-align: right;"><strong><code>1,150 ms</code></strong>（<code>1.00×</code>）</td>
+</tr>
+<tr>
+<td><strong>强噪级联（判停放宽至 <code>650 ms</code>）</strong></td>
+<td style="text-align: right;"><code>650 ms</code></td>
+<td style="text-align: right;"><code>200 ms</code></td>
+<td style="text-align: right;"><code>350 ms</code></td>
+<td style="text-align: right;"><code>220 ms</code></td>
+<td style="text-align: right;"><code>80 ms</code></td>
+<td style="text-align: right;"><strong><code>1,500 ms</code></strong>（<code>0.77×</code>，判停 <code>43.33%</code>）</td>
+</tr>
+<tr>
+<td><strong>流式优化级联（边说边译边合）</strong></td>
+<td style="text-align: right;"><code>150 ms</code></td>
+<td style="text-align: right;"><code>100 ms</code></td>
+<td style="text-align: right;"><code>140 ms</code></td>
+<td style="text-align: right;"><code>100 ms</code></td>
+<td style="text-align: right;"><code>60 ms</code></td>
+<td style="text-align: right;"><strong><code>550 ms</code></strong>（<code>2.09×</code>）</td>
+</tr>
+<tr>
+<td><strong>原生全双工 S2S（直通双流）</strong></td>
+<td style="text-align: right;">机内合并 <code>80 ms</code></td>
+<td style="text-align: right;">无独立转写</td>
+<td style="text-align: right;">机内 <code>100 ms</code></td>
+<td style="text-align: right;">机内 <code>60 ms</code></td>
+<td style="text-align: right;"><code>80 ms</code></td>
+<td style="text-align: right;"><strong><code>320 ms</code></strong>（<strong><code>3.59×</code></strong>）</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中清晰暴露出级联架构的物理软肋：即便把每个子模块压缩到中位水平，<code>P50</code> 仍高达 <strong><code>785 ms</code></strong>；一旦遇上长尾队列抖动，<code>P95</code> 飙升至 <strong><code>1,150 ms</code></strong>；在咖啡馆强噪环境中为防止误切句尾而把端点静默门限拉长至 <code>650 ms</code> 时，总延迟更是冲到 <strong><code>1,500 ms</code></strong>，光“等用户确定说完”这一项就吃掉 <strong><code>43.33%</code></strong> 的预算！原生全双工拆掉静音干等与文本中转后，机内仅耗 <code>240 ms</code>、叠加网络合计 <strong><code>320 ms</code></strong>，把体感拉回了人类自然对话舒适区（详见第 35～40 章）。</p>
+<figure id="fig-svg_ch01_v2v_waterfall" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch01_v2v_waterfall.svg" title="点击查看原尺寸图"><img alt="图 1-SVG 级联与全双工延迟瀑布对比" src="../figures/svg/svg_ch01_v2v_waterfall.svg" /></a><figcaption>图 1-SVG 级联与全双工延迟瀑布对比</figcaption></figure>
+<p><a class="fig-ref" href="#fig-svg_ch01_v2v_waterfall">图 1-SVG</a> 把各档时间线对齐在同一毫秒标尺上，直观呈现了拆除纯文本串行等待带来的体感飞跃（可打开<a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">浏览器实验室 4</a>亲耳试听不同延迟的对话压迫感）。</p>
+<hr />
+<h2 id="sec-1-5">1.5 根问题四：全模态与语音大模型的五代演进地图与六大抽象范式</h2>
+<p>理解了速率失配、文本漏斗与因果时间墙三大根矛盾，再回头看近十年语音与全模态大模型的技术史，就会发现整部演进史绝非零散论文的堆砌，而是沿着“拆除文本窄门 → 压低帧率保真 → 打通实时双工 → 守住深度推理智力”主线步步递进的<strong>五代演进地图</strong>。</p>
+<h3 id="sec-1-5-1">1.5.1 五代演进地图（因果推进全景）</h3>
+<pre><code class="language-mermaid">flowchart LR
+    G1[&quot;第 1 代：模块级联管线\n声学识别 + 文本主干 + 语音合成\n智力零损耗，但丢韵律且延迟 785-1150 ms&quot;]
+    G2[&quot;第 2 代：连续编码器直连主干\n声学编码 + 投影器直通大语言模型\n拆掉入口文本漏斗，支持听懂副语言与声景&quot;]
+    G3[&quot;第 3 代：离散声学统一自回归\n单流或交错声学符号扩充词表\n首次原生开口发声，但受单码本保真与退化制约&quot;]
+    G4[&quot;第 4 代：分层时钟与原生全双工\n12.5 Hz 双轨时间时钟 + 步内深度解码\n首包压至 160-250 ms，原生习得附和与打断&quot;]
+    G5[&quot;第 5 代：双脑解耦与全模态连续潜流\n理解主干与发声流解耦 + 连续潜空间扩散\n兼顾视听文协同、播客级音质与低语音税推理&quot;]
+
+    G1 --&gt;|&quot;拆掉入口转写漏斗&quot;| G2
+    G2 --&gt;|&quot;打通原生语音输出&quot;| G3
+    G3 --&gt;|&quot;突破多码本展平与半双工墙&quot;| G4
+    G4 --&gt;|&quot;破解锁步发声拖垮深度推理&quot;| G5
+</code></pre>
+<p>这条五代主线在架构形态上具体沉淀为贯穿全书的<strong>六大抽象范式（范式 A～F）</strong>，完整的模型编年与参数台账收录于<a href="../site/ecosystem.html#tab-sota">全景生态看板</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-2-3"><code>HB-06 §2.3</code></a>：</p>
+<figure id="fig-svg_v3_v1_00_funnel_paradigms" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_00_funnel_paradigms.svg" title="点击查看原尺寸图"><img alt="图 1-1：信息漏斗与六类全模态架构范式因果演化全景" src="../figures/svg/svg_v3_v1_00_funnel_paradigms.svg" /></a><figcaption>图 1-1：信息漏斗与六类全模态架构范式因果演化全景</figcaption></figure>
+<p>图 1-1 将前节的信息漏斗与六类抽象范式拼在同一幅坐标系上：上半区标示纯文本级联在入口处如何滤掉韵律与环境线索，下半区按拓扑递进展开六类架构如何在“副语言保真、实时双工延迟与逻辑智力”三难之间逐代寻找平衡。</p>
+<ul>
+<li><strong>范式 A（级联管线）</strong>：采用“语音识别 → 文本大语言模型 → 语音合成”三段串行结构（详见第 10～11 章与第 34 章）。核心优势是文本推理智力近乎零损耗、中间文字日志完全可审计、各子模块可独立升级；硬伤是入口文本漏斗抹光反讽与环境声，且串行等待把延迟推高至 <code>785～1,150 ms</code>。</li>
+<li><strong>范式 B（连续声学编码器加投影适配器）</strong>：撤掉入口转写窄门，由连续声学编码器将音频压缩为低帧率连续向量，经轻量投影层直接送入文本主干（详见第 5 章与第 22 章）。它免除了离散量化失真，能精准捕捉咖啡馆声景与反讽语调；局限在于输出端仍仅吐出文字，无法原生开口回应。</li>
+</ul>
+<figure id="fig-pf-70" class="book-figure book-figure--paper" data-figure-format="svg"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" alt="图 1-2（PF-70）：Ultravox 连续音频编码器直连大语言模型省去级联转写架构原图" src="../figures/papers/tier1/PF-70.svg" /></div><figcaption>图 1-2（PF-70）：Ultravox 连续音频编码器直连大语言模型省去级联转写架构原图 <a class="figure-original-link" href="../figures/papers/tier1/PF-70.svg" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 1-2（PF-70，MIT，源自 Fixie.ai Ultravox 开源架构）直观对比了第 1 代级联与第 2 代连续直通的拓扑分叉：左侧常规管线必须先经独立语音识别模块把声波压成离散文字再喂入语言模型；右侧则将语音编码器输出的连续声学表征经轻量投影适配器直接映射进大语言模型嵌入空间，一举拆除入口文本窄门并省去识别封口等待（具体投影维度与对齐训练详见第 22 章与第 25 章）。</em></p>
+<ul>
+<li><strong>范式 C（单流或交错离散自回归）</strong>：将低帧率离散声学符号并入文本词表，在统一因果主干中以固定比例交替预测文字与声音（详见第 6～7 章与第 23 章）。它无需重构主干便打通了原生发声，将冷启动响应压缩至 <code>300～800 ms</code>；代价是极低码率单码本装不下细腻气声与音色，且全参数联训极易冲刷原文本智力，必须配合高比例文本回放与专项隔离训练（详见第 21 章）。</li>
+<li><strong>范式 D（多流与时间-深度分层自回归）</strong>：为同时获得多码本高保真音色与 <code>12.5 Hz</code> 短上下文，主干仅沿时间轴以统一帧时钟推进，每一步内挂接一只轻量深度子网逐层解出全部声学码本，并在固定帧时钟上并行追踪用户与系统双轨（详见第 18 章与第 37 章）。它实现了原生 L2 全双工与 <code>160～250 ms</code> 极速首包；代价是刚性时钟在静音段仍消耗显存，且锁步边听边说压缩了复杂长链推理的思考空间。</li>
+<li><strong>范式 E（双脑解耦架构）</strong>：针对单脑锁步发声拖垮逻辑推理的痛点，将系统拆为“大脑理解思考 + 嘴巴流式发声”双轨协同架构（详见第 24 章与第 39 章）。大脑主干专职视听文多模态理解与深度思考，输出近零语音税的语义表征；发声支路一方面承接大脑语义，另一方面通过声学旁路直听原声韵律，再经流式声码器实时合声。其工程代价在于双主干显存调度更复杂，用户中途插话时必须按真实已播进度精确回写大脑历史（详见第 36 章与第 40 章）。</li>
+</ul>
+<figure id="fig-pf-08" class="book-figure book-figure--paper" data-aspect-ratio="0.95"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 1-3（PF-08）：Qwen3-Omni 全模态双脑解耦架构全景原图" src="../figures/papers/tier1/PF-08.png" /></div><figcaption>图 1-3（PF-08）：Qwen3-Omni 全模态双脑解耦架构全景原图 <a class="figure-original-link" href="../figures/papers/tier1/PF-08.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 1-3（PF-08，CC BY 4.0，源自 Xu 等人 <code>arXiv:2509.17765</code> Fig. 2）完整展示了第 5 代双脑解耦全模态系统的工程蓝图：最底层按时间轴交错接入视觉编码器与声学编码器特征送入中部理解主干；中间层提取的多模态隐状态与文本嵌入向上汇入独立发声主干；顶部多步预测模块在单时间步内汇总多层离散声学编码，交由流式解码器逐块还原连续语音波形（各组件精确张量维度与稀疏路由细节详见第 18、19 与第 24 章）。</em></p>
+<ul>
+<li><strong>范式 F（无离散码本连续潜空间与扩散流）</strong>：跳出离散码本的量化瓶颈，直接在连续声学潜块或频谱上通过流匹配或离散扩散多步去噪还原整段音频（详见第 57～58 章）。它将合成自然度与局部无缝改词推至播客级标杆；代价是非自回归整句常需预估时长，多步迭代也提高了超低延迟流式单块算力门槛。</li>
+</ul>
+<h3 id="sec-1-5-2">1.5.2 六大抽象范式拓扑对照与横向契约表</h3>
+<figure id="fig-94" class="book-figure"><a class="figure-original" href="../figures/fig94_concept_six_paradigms_io.png" title="点击查看原尺寸图"><img loading="lazy" alt="图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比" src="../figures/fig94_concept_six_paradigms_io.png" /></a><figcaption>图94 六大架构范式（范式 A～F）真实信号拓扑与速率契约对比</figcaption></figure>
+<p><a class="fig-ref" href="#fig-94">图 94</a> 上排呈现了如何一步步拆除范式 A 的红色虚线纯文本窄门、经连续编码器过渡到单流交错发声；下排并列展示了时间-深度分层双流、双脑解耦加声学旁路、以及连续潜空间流匹配与扩散去噪三种高阶拓扑。下表汇总六大范式的核心权衡指标：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（对比维度 / 范式 A：级联）"><table>
+<thead>
+<tr>
+<th scope="col">对比维度</th>
+<th scope="col">范式 A：级联</th>
+<th scope="col">范式 B：连续编码直连</th>
+<th scope="col">范式 C：单流离散 AR</th>
+<th scope="col">范式 D：分层多流双工</th>
+<th scope="col">范式 E：双脑解耦</th>
+<th scope="col">范式 F：连续与扩散</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>典型 I/O</strong></td>
+<td>$\mathcal{S} \to \mathcal{S}$</td>
+<td>$\mathcal{A}, \mathcal{T} \to \mathcal{T}$</td>
+<td>$\mathcal{S}, \mathcal{T} \to \mathcal{S}, \mathcal{T}$</td>
+<td>$\mathcal{S}^{(\mathrm{usr})} \leftrightarrow \mathcal{S}^{(\mathrm{sys})}, \mathcal{T}$</td>
+<td>$\mathcal{T}, \mathcal{A}, \mathcal{I}, \mathcal{V} \to \mathcal{T}, \mathcal{S}$</td>
+<td>$\mathcal{A}, \mathcal{T} \to \mathcal{A}, \mathcal{T}$</td>
+</tr>
+<tr>
+<td><strong>10 分钟主干步数</strong></td>
+<td>约 <code>2,400</code> 步</td>
+<td>约 <code>7,500</code> 步</td>
+<td>约 <code>7,500</code> 步</td>
+<td>约 <code>7,500</code> 步</td>
+<td>约 <code>7,500</code> 步</td>
+<td>视块长与步数而定</td>
+</tr>
+<tr>
+<td><strong>副语言保真</strong></td>
+<td>入口窄门丢失</td>
+<td>仅输入侧完整保留</td>
+<td>受限于单码本容量</td>
+<td>高（多码本双轨）</td>
+<td>高（连续感知与多码本）</td>
+<td>极高（无量化失真）</td>
+</tr>
+<tr>
+<td><strong>文本智力保持</strong></td>
+<td><strong>几乎零损耗</strong></td>
+<td>较稳健</td>
+<td>需高比例文本回放</td>
+<td>受锁步时钟制约</td>
+<td><strong>近零损耗（双脑解耦）</strong></td>
+<td>视主干冻结策略而定</td>
+</tr>
+<tr>
+<td><strong>冷启动首包延迟</strong></td>
+<td><code>785～1,150 ms</code></td>
+<td>不适用（仅出文）</td>
+<td><code>300～800 ms</code></td>
+<td><strong><code>160～250 ms</code></strong></td>
+<td><strong><code>210～250 ms</code></strong></td>
+<td><code>150 ms</code>（分块）～<code>&gt; 1 s</code></td>
+</tr>
+<tr>
+<td><strong>原生全双工</strong></td>
+<td>仅 L0 外部截断</td>
+<td>否</td>
+<td>需时间片交错 L2</td>
+<td><strong>原生 L2</strong></td>
+<td><strong>L1 或 L2 交错</strong></td>
+<td>前沿探索中</td>
+</tr>
+<tr>
+<td><strong>深入主讲章节</strong></td>
+<td>第 10～11、34 章</td>
+<td>第 5、22 章</td>
+<td>第 6～7、23 章</td>
+<td>第 18、37 章</td>
+<td>第 24、39 章</td>
+<td>第 57～58 章</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>演进史两座奠基里程碑</strong>：早期纯语音分级先驱 <strong>AudioLM</strong>（Borsos 等人，<code>arXiv:2209.03143</code>）首次并联粗语义与细声学两级离散表示，证明无需文字即可连贯续写口语并保持原音色，但其三级串行延迟高且缺乏文本逻辑能力；随后 <strong>Spirit-LM</strong>（Nguyen 等人，<code>arXiv:2402.05755</code>）在文本主干上按词边界交错文本与语音单元并引入韵律标记，验证了音文共享主干的可行性，成为后续交错自回归与全双工架构的直接前身。</p>
+<hr />
+<h2 id="sec-1-6">1.6 “语音税”双轨实证、四条音频评测红线与八要素口径</h2>
+<p>拆除文本漏斗并把端到端延迟压低到 <code>320 ms</code> 之后，全书要攻克的最后一座高地浮出水面——<strong>“语音税”（Voice Tax）</strong>。</p>
+<h3 id="sec-1-6-1">1.6.1 VoiceBench 与 VERA 双协议实证、SAKURA 多跳断崖与几何根因</h3>
+<p>面对完全同一道指令或推理题，用清晰口语直接向原生语音大模型提问，其任务准确率与安全拒答率往往远低于输入等义纯文本。记相同题集下纯文本得分为 $A_{\mathrm{text}} > 0$、原生语音得分为 $A_{\mathrm{voice}}$，绝对跌幅与相对语音税定义为：</p>
 <p id="eq-1-11" class="equation-anchor">$$
 \begin{aligned}
 \Delta_{\mathrm{tax}} &= A_{\mathrm{text}} - A_{\mathrm{voice}} \quad [\mathrm{pp}], \\
@@ -957,13 +1056,13 @@ $$I(Y; X) + I(Y; \hat{W} \mid X) = I(Y; \hat{W}) + I(Y; X \mid \hat{W})$$
 \end{aligned}
 \tag{1-11}
 $$</p>
-<p>其中 $A_{\mathrm{text}} > 0$ 与 $A_{\mathrm{voice}}$ 是在相同题集与评分器下分别测得的纯文本与原生语音准确率或通过率，$\Delta_{\mathrm{tax}}$ 是绝对跌幅（单位为百分点 <code>pp</code>），$\eta_{\mathrm{tax}}$ 是相对折损比例。对比不同论文的语音税数字时，<strong>必须把面向指令遵循与安全的对话协议，与面向复杂多步推理的学科协议严格分列</strong>，不可混为一个口径：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（评测基准与一手出处 / 协议侧重与题集范围）"><table>
+<p>其中 $\Delta_{\mathrm{tax}}$ 的单位为百分点（<code>pp</code>），$\eta_{\mathrm{tax}} \in (-\infty, 1]$ 表示相对纯文本能力的折损比例。跨论文对比语音税时，必须严格区分<strong>对话指令与安全协议</strong>、<strong>多跳声学感知推理协议</strong>以及<strong>学科复杂推理协议</strong>，不可混为一谈：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（评测基准与一手出处 / 协议侧重与覆盖范围）"><table>
 <thead>
 <tr>
 <th scope="col">评测基准与一手出处</th>
-<th scope="col">协议侧重与题集范围</th>
-<th scope="col">代表模型与受控对照指标</th>
+<th scope="col">协议侧重与覆盖范围</th>
+<th scope="col">代表模型受控实测落差</th>
 <th scope="col">核心诊断结论</th>
 </tr>
 </thead>
@@ -971,147 +1070,155 @@ $$</p>
 <tr>
 <td><strong>VoiceBench</strong>（<code>arXiv:2410.17196</code>）</td>
 <td>开放指令遵循、通用问答与安全拒答鲁棒性</td>
-<td><code>LLaMA-Omni</code>：IFEval <strong><code>-54.66 pp</code></strong>，AdvBench <strong><code>-86.73 pp</code></strong></td>
-<td>轻量化语音对齐剧烈侵蚀格式约束遵循与有害请求安全拒答护栏</td>
+<td>轻量语音对齐模型：格式指令 <strong><code>-54.66 pp</code></strong>，安全拒答 <strong><code>-86.73 pp</code></strong></td>
+<td>轻量化语音微调剧烈侵蚀格式约束与有害请求护栏</td>
+</tr>
+<tr>
+<td><strong>SAKURA</strong>（<code>arXiv:2505.13237</code>）</td>
+<td>性别/语种/情绪/动物四轨单跳感知对比多跳推理</td>
+<td>单跳听觉抽取高分，多跳跨模态演绎出现剧烈断崖</td>
+<td>许多音频大模型“听得出是什么，却无法基于所听做第二步逻辑推理”</td>
 </tr>
 <tr>
 <td><strong>VERA</strong>（<code>arXiv:2509.26542</code>）</td>
-<td>数学、科学、检索等 5 条赛道 <code>2,931</code> 条复杂推理题</td>
+<td>数学、科学、检索等 5 条赛道 <code>2,931</code> 道复杂推理题</td>
 <td>竞赛数学 <strong><code>-68.7 pp</code></strong>（<code>74.8% → 6.1%</code>，相对税 <code>91.8%</code>）；宏平均 <strong><code>54.0% → 11.3%</code></strong>（<code>-42.7 pp</code>）</td>
-<td>实时语音交互的短句输出与声学表征退化导致多步逻辑链断裂</td>
+<td>口语短句先验与声学表征退化导致多步推理链中途断裂</td>
 </tr>
 <tr>
 <td><strong>S2SBench</strong>（<code>arXiv:2505.14438</code>）</td>
 <td>语音与等义文本合理/不合理续写困惑度差 $\Delta\mathrm{PPL}$</td>
-<td>跨预训练、对齐与微调阶段逐段定位</td>
-<td>精确诊断智力折损发生在声学投影阶段还是语音 SFT 阶段</td>
+<td>跨预训练、对齐与微调阶段逐段定位折损源</td>
+<td>精准区分智力下滑发生在投影对齐阶段还是语音微调阶段</td>
 </tr>
 <tr>
-<td><strong>Big-Bench Audio 与 S2S 对比</strong>（<code>arXiv:2512.23808</code>）</td>
-<td>听输入退化加说输出退化双层拆解</td>
-<td>GPT-4o 听输入跌 <code>-26.0 pp</code>（<code>92.0% → 66.0%</code>）；7B 模型切语音输出再跌 <code>0.6–12.7 pp</code></td>
-<td>语音税在输入理解与语音生成两道关口叠加扣除</td>
+<td><strong>Big-Bench Audio</strong>（<code>arXiv:2512.23808</code>）</td>
+<td>听输入退化加说输出退化双关口拆解</td>
+<td>旗舰模型听输入跌 <strong><code>-26.0 pp</code></strong>（<code>92.0% → 66.0%</code>）；7B 模型切语音输出再跌 <strong><code>0.6～12.7 pp</code></strong></td>
+<td>语音税在输入听觉理解与输出语音生成两道关口叠加扣除</td>
 </tr>
 </tbody>
 </table></div>
-<p>为什么把同一句话换成声音念给模型听，大模型会出现如此剧烈的“开口降智”？除了短口语训练数据冲刷长逻辑能力之外，近年来的机制剖析（<code>arXiv:2510.12116</code>；Hsu 等人，<code>arXiv:2603.01502</code>）揭示了一条极其直观的几何根因——<strong>方向对齐不等于功能等价</strong>。即便音频投影向量与文本嵌入在空间中方向完全重合（余弦相似度达到 <code>1.0</code>），只要语音隐状态的模长相对文本明显缩水，送入分类头点积后的信心就会在多步推理中连乘崩盘。</p>
+<figure id="fig-pf-48" class="book-figure book-figure--paper" data-aspect-ratio="2.24"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 1-4（PF-48）：SAKURA 单跳听觉提取与多跳声学推理断崖实证原图" src="../figures/papers/tier1/PF-48.png" /></div><figcaption>图 1-4（PF-48）：SAKURA 单跳听觉提取与多跳声学推理断崖实证原图 <a class="figure-original-link" href="../figures/papers/tier1/PF-48.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 1-4（PF-48，CC BY 4.0，源自 Yang 等人 <code>arXiv:2505.13237</code> Fig. 1）以一幅极简对照实验把“语音税”可视化到极致：上半区呈现性别、语种、情绪与动物四条赛道的单跳与多跳题构造流程；中下两栏展示同一段猫叫声送入同一音频大模型后的鲜明反差——单跳提问“听到了什么动物”时模型准确答出猫，二跳追问“该动物最可能具备哪项身体特征”时却错误答出蹄子（hooves），而只要把猫叫音频替换为等价文字描述，同一模型立刻答对爪子（claws）。这说明听觉感知成功并不自动转化为下游逻辑链激活（详细测试时声学推理机制见第 26 章与第 28 章）。</em></p>
+<p>为什么声音输入会在多步推理中触发如此剧烈的坍塌？除了口语语料篇幅偏短冲刷长链推理能力之外，表征机制研究（<code>arXiv:2510.12116</code>；Hsu 等人，<code>arXiv:2603.01502</code>）揭示了一条直观的几何根因——<strong>方向对齐不等于功能等价</strong>。即便音频投影向量与对应文本向量在空间中的余弦相似度达到 <code>1.0</code>，只要音频隐状态的模长显著小于文本嵌入，点积打分就会系统性萎缩并在多步连乘中迅速崩盘。</p>
 <blockquote>
-<p><strong>15 秒手算（模长缩水如何在 5 步推理中拉垮信心）</strong>：设正确与错误两个选项的分类头权重差向量为 $[1, 0]^\top$。文本隐状态是一根长 <code>10</code> 的箭头 $[10, 0]^\top$，语音隐状态是同方向但模长缩水 10 倍的短箭头 $[1, 0]^\top$，两者余弦相似度精确等于 <strong><code>1.0</code></strong>。按二分类概率 $1 / (1 + e^{-\Delta z})$ 计算单步选对概率：文本高达 <strong><code>99.995%</code></strong>，语音则滑落至 <strong><code>73.1%</code></strong>。如果一道数学题需要连续做对 <strong><code>5</code></strong> 步推理，文本连乘仍稳守 $0.99995^5 \approx \mathbf{99.98\%}$，而语音连乘立刻塌陷为 $0.731^5 \approx \mathbf{20.9\%}$！</p>
+<p><strong>15 秒手算（模长缩水如何在 5 步推理中拉垮信心）</strong>：设正确与错误选项的分类头权重差为 $[1, 0]^\top$。文本隐状态是长为 <code>10</code> 的向量 $[10, 0]^\top$，语音隐状态是完全同向但模长缩水 <code>10×</code> 的短向量 $[1, 0]^\top$，两者余弦相似度精确为 <strong><code>1.0</code></strong>。按二分类概率 $1 / (1 + e^{-\Delta z})$ 计算单步答对率：文本高达 <strong><code>99.995%</code></strong>，语音则跌至 <strong><code>73.1%</code></strong>。如果一道多步题需要连续做对 <strong><code>5</code></strong> 步，文本连乘稳守 $0.99995^5 \approx \mathbf{99.98\%}$，而语音连乘立刻塌陷为 $0.731^5 \approx \mathbf{20.9\%}$！</p>
 </blockquote>
 <figure id="fig-8" class="book-figure"><a class="figure-original" href="../figures/fig08_ch01_voice_tax_gap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图8 VERA 与 Big-Bench Audio 经典语音税落差及同框架 S2T vs. S2S 语音输出损耗" src="../figures/fig08_ch01_voice_tax_gap.png" /></a><figcaption>图8 VERA 与 Big-Bench Audio 经典语音税落差及同框架 S2T vs. S2S 语音输出损耗</figcaption></figure>
-<p><a class="fig-ref" href="#fig-8">图 8</a> 右栏同时指出了工程破局的关键线索：当把输出端从文字切为语音时，单流紧耦合的 <code>MiMo-Audio 7B</code> 下滑 <code>-12.7 pp</code>、<code>Kimi-Audio 7B</code> 下滑 <code>-8.4 pp</code>，而采用 Thinker–Talker 双脑解耦的 <code>Qwen2.5-Omni 7B</code> 仅微跌 <strong><code>-0.6 pp</code></strong>。通过双脑解耦、内心独白草稿与音频强化学习（如 TARS，<code>arXiv:2601.05543</code>，详见卷二第 14 章与卷四第 25～26 章）同时守住低延迟、副语言保真与逻辑智力，构成了全书后半程的核心主线。值得注意的是，语音税并不意味着原生语音模型在所有场景都处于劣势——在情绪陪伴、讽刺辨识与高节奏闲聊中，原生听觉通道反而展现出级联文本难以企及的优势。</p>
-<h3 id="sec-1-4-5">1.4.5 四条音频评测红线、八要素性能口径与四层许可门禁</h3>
-<p>全书所有定量性能声明须齐备<strong>八要素口径</strong>：数据集与划分、声学条件、算法与因果/前瞻配置、指标定义与优劣方向、同条件基线、统计聚合与种子、算力与并发延迟语境、一手出处。在此基础上严守<strong>四条音频评测红线</strong>：</p>
+<p><a class="fig-ref" href="#fig-8">图 8</a> 右栏同时给出了清晰的工程破局信号：当把输出端从文字切为语音时，单流紧耦合 7B 模型下滑 <code>-8.4 pp</code> 至 <code>-12.7 pp</code>，而采用双脑解耦的 7B 架构仅微跌 <strong><code>-0.6 pp</code></strong>。通过双脑解耦、声学思维链与在线强化学习（如 TARS，<code>arXiv:2601.05543</code>，详见第 21、24、26～29 章）同时守住低延迟、副语言保真与逻辑智力，构成了全书后半程的核心攻关主线。</p>
+<h3 id="sec-1-6-2">1.6.2 四条音频评测红线、八要素口径与四层许可门禁</h3>
+<p>全书所有定量指标声明须齐备<strong>八要素口径</strong>：数据集与划分、声学条件、算法与因果/前瞻配置、指标定义与优劣方向、同条件基线、统计聚合与随机种子、算力与并发延迟语境、一手文献出处。在此基础上严守<strong>四条音频评测红线</strong>（各项指标的完整数学推导与防作弊审计详见第 49～50 章）：</p>
 <ol>
-<li><strong>禁止跨听测面板直接比较绝对 MOS 分</strong>：不同评委与播放条件会使绝对 MOS 漂移 <code>0.3–0.6</code> 分，仅允许同组盲听、CMOS 或 MUSHRA 附置信区间对比。</li>
-<li><strong>代理指标不等同于真人盲听</strong>：<code>UTMOS</code>、<code>FAD</code> 与 <code>Whisper</code> 或音频大模型裁判仅作辅助筛选；音色相似度须区分 <code>SIM-o</code> 与 <code>SIM-r</code>，并防文本归一化口径漂移。</li>
-<li><strong>严格区分 <code>streaming</code>、<code>strictly causal</code> 与实测实时</strong>：须披露前瞻帧数 $N_{\mathrm{look}}$、硬件型号、并发路数与按<strong>帧移时长 $D_{\mathrm{hop}}$</strong> 归一化的 <code>RTF</code>。</li>
-<li><strong>伪影探针强制核查</strong>：降噪、量化与低码率编解码须同步核验叹息、四声基频 $f_0$ 与高频齿擦音畸变。</li>
+<li><strong>禁止跨听测面板直接比较绝对主观自然度分（MOS）</strong>：不同听评员与回放设备会使绝对分漂移 <code>0.3～0.6</code> 分，仅允许同组盲听对比或附置信区间的相对差值评测（详见第 49 章）。</li>
+<li><strong>神经代理分绝不等同于真人盲听</strong>：自动自然度代理打分、分布距离指标与大模型自动裁判仅作初筛工具，不得替代真人盲听；说话人相似度须严格区分对比原始参考音还是重合成音（详见第 49～50 章）。</li>
+<li><strong>严格区分 <code>streaming</code>、<code>strictly causal</code> 与实测实时</strong>：须披露前瞻帧数 $N_{\mathrm{look}}$、硬件型号、并发路数以及按<strong>帧移时长 $D_{\mathrm{hop}}$</strong> 归一化的 <code>RTF</code>。</li>
+<li><strong>伪影探针强制核查</strong>：任何降噪、量化或低码率压缩方案都须同步核查叹息气声、普通话四声基频 $f_0$（如章首 <a href="../assets/audio/real_bench/part1/rb_t0_12.ogg">rb_t0_12.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_12.ogg" src="../assets/audio/real_bench/part1/rb_t0_12.ogg">请使用上方 OGG 音频链接下载。</audio>）与高频齿擦音畸变。</li>
 </ol>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（核心标尺与优劣方向 / 物理含义与典型区间）"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（核心标尺与优劣方向 / 简洁操作定义与典型区间）"><table>
 <thead>
 <tr>
 <th scope="col">核心标尺与优劣方向</th>
-<th scope="col">物理含义与典型区间</th>
+<th scope="col">简洁操作定义与典型区间</th>
 <th scope="col">跨论文对比必防陷阱</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong><code>WER / CER / MER</code></strong>（$\downarrow$，<code>%</code>）</td>
-<td>词/字/中英混合错率；干净 <code>&lt; 2%–4%</code>，远场 <code>5%–15%</code></td>
-<td>归一化差异可偏 <code>2–4 pp</code>（数字/缩写 <code>10+ pp</code>）；中文不用空格 <code>WER</code></td>
+<td><strong>词错率 / 字错率</strong>（$\downarrow$，<code>%</code>，详见第 49 章）</td>
+<td>定义为替换、删除与插入编辑距离除以参考总词数或总字数；干净低于 <code>2%～4%</code>，远场 <code>5%～15%</code></td>
+<td>文本归一化差异可偏 <code>2～4 pp</code>；中文须按字而非空格分词计错</td>
 </tr>
 <tr>
 <td><strong><code>RTF</code>（帧移口径）与 <code>RTFx</code></strong>（$\downarrow$ / $\uparrow$）</td>
-<td>$T_{\mathrm{proc}} / D_{\mathrm{hop}}$；可持续 <code>&lt;= 1.0</code>，生产 <code>&lt;= 0.5</code></td>
+<td>定义为单步墙钟耗时除以新增帧移时长 $T_{\mathrm{proc}} / D_{\mathrm{hop}}$；可持续 <code>&lt;= 1.0</code>，生产 <code>&lt;= 0.5</code></td>
 <td>错除窗长 $D_{\mathrm{win}}$ 掩盖积压，或隐瞒 $N_{\mathrm{look}} > 0$</td>
 </tr>
 <tr>
-<td><strong><code>MOS / CMOS</code> 对比 <code>UTMOS</code></strong>（$\uparrow$）</td>
-<td>真人盲听自然度对比神经代理 <code>UTMOS</code></td>
-<td>不可跨面板相减绝对 <code>MOS</code>；<code>UTMOS &gt; 4.1</code> 易饱和</td>
+<td><strong>真人盲听分对比自动代理分</strong>（$\uparrow$，详见第 49 章）</td>
+<td>真人 1～5 分主观听感对照神经自动预测打分</td>
+<td>不可跨听测批次直接相减绝对分；自动代理高分段易饱和</td>
 </tr>
 <tr>
-<td><strong><code>SIM-o</code> 对比 <code>SIM-r</code></strong>（$\uparrow$，<code>[-1, 1]</code>）</td>
-<td>对比原参考音（<code>SIM-o</code>）或重合成音（<code>SIM-r</code>）；<code>&gt;= 0.70</code> 强</td>
-<td>编解码染色虚抬 <code>SIM-r</code>，零样本克隆须统一报 <code>SIM-o</code></td>
+<td><strong>原音对比重合成音色相似度</strong>（$\uparrow$，详见第 49 章）</td>
+<td>是指合成语音与原始真声或重合成参考声的声纹余弦相似度；<code>&gt;= 0.70</code> 属强一致</td>
+<td>编解码器声学染色会虚抬重合成相似度，须统一锚定原音</td>
 </tr>
 </tbody>
 </table></div>
-<p>开源选型还须通过<strong>四层最弱链许可审查</strong>（<code>L1</code> 代码、<code>L2</code> 权重、<code>L3</code> 数据继承与 <code>L4</code> 运行时依赖），完整台账见<a href="../site/ecosystem.html#tab-license">全景生态看板</a>、卷五第 31 章与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3"><code>HB-06 §3</code></a>。</p>
+<p>此外，开源模型与语料落地还须遵循<strong>四层最弱链许可核验</strong>（代码层、权重层、训练数据继承层与运行时依赖层），完整审计台账见<a href="../site/ecosystem.html#tab-license">全景生态看板</a>与 <a href="research/06_benchmarks_errata_and_licenses.html#sec-3"><code>HB-06 §3</code></a>。</p>
 <hr />
-<h2 id="sec-1-5">1.5 本章小结、选型起点与配套实践</h2>
-<h3 id="sec-1-5-1">1.5.1 核心锚点与业务场景选型起点</h3>
-<p>整章围绕四笔量化硬账展开：用六大模态域与 L0～L3 划清五类语音与全模态系统；用 <code>6,000×</code> 速率鸿沟、$O(N^2)$ 注意力算力缩放与 <code>128 KiB/token</code> KV 缓存单价锁定 <code>12.5 Hz</code> 流式工程拐点；借由一句反讽改签语音因果推演范式 A～F 并完成 <code>Case-01</code> 真实音频横切走查；最后用帧移归一化 <code>RTF</code>、端到端 <code>V2V</code> 瀑布、<code>[教学合成例 · 25%反讽率二元对称信道]</code> 的 <code>81.13%</code> 意图蒸发，以及 <code>VoiceBench</code> 与 <code>VERA</code> 双协议语音税，刻画出“保真、延迟与智力”三难张力。业务落地初期可按核心痛点选定基线范式（完整选型决策树见卷五第 31 章）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（典型业务场景 / 首选架构范式）"><table>
+<h2 id="sec-1-7">1.7 本章小结、业务选型起点与配套实践</h2>
+<h3 id="sec-1-7-1">1.7.1 核心锚点与业务场景选型起点</h3>
+<p>本章用四笔量化硬账奠定了全书的物理与信息论底座：以六大模态域与 L0～L3 划清五类核心系统边界；借由 2 秒真实对话逐级张量账本、$N^* = 6 d_{\mathrm{model}}$ 算力拐点与 <code>128 KiB/token</code> 缓存单价锁定 <strong><code>12.5 Hz</code></strong> 流式黄金拐点；以数据处理不等式和离散信道反例证明零错字纯文本仍可蒸发 <strong><code>81.13%</code></strong> 反讽意图信息与 <strong><code>2.00 bit</code></strong> 四声信息；借由帧移 <code>RTF</code>、级联 <code>P50 = 785 ms</code> 对比 <code>P95 = 1,150 ms</code> 瀑布、五代演进地图、三张一手论文原图（<code>PF-70</code>、<code>PF-08</code>、<code>PF-48</code>）以及双轨语音税实证，勾勒出全书的攻关路线。业务起步可按核心痛点选定基线范式（终极选型树详见第 25 章与第 40 章）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（典型业务场景 / 首选抽象范式）"><table>
 <thead>
 <tr>
 <th scope="col">典型业务场景</th>
-<th scope="col">首选架构范式</th>
+<th scope="col">首选抽象范式</th>
 <th scope="col">核心工程依据</th>
-<th scope="col">验收门槛</th>
+<th scope="col">建议验收门槛</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>金融/医疗高合规问答与工具链</strong></td>
 <td>范式 A（级联）或范式 E（冻结主干）</td>
-<td>近零语音税、中间文本全留痕、便于热替换前沿模型</td>
-<td>较纯文本跌幅 <code>&lt; 2 pp</code>，全链路可审计</td>
+<td>近零语音税、中间文字全留痕、便于独立升级与审计</td>
+<td>较纯文本跌幅 <code>&lt; 2 pp</code>，全链路可溯源</td>
 </tr>
 <tr>
-<td><strong>长录音质检与多事件音频检索</strong></td>
-<td>范式 B（连续编码器加适配）</td>
-<td>无量化损保留环境声与音乐，<code>12.5 Hz</code> 适配长录音</td>
-<td>10 分钟输入 <code>&lt;= 7,500</code> 步，不依赖先转文字</td>
+<td><strong>长录音质检与多事件声景检索</strong></td>
+<td>范式 B（连续编码直连）</td>
+<td>无量化失真保留环境声与副语言，<code>12.5 Hz</code> 支撑长录音</td>
+<td>10 分钟输入 <code>&lt;= 7,500</code> 步，不依赖纯文本中转</td>
 </tr>
 <tr>
 <td><strong>低延迟拟人闲聊与同声插话</strong></td>
-<td>范式 D（时间-深度全双工 L2）</td>
-<td><code>160–250 ms</code> 首包逼近人类 <code>200 ms</code> 对话节拍</td>
-<td>实测 V2V <code>&lt;= 350 ms</code>，附和词不误打断</td>
+<td>范式 D（分层多流全双工 L2）</td>
+<td><code>160～250 ms</code> 首包逼近人类 <code>200 ms</code> 自然轮次节拍</td>
+<td>实测 <code>V2V &lt;= 350 ms</code>，轻声附和不误打断</td>
 </tr>
 <tr>
 <td><strong>端侧实时看图听音多模态助手</strong></td>
-<td>范式 E（Thinker–Talker TDM）</td>
-<td>音画文同步，双脑解耦保智力，显存带宽可控</td>
+<td>范式 E（双脑解耦）</td>
+<td>视听文同步、兼顾逻辑智力与端侧带宽控制</td>
 <td>帧移口径 <code>RTF &lt;= 0.8</code>，音画同步不掉帧</td>
 </tr>
 <tr>
 <td><strong>播客级高保真合成与局部编辑</strong></td>
-<td>范式 F（连续潜块与离散扩散）</td>
-<td>免除低码率量化失真，双向视野支持无缝改词</td>
-<td>接缝无咔哒声，原说话人音色韵律一致</td>
+<td>范式 F（连续潜块与扩散）</td>
+<td>避开低码率量化失真，双向视野支持无缝局部改词</td>
+<td>接缝零咔嗒声，原说话人音色韵律一致</td>
 </tr>
 </tbody>
 </table></div>
-<p>既然已经算清必须将每秒数万个原始采样点压入特征空间、又不能靠纯文字转写把副语言与声学细节尽数丢光，紧接着落到代码上的第一道现实关口便浮出水面：<strong>麦克风采回的原始数字音频究竟怎样封装与重采样，双晶振时钟漂移与硬削波如何在前端悄无声息地毁掉模型精度，STFT 平方 COLA 与 128-Mel 滤波器组又藏着哪些工程陷阱？</strong>在下一章<a href="02_audio-io-physics-classical-features.html">第 2 章（数字音频封装、硬件时钟漂移与经典声学特征）</a>里，我们将沿着信号进入模型前的每一道物理关卡，逐一建立可手算、可代码实证的声学底座。</p>
-<h3 id="sec-1-5-2">1.5.2 配套微玩具与核心练习（核心题干速览）</h3>
+<p>既然已经算清必须把每秒数万采样点的原始声波逐级压入低帧率表征、又不能放任入口信息漏斗毁掉副语言线索，接下来进入代码落地的第一道现实关口便自然浮现：<strong>麦克风采集到的原始声音究竟如何封装与量化，双晶振微小频率偏差为何在几分钟内就能击垮前端同步，流式短时频谱重建与三大工业梅尔契约又藏着哪些“离线神准、线上骤崩”的物理陷阱？</strong>下一章<a href="02_audio-io-physics-classical-features.html">第 2 章（数字音频封装、时钟同步 ASRC、流式 WOLA 与经典声学特征）</a>将严格停留在纯信号处理物理层（详见第 2 章），把声音进入神经网络之前的每一道关卡彻底讲透。</p>
+<h3 id="sec-1-7-2">1.7.2 配套微玩具与核心练习（核心题干速览）</h3>
 <ul>
-<li><strong>10 秒可听反讽盲区微玩具（<code>toy13</code>）</strong>：在仓库根目录运行 <code>.venv/bin/python scripts/omni_lab.py toy 13</code>，直接对章首两段“行啊，那你可真棒！”真实录音执行“完整声学通道 vs Audio-Blind 纯文本截断”对照（支持 <code>--in your_voice.wav</code> 与 <code>--student</code> 填坑验通）。</li>
-<li><strong>离线数值核复现</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py run ch01 --list</code> 或直接调用 <code>codes/chapters/ch01/core/rate_mismatch.py</code>，核验本章全部速率、显存、延迟与互信息算例；按题号一键核验学生填空运行 <code>.venv/bin/python scripts/omni_lab.py check ch01</code>。</li>
-<li><strong>完整分步解析与全部 12 道练习</strong>：详见独立配套习题册<a href="ex01_problem-definition.html#e01-01">第 1 章配套习题册（E01-01 ～ E01-12）</a>。以下列出首遍阅读必做的 5 道核心题干，建议先纸笔独立推演，再前往习题册核对分步提示与参考答案。</li>
+<li><strong>离线数值核复现</strong>：在仓库根目录运行 <code>.venv/bin/python scripts/omni_lab.py run ch01 --list</code> 或直接调用 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a>，复现本章全部速率、算力拐点、显存、延迟与互信息算例；核验学生填空运行 <code>.venv/bin/python scripts/omni_lab.py check ch01</code>。</li>
+<li><strong>配套可听微玩具</strong>：运行 <code>.venv/bin/python scripts/omni_lab.py toy 02</code> 亲耳对比离散音频码率压低后的声学失真拐点，或运行 <code>.venv/bin/python scripts/omni_lab.py toy 13</code> 体验“完整声学通道对比纯文本盲测截断”反讽听辨对照。</li>
+<li><strong>完整分步解析与全部 12 道练习</strong>：详见独立习题册<a href="ex01_problem-definition.html#e01-01">第 1 章配套习题册（E01-01 ～ E01-12）</a>。以下列出首遍阅读必做的 5 道核心题干，建议先纸笔独立推演，再赴习题册核对分步提示与参考答案。</li>
 </ul>
 <p><a id="q-e01-01"></a></p>
 <ol>
-<li><strong>核心题 1（对应 <code>E01-02</code> · 速率阶梯）</strong>：以自然口语文本速率 <code>4 tok/s</code> 为基准，按<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 计算 <code>60 s</code> 与 <code>600 s</code> 音频在 <code>24 kHz</code> 原始 PCM、<code>100 Hz</code> 对数梅尔谱、<code>50 Hz</code> SSL、<code>75 Hz × 8</code> 展平 EnCodec、<code>12.5 Hz × 8</code> Mimi（区分时间步与展平总量）以及文本六档下的序列长度，并求各档相对文本的倍率。</li>
+<li><strong>核心题 1（对应 <code>E01-02</code> · 速率阶梯与 2 秒张量账本）</strong>：以自然口语 <code>4 tok/s</code> 为基准，按<a class="eq-ref" href="#eq-1-1">式 (1-1)</a> 分别计算 <code>2 s</code>、<code>60 s</code> 与 <code>600 s</code> 单声道音频在 <code>48 kHz</code> 波形、<code>24 kHz</code> 波形、<code>100 Hz</code> 频谱帧、<code>75 Hz × 8</code> 展平多码本与 <code>12.5 Hz × 8</code> 时间步并行五档下的序列步数及相对文本倍率。</li>
 </ol>
 <p><a id="q-e01-02"></a></p>
 <ol start="2">
-<li><strong>核心题 2（对应 <code>E01-06</code> · GQA KV 显存预算）</strong>：对 <code>32</code> 层、$n_{\mathrm{kv}} = 8$、$d_k = 128$、FP16（<code>2 B</code>）单路推理主干，按<a class="eq-ref" href="#eq-1-5">式 (1-5)</a> 与二进制单位计算单 token KV 缓存单价、<code>10 min</code> 音频在 <code>4 tok/s / 12.5 Hz / 50 Hz / 600 tok/s</code> 下的显存占用，以及纯 KV 预算 <code>24 GiB</code> 在 <code>12.5 Hz</code> 与 <code>600 tok/s</code> 下的最长续航分钟数。</li>
+<li><strong>核心题 2（对应 <code>E01-06</code> · $N^* = 6d$ 拐点与缓存预算）</strong>：对 <code>32</code> 层、$d_{\mathrm{model}} = 4{,}096$、$n_{\mathrm{kv}} = 8$、$d_k = 128$、<code>FP16</code> 单路推理主干，先按<a class="eq-ref" href="#eq-1-4">式 (1-4)</a> 求二次注意力追平线性矩阵乘法的精确序列长度 $N^*$ 并判定 <code>10 min</code> 音频在 <code>100 Hz</code> 与 <code>12.5 Hz</code> 下分别落于哪一侧；再按<a class="eq-ref" href="#eq-1-5">式 (1-5)</a> 求单步显存单价与纯缓存 <code>24 GiB</code> 预算在 <code>12.5 Hz</code> 下的最长续航分钟数。</li>
 </ol>
 <p><a id="q-e01-03"></a></p>
 <ol start="3">
-<li><strong>核心题 3（对应 <code>E01-08</code> · 帧移 RTF 与窗长陷阱）</strong>：流式前端分析窗 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测单步耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 与<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 分别求真实 $\mathrm{RTF}_{\mathrm{true}}$、误除窗长的虚假 $\mathrm{RTF}_{\mathrm{fake}}$、低估倍数与 <code>60 s</code> 累计队列滞后；再检验若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间周期交替，排队延迟是否发散。</li>
+<li><strong>核心题 3（对应 <code>E01-08</code> · 帧移 <code>RTF</code> 与窗长陷阱）</strong>：流式前端分析窗 $D_{\mathrm{win}} = 25\ \mathrm{ms}$、帧移 $D_{\mathrm{hop}} = 10\ \mathrm{ms}$、实测单步耗时 $T_{\mathrm{proc}} = 12\ \mathrm{ms}$。按<a class="eq-ref" href="#eq-1-7">式 (1-7)</a> 与<a class="eq-ref" href="#eq-1-8">式 (1-8)</a> 分别求真实 $\mathrm{RTF}_{\mathrm{true}}$、错除窗长的虚假 $\mathrm{RTF}_{\mathrm{fake}}$、低估倍数与 <code>60 s</code> 累计队列滞后；再检验若单步耗时在 <code>15 ms</code> 与 <code>4 ms</code> 间周期交替，队列是否发散。</li>
 </ol>
 <p><a id="q-e01-04"></a></p>
 <ol start="4">
-<li><strong>核心题 4（对应 <code>E01-10</code> · V2V 延迟瀑布与端点敏感度）</strong>：已知传统级联五段耗时依次为 <code>300 / 200 / 350 / 220 / 80 ms</code>，原生全双工四段耗时依次为 <code>80 / 100 / 60 / 80 ms</code>。参照人类 <code>200 ms</code> 对话停顿与<a class="eq-ref" href="#eq-1-9">式 (1-9)</a>，求两者总 V2V 延迟、端到端提速比以及当含噪场景将级联静音判停拉长至 <code>650 ms</code> 时的总延迟与端点占比。</li>
+<li><strong>核心题 4（对应 <code>E01-10</code> · 级联 <code>P50/P95</code> 瀑布与端点敏感度）</strong>：按<a class="eq-ref" href="#eq-1-10">式 (1-10)</a> 核验传统级联 <code>P50</code>（<code>180 + 135 + 240 + 150 + 80 ms</code>）、<code>P95</code>（<code>300 + 200 + 350 + 220 + 80 ms</code>）与原生全双工（<code>80 + 100 + 60 + 80 ms</code>）的总 <code>V2V</code> 延迟及提速比；计算强噪场景将端点判停拉长至 <code>650 ms</code> 后的总延迟与端点耗时占比。</li>
 </ol>
 <p><a id="q-e01-05"></a></p>
 <ol start="5">
-<li><strong>核心题 5（对应 <code>E01-11</code> · DPI 反讽信道验证）</strong>：在 <code>[教学合成例 · 25%反讽率二元对称信道]</code> 下，依据<a class="eq-ref" href="#eq-1-10">式 (1-10)</a> 验证无噪 <code>0% WER</code> 时完整语音与纯文本的意图互信息及 <code>81.13%</code> 损失率；再计算反讽率升至 <code>50%</code> 时的文本互信息，以及在声学误判 $\epsilon_a = 0.10$、转写误字 $\epsilon_w = 0.05$ 下的两路互信息大小关系。</li>
+<li><strong>核心题 5（对应 <code>E01-11</code> · DPI 反讽与声调漏斗验算）</strong>：由三元互信息链式法则完整写出<a class="eq-ref" href="#eq-1-6">式 (1-6)</a> 的证明步骤；在 <code>[教学合成例 · 25% 反讽率二元对称信道]</code> 下验证无噪零错字时的 <code>81.13%</code> 信息损失，并核算声学误判 $\epsilon_a = 0.10$、转写错字 $\epsilon_w = 0.05$ 下的两路残余互信息及比值。</li>
 </ol>
 <hr />
 <h2 id="h2-参考文献与延伸阅读">参考文献与延伸阅读</h2>
@@ -1120,24 +1227,12 @@ $$</p>
 <li><strong>Cui, W., Yu, D., Jiao, X., et al.</strong> (2024). <em>Recent Advances in Speech Language Models: A Survey</em>. <code>arXiv:2410.03751</code>.</li>
 <li><strong>Lu, J., Wang, Y., Luo, J., et al.</strong> (2026). <em>A Survey of Full-Duplex Spoken Dialogue Systems: Architectural Hierarchy, Interaction Ontology, and Decision State Machine</em>. <code>arXiv:2606.19453</code>.</li>
 <li><strong>Negi, S., Rawat, A., &amp; Jain, R.</strong> (2026). <em>Evaluating Real-Time Voice Agents: A Survey from Component Quality to Grounded Outcomes</em>. <code>arXiv:2609.30798</code>.</li>
-<li><strong>Lakhotia, K., Kharitonov, E., Hsu, W.-N., et al.</strong> (2021). <em>Generative Spoken Language Modeling from Raw Audio</em> (GSLM). <code>arXiv:2102.01192</code>.</li>
-<li><strong>Nguyen, T. A., Kharitonov, E., Copet, J., et al.</strong> (2022). <em>Generative Spoken Dialogue Language Modeling</em> (dGSLM). <code>arXiv:2203.16502</code>.</li>
 <li><strong>Borsos, Z., Marinier, R., Vincent, D., et al.</strong> (2022). <em>AudioLM: a Language Modeling Approach to Audio Generation</em>. <code>arXiv:2209.03143</code>.</li>
-<li><strong>Hassid, M., Remez, T., Nguyen, T. A., et al.</strong> (2023). <em>Textually Pretrained Speech Language Models</em> (TWIST). <code>arXiv:2305.13009</code>.</li>
-<li><strong>Copet, J., Kreuk, F., Gat, I., et al.</strong> (2023). <em>Simple and Controllable Music Generation</em> (MusicGen). <code>arXiv:2306.05284</code>.</li>
-<li><strong>Rubenstein, P. K., Asawaroengchai, C., Nguyen, D. D., et al.</strong> (2023). <em>AudioPaLM: A Large Language Model That Can Speak and Listen</em>. <code>arXiv:2306.12925</code>.</li>
 <li><strong>Nguyen, T. A., Muller, B., Yu, B., et al.</strong> (2024). <em>Spirit LM: Interleaved Spoken and Written Language Model</em>. <code>arXiv:2402.05755</code>.</li>
-<li><strong>Gemini Team, Georgiev, P., Lei, V. I., et al.</strong> (2024). <em>Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context</em>. <code>arXiv:2403.05530</code>.</li>
-<li><strong>Chu, Y., Xu, J., Yang, Q., et al.</strong> (2024). <em>Qwen2-Audio Technical Report</em>. <code>arXiv:2407.10759</code>.</li>
-<li><strong>OpenAI: Hurst, A., et al.</strong> (2024). <em>GPT-4o System Card</em>. <code>arXiv:2410.21276</code>.</li>
-<li><strong>Veluri, B., Peloquin, B. N., Yu, B., et al.</strong> (2024). <em>Beyond Turn-Based Interfaces: Synchronous LLMs as Full-Duplex Dialogue Agents</em> (SyncLLM). <code>arXiv:2409.15594</code>.</li>
 <li><strong>Défossez, A., Mazaré, L., Orsini, M., et al.</strong> (2024). <em>Moshi: a speech-text foundation model for real-time dialogue</em>. <code>arXiv:2410.00037</code>.</li>
+<li><strong>Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen)</strong> (2025). <em>Qwen3-Omni Technical Report</em>. <code>arXiv:2509.17765</code>.</li>
+<li><strong>Yang, C.-K., et al.</strong> (2025). <em>SAKURA: On the Multi-hop Reasoning of Large Audio-Language Models Based on Speech and Audio Information</em>. <code>arXiv:2505.13237</code>.</li>
 <li><strong>Chen, Y., Yue, X., Zhang, C., et al.</strong> (2024). <em>VoiceBench: Benchmarking LLM-Based Voice Assistants</em>. <code>arXiv:2410.17196</code>.</li>
-<li><strong>Zeng, A., Du, Z., Liu, M., et al.</strong> (2024). <em>GLM-4-Voice: Towards Intelligent and Human-Like End-to-End Spoken Chatbot</em>. <code>arXiv:2412.02612</code>.</li>
-<li><strong>Huang, A., Wu, B., Wang, B., et al. (StepFun)</strong> (2025). <em>Step-Audio: Unified Understanding and Generation in Intelligent Speech Interaction</em>. <code>arXiv:2502.11946</code>.</li>
-<li><strong>Comanici, G., Bieber, E., Schaekermann, M., et al. (Gemini Team)</strong> (2025). <em>Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities</em>. <code>arXiv:2507.06261</code>.</li>
-<li><strong>Xu, J., Guo, Z., Hu, H., et al. (Alibaba Qwen)</strong> (2025). <em>Qwen3-Omni Technical Report</em>. <code>arXiv:2509.17765</code>; <strong>Qwen Team</strong> (2026), <em>Qwen3.5-Omni Technical Report</em>, <code>arXiv:2604.15804</code>.</li>
-<li><strong>Cui, J., Xu, B., Wang, C., et al. (OpenBMB)</strong> (2026). <em>MiniCPM-o 4.5: Towards Real-Time Full-Duplex Omni-Modal Interaction</em>. <code>arXiv:2604.27393</code>.</li>
 <li><strong>Lin, Y., Hu, Z., Wang, Q., et al.</strong> (2025). <em>Voice Evaluation of Reasoning Ability: Diagnosing the Modality-Induced Performance Gap</em> (VERA). <code>arXiv:2509.26542</code>.</li>
 <li><strong>Fang, Y., Sun, H., Liu, J., et al.</strong> (2025). <em>S2SBench: A Benchmark for Quantifying Intelligence Degradation in Speech-to-Speech Large Language Models</em>. <code>arXiv:2505.14438</code>.</li>
 <li><strong>Xiang, B., Zhao, S., Guo, T., et al.</strong> (2025). <em>Understanding the Modality Gap: An Empirical Study on the Speech-Text Alignment Mechanism of Large Speech Language Models</em>. <code>arXiv:2510.12116</code>.</li>
@@ -1151,7 +1246,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="00c_roadmap-and-tracks.html">← 音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、时钟同步（ASRC）、流式 WOLA 与经典声学特征 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

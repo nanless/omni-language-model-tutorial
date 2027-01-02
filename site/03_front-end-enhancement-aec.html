@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 3 章 · 前端门控（上）：在线噪声跟踪、因果流式增强（SE）、SE-ASR 伪影与双路回声消除（AEC） · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -71,26 +71,26 @@ window.MathJax = {
 <li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="03_front-end-enhancement-aec.html" class="active">第 3 章 · 前端门控（上）：在线噪声跟踪、因果流式增强（SE）、SE-ASR 伪影与双路回声消除（AEC）</a>
 <ul class="toc-sub">
 <li><a href="#h3-本章核心符号速查">本章核心符号速查</a></li>
-<li><a href="#sec-3-1">3.1 声学降噪基础：谱减法、维纳滤波与音乐噪声诊断</a></li>
-<li><a href="#sec-3-1-1">3.1.1 短时频域加性观测模型与带噪相位假设</a></li>
-<li><a href="#sec-3-1-2">3.1.2 广义功率谱减法与音乐噪声的物理成因</a></li>
-<li><a href="#sec-3-1-3">3.1.3 最小均方误差维纳滤波、手算锚点与 G06 实测诊断</a></li>
-<li><a href="#sec-3-2">3.2 现代神经增强与“AEC 后双路分叉”系统契约</a></li>
-<li><a href="#sec-3-2-1">3.2.1 六步问题驱动：从单路降噪失真到 AEC 后双路分叉契约</a></li>
-<li><a href="#sec-3-2-2">3.2.2 DeepFilterNet 原作三部曲：ERB 粗包络与低频复数深度滤波</a></li>
-<li><a href="#sec-3-2-3">3.2.3 端侧轻量因果增强（GTCRN）与神经回声消除三代演进</a></li>
-<li><a href="#sec-3-3">3.3 唤醒词检测（KWS）与 0.5 s Pre-roll 环形预缓冲交接</a></li>
-<li><a href="#sec-3-3-1">3.3.1 DET 权衡与每小时误唤醒率（FA/h）核算</a></li>
-<li><a href="#sec-3-3-2">3.3.2 四大端侧 KWS 轻量架构与闭源参照谱系</a></li>
-<li><a href="#sec-3-3-3">3.3.3 0.5 s Pre-roll 环形预缓冲与 One-Shot 无缝交接契约</a></li>
-<li><a href="#sec-3-4">3.4 多级声学 VAD、G07 四态施密特滞回机与向语义端点演进</a></li>
-<li><a href="#sec-3-4-1">3.4.1 从老式能量“声控灯”到现代神经人声概率门卫</a></li>
-<li><a href="#sec-3-4-2">3.4.2 四大工业声学 VAD 深度横评与开源许可核查</a></li>
-<li><a href="#sec-3-4-3">3.4.3 G07 四态施密特滞回状态机与 12 帧手算演练</a></li>
-<li><a href="#sec-3-4-4">3.4.4 三层端点联防与向语义端点演进（Smart-Turn v3 与 LiveKit Turn Detector）</a></li>
-<li><a href="#sec-3-5">3.5 失效边界总账、前端门控选型矩阵与配套习题</a></li>
+<li><a href="#sec-3-1">3.1 经典在线噪声跟踪与统计谱增益：从 MCRA 到 DD-Wiener 与 MMSE-STSA</a></li>
+<li><a href="#sec-3-1-1">3.1.1 短时频域观测模型、带噪相位上限与音乐噪声成因</a></li>
+<li><a href="#sec-3-1-2">3.1.2 在线非稳态噪声跟踪：Martin 最小统计与 MCRA 逐步递推</a></li>
+<li><a href="#sec-3-1-3">3.1.3 Ephraim-Malah DD 先验信噪比、Wiener 与 MMSE-STSA 增益</a></li>
+<li><a href="#sec-3-2">3.2 SE-ASR 伪影悖论、OPD 正交投影分解与“AEC 后双路分叉”系统契约</a></li>
+<li><a href="#sec-3-2-1">3.2.1 为什么“PESQ/SI-SDR 涨 3 dB，后端 ASR 词错率反升”</a></li>
+<li><a href="#sec-3-2-2">3.2.2 正交投影失真分解（OPD）与观测加权融合（OA）数学证明</a></li>
+<li><a href="#sec-3-2-3">3.2.3 “AEC 后双路分叉”系统契约与三种 SE-ASR 缓解路径边界</a></li>
+<li><a href="#sec-3-3">3.3 因果流式神经语音增强（SE）全谱系深度解剖</a></li>
+<li><a href="#sec-3-3-1">3.3.1 混合信号处理派：RNNoise → PercepNet → DeepFilterNet 三部曲</a></li>
+<li><a href="#sec-3-3-2">3.3.2 轻量化时频双路径派：GTCRN → MP-SENet → ZipEnhancer</a></li>
+<li><a href="#sec-3-3-3">3.3.3 生成式增强与多退化通用修复前沿：FlowSE 与 URGENT / GAP-URGENet</a></li>
+<li><a href="#sec-3-3-4">3.3.4 因果与前沿神经语音增强全谱系工程超参总表</a></li>
+<li><a href="#sec-3-4">3.4 双路声学回声消除（AEC）全链路：PBFDAF、WebRTC AEC3 与神经混合 AEC</a></li>
+<li><a href="#sec-3-4-1">3.4.1 回声物理回路、ERLE 口径与 PBFDAF（50% Overlap-Save）零跳步推导</a></li>
+<li><a href="#sec-3-4-2">3.4.2 WebRTC AEC3 工业级五级流水线与 Main/Shadow 双滤波自愈机制</a></li>
+<li><a href="#sec-3-4-3">3.4.3 神经混合 AEC：Align-CRUSE、DeepVQE 与双讲保真折中</a></li>
+<li><a href="#sec-3-5">3.5 失效边界总账、SE/AEC 选型矩阵、向第 4 章交接与配套习题</a></li>
 <li><a href="#sec-3-5-1">3.5.1 本章核心机制失效边界总账</a></li>
-<li><a href="#sec-3-5-2">3.5.2 四类典型业务场景前端门控选型矩阵</a></li>
+<li><a href="#sec-3-5-2">3.5.2 四类典型业务场景 SE + AEC 选型矩阵与向第 4 章交接</a></li>
 <li><a href="#h3-本章配套习题题干-e03-01-e03-06">本章配套习题题干（E03-01 ～ E03-06）</a></li>
 <li><a href="#h2-原始资料与延伸阅读">原始资料与延伸阅读</a></li>
 </ul>
@@ -383,11 +383,11 @@ window.MathJax = {
     <div class="content">
       <h1>第 3 章 · 前端门控（上）：在线噪声跟踪、因果流式增强（SE）、SE-ASR 伪影与双路回声消除（AEC）</h1>
 <blockquote>
-<p><strong>阅读耗时预估</strong>：零基础精读约 <strong>40～50 分钟</strong>；熟悉音频前端或语音识别系统的工程师按下方差分通道速读约 <strong>18 分钟</strong>。</p>
-<p><strong>LLM 工程师快速差分通道</strong>：如果你直接从大语言模型转入语音系统，常会以为把麦克风波形喂入编码器就能开工。本章拆解真实声学环境下不可或缺的四道前置门控：① <strong>经典降噪与音乐噪声根因</strong>（§3.1：为何盲目加大谱减过减系数会让纯噪区残余谱峰度飙升至 <code>150.36</code>，并制造刺耳水滴伪影）；② <strong>AEC 后双路分叉系统契约</strong>（§3.2：为何单一强降噪链路会同时引发 <code>SE-ASR Mismatch</code> 与全模态环境警报失聪，以及 DeepFilterNet 三部曲与神经 AEC 如何分工）；③ <strong>唤醒词检测与 <code>0.5 s</code> Pre-roll 交接</strong>（§3.3：如何以 <code>15.63 KiB</code> 环形预缓冲解决 One-Shot 连读吞字）；④ <strong>多级声学 VAD、四态施密特滞回机与向语义端点演进</strong>（§3.4：为何单阈值能量门控在敲键盘与短停顿下必然失效，以及三大联防层级如何衔接全双工交互）。</p>
-<p><strong>前置与动手入口</strong>：<a href="02_audio-io-physics-classical-features.html">第 2 章</a>已经完成了音频采集封装、采播时钟漂移（SRO）补偿以及短时傅里叶变换（STFT）与对数梅尔频谱的精确表示。本章不再重复采样与容器细节，直接从洁净对齐的时频帧出发，把全部篇幅留给语音进入编码器之前的四道门控机制。读者可随时运行确定性零 GPU 教学内核 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> 与 <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a>、体验可听崩塌微玩具 <code>.venv/bin/python scripts/omni_lab.py toy 07</code>，并在 <a href="#sec-3-4-4">§3.4 交互实验室</a> 中调节端到端端点预算。多说话人盲分离与目标说话人提取主干（如 <code>MossFormer2</code> 与 <code>TF-GridNet</code>）唯一归口<a href="14_speaker-verification-diarization-mtasr.html">卷一第 9 章</a>，完整全双工双流打断与回滚理论归口卷三第 18 章。</p>
+<p><strong>阅读耗时预估</strong>：零基础精读约 <strong>55～70 分钟</strong>；熟悉音频前端或语音识别系统的工程师按下方差分通道速读约 <strong>25 分钟</strong>。</p>
+<p><strong>LLM 工程师快速差分通道</strong>：从纯文本大模型转入实时语音系统时，最常见的工程误判是“把麦克风波形直接送进声学编码器”或“在编码器前盲目串联一款高分降噪模型”。本章聚焦信号进入编码器之前的前半程声学净化门控：① <strong>在线非稳态噪声跟踪与经典统计谱增益</strong>（§3.1：Martin 最小统计、MCRA 逐步递推、Ephraim-Malah DD 先验信噪比将过减谱减 <code>150.36</code> 峰度压至 <code>55.16</code> 及 1 帧尾拖）；② <strong>SE-ASR 伪影悖论与 AEC 后双路分叉契约</strong>（§3.2：用 OPD 与 OA 证明为何 PESQ/SI-SDR 涨 <code>3 dB</code> 后词错率反升，并划定 A/B 双路职责）；③ <strong>因果流式神经语音增强全谱系</strong>（§3.3：RNNoise、PercepNet、DeepFilterNet 1/2/3、GTCRN、MP-SENet、ZipEnhancer、FlowSE 与 GAP-URGENet 的维度流、训练损失与延迟账）；④ <strong>双路声学回声消除全链路</strong>（§3.4：50% OLS 的 PBFDAF 推导与 2 分区手算、WebRTC AEC3 五级流水线与 Main/Shadow 自愈、蓝牙 HFP 陷阱与 Align-CRUSE / DeepVQE）。紧随 B 路之后的端侧唤醒词检测（KWS）、工业声学语音活动检测（VAD）与语义端点检测（EOU），已独立划归<a href="04_front-end-kws-vad-eou.html">第 4 章</a>展开（详见第 4 章）。</p>
+<p><strong>前置与动手入口</strong>：<a href="02_audio-io-physics-classical-features.html">第 2 章</a>已完成音频采集封装、采播时钟漂移（SRO）补偿与短时傅里叶变换（STFT）精确定义。本章直接从洁净对齐的复数时频帧出发，配套零 GPU 确定性教学核 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a>（经典谱减、DD-Wiener 与音乐噪声峰度探针）与 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a>（PBFDAF、GCC-PHAT 时延估计、WebRTC AEC3 Main/Shadow 双滤波接管与 Wiener NLP + CNG），以及过降噪可听崩塌微玩具 <code>.venv/bin/python scripts/omni_lab.py toy 11</code>（<a href="../codes/toys/toy11_spatial_comb_se.py"><code>codes/toys/toy11_spatial_comb_se.py</code></a>）。多说话人盲源分离主干（如 <code>TF-GridNet</code>）唯一归口<a href="15_cocktail-party-bss-pse-avtse-avsr.html">第 15 章</a>（详见第 15 章），空间麦克风阵列波束成形（如 <code>MVDR</code>）归口<a href="61_elective-spatial-arrays-gense-hrtf-foa.html">第 61 章</a>（详见第 61 章）。</p>
 </blockquote>
-<p>在安静录音棚里录下的一段语音，只代表实验室理想状态。真实会议室、客厅与车厢中的麦克风信号，同时混杂空调稳态底噪、房间反射混响、设备扬声器反灌回声、键盘敲击与旁人交谈。若缺乏前置门控，大语言模型不仅会把每小时数十分钟的无人静音全部送进注意力矩阵白烧算力，还会把自身播报的回声误判为用户新指令，陷入永无止境的自问自答。反过来，若前置降噪不加区分地暴力抹除一切非人声成分，又会让全模态模型彻底听不见烟雾报警器、玻璃碎裂或哭笑叹息。本章围绕这一对根本矛盾，按信号流经真实设备的先后顺序，逐层拆解降噪增强、回声消除双路分叉、唤醒预缓冲与多级端点检测四个环节的数学机制、工程契约与失效边界。</p>
+<p>在消声录音棚里录下的语音只是实验室理想切片。真实客厅、开放式办公室与行驶车厢里的麦克风波形，时刻叠合着四股破坏性力量：空调与风扇构成的准稳态底噪、餐具磕碰与键盘敲击构成的突发非稳态干扰、墙壁反射引发的房间混响，以及设备自身扬声器播报语音后反灌回麦克风的强能量声学回声。倘若前端完全不做回声消除，实时助手会把自己的播报声当成用户新指令，陷入自说自话的死循环；反过来，倘若前端不加区分地挂上一套激进单路降噪器，强行抹除一切非人声频段并留下神经网络特有的非线性伪影，不仅会让后端自动语音识别（ASR）词错率不降反升，还会令全模态模型对警笛、敲门声、哭笑与叹息彻底失聪。本章沿着信号流经真实硬件设备的物理顺序，把“如何在剥离回声与噪声的同时，死守近端人声相位细节与全模态声景保真度”这一核心工程命题逐层拆解。</p>
 <h3 id="h3-本章核心符号速查">本章核心符号速查</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程角色）"><table>
 <thead>
@@ -400,13 +400,18 @@ window.MathJax = {
 <tbody>
 <tr>
 <td>$Y[k,\ell], S[k,\ell], D[k,\ell]$</td>
-<td>带噪语音、干净目标语音与加性噪声的复数 STFT 谱</td>
-<td>频点 $k$，帧号 $\ell$</td>
+<td>带噪观测、纯净目标语音与加性噪声的复数 STFT 谱</td>
+<td>频点 $k \in \{0,\dots,N_{\mathrm{fft}}/2\}$，帧号 $\ell$</td>
 </tr>
 <tr>
 <td>$\lambda_s[k,\ell], \lambda_d[k,\ell]$</td>
 <td>目标语音功率谱密度与背景噪声功率谱密度估计</td>
 <td>非负实数（线性功率）</td>
+</tr>
+<tr>
+<td>$S_{\mathrm{sm}}[k,\ell], S_{\min}[k,\ell], p[k,\ell]$</td>
+<td>MCRA 时频平滑功率、滑动窗局部最小功率与语音存在概率</td>
+<td>$p[k,\ell] \in [0, 1]$</td>
 </tr>
 <tr>
 <td>$\gamma[k,\ell], \xi[k,\ell], G[k,\ell]$</td>
@@ -416,92 +421,202 @@ window.MathJax = {
 <tr>
 <td>$\alpha_{\mathrm{os}}, \beta_{\mathrm{fl}}, \alpha_{\mathrm{dd}}$</td>
 <td>谱减过减系数、谱下限系数与判决引导平滑系数</td>
-<td>$\alpha_{\mathrm{os}} \ge 1$，$\alpha_{\mathrm{dd}} \approx 0.92$</td>
+<td>$\alpha_{\mathrm{os}} \ge 1$，$\alpha_{\mathrm{dd}} \in [0.92, 0.98]$</td>
 </tr>
 <tr>
-<td>$X_{\mathrm{far}}[k,\ell], \hat{E}[k,\ell], \eta_{\mathrm{wet}}$</td>
-<td>远端扬声器参考谱、估计回声谱与双路混湿比例</td>
-<td>$\eta_{\mathrm{wet}} \in [0, 1]$</td>
+<td>$s_{\mathrm{target}}, e_{\mathrm{noise}}, e_{\mathrm{artif}}, \omega_{\mathrm{oa}}$</td>
+<td>OPD 正交分解三项（目标、残噪、伪影）与 OA 观测回混权重</td>
+<td>$\omega_{\mathrm{oa}} \in [0, 1]$</td>
 </tr>
 <tr>
-<td>$\mathrm{FAR}, \mathrm{FRR}, \mathrm{FA/h}$</td>
-<td>唤醒误报率、漏报率与每小时误唤醒次数</td>
-<td>生产级常控 $\le 0.1\ \mathrm{FA/h}$</td>
+<td>$w^{\mathrm{DF}}_i[\ell, k], N_{\mathrm{df}}, l_{\mathrm{df}}$</td>
+<td>DeepFilterNet 低频复数深度滤波系数、阶数与局部前瞻帧数</td>
+<td>$N_{\mathrm{df}}=5$，$l_{\mathrm{df}} \in \{0, 1, 2\}$</td>
 </tr>
 <tr>
-<td>$p_t, \theta_{\mathrm{on}}, \theta_{\mathrm{off}}$</td>
-<td>帧级人声后验概率、施密特开启阈值与释放阈值</td>
-<td>$0 \le \theta_{\mathrm{off}} \lt  \theta_{\mathrm{on}} \le 1$</td>
+<td>$x[n], d[n], \hat{y}[n], e[n]$</td>
+<td>远端播放参考信号、麦克风混合信号、估计回声与残余误差</td>
+<td>时域采样索引 $n$，帧块长 $B$</td>
+</tr>
+<tr>
+<td>$\mathbf{H}_p[k], P, \mathrm{ERLE}$</td>
+<td>PBFDAF 第 $p$ 分区频域权重、分区数与回声返回损耗增强</td>
+<td>$\mathrm{ERLE}$ 单位 $\mathrm{dB}$</td>
 </tr>
 </tbody>
 </table></div>
 <figure id="fig-svg_v3_v1_02_front_gate_aec_bifurcation" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v1_02_front_gate_aec_bifurcation.svg" title="点击查看原尺寸图"><img alt="图 3-SVG-1 语音系统前端门控全景与 AEC 后双路分叉系统契约" src="../figures/svg/svg_v3_v1_02_front_gate_aec_bifurcation.svg" /></a><figcaption>图 3-SVG-1 语音系统前端门控全景与 AEC 后双路分叉系统契约</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-svg_v3_v1_02_front_gate_aec_bifurcation">图 3-SVG-1</a> 给出本章四道前端门控的总路线图：声学流自采集与 SRO 对齐出口进入，先经参考信号对齐的线性与神经 AEC 剥离自身扬声器回声，随即在分叉节点拆为保留环境声景与辅音细节的 A 路（直通或轻混湿进入编码器）与强净化 B 路（专供 KWS 唤醒与多级声学 VAD），避免单路暴力降噪同时损毁 ASR 与全模态感知。</em></p>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v1_02_front_gate_aec_bifurcation">图 3-SVG-1</a> 给出前端门控的总接口路线图：经过第 2 章采集与 SRO 时钟对齐后的音频流，首先进入以远端播放信号为参考的线性与神经声学回声消除（AEC），剥离设备自身播放回声；紧随 AEC 出口完成 A/B 双路分叉——A 路直通或轻度混湿保留全模态声景与清辅音细节，B 路经深度流式语音增强净化后供给第 4 章的端侧唤醒（KWS）与语音活动检测（VAD）（详见第 4 章）。</em></p>
 <hr />
-<h2 id="sec-3-1">3.1 声学降噪基础：谱减法、维纳滤波与音乐噪声诊断</h2>
-<p>理解现代神经网络增强之前，必须先看透经典时频增益降噪的两条基准法则——功率谱减法与最小均方误差维纳滤波。它们不仅至今仍在超低功耗蓝牙芯片与数字信号处理器（DSP）中承担第一级轻量抑噪，而且揭示了一个贯穿所有语音增强系统的核心物理定律：任何基于有限噪声统计估计的幅度压制，都会在<strong>残余噪声方差</strong>与<strong>语音信号失真</strong>之间形成不可消除的权衡。</p>
-<h3 id="sec-3-1-1">3.1.1 短时频域加性观测模型与带噪相位假设</h3>
-<p>设单通道麦克风在无混响近似下采集到的带噪离散波形为 $y[n] = s[n] + d[n]$，其中目标语音 $s[n]$ 与环境噪声 $d[n]$ 彼此统计独立且零均值。沿用第 2 章周期 Hann 窗 STFT 线性变换，时域加法直接映射为每个时频单元 $[k, \ell]$ 上的复数加法，并可按幅度与相位拆写：</p>
+<h2 id="sec-3-1">3.1 经典在线噪声跟踪与统计谱增益：从 MCRA 到 DD-Wiener 与 MMSE-STSA</h2>
+<p>现代神经语音增强模型虽然参数灵活，但其核心物理难题——如何在单帧随机涨落的背景噪声中分离出稳定统计量、如何避免压噪时造出刺耳伪影——全部由经典统计信号处理奠定了数学底座。更现实的是，在蓝牙耳机、助听芯片与微控制器等毫瓦级算力平台上，在线噪声跟踪与统计谱增益至今仍是不可替代的第一级前端引擎。</p>
+<h3 id="sec-3-1-1">3.1.1 短时频域观测模型、带噪相位上限与音乐噪声成因</h3>
+<p>设单通道麦克风在无显著混响近似下拾取的离散信号为 $y[n] = s[n] + d[n]$，其中目标人声 $s[n]$ 与环境噪声 $d[n]$ 彼此零均值且统计独立。沿用第 2 章周期 Hann 窗 STFT 线性变换，时域叠加精确映射为各时频单元 $[k,\ell]$ 上的复数向量相加：</p>
 <p id="eq-3-1" class="equation-anchor">$$
 Y[k,\ell] = S[k,\ell] + D[k,\ell] = \lvert Y[k,\ell] \rvert e^{\mathrm{j}\phi_Y[k,\ell]}
 \tag{3-1}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$k \in \{0,\dots,N_{\mathrm{fft}}/2\}$ 为单边 FFT 频率索引，$\ell$ 为时间帧索引；$Y[k,\ell], S[k,\ell], D[k,\ell] \in \mathbb{C}$ 分别为带噪观测、纯净语音与加性噪声的复数频谱；$\lvert Y[k,\ell] \rvert$ 与 $\phi_Y[k,\ell]$ 为观测幅度与相位。</p>
+<p><strong>符号速译</strong>：$k \in \{0,\dots,N_{\mathrm{fft}}/2\}$ 为单边 FFT 频点索引，$\ell$ 为时间帧索引；$Y[k,\ell], S[k,\ell], D[k,\ell] \in \mathbb{C}$ 分别为带噪观测、纯净语音与背景噪声的复数频谱；$\lvert Y[k,\ell] \rvert$ 与 $\phi_Y[k,\ell]$ 为观测幅度与相位。</p>
 </blockquote>
-<p>经典单通道降噪普遍采用一条关键工程近似：<strong>只估计干净幅度谱 $\lvert \hat{S}[k,\ell] \rvert$，逆变换时原样沿用带噪观测相位 $\phi_Y[k,\ell]$</strong>，即 $\hat{S}[k,\ell] = G[k,\ell]\,Y[k,\ell]$。这一近似在信噪比高于 <code>+6 dB</code> 时相当有效，因为人耳对高信噪比下的局部相位扰动相对迟钝；但当信噪比跌至 <code>0 dB</code> 甚至负分贝区间时，观测相位 $\phi_Y[k,\ell]$ 已被噪声向量大幅拉偏，仅靠非负实数增益 $G[k,\ell]$ 无论多精确都无法修复相位畸变，听感上会出现明显的粗糙嘶哑声。这正是 §3.2 中 <code>DeepFilterNet</code> 等现代复数深度滤波模型放弃纯实数掩码的物理起点。</p>
-<h3 id="sec-3-1-2">3.1.2 广义功率谱减法与音乐噪声的物理成因</h3>
-<p>若语音与噪声统计独立，交叉项在数学期望意义下为零，观测功率谱的期望满足 $\mathbb{E}[\lvert Y[k,\ell] \rvert^2] = \lambda_s[k,\ell] + \lambda_d[k,\ell]$。由此推出最直观的降噪想法：在语音停顿的纯噪帧中统计噪声平均功率 $\hat{\lambda}_d[k]$，再从每一帧观测功率中直接扣除。然而，噪声在单帧上的真实功率 $\lvert D[k,\ell] \rvert^2$ 并非定值，而是围绕均值剧烈起伏的随机变量（在复高斯噪声假设下服从指数分布，标准差恰好等于均值本身）。如果仅做朴素减法 $\lvert Y \rvert^2 - \hat{\lambda}_d$，噪声功率超过均值一半以上的频点会残留大量孤立尖峰，低估的频点则出现负值。</p>
-<p>为了压掉这些随机尖峰，Berouti 提出了带过减因子 $\alpha_{\mathrm{os}}$ 与谱下限因子 $\beta_{\mathrm{fl}}$ 的广义功率谱减法，并将增益直接作用回带噪复谱：</p>
+<p>经典实数增益降噪均依赖一条近似前提：仅估算出非负实数增益 $G[k,\ell] \in [0, 1]$ 去缩放幅度谱，逆变换时直接沿用带噪相位 $\phi_Y[k,\ell]$，令 $\hat{S}[k,\ell] = G[k,\ell]\,Y[k,\ell]$。在信噪比高于 <code>+6 dB</code> 时，噪声向量远短于语音向量，观测相位与真实纯净相位夹角较小，人耳几乎察觉不到畸变；一旦信噪比跌落至 <code>0 dB</code> 甚至负分贝区间，观测相位已被随机噪声严重拉偏，此时即便把真实幅度 $\lvert S[k,\ell] \rvert$ 完美恢复，带噪相位仍会令合成波形充满粗糙沙哑的颗粒感。这一物理天花板正是 §3.3 中 <code>DeepFilterNet</code> 与 <code>MP-SENet</code> 等现代模型必须显式建模复数滤波或相位谱的根本原因。</p>
+<p>若在语音停顿期估得噪声平均功率 $\hat{\lambda}_d[k,\ell]$，最直白的降噪方法是 Berouti 广义功率谱减法，引入过减系数 $\alpha_{\mathrm{os}} \ge 1$ 压制噪声随机峰，并用谱下限 $\beta_{\mathrm{fl}} \in [0, 0.1]$ 托住底噪防止截断成死寂空洞：</p>
 <p id="eq-3-2" class="equation-anchor">$$
-\lvert \hat{S}[k,\ell] \rvert^2 = \max\!\left(\lvert Y[k,\ell] \rvert^2 - \alpha_{\mathrm{os}}\,\hat{\lambda}_d[k],\; \beta_{\mathrm{fl}}\,\hat{\lambda}_d[k]\right), \qquad
+\lvert \hat{S}[k,\ell] \rvert^2 = \max\!\left(\lvert Y[k,\ell] \rvert^2 - \alpha_{\mathrm{os}}\,\hat{\lambda}_d[k,\ell],\; \beta_{\mathrm{fl}}\,\hat{\lambda}_d[k,\ell]\right), \qquad
 G_{\mathrm{ss}}[k,\ell] = \sqrt{\frac{\lvert \hat{S}[k,\ell] \rvert^2}{\max(\lvert Y[k,\ell] \rvert^2,\; \varepsilon)}}
 \tag{3-2}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\hat{\lambda}_d[k]$ 为由前置纯噪帧估算的第 $k$ 频点噪声平均功率；$\alpha_{\mathrm{os}} \ge 1$ 为过减系数，增大它可把更多噪声随机峰压回零线以下，但同步削弱真实语音微弱谐波；$\beta_{\mathrm{fl}} \in [0, 0.1]$ 为谱下限系数，用于在纯噪区留存一层平滑微弱底噪以掩蔽孤立尖峰；$\varepsilon > 0$ 为防除零保护常数（<code>G06</code> 取 <code>1e-18</code>）。</p>
-<p><strong>15 秒指数尾部心算</strong>：在纯噪帧中，复高斯噪声单频点功率 $Z = \lvert D[k,\ell] \rvert^2$ 服从均值为 $\lambda_d$ 的指数分布，超过 $\alpha_{\mathrm{os}}\lambda_d$ 的尾概率精确等于 $P(Z > \alpha_{\mathrm{os}}\lambda_d) = e^{-\alpha_{\mathrm{os}}}$。当不设过减（$\alpha_{\mathrm{os}}=1$）时，仍有 $e^{-1} \approx \mathbf{36.8\%}$ 的纯噪格子残存正值；将过减猛拉至 $\alpha_{\mathrm{os}}=3$ 时，约 <code>95.0%</code> 的格子被削成零，但剩余 $e^{-3} \approx \mathbf{5.0\%}$ 的极端随机格仍带着远超均值的孤立正值凸起。这种“绝大部分归零、极少数孤峰耸立”的极端分布正是高频滴答声的数学根源。</p>
+<p><strong>符号速译</strong>：$\hat{\lambda}_d[k,\ell]$ 为第 $k$ 频点第 $\ell$ 帧的噪声功率谱估计；$\alpha_{\mathrm{os}} \ge 1$ 为过减系数；$\beta_{\mathrm{fl}} \in [0, 0.1]$ 为谱下限系数，用于留存温和底噪掩蔽孤立尖峰；$G_{\mathrm{ss}}[k,\ell]$ 为谱减幅度增益；$\varepsilon > 0$ 为防除零保护常数（<code>G06</code> 取 <code>1e-18</code>）。</p>
+<p><strong>15 秒指数尾部心算</strong>：在纯噪帧中，复高斯噪声单频点瞬时功率 $Z = \lvert D[k,\ell] \rvert^2$ 服从均值为 $\lambda_d$ 的指数分布，其超过 $\alpha_{\mathrm{os}}\lambda_d$ 的尾概率精确等于 $P(Z > \alpha_{\mathrm{os}}\lambda_d) = e^{-\alpha_{\mathrm{os}}}$。当 $\alpha_{\mathrm{os}} = 1$ 时仍有 $e^{-1} \approx \mathbf{36.8\%}$ 的纯噪格子残存正峰；将过减猛拉至 $\alpha_{\mathrm{os}} = 3$ 且令 $\beta_{\mathrm{fl}} = 0$ 时，约 <code>95.0%</code> 的纯噪格被强行削平为零，却仍有 $e^{-3} \approx \mathbf{5.0\%}$ 的孤立随机格顶着超高尖峰随机跳频出现。这些时长 <code>10～30 ms</code> 的孤立短脉冲经 ISTFT 重叠相加回时域，便化作清脆刺耳的“水滴叮咚声”——即音频处理中臭名昭著的<strong>音乐噪声（Musical Noise）</strong>。</p>
 </blockquote>
-<p>当工程人员把过减系数调得过大且关闭谱下限时（例如 $\alpha_{\mathrm{os}} = 3.0, \beta_{\mathrm{fl}} = 0.0$），一个反直觉的声学现象立刻浮现：绝大多数纯噪时频格被强行削平到零，但指数分布长尾仍会在少数孤立的 <code>[k, l]</code> 格子上冒出超过 $3\hat{\lambda}_d$ 的极端随机峰。这些孤立亮斑在相邻帧间随机跳频、忽生忽灭，经逆短时傅里叶变换（ISTFT）重叠相加回时域后，就化作一连串时长 <code>10～30 ms</code> 的短促正弦滴答声——音频信号处理领域称之为<strong>音乐噪声（Musical Noise）</strong>。它不仅让人类听者极度疲劳，更会在声谱图上伪造出酷似高频清辅音的虚假短脉冲，直接误导后端语音识别与端点检测。</p>
-<h3 id="sec-3-1-3">3.1.3 最小均方误差维纳滤波、手算锚点与 G06 实测诊断</h3>
-<p>与其用硬阈值截断做减法，不如在最小均方误差（MMSE）准则下寻找最优线性滤波器 $G[k,\ell]$，使复谱估计误差 $\mathbb{E}[\lvert S[k,\ell] - G[k,\ell]Y[k,\ell] \rvert^2]$ 达到最小。展开均方误差并对实数增益 $G$ 求导置零，利用语音与噪声独立假设 $\mathbb{E}[S D^*] = 0$，可推导得到经典的频域<strong>维纳增益</strong>闭式解：</p>
+<h3 id="sec-3-1-2">3.1.2 在线非稳态噪声跟踪：Martin 最小统计与 MCRA 逐步递推</h3>
+<p><a class="eq-ref" href="#eq-3-2">式 (3-2)</a> 假设已经知道当前帧的背景噪声功率谱 $\hat{\lambda}_d[k,\ell]$。在实验室玩具里，人们常偷懒取音频开头前 8 帧的均值当作固定噪声底；但在真实流式通话中，用户一开口就会走入地铁、打开车窗或推开咖啡馆大门，噪声功率谱随时在变。若直接用语音活动检测（VAD，详见第 4 章）硬切静音帧来更新噪声底，一旦低信噪比下端点漏检，噪声估计器要么长期冻死不更新，要么误把持续元音吃进噪声模型里把人声一起消光。</p>
+<p>解决这一难题的两块经典基石是 <strong>Martin 最小统计（Minimum Statistics, MS）</strong> 与 <strong>Cohen 的最小控制递归平均（Minima Controlled Recursive Averaging, MCRA）</strong>。两者的物理直觉一脉相承：<strong>即使在连续不断的语音流中，任一独立频率通道在 <code>1.0～1.5 s</code> 的有限滑动窗内，也必然会因音节停顿或清辅音空隙而短暂跌回纯噪声基底</strong>。Martin 最小统计沿时间窗 $D$ 追踪平滑观测功率的局部最小值 $S_{\min}[k,\ell] = \min_{\ell-D \lt  m \le \ell} S_{\mathrm{sm}}[k,m]$；由于一组随机变量的样本最小值系统性低于其真实期望（正如连续掷 10 次骰子取最小值几乎总接近 1 而非 3.5），Martin 严格推导出随自由度与平滑系数变化的偏差补偿因子 $B_{\min}(D, Q_{\mathrm{eq}})$，以 $\hat{\lambda}_d[k,\ell] = B_{\min}\cdot S_{\min}[k,\ell]$ 还原无偏噪声功率。</p>
+<p>然而，最小统计法对突发上升噪声的响应滞后约等于整个滑动窗长 $D$（约 <code>1 s</code>）。<strong>MCRA</strong> 将局部最小值追踪与软概率递归平滑结合起来，实现了既能在纯噪期快速跟进、又能在语音突发时自动冻结的在线更新闭环，共包含四个紧扣的递推步骤。</p>
+<p>第一步，计算频率与时间双维度平滑后的局部观测功率谱 $S_{\mathrm{sm}}[k,\ell]$（时间平滑系数 $\alpha_s \in [0.7, 0.9]$，频率短窗 $b[-w..w]$ 如三点窗 <code>[0.25, 0.5, 0.25]</code> 抑制单频点起伏）：</p>
 <p id="eq-3-3" class="equation-anchor">$$
-G_{\mathrm{Wiener}}(\xi) = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}, \qquad
-\xi[k,\ell] \triangleq \frac{\lambda_s[k,\ell]}{\lambda_d[k,\ell]}
+S_f[k,\ell] = \sum_{i=-w}^{w} b[i]\,\lvert Y[k-i,\ell] \rvert^2, \qquad
+S_{\mathrm{sm}}[k,\ell] = \alpha_s\, S_{\mathrm{sm}}[k,\ell-1] + (1 - \alpha_s)\, S_f[k,\ell]
 \tag{3-3}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\xi[k,\ell] \ge 0$ 为当前时频单元的<strong>先验信噪比（a priori SNR）</strong>，即真实纯净语音功率与噪声平均功率之比；$G_{\mathrm{Wiener}}(\xi) \in [0, 1)$ 为最优实数幅度缩放因子。</p>
-<p><strong>15 秒锚点口算</strong>：代入两组极简整数比即可摸清维纳增益的行为边界。当语音功率是噪声的 <code>3</code> 倍（$\xi = 3$，对应约 $+4.77\ \mathrm{dB}$）时，$G(3) = 3 / (1 + 3) = \mathbf{3/4 = 0.75}$，系统保留 <code>75%</code> 幅度；当语音与噪声等功率（$\xi = 1$，对应 <code>0 dB</code>）时，$G(1) = 1 / (1 + 1) = \mathbf{1/2 = 0.50}$，幅度减半。检验两个退化极限：纯静音帧 $\xi \to 0$ 时 $G \to 0$ 彻底衰减；极高信噪比 $\xi \to \infty$ 时 $G \to 1$ 近似无损直通。</p>
+<p><strong>符号速译</strong>：$b[i]$ 为归一化频域局部平滑窗权重（半宽 $w$，如 <code>[0.25, 0.5, 0.25]</code>）；$S_f[k,\ell]$ 为频域平滑后的局部观测功率；$\alpha_s \in [0.7, 0.9]$ 为时间一阶递归平滑系数；$S_{\mathrm{sm}}[k,\ell]$ 为时频双维平滑功率谱。</p>
 </blockquote>
-<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
-<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：式 (3-3) 频域维纳增益的最小均方误差极值求解</summary>
-<p>固定单个时频单元并省略下标 $[k,\ell]$，定义均方误差目标函数 $J(G) = \mathbb{E}[\lvert S - G(S + D) \rvert^2]$。利用 $S$ 与 $D$ 零均值且统计独立，交叉项期望消失，展开得到：</p>
-<p>$$
-J(G) = \mathbb{E}\!\left[\lvert (1 - G)S - G D \rvert^2\right]
-= (1 - G)^2 \lambda_s + G^2 \lambda_d
-$$</p>
-<p>对实数增益 $G$ 求一阶导数并令其为零：</p>
-<p>$$
-\frac{\mathrm{d} J}{\mathrm{d} G} = -2(1 - G)\lambda_s + 2 G \lambda_d = 0
-\implies G^* = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}
-$$</p>
-<p>二阶导数 $\mathrm{d}^2 J / \mathrm{d} G^2 = 2(\lambda_s + \lambda_d) > 0$，保证 $G^*$ 是全局唯一极小值。</p>
-</details>
-<p>实际推理中无法直接观测真实语音功率 $\lambda_s[k,\ell]$，如果简单用瞬时后验信噪比 $\gamma[k,\ell] = \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k]$ 替代，令 $\hat{\xi}_{\mathrm{inst}} = \max(\gamma - 1, 0)$，它依然会跟随噪声单帧抖动而诱发音乐噪声。Ephraim 与 Malah 提出的<strong>判决引导（Decision-Directed, DD）</strong>递推方法完美破解了这一难题：用高权重 $\alpha_{\mathrm{dd}}$（通常取 <code>0.92～0.98</code>）沿时间轴平滑上一帧的已增强语音功率，只混入极小比例的当前帧瞬时估计：</p>
+<p>第二步，在长度约 <code>0.8～1.5 s</code> 的滑动历史窗内追踪最小值 $S_{\min}[k,\ell]$，计算当前平滑功率与局部基底的比值 $S_r[k,\ell] = S_{\mathrm{sm}}[k,\ell] / \max(S_{\min}[k,\ell], \varepsilon)$，并与阈值 $\delta$（典型取 <code>2.0～5.0</code>）比较得到瞬时语音存在指示 $I[k,\ell] \in \{0, 1\}$，再经递归平滑得到条件<strong>语音存在概率</strong> $p[k,\ell]$：</p>
 <p id="eq-3-4" class="equation-anchor">$$
-\hat{\xi}[k,\ell] = \max\!\left(
-\alpha_{\mathrm{dd}}\,\frac{\lvert \hat{S}[k,\ell-1] \rvert^2}{\hat{\lambda}_d[k]}
-+ (1 - \alpha_{\mathrm{dd}})\,\max\!\left(\gamma[k,\ell] - 1,\; 0\right),\;
-\xi_{\min}
-\right)
+I[k,\ell] = \mathbb{I}\!\left[\frac{S_{\mathrm{sm}}[k,\ell]}{\max(S_{\min}[k,\ell],\; \varepsilon)} > \delta\right], \qquad
+p[k,\ell] = \alpha_p\, p[k,\ell-1] + (1 - \alpha_p)\, I[k,\ell]
 \tag{3-4}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$\gamma[k,\ell] = \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k]$ 为后验信噪比；$\lvert \hat{S}[k,\ell-1] \rvert^2 = G^2[k,\ell-1]\lvert Y[k,\ell-1] \rvert^2$ 为上一帧增强后的语音功率估计；$\alpha_{\mathrm{dd}} \in [0, 1)$ 为时间递归遗忘因子；$\xi_{\min} > 0$ 为数值下限（<code>G06</code> 取 <code>1e-4</code>）。</p>
+<p><strong>符号速译</strong>：$S_{\min}[k,\ell]$ 为滑动历史窗内观测平滑功率的局部最小值；$\delta$ 为语音存在比值判决门限；$I[k,\ell] \in \{0, 1\}$ 为瞬时二值语音存在指示；$\alpha_p \in (0, 1)$ 为概率时间平滑系数；$p[k,\ell] \in [0, 1]$ 为平滑后的条件语音存在概率。</p>
 </blockquote>
-<p>这一平滑机制带来了极强的音乐噪声抑制能力：孤立单帧噪声尖峰只占 $(1-\alpha_{\mathrm{dd}}) = 8\%$ 权重，无法拉起平滑后的 $\hat{\xi}$，从而在时域上被自然抹平；而持续多帧的真实元音与谐波通过自回归累积迅速建立高先验信噪比，得以平滑放行。运行随仓确定性教学核 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> 的 <code>run_demo()</code>，在同一段输入信噪比 <code>10.50 dB</code> 的含噪多谐波语音（前 <code>640</code> 采样点为纯噪测试区，<code>N_fft=256, hop=64</code>）上实测三种策略，定量差异一目了然：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（增强策略（G06 实测，输入 SNR 10.50 dB） / 关键参数配置）"><table>
+<p>第三步，用语音存在概率 $p[k,\ell]$ 动态调制噪声功率谱的时变平滑系数 $\tilde{\alpha}_d[k,\ell]$，并执行噪声功率谱的一阶递归更新：</p>
+<p id="eq-3-5" class="equation-anchor">$$
+\tilde{\alpha}_d[k,\ell] = \alpha_d + (1 - \alpha_d)\, p[k,\ell], \qquad
+\hat{\lambda}_d[k,\ell] = \tilde{\alpha}_d[k,\ell]\,\hat{\lambda}_d[k,\ell-1] + \left(1 - \tilde{\alpha}_d[k,\ell]\right)\,\lvert Y[k,\ell] \rvert^2
+\tag{3-5}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\alpha_s \in (0, 1)$ 控制观测功率谱平滑惯性；$\alpha_p \in (0, 1)$ 控制语音存在概率平滑惯性（典型 <code>0.2</code>）；$\alpha_d \in (0, 1)$ 为纯噪声时的基础递归平滑系数（典型 <code>0.85～0.95</code>）；$\tilde{\alpha}_d[k,\ell] \in [\alpha_d, 1]$ 为受语音存在概率门控的等效平滑系数。检验两个退化极限：纯噪段 $p \to 0$ 时 $\tilde{\alpha}_d \to \alpha_d$，噪声估计以 $(1-\alpha_d)$ 速率迅速跟踪环境变化；强语音段 $p \to 1$ 时 $\tilde{\alpha}_d \to 1$，噪声更新权重 $(1-\tilde{\alpha}_d) \to 0$，自动锁死旧噪声底而不吞噬人声。</p>
+</blockquote>
+<p><strong>MCRA 四帧单频点手算玩具例</strong>：为省去频域窗干扰，令 $S_f = \lvert Y \rvert^2$，取超参 $\alpha_s = 0.70,\; \alpha_p = 0.20,\; \alpha_d = 0.85,\; \delta = 3.0$，初值 $S_{\mathrm{sm}}[0] = S_{\min}[0] = \hat{\lambda}_d[0] = 1.0,\; p[0] = 0.0$。观测四帧输入功率 $\lvert Y \rvert^2 = [1.0,\; 1.2,\; 12.0,\; 14.0]$（前 2 帧背景噪声轻度爬升，第 3 帧语音突然切入）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（帧号 / 观测功率）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">帧号 $\ell$</th>
+<th scope="col" style="text-align: right;">观测功率 $\lvert Y \rvert^2$</th>
+<th scope="col" style="text-align: right;">平滑功率 $S_{\mathrm{sm}}$</th>
+<th scope="col" style="text-align: right;">比值 $S_r = S_{\mathrm{sm}} / S_{\min}$（指示 $I$）</th>
+<th scope="col" style="text-align: right;">语音概率 $p$</th>
+<th scope="col" style="text-align: right;">门控系数 $\tilde{\alpha}_d$</th>
+<th scope="col" style="text-align: right;">更新后噪声底 $\hat{\lambda}_d$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>1</code></td>
+<td style="text-align: right;"><code>1.0</code></td>
+<td style="text-align: right;"><code>1.000</code></td>
+<td style="text-align: right;"><code>1.000</code>（$I=0$）</td>
+<td style="text-align: right;"><code>0.000</code></td>
+<td style="text-align: right;"><code>0.8500</code></td>
+<td style="text-align: right;"><code>1.0000</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>2</code></td>
+<td style="text-align: right;"><code>1.2</code></td>
+<td style="text-align: right;"><code>1.060</code></td>
+<td style="text-align: right;"><code>1.060</code>（$I=0$）</td>
+<td style="text-align: right;"><code>0.000</code></td>
+<td style="text-align: right;"><code>0.8500</code></td>
+<td style="text-align: right;"><code>1.0300</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>3</code></td>
+<td style="text-align: right;"><code>12.0</code></td>
+<td style="text-align: right;"><code>4.342</code></td>
+<td style="text-align: right;"><code>4.342 &gt; 3.0</code>（$I=1$）</td>
+<td style="text-align: right;"><code>0.800</code></td>
+<td style="text-align: right;"><code>0.9700</code></td>
+<td style="text-align: right;"><code>1.3591</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>4</code></td>
+<td style="text-align: right;"><code>14.0</code></td>
+<td style="text-align: right;"><code>7.239</code></td>
+<td style="text-align: right;"><code>7.239 &gt; 3.0</code>（$I=1$）</td>
+<td style="text-align: right;"><code>0.960</code></td>
+<td style="text-align: right;"><code>0.9940</code></td>
+<td style="text-align: right;"><code>1.4349</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>逐行数字清楚呈现出 MCRA 的精妙分工：第 2 帧噪声轻微抬升时，$p=0$ 使噪声底平稳跟进到 <code>1.0300</code>；第 3 帧人声功率暴涨至 <code>12.0</code> 时，$p$ 立即拉升至 <code>0.800</code>，把 $\tilde{\alpha}_d$ 推高至 <code>0.9700</code>；到第 4 帧 $\tilde{\alpha}_d = 0.9940$，仅有 <code>0.6%</code> 的语音能量能渗入噪声估计，成功守住噪声基底不被语音污染。工程实践中的 <strong>IMCRA（改进型 MCRA）</strong> 还会在第一遍粗略剔除强语音帧后再做第二遍最小值搜索，进一步压低强语流中的底噪高估。</p>
+<pre><code class="language-mermaid">flowchart LR
+    In[&quot;带噪 STFT 功率 |Y(k,l)|^2&quot;] --&gt; Sm[&quot;时频双维平滑 S_sm(k,l)&quot;]
+    Sm --&gt; MinW[&quot;滑动窗局部最小追踪 S_min(k,l)&quot;]
+    Sm --&gt; Ratio[&quot;比值判决 S_r = S_sm / S_min &gt; delta&quot;]
+    MinW --&gt; Ratio
+    Ratio --&gt; Prob[&quot;语音存在概率递推 p(k,l)&quot;]
+    Prob --&gt; Gate[&quot;门控平滑系数 alpha_d_tilde&quot;]
+    Gate --&gt; PSD[&quot;在线噪声功率底 lambda_d(k,l)&quot;]
+    PSD --&gt; DD[&quot;DD 先验信噪比 xi(k,l)&quot;]
+    In --&gt; DD
+    DD --&gt; Gain[&quot;Wiener / MMSE-STSA 谱增益 G(k,l)&quot;]
+    Gain --&gt; Out[&quot;输出复谱 S_hat = G * Y&quot;]
+</code></pre>
+<h3 id="sec-3-1-3">3.1.3 Ephraim-Malah DD 先验信噪比、Wiener 与 MMSE-STSA 增益</h3>
+<p>拿到稳定的在线噪声功率 $\hat{\lambda}_d[k,\ell]$ 后，如何在最小均方误差（MMSE）准则下求最优增益？若直接最小化复频谱均方误差 $\mathbb{E}[\lvert S[k,\ell] - G[k,\ell]Y[k,\ell] \rvert^2]$，由语音与噪声独立假设可推导得到经典频域<strong>维纳增益</strong>：</p>
+<p id="eq-3-6" class="equation-anchor">$$
+G_{\mathrm{Wiener}}(\xi) = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}, \qquad
+\xi[k,\ell] \triangleq \frac{\lambda_s[k,\ell]}{\lambda_d[k,\ell]}
+\tag{3-6}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\lambda_s[k,\ell]$ 与 $\lambda_d[k,\ell]$ 分别为目标语音与噪声的真实功率谱密度；$\xi[k,\ell] \ge 0$ 为先验信噪比；$G_{\mathrm{Wiener}}(\xi) \in [0, 1)$ 为复谱 MMSE 最优实数增益。</p>
+<p><strong>15 秒锚点口算</strong>：当语音功率是噪声的 <code>3</code> 倍（$\xi = 3$，约 <code>+4.77 dB</code>）时，$G(3) = 3 / 4 = \mathbf{0.75}$；当语音与噪声等功率（$\xi = 1$，<code>0 dB</code>）时，$G(1) = 1 / 2 = \mathbf{0.50}$。纯静音极限 $\xi \to 0$ 时 $G \to 0$ 彻底衰减；高信噪比极限 $\xi \to \infty$ 时 $G \to 1$ 无损直通。</p>
+</blockquote>
+<details class="tutorial-disclosure details-proof" data-pdf-mode="open-compact">
+<summary><svg class="details-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h8v10H4z"/><path d="M6.2 6h3.6M6.2 8.5h3.6M6.2 11h2.2"/></svg>推导证明：式 (3-6) 频域维纳增益的最小均方误差极值求解</summary>
+<p>固定单个时频单元并省略下标 $[k,\ell]$，展开均方误差 $J(G) = \mathbb{E}[\lvert S - G(S+D) \rvert^2]$。利用 $S$ 与 $D$ 零均值且统计独立，交叉期望 $\mathbb{E}[SD^*]=0$ 消失：</p>
+<p>$$
+J(G) = \mathbb{E}\!\left[\lvert (1-G)S - GD \rvert^2\right] = (1-G)^2\lambda_s + G^2\lambda_d
+$$</p>
+<p>对实数增益 $G$ 求一阶导数并令其为零，且验证二阶导数 $2(\lambda_s+\lambda_d)>0$ 为严格极小值：</p>
+<p>$$
+\frac{\mathrm{d}J}{\mathrm{d}G} = -2(1-G)\lambda_s + 2G\lambda_d = 0 \implies G^* = \frac{\lambda_s}{\lambda_s + \lambda_d} = \frac{\xi}{1 + \xi}
+$$</p>
+</details>
+<p>进一步，由于人耳听觉对短时<strong>幅度谱</strong>误差比复谱误差更敏感，Ephraim 与 Malah 推导了直接最小化幅度均方误差 $\mathbb{E}[(\lvert S \rvert - \lvert \hat{S} \rvert)^2]$ 的 <strong>MMSE-STSA（短时谱幅度最小均方误差）</strong> 闭式增益，其中 $I_0(\cdot), I_1(\cdot)$ 分别为零阶与一阶修正贝塞尔函数：</p>
+<p id="eq-3-7" class="equation-anchor">$$
+G_{\mathrm{STSA}}(\xi, \gamma) = \frac{\sqrt{\pi}}{2}\,\frac{\sqrt{\nu}}{\gamma}\,\exp\!\left(-\frac{\nu}{2}\right)\left[(1 + \nu) I_0\!\left(\frac{\nu}{2}\right) + \nu I_1\!\left(\frac{\nu}{2}\right)\right], \qquad
+\nu[k,\ell] \triangleq \frac{\xi[k,\ell]}{1 + \xi[k,\ell]}\,\gamma[k,\ell]
+\tag{3-7}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\gamma[k,\ell] \triangleq \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k,\ell]$ 为瞬时后验信噪比；$\nu[k,\ell]$ 为复合信噪比变量。在相同 $\xi$ 下，当 $\gamma$ 偏高时 $G_{\mathrm{STSA}}$ 比 $G_{\mathrm{Wiener}}$ 略柔和，而当 $\xi$ 极高时两者渐近收敛于同一高信噪比曲线。实际工业 DSP 常将<a class="eq-ref" href="#eq-3-7">式 (3-7)</a> 预先离线算成二维查表（LUT）以实现零开销在线评估。</p>
+</blockquote>
+<p>然而无论是 Wiener 还是 MMSE-STSA，真正决定音乐噪声是否消失的“胜负手”并不在增益函数形状本身，而在<strong>先验信噪比 $\xi[k,\ell]$ 的在线估计器</strong>。倘若简单用最大似然瞬时估计 $\hat{\xi}_{\mathrm{inst}} = \max(\gamma - 1, 0)$，噪声单帧起伏会原样穿透进增益曲线，音乐噪声死灰复燃。Ephraim 与 Malah 提出的 <strong>Decision-Directed（DD，判决引导）</strong> 递推估计器用高递归权重 $\alpha_{\mathrm{dd}}$（原论文经典值 <code>0.98</code>，低延迟实时核 <code>G06</code> 取 <code>0.92</code>）锚定上一帧已增强的纯净语音功率，仅给当前帧瞬时估计留极小权重 $(1-\alpha_{\mathrm{dd}})$：</p>
+<p id="eq-3-8" class="equation-anchor">$$
+\hat{\xi}[k,\ell] = \max\!\left(
+\alpha_{\mathrm{dd}}\,\frac{\lvert \hat{S}[k,\ell-1] \rvert^2}{\hat{\lambda}_d[k,\ell-1]}
++ (1 - \alpha_{\mathrm{dd}})\,\max\!\left(\gamma[k,\ell] - 1,\; 0\right),\;
+\xi_{\min}
+\right)
+\tag{3-8}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\alpha_{\mathrm{dd}} \in [0, 1)$ 为判决引导时间递归权重；$\lvert \hat{S}[k,\ell-1] \rvert^2 = G^2[k,\ell-1]\lvert Y[k,\ell-1] \rvert^2$ 为上一帧增强后的语音功率估计；$\gamma[k,\ell] = \lvert Y[k,\ell] \rvert^2 / \hat{\lambda}_d[k,\ell]$ 为当前帧后验信噪比；$\xi_{\min} > 0$ 为数值下限（<code>G06</code> 取 <code>1e-4</code>）。</p>
+</blockquote>
+<p><strong>$\alpha_{\mathrm{dd}} = 0.98$ 手算玩具例——为何抹平音乐噪声却带来 1 帧能量尾拖</strong>：固定同一频点，考察两种极端瞬态并代入维纳增益 $G = \hat{\xi}/(1+\hat{\xi})$：</p>
+<ol>
+<li><strong>场景 A（纯噪区孤立单帧噪声尖峰）</strong>：上一帧已彻底静音（$\lvert \hat{S}[\ell-1] \rvert^2 / \hat{\lambda}_d = 0$），当前帧因随机涨落冒出 6 倍于均值的极端尖峰（$\gamma[\ell] = 6.0$）。若用瞬时估计，$\hat{\xi}_{\mathrm{inst}} = 5.0 \implies G = 5/6 = \mathbf{0.8333}$，刺耳水滴声直接放行；改用 DD（$\alpha_{\mathrm{dd}}=0.98$）后，$\hat{\xi}[\ell] = 0.98 \times 0 + 0.02 \times (6.0 - 1) = \mathbf{0.1000} \implies G = 0.1 / 1.1 = \mathbf{0.0909}$，尖峰幅度被狠压逾 <code>20 dB</code>，音乐噪声烟消云散。</li>
+<li><strong>场景 B（强语音骤停的下一帧）</strong>：上一帧语音能量强劲（$\lvert \hat{S}[\ell-1] \rvert^2 / \hat{\lambda}_d = 10.0$），当前帧 $\ell$ 用户已闭嘴退回纯噪（$\gamma[\ell] = 1.0$）。DD 计算出 $\hat{\xi}[\ell] = 0.98 \times 10.0 + 0.02 \times 0 = \mathbf{9.8000} \implies G[\ell] = 9.8 / 10.8 = \mathbf{0.9074}$！这意味着语音刚结束的<strong>第 1 帧纯噪声几乎被无衰减放行</strong>，形成明显的 <strong>1 帧能量尾拖（Hangover Lag）</strong>；直到第 $\ell+1$ 帧，因上一帧实测输出功率已跌回 $G^2[\ell]\gamma[\ell] = 0.9074^2 \times 1.0 = 0.8234$，先验信噪比才滑落至 $\hat{\xi}[\ell+1] = 0.98 \times 0.8234 = \mathbf{0.8069}$（$G = \mathbf{0.4466}$），完成延迟收束。</li>
+</ol>
+<p>同理，当用户从静音突然发出短促清爆破音（<code>/p/, /t/, /k/</code>）时，$\alpha_{\mathrm{dd}} = 0.98$ 也会造成 1 帧起声发闷；因此工业实时系统常把 $\alpha_{\mathrm{dd}}$ 回调至 <code>0.92～0.95</code> 或采用声学事件自适应平滑因子。运行仓内确定性教学核 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> 的 <code>run_demo()</code>（输入 SNR <code>10.50 dB</code> 的多谐波语音，前 <code>640</code> 采样点为纯噪测试区，<code>N_fft=256, hop=64</code>），三种经典策略的定量剖面验证了上述全部推论：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（增强策略（G06 实测，输入 SNR 10.50 dB） / 关键参数配置）"><table>
 <thead>
 <tr>
 <th scope="col">增强策略（<code>G06</code> 实测，输入 SNR <code>10.50 dB</code>）</th>
@@ -539,445 +654,680 @@ $$</p>
 </tr>
 </tbody>
 </table></div>
-<p>表中的<strong>纯噪区残余谱峰度</strong>（Noise Spectral Kurtosis）是定量捕捉音乐噪声的敏锐探针：平坦白噪声经平滑抑制后能量均匀，峰度较低；而当 <code>86.14%</code> 的纯噪格被强行置零、只留少数孤立随机峰时，分布出现极厚重长尾，峰度暴涨至 <code>150.36</code>。不过判决引导平滑也有一条清晰的失效边界：当用户突然从静音开口发出短促爆破音（如 <code>/p/, /t/, /k/</code>）时，高惯性 $\alpha_{\mathrm{dd}} = 0.92$ 会带来约 1～2 帧的滞后追踪，令句首瞬态音略显发闷。更棘手的是，当干扰降至低信噪比或叠加房间混响与远端扬声器回声时，单帧统计均值 $\hat{\lambda}_d[k]$ 完全失效——而且即便换上强生成式语音增强模型，在 <code>-10 dB</code> 至 <code>0 dB</code> 极低信噪比区间也会撞上音素幻觉悬崖（见<a class="fig-ref" href="#fig-162">图 162</a>），系统必须跨入现代神经增强与回声消除分叉契约阶段。</p>
-<figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures/fig162_ch15_gen_se_hallucination_urgent.png" title="点击查看原尺寸图"><img loading="lazy" alt="图162 低信噪比语音增强的音素幻觉悬崖与多维 URGENT 评测剖面" src="../figures/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>图162 低信噪比语音增强的音素幻觉悬崖与多维 URGENT 评测剖面</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-162">图 162</a> 展示了强语音增强在低信噪比区间的真实代价：当输入信噪比跌破 <code>0 dB</code> 时，试图凭空补全缺失频谱的生成式增强会迅速触发音素幻觉，提醒工程团队在前端降噪时必须把控抑噪深度与失真边界。</em></p>
+<p>纯噪区残余谱峰度（Noise Spectral Kurtosis）的四阶矩变化直截了当：平坦底噪峰度低，而 <code>86.14%</code> 格子归零加少数孤峰的极端长尾把峰度拉爆到 <code>150.36</code>；启用 DD 平滑后，不仅语音段输出信噪比更高，纯噪区峰度同步骤降至 <code>55.16</code>。</p>
 <hr />
-<h2 id="sec-3-2">3.2 现代神经增强与“AEC 后双路分叉”系统契约</h2>
-<p>过去十年间，深度神经网络大幅提升了单通道语音增强的主观听感与信噪比。但当工程团队把最强的语音增强模型直接串联到语音识别（ASR）或全模态语音大模型前端时，却频频遇到“人耳听着更干净，机器识别率反而更差”的怪象。要解开这一悖论，需要跳出单个降噪模块的视野，从整机系统契约的高度重新设计声学前端。</p>
-<h3 id="sec-3-2-1">3.2.1 六步问题驱动：从单路降噪失真到 AEC 后双路分叉契约</h3>
-<p>工业语音交互架构演化至现代<strong>AEC 后双路分叉</strong>范式，背后有六步环环相扣的工程因果链：</p>
-<p>第一步是<strong>现场异常现象</strong>：在早期级联语音助手中，团队把高 PESQ / DNSMOS 得分的单通道神经降噪模型（SE）无脑插在麦克风与 ASR 之间，却发现在中高信噪比或轻噪场景下，经过降噪的音频反而让 ASR 词错率上升，且全模态模型对敲门声、笑声、警笛声的召回率断崖式下跌。</p>
-<p>第二步是<strong>处理失真引发的分布失配（SE-ASR Mismatch）</strong>。已有实证研究（<code>arXiv:2201.06685</code>、<code>arXiv:2404.14860</code>）借助正交投影分解定量剖析了语音增强误差对 ASR 的影响：神经降噪在压制非稳态噪声时，会在频谱上留下细微的<strong>过抑制空洞</strong>（抹掉高频清擦音 <code>/s/, /sh/, /f/</code>）与<strong>伪造谐波伪影</strong>。现代端到端 ASR 与全模态编码器本就在千万小时含噪真声上练就了抗噪鲁棒性，却从未见过某款特定降噪模型特有的非线性伪影；结果降噪去掉的那点背景噪音对编码器本就无关痛痒，引入的分布外伪影却直接破坏了音素判别边界。将一定比例的原始观测回混（Observation Adding）后，WER 往往呈现典型的先降后升 U 型曲线（见<a class="fig-ref" href="#fig-69">图 69</a>）。</p>
+<h2 id="sec-3-2">3.2 SE-ASR 伪影悖论、OPD 正交投影分解与“AEC 后双路分叉”系统契约</h2>
+<p>过去十年，深度神经网络把语音增强的客观音质分（PESQ、SI-SDR、DNSMOS，指标详尽定义见第 49 章）一路推高。然而一线工程团队在把顶级单通道神经降噪器串联进自动语音识别（ASR）或全模态大模型前端时，却一再遭遇令人错愕的倒挂现象：<strong>听觉评分与信噪比明明涨了 <code>3 dB</code> 以上，后端识别词错率（WER，即插入、删除与替换错误总数占参考词数的比例，详见第 49 章）反而在中高信噪比或真实噪声下飙升 <code>15%～30%</code>！</strong> 本节用严密的线性代数分解拆穿这一悖论，并由此推导出全模态语音系统的核心前端契约。</p>
+<h3 id="sec-3-2-1">3.2.1 为什么“PESQ/SI-SDR 涨 3 dB，后端 ASR 词错率反升”</h3>
+<p>导致这一反直觉退化的罪魁祸首，被称为<strong>增强-识别失配（SE–ASR Mismatch）</strong>，背后叠加着三条彼此共振的物理与统计失真机制：</p>
+<ol>
+<li><strong>非线性处理失真（Processing Artifacts）引发的分布外冲击</strong>：现代端到端 ASR 与全模态编码器早已在数万小时带噪真实录音与数据增强上练就了极强的抗噪能力，它们见过咖啡馆人声、马路车流和风扇白噪，却从未见过某款特定神经网络降噪器特有的非线性频谱空洞、时变相位撕裂与虚假谐波残影。降噪器滤掉的那部分背景噪声对编码器本就威胁不大，顺手制造出的分布外伪影却直接破坏了特征空间里的音素判别超平面。</li>
+<li><strong>高频清擦音与弱辅音抹平</strong>：汉语与英语中的清擦音（<code>/s/, /sh/, /f/, /x/</code>）和弱塞音能量集中在 <code>4～8 kHz</code>，其短时谱形态酷似宽带白噪声。激进的幅度掩码在压制宽带噪声时极易误伤高频擦音，把“四（si）”抹成“衣（yi）”、把英语词尾复数 <code>-s</code> 与过去式 <code>-ed</code> 直接削光，造成高频替换与删除错误暴涨。运行仓内微玩具 <code>.venv/bin/python scripts/omni_lab.py toy 11</code>（<code>--break over_se</code>），即可在 10 秒内亲耳听出过降噪空洞感，以及仅 <code>2 ms</code> 梳状延迟造成的 <code>250 Hz</code> 深达 <code>23.90 dB</code> 陷波桶音（<code>toy11 --verify</code> 实测 <code>|H(250)|=0.12, |H(500)|=1.88</code>）。</li>
+<li><strong>低信噪比音素删失与全模态警报失聪</strong>：当局部信噪比跌破 <code>0 dB</code> 时，判别式增强趋向于将可疑弱音节整体静音（造成词删除错误飙升），而生成式增强则会凭语言先验强行“脑补”出听感流畅但内容张冠李戴的虚假音素；更致命的是，面向具身与全模态语音助手时，单路强人声降噪会把烟雾警报、玻璃碎裂、婴儿啼哭与背景音乐统统当成“噪声”一刀切灭，令全模态大脑彻底丧失环境感知能力。</li>
+</ol>
 <figure id="fig-69" class="book-figure"><a class="figure-original" href="../figures/fig69_ch14_se_asr_opd_oa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图69 SE-ASR 失配悖论：正交投影分解与观测回混单调增 SAR 下的 U 型 WER 曲线" src="../figures/fig69_ch14_se_asr_opd_oa.png" /></a><figcaption>图69 SE-ASR 失配悖论：正交投影分解与观测回混单调增 SAR 下的 U 型 WER 曲线</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-69">图 69</a> 定量揭示了单路强降噪在 ASR 前端失效的机理：纯增强输出虽然噪声更低，但处理失真与伪影拖累识别率；按比例回混原始观测（观测回混）可显著抬升信号伪影比（SAR），令词错率在适度混湿点触底，这也是下文 AEC 后双路分叉与干湿比旋钮的直接定量依据。</em></p>
-<p>第三步是<strong>全模态环境警报失聪</strong>。传统电话降噪的唯一目标是“只留近讲人声、杀光一切环境声”。但在具身智能、车载座舱与全模态语音助手中，用户会问“刚才窗外那声响是什么”或依赖系统识别婴儿啼哭、火灾警报与背景音乐。单路强降噪把非人声频段视作垃圾一刀切掉，等同于在进入全模态大脑之前先蒙住了耳朵的一半。</p>
-<p>第四步是<strong>全双工声学回声耦合与时钟漂移击穿</strong>。当助手正在通过扬声器播报语音时，声音经房间墙壁反射后再次被同设备麦克风拾取，形成强能量回声。如果前端不做声学回声消除（AEC），哪怕回声仅延迟 <code>45 ms</code> 且经功放产生非线性削波，后端也会把助手自己的声音当成用户打断，立刻闭嘴或自己接自己的话茬；更隐蔽的是，消费级 USB 麦克风与蓝牙音箱常存在数十 <code>ppm</code> 的采播时钟漂移（SRO），会令纯线性自适应滤波器迅速失锁，残留大量刺耳金属回声。</p>
-<p>第五步是<strong>系统级破局——AEC 后双路分叉（Post-AEC Bifurcation）契约</strong>。唯一必须全局统一且不可妥协的前置净化，是<strong>声学回声消除（线性自适应滤波 + 神经残余回声抑制）</strong>，因为设备自己发出的播放声永远属于干扰而非外部世界信息。紧接在 AEC 出口之后，音频流必须立刻分叉为两条职责严格隔离的通道：</p>
-<ul>
-<li><strong>A 路（全模态主感知路，直通或可控轻度混湿）</strong>：直接承接 AEC 后的近端干净观测，或仅以保守混湿比 $\eta_{\mathrm{wet}} \in [0, 0.3]$ 轻微混合增强信号，保留真实环境声事件、副语言气口、清辅音细节与房间声景线索，专供全模态编码器（AuT / Whisper 等）与声学事件识别模块消费；</li>
-<li><strong>B 路（强净化门控与听觉路）</strong>：经过深度神经语音增强（如 DeepFilterNet3 或 GTCRN）与窄带抗噪优化，彻底剥离稳态与突发背景噪声，专供低信噪比远场唤醒词检测（KWS）、声学 VAD、弱网通信人耳监听及轻量端侧指令识别使用。</li>
-</ul>
-<p>用一行线性混湿方程即可刻画 A 路如何以单一旋钮把控抑噪深度与失真上界（与 DeepFilterNet3 衰减上限 <code>atten_lim_db</code> 异曲同工）：</p>
-<p id="eq-3-5" class="equation-anchor">$$
+<p><em><a class="fig-ref" href="#fig-69">图 69</a> 定量展示了 SE-ASR 失配悖论的核心规律：纯增强信号（最左端 $\omega_{\mathrm{oa}}=0$）虽然噪声极低，但处理伪影拉低了信号伪影比（SAR）并拖高后端词错率（WER，详见第 49 章）；按比例线性回混原始带噪观测后，SAR 单调上升，词错率呈现典型的先降后升 U 型曲线，在适度混湿区间触底最优。</em></p>
+<h3 id="sec-3-2-2">3.2.2 正交投影失真分解（OPD）与观测加权融合（OA）数学证明</h3>
+<p>为了把“去噪收益”与“伪影伤害”从数学上彻底解耦，Iwamoto 等人（<code>arXiv:2201.06685</code>）与 Sato 等人（<code>arXiv:2404.14860</code>）将经典信号分离评估中的<strong>正交投影失真分解（Orthogonal Projection Decomposition, OPD）</strong>引入语音增强诊断。设纯净语音向量 $\mathbf{s} \in \mathbb{R}^L$ 与原始加性噪声向量 $\mathbf{d} \in \mathbb{R}^L$ 构成二维信号-噪声子空间，将任意增强器输出 $\hat{\mathbf{s}}$ 正交投影到该子空间及其正交补空间上，即可唯一分解为三项彼此正交（近似正交）的物理分量：</p>
+<p id="eq-3-9" class="equation-anchor">$$
+\hat{\mathbf{s}} = \mathbf{s}_{\mathrm{target}} + \mathbf{e}_{\mathrm{noise}} + \mathbf{e}_{\mathrm{artif}}
+\tag{3-9}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\hat{\mathbf{s}} \in \mathbb{R}^L$ 为单通道增强器输出时域向量；$\mathbf{s}_{\mathrm{target}} = \frac{\langle \hat{\mathbf{s}}, \mathbf{s} \rangle}{\|\mathbf{s}\|_2^2}\mathbf{s}$ 为保真目标语音缩放投影；$\mathbf{e}_{\mathrm{noise}} = P_{\mathrm{span}(\mathbf{s}, \mathbf{d})}(\hat{\mathbf{s}}) - \mathbf{s}_{\mathrm{target}}$ 为落在原信号-噪声子空间内的残余噪声分量；$\mathbf{e}_{\mathrm{artif}} = \hat{\mathbf{s}} - P_{\mathrm{span}(\mathbf{s}, \mathbf{d})}(\hat{\mathbf{s}})$ 为落在正交补空间上、完全由增强器非线性运算新造出的处理伪影。</p>
+</blockquote>
+<p>由此分别定义增强输出的<strong>信噪比（$\mathrm{SNR}$）</strong>与<strong>信号伪影比（$\mathrm{SAR}$）</strong>：</p>
+<p id="eq-3-10" class="equation-anchor">$$
+\mathrm{SNR}(\hat{\mathbf{s}}) = 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{noise}}\|_2^2}, \qquad
+\mathrm{SAR}(\hat{\mathbf{s}}) = 10\log_{10}\frac{\|\mathbf{s}_{\mathrm{target}}\|_2^2}{\|\mathbf{e}_{\mathrm{artif}}\|_2^2}
+\tag{3-10}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\mathrm{SNR}(\hat{\mathbf{s}})$ 仅度量原噪声的残余程度，$\mathrm{SAR}(\hat{\mathbf{s}})$ 专门度量非线性处理伪影的严重程度，两者合在一起则构成综合信失真比 $\mathrm{SDR} = 10\log_{10}(\|\mathbf{s}_{\mathrm{target}}\|_2^2 / \|\mathbf{e}_{\mathrm{noise}} + \mathbf{e}_{\mathrm{artif}}\|_2^2)$。</p>
+</blockquote>
+<p>Iwamoto 等人的受控分解实验揭示了一项颠覆认知的定量规律：<strong>后端 ASR 词错率与残余噪声分量 $\mathbf{e}_{\mathrm{noise}}$ 的相关性远弱于其与处理伪影 $\mathbf{e}_{\mathrm{artif}}$ 的强正相关性</strong>——哪怕把 $\mathbf{e}_{\mathrm{noise}}$ 再降 <code>10 dB</code>，只要 $\mathbf{e}_{\mathrm{artif}}$ 略微抬头，识别率就立刻掉头向下。</p>
+<p>基于<a class="eq-ref" href="#eq-3-9">式 (3-9)</a>，现在只需两行代数即可严格证明<strong>观测加权融合（Observation Adding, OA）</strong>——即把原始带噪观测 $\mathbf{y} = \mathbf{s} + \mathbf{d}$ 按权重 $\omega_{\mathrm{oa}} \in (0, 1)$ 线性加回增强输出——为何能在不重训任何模型的情况下立竿见影地挽救后端 ASR！规范化缩放使 $\mathbf{s}_{\mathrm{target}} = \mathbf{s}$ 且设残余噪声 $\mathbf{e}_{\mathrm{noise}} = c_n \mathbf{d}$（$0 \le c_n \ll 1$），写出 OA 融合输出 $\hat{\mathbf{s}}_{\mathrm{oa}}(\omega_{\mathrm{oa}})$ 的精确 OPD 分解：</p>
+<p id="eq-3-11" class="equation-anchor">$$
+\hat{\mathbf{s}}_{\mathrm{oa}}(\omega_{\mathrm{oa}})
+= (1 - \omega_{\mathrm{oa}})\,\hat{\mathbf{s}} + \omega_{\mathrm{oa}}\,\mathbf{y}
+= \underbrace{\mathbf{s}}_{\mathrm{target}}
++ \underbrace{\left[(1 - \omega_{\mathrm{oa}}) c_n + \omega_{\mathrm{oa}}\right]\mathbf{d}}_{\mathrm{in\text{-}dist\ noise}}
++ \underbrace{(1 - \omega_{\mathrm{oa}})\,\mathbf{e}_{\mathrm{artif}}}_{\mathrm{attenuated\ artifacts}}
+\tag{3-11}
+$$</p>
+<blockquote>
+<p><strong>符号速译与核心定理</strong>：$\omega_{\mathrm{oa}} \in [0, 1]$ 为原始带噪观测 $\mathbf{y}$ 的回混权重；$c_n$ 为增强器残余噪声系数。由于原始观测 $\mathbf{y}$ 本身<strong>零处理伪影</strong>（$\mathbf{e}_{\mathrm{artif}}(\mathbf{y}) \equiv \mathbf{0}$），OA 融合令第一项目标语音能量保持不变，第三项分布外处理伪影的能量按二次方因子 $(1 - \omega_{\mathrm{oa}})^2$ 严格压低，直接给出 $\mathrm{SAR}$ 的精确单调增益：$\Delta\mathrm{SAR}(\omega_{\mathrm{oa}}) = -20\log_{10}(1 - \omega_{\mathrm{oa}}) > 0$；代价仅是第二项按线性比例放回少量后端编码器早已在训练期见惯的分布内原始噪声 $\mathbf{d}$。</p>
+</blockquote>
+<p><strong>OA 数值证明算例</strong>：设纯净语音能量 $\|\mathbf{s}\|_2^2 = 1.0$，原始噪声能量 $\|\mathbf{d}\|_2^2 = 0.25$（输入 SNR <code>+6.02 dB</code>），强神经增强器将残余噪声压至 $c_n = 0.2$（残噪能量 <code>0.01</code>，输出 SNR 飙至 <code>20.00 dB</code>），却引入正交伪影能量 $\|\mathbf{e}_{\mathrm{artif}}\|_2^2 = 0.16$（<code>SAR = 7.96 dB</code>）。按<a class="eq-ref" href="#eq-3-11">式 (3-11)</a> 扫描回混权重 $\omega_{\mathrm{oa}}$：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（观测回混权重 / 残余噪声能量）"><table>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">观测回混权重 $\omega_{\mathrm{oa}}$</th>
+<th scope="col" style="text-align: right;">残余噪声能量 $P_{e_n}$</th>
+<th scope="col" style="text-align: right;">处理伪影能量 $P_{e_a}$</th>
+<th scope="col" style="text-align: right;">输出 SNR</th>
+<th scope="col" style="text-align: right;">信号伪影比 SAR</th>
+<th scope="col" style="text-align: right;">综合 SDR</th>
+<th scope="col">后端识别影响判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;"><code>0.0</code>（纯增强直连）</td>
+<td style="text-align: right;"><code>0.0100</code></td>
+<td style="text-align: right;"><code>0.1600</code></td>
+<td style="text-align: right;"><code>20.00 dB</code></td>
+<td style="text-align: right;"><code>7.96 dB</code></td>
+<td style="text-align: right;"><code>7.70 dB</code></td>
+<td>伪影最重，高频擦音易受损，WER 偏高</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.2</code>（轻度 OA）</td>
+<td style="text-align: right;"><code>0.0324</code></td>
+<td style="text-align: right;"><code>0.1024</code></td>
+<td style="text-align: right;"><code>14.89 dB</code></td>
+<td style="text-align: right;"><code>9.90 dB</code></td>
+<td style="text-align: right;"><code>8.70 dB</code></td>
+<td>伪影压降 <code>36%</code>，综合 SDR 涨 <code>+1.00 dB</code></td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong><code>0.3</code>（甜蜜点）</strong></td>
+<td style="text-align: right;"><code>0.0484</code></td>
+<td style="text-align: right;"><code>0.0784</code></td>
+<td style="text-align: right;"><code>13.15 dB</code></td>
+<td style="text-align: right;"><strong><code>11.06 dB</code></strong></td>
+<td style="text-align: right;"><strong><code>8.97 dB</code></strong></td>
+<td>SAR 净涨 <strong><code>+3.10 dB</code></strong>，保留自然辅音，WER 触底</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>0.5</code>（半干半湿）</td>
+<td style="text-align: right;"><code>0.0900</code></td>
+<td style="text-align: right;"><code>0.0400</code></td>
+<td style="text-align: right;"><code>10.46 dB</code></td>
+<td style="text-align: right;"><code>13.98 dB</code></td>
+<td style="text-align: right;"><code>8.86 dB</code></td>
+<td>极低伪影，适合高信噪比与抗失真场景</td>
+</tr>
+<tr>
+<td style="text-align: right;"><code>1.0</code>（完全直通）</td>
+<td style="text-align: right;"><code>0.2500</code></td>
+<td style="text-align: right;"><code>0.0000</code></td>
+<td style="text-align: right;"><code>6.02 dB</code></td>
+<td style="text-align: right;">$+\infty$</td>
+<td style="text-align: right;"><code>6.02 dB</code></td>
+<td>零伪影，但极低信噪比下背景噪声开始淹没语音</td>
+</tr>
+</tbody>
+</table></div>
+<p>这组五步手算把<a class="fig-ref" href="#fig-69">图 69</a> 的 U 型曲线背后的数学机制扒得一干二净：在 $\omega_{\mathrm{oa}} = 0.3$ 处，伪影能量砍半以上、<code>SAR</code> 抬升 <code>+3.10 dB</code>，连客观综合 <code>SDR</code> 都反超纯增强 <code>+1.27 dB</code>！当然，OA 也有明确失效边界——当输入信噪比跌破 <code>-5 dB</code> 时，原观测 $\mathbf{y}$ 中噪声能量远压过人声，此时回混比例 $\omega_{\mathrm{oa}}$ 必须下调至 <code>0.05～0.15</code> 甚至动态随信噪比自适应衰减。</p>
+<h3 id="sec-3-2-3">3.2.3 “AEC 后双路分叉”系统契约与三种 SE-ASR 缓解路径边界</h3>
+<p>理解了 OPD 与 OA 之后，整机音频前端的架构设计豁然开朗。在全双工与全模态语音系统中，<strong>唯一必须全局统一、不可省略的前置净化是声学回声消除（AEC）</strong>——设备自身扬声器播报的声音永远属于自激干扰，不携带外部环境信息。但在 AEC 出口之后，不宜把所有下游消费者塞进同一条强降噪管道，必须立刻实施<strong>AEC 后双路分叉（Post-AEC Bifurcation）系统契约</strong>：</p>
+<p id="eq-3-12" class="equation-anchor">$$
 Y_{\mathrm{A}}[k,\ell] = \left(1 - \eta_{\mathrm{wet}}\right)\, Y_{\mathrm{aec}}[k,\ell] + \eta_{\mathrm{wet}}\, \hat{S}_{\mathrm{se}}[k,\ell], \qquad
 Y_{\mathrm{B}}[k,\ell] = \hat{S}_{\mathrm{se}}[k,\ell]
-\tag{3-5}
+\tag{3-12}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$Y_{\mathrm{aec}}[k,\ell]$ 为完成线性与神经 AEC 消除远端回声后的残余近端观测谱；$\hat{S}_{\mathrm{se}}[k,\ell]$ 为经强神经语音增强器输出的纯净人声估计谱；$\eta_{\mathrm{wet}} \in [0, 1]$ 为 A 路干湿混合权重——全模态声景理解常设为 <code>0.0</code>（完全直通无损），极强噪声下的纯语音转写可按实测微调至 <code>0.2～0.3</code> 防过度失真。</p>
+<p><strong>符号速译</strong>：$Y_{\mathrm{aec}}[k,\ell]$ 为经线性与神经 AEC 剥离远端扬声器回声后的近端复数频谱；$\hat{S}_{\mathrm{se}}[k,\ell]$ 为经流式神经增强器输出的强净化人声谱；$\eta_{\mathrm{wet}} = 1 - \omega_{\mathrm{oa}} \in [0, 1]$ 为 A 路湿声混入比。<strong>A 路（全模态感知与主编码器路）</strong> 在通用全模态场景下常设 $\eta_{\mathrm{wet}} = 0$（原声直通，保留警笛、哭笑与完整清辅音），仅在极强稳态工业噪声下调至 <code>0.2～0.3</code>；<strong>B 路（强净化门控与听觉路）</strong> 取 $\eta_{\mathrm{wet}} = 1.0$ 彻底压平背景底噪，专门驱动<a href="04_front-end-kws-vad-eou.html">第 4 章</a>的远场端侧唤醒（KWS）与声学语音活动检测（VAD）（详见第 4 章），并可供实时通话人耳监听。</p>
 </blockquote>
-<p>第六步是<strong>架构职责划界</strong>。本节聚焦单通道/带参考通道的前端门控增强与双路分叉契约；面向多人同时交谈场景的<strong>单通道多说话人分离与目标说话人提取主干</strong>（例如 <code>MossFormer2</code> <code>arXiv:2312.11825</code> 与 <code>TF-GridNet</code> <code>arXiv:2211.12433</code>），其完整网络结构与置换不变训练唯一归口<a href="14_speaker-verification-diarization-mtasr.html">卷一第 9 章</a>，本节不展开重复推导。回看开篇<a class="fig-ref" href="#fig-svg_v3_v1_02_front_gate_aec_bifurcation">图 3-SVG-1</a> 即可核对 A/B 双路分叉在整条前端门控链中的精确接口位置。</p>
-<h3 id="sec-3-2-2">3.2.2 DeepFilterNet 原作三部曲：ERB 粗包络与低频复数深度滤波</h3>
-<p>在单通道实时全频带（<code>48 kHz</code>）语音增强领域，<strong>DeepFilterNet</strong> 原作三部曲（<code>DF1 arXiv:2110.05588</code>、<code>DF2 arXiv:2205.05474</code>、<code>DF3 arXiv:2305.08227</code>）是最具工程代表性的基准骨架。它直击全频带增强的两大痛点：第一，<code>48 kHz</code> 在 <code>20 ms</code> 窗长下拥有 <code>481</code> 个复数频点，逐频点预测复数掩码在 CPU 上算力过高；第二，低频谐波（<code>&lt; 5 kHz</code>）包含人声绝大部分能量与基频周期性，单靠实数增益无法消除谐波峰谷之间的残留噪声，而 <code>5 kHz</code> 以上主要是非周期擦音噪声谱，只需要粗粒度幅度包络即可恢复。</p>
-<p>DeepFilterNet 因此将增强拆为<strong>两阶段混合建模</strong>（见下方论文原图 <code>PF-57</code>）：Stage 1 在等效矩形带宽（ERB，共 <code>32</code> 频带）上预测粗粒度实数增益 $G_{\mathrm{erb}}[\ell, b]$，完成全频段噪声包络压制，输出粗增强谱 $Y_G[\ell, k]$；Stage 2 仅针对周期性主导的低频子带（<code>0～4.8 kHz</code>，约前 <code>96</code> 个 FFT 频点）预测阶数为 $N$（通常 <code>N = 5</code>）的<strong>复数多帧深度滤波系数（Deep Filtering）</strong> $w^{\mathrm{DF}}_{i}[\ell, k]$，在当前帧前后微小时间窗口内做复数线性加权组合，从而同步修复基频相位与清除谐波间噪声：</p>
-<p id="eq-3-6" class="equation-anchor">$$
-Y_{\mathrm{DF}}[\ell, k] = \sum_{i = 0}^{N - 1} w^{\mathrm{DF}}_{i}[\ell, k] \cdot Y_{G}[\ell - i + l_{\mathrm{df}},\; k], \qquad
+<p>工程界针对 SE-ASR 失配还有另外两条路径，下表给出三种方案的定量收益、算力代价与适用边界对照：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（SE-ASR 失配缓解路径 / 核心做法）"><table>
+<thead>
+<tr>
+<th scope="col">SE-ASR 失配缓解路径</th>
+<th scope="col">核心做法</th>
+<th scope="col">典型收益与优势</th>
+<th scope="col">工程代价与失效边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>观测加权融合（OA / A 路混湿）</strong></td>
+<td>推理期免训练线性回混 $\omega_{\mathrm{oa}} \in [0.2, 0.4]$ 或限制 <code>atten_lim_db</code></td>
+<td>零训练开销、即插即用，中高信噪比几乎消除 WER 倒挂，保留全模态环境线索</td>
+<td>极低信噪比（<code>&lt; -5 dB</code>）或非稳态强人声干扰下单纯回混会带回过多干扰</td>
+</tr>
+<tr>
+<td><strong>前端输出带噪微调（SE-Matched ASR Finetuning）</strong></td>
+<td>固定前端 SE，用其真实增强输出与原始带噪音频按比例混合微调后端 ASR</td>
+<td>编码器彻底适应特定 SE 的伪影分布，中低信噪比下 WER 可较纯带噪显著下降</td>
+<td>强绑定单一 SE 版本——前端一旦升级换代，后端 ASR 与全模态模型须全量重微调</td>
+</tr>
+<tr>
+<td><strong>前端-ASR 端到端联合训练（Joint SE+ASR）</strong></td>
+<td>令 ASR 损失（如梯度回传）与增强损失联合微调前端与后端（如 ESPnet-SE++ <code>arXiv:2207.09514</code>）</td>
+<td>在 <code>&lt; 0 dB</code> 强噪声与远场会议场景下达到最优识别精度上限</td>
+<td>联合优化后的前端听感往往变差（出现对人耳刺耳但对 ASR 友好的频谱畸变），丧失给人类监听和 B 路复用的能力</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-mermaid">flowchart LR
+    AEC[&quot;AEC 出口近端复谱 Y_aec&quot;] --&gt; Fork{&quot;A/B 双路分叉节点&quot;}
+    Fork --&gt;|&quot;直通权重 1 - eta_wet&quot;| MixA[&quot;A 路线性混湿节点&quot;]
+    Fork --&gt; SE[&quot;因果神经语音增强 SE&quot;]
+    SE --&gt;|&quot;湿声权重 eta_wet&quot;| MixA
+    MixA --&gt; Enc[&quot;A 路输出 Y_A -&gt; 全模态主编码器与声景感知&quot;]
+    SE --&gt; OutB[&quot;B 路输出 Y_B -&gt; KWS / VAD 门控与人耳监听&quot;]
+</code></pre>
+<hr />
+<h2 id="sec-3-3">3.3 因果流式神经语音增强（SE）全谱系深度解剖</h2>
+<p>脱离了纸面稳态噪声假设，现实中的因果流式神经增强沿着三条清晰的技术主线演化：<strong>① 混合信号处理派</strong>（把传统 DSP 频带/梳状/复数滤波保留在结构里，神经网络只预测极低维控制参数）；<strong>② 轻量化时频双路径派</strong>（在复数 STFT 网格上同时沿频率轴与时间轴做高效卷积/循环/压缩变换）；<strong>③ 生成式与多退化通用修复前沿</strong>（突破纯降噪局限，统一修复混响、削波、带宽受限与丢包）。下文逐一拆解其架构原图、逐行张量维度流、训练损失与实时步进延迟，并挂接 13 段同组共享增益的实盘真实音频供逐项听辨。</p>
+<h3 id="sec-3-3-1">3.3.1 混合信号处理派：RNNoise → PercepNet → DeepFilterNet 三部曲</h3>
+<p><strong>第一代 · RNNoise（Valin, <code>arXiv:1709.08243</code>）</strong>：针对嵌入式 CPU 极度受限的场景，RNNoise 拒绝在数百个 FFT 频点上逐点预测掩码，而是把 <code>48 kHz</code>、帧长 <code>20 ms</code>（帧移 <code>10 ms</code>）的频谱按人耳听觉尺度合并为 <strong><code>22</code> 维 Bark 临界频带</strong>，仅提取 42 维手工声学特征（22 维带能量 + 一/二阶差分、基频周期与谐波相关性等），送入仅含 <strong>3 层门控循环单元（GRU，即通过更新门与重置门动态记忆历史帧状态的轻量循环网络，详见第 5 章）</strong> 的超小网络（约 <code>85 K</code> 参数，<code>~40 MFLOPS</code>），输出 22 维频带实数增益与辅助人声概率，再插值回 STFT 频点并辅以基频梳状滤波器削减谐波间噪声。它的致命弱点在于 Bark 频带过粗，无法在单个频带内精细剥离窄带周期干扰。</p>
+<p><strong>第二代 · PercepNet（Valin et al., <code>arXiv:2008.04259</code>）</strong>：将频带细化为 <code>34</code> 维等响度/等效矩形带宽（ERB）尺度，显式输出 34 维包络增益与 34 维<strong>基频梳状滤波强度</strong> $r_b \in [0, 1]$，按感知响度对谐波峰与谷做精细重塑，在仅占单核 CPU <code>&lt; 5%</code> 算力的前提下大幅改善了 RNNoise 的沙哑音色，但在强非稳态噪声下受限于纯实数包络加标量梳状模型，仍难以修复严重畸变的低频相位。</p>
+<p><strong>第三代 · DeepFilterNet 1/2/3（Schröter et al., <code>arXiv:2110.05588</code>, <code>2205.05474</code>, <code>2305.08227</code>）</strong>：完成了混合信号处理派的终极形态飞跃。作者敏锐观察到全频带（<code>48 kHz</code>，<code>960</code> 点窗 / <code>481</code> 频点）人声的物理分工：<code>5 kHz</code> 以上主要是非周期清擦音，只需要粗粒度幅度包络就能自然还原；而 <code>0～4.8 kHz</code>（前 <code>96</code> 个 FFT 频点）承载了人声基频与绝大多数谐波能量，也是背景噪声最易毁掉听感与相位的核心区。</p>
+<p>DeepFilterNet 因此采用<strong>两阶段解耦混合架构</strong>（见下方论文原图 <code>PF-57</code>）：
+- <strong>Stage 1（全频带 ERB 粗包络）</strong>：提取 <code>32</code> 维 ERB 能量特征，经共享二维因果卷积（Conv2D，即在时频二维网格上局部滑窗提特征的算子，详见第 5 章）与分组 GRU 编码器，由 ERB 解码器输出 <code>32</code> 维实数增益 $G_{\mathrm{erb}}[\ell, b]$，插值乘回全频带谱得到粗增强复谱 $Y_G[\ell, k]$；
+- <strong>Stage 2（低频多帧复数深度滤波 DF）</strong>：仅对前 $k_{\mathrm{df}} = 96$ 个低频点（<code>&lt; 4.8 kHz</code>）提取归一化复数实/虚部特征，由 DF 解码器为每个低频格预测阶数 $N_{\mathrm{df}} = 5$ 的复数有限脉冲响应（FIR）滤波器抽头权重 $w^{\mathrm{DF}}_i[\ell, k] \in \mathbb{C}$，跨 5 个相邻时间帧做线性复数加权组合，从而同时净化谐波峰谷噪声并精确修复相位：</p>
+<p id="eq-3-13" class="equation-anchor">$$
+Y_{\mathrm{DF}}[\ell, k] = \sum_{i = 0}^{N_{\mathrm{df}} - 1} w^{\mathrm{DF}}_{i}[\ell, k] \cdot Y_{G}[\ell - i + l_{\mathrm{df}},\; k], \qquad
 0 \le k \lt  k_{\mathrm{df}}
-\tag{3-6}
+\tag{3-13}
 $$</p>
 <blockquote>
-<p><strong>符号速译</strong>：本式与<a class="eq-ref" href="#eq-3-5">式 (3-5)</a> 统一遵循全书 <code>N1</code> 记号，以 $\ell$ 表示时间帧索引、$k$ 表示频率索引，写成 $[\ell, k]$（原论文图 <code>PF-57</code> 中以 $(k, f)$ 对应 $[\ell, k]$）；$Y_G$ 为 Stage 1 经 ERB 实数增益粗增强后的复数频谱；$w^{\mathrm{DF}}_i \in \mathbb{C}$ 为 DF 解码器为每个低频格输出的 $N$ 阶复数滤波器抽头权重；$l_{\mathrm{df}} \in \{0, 1, 2\}$ 为深度滤波允许的局部前瞻帧数（控制延迟与相位精修效果）；$k_{\mathrm{df}}$ 为低频截止频点（<code>48 kHz</code> 下常取 <code>96</code>，对应 <code>4.8 kHz</code>），高于 $k_{\mathrm{df}}$ 的高频段直接沿用 $Y_G$ 拼接输出再做 <code>ISTFT</code>。</p>
+<p><strong>符号速译与退化自检</strong>：$Y_G[\ell, k]$ 为 Stage 1 经 ERB 实数增益粗抑噪后的复谱；$w^{\mathrm{DF}}_i \in \mathbb{C}$ 为 DF 解码器输出的 $N_{\mathrm{df}}=5$ 阶复数滤波系数；$l_{\mathrm{df}} \in \{0, 1, 2\}$ 为局部前瞻帧数（控制总算法延迟在 <code>20～40 ms</code>）；高于 $k_{\mathrm{df}}$ 的高频段直接沿用 $Y_G[\ell, k]$ 拼接送入 ISTFT。检验退化极限：当 $N_{\mathrm{df}} = 1,\; l_{\mathrm{df}} = 0$ 且强制虚部为零时，<a class="eq-ref" href="#eq-3-13">式 (3-13)</a> 精确退化为普通实数频谱掩码，立即丧失跨帧相位修复与谐波间去噪能力！</p>
 </blockquote>
 <figure id="fig-pf-57" class="book-figure book-figure--paper" data-aspect-ratio="1.59"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-57 DeepFilterNet 两阶段混合语音增强架构原图（CC BY-SA 4.0 原样白底未改动）" src="../figures/papers/tier1/PF-57.png" /></div><figcaption>图 3-PF-57 DeepFilterNet 两阶段混合语音增强架构原图（CC BY-SA 4.0 原样白底未改动） <a class="figure-original-link" href="../figures/papers/tier1/PF-57.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
-<p><em>图 3-PF-57 采编自原论文（Schröter et al., <code>arXiv:2305.08227</code>, Fig. 1；许可协议 <code>CC BY-SA 4.0</code>，按原协议保留白底原样未改动）。上方橙区为 Stage 1（ERB 特征提取 → 共享编码器 → ERB 解码器 → 实数包络增益 $G_{\mathrm{erb}}$），下方绿区为 Stage 2（低频复数特征 → DF 解码器 → 多帧复数滤波 $w^{\mathrm{DF}}$），两端结果经 <code>Concat</code> 拼回完整频谱并由 <code>ISTFT</code> 重建波形。</em></p>
-<p>三代论文之间并非简单堆参数，而是沿着“全频带可行 → 嵌入式实时 → 感知保真与防过抑”三条工程主线迭代：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（版本与出处 / 核心架构演进）"><table>
+<p><em>图 3-PF-57 采编自原论文（Schröter et al., <code>arXiv:2305.08227</code>, Fig. 1；<code>CC BY-SA 4.0</code> 原样白底未改动）。上方橙色通路为 Stage 1（ERB 特征 → 共享编码器 → ERB 解码器 → 实数包络增益 $G_{\mathrm{erb}}$），下方绿色通路为 Stage 2（低频复数特征 → DF 解码器 → 5 阶复数深度滤波 $w^{\mathrm{DF}}$），两路经 <code>Concat</code> 拼回完整 <code>481</code> 频点复谱并由 <code>ISTFT</code> 还原 <code>48 kHz</code> 波形。</em></p>
+<p><strong>DeepFilterNet2/3 逐行张量维度流（<code>48 kHz</code>，<code>N_fft=960, hop=480</code>，单步 $T=1$ 帧）</strong>：</p>
+<ul>
+<li><strong>输入分帧</strong>：<code>x_frame</code>: <code>(B, 480)</code> 拼接历史半帧缓存 <code>(B, 480)</code> $\xrightarrow{\mathrm{Vorbis\text{-}STFT}}$ 复谱 <code>X</code>: <code>(B, 1, 481)</code>；</li>
+<li><strong>Stage 1 全频带支路</strong>：<code>X</code> $\xrightarrow{\mathrm{ERB}(481\times 32)}$ <code>feat_erb</code>: <code>(B, 1, 1, 32)</code> $\xrightarrow{\mathrm{Causal\ Conv2D + GGRU}}$ <code>emb</code>: <code>(B, 1, 256)</code> $\xrightarrow{\mathrm{ERB\ Dec}}$ <code>G_erb</code>: <code>(B, 1, 32)</code> $\xrightarrow{\mathrm{Inv\text{-}ERB}}$ 粗增强谱 <code>Y_G</code>: <code>(B, 1, 481)</code>；</li>
+<li><strong>Stage 2 低频深度滤波支路</strong>：低频截断 <code>X[:, :, :96]</code> 拆实虚部 <code>(B, 2, 1, 96)</code> 拼入共享编码，经 DF 解码器投影得复系数 <code>W_df</code>: <code>(B, 1, 96, 5, 2)</code>，与低频 5 帧历史环形缓存 <code>Y_G_ring</code>: <code>(B, 5, 96)</code> 做复数点积得 <code>Y_DF</code>: <code>(B, 1, 96)</code>；</li>
+<li><strong>拼接重建</strong>：<code>concat([Y_DF, Y_G[:, :, 96:]])</code>: <code>(B, 1, 481)</code> $\xrightarrow{\mathrm{ISTFT + OLA}(B, 480)}$ 输出 <code>y_hat</code>: <code>(B, 480)</code>（每 <code>10 ms</code> 实时步进出流）。</li>
+</ul>
+<p>在流式步进延迟与内存账本上，当设为严格零前瞻（<code>l_df=0</code>）时，算法延迟精确等于分析窗长 <code>20 ms</code>（<code>10 ms</code> 帧移 + <code>10 ms</code> 重叠缓冲）；允许 <code>2</code> 帧前瞻（<code>l_df=2</code>，默认高质量模式）时，算法延迟为 <code>40 ms</code>，低频复数环形缓存仅需 $5 \times 96 \times 2 = 960$ 个浮点数（<code>&lt; 4 KiB</code>）。特别值得强调的是 DeepFilterNet3 引入的衰减上限参数 <code>atten_lim_db</code>（例如限定最大降噪深度 <code>12～18 dB</code>），它与 §3.2.2 的 OA 观测回混异曲同工，可有效防止过抑制空洞。</p>
+<p><strong>实盘真声听诊组 1（48 kHz 经典→神经 SE 演进同源 4 联，组 <code>v4_g02_df2_dns</code>，全组共享导出增益 <code>1.0</code>；试听前请调低音量）</strong>：以下四段音频源自同一条 DNS Challenge 真实 <code>48 kHz</code> 移动设备带噪录音，依次展示从经典混合派到 DeepFilterNet2 的听感飞跃：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（试听样本（共享增益 1.0） / 时长 / RMS）"><table>
 <thead>
 <tr>
-<th scope="col">版本与出处</th>
-<th scope="col">核心架构演进</th>
-<th scope="col">前瞻与算法延迟</th>
-<th scope="col">工程定位与关键特性</th>
+<th scope="col">试听样本（共享增益 <code>1.0</code>）</th>
+<th scope="col" style="text-align: right;">时长 / RMS</th>
+<th scope="col">在线试听控件</th>
+<th scope="col">多角度听辨诊断要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>DeepFilterNet 1</strong>（<code>arXiv:2110.05588</code>）</td>
-<td>首创 <code>ERB + 低频复数 DF</code> 两阶段分离设计，双独立解码分支</td>
-<td><code>40 ms</code>（<code>20 ms</code> 窗 + <code>2</code> 帧前瞻）</td>
-<td>验证 <code>48 kHz</code> 全频带在单核桌面 CPU 上实时运行</td>
+<td>原带噪输入 (<code>v4_02_df2_noisy</code>)</td>
+<td style="text-align: right;"><code>10.01 s</code> / <code>-26.55 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_df2_noisy.ogg"></audio></td>
+<td>含显著移动场景宽带与非稳态背景噪，高频辅音掩蔽严重</td>
 </tr>
 <tr>
-<td><strong>DeepFilterNet 2</strong>（<code>arXiv:2205.05474</code>）</td>
-<td>合并为单共享编码器、精简 GRU 与卷积通道、用分组线性层降 MACs</td>
-<td><code>20～40 ms</code>（可配前瞻）</td>
-<td>面向树莓派等嵌入式设备实现显著提速与低内存占用</td>
+<td>RNNoise 输出 (<code>v4_02_df2_rnnoise</code>)</td>
+<td style="text-align: right;"><code>10.00 s</code> / <code>-26.71 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_df2_rnnoise.ogg"></audio></td>
+<td>22 维粗 Bark 频带压噪后，留意句间残留“呼呼”调制与略显生硬的音色边缘</td>
 </tr>
 <tr>
-<td><strong>DeepFilterNet 3</strong>（<code>arXiv:2305.08227</code>）</td>
-<td>升级多帧复数滤波、引入多分辨率感知损失与可控衰减上限 <code>atten_lim_db</code></td>
-<td><code>20～40 ms</code>（<code>10 ms</code> 帧移）</td>
-<td>显著降低语音过抑与金属失真，适合作为 B 路实时强降噪主力</td>
+<td>NSNet2 输出 (<code>v4_02_df2_nsnet2</code>)</td>
+<td style="text-align: right;"><code>10.00 s</code> / <code>-27.07 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_df2_nsnet2.ogg"></audio></td>
+<td>逐频点实数掩码抑噪更深，但注意高能量噪段出现轻微高频擦音发闷与空洞感</td>
+</tr>
+<tr>
+<td>DeepFilterNet2 (<code>v4_02_df2_enhanced</code>)</td>
+<td style="text-align: right;"><code>10.01 s</code> / <code>-26.81 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_df2_enhanced.ogg"></audio></td>
+<td>低频 5 阶复数 DF 清除谐波间底噪同时保住自然声带质感，高频清脆无金属伪影</td>
 </tr>
 </tbody>
 </table></div>
-<p>值得在工程中重点留意 DeepFilterNet 3 提供的衰减上限旋钮 <code>atten_lim_db</code>（例如限制最大噪声衰减不超过 <code>12 dB</code> 或 <code>18 dB</code>）：与其追求在纯噪段压出绝对死寂的 <code>-60 dB</code> 真空（结果把人声尾音一起掐断），不如保留温和自然的底噪基底，既消除音乐噪声突变，又降低对下游识别模型的分布冲击。</p>
-<h3 id="sec-3-2-3">3.2.3 端侧轻量因果增强（GTCRN）与神经回声消除三代演进</h3>
-<p>在手机、耳机、会议麦阵列芯片等极度受限的端侧算力预算下，即使 DeepFilterNet2 的数百万参数有时仍显偏重。<strong>GTCRN</strong>（Grouped Temporal Convolutional Recurrent Network，Rong et al., ICASSP 2024）展示了超轻量因果增强的极致设计：它先对频谱执行子带特征抽取，再以<strong>分组时间卷积网络（GTConv）</strong>结合双路径分组循环模块（DPGRNN）分别扫过频轴与时间轴，用不到 <strong><code>50 K</code></strong> 参数量（约 <code>33 M MACs/s</code>）实现 <code>16 kHz</code> 严格因果语音增强，在端侧实时因子（RTF）极低的前提下接近大型模型指标，非常适合塞进端侧 KWS/VAD 前的 B 路预处理。</p>
-<p>然而，无论单通道降噪做得多轻多强，<strong>单通道模型本质上不知道设备扬声器此刻正在播什么</strong>——面对扬声器放出的清晰人声回声，单通道降噪会忠实地把回声当成“高质量人声”原样保留甚至放大。要切除回声，必须把远端播放参考信号 $X_{\mathrm{far}}[k,\ell]$ 显式送入<strong>声学回声消除（AEC）</strong>模块。</p>
-<p>经典线性 AEC（如分区块频域自适应滤波 PBFDAF，详见配套内核 <code>codes/kernels/g26_pbfdaf_aec_dtd.py</code>）先用线性冲激响应模型抵消绝大部分直达与早期反射回声，但面对功放饱和削波、塑料外壳谐振以及扬声器剧烈非线性失真，线性滤波总会留下 <code>-15～-10 dB</code> 的残余回声。现代工业前端因此普遍采用<strong>“线性 AEC + 神经残余回声抑制”</strong>或<strong>端到端对齐神经 AEC</strong> 混合路线，代表了三条递进架构：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（神经 AEC 代表路线 / 核心对齐与建模机制）"><table>
+<h3 id="sec-3-3-2">3.3.2 轻量化时频双路径派：GTCRN → MP-SENet → ZipEnhancer</h3>
+<p>当部署目标下探到低端耳机芯片、物联网 MCU，或需要同时在复数谱上追求极致相位与语音清晰度时，时频双路径架构展现出了惊人的参数效率。</p>
+<p><strong>1. GTCRN（Rong et al., ICASSP 2024）——<code>48.2 K</code> 参数严格因果超轻量奇迹</strong>：GTCRN 把算力压缩到仅 <strong><code>48.2 K</code> 参数</strong>与 <strong><code>33.0 M MACs/s</code></strong>（在单核普通 CPU 上 <code>RTF &lt; 0.03</code>），却在 DNS 与 VoiceBank+DEMAND 上逼近百万级参数模型。其秘诀是四道精巧的维度压缩算子，以 <code>16 kHz</code>、窗长 <code>512</code>（<code>32 ms</code>）、帧移 <code>256</code>（<code>16 ms</code>）为例，逐行张量形状流清晰如下：</p>
+<ol>
+<li><strong>三通道复谱拼接</strong>：STFT 实部、虚部与幅度拼接为 <code>X_in</code>: <code>(B, 3, T, 257)</code>；</li>
+<li><strong>混合 ERB 频带压缩</strong>：保留低频 <code>0..64</code> 原生高分辨率频点（护住基频谐波），仅把高频 <code>65..256</code> 映射压缩为 <code>64</code> 维 ERB 频带，维度折半为 <code>(B, 3, T, 129)</code>；</li>
+<li><strong>子带特征抽取（SFE）</strong>：沿频率轴做 3 邻域展开（Unfold），把相邻 3 个子带拼进通道维：<code>(B, 3, T, 129) -&gt; (B, 9, T, 129)</code>，以极低代价赋予首层局部谐波感受野；</li>
+<li><strong>因果编码器 + 双路径分组循环（DPGRNN）</strong>：经 2 层因果 Conv2D 与 3 层<strong>分组时间卷积块（GTConvBlock，通道拆半配合深度可分离因果扩张卷积，详见第 5 章）</strong>将频率下采样至 <code>33</code> 维：<code>(B, 9, T, 129) -&gt; (B, 16, T, 33)</code>；随后进入 2 层 <strong>DPGRNN</strong>——先沿频率轴运行双向分组 GRU 捕捉全频谐波结构 <code>(B*T, 33, 16)</code>，再沿时间轴运行<strong>严格因果单向分组 GRU</strong> <code>(B*33, T, 16)</code>（每步仅需缓存 <code>(B, 33, 16)</code> 隐态）；最后经对称解码器与逆 ERB 还原为复数比值掩码 <code>M_crm</code>: <code>(B, 2, T, 257)</code>，复数相乘并做 ISTFT 输出波形。整个系统严格零前瞻，算法延迟锁定在 <code>32 ms</code>（<code>16 ms</code> 步进）。</li>
+</ol>
+<p><strong>2. MP-SENet（Lu et al., <code>arXiv:2305.13686</code>, <code>2308.08926</code>）——并行幅度与抗缠绕相位谱恢复</strong>：传统复数掩码把实部和虚部混在一起回归，容易出现幅度与相位相互掣肘（“补偿效应”）。MP-SENet 将 STFT 显式拆解为<strong>幅度谱</strong> $\lvert Y \rvert^c$（压缩指数 $c=0.3$ 抬升弱高频权重）与<strong>包裹相位谱</strong> $\phi_Y \in [-\pi, \pi]$ 两条并行通道，送入共享编码器与多层时间-频率交替注意力/卷积主干（TF-Transformer，关于自注意力机制详尽展开详见第 5 章），再分叉为<strong>幅度掩码解码器</strong>与<strong>并行相位解码器</strong>（输出两路实值经 $\operatorname{atan2}(P_i, P_r)$ 映射至 $[-\pi, \pi]$，避免直接回归相位在 $\pm\pi$ 处发生跳变断裂），最终组合为 $\hat{S} = \lvert \hat{S} \rvert e^{\mathrm{j}\hat{\phi}}$ 重建波形（见下方论文原图 <code>PF-V4-043</code>）。</p>
+<figure id="fig-pf-v4-043_mp_senet" class="book-figure book-figure--paper book-figure--wide book-figure--ultrawide" data-aspect-ratio="4.17"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-043 MP-SENet 振幅谱与相位谱并行交互语音增强架构原图" src="../figures/papers/v4_pool/PF-V4-043_mp_senet.png" /></div><figcaption>图 3-PF-V4-043 MP-SENet 振幅谱与相位谱并行交互语音增强架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-043_mp_senet.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-043 采编自原论文（Lu et al., <code>arXiv:2308.08926</code>）。左侧提取压缩幅度与相位谱拼入编码器，中段经 $N$ 层交替时间/频率块联合建模幅度与相位依赖，右侧并行输出幅度掩码与 $\operatorname{atan2}$ 抗断裂相位估计，再经 ISTFT 合成并联合多目标损失优化。</em></p>
+<p>MP-SENet 最具启发性的数学贡献是<strong>三项抗缠绕相位损失（Anti-Wrapping Phase Loss）</strong>：定义周期缠绕误差函数 $f_{\mathrm{AW}}(x) = \lvert x - 2\pi \cdot \mathrm{round}(x / 2\pi) \rvert \in [0, \pi]$，同时约束<strong>瞬时相位（IP）</strong>、沿频率轴差分的<strong>群延迟（GD）</strong>与沿时间轴差分的<strong>瞬时角频率（IAF）</strong>：</p>
+<p id="eq-3-14" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{Pha}} = \mathbb{E}\!\left[f_{\mathrm{AW}}(\phi - \hat{\phi})\right]
++ \mathbb{E}\!\left[f_{\mathrm{AW}}(\Delta_F \phi - \Delta_F \hat{\phi})\right]
++ \mathbb{E}\!\left[f_{\mathrm{AW}}(\Delta_T \phi - \Delta_T \hat{\phi})\right]
+\tag{3-14}
+$$</p>
+<blockquote>
+<p><strong>符号速译与直觉</strong>：$\phi, \hat{\phi}$ 分别为真值与估计包裹相位谱；$f_{\mathrm{AW}}(x) = \lvert x - 2\pi \cdot \mathrm{round}(x / 2\pi) \rvert \in [0, \pi]$ 为周期抗缠绕误差算子；$\Delta_F$ 与 $\Delta_T$ 分别为沿频率轴与时间轴的一阶差分算子（对应群延迟 GD 与瞬时角频率 IAF）。直接对相位算 L1/L2 误差会把 <code>+\pi - 0.01</code> 与 <code>-\pi + 0.01</code> 两个几乎重合的角度错判成相差 <code>2\pi</code> 的巨大错误；引入 $f_{\mathrm{AW}}(\cdot)$ 自动把角度差折回 $[0, \pi]$，而追加群延迟与瞬时频率约束迫使恢复相位保持谐波跨频连续性与时域基频平滑，配合 PESQ 指标判别器（MetricGAN 思想）使 MP-SENet 在 VoiceBank+DEMAND 上将 PESQ 推至 <code>3.50+</code>。需要留意的是，原版 MP-SENet 为离线非因果双向设计，面向流式部署时须将时间维替换为因果卷积或因果滑窗注意力（详见第 5 章）。</p>
+</blockquote>
+<p><strong>3. ZipEnhancer（<code>arXiv:2501.05183</code>）——双路径降采样压缩时频变换</strong>：传统全分辨率时频双路径模块在 257 个频点与长序列上计算注意力开销随序列长度二次膨胀。ZipEnhancer 引入类似 <code>Zipformer</code>（六栈降采样高效声学编码器，详见第 5 章）的<strong>U 形时频双路径降采样-上采样结构</strong>（见下方论文原图 <code>PF-V4-042</code>）：在频率轴与时间轴同步做多级压缩（如 $2\times \to 4\times$ 降采样），在低分辨率瓶颈层以极低 FLOPs 捕获全局谐波与长程声景上下文，再经跳跃连接逐级上采样恢复细粒度幅度与相位谱，以约 <code>2.0 M</code> 参数在高精度离线与低延迟分块流式模式间取得优异帕累托平衡。</p>
+<figure id="fig-pf-v4-042_zipenhancer" class="book-figure book-figure--paper book-figure--wide book-figure--ultrawide" data-aspect-ratio="6.09"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-042 ZipEnhancer 双路径降采样-上采样压缩时频增强架构原图" src="../figures/papers/v4_pool/PF-V4-042_zipenhancer.png" /></div><figcaption>图 3-PF-V4-042 ZipEnhancer 双路径降采样-上采样压缩时频增强架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-042_zipenhancer.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-042 采编自原论文（<code>arXiv:2501.05183</code>）。网络保留幅度/相位并行解耦设计，中段通过多尺度双路径下采样-上采样模块大幅压缩高频与长时计算量，并在末段融合重构完整复数语谱图。</em></p>
+<p><strong>实盘真声听诊组 2（轻量严格因果 GTCRN 与并行相位恢复 MP-SENet 对比，各自组内共享增益 <code>1.0</code>；试听前请调低音量）</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（试听样本（各自组内共享增益 1.0） / 时长 / RMS）"><table>
 <thead>
 <tr>
-<th scope="col">神经 AEC 代表路线</th>
-<th scope="col">核心对齐与建模机制</th>
-<th scope="col">解决的关键痛点</th>
-<th scope="col">工程适用边界</th>
+<th scope="col">试听样本（各自组内共享增益 <code>1.0</code>）</th>
+<th scope="col" style="text-align: right;">时长 / RMS</th>
+<th scope="col">在线试听控件</th>
+<th scope="col">多角度听辨诊断要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>DTLN-aec</strong>（<code>arXiv:2010.14337</code>）</td>
-<td>双信号变换双核结构：核 1 在 STFT 幅度域拼参考信号估掩码；核 2 在可学时域编码器上做波形与相位级精修</td>
-<td>以极简两段式 LSTM 骨架同时清除线性与非线性残余回声，极易量化部署</td>
-<td>未内建显式大时延对齐模块，参考信号漂移超过几十毫秒时性能退化</td>
+<td>GTCRN 带噪输入 (<code>v4_02_gtcrn_noisy</code>)</td>
+<td style="text-align: right;"><code>9.78 s</code> / <code>-21.58 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_gtcrn_noisy.ogg"></audio></td>
+<td>强背景噪混杂人声，作为 48.2K 参数超轻量因果模型压力测试输入</td>
 </tr>
 <tr>
-<td><strong>Align-CRUSE</strong>（Interspeech 2022）</td>
-<td>在因果 U-Net（CRUSE）瓶颈层嵌入<strong>隐式注意力时延对齐</strong>模块，联合麦克风与远端参考特征动态对齐</td>
-<td>无需额外前置时延估计器，可容忍蓝牙/驱动缓冲抖动带来的动态播放时延</td>
-<td>注意力窗口随最大支持时延增长，需约束对齐范围防算力膨胀</td>
+<td>GTCRN 增强输出 (<code>v4_02_gtcrn_enh</code>)</td>
+<td style="text-align: right;"><code>9.77 s</code> / <code>-24.03 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_gtcrn_enh.ogg"></audio></td>
+<td>仅 48.2K 参数即实现干净底噪抑制与清晰辅音，留意极重噪瞬间仍有轻微残噪</td>
 </tr>
 <tr>
-<td><strong>Align-ULCNet</strong>（<code>arXiv:2410.13620</code>）</td>
-<td>显式帧级互相关时延对齐 + 超低复杂度双阶段复数网络（ULCNet），先消主回声再做复数子带精修</td>
-<td>在极低算力与小模型体积下，兼顾强非线性回声抑制（ERLE）与近端双讲人声保真</td>
-<td>强时钟漂移（如 <code>&gt;50 ppm</code>）长时间累积仍需外层 SRO 重采样配合</td>
+<td>MP-SENet 带噪输入 (<code>v4_02_mpsenet_noisy</code>)</td>
+<td style="text-align: right;"><code>2.77 s</code> / <code>-20.20 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_mpsenet_noisy.ogg"></audio></td>
+<td>短句带噪语音输入，注意原声高频齿音与底噪重叠细节</td>
+</tr>
+<tr>
+<td>MP-SENet 增强输出 (<code>v4_02_mpsenet_enh</code>)</td>
+<td style="text-align: right;"><code>2.77 s</code> / <code>-22.06 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_mpsenet_enh.ogg"></audio></td>
+<td>并行显式抗缠绕相位恢复令高频通透顺滑，几乎无实数掩码常见的粗糙嘶哑感</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>配套实录听诊对比（<code>real_bench</code> 组 <code>rb_t8</code>，全组共享导出增益 <code>0.794476</code>）</strong>：为直观建立听觉基准，本节挂接 <code>assets/audio/real_bench/part1/</code> 下已验证的 6 段真实前端退化对比样本（均由公有领域真人语料经可控物理混响、回声与时钟漂移生成，共享同一导出增益以严防响度错觉）。<strong>试听前请调低音量</strong>，按顺序对比聆听：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听样本（共享增益 0.794476） / 时长）"><table>
+<h3 id="sec-3-3-3">3.3.3 生成式增强与多退化通用修复前沿：FlowSE 与 URGENT / GAP-URGENet</h3>
+<p>当输入音频不再只是“加性背景噪声”，而是同时叠加了严重房间混响、网络丢包断帧（PLC）、麦克风硬削波、电话 <code>8 kHz</code> 带宽截断以及 <code>&lt; 0 dB</code> 极低信噪比时，纯判别式掩码模型遇到了物理极限——<strong>已被削波截平或带宽砍掉的高频信息在输入谱里根本不存在，任何乘法掩码都变不出“无中生有”的高频谐波</strong>，回归 MSE 损失还会把缺失区域抹成模糊一片。生成式语音增强因此崛起为前沿焦点。</p>
+<p><strong>1. FlowSE（<code>arXiv:2505.19476</code>, <code>2508.06840</code>）——条件流匹配语音增强与延迟边界</strong>：与早期需要数十步随机反向扩散的复数扩散模型（如 <code>SGMSE+</code>, <code>arXiv:2208.05830</code>）相比，FlowSE 采用<strong>条件流匹配（Conditional Flow Matching, OT-CFM，完整最优传输速度场与 ODE 积分推导详见第 57 章）</strong>，在带噪语音（及可选文本提示）条件下，直接学习一条从先验噪声分布指向干净梅尔/潜特征分布的近似直线常微分方程（ODE）轨迹（见下方论文原图 <code>PF-V4-046</code>）。直线轨迹令 FlowSE 只需 <strong><code>NFE = 4～10</code> 步</strong>（配合均值流蒸馏如 <code>MeanFlowSE</code>, <code>arXiv:2509.23299</code> 甚至可压缩至 <strong>1 步</strong>）即可合成高自然度干净音频。</p>
+<p>必须严守 FlowSE 的<strong>流式与延迟边界</strong>：标准 FlowSE 是整句非因果 ODE 求解器，无法逐 <code>10 ms</code> 单帧吐出；若要迁入实时交互，必须改为<strong>分块重叠流式（Chunk-wise Streaming，如 <code>200～500 ms</code> 块长 + 右侧历史交叉缓存）</strong>，其单步算法延迟下界等于“块长 + $N_{\mathrm{NFE}}$ 次前向推理耗时”，在端侧 CPU 上通常远高于 DeepFilterNet/GTCRN，更适合云端离线修复或弱网高质量转码场景。</p>
+<figure id="fig-pf-v4-046_flowse" class="book-figure book-figure--paper" data-aspect-ratio="1.02"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-046 FlowSE 条件流匹配语音增强架构原图" src="../figures/papers/v4_pool/PF-V4-046_flowse.png" /></div><figcaption>图 3-PF-V4-046 FlowSE 条件流匹配语音增强架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-046_flowse.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-046 采编自原论文（<code>arXiv:2505.19476</code>）。模型以带噪语音表征与可选辅助条件作为引导，在连续潜/梅尔空间通过条件流匹配预测速度场，仅需少量 ODE 求解步数即可重构高保真目标语音，避免多步扩散高延迟。</em></p>
+<p><strong>2. URGENT 挑战赛与 GAP-URGENet（<code>arXiv:2505.23212</code>, <code>2601.13531</code>, <code>2604.01832</code>）——多退化统一基准与判别-生成融合防幻觉</strong>：传统增强模型往往专治单一病症（只管 <code>16 kHz</code> 加性降噪），换到 <code>8 kHz</code> 电话窄带或 <code>48 kHz</code> 风噪削波便全线崩盘。<strong>URGENT（Universal, Robust, and Generalizable Speech Enhancement）</strong> 基准将<strong>降噪、去混响、带宽扩展（BWE）、去削波、编解码失真修复、风噪抑制与丢包隐藏（PLC）</strong>七类异构退化以及 <code>8～48 kHz</code> 任意采样率统一到单一模型与多维评测体系下。</p>
+<p>然而纯生成式模型在极低信噪比下藏着一处致命陷阱（见下方<a class="fig-ref" href="#fig-162">图 162</a>）：当人声几乎被噪声淹没时，生成式解码器为了讨好听感与 DNSMOS 分数，会“自信地”凭空编造出音色极其逼真但内容完全错误的音节——即<strong>低信噪比音素幻觉悬崖</strong>！</p>
+<figure id="fig-162" class="book-figure"><a class="figure-original" href="../figures/fig162_ch15_gen_se_hallucination_urgent.png" title="点击查看原尺寸图"><img loading="lazy" alt="图162 低信噪比语音增强的音素幻觉悬崖与多维 URGENT 评测剖面" src="../figures/fig162_ch15_gen_se_hallucination_urgent.png" /></a><figcaption>图162 低信噪比语音增强的音素幻觉悬崖与多维 URGENT 评测剖面</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-162">图 162</a> 直观展示了纯生成式语音增强在 <code>&lt; 0 dB</code> 极低信噪比区的幻觉风险，以及 URGENT 基准为何强制同时考核侵入式保真、非侵入式感知与下游 ASR 识别率（详见第 49 章）多维指标，防止模型以牺牲语义忠实度来刷高听感分数。</em></p>
+<p><strong>GAP-URGENet（<code>arXiv:2604.01832</code>）</strong> 给出了一条优雅的工业破局之路——<strong>判别-生成融合（Generative-Predictive Fusion）</strong>（见下方论文原图 <code>PF-V4-052</code>）：前端先由采样率无关的判别式预测分支提取高忠实度的骨架特征（守住词义与时间对齐不发生音素漂移），再与生成式修复分支互补融合（填补带宽缺失与削波高频细节），在 ICASSP 2026 URGENT 3 盲测中同时拿下高音质感知与低后端词错率。</p>
+<figure id="fig-pf-v4-052_gap_urgenet" class="book-figure book-figure--paper book-figure--wide book-figure--ultrawide" data-aspect-ratio="5.25"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-052 GAP-URGENet 判别-生成融合跨失真通用语音增强架构原图" src="../figures/papers/v4_pool/PF-V4-052_gap_urgenet.png" /></div><figcaption>图 3-PF-V4-052 GAP-URGENet 判别-生成融合跨失真通用语音增强架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-052_gap_urgenet.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-052 采编自原论文（<code>arXiv:2604.01832</code>）。架构将高忠实度判别式预测路径与高感知生成式修复路径深度耦合，兼顾多采样率（<code>8～48 kHz</code>）与多种并发声学退化，有效压制纯生成式方案的音素幻觉。</em></p>
+<p><strong>实盘真声听诊组 3（FlowSE 与 URGENT 3 GAP-URGENet 判别-生成融合对比，各自组内共享增益 <code>1.0</code>；试听前请调低音量）</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（试听样本（各自组内共享增益 1.0） / 时长 / RMS）"><table>
+<thead>
+<tr>
+<th scope="col">试听样本（各自组内共享增益 <code>1.0</code>）</th>
+<th scope="col" style="text-align: right;">时长 / RMS</th>
+<th scope="col">在线试听控件</th>
+<th scope="col">多角度听辨诊断要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FlowSE 带噪输入 (<code>v4_02_flowse_noisy</code>)</td>
+<td style="text-align: right;"><code>6.41 s</code> / <code>-25.46 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_flowse_noisy.ogg"></audio></td>
+<td>含重度宽带干扰的真实带噪输入</td>
+</tr>
+<tr>
+<td>FlowSE 生成输出 (<code>v4_02_flowse_enh</code>)</td>
+<td style="text-align: right;"><code>6.41 s</code> / <code>-25.11 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_flowse_enh.ogg"></audio></td>
+<td>条件流匹配重构出极自然的空气感与共振峰，但须留意非因果整句求解延迟</td>
+</tr>
+<tr>
+<td>URGENT 3 多退化输入 (<code>v4_02_urgent3_noisy</code>)</td>
+<td style="text-align: right;"><code>12.34 s</code> / <code>-15.41 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_urgent3_noisy.ogg"></audio></td>
+<td>盲测复合退化（噪声+混响+带宽受限）极难输入</td>
+</tr>
+<tr>
+<td>纯生成分支 (<code>v4_02_urgent3_gen</code>)</td>
+<td style="text-align: right;"><code>12.34 s</code> / <code>-21.84 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_urgent3_gen.ogg"></audio></td>
+<td>音质干净饱满，但仔细对照弱音节处可察觉细微音色或发音漂移</td>
+</tr>
+<tr>
+<td>GAP 融合冠军 (<code>v4_02_urgent3_gap_fused</code>)</td>
+<td style="text-align: right;"><code>12.34 s</code> / <code>-20.51 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_urgent3_gap_fused.ogg"></audio></td>
+<td>判别分支锚定原话音素忠实度，生成分支补全高频细节，清晰度与忠实度兼得</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-3-3-4">3.3.4 因果与前沿神经语音增强全谱系工程超参总表</h3>
+<p>下表汇集本章拆解的 8 款代表性神经增强模型的真实架构规模、典型训练损失与流式步进延迟口径（多分辨率短时谱损失 <code>MR-STFT</code> 与多周期判别器 <code>MPD</code> 等生成损失详见第 6 章；未公开或随配置可调项均如实标注范围）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（模型体系与出处 / 采样率 / 核心骨架）"><table>
+<thead>
+<tr>
+<th scope="col">模型体系与出处</th>
+<th scope="col">采样率 / 核心骨架</th>
+<th scope="col">参数量 / 算力特征</th>
+<th scope="col">核心训练损失与典型配方</th>
+<th scope="col">因果性与算法延迟</th>
+<th scope="col">最佳工程落点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>RNNoise</strong>（<code>1709.08243</code>）</td>
+<td><code>48 kHz</code> · 22 Bark 频带 + 3×GRU + 梳状滤波</td>
+<td><code>~85 K</code> 参 / <code>~40 MFLOPS</code></td>
+<td>频带增益平方根 MSE + 辅助人声交叉熵</td>
+<td>严格因果 · <code>20 ms</code>（步移 <code>10 ms</code>）</td>
+<td>MCU / 极低功耗 VoIP 基础降噪</td>
+</tr>
+<tr>
+<td><strong>PercepNet</strong>（<code>2008.04259</code>）</td>
+<td><code>48 kHz</code> · 34 ERB + 卷积/GRU + 梳状滤波</td>
+<td><code>~8 M</code> 参（轻量版更小）/ 单核 <code>&lt;5%</code> CPU</td>
+<td>感知响度加权频带增益与滤波强度损失</td>
+<td>严格因果 · <code>40 ms</code>（含 <code>20 ms</code> 前瞻）</td>
+<td>实时语音通话低算力 CPU</td>
+</tr>
+<tr>
+<td><strong>DeepFilterNet 3</strong>（<code>2305.08227</code>）</td>
+<td><code>48 kHz</code> · 32 ERB 粗增益 + 低频 5 阶复数 DF</td>
+<td><code>~2.1 M</code> 参 / <code>~0.35 GMACs/s</code></td>
+<td>多分辨率压缩谱损失 + 局部 SNR 感知损失 + 可控 <code>atten_lim_db</code></td>
+<td>因果/微前瞻 · <code>20～40 ms</code>（步移 <code>10 ms</code>）</td>
+<td>全频带 B 路主力、桌面/移动端实时降噪</td>
+</tr>
+<tr>
+<td><strong>GTCRN</strong>（ICASSP 2024）</td>
+<td><code>16 kHz</code> · ERB + SFE + GTConv + 2×DPGRNN</td>
+<td><strong><code>48.2 K</code> 参 / <code>33.0 MMACs/s</code></strong></td>
+<td>压缩复谱 + 幅度混合 L1/MSE + SISNR</td>
+<td><strong>严格零前瞻因果</strong> · <code>32 ms</code>（步移 <code>16 ms</code>）</td>
+<td>耳机/车载端侧极轻 B 路预处理</td>
+</tr>
+<tr>
+<td><strong>MP-SENet</strong>（<code>2308.08926</code>）</td>
+<td><code>16 kHz</code> · 幅度+相位并行 + TF-Transformer</td>
+<td><code>~2.05 M</code> 参</td>
+<td>幅度损失 + 抗缠绕相位 $(L_{\mathrm{IP}}, L_{\mathrm{GD}}, L_{\mathrm{IAF}})$ + 复谱 + PESQ 判别器</td>
+<td>原版非因果离线；流式改版需加因果窗</td>
+<td>离线高质量语音精修、声学数据清洗</td>
+</tr>
+<tr>
+<td><strong>ZipEnhancer</strong>（<code>2501.05183</code>）</td>
+<td><code>16 kHz</code> · 双路径降采样-上采样 Zipformer（详见第 5 章）</td>
+<td><code>~2.0 M</code> 参（显著降 FLOPs）</td>
+<td>压缩幅度 + 抗缠绕相位 + 复谱 + 指标判别器</td>
+<td>离线为主，支持分块因果改版</td>
+<td>高精度低 FLOPs 服务端批处理增强</td>
+</tr>
+<tr>
+<td><strong>FlowSE</strong>（<code>2505.19476</code>）</td>
+<td><code>16 kHz</code> · 条件流匹配（详见第 57 章）连续潜/谱修复</td>
+<td>随 DiT/骨干规模而定（数十至百兆参）</td>
+<td>条件速度场回归损失 $\mathbb{E}[\|v_\theta(x_t,t\mid c) - (x_1-x_0)\|^2]$</td>
+<td>离线整句或大块流式（<code>NFE=4～10</code>）</td>
+<td>极强噪声/严重失真离线重建</td>
+</tr>
+<tr>
+<td><strong>GAP-URGENet</strong>（<code>2604.01832</code>）</td>
+<td><code>8～48 kHz</code> 采样率无关 · 判别预测 + 生成融合</td>
+<td>多阶段复合模型（云端 GPU 级）</td>
+<td>预测保真损失 + 生成修复损失 + <code>MR-STFT</code> 协同（详见第 6 章）</td>
+<td>非因果/大块离线多退化修复</td>
+<td>野生多退化语料提纯、极端混杂退化盲测</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-3-4">3.4 双路声学回声消除（AEC）全链路：PBFDAF、WebRTC AEC3 与神经混合 AEC</h2>
+<p>单通道语音增强无论多强，面对设备自己播放的扬声器声音都会彻底失明——从单通道麦克风看来，扬声器播出的助理语音本身就是高保真清晰人声，单通道 SE 只会把它洗得更亮然后送回大模型触发无限自打断。要切除自身回声，必须引入远端播放参考信号 $x[n]$，构建<strong>双路声学回声消除（Acoustic Echo Cancellation, AEC）</strong>链路。</p>
+<h3 id="sec-3-4-1">3.4.1 回声物理回路、ERLE 口径与 PBFDAF（50% Overlap-Save）零跳步推导</h3>
+<p>扬声器播放的远端数字参考信号 $x[n]$ 经数模转换、功放、喇叭非线性失真与房间脉冲响应（RIR）$h[n]$（长 $L$ 采样，典型 <code>64～256 ms</code>）耦合进本地麦克风，叠加近端说话人语音 $s_{\mathrm{near}}[n]$ 与环境底噪 $v[n]$，构成麦克风观测：</p>
+<p id="eq-3-15" class="equation-anchor">$$
+d[n] = \underbrace{(h * x)[n]}_{y_{\mathrm{echo}}[n]} + \underbrace{f_{\mathrm{nl}}(x[n])}_{y_{\mathrm{nl}}[n]} + s_{\mathrm{near}}[n] + v[n]
+\tag{3-15}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$x[n]$ 为远端扬声器播放参考信号；$h[n]$ 为房间冲激响应（RIR），其与 $x[n]$ 的线性卷积记作线性回声 $y_{\mathrm{echo}}[n]$；$f_{\mathrm{nl}}(x[n]) = y_{\mathrm{nl}}[n]$ 为功放饱和与外壳谐振引入的非线性回声；$s_{\mathrm{near}}[n]$ 为近端目标说话人语音；$v[n]$ 为本地环境加性噪声。</p>
+</blockquote>
+<p>衡量线性与神经回声消除能力的首要物理指标是<strong>回声返回损耗增强（Echo Return Loss Enhancement, ERLE）</strong>，在仅远端发声（单讲）或拥有真值回声参考的受控评测下定义为输入回声功率与残余回声功率之比的分贝值：</p>
+<p id="eq-3-16" class="equation-anchor">$$
+\mathrm{ERLE}_{\mathrm{dB}} = 10\log_{10}\!\left(\frac{\mathbb{E}\!\left[y_{\mathrm{echo}}^2[n]\right]}{\mathbb{E}\!\left[(y_{\mathrm{echo}}[n] - \hat{y}[n])^2\right]}\right)
+\tag{3-16}
+$$</p>
+<blockquote>
+<p><strong>符号速译与评测红线</strong>：$y_{\mathrm{echo}}[n]$ 为麦克风拾取的真实回声分量，$\hat{y}[n]$ 为 AEC 滤波器输出的回声估计值，分母为其残余误差功率。当近端说话人同时开口——即<strong>双讲（Double-Talk）</strong>——时，麦克风误差 $e[n] = d[n] - \hat{y}[n]$ 中包含必须完好保真的近端人声 $s_{\mathrm{near}}[n]$，此时绝不可用 $\mathbb{E}[d^2]/\mathbb{E}[e^2]$ 冒充 ERLE，必须用真值回声残差测 ERLE，并同步评估近端保真指标（PESQ / 词错率，详见第 49 章）防止“把回声和近端用户一起抹静音”的假高分。</p>
+</blockquote>
+<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图150 声学回声消除物理回路与未来发声活动预测示意图" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图150 声学回声消除物理回路与未来发声活动预测示意图</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-150">图 150</a> 左栏标明了远端参考信号 $x[n]$ 经扬声器与房间冲激响应耦合进入麦克风的声学回路，以及自适应 AEC 并行抵消回声的闭环拓扑；右栏示意了将在第 36 章系统展开的连续双流发声预测（VAP，详见第 36 章）。</em></p>
+<p>若直接在时域运行长 $L = 2{,}048$ 抽头（<code>128 ms @ 16 kHz</code>）的归一化最小均方（NLMS）滤波器，每采样点需 $2L$ 次乘加，不仅算力高昂，而且语音高度相关的谱特征会让时域梯度收敛极慢；而若一次性做整段 $2L$ 点频域分块自适应滤波（FDAF），又会带来高达 <code>128 ms</code> 的块等待延迟。<strong>分块频域自适应滤波（Partitioned-Block Frequency-Domain Adaptive Filter, PBFDAF）</strong> 完美化解了长尾长与低延迟的矛盾：将总长 $L = P B$ 的滤波器切成 $P$ 个短分区（如 WebRTC AEC3 取块长 $B = 64$ 样本 = <code>4 ms</code>，分区数 $P = 12$ 覆盖 <code>48 ms</code> 直达与早期反射，或扩展至 <code>128～256 ms</code> 尾长），每到达 $B$ 个新采样点便利用 <strong>50% Overlap-Save（OLS）</strong> 在 $2B$ 点 FFT 频域完成严格等价的线性卷积与梯度更新！</p>
+<p>逐行写出 PBFDAF 第 $m$ 块（时间索引覆盖 $mB \dots mB+B-1$）的五步核心公式：</p>
+<p><strong>Step 1 · 50% 重叠输入块拼接与频域延迟线</strong>：将上一块 $\mathbf{x}_{m-1}$ 与当前新块 $\mathbf{x}_m$ 拼接为长 $2B$ 的缓冲向量，经 $2B$ 点 FFT 推入长 $P$ 的频域延迟线：</p>
+<p id="eq-3-17" class="equation-anchor">$$
+\mathbf{X}_m = \mathrm{FFT}_{2B}\!\left(\begin{bmatrix} \mathbf{x}_{m-1} \\ \mathbf{x}_m \end{bmatrix}\right) \in \mathbb{C}^{2B}, \qquad
+\mathcal{B}_{\mathrm{delay}}[m] = \{\mathbf{X}_{m},\; \mathbf{X}_{m-1},\; \dots,\; \mathbf{X}_{m-P+1}\}
+\tag{3-17}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\mathbf{x}_m \in \mathbb{R}^B$ 为第 $m$ 帧远端参考采样块；$\mathbf{X}_m \in \mathbb{C}^{2B}$ 为 50% 重叠输入窗的 $2B$ 点频谱；$\mathcal{B}_{\mathrm{delay}}[m]$ 为缓存最近 $P$ 个历史输入频谱的频域延迟线。</p>
+</blockquote>
+<p><strong>Step 2 · 多分区频域复数乘累加与 OLS 截取后半段</strong>：各分区权重 $\mathbf{H}_p \in \mathbb{C}^{2B}$ 均为“前 $B$ 点有效时域脉冲响应 + 后 $B$ 点补零”的 $2B$ 点 FFT。频域逐点相乘累加后做逆 FFT，由循环卷积定理，前 $B$ 点混叠作废，<strong>精确保留后半段 $[B : 2B)$</strong> 即可得到无混叠线性卷积回声估计 $\hat{\mathbf{y}}_m$：</p>
+<p id="eq-3-18" class="equation-anchor">$$
+\hat{\mathbf{y}}_m = \left[\mathrm{IFFT}_{2B}\!\left(\sum_{p=0}^{P-1} \mathbf{H}_p[m] \odot \mathbf{X}_{m-p}\right)\right]_{B\,:\,2B}, \qquad
+\mathbf{e}_m = \mathbf{d}_m - \hat{\mathbf{y}}_m
+\tag{3-18}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\mathbf{H}_p[m]$ 为第 $p$ 分区在块 $m$ 的频域权重向量；$\odot$ 为逐频点复数乘法；下标 $B:2B$ 表示严格截取 $2B$ 点逆变换结果的后半段；$\mathbf{d}_m$ 与 $\mathbf{e}_m$ 分别为当前麦克风采样块与残余误差块。</p>
+</blockquote>
+<p><strong>Step 3 · 误差前补零、频域 NLMS 归一化与强制梯度约束（Gradient Constraint）</strong>：将长 $B$ 的残余误差 $\mathbf{e}_m$ <strong>前补 $B$ 个零</strong>做 $2B$ 点 FFT 得到 $\mathbf{E}_m = \mathrm{FFT}_{2B}([\mathbf{0}_B;\, \mathbf{e}_m])$；用跨分区平滑功率谱 $P_x[k, m] = \beta P_x[k, m-1] + (1-\beta)\sum_{p=0}^{P-1}\lvert X_{m-p}[k] \rvert^2$ 逐频点归一化步长，求各分区共轭梯度并<strong>强制回到时域将后半段 $[B : 2B)$ 置零再转回频域</strong>，杜绝圆周卷积混叠污染权重：</p>
+<p id="eq-3-19" class="equation-anchor">$$
+\mathbf{G}_p^{\mathrm{raw}}[m] = \frac{\mu\,\mathbf{X}_{m-p}^* \odot \mathbf{E}_m}{\mathbf{P}_x[m] + \varepsilon}, \qquad
+\mathbf{H}_p[m+1] = \mathbf{H}_p[m] + \mathrm{FFT}_{2B}\!\left(\begin{bmatrix} \left[\mathrm{IFFT}_{2B}(\mathbf{G}_p^{\mathrm{raw}}[m])\right]_{0\,:\,B} \\ \mathbf{0}_B \end{bmatrix}\right)
+\tag{3-19}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\mu \in (0, 1]$ 为频域 NLMS 归一化步长；$\mathbf{X}_{m-p}^*$ 为延迟线频谱的复共轭；$\mathbf{P}_x[m]$ 为跨分区平滑功率谱估计；$\varepsilon > 0$ 为防除零正则项；下标 $0:B$ 与后补 $\mathbf{0}_B$ 构成因果梯度投影算子。</p>
+<p><strong>反例警示（省略梯度约束的后果）</strong>：有些工程实现为了省掉每个分区额外的一次 <code>IFFT + FFT</code> 而直接用 $\mathbf{G}_p^{\mathrm{raw}}$ 更新 $\mathbf{H}_p$（称作无约束 U-PBFDAF）。虽然在白噪声输入下仍能缓慢收敛，但一旦权重时域后半段 $[B : 2B)$ 积累非零拖尾，<a class="eq-ref" href="#eq-3-18">式 (3-18)</a> 的 OLS 线性卷积精确性被彻底打破，在强相关性语音信号下不仅稳态 ERLE 大幅劣化，还极易出现频域混叠发散！在随仓核 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a> 中，带梯度约束的 <code>overlap_save_linear_conv</code> 与时域 <code>np.convolve</code> 实测最大误差精确低至 <strong><code>7.49 × 10^{-16}</code></strong>（双精度机器零误差）。</p>
+</blockquote>
+<p><strong>PBFDAF $P=2$ 分区、$B=2$（$2B=4$ 点 FFT）极小手算玩具例</strong>：设 4 抽头房间冲激响应 $\mathbf{h} = [1,\; 0.5,\; 0.25,\; -0.5]$，按 $B=2$ 拆成两分区 $\mathbf{h}_0 = [1,\; 0.5]$ 与 $\mathbf{h}_1 = [0.25,\; -0.5]$；远端输入三块 $\mathbf{x}_0 = [2,\; 0],\; \mathbf{x}_1 = [4,\; 2],\; \mathbf{x}_2 = [0,\; 2]$（全序列 $\mathbf{x} = [2,0,4,2,0,2]$）。</p>
+<p>先在时域直接手算第 $m=2$ 块（索引 <code>4, 5</code>）的真实线性卷积：</p>
+<ul>
+<li>$y[4] = 1\cdot x[4] + 0.5\cdot x[3] + 0.25\cdot x[2] + (-0.5)\cdot x[1] = 1(0) + 0.5(2) + 0.25(4) - 0.5(0) = \mathbf{2.0}$；</li>
+<li>$y[5] = 1\cdot x[5] + 0.5\cdot x[4] + 0.25\cdot x[3] + (-0.5)\cdot x[2] = 1(2) + 0.5(0) + 0.25(2) - 0.5(4) = \mathbf{0.5}$。</li>
+</ul>
+<p>现按式 <a class="eq-ref" href="#eq-3-17">(3-17)</a>～<a class="eq-ref" href="#eq-3-18">(3-18)</a> 在 $2B=4$ 点频域一步核验（4 点 DFT 旋转因子为 $1, -\mathrm{j}, -1, +\mathrm{j}$）：</p>
+<ol>
+<li><strong>分区权重后补零求 4 点 FFT</strong>：$\mathbf{H}_0 = \mathrm{FFT}([1, 0.5, 0, 0]) = [1.5,\; 1-0.5\mathrm{j},\; 0.5,\; 1+0.5\mathrm{j}]$；$\mathbf{H}_1 = \mathrm{FFT}([0.25, -0.5, 0, 0]) = [-0.25,\; 0.25+0.5\mathrm{j},\; 0.75,\; 0.25-0.5\mathrm{j}]$。</li>
+<li><strong>50% 重叠输入块求 4 点 FFT</strong>：$\mathbf{X}_{m=2} = \mathrm{FFT}([4, 2, 0, 2]) = [8,\; 4,\; 0,\; 4]$；$\mathbf{X}_{m=1} = \mathrm{FFT}([2, 0, 4, 2]) = [8,\; -2+2\mathrm{j},\; 4,\; -2-2\mathrm{j}]$。</li>
+<li><strong>逐频点复数乘累加 $\mathbf{Y} = \mathbf{H}_0 \odot \mathbf{X}_2 + \mathbf{H}_1 \odot \mathbf{X}_1$</strong>：<ul>
+<li>$k=0$：$1.5(8) + (-0.25)(8) = 12 - 2 = \mathbf{10}$；</li>
+<li>$k=1$：$(1-0.5\mathrm{j})(4) + (0.25+0.5\mathrm{j})(-2+2\mathrm{j}) = (4-2\mathrm{j}) + (-1.5-0.5\mathrm{j}) = \mathbf{2.5 - 2.5\mathrm{j}}$；</li>
+<li>$k=2$：$0.5(0) + 0.75(4) = \mathbf{3}$；$k=3$（共轭对称）：$\mathbf{2.5 + 2.5\mathrm{j}}$。</li>
+</ul>
+</li>
+<li><strong>4 点逆 FFT 并截取后半段</strong>：$\mathrm{IFFT}([10,\; 2.5-2.5\mathrm{j},\; 3,\; 2.5+2.5\mathrm{j}]) = [\underline{4.5,\; 3.0},\; \mathbf{2.0,\; 0.5}]$。丢弃混叠前半段 <code>[4.5, 3.0]</code>，保留后半段 <strong><code>[2.0, 0.5]</code></strong>，与时域线性卷积分毫不差。</li>
+</ol>
+<h3 id="sec-3-4-2">3.4.2 WebRTC AEC3 工业级五级流水线与 Main/Shadow 双滤波自愈机制</h3>
+<p>拥有了 PBFDAF 内核，离能扛住真实客厅与会议室的工业回声消除还差四道关键工程护城河。Chrome、Zoom 与全球数十亿端侧通话共同验证的 <strong>WebRTC AEC3</strong>，将线性自适应滤波、双讲保护、非线性残余抑制与舒适噪声组织为一套严丝合缝的<strong>五级流水线</strong>（见下方 Mermaid 流程图）：</p>
+<pre><code class="language-mermaid">flowchart LR
+    Far[&quot;远端参考 x(n)&quot;] --&gt; Delay[&quot;1. 线性延迟估计器：Matched-Filter / GCC-PHAT&quot;]
+    Mic[&quot;麦克风混合 d(n)&quot;] --&gt; Delay
+    Delay --&gt;|&quot;对齐参考 x_aligned&quot;| Main[&quot;2a. Main PBFDAF：保守步长 mu_main + DTD 保护&quot;]
+    Delay --&gt;|&quot;对齐参考 x_aligned&quot;| Shadow[&quot;2b. Shadow PBFDAF：激进步长 mu_shadow 永不冻结&quot;]
+    Mic --&gt; Main
+    Mic --&gt; Shadow
+    Shadow --&gt;|&quot;误差竞争 e_shadow &lt; rho * e_main；原子覆盖 H_main := H_shadow&quot;| Main
+    Main --&gt;|&quot;残余误差 e_main 与回声估计 y_hat&quot;| ResEst[&quot;3. 残余回声功率估计：线性尾长 + 非线性泄露方差&quot;]
+    ResEst --&gt; NLP[&quot;4. 非线性后置抑制 NLP：谱相干 Wiener 掩蔽 G(t,k)&quot;]
+    NLP --&gt; CNG[&quot;5. 舒适噪声生成 CNG：补齐 sqrt(1 - G^2) 避免死寂抽吸&quot;]
+    CNG --&gt; Out[&quot;洁净近端输出 y_aec(n)：进入 A/B 双路分叉&quot;]
+</code></pre>
+<p>逐级剖析这五道关卡的物理与数学逻辑：</p>
+<ol>
+<li><strong>线性延迟估计器（Delay Estimator）</strong>：操作系统音频缓冲抖动、蓝牙路由与硬件 DSP 管道常使远端播放与麦克风拾音之间出现 <code>20～350 ms</code> 的未知固定加随机时延，远超 PBFDAF 自身的尾长窗口。AEC3 在最前端以多组下采样匹配滤波器（或广义互相关相位变换 GCC-PHAT，见 <code>g26.aec3_delay_estimator_gcc</code>）持续锁定粗声学时延并缓冲对齐参考流，确保脉冲响应主峰始终落在 PBFDAF 的前几个分区内（<code>g26</code> 实测真实延迟 <code>45</code> 样本时，GCC-PHAT 精准检出 <code>45</code> 样本，峰均比高达 <code>197.73</code>）。</li>
+<li><strong>Main Filter + Shadow Filter 双滤波器架构（破解 Geigel DTD 永久锁死！）</strong>：为什么经典单滤波器配合 <strong>Geigel 双讲检测（DTD）</strong> 在真实房间里屡屡失灵？传统 Geigel DTD 用经验门限 $\max\lvert d_m \rvert / \max_{0 \le i \lt  L}\lvert x_{n-i} \rvert > \theta_{\mathrm{dtd}}$ 判断近端是否开口双讲：一旦判定双讲，就立刻冻结滤波器权重防止近端人声把权重带偏。在固定 RIR 的双讲测试中这招极有效——<code>g26.run_demo()</code> 实测显示，双讲期关闭 DTD 时权重瞬间发散、<code>ERLE</code> 崩塌至 <strong><code>-25.99 dB</code></strong>，而开启 Geigel DTD 后稳稳守住 <strong><code>+36.55 dB</code></strong>（净收益 <code>62.54 dB</code>）！
+    <strong>但 Geigel DTD 藏着一条致命死穴</strong>：假如用户正在通话时顺手挪动了音箱、转动了笔记本盖子或起身走过麦克风前，房间冲激响应（RIR）发生<strong>阶跃突变</strong>，新回声与旧权重完全失配，残余误差 $e[n]$ 和麦克风峰值比瞬间越过门限。此时单滤波 Geigel DTD 会把“RIR 突变导致的大误差”误判成“用户一直在双讲”，于是<strong>把旧的错误权重彻底冻死，从此永久放行刺耳回声</strong>！
+    WebRTC AEC3 用 <strong>Main + Shadow 双滤波竞争切换</strong>彻底终结了这一死锁：<strong>Main 滤波器</strong>步长保守（如 $\mu_{\mathrm{main}}=0.35$）且受 DTD 保护，对外输出平稳低失真的主误差 $e_{\mathrm{main}}$；<strong>Shadow 滤波器</strong>步长激进（如 $\mu_{\mathrm{shadow}}=0.75$）且<strong>绝不受 Geigel DTD 冻结</strong>，时刻紧跟声学路径。系统持续比较两者的平滑块能量 $E_{\mathrm{shadow}}$ 与 $E_{\mathrm{main}}$：一旦在远端发声期连续若干块满足 $E_{\mathrm{shadow}} \lt  \rho E_{\mathrm{main}}$（如 $\rho = 0.75$）且确实抵消了麦克风能量，说明 Shadow 已经率先适应了新 RIR，于是立刻<strong>原子复制</strong> $\mathbf{H}_{\mathrm{main}} \leftarrow \mathbf{H}_{\mathrm{shadow}}$ 完成瞬间自愈；反之，若在真双讲期间 Shadow 因不冻结而发散（$E_{\mathrm{shadow}} > 2.5 E_{\mathrm{main}}$），则反手用稳健的 Main 重置 Shadow！在 <code>g26.aec3_main_shadow_run</code> 的 RIR 突变实测（<code>0.5 s</code> 处冲激响应路径跳变并反相）中，单滤波 Geigel DTD 因持续误冻（冻结 <code>246</code> 块）导致突变后稳态 <code>ERLE</code> 惨跌至 <strong><code>-0.68 dB</code></strong>（完全失效），而同条件下的 AEC3 Main/Shadow 触发快速竞争接管，突变后 <code>ERLE</code> 迅速飙回 <strong><code>39.83 dB</code></strong>！</li>
+<li><strong>残余回声估计与第 4 级非线性后置抑制（NLP）</strong>：即使线性滤波器完美收敛，功放削波、塑料腔体谐振与超出尾长的漫反射混响仍会漏出 <code>-15～-10 dB</code> 的残余回声。AEC3 依据残余误差 $e$ 与线性回声估计 $\hat{y}$ 的频域平方相干度 $\gamma_{e\hat{y}}^2[k,\ell] = \lvert S_{e\hat{y}} \rvert^2 / (S_{ee} S_{\hat{y}\hat{y}})$ 构造维纳后置抑制掩蔽（见 <code>g26.aec3_nlp_wiener_cng</code>）：相关成分按过减系数 $\alpha_{\mathrm{nlp}}$ 强压，而与远端不相关的近端语音相干度趋近 <code>0</code>，得以近似无损通行。</li>
+<li><strong>第 5 级舒适噪声生成（CNG）</strong>：当 NLP 把纯远端单讲段的残余回声狠压至极低增益 $G_{\mathrm{nlp}} \ll 1$ 时，连带背景空调声也被压成绝对死寂的零电平，一旦近端开口底噪又突然冒出，产生令听者极度不适的“声音抽吸感（Noise Pumping）”。CNG 按残余衰减幅度补回一段与房间底噪谱包络匹配的微弱平稳白/粉红噪声，公式如下：</li>
+</ol>
+<p id="eq-3-20" class="equation-anchor">$$
+G_{\mathrm{nlp}}[k,\ell] = \mathrm{clip}\!\left(1 - \alpha_{\mathrm{nlp}}\,\gamma_{e\hat{y}}^2[k,\ell],\; G_{\min},\; 1\right), \qquad
+Y_{\mathrm{aec}}[k,\ell] = G_{\mathrm{nlp}}[k,\ell]\, E[k,\ell] + \sqrt{1 - G_{\mathrm{nlp}}^2[k,\ell]}\, N_{\mathrm{cng}}[k,\ell]
+\tag{3-20}
+$$</p>
+<blockquote>
+<p><strong>符号速译</strong>：$\gamma_{e\hat{y}}^2[k,\ell] \in [0, 1]$ 为线性残余误差 $e$ 与回声估计 $\hat{y}$ 之间的频域平方相干度；$\alpha_{\mathrm{nlp}} \ge 1$ 为后置过抑制系数；$G_{\min}$ 为最小增益下限；$E[k,\ell]$ 为线性残余误差谱；$N_{\mathrm{cng}}[k,\ell]$ 为匹配房间底噪谱包络的舒适噪声谱。</p>
+<p><strong>端侧采播两大隐形杀手——蓝牙免提窄带降级陷阱（Bluetooth HFP）与 SRO 失锁</strong>：在把上述算法落到真实手机、耳机与浏览器上时，有两处硬件链路坑最易摧毁全部努力。其一是<strong>蓝牙免提窄带降级陷阱（Bluetooth HFP）</strong>：普通蓝牙耳机播放音乐走高音质 <code>A2DP</code>（<code>44.1/48 kHz</code> 立体声），但只要网页或应用一申请打开蓝牙麦克风进行双工通话，操作系统便强制切换至 <code>HFP</code> 协议，采样率骤降为 <code>8 kHz</code>（CVSD，奈奎斯特上限仅 <code>4 kHz</code>）或 <code>16 kHz</code>（mSBC，上限 <code>8 kHz</code>），造成高频清擦音一刀切死、回声参考链路不同步（见图 <code>3-SVG-AEC</code>）。其二是<strong>采播时钟漂移（SRO）</strong>：独立 USB 麦克风与蓝牙音箱晶振只要存在数十 <code>ppm</code> 的微差，线性 AEC 滤波器的相位就会每秒滑移数个采样点，导致原本收敛的回声周期性反弹回灌。</p>
+</blockquote>
+<figure id="fig-svg_ch10_browser_aec_pitfalls" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch10_browser_aec_pitfalls.svg" title="点击查看原尺寸图"><img alt="图 3-SVG-AEC 端侧浏览器与蓝牙链路 AEC 及采播时序排坑对照" src="../figures/svg/svg_ch10_browser_aec_pitfalls.svg" /></a><figcaption>图 3-SVG-AEC 端侧浏览器与蓝牙链路 AEC 及采播时序排坑对照</figcaption></figure>
+<p><em>图 3-SVG-AEC 总结了浏览器与蓝牙 HFP 链路中常见的硬件 AEC 误关、参考通道错位、采样率窄带回落与 SRO 时钟失锁排坑清单，上生产前务必对端侧采集驱动执行实机环回校验。</em></p>
+<p><strong>物理退化与 SRO 失锁实录参照（<code>real_bench</code> 组 <code>rb_t8</code>，全组共享导出增益 <code>0.794476</code>；试听前请调低音量）</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（试听样本（共享增益 0.794476） / 时长）"><table>
 <thead>
 <tr>
 <th scope="col">试听样本（共享增益 <code>0.794476</code>）</th>
 <th scope="col" style="text-align: right;">时长</th>
+<th scope="col">在线试听控件</th>
 <th scope="col">物理退化条件与聆听诊断要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_01.ogg"><code>rb_t8_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_01.ogg" src="../assets/audio/real_bench/part1/rb_t8_01.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td>近讲干净基准 (<code>rb_t8_01</code>)</td>
 <td style="text-align: right;"><code>4.20 s</code></td>
-<td><strong>近讲干净基准</strong>：无混响无回声，清辅音齿音锐利，作为全组参照</td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_01.ogg"></audio></td>
+<td>无混响无回声，齿擦音锐利，作全组基准参照</td>
 </tr>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_02.ogg"><code>rb_t8_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_02.ogg" src="../assets/audio/real_bench/part1/rb_t8_02.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td>会议室中度混响 (<code>rb_t8_02</code>)</td>
 <td style="text-align: right;"><code>4.55 s</code></td>
-<td><strong>会议室中度混响</strong>（<code>RT60 = 0.50 s</code>, <code>DRR = +3 dB</code>）：听出尾音轻度扩散，尚不影响可懂度</td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_02.ogg"></audio></td>
+<td><code>RT60=0.50 s, DRR=+3 dB</code>，尾音轻扩散，可懂度尚佳</td>
 </tr>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_03.ogg"><code>rb_t8_03.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_03.ogg" src="../assets/audio/real_bench/part1/rb_t8_03.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td>远场强混响 (<code>rb_t8_03</code>)</td>
 <td style="text-align: right;"><code>4.75 s</code></td>
-<td><strong>远场强混响</strong>（<code>RT60 = 1.10 s</code>, <code>DRR = -3 dB</code>）：反射声压过直达声，音节边界明显模糊粘连</td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_03.ogg"></audio></td>
+<td><code>RT60=1.10 s, DRR=-3 dB</code>，反射压过直达声，音节粘连</td>
 </tr>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_04.ogg"><code>rb_t8_04.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_04.ogg" src="../assets/audio/real_bench/part1/rb_t8_04.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>4.20 s</code></td>
-<td><strong>双讲未消除回声</strong>（<code>45 ms</code> 远端泄露）：两路人声叠撞，无 AEC 时必然触发助手自打断</td>
+<td>真实双讲回声麦克风实录 (<code>rb_t8_04</code>)</td>
+<td style="text-align: right;"><code>15.00 s</code></td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_04.ogg"></audio></td>
+<td>Microsoft AEC-Challenge 真实房间外放双讲麦克风实录（节选 <code>15 s</code>），远端回声与近端叠撞，无 AEC 时必触发自打断</td>
 </tr>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_05.ogg"><code>rb_t8_05.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_05.ogg" src="../assets/audio/real_bench/part1/rb_t8_05.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>4.20 s</code></td>
-<td><strong>非线性残余回声</strong>（<code>-12 dB</code> 残余）：线性滤波已压掉主回声，仍留刺耳非线性尾音需神经残余抑制</td>
+<td>Align-CRUSE 神经 AEC 输出 (<code>rb_t8_05</code>)</td>
+<td style="text-align: right;"><code>15.00 s</code></td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_05.ogg"></audio></td>
+<td>同源双讲实录经 Align-CRUSE 神经 AEC 消除后输出（节选 <code>15 s</code>），远端回声被干净压制且近端语流连贯自然</td>
 </tr>
 <tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t8_06.ogg"><code>rb_t8_06.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_06.ogg" src="../assets/audio/real_bench/part1/rb_t8_06.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td><code>62.5 ppm</code> SRO 失锁 (<code>rb_t8_06</code>)</td>
 <td style="text-align: right;"><code>4.51 s</code></td>
-<td><strong><code>62.5 ppm</code> 采播时钟漂移失锁</strong>：采样率微差令线性滤波器相位持续滑移，回声周期性反弹回灌</td>
+<td><audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t8_06.ogg"></audio></td>
+<td>采播晶振微差令线性滤波器相位滑移，回声周期性反弹</td>
 </tr>
 </tbody>
 </table></div>
-<figure id="fig-150" class="book-figure"><a class="figure-original" href="../figures/fig150_concept_aec_loop_vap_heatmap.png" title="点击查看原尺寸图"><img loading="lazy" alt="图150 声学回声消除物理回路与未来发声活动预测示意图" src="../figures/fig150_concept_aec_loop_vap_heatmap.png" /></a><figcaption>图150 声学回声消除物理回路与未来发声活动预测示意图</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-150">图 150</a> 左栏清晰绘出扬声器播放声经房间冲激响应耦合进麦克风的声学回声回路，以及参考信号输入线性与神经 AEC 抵消远端泄漏的闭环位置；右栏预示了将在卷三第 18 章深入的连续语音活动投影（VAP）演进方向。</em></p>
-<p>听完 <code>rb_t8_04</code> 至 <code>rb_t8_06</code> 便能深刻理解系统架构的先后铁律：先在采集层稳住时钟（SRO 补偿），再过线性与神经 AEC 剥离远端回声，随后在 AEC 出口立刻完成 A/B 双路分叉——只有守住这条契约，后续的唤醒与端点门控才不会在自身回声里反复误触发。</p>
-<hr />
-<h2 id="sec-3-3">3.3 唤醒词检测（KWS）与 0.5 s Pre-roll 环形预缓冲交接</h2>
-<p>对于智能音箱、车载语音、可穿戴耳机与待机手机而言，麦克风虽然 24 小时常开，但后端云端大模型不可能全天候维持长连接流式推理——既耗电、费流量，又触碰隐私红线。此时必须在端侧部署一道极低功耗的“守门犬”：<strong>唤醒词检测（Keyword Spotting, KWS）</strong>，全天监听特定口令（如“你好小助手”），仅在命中后才拉起后续语音链路。</p>
-<h3 id="sec-3-3-1">3.3.1 DET 权衡与每小时误唤醒率（FA/h）核算</h3>
-<p>初学者设计唤醒模型时常犯的错误，是用常规分类准确率（Accuracy）汇报结果。在 24 小时真实客厅录音中，超过 <code>99.9%</code> 的时间里没人喊唤醒词，即便模型永远输出“未唤醒”，准确率也能轻松超过 <code>99.9%</code>。工业 KWS 评测因此一律使用<strong>检测误差权衡曲线（DET Curve）</strong>，横轴为<strong>每小时误唤醒次数（False Alarms per Hour, <code>FA/h</code>）</strong>或误报率（FAR），纵轴为<strong>拒唤醒率（False Reject Rate, <code>FRR</code>）</strong>：</p>
-<p id="eq-3-7" class="equation-anchor">$$
-\mathrm{FRR}(\tau) = \frac{N_{\mathrm{FN}}(\tau)}{N_{\mathrm{pos}}}, \qquad
-\mathrm{FAR}(\tau) = \frac{N_{\mathrm{FP}}(\tau)}{N_{\mathrm{neg}}}, \qquad
-\mathrm{FA/h}(\tau) = \frac{N_{\mathrm{FP,event}}(\tau)}{T_{\mathrm{hours}}}
-\tag{3-7}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$\tau \in (0, 1)$ 为唤醒后验置信度触发阈值；$N_{\mathrm{pos}}$ 为测试集中真实唤醒词出现次数，$N_{\mathrm{FN}}(\tau)$ 为漏判次数；$N_{\mathrm{neg}}$ 为负样本窗口数；$N_{\mathrm{FP,event}}(\tau)$ 为施加触发冷却（Debouncing，例如 1～2 秒内合并为一次事件）后在总负样本时长 $T_{\mathrm{hours}}$（小时）内触发的独立误唤醒事件数。</p>
-<p><strong>15 秒底线心算</strong>：假设流式 KWS 每 <code>10 ms</code> 输出一帧打分（<code>100 Hz</code>），一小时累计做出 $3{,}600 \times 100 = \mathbf{360{,}000}$ 次帧级判定。如果模型帧级误报率看似低至 <code>0.01%</code>（$10^{-4}$），在不做滑窗平滑与冷却合并的情况下，一小时就会爆出 $360{,}000 \times 10^{-4} = \mathbf{36}$ 次误唤醒——半夜每隔两分钟亮灯播报一次，产品直接不可用。生产级消费电子通常要求在 <code>&lt;= 0.05～0.1 FA/h</code>（每 10～20 小时最多误醒一次）的严苛约束下，将真唤醒 <code>FRR</code> 压至 <code>2%～5%</code> 以内，并在端侧配合云端二次复核（Cloud Second-Pass Verification）把可见误打扰降到接近零。</p>
-</blockquote>
-<h3 id="sec-3-3-2">3.3.2 四大端侧 KWS 轻量架构与闭源参照谱系</h3>
-<p>端侧常驻 KWS 往往跑在几十兆赫兹主频的微控制器（MCU）、DSP 或应用处理器小核上，内存预算仅有几十到几百 <code>KiB</code>，因此架构演进围绕“如何在极小乘加运算量（MACs）下同时保住频率共振峰判别力与时间上下文视野”展开，形成了四条主流开源路线与一条经典闭源参照：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（代表体系 / 核心骨架与算力巧思）"><table>
+<h3 id="sec-3-4-3">3.4.3 神经混合 AEC：Align-CRUSE、DeepVQE 与双讲保真折中</h3>
+<p>虽然 WebRTC AEC3 的线性加 NLP 架构在单讲下极为稳健，但在<strong>高响度手机外放非线性削波</strong>与<strong>激烈双讲</strong>重叠瞬间，传统谱相干 NLP 仍会在“漏回声”与“削掉近端半个字”之间左右为难。现代神经混合 AEC 因此把线性自适应滤波（或隐式神经时间对齐）与复数深度神经网络紧密结合，形成了两条工业主力路线：</p>
+<p><strong>1. DTLN-aec（<code>arXiv:2010.14337</code>）→ Align-CRUSE（<code>arXiv:2208.11308</code>）——隐式交叉注意力时间对齐</strong>：早期 <code>DTLN-aec</code> 直接把麦克风谱与远端参考谱在通道维硬拼送入双段 LSTM，一旦操作系统播放缓冲抖动超过几十毫秒就会因时序错位而大幅失效。<strong>Align-CRUSE</strong>（见下方论文原图 <code>PF-V4-053</code>）在因果卷积循环 U-Net（CRUSE）的编码器瓶颈层内建了一套<strong>隐式交叉注意力时间对齐模块（Cross-Attention Alignment，关于查询-键-值注意力计算机制详见第 5 章）</strong>：以当前麦克风编码特征作查询（Query），去扫描过去若干帧（如覆盖 <code>200～400 ms</code> 缓冲抖动窗口）的远端参考编码特征键（Key），自动产出软时间对齐权重并加权聚合参考值（Value），再拼入解码器预测复数抑制掩码。该设计无需外置易错的显式延迟估计器，在动态抖动与强非线性失真下双讲表现大幅领先传统方法。</p>
+<figure id="fig-pf-v4-053_align_cruse" class="book-figure book-figure--paper" data-aspect-ratio="2.29"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-053 Align-CRUSE 隐式交叉注意力对齐神经回声消除架构原图" src="../figures/papers/v4_pool/PF-V4-053_align_cruse.png" /></div><figcaption>图 3-PF-V4-053 Align-CRUSE 隐式交叉注意力对齐神经回声消除架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-053_align_cruse.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-053 采编自原论文（<code>arXiv:2208.11308</code>）。左侧双编码器分别提取麦克风与远端参考的因果时频特征，中段交叉注意力模块在无需显式外部时延估计器的前提下自动完成动态时延对齐，右侧解码器结合对称跳跃连接输出复数近端语音估计。</em></p>
+<p><strong>2. DeepVQE（Indenbom et al., <code>arXiv:2306.03177</code>）与 Align-ULCNet（<code>arXiv:2410.13620</code>）——AEC + 降噪 + 去混响联合统一低延迟架构</strong>：传统语音会议前端把线性 AEC、单通道降噪（ANS）、去混响与自动增益控制（AGC）串成四级黑盒，每一级都引入独立 STFT/ISTFT 帧延迟且误差级联放大。<strong>DeepVQE</strong>（微软工业实时语音质量增强主力，见下方论文原图 <code>PF-V4-054</code>）把三项任务融进同一套低延迟因果网络：先对麦克风与远端参考做子带编码，通过轻量化<strong>逐频带交叉注意力对齐块</strong>完成帧级回声对齐，随后经因果残差卷积与循环层直接预测多帧复数深度滤波系数（类似 DeepFilterNet 思想），单次前向同步剥离线性/非线性回声、背景噪声与室内混响，总算法延迟压至 <code>20 ms</code>（<code>10 ms</code> 步移），实时因子远低于单核 CPU 实时线。而超轻量的 <strong>Align-ULCNet</strong> 则以显式帧级互相关对齐配双阶段超低复杂度复数网络，把同类能力进一步下沉到极致受限的端侧芯片。</p>
+<figure id="fig-pf-v4-054_deepvqe" class="book-figure book-figure--paper book-figure--wide" data-aspect-ratio="2.96"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 3-PF-V4-054 DeepVQE 工业级低延迟联合降噪、去混响与回声消除架构原图" src="../figures/papers/v4_pool/PF-V4-054_deepvqe.png" /></div><figcaption>图 3-PF-V4-054 DeepVQE 工业级低延迟联合降噪、去混响与回声消除架构原图 <a class="figure-original-link" href="../figures/papers/v4_pool/PF-V4-054_deepvqe.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 3-PF-V4-054 采编自原论文（Indenbom et al., <code>arXiv:2306.03177</code>）。架构以双编码分支接收麦克风与远端参考信号，经轻量化跨帧对齐块与瓶颈时序循环模块融合，在解码端输出复数滤波系数，一站式完成 AEC、降噪（ANS）与去混响，避免多级级联延迟叠加。</em></p>
+<p>下表总结经典 AEC3 与主流神经混合 AEC 在对齐机理、训练损失以及<strong>双讲（Double-Talk）ERLE vs 近端保真（PESQ / 词错率）折中</strong>上的工程边界：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 11（AEC 架构与出处 / 时延对齐与建模机制）"><table>
 <thead>
 <tr>
-<th scope="col">代表体系</th>
-<th scope="col">核心骨架与算力巧思</th>
-<th scope="col">参数量 / 算力特征</th>
-<th scope="col">优势与典型适用场景</th>
+<th scope="col">AEC 架构与出处</th>
+<th scope="col">时延对齐与建模机制</th>
+<th scope="col">典型训练损失</th>
+<th scope="col">远端单讲 ERLE</th>
+<th scope="col">双讲近端保真（PESQ / WER）折中</th>
+<th scope="col">工程适用边界</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>BC-ResNet</strong>（Kim et al., Interspeech 2021）</td>
-<td><strong>广播残差块</strong>：先用 2D 频率深度卷积提频域特征，沿频轴平均压成 1D 时间序列做轻量时间卷积，再广播回 2D 残差相加</td>
-<td><code>9 K～320 K</code> 参数，极大压缩 2D 卷积 MACs</td>
-<td>在 Speech Commands 与噪声场景下精度-算力帕累托前沿极佳</td>
+<td><strong>WebRTC AEC3</strong>（经典工业基线）</td>
+<td>Matched-Filter 时延 + Main/Shadow 双 PBFDAF + 相干 NLP + CNG</td>
+<td>无需训练（纯在线自适应统计）</td>
+<td>极高（线性路径 <code>25～40 dB</code>）</td>
+<td>线性段保真极佳；强非线性削波双讲时 NLP 易轻度吞噬近端弱音</td>
+<td>零 NPU 依赖、跨平台必选第一级线性底座</td>
 </tr>
 <tr>
-<td><strong>MatchboxNet</strong>（Majumdar &amp; Ginsburg, Interspeech 2020）</td>
-<td>1D 时间通道可分离卷积（TCSConv）堆叠残差块，源自 QuartzNet 的极致瘦身版</td>
-<td><code>77 K～140 K</code> 参数，全 1D 算子对 NPU/DSP 友好</td>
-<td>规则算子无复杂张量重排，极易转 TensorRT / TFLite Micro</td>
+<td><strong>DTLN-aec</strong>（<code>2010.14337</code>）</td>
+<td>频域幅度掩码 + 时域可学核双段 LSTM</td>
+<td>时域 SNR / SI-SNR 联合损失</td>
+<td>中高（能消非线性回声）</td>
+<td>小时延双讲自然；参考漂移 <code>&gt; 50 ms</code> 时退化明显</td>
+<td>需前置粗对齐的轻量嵌入式场景</td>
 </tr>
 <tr>
-<td><strong>WeKws</strong>（Wang et al., 2022）</td>
-<td>轻量 <strong>DFSMN / MDTC</strong> 流式骨架 + <strong>Max-Pooling 损失函数</strong>，只在唤醒词区间最大值处回传正样本梯度</td>
-<td><code>&lt; 300 K</code> 参数，原生逐帧流式低延迟</td>
-<td>无需人工强制对齐帧级标注，自动锁定唤醒词尾音尖峰，工业中文部署广泛</td>
+<td><strong>Align-CRUSE</strong>（<code>2208.11308</code>）</td>
+<td>瓶颈层隐式交叉注意力软对齐 + 因果复数 U-Net</td>
+<td>压缩复谱 MSE + 幅度 MSE + 双讲加权保护损失</td>
+<td>高（强非线性与抖动稳健）</td>
+<td>双讲保真显著优于纯 NLP；需合理设双讲样本权重防过抑</td>
+<td>蓝牙/软件驱动缓冲抖动大的实时通讯</td>
 </tr>
 <tr>
-<td><strong>openWakeWord</strong>（开源轻量框架）</td>
-<td>冻结通用共享语音嵌入主干 + 每个自定义唤醒词仅挂极小全连接/RNN 分类头，配合 TTS 合成数据快速冷启</td>
-<td>单词分类头仅数万参数，支持多词并发共享主干</td>
-<td>适合创客、开源家居与需要用户快速自定义新唤醒词的场景</td>
+<td><strong>DeepVQE</strong>（<code>2306.03177</code>）</td>
+<td>轻量化帧级对齐 + 因果残差复数深度滤波统一引擎</td>
+<td>压缩复谱 + 幅度 + 感知/一致性多任务损失（AEC+ANS+去混响）</td>
+<td>极高（兼去混响与底噪）</td>
+<td>在 <code>20 ms</code> 延迟下平衡高 ERLE 与高近端语音自然度</td>
+<td>桌面/云端会议、全双工 Voice Agent 统一前端</td>
 </tr>
 <tr>
-<td><strong>Porcupine</strong>（Picovoice，商用闭源参照）</td>
-<td>专有端侧极轻量声学引擎与多语言定制词编译（内部权重未公开，仅作商用能力基准对照）</td>
-<td>官方标称可在 Cortex-M MCU 上低 RAM 实时运行</td>
-<td>提供跨平台免云端、极低功耗商用级唤醒方案，需遵守商业授权</td>
+<td><strong>Align-ULCNet</strong>（<code>2410.13620</code>）</td>
+<td>显式互相关对齐 + 超低复杂度双阶段复数网络</td>
+<td>压缩复谱与幅度联合损失</td>
+<td>高</td>
+<td>极低 MACs 下保住双讲清辅音；强 SRO 仍需前置重采样</td>
+<td>算力严苛的端侧音箱与移动 App</td>
 </tr>
 </tbody>
 </table></div>
-<p>对比这五条路线可以抓住两条关键的工程规律。其一是 <strong>BC-ResNet 的 2D-to-1D 广播算力折叠</strong>：对于尺寸为 <code>(C, F, T)</code> 的梅尔特征图，标准 2D 深度时间卷积需要在每个频率行上重复滑窗，计算量正比于 $C \cdot F \cdot T \cdot k_t$；BC-ResNet 先沿频率维做局部 2D 卷积提取音高与共振峰局部差异，再沿频率维求平均压成 <code>(C, 1, T)</code>，仅在这条一维时间序列上跑高感受野时间卷积，最后广播加回 <code>(C, F, T)</code>，令时间建模开销直接缩减约 $F$ 倍。其二是在 <code>WeKws</code> 中广泛采用的 <strong>Max-Pooling 损失</strong>：早期训练唤醒模型高度依赖强对齐工具逐帧标出每个音节的起止毫秒，稍有标注漂移便会拉低召回；Max-Pooling 损失允许在整个唤醒词片段的帧级得分序列 $\{p_t\}_{t \in \mathcal{W}}$ 中自动挑出最高分帧 $p_{\max} = \max_{t \in \mathcal{W}} p_t$ 计算二元交叉熵，让模型自己学会在信息最完整、最不易与日常口语混淆的尾音节上打高分，既省去繁琐对齐，又大幅压低了中间音节误触发。</p>
-<p>读者可以试听同组共享增益的负样本实录 <a href="../assets/audio/real_bench/part1/rb_t8_07.ogg"><code>rb_t8_07.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_07.ogg" src="../assets/audio/real_bench/part1/rb_t8_07.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>4.13 s</code>，<code>+8 dB</code> 咖啡馆底噪下包含易混淆近音词的日常语流），切身感受为何必须把包含近音负例与咖啡馆人声背景的困难负样本（Hard Negatives）按高比例混入 KWS 训练集，否则单靠白噪声训练出的唤醒器在真实嘈杂客厅里会出现密集误唤醒。</p>
-<h3 id="sec-3-3-3">3.3.3 0.5 s Pre-roll 环形预缓冲与 One-Shot 无缝交接契约</h3>
-<p>用户喊智能助手时，最自然的说话习惯不是“嗨小智（停顿两秒等嘀一声）……明天天气怎么样”，而是<strong>一句话连读（One-Shot）</strong>：“嗨小智明天北京下雨吗”。这里藏着一个极易踩中的系统时序坑：KWS 为了确认尾音完整并平滑去抖，检测到唤醒词的物理时刻 $t_{\mathrm{trig}}$ 往往滞后于唤醒词实际结束时刻 <code>120～250 ms</code>——此时用户后续指令的第一个甚至前两个字（“明”“天”）已经从嘴里说出！如果系统在 $t_{\mathrm{trig}}$ 才打开麦克风通道向后端 ASR 或全模态模型发流，后端收到的就只剩下残缺的“……北京下雨吗”。</p>
-<p>解决连读吞字与云端二次复核的标准工程原语，是在 KWS 前端常驻一块固定容量的<strong>环形预缓冲（Pre-roll Ring Buffer）</strong>。麦克风采集线程以恒定速率不断把原始未压缩的近端 PCM 采样点写入环形队列，指针到达尾部自动回绕覆盖最老采样点，内存占用恒定零分配。一旦 KWS 在时刻 $t_{\mathrm{trig}}$ 触发唤醒，系统只需原子计算回溯起点，把唤醒词窗口与额外预留的 <strong><code>0.5 s</code> Pre-roll 缓冲</strong>一次性打包倒出，再无缝拼接后续实时流发往后端：</p>
-<p id="eq-3-8" class="equation-anchor">$$
-B_{\mathrm{ring}} = \left(T_{\mathrm{pre}} + T_{\mathrm{kw}} + T_{\mathrm{la,kws}}\right) \cdot f_s \cdot b_{\mathrm{sample}}, \qquad
-n_{\mathrm{send,0}} = \left(n_{\mathrm{trig}} - \left\lfloor (T_{\mathrm{pre}} + T_{\mathrm{kw}})\, f_s \right\rfloor\right) \bmod N_{\mathrm{cap}}
-\tag{3-8}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$T_{\mathrm{pre}}$ 为预留的前导上下文时长（工程标配 <code>0.5 s</code>，既覆盖声学前沿气口与环境底噪自适应，又为云端二次唤醒校验提供背景参考）；$T_{\mathrm{kw}}$ 为唤醒词最长持续时长（典型 <code>1.0 s</code>）；$T_{\mathrm{la,kws}}$ 为 KWS 自身检测确认滞后（<code>0.15～0.25 s</code>）；$f_s$ 为采样率（<code>16,000 Hz</code>）；$b_{\mathrm{sample}}$ 为每采样字节数（16-bit PCM 取 <code>2 B</code>）；$N_{\mathrm{cap}}$ 为环形缓冲总样本容量；$n_{\mathrm{send,0}}$ 为交接时刻的读指针起点。</p>
-<p><strong>15 秒内存账</strong>：单算 <code>0.5 s</code> Pre-roll 本身，在 <code>16 kHz / 16-bit</code> 单声道下仅占 $0.5 \times 16{,}000 \times 2 = \mathbf{16{,}000\ B \approx 15.63\ KiB}$；连同 <code>1.0 s</code> 唤醒词本体与 <code>0.25 s</code> 触发滞后（合计 <code>1.75 s</code>），整块环形预缓冲也仅消耗 $1.75 \times 32{,}000 = 56{,}000\ B \approx \mathbf{54.69\ KiB}$。哪怕在极其紧张的嵌入式 SRAM 里也能轻松常驻。交接时要注意两处细节：一是若启用了 AEC 后双路分叉，Pre-roll 缓冲应存 <strong>A 路（AEC 后未过度降噪流）</strong>而非 B 路强降噪流，避免把 KWS 专用增强伪影带进云端全模态主干；二是发送端须给历史回溯包打上明确时间戳偏移，由后端在 <code>100～200 ms</code> 内加速突发追平（Burst Catch-up）至实时时钟，防止累积额外首包延迟。</p>
-</blockquote>
-<hr />
-<figure id="fig-svg_ch10_browser_aec_pitfalls" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch10_browser_aec_pitfalls.svg" title="点击查看原尺寸图"><img alt="图 3-SVG-AEC 端侧浏览器与蓝牙链路 AEC 及采播时序排坑对照" src="../figures/svg/svg_ch10_browser_aec_pitfalls.svg" /></a><figcaption>图 3-SVG-AEC 端侧浏览器与蓝牙链路 AEC 及采播时序排坑对照</figcaption></figure>
-<p><em>图 3-SVG-AEC 总结了消费级设备与浏览器/蓝牙 HFP 链路中常见的参考信号错位、硬件 AEC 误关与窄带回落陷阱，提醒团队在 Pre-roll 交接与唤醒链路上线前务必对端侧采集驱动做实机环回校验。</em></p>
-<h2 id="sec-3-4">3.4 多级声学 VAD、G07 四态施密特滞回机与向语义端点演进</h2>
-<p>通道唤醒或进入通话状态之后，系统面对的下一个高频决策是：<strong>用户现在开口说话了吗？说完了没有？</strong> 这一问题看似简单，却是级联语音助手延迟与交互自然度的第一瓶颈——切得太早，把用户句中喘气当成说完，助手粗暴抢话；切得太晚，用户说完干等一秒多才响应，对话迟钝笨拙。</p>
-<h3 id="sec-3-4-1">3.4.1 从老式能量“声控灯”到现代神经人声概率门卫</h3>
-<p>早期电信标准（如 WebRTC 经典 GMM-VAD 与能量/过零率门限法）的工作逻辑酷似楼道里的<strong>能量声控灯</strong>：计算当前帧短时能量与自适应底噪均值的信噪比，只要能量猛蹿过线就亮灯报“有声”。在安静电话亭里它省电好用，一旦搬进真实办公室与家庭，缺陷立刻暴露无遗：机械键盘敲击、瓷杯磕碰、咳嗽与拍手都具备极高的瞬时能量，能量门控会瞬间误判成“用户开始说话”，强行把大段无意义杂音送进 ASR 诱发幻觉文本（例如 Whisper 在纯噪声上凭空吐出“谢谢观看”）；反过来，用户低声说出的清擦音与句尾弱音节能量极低，又会被当成静音直接截断。</p>
-<p>现代<strong>神经声学语音活动检测（Neural Acoustic VAD）</strong>彻底更换了底层判据：它不再问“声音大不大”，而是通过轻量时频卷积或循环网络，提取人声独有的基频谐波梳状结构、共振峰轨迹与音节包络调制特征，逐帧输出校准后的<strong>人声后验概率</strong> $p_t = P(\text{human speech} \mid \mathbf{x}_{1:t}) \in [0, 1]$。读者可立即对照试听同组共享增益的两段实录样本：</p>
-<ul>
-<li><a href="../assets/audio/real_bench/part1/rb_t8_08.ogg"><code>rb_t8_08.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_08.ogg" src="../assets/audio/real_bench/part1/rb_t8_08.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>4.66 s</code>）：包含清晰语音起止与一段 <strong><code>250 ms</code> 句中短停顿</strong>，考验状态机能否保住弱首尾音且不因短喘气误断句；</li>
-<li><a href="../assets/audio/real_bench/part1/rb_t8_09.ogg"><code>rb_t8_09.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t8_09.ogg" src="../assets/audio/real_bench/part1/rb_t8_09.ogg">请使用上方 OGG 音频链接下载。</audio>（<code>4.51 s</code>）：包含<strong>键盘敲击、咳嗽与掌声</strong>三类高能量非人声瞬态，老式能量门控会全线误触发，而现代神经人声概率门卫必须保持低分静默。</li>
-</ul>
-<h3 id="sec-3-4-2">3.4.2 四大工业声学 VAD 深度横评与开源许可核查</h3>
-<p>当前工业生产环境最常部署的四款开源声学 VAD 各有清晰的骨架取舍、步长粒度与合规边界。选型前除了比较噪声下召回与延迟，更必须同步核验其上游许可证条款——其中 <strong><code>TEN-VAD</code></strong> 并非标准 OSI 开源协议，而受许可审计 <strong><code>L08</code></strong> 条款约束，即 <strong><code>Apache-2.0 + Additional Restrictions</code>（Non-OSI）</strong>，明确禁止终端/端侧设备部署，且禁止与声网 Agora 竞争；在商用语音产品立项前必须经过法务评审，不可按普通 <code>Apache-2.0</code> 一笔带过。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（工业声学 VAD / 核心网络骨架与分类设计）"><table>
+<p><strong>实盘真声听诊组 4（ICASSP AEC Challenge 真实双讲三联实录，组 <code>v4_g02_aec_cruse</code>，共享增益 <code>1.0</code>，前 <code>30 s</code>；试听前请调低音量）</strong>：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 12（试听样本（共享增益 1.0） / 时长 / RMS）"><table>
 <thead>
 <tr>
-<th scope="col">工业声学 VAD</th>
-<th scope="col">核心网络骨架与分类设计</th>
-<th scope="col">步长 / 典型延迟</th>
-<th scope="col">许可证与合规边界</th>
-<th scope="col">核心优势与典型短板</th>
+<th scope="col">试听样本（共享增益 <code>1.0</code>）</th>
+<th scope="col" style="text-align: right;">时长 / RMS</th>
+<th scope="col">在线试听控件</th>
+<th scope="col">多角度听辨诊断要点</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Silero-VAD</strong></td>
-<td>STFT + Conv/LSTM（~<code>2 MiB</code> ONNX/JIT，极低单核 CPU 消耗）</td>
-<td><code>32 ms</code>（<code>512</code> 样本 @ <code>16 kHz</code>）</td>
-<td><strong><code>MIT</code></strong>（商业友好）</td>
-<td>生态最完善、开箱即用；强非稳态噪声与极快抢话边界响应略逊于细步长模型</td>
+<td>远端环回参考 (<code>v4_02_aec_far_lpb</code>)</td>
+<td style="text-align: right;"><code>30.01 s</code> / <code>-32.51 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_aec_far_lpb.ogg"></audio></td>
+<td>扬声器实际播放的远端声音参考流（即 AEC 必须彻底抹掉的信号）</td>
 </tr>
 <tr>
-<td><strong>TEN-VAD</strong></td>
-<td>轻量低延迟时频神经检测器，原生面向实时全双工对话优化</td>
-<td><code>10 ms</code> / <code>16 ms</code> 细粒度步移</td>
-<td><strong><code>Apache-2.0 + Additional Restrictions</code></strong>（<code>L08</code> Non-OSI：禁止终端/端侧设备部署，且禁止与声网 Agora 竞争）*</td>
-<td>语音起止紧贴真实边界、极速响应打断；必须按 <code>L08</code> 非 OSI 附加条款做合规隔离与法务核准</td>
+<td>麦克风双讲实录 (<code>v4_02_aec_doubletalk_mic</code>)</td>
+<td style="text-align: right;"><code>30.01 s</code> / <code>-20.76 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_aec_doubletalk_mic.ogg"></audio></td>
+<td>远端强回声与近端说话人剧烈重叠双讲，仔细听辨两路人声叠撞瞬间</td>
 </tr>
 <tr>
-<td><strong>FireRedVAD</strong>（<code>arXiv:2603.10420</code>）</td>
-<td>轻量 <strong>DFSMN</strong>（~<code>0.6 M</code> 参数），支持流式 VAD 与 <strong>mVAD 三分类（语音 / 歌声 / 音乐噪声）</strong></td>
-<td><code>10 ms</code> 帧移，典型端点等待 <code>~160 ms</code></td>
-<td><code>Apache-2.0</code>（以仓库声明为准）</td>
-<td>mVAD 三分类专治车载与客厅背景歌声误触发；流式与离线统一接口</td>
-</tr>
-<tr>
-<td><strong>FSMN-VAD</strong>（Deep-FSMN 2018 / FunASR 2023）</td>
-<td>前馈序列记忆网络（DFSMN），以有限脉冲记忆块替代 RNN 递归</td>
-<td><code>10 ms</code> 帧移，可控有限前瞻</td>
-<td><code>MIT</code>（FunASR 仓库）</td>
-<td>零循环依赖吞吐极高、中文长音频切分极其稳健；强噪声下小片段精修不如专用新模型</td>
+<td>Align-CRUSE 输出 (<code>v4_02_aec_cruse_enh</code>)</td>
+<td style="text-align: right;"><code>30.01 s</code> / <code>-22.84 dBFS</code></td>
+<td><audio controls preload="none" src="../assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_aec_cruse_enh.ogg"></audio></td>
+<td>远端回声被干净切除的同时，近端双讲语流保持连续完整、无明显抽吸断字</td>
 </tr>
 </tbody>
 </table></div>
-<p>*表注（合规红线）：<code>TEN-VAD</code> 上游仓库在 <code>Apache-2.0</code> 文本之外附加了 <code>L08</code> 非 OSI 限制条款，明确禁止终端/端侧设备部署，且禁止与声网 Agora 竞争，属于 <strong><code>Apache-2.0 + Additional Restrictions</code>（<code>L08</code> Non-OSI）</strong>，绝不可将其简写或混同为纯 <code>Apache-2.0</code> 许可。</p>
-<p>在评测不同声学 VAD 时，还有一个常被忽视的基准变量：<strong>分析窗长与帧移 $H$ 的对齐口径</strong>。Kumar 等人的系统噪声基准研究（<code>arXiv:2610.14607</code>）将 LibriSpeech 干净语音与 9 大类环境噪声在 <code>-5 dB</code> 至 <code>+20 dB</code> 信噪比范围内混合，再将强制对齐得到的逐采样真值标签映射到帧移 $H$ 网格上计算 <code>AUC</code>、<code>AP</code> 与 <code>F1@0.5</code>。在线查看原论文评测管线见 <a href="../figures/papers/tier2/PF-56.png">PF-56：噪声下 VAD 窗长评测管线（arXiv:2610.14607 Fig. 1，Tier-2 网页直览）</a>。该基准证明，把 <code>10 ms</code> 细步长模型与 <code>32 ms</code> 粗步长模型放在不同窗长口径下直接比 F1 会产生系统偏差；工程对比必须在统一的采样级真值与相同帧移网格下进行，才能公平衡量噪声鲁棒性与边界紧密度。</p>
-<h3 id="sec-3-4-3">3.4.3 G07 四态施密特滞回状态机与 12 帧手算演练</h3>
-<p>拿到神经 VAD 输出的逐帧人声概率序列 $\{p_t\}$ 后，能否直接写一句 <code>if p_t &gt;= 0.5: speech</code> 就完事？不行。真实人声在清擦音、连读过渡与气口处，概率常在 <code>0.40～0.55</code> 之间高频上下抖动；单阈值硬切会把一句话剁成七八段碎片（称作<strong>颤振，Chatter</strong>），还会漏掉起声前微弱的清辅音起头。</p>
-<p>工业界消除颤振的标准方案，是借用电子电路中的<strong>施密特触发器（Schmitt Trigger）双阈值滞回机制</strong>，构建显式的<strong>四态有限状态机（4-State FSM）</strong>：<code>SILENCE</code>（静默）、<code>MAYBE_SPEECH</code>（起声确认中）、<code>SPEECH</code>（已确认语音）与 <code>HANGOVER</code>（尾音挂起等待）。定义高开启阈值 $\theta_{\mathrm{on}}$ 与低释放阈值 $\theta_{\mathrm{off}}$（满足 $\theta_{\mathrm{off}} \lt  \theta_{\mathrm{on}}$），两者之间夹出一条宽度为 $\theta_{\mathrm{on}} - \theta_{\mathrm{off}}$ 的<strong>滞回死区</strong>：</p>
-<p id="eq-3-9" class="equation-anchor">$$
-S_t =
-\begin{cases}
-\mathrm{SPEECH}, & S_{t-1} \in \{\mathrm{SILENCE},\, \mathrm{MAYBE}\} \;\land\; p_t \ge \theta_{\mathrm{on}} \;\land\; c_{\mathrm{sp}} + 1 \ge N_{\mathrm{sp}}, \\
-\mathrm{MAYBE}, & S_{t-1} \in \{\mathrm{SILENCE},\, \mathrm{MAYBE}\} \;\land\; p_t \ge \theta_{\mathrm{on}} \;\land\; c_{\mathrm{sp}} + 1 \lt  N_{\mathrm{sp}}, \\
-\mathrm{SILENCE}, & S_{t-1} = \mathrm{MAYBE} \;\land\; p_t \lt  \theta_{\mathrm{on}}, \\
-\mathrm{SPEECH}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \ge \theta_{\mathrm{off}}, \\
-\mathrm{SILENCE}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \lt  \theta_{\mathrm{off}} \;\land\; c_{\mathrm{sil}} + 1 \ge N_{\mathrm{sil}}, \\
-\mathrm{HANGOVER}, & S_{t-1} \in \{\mathrm{SPEECH},\, \mathrm{HANGOVER}\} \;\land\; p_t \lt  \theta_{\mathrm{off}} \;\land\; c_{\mathrm{sil}} + 1 \lt  N_{\mathrm{sil}}
-\end{cases}
-\tag{3-9}
-$$</p>
 <blockquote>
-<p><strong>符号速译</strong>：$S_t$ 为帧 $t$ 结束后的状态机状态（其中 $\mathrm{MAYBE}$ 简记 <code>MAYBE_SPEECH</code>）；$p_t \in [0, 1]$ 为当前帧神经 VAD 人声概率；$\theta_{\mathrm{on}}$ 为从静默进入或持续起声确认的高阈值；$\theta_{\mathrm{off}}$ 为维持发声或从挂起态拉回发声的低阈值；$c_{\mathrm{sp}}$ 与 $c_{\mathrm{sil}}$ 分别为当前连续达标帧计数与连续静音帧计数；$N_{\mathrm{sp}}$（<code>min_speech_frames</code>）为确认起声所需的连续达标帧数（滤除短瞬态脉冲）；$N_{\mathrm{sil}}$（<code>min_silence_frames</code>）为从挂起彻底收束断句所需的连续静音帧数（桥接句中短停顿）。</p>
+<p><strong>交互实测与可听反例</strong>：展开下方 <strong>Lab 4</strong> 交互实验室，在 <code>VAD / AEC</code> 标签页观察 AEC 回声消除链路如何影响全双工交互预算（关于实验室内的 VAD 端点等待滑块与双工打断策略，将在<a href="04_front-end-kws-vad-eou.html">第 4 章</a>与第 35 章深入剖析，详见第 4 章）；同时在终端运行 <code>.venv/bin/python scripts/omni_lab.py toy 11</code>（<code>--break over_se</code> 与 <code>--break comb_2ms</code>）亲耳对比过度降噪空洞感与 <code>2 ms</code> 声学反射梳状滤波桶音。</p>
 </blockquote>
-<p>每当 <code>HANGOVER</code> 连续低分达到 $N_{\mathrm{sil}}$ 帧时，状态机闭合裸语音段 $[s_{\mathrm{onset}},\, t_{\mathrm{last}} + 1)$——注意结束端点回退至<strong>最后一个实际激活帧</strong> $t_{\mathrm{last}}$ 之后，而不是把整段挂起尾部的纯静音全包进去。随后对所有确认裸段统一施加前后对称保护带 $N_{\mathrm{pad}}$（<code>pad_frames</code>）并合并相邻或重叠区间，以兜住语音起头微弱的清爆破音与句尾气音：</p>
-<p id="eq-3-10" class="equation-anchor">$$
-[\tilde{s}_m,\, \tilde{e}_m) = \left[\max(0,\, s_m - N_{\mathrm{pad}}),\; \min(T,\, e_m + N_{\mathrm{pad}})\right), \qquad
-[\tilde{s}_{m-1},\, \tilde{e}_{m-1}) \cup [\tilde{s}_m,\, \tilde{e}_m) \;\text{if}\; \tilde{s}_m \le \tilde{e}_{m-1}
-\tag{3-10}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$[s_m, e_m)$ 为第 $m$ 条原始裸语音半开区间，$[\tilde{s}_m, \tilde{e}_m)$ 为加前后保护带并截断至总帧长 $[0, T]$ 后的最终输出区间；当满足 $\tilde{s}_m \le \tilde{e}_{m-1}$ 时，将两段合并为 $[\tilde{s}_{m-1},\, \max(\tilde{e}_{m-1},\, \tilde{e}_m))$。</p>
-</blockquote>
-<figure id="fig-159" class="book-figure"><a class="figure-original" href="../figures/fig159_ch11_vad_schmitt_empty_feasible.png" title="点击查看原尺寸图"><img loading="lazy" alt="图159 声学 VAD 单阈值抖动与施密特滞回尾挂对比及延迟预算可行域冲突" src="../figures/fig159_ch11_vad_schmitt_empty_feasible.png" /></a><figcaption>图159 声学 VAD 单阈值抖动与施密特滞回尾挂对比及延迟预算可行域冲突</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-159">图 159</a> 左栏直观对比单阈值硬切引发的语音碎片化抖动与施密特滞回状态机对弱音节及短停顿的平滑保护；右栏进一步揭示纯声学静音挂起的根本瓶颈——当用户需要保护 <code>400 ms</code> 句中思考停顿，同时端到端响应预算又卡死在 <code>500 ms</code> 以内时，纯声学计时陷入无解的空可行域，迫使系统向下一节的语义端点演进。</em></p>
-<p><strong>12 帧精确手算走查（与 <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a> 实跑完全一致）</strong>：设超参为 $\theta_{\mathrm{on}} = 0.50$、$\theta_{\mathrm{off}} = 0.35$、$N_{\mathrm{sp}} = 2$、$N_{\mathrm{sil}} = 2$、$N_{\mathrm{pad}} = 1$，逐帧追踪以下 12 帧概率序列 <code>p = [0.10, 0.72, 0.12, 0.65, 0.78, 0.42, 0.20, 0.68, 0.55, 0.15, 0.10, 0.08]</code>：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（帧号 / 概率）"><table>
-<thead>
-<tr>
-<th scope="col" style="text-align: right;">帧号 $t$</th>
-<th scope="col" style="text-align: right;">概率 $p_t$</th>
-<th scope="col">门槛判定</th>
-<th scope="col">新状态 $S_t$</th>
-<th scope="col">计数器与区间关键动作</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td style="text-align: right;"><code>0</code></td>
-<td style="text-align: right;"><code>0.10</code></td>
-<td>$\lt  0.50$</td>
-<td><code>SILENCE</code></td>
-<td>初始静默</td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>1</code></td>
-<td style="text-align: right;"><code>0.72</code></td>
-<td>$\ge 0.50$</td>
-<td><code>MAYBE_SPEECH</code></td>
-<td>瞬态脉冲触发试探：<code>onset=1, sp=1 &lt; 2</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>2</code></td>
-<td style="text-align: right;"><code>0.12</code></td>
-<td>$\lt  0.50$</td>
-<td><code>SILENCE</code></td>
-<td><strong>单帧咔哒被拒</strong>，清空 <code>onset</code> 与 <code>sp=0</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>3</code></td>
-<td style="text-align: right;"><code>0.65</code></td>
-<td>$\ge 0.50$</td>
-<td><code>MAYBE_SPEECH</code></td>
-<td>真语音起头：<code>onset=3, sp=1</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>4</code></td>
-<td style="text-align: right;"><code>0.78</code></td>
-<td>$\ge 0.50$</td>
-<td><code>SPEECH</code></td>
-<td><code>sp=2 &gt;= 2</code> 升格确认，<code>last_active=4</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>5</code></td>
-<td style="text-align: right;"><code>0.42</code></td>
-<td>$\in [0.35, 0.50)$</td>
-<td><code>SPEECH</code></td>
-<td><strong>落入滞回带且 $\ge \theta_{\mathrm{off}}$，弱音节保活</strong>，<code>last_active=5</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>6</code></td>
-<td style="text-align: right;"><code>0.20</code></td>
-<td>$\lt  0.35$</td>
-<td><code>HANGOVER</code></td>
-<td>句中短停顿挂起：<code>sil=1 &lt; 2</code>（不急于断句）</td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>7</code></td>
-<td style="text-align: right;"><code>0.68</code></td>
-<td>$\ge 0.35$</td>
-<td><code>SPEECH</code></td>
-<td><strong>从挂起无缝恢复</strong>，清零 <code>sil=0</code>，<code>last_active=7</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>8</code></td>
-<td style="text-align: right;"><code>0.55</code></td>
-<td>$\ge 0.35$</td>
-<td><code>SPEECH</code></td>
-<td>持续语音，<code>last_active=8</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>9</code></td>
-<td style="text-align: right;"><code>0.15</code></td>
-<td>$\lt  0.35$</td>
-<td><code>HANGOVER</code></td>
-<td>句尾静音开始：<code>sil=1 &lt; 2</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>10</code></td>
-<td style="text-align: right;"><code>0.10</code></td>
-<td>$\lt  0.35$</td>
-<td><code>SILENCE</code></td>
-<td><code>sil=2 &gt;= 2</code> 闭合裸段 <strong><code>[3, 9)</code></strong>，回退至 <code>last_active+1=9</code></td>
-</tr>
-<tr>
-<td style="text-align: right;"><code>11</code></td>
-<td style="text-align: right;"><code>0.08</code></td>
-<td>$\lt  0.50$</td>
-<td><code>SILENCE</code></td>
-<td>保持静默</td>
-</tr>
-</tbody>
-</table></div>
-<p>最后对裸段 <code>[3, 9)</code> 施加前后 <code>pad_frames = 1</code> 对称保护带，得到最终输出区间 <strong><code>[(2, 10)]</code></strong>。短短 12 帧把四态滞回机的全部护栏一次性验证完毕：帧 1 的孤立敲击被拦在门外，帧 5 处于 <code>0.42</code> 的弱音节靠滞回带保住了连续性，帧 6 的句中短停顿靠挂起态成功桥接而未被劈成两截。运行 <code>codes/kernels/g07_vad_schmitt_fsm.py</code> 内置 32 帧 <code>run_demo()</code>（$\theta_{\mathrm{on}}=0.50, \theta_{\mathrm{off}}=0.35, N_{\mathrm{sp}}=3, N_{\mathrm{sil}}=5, N_{\mathrm{pad}}=1$），同样会精准拒识 <code>[3, 4]</code> 两帧瞬态脉冲、保留 <code>[13, 14]</code> 弱音节、桥接 <code>[15, 17]</code> 三帧停顿，输出唯一裸段 <code>[8, 22)</code> 与保护带区间 <code>[7, 23)</code>（各态计数：<code>SILENCE=12, MAYBE_SPEECH=4, SPEECH=9, HANGOVER=7</code>）。</p>
-<h3 id="sec-3-4-4">3.4.4 三层端点联防与向语义端点演进（Smart-Turn v3 与 LiveKit Turn Detector）</h3>
-<p>即便把声学 VAD 状态机调校到极致，它依然存在一条无法靠声学本身突破的物理天花板：<strong>声学 VAD 只能测出“嘴闭上了多久”，无法判断“意思说完没有”</strong>。设想用户说：“帮我订一张明天下午去上海的……（停顿 <code>600 ms</code> 想航班号）……虹桥机场的机票。”若把 <code>min_silence_frames</code> 设短至 <code>300 ms</code>，助手在“去上海的”之后立刻抢话打断；若为了容忍思考停顿把静音门槛拉长到 <code>1,200 ms</code>，每一句干脆利落的短指令（如“打开空调”）都要白白傻等 <code>1.2 s</code>，交互体验立刻变得迟钝。</p>
-<p>现代实时语音助手（Voice Agent）因此构建了<strong>声学—韵律—语义三层联防端点体系</strong>，用极低开销动态伸缩挂起窗口：</p>
-<ul>
-<li><strong>第一层 · 声学 VAD（<code>10～32 ms</code> 粒度）</strong>：由 Silero-VAD / FireRedVAD / FSMN-VAD 等担任毫秒级第一道哨兵，负责过滤纯静音、检测起声与瞬时打断，并给出候选停顿触发点。</li>
-<li><strong>第二层 · 声学-韵律端到端轮次判别（<code>Smart-Turn v3</code>）</strong>：当第一层检测到短暂静默（例如 <code>150～200 ms</code>）时，无需等待上游 ASR 输出文本，直接截取最近数秒音频送入基于 Whisper Tiny 编码器微调的端到端话轮完结分类器（开源 <code>Smart-Turn v3</code> 的 INT8 量化权重文件仅约 <code>8 MiB</code>，FP32 约 <code>32 MiB</code>，支持多语言且 CPU 推理仅需十余毫秒）。它通过句尾语调是<strong>降调收束</strong>还是<strong>平/升调悬停</strong>、语速是否拖长等纯声学韵律线索，瞬间给出完结概率 $p_{\mathrm{turn}}^{\mathrm{ac}}$。</li>
-<li><strong>第三层 · 文本-语义轮次预测（<code>LiveKit Turn Detector v1 → v1.1</code>）</strong>：在具备流式 ASR 中间文本的级联或半级联管线中，将当前最新部分转写送入极轻量因果语言模型（LiveKit Turn Detector 从首代纯英文 <code>v1</code> 演进至支持十余种语言含中文的 <code>v1.1</code>），输出话轮完结概率 $p_{\mathrm{turn}}^{\mathrm{sem}}$。遇到“帮我查一下……”这类语法未闭合残句时，$p_{\mathrm{turn}}^{\mathrm{sem}}$ 极低，调度器自动把声学挂起阈值从 <code>300 ms</code> 动态放宽至 <code>1,500 ms</code> 耐心等待；遇到“打开客厅灯”这类语义完结句时，立刻把等待压短至 <code>150～200 ms</code> 极速提交回复。</li>
-</ul>
-<p>把三层联防写成一条清晰的动态挂起时间映射，即可在代码里把“不抢话”与“不傻等”同时握在手里：</p>
-<p id="eq-3-11" class="equation-anchor">$$
-T_{\mathrm{hang,dyn}} = T_{\mathrm{min}} + \left(1 - p_{\mathrm{eou}}\right)\,\left(T_{\mathrm{max}} - T_{\mathrm{min}}\right), \qquad
-p_{\mathrm{eou}} = w_{\mathrm{ac}}\, p_{\mathrm{turn}}^{\mathrm{ac}} + (1 - w_{\mathrm{ac}})\, p_{\mathrm{turn}}^{\mathrm{sem}}
-\tag{3-11}
-$$</p>
-<blockquote>
-<p><strong>符号速译</strong>：$p_{\mathrm{eou}} \in [0, 1]$ 为融合声学韵律完结度 $p_{\mathrm{turn}}^{\mathrm{ac}}$ 与语义完结度 $p_{\mathrm{turn}}^{\mathrm{sem}}$ 的综合话轮结束概率（$w_{\mathrm{ac}} \in [0, 1]$ 为融合权重，纯音频无 ASR 文本时取 $w_{\mathrm{ac}} = 1$）；$T_{\mathrm{min}}$ 与 $T_{\mathrm{max}}$ 为允许的最短与最长静音挂起时长（例如 <code>160 ms</code> 与 <code>1,400 ms</code>）。当 $p_{\mathrm{eou}} = 0.95$（说完降调且句意完整）时，等待缩短至 <code>222 ms</code>；当 $p_{\mathrm{eou}} = 0.10$（句中卡壳停顿）时，自动放宽至 <code>1,276 ms</code>。</p>
-</blockquote>
-<figure id="fig-47" class="book-figure"><a class="figure-original" href="../figures/fig47_ch09_vad_vs_eot_roc.png" title="点击查看原尺寸图"><img loading="lazy" alt="图47 声学 VAD 静音计时与韵律/语义端点检测的 ROC 与响应延迟权衡曲线" src="../figures/fig47_ch09_vad_vs_eot_roc.png" /></a><figcaption>图47 声学 VAD 静音计时与韵律/语义端点检测的 ROC 与响应延迟权衡曲线</figcaption></figure>
-<p><em><a class="fig-ref" href="#fig-47">图 47</a> 对比纯声学固定静音计时与引入韵律/语义轮次预测（EOT）后的帕累托前沿：在同等误打断率约束下，三层联防能把平均收尾等待时间压缩数百毫秒，直接释放给下游大模型首字生成预算。</em></p>
-<p>更进一步，在原生全双工语音大模型中，离散“说完再切”的端点检测本身会演进为连续时间双流预测——模型像人类听众一样在边听边说的同时预测双方未来发声走势（如语音活动投影 VAP <code>arXiv:2205.09812</code>、TurnGPT <code>arXiv:2010.10874</code> 与双流原生模型）。关于全双工重叠判别、附和保流（Backchannel Hold）与真实打断回滚的完整推导，留待<strong>卷三第 18 章</strong>系统展开。</p>
-<blockquote>
-<p><strong>交互实测与 10 秒可听反例</strong>：展开下方 <strong>Lab 4</strong> 交互工作台，拖动 <code>VAD 静音等待</code> 滑块或一键切换 <code>FireRedVAD (0.6M DFSMN · 160 ms)</code> 预设，直观观察端点等待如何直接占据级联语音交互延迟的大头；同时在终端运行 <code>.venv/bin/python scripts/omni_lab.py toy 07</code>（对应 <a href="../codes/toys/toy07_duplex_collision.py"><code>codes/toys/toy07_duplex_collision.py</code></a>），亲耳对比“朴素能量 VAD 把用户正常‘嗯嗯’附和词误判为打断、粗暴将助手声音砍到 4%”与“动态多特征判别保流”的巨大听感落差。</p>
-</blockquote>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;tab=vad_aec" data-sim-title="Lab 4 · 端到端语音交互延迟拆解、VAD 端点与双工打断实验室">
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab04_duplex_latency_bargein.html?embed=1&amp;tab=vad_aec" data-sim-title="Lab 4 · 端到端语音交互延迟拆解、AEC 回声与前端门控实验室">
   <div class="sim-embed-bar">
     <div class="sim-embed-info">
-      微模拟器：Lab 4 前端门控与全双工延迟实验室——声学 VAD 等待、AEC 回声与级联/双工预算对比
-      <span class="sim-embed-sub">按需加载 · 实时拖动 VAD 静音等待时长、切换 FireRedVAD 预设与嘈杂咖啡馆开关，量化拆解端点等待对首包响应时间的影响</span>
+      微模拟器：Lab 4 前端门控与全双工延迟实验室——AEC 回声链路、噪声环境与级联/双工预算对比
+      <span class="sim-embed-sub">按需加载 · 切换嘈杂咖啡馆开关与前端链路预设，量化拆解声学前端延迟对整机首包响应时间的影响</span>
     </div>
     <div class="sim-embed-actions">
       <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互实验室</button>
@@ -988,112 +1338,116 @@ $$</p>
 </div>
 
 <hr />
-<h2 id="sec-3-5">3.5 失效边界总账、前端门控选型矩阵与配套习题</h2>
+<h2 id="sec-3-5">3.5 失效边界总账、SE/AEC 选型矩阵、向第 4 章交接与配套习题</h2>
 <h3 id="sec-3-5-1">3.5.1 本章核心机制失效边界总账</h3>
-<p>下表汇总本章四道门控机制的典型失效红线与工程排查口径。所有依赖噪声或回声统计估计的前端模块，都必须以双路隔离和合规核查为前提落地。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（前端门控模块 / 一句话可证伪失效边界）"><table>
+<p>下表汇总本章在线噪声跟踪、因果流式增强、SE-ASR 防失配与双路 AEC 的六条硬失效红线，每一条都可直接用仓内零 GPU 核或实录音频复现证伪。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 13（前端核心模块 / 一句话可证伪失效边界）"><table>
 <thead>
 <tr>
-<th scope="col">前端门控模块</th>
+<th scope="col">前端核心模块</th>
 <th scope="col">一句话可证伪失效边界</th>
 <th scope="col">工程排查与补救措施</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>过减谱减与纯实数掩码</strong></td>
-<td>$\alpha_{\mathrm{os}}=3.0, \beta_{\mathrm{fl}}=0$ 时纯噪区残余谱峰度飙至 <code>150.36</code> 产生音乐噪声；<code>&lt; 0 dB</code> 低信噪比下带噪相位锁死听感上界</td>
-<td>改用判决引导维纳滤波或复数深度滤波（DeepFilterNet3），设置合理衰减上限</td>
+<td><strong>固定噪声底与过减谱减</strong></td>
+<td>$\alpha_{\mathrm{os}}=3.0, \beta_{\mathrm{fl}}=0$ 时纯噪区残余谱峰度飙至 <code>150.36</code> 产生刺耳音乐噪声；静态底噪在非稳态场景立刻失配</td>
+<td>改用 MCRA 在线噪声跟踪 + DD-Wiener（$\alpha_{\mathrm{dd}} \in [0.92, 0.95]$ 防 1 帧过重尾拖）或低频复数滤波</td>
 </tr>
 <tr>
-<td><strong>盲目单路神经降噪</strong></td>
-<td>把强降噪直接串联在编码器之前会诱发 <code>SE-ASR Mismatch</code> 且令全模态模型丧失环境警报与副语言感知</td>
-<td>强制执行 <strong>AEC 后双路分叉</strong>：A 路直通/轻混湿供编码器，B 路强增强供 VAD/KWS</td>
+<td><strong>盲目单路强神经降噪</strong></td>
+<td>把强降噪直连 ASR/全模态编码器会因非线性处理伪影（低 SAR）推高词错率，并抹除警笛/哭笑等全模态声景</td>
+<td>强制执行 <strong>AEC 后双路分叉</strong>：A 路直通或轻度 OA 回混（$\omega_{\mathrm{oa}} \in [0.2, 0.3]$），B 路强净化专供端侧门控</td>
 </tr>
 <tr>
-<td><strong>无 SRO 对齐的线性 AEC</strong></td>
-<td><code>62.5 ppm</code> 采播时钟漂移会在数秒内令线性自适应滤波器相位失锁，导致扬声器回声周期性反弹自打断</td>
-<td>前端先做 SRO 同步重采样，再级联神经残余抑制（Align-CRUSE / Align-ULCNet）</td>
+<td><strong>低信噪比纯生成式 SE</strong></td>
+<td>输入信噪比跌破 <code>0 dB</code> 时，纯生成式增强易在缺失频段凭空编造流畅但错词的音素幻觉，且整句 ODE 延迟过高</td>
+<td>实时场景坚守因果判别/复数滤波；离线多退化场景采用 GAP-URGENet 式判别-生成融合并考核下游 WER（详见第 49 章）</td>
 </tr>
 <tr>
-<td><strong>无 Pre-roll 的唤醒交接</strong></td>
-<td>唤醒确认滞后 <code>120～250 ms</code> 时再开麦推流，One-Shot 连读指令首字被系统性截断</td>
-<td>常驻 <code>0.5 s</code>（<code>15.63 KiB</code>）至 <code>1.75 s</code>（<code>54.69 KiB</code>）A 路环形预缓冲并突发追平</td>
+<td><strong>无梯度约束的 PBFDAF</strong></td>
+<td>省略<a class="eq-ref" href="#eq-3-19">式 (3-19)</a> 的时域后半段置零投影会破坏 50% OLS 线性卷积精确性，强相关语音下诱发圆周混叠与 ERLE 跌落</td>
+<td>严格执行每分区后半段置零约束（<code>G26</code> 验证误差 <code>&lt; 10^{-15}</code>），并用 GCC-PHAT 粗对齐保障大时延同步</td>
 </tr>
 <tr>
-<td><strong>单阈值能量 VAD 与许可漏检</strong></td>
-<td>能量门控遇键盘/咳嗽即误触发，单阈值概率切碎弱音节；将 <code>TEN-VAD</code> 误当作普通 <code>Apache-2.0</code> 上线会触发合规风险</td>
-<td>改用神经人声概率 + 四态施密特滞回机 + 语义端点联防；明确核查 <code>TEN-VAD</code> 的 <strong><code>L08</code> 非 OSI 限制</strong>（禁止终端/端侧设备部署，且禁止与声网 Agora 竞争）</td>
+<td><strong>单滤波器 + Geigel DTD</strong></td>
+<td>房间脉冲响应（RIR）突发改变时，Geigel 比值误判为持续双讲将旧权重永久冻死（<code>G26</code> 实测 <code>ERLE</code> 跌至 <code>-0.68 dB</code>）</td>
+<td>升级 WebRTC AEC3 <strong>Main + Shadow 双滤波竞争接管</strong>（同条件实测恢复至 <code>39.83 dB</code>），再级联神经残余抑制</td>
+</tr>
+<tr>
+<td><strong>无 SRO 对齐与蓝牙 HFP 陷阱</strong></td>
+<td><code>62.5 ppm</code> 采播时钟漂移令线性 AEC 周期性失锁反弹；开启蓝牙麦强制切入 HFP <code>8 kHz</code> 会切死高频清擦音</td>
+<td>前端先做 SRO 自适应重采样，并在客户端监控音频路由协议与硬件 AEC 状态防静默回落</td>
 </tr>
 </tbody>
 </table></div>
-<h3 id="sec-3-5-2">3.5.2 四类典型业务场景前端门控选型矩阵</h3>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 10（业务场景 / AEC 与双路分叉配置）"><table>
+<h3 id="sec-3-5-2">3.5.2 四类典型业务场景 SE + AEC 选型矩阵与向第 4 章交接</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 14（业务场景 / 声学回声消除（AEC）配置）"><table>
 <thead>
 <tr>
 <th scope="col">业务场景</th>
-<th scope="col">AEC 与双路分叉配置</th>
-<th scope="col">唤醒与预缓冲方案</th>
-<th scope="col">声学与语义端点组合</th>
+<th scope="col">声学回声消除（AEC）配置</th>
+<th scope="col">语音增强（SE）与 A/B 双路分叉策略</th>
+<th scope="col">算力与算法延迟预算</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>全模态实时 Voice Agent（手机 / 网页）</strong></td>
-<td>线性 AEC + Align-ULCNet / 硬件 AEC；A 路直通（$\eta_{\mathrm{wet}}=0$）入全模态编码器</td>
-<td>按键或可选端侧 WeKws + <code>0.5 s</code> A 路 Pre-roll</td>
-<td>Silero-VAD / FireRedVAD（商用先核法务再评 <code>TEN-VAD</code>）+ Smart-Turn v3 + LiveKit Turn Detector v1.1</td>
+<td>硬件/WebRTC AEC3 + 轻神经残余抑制（Align-ULCNet / DeepVQE）</td>
+<td><strong>A 路直通</strong>（$\eta_{\mathrm{wet}}=0$）进全模态编码器；<strong>B 路</strong>经 DeepFilterNet3 / GTCRN 供下章门控</td>
+<td>前端总延迟 <code>20～40 ms</code>，单核 CPU 实时</td>
 </tr>
 <tr>
-<td><strong>智能音箱 / 车载座舱（常开远场唤醒）</strong></td>
-<td>多麦阵列先波束成形（见卷六）+ SRO 对齐 + 神经 AEC；A/B 双路分叉</td>
-<td>端侧 BC-ResNet / WeKws（<code>&lt;= 0.1 FA/h</code>）+ <code>1.75 s</code> 环形缓冲 + 云端复核</td>
-<td>B 路经 DeepFilterNet3/GTCRN 后送 FireRedVAD（mVAD 滤除车内音乐歌声）</td>
+<td><strong>智能音箱 / 车载远场常开设备</strong></td>
+<td>多麦阵列先波束成形（详见第 61 章）+ SRO 同步 + AEC3 + Align-CRUSE</td>
+<td><strong>A 路轻混湿</strong>（$\omega_{\mathrm{oa}} \approx 0.3$）保车外警笛与清晰度；<strong>B 路</strong>强抑噪送端侧唤醒</td>
+<td>端侧 DSP/小核常驻，严格控制 <code>&lt; 40 ms</code></td>
 </tr>
 <tr>
-<td><strong>离线会议 / 播客长音频转写</strong></td>
-<td>无需实时 AEC（已录制完）</td>
-<td>无需 KWS</td>
-<td>FSMN-VAD 或 FireRedVAD 批量切段，配四态滞回与对称保护带防止切头去尾</td>
+<td><strong>超低功耗耳机 / 可穿戴 MCU</strong></td>
+<td>单核轻量 PBFDAF（短尾长 <code>32～48 ms</code>）+ 相干 NLP</td>
+<td>严格零前瞻 <strong>GTCRN</strong>（<code>48.2 K</code> 参）或 <strong>RNNoise</strong>（<code>85 K</code> 参）</td>
+<td>内存 <code>&lt; 200 KiB</code>，<code>RTF &lt; 0.05</code>，延迟 <code>20～32 ms</code></td>
 </tr>
 <tr>
-<td><strong>超低功耗可穿戴 / MCU 离线指令</strong></td>
-<td>单核轻量线性 AEC 或半双工切换</td>
-<td>MatchboxNet / BC-ResNet（<code>&lt; 100 K</code> 参）+ <code>55 KiB</code> 静态 SRAM 环形队列</td>
-<td>极轻因果 GTCRN（<code>&lt; 50 K</code> 参）+ 轻量帧级神经 VAD + 本地固定词表</td>
+<td><strong>离线会议 / 播客 / 野生语料提纯</strong></td>
+<td>无需实时 AEC（纯录制文件）</td>
+<td>噪声平稳用 <strong>MP-SENet / ZipEnhancer</strong>；多退化混杂用 <strong>GAP-URGENet</strong> 并做双轨保留</td>
+<td>离线 GPU 吞吐优先，免受因果延迟约束</td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>接力棒 → 卷一第 4 章</strong>：经过本章的四道前端门控，原始声波已经剥离了自身扬声器回声、滤除了无人静音并守住了 A 路全模态声学细节，以洁净对齐的 <code>100 Hz</code> 梅尔频谱形态稳稳抵达编码器门口。接下来<a href="05_neural-bridge-continuous-encoders.html">第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a>将拆开语音识别与全模态模型最核心的“听觉皮层”：对比 <code>Conformer</code>、<code>Cache-Aware FastConformer</code>、<code>Zipformer</code> 与三代 <code>AuT</code> 动态窗如何把 <code>100 Hz</code> 声学帧压缩成 <code>25 / 12.5 / 6.25 Hz</code> 的高密度表征，并解决连续音频并入 Pre-RMSNorm 大语言模型残差主干时的模长校准难题。</p>
+<p><strong>接力棒 → 卷一第 4 章</strong>：走到本章出口，原始麦克风声波已经完成了时钟对齐、线性与神经回声消除以及 A/B 双路隔离——A 路完好保留了全模态环境声景与自然清辅音，B 路则吐出了高信噪比、低音乐噪声的纯净人声流。接下来，系统必须回答端侧常驻交互的另外三个生死问题：<strong>什么时候该唤醒？用户哪一毫秒开口？他是在句中喘气思考，还是真的说完了？</strong> 请无缝进入<a href="04_front-end-kws-vad-eou.html">第 4 章 · 前端门控（下）：端侧关键词唤醒（KWS）、工业声学 VAD 与多级语义端点检测（EOU/sVAD）</a>，接过 B 路净化输出与 A 路 <code>0.5 s</code> Pre-roll 环形缓冲，完成前端门控的最后半程闭环。</p>
 </blockquote>
 <hr />
 <h3 id="h3-本章配套习题题干-e03-01-e03-06">本章配套习题题干（E03-01 ～ E03-06）</h3>
 <blockquote>
-<p>下列 6 道分阶练习覆盖本章全部核心推导与前端工程账本，配套零 GPU 参考实现见 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> 与 <a href="../codes/kernels/g07_vad_schmitt_fsm.py"><code>codes/kernels/g07_vad_schmitt_fsm.py</code></a>，完整分步解析收录于卷七独立习题册。</p>
+<p>下列 6 道分阶练习紧扣本章在线噪声估计、DD-Wiener、OPD/OA 双路分叉、因果流式 SE 与 PBFDAF/AEC3 核心推导，配套零 GPU 参考核见 <a href="../codes/kernels/g06_spectral_wiener_se.py"><code>codes/kernels/g06_spectral_wiener_se.py</code></a> 与 <a href="../codes/kernels/g26_pbfdaf_aec_dtd.py"><code>codes/kernels/g26_pbfdaf_aec_dtd.py</code></a>，并可衔接卷九独立纯题解（上）查阅对应 CLI 复现编号与扩展解析。</p>
 </blockquote>
 <ul>
-<li><a id="q-e03-01"></a><strong>E03-01（★☆☆ · 维纳增益与信噪比单调性口算）</strong>：依据<a class="eq-ref" href="#eq-3-3">式 (3-3)</a> 的频域维纳增益 $G(\xi) = \xi / (1 + \xi)$，手工计算先验信噪比 $\xi \in \{0, 0.25, 1, 3, 9\}$ 时的增益值与对应输入分贝值 $10\log_{10}\xi$（$\xi > 0$），并解释为何当 $\xi = 1$（<code>0 dB</code>）时幅度只衰减至 <code>0.5</code> 而非 <code>0</code>。调用 <code>g06_spectral_wiener_se.wiener_gain</code> 复核结果。</li>
-<li><a id="q-e03-02"></a><strong>E03-02（★★☆ · 过减音乐噪声峰度与判决引导平滑对照）</strong>：运行 <code>codes/kernels/g06_spectral_wiener_se.py</code> 中的 <code>spectral_subtraction_enhance</code> 与 <code>wiener_enhance_signal</code>，在同一输入信号上扫描过减系数 $\alpha_{\mathrm{os}} \in \{1.0, 1.5, 2.5, 3.0\}$（分别设 $\beta_{\mathrm{fl}} = 0.0$ 与 $\beta_{\mathrm{fl}} = 0.02$），记录语音段输出 SNR、纯噪区触底率与残余谱峰度变化，结合分布长尾解释为何加大谱下限 $\beta_{\mathrm{fl}}$ 能换来峰度下降但牺牲纯噪段抑噪深度。</li>
-<li><a id="q-e03-03"></a><strong>E03-03（★★☆ · AEC 后双路分叉与混湿比边界设计）</strong>：某车载全模态语音助手同时承担“指令识别 + 车外救护车警笛提醒 + 远场唤醒”三项任务。请画出 AEC 出口后的 A/B 双路分叉信号流图，说明 A 路混湿权重 $\eta_{\mathrm{wet}}$ 与 DeepFilterNet3 的 <code>atten_lim_db</code> 各自应如何设定，并给出一条可在离线测试集上证伪“单路强降噪无损”假设的对照实验方案。</li>
-<li><a id="q-e03-04"></a><strong>E03-04（★★☆ · 唤醒误报折算与 Pre-roll 环形缓冲精确容量）</strong>：一台 <code>16 kHz / 16-bit</code> 双通道采集的智能音箱运行 <code>100 Hz</code> 帧率 KWS，要求在 <code>24</code> 小时客厅压力测试中误唤醒不超过 <code>2</code> 次（记 <code>FA/h</code> 上限），且支持最长 <code>1.2 s</code> 唤醒词、<code>0.20 s</code> 确认滞后与 <code>0.5 s</code> Pre-roll 连读无吞字。请计算允许的等效事件级 <code>FA/h</code>、单通道与双通道环形预缓冲各自所需的精确二进制字节数（<code>KiB</code>），并说明为何 Pre-roll 必须缓存 A 路而非 B 路音频。</li>
-<li><a id="q-e03-05"></a><strong>E03-05（★★☆ · G07 四态施密特滞回机逐帧追踪）</strong>：给定 12 帧概率序列 <code>[0.10, 0.72, 0.12, 0.65, 0.78, 0.42, 0.20, 0.68, 0.55, 0.15, 0.10, 0.08]</code>，保持 $\theta_{\mathrm{on}}=0.50, \theta_{\mathrm{off}}=0.35, N_{\mathrm{sp}}=2, N_{\mathrm{sil}}=2, N_{\mathrm{pad}}=1$，先验证输出为 <code>[(2, 10)]</code>；随后将参数修改为单阈值模式（$\theta_{\mathrm{on}}=\theta_{\mathrm{off}}=0.50, N_{\mathrm{sp}}=1, N_{\mathrm{sil}}=1, N_{\mathrm{pad}}=0$）重新逐帧手算，对比前后输出的语音段数量差异并用 <code>g07_vad_schmitt_fsm.schmitt_vad_fsm</code> 校验。</li>
-<li><a id="q-e03-06"></a><strong>E03-06（★★★ · 三层端点联防延迟预算与许可证合规审计）</strong>：对照<a class="eq-ref" href="#eq-3-11">式 (3-11)</a>，设声学 VAD 步长 <code>10 ms</code>、最短挂起 <code>T_min = 160 ms</code>、最长挂起 <code>T_max = 1,400 ms</code>、融合权重 <code>w_ac = 0.4</code>。分别计算“干脆指令（$p_{\mathrm{turn}}^{\mathrm{ac}} = 0.90, p_{\mathrm{turn}}^{\mathrm{sem}} = 0.95$）”与“思考卡壳（$p_{\mathrm{turn}}^{\mathrm{ac}} = 0.25, p_{\mathrm{turn}}^{\mathrm{sem}} = 0.10$）”下的动态等待时长；同时为一家计划开源商用语音助手的创业团队撰写一份 150 字以内的四款声学 VAD（Silero-VAD / TEN-VAD / FireRedVAD / FSMN-VAD）选型与许可证合规建议。</li>
+<li><a id="q-e03-01"></a><strong>E03-01（★☆☆ · 维纳增益单调性与 DD 先验信噪比尾拖手算）</strong>：依据<a class="eq-ref" href="#eq-3-6">式 (3-6)</a> 手工计算 $\xi \in \{0, 0.25, 1, 3, 9\}$ 时的维纳增益与对应分贝值 $10\log_{10}\xi$；随后设 $\alpha_{\mathrm{dd}} = 0.98$，在语音刚结束（上一帧 $\lvert \hat{S} \rvert^2/\hat{\lambda}_d = 10.0$、当前帧及下一帧 $\gamma = 1.0$）的条件下，复算<a class="eq-ref" href="#eq-3-8">式 (3-8)</a> 在第 1 帧与第 2 帧的增益值，解释为何 $\alpha_{\mathrm{dd}} = 0.98$ 能压平孤立噪峰却引发 1 帧尾拖，并用 <code>g06_spectral_wiener_se.wiener_gain</code> 复核。</li>
+<li><a id="q-e03-02"></a><strong>E03-02（★★☆ · MCRA 在线噪声跟踪与过减音乐噪声峰度实验）</strong>：沿用 §3.1.2 超参（$\alpha_s=0.70, \alpha_p=0.20, \alpha_d=0.85, \delta=3.0$），将 4 帧观测功率改为“背景底噪阶跃抬升 2 倍后无语音”情形 $\lvert Y \rvert^2 = [1.0, 2.0, 2.0, 2.0]$，逐帧手算 MCRA 噪声估计 $\hat{\lambda}_d$ 能否顺利跟上；随后运行 <code>g06_spectral_wiener_se.py</code> 对比过减谱减（$\alpha_{\mathrm{os}}=3.0, \beta_{\mathrm{fl}}=0.0$ vs $\beta_{\mathrm{fl}}=0.02$）与 DD-Wiener 的纯噪区残余谱峰度差异。</li>
+<li><a id="q-e03-03"></a><strong>E03-03（★★☆ · OPD 正交分解与 OA 观测回混曲线验证）</strong>：依据<a class="eq-ref" href="#eq-3-11">式 (3-11)</a>，将 §3.2.2 算例中的原始输入噪声能量改为 $\|\mathbf{d}\|_2^2 = 1.0$（输入 SNR <code>0 dB</code>），保持 $c_n = 0.2$、处理伪影能量 $\|\mathbf{e}_{\mathrm{artif}}\|_2^2 = 0.16$，重新计算 $\omega_{\mathrm{oa}} \in \{0.0, 0.1, 0.2, 0.3, 0.5\}$ 对应的输出 SNR、SAR 与综合 SDR，指出综合 SDR 最优点如何向更小的回混比例移动，并据此为车载“指令识别 + 救护车警笛提醒”设计 AEC 后 A/B 双路分叉方案。</li>
+<li><a id="q-e03-04"></a><strong>E03-04（★★☆ · DeepFilterNet 与 GTCRN 流式张量缓存与延迟核算）</strong>：分别核算 <code>DeepFilterNet3</code>（<code>48 kHz</code>，<code>N_fft=960, hop=480</code>，低频 <code>k_df=96</code>，<code>N_df=5</code>）在 <code>l_df=0</code> 与 <code>l_df=2</code> 两种模式下的总算法延迟与低频环形复谱缓存浮点数量，以及 <code>GTCRN</code>（<code>16 kHz</code>，<code>N_fft=512, hop=256</code>，DPGRNN 频率压缩维 <code>33</code>、通道 <code>16</code>）的严格零前瞻算法延迟与单层时序 GRU 隐态缓存大小。</li>
+<li><a id="q-e03-05"></a><strong>E03-05（★★★ · PBFDAF 两分区 50% OLS 频域卷积与梯度约束证明）</strong>：将 §3.4.1 的 $P=2, B=2$ 手算算例中的第 2 分区冲激响应改为 $\mathbf{h}_1 = [0.5,\; 0.25]$，分别用时域直接线性卷积与 4 点 FFT 50% Overlap-Save 计算第 $m=2$ 块输出，确认后半段误差精确为零；随后调用 <code>g26_pbfdaf_aec_dtd.overlap_save_linear_conv</code> 验证随机长 256 抽头 RIR 的机器精度误差，并论述省略<a class="eq-ref" href="#eq-3-19">式 (3-19)</a> 后半段置零约束为何破坏线性卷积等价性。</li>
+<li><a id="q-e03-06"></a><strong>E03-06（★★★ · WebRTC AEC3 Main/Shadow RIR 突变自愈实测）</strong>：编写 20 行短脚本调用 <code>codes/kernels/g26_pbfdaf_aec_dtd.py</code> 中的 <code>pbfdaf_aec_run</code> 与 <code>aec3_main_shadow_run</code>，在 <code>1.0 s</code> 远端白噪激励的中点（<code>0.5 s</code>）将房间冲激响应延迟与符号突发跳变，同时开启 <code>enable_dtd=True</code>（$\theta_{\mathrm{dtd}}=0.5$）。分别记录突变后 <code>0.25 s</code> 窗口内的稳态 ERLE、DTD 冻结块数与 Shadow 原子接管次数，并结合实验结果总结神经混合 AEC（如 Align-CRUSE / DeepVQE）在非线性削波双讲下相对纯 NLP 的增补价值。</li>
 </ul>
 <hr />
 <h2 id="h2-原始资料与延伸阅读">原始资料与延伸阅读</h2>
 <ol>
-<li><strong>经典增强与处理失真</strong>：Boll, S. F. (1979), <em>Suppression of Acoustic Noise in Speech Using Spectral Subtraction</em>, IEEE TASSP; Ephraim, Y. &amp; Malah, D. (1984), <em>Speech Enhancement Using a Minimum Mean-Square Error Short-Time Spectral Amplitude Estimator</em>, IEEE TASSP; Iwamoto, K. et al. (2022), <em>How Bad Are Artifacts?: Analyzing the Impact of Speech Enhancement Errors on ASR</em> (<a href="https://arxiv.org/abs/2201.06685">arXiv:2201.06685</a>); Sato, H. et al. (2024), <em>Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance</em> (<a href="https://arxiv.org/abs/2404.14860">arXiv:2404.14860</a>)。</li>
-<li><strong>现代神经语音增强与轻量化</strong>：Schröter, H. et al. (2022), <em>DeepFilterNet</em> (<a href="https://arxiv.org/abs/2110.05588">arXiv:2110.05588</a>); Schröter, H. et al. (2022), <em>DeepFilterNet2</em> (<a href="https://arxiv.org/abs/2205.05474">arXiv:2205.05474</a>); Schröter, H. et al. (2023), <em>DeepFilterNet: Perceptually Motivated Real-Time Speech Enhancement</em> (<a href="https://arxiv.org/abs/2305.08227">arXiv:2305.08227</a>); Rong, X. et al. (2024), <em>GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources</em>, ICASSP 2024; <em>Ultra-Low Latency Speech Enhancement - A Comprehensive Study</em> (<a href="https://arxiv.org/abs/2409.10358">arXiv:2409.10358</a>)。单/多说话人分离参照：MossFormer2 (<a href="https://arxiv.org/abs/2312.11825">arXiv:2312.11825</a>); TF-GridNet (<a href="https://arxiv.org/abs/2211.12433">arXiv:2211.12433</a>)。</li>
-<li><strong>神经回声消除（AEC）</strong>：Cutler, R. et al. (2021), <em>ICASSP 2021 Acoustic Echo Cancellation Challenge</em> (<a href="https://arxiv.org/abs/2009.04972">arXiv:2009.04972</a>); Westhausen, N. L. &amp; Meyer, B. T. (2021), <em>Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network (DTLN-aec)</em> (<a href="https://arxiv.org/abs/2010.14337">arXiv:2010.14337</a>); Braun, S. et al. (2022), <em>Align-CRUSE: Neural Acoustic Echo Cancellation with Implicit Alignment</em>, Interspeech 2022; <em>Align-ULCNet</em> (<a href="https://arxiv.org/abs/2410.13620">arXiv:2410.13620</a>)。</li>
-<li><strong>端侧唤醒词检测（KWS）</strong>：Majumdar, S. &amp; Ginsburg, B. (2020), <em>MatchboxNet: 1D Time-Channel Separable Convolutional Neural Network Architecture for Speech Commands Recognition</em>, Interspeech 2020; Kim, B. et al. (2021), <em>Broadcasted Residual Learning for Efficient Keyword Spotting (BC-ResNet)</em>, Interspeech 2021; Wang, J. et al. (2022), <em>WeKws: A Production-First Keyword Spotting Toolkit</em>; openWakeWord 开源项目与 Picovoice Porcupine 官方文档。</li>
-<li><strong>声学 VAD 与语义轮次检测</strong>：Zhang, S. et al. (2018), <em>Deep-FSMN for Large Vocabulary Continuous Speech Recognition</em>, ICASSP 2018; Gao, Z. et al. (2023), <em>FunASR: A Fundamental End-to-End Speech Recognition Toolkit</em>, Interspeech 2023; Xu, K. et al. (2026), <em>FireRedASR2S</em> (<a href="https://arxiv.org/abs/2603.10420">arXiv:2603.10420</a>); Kumar, A. et al. (2026), <em>Window Size Matters: Benchmarking Voice Activity Detectors in Noise</em> (<a href="https://arxiv.org/abs/2610.14607">arXiv:2610.14607</a>); Ekstedt, E. &amp; Skantze, G. (2020/2022), <em>TurnGPT</em> (<a href="https://arxiv.org/abs/2010.10874">arXiv:2010.10874</a>) 与 <em>Voice Activity Projection (VAP)</em> (<a href="https://arxiv.org/abs/2205.09812">arXiv:2205.09812</a>); Silero-VAD、TEN-VAD、Smart-Turn v3 与 LiveKit Turn Detector 官方仓库。</li>
+<li><strong>经典噪声跟踪、统计谱增益与 SE-ASR 失配</strong>：Boll, S. F. (1979), <em>Suppression of Acoustic Noise in Speech Using Spectral Subtraction</em>, IEEE TASSP; Ephraim, Y. &amp; Malah, D. (1984), <em>Speech Enhancement Using a Minimum Mean-Square Error Short-Time Spectral Amplitude Estimator</em>, IEEE TASSP; Martin, R. (2001), <em>Noise Power Spectral Density Estimation Based on Optimal Smoothing and Minimum Statistics</em>, IEEE TSAP; Cohen, I. &amp; Berdugo, B. (2002), <em>Noise Estimation by Minima Controlled Recursive Averaging for Robust Speech Enhancement</em>, IEEE SPL; Iwamoto, K. et al. (2022), <em>How Bad Are Artifacts?: Analyzing the Impact of Speech Enhancement Errors on ASR</em> (<a href="https://arxiv.org/abs/2201.06685">arXiv:2201.06685</a>); Sato, H. et al. (2024), <em>Rethinking Processing Distortions: Disentangling the Impact of Speech Enhancement Errors on Speech Recognition Performance</em> (<a href="https://arxiv.org/abs/2404.14860">arXiv:2404.14860</a>); Lu, Y.-J. et al. (2022), <em>ESPnet-SE++: Speech Enhancement for Robust Speech Recognition, Translation, and Understanding</em> (<a href="https://arxiv.org/abs/2207.09514">arXiv:2207.09514</a>)。</li>
+<li><strong>混合信号处理与因果轻量神经增强</strong>：Valin, J.-M. (2018), <em>A Hybrid DSP/Deep Learning Approach to Real-Time Full-Band Speech Enhancement (RNNoise)</em> (<a href="https://arxiv.org/abs/1709.08243">arXiv:1709.08243</a>); Valin, J.-M. et al. (2020), <em>A Perceptually-Motivated Approach for Low-Complexity, Real-Time Enhancement of Fullband Speech (PercepNet)</em> (<a href="https://arxiv.org/abs/2008.04259">arXiv:2008.04259</a>); Schröter, H. et al. (2022/2023), <em>DeepFilterNet</em> (<a href="https://arxiv.org/abs/2110.05588">arXiv:2110.05588</a>), <em>DeepFilterNet2</em> (<a href="https://arxiv.org/abs/2205.05474">arXiv:2205.05474</a>), <em>DeepFilterNet: Perceptually Motivated Real-Time Speech Enhancement</em> (<a href="https://arxiv.org/abs/2305.08227">arXiv:2305.08227</a>); Rong, X. et al. (2024), <em>GTCRN: A Speech Enhancement Model Requiring Ultralow Computational Resources</em>, ICASSP 2024; Lu, Y.-X. et al. (2023), <em>MP-SENet: Explicit Estimation of Magnitude and Phase Spectra in Parallel for High-Quality Speech Enhancement</em> (<a href="https://arxiv.org/abs/2305.13686">arXiv:2305.13686</a>, <a href="https://arxiv.org/abs/2308.08926">arXiv:2308.08926</a>); <em>ZipEnhancer: Dual-Path Down-Up Sampling-based Zipformer for Monaural Speech Enhancement</em> (<a href="https://arxiv.org/abs/2501.05183">arXiv:2501.05183</a>)。</li>
+<li><strong>生成式增强与 URGENT 多退化通用修复</strong>：Richter, J. et al. (2023), <em>Speech Enhancement and Dereverberation with Diffusion-based Generative Models (SGMSE+)</em> (<a href="https://arxiv.org/abs/2208.05830">arXiv:2208.05830</a>); <em>FlowSE: Efficient and High-Quality Speech Enhancement via Flow Matching</em> (<a href="https://arxiv.org/abs/2505.19476">arXiv:2505.19476</a>, <a href="https://arxiv.org/abs/2508.06840">arXiv:2508.06840</a>); <em>MeanFlowSE: One-Step Generative Speech Enhancement via MeanFlow</em> (<a href="https://arxiv.org/abs/2509.23299">arXiv:2509.23299</a>); <em>Interspeech 2025 / ICASSP 2026 URGENT Speech Enhancement Challenge</em> (<a href="https://arxiv.org/abs/2505.23212">arXiv:2505.23212</a>, <a href="https://arxiv.org/abs/2601.13531">arXiv:2601.13531</a>); <em>GAP-URGENet: A Generative-Predictive Fusion Framework for Universal Speech Enhancement</em> (<a href="https://arxiv.org/abs/2604.01832">arXiv:2604.01832</a>)。</li>
+<li><strong>经典与神经混合声学回声消除（AEC）</strong>：Soo, J.-S. &amp; Pang, K. K. (1990), <em>Multidelay Block Frequency Domain Adaptive Filter</em>, IEEE TASSP; WebRTC AEC3 官方开源参考实现; Cutler, R. et al. (2021), <em>ICASSP 2021 Acoustic Echo Cancellation Challenge</em> (<a href="https://arxiv.org/abs/2009.04972">arXiv:2009.04972</a>); Westhausen, N. L. &amp; Meyer, B. T. (2021), <em>Acoustic Echo Cancellation with the Dual-Signal Transformation LSTM Network (DTLN-aec)</em> (<a href="https://arxiv.org/abs/2010.14337">arXiv:2010.14337</a>); Ristea, N.-C. et al. (2022), <em>Deep Model with Built-in Cross-Attention Alignment for Acoustic Echo Cancellation (Align-CRUSE)</em> (<a href="https://arxiv.org/abs/2208.11308">arXiv:2208.11308</a>); Indenbom, E. et al. (2023), <em>DeepVQE: Real Time Deep Voice Quality Enhancement for Joint Acoustic Echo Cancellation, Noise Suppression and Dereverberation</em> (<a href="https://arxiv.org/abs/2306.03177">arXiv:2306.03177</a>); <em>Align-ULCNet: Towards Low-Complexity and Robust Acoustic Echo and Noise Reduction</em> (<a href="https://arxiv.org/abs/2410.13620">arXiv:2410.13620</a>)。</li>
 </ol>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="02_audio-io-physics-classical-features.html">← 第 2 章 · 数字音频封装、时钟同步（ASRC）、流式 WOLA 与经典声学特征</a><a href="04_front-end-kws-vad-eou.html">第 4 章 · 前端门控（下）：端侧关键词唤醒（KWS）、工业声学 VAD 与多级语义端点检测（EOU/sVAD） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

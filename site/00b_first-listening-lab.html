@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>零 GPU 实验环境、首个声学原型与硬件显存直觉账 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -58,16 +58,14 @@ window.MathJax = {
 </li>
 <li data-ch-id="ch00b" data-ch-html="00b_first-listening-lab.html" data-vol="vol0" data-tracks="zero_ramp tech_lead full_research"><a href="00b_first-listening-lab.html" class="active">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a>
 <ul class="toc-sub">
-<li><a href="#sec-1">1. 先听见声音如何崩塌，再 3 分钟配好零 GPU 环境</a></li>
-<li><a href="#h3-第一步-试听-3-20-秒咖啡馆-hero-clip-与浏览器反例">第一步：试听 3.20 秒咖啡馆 Hero Clip 与浏览器反例</a></li>
-<li><a href="#h3-第二步-3-分钟建好-venv-并跑通-doctor-与-toy-01-">第二步：3 分钟建好 .venv 并跑通 doctor 与 toy 01 / 02</a></li>
-<li><a href="#sec-2">2. 首个零 GPU 音频原型：四元音波形、多级压缩与延迟预算</a></li>
-<li><a href="#h3-动手前先心算两笔直观账">动手前先心算两笔直观账</a></li>
-<li><a href="#h3-一行跑通原型-改-4-个参数并自检录音">一行跑通原型、改 4 个参数并自检录音</a></li>
-<li><a href="#sec-3">3. 五档硬件能力边界与四条二进制 GiB 显存估算式</a></li>
-<li><a href="#h3-四条二进制-gib-显存估算式">四条二进制 GiB 显存估算式</a></li>
-<li><a href="#h3-五档硬件能力边界总览表">五档硬件能力边界总览表</a></li>
-<li><a href="#sec-4">4. 常见排查、实验台通关自检与下一步</a></li>
+<li><a href="#sec-1">1. 三分钟建好 .venv 并跑通 doctor、toy 01 与 workshop smoke</a></li>
+<li><a href="#sec-2">2. 首个 40 行纯 NumPy 帧率压缩原型与实盘真声联动</a></li>
+<li><a href="#h3-实盘真声试听与-sim-01-交互联动">实盘真声试听与 Sim-01 交互联动</a></li>
+<li><a href="#sec-3">3. 硬件显存直觉账：Qwen2.5-7B 对比 Llama-3-8B</a></li>
+<li><a href="#h3-第一笔账-模型权重显存-bf16-对比-int4">第一笔账：模型权重显存（BF16 对比 INT4）</a></li>
+<li><a href="#h3-第二笔账-kv-缓存如何随音频时长线性增长">第二笔账：KV 缓存如何随音频时长线性增长？</a></li>
+<li><a href="#h3-五档常见硬件能力边界速查表">五档常见硬件能力边界速查表</a></li>
+<li><a href="#sec-4">4. 通关自检与下一步</a></li>
 </ul>
 </li>
 <li data-ch-id="ch00c" data-ch-html="00c_roadmap-and-tracks.html" data-vol="vol0" data-tracks="zero_ramp llm_builder full_research"><a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a>
@@ -370,350 +368,51 @@ window.MathJax = {
     <div class="content">
       <h1>零 GPU 实验环境、首个声学原型与硬件显存直觉账</h1>
 <blockquote>
-<p><strong>阅读节奏</strong>：精读 20 分钟 · 试听 5 分钟 · 动手实验与显存验算 20 分钟</p>
-<p><strong>已有文本大模型经验者的快速通道</strong>：如果你已熟悉 Python 虚拟环境与大语言模型推理显存核算，可直接运行第 1 节的 <code>omni_lab.py doctor</code> 与 <code>toy 01 / 02</code> 建立听觉体感，再核对第 2 节的 <code>first_omni_lab</code> 改参表与第 3 节的 4 条二进制 GiB 显存估算式，随后直接转入<a href="00a_acoustics-intuition.html">声音读写与语谱图排障</a>或<a href="01_problem-definition.html">第 1 章</a>。</p>
+<p><strong>阅读节奏</strong>：精读 20 分钟 · 环境实跑与 40 行原型 15 分钟 · 显存账手算与交互体验 10 分钟</p>
+<p><strong>本篇边界</strong>：作为导引卷第 2 站，只使用普通 CPU 笔记本与纯 NumPy 完成环境配置、帧率压缩直觉实验与大语言模型推理显存核算，不引入任何微调参数适配、优化器状态或激活重算等训练期高阶概念；如果你已配好本地 Python 环境，可直接从第 2 节 40 行帧率压缩原型与第 3 节两款标杆模型显存手算账读起。</p>
 </blockquote>
-<p>初学者接触语音与全模态大语言模型时，最容易在第一步卡住：一方面还没亲耳听过“声波怎么在错误参数下坏掉”，另一方面常被硬件门槛劝退，不清楚手头这台普通笔记本到底能跑通哪一步、换独立显卡又需要多大显存。本篇不下载大型权重，也不展开复杂推导，只集中完成三件实事：先试听 3.20 秒咖啡馆订单母源并在 3 分钟内配好零 GPU 环境；再跑通全书第一个纯 NumPy 音频迷你原型并亲手改 4 个参数；最后对照 5 档常见硬件与 4 条二进制 GiB 显存估算式，给自己的机器画出一张准确的能力边界图。</p>
+<p>在<a href="00a_acoustics-intuition.html">上一篇 <code>00a</code></a>里，你已经能用耳朵分辨混叠怪音和窗长糊化，也掌握了规范的音频读写体检代码。很多读者紧接着就会冒出两个很现实的念头：第一，“能不能现在就在手头这台普通笔记本上跑通全套零 GPU 实验，亲手把每秒 <code>16,000</code> 个波形点压成大模型能吃下去的短序列？”第二，“等学到后面想本地运行开源 7B 或 8B 语音大模型时，究竟需要多大显存、一段 10 分钟录音又会额外吃掉多少空间？”</p>
+<p>本篇不下载大型权重，也不堆砌复杂公式，只集中办好三件实事：先花 3 分钟建好轻量 <code>.venv</code> 并跑通 <code>omni_lab.py</code> 的三大核心命令；再运行一段 40 行纯 NumPy 帧率压缩原型，亲眼见证 <code>16 kHz</code> 波形压成 <code>50 Hz</code> 帧序列后长度直降 <strong><code>320×</code></strong>，并结合 4 段真实背景噪声与会议长语音录音联动 <strong>Sim-01</strong> 建立直观体感；最后统一锚定 <strong><code>Qwen2.5-7B</code>（28 层 / 4 组 KV 头）</strong>与 <strong><code>Llama-3-8B</code>（32 层 / 8 组 KV 头）</strong>两款经典开源主干，用清晰的二进制 GiB 纸笔算账拆解“模型权重显存 + KV 缓存随音频时长线性增长”。</p>
 <hr />
-<h2 id="sec-1">1. 先听见声音如何崩塌，再 3 分钟配好零 GPU 环境</h2>
-<p>把一段自然语音送进大语言模型并低延迟说出口，整体会经过五个顺次衔接的环节：把气压波采成数字序列 → 切成短帧提取能量分布 → 压成低帧率离散编号 → 交给多模态主干思考与续写 → 把输出编号反向还原成连续波形。</p>
-<figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_00a_wave_to_token.svg" title="点击查看原尺寸图"><img alt="声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线" src="../figures/svg/svg_00a_wave_to_token.svg" /></a><figcaption>声音怎样变成大模型的 Token 并说出口：00a 快速上手全景流水线</figcaption></figure>
-<p>顺着上方流水线从左往右看，核心工程目标清晰直接：先通过声学前端与低帧率音频编码，把 <code>256 kbps</code> 原始声波压缩成 <code>12.5 Hz</code> 的短序列，再借助端到端全双工去掉文本中转等待，将含网络在内的端到端首响从 <code>1,150 ms</code> 压低到 <code>320 ms</code>。由于模型生成的离散编号本身只是整数序号，输出端必须交给<strong>声码器（Vocoder）</strong>或配套解码器，把这串序号重新变回连续气压波形，耳机才会响起清晰人声（原理展开见卷二第 12 章与卷三第 17 章）。</p>
-<h3 id="h3-第一步-试听-3-20-秒咖啡馆-hero-clip-与浏览器反例">第一步：试听 3.20 秒咖啡馆 Hero Clip 与浏览器反例</h3>
-<p>全书贯穿一套统一的测试母源——<strong>3.20 秒咖啡馆订单语音</strong>（<code>16 kHz</code> 单声道 16 比特 PCM，同组 <code>-18 dBFS</code> 共享导出增益），原话为：<em>“请帮我取消四十二号订单，嘶——算了，还是送到三楼咖啡馆吧。”</em> 这一句话虽然很短，却把普通话四声、高频齿擦音“四/嘶”、数字序列以及句中犹豫改口装进了同一条录音里。</p>
-<blockquote>
-<p><strong>听觉对照</strong>（点击播放前请先调低耳机或音箱音量）：</p>
-<ul>
-<li><strong>干净参考母源（3.20 秒）</strong>：<a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_zh_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio> —— 重点留意“四十二”“嘶——”等清脆高频辅音以及句中改口停顿。</li>
-<li><strong>平行英文参考母源（3.20 秒）</strong>：<a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_en_cafe_clean_3200ms.wav" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">请使用上方 WAV 链接下载。</audio> —— 对应英语句子 <em>"Please cancel order forty-two... wait, actually send it to the third-floor cafe."</em>，重点听辨 <code>/s/</code> 高频齿擦音与句中停顿。</li>
-<li><strong>咖啡馆轻度噪声版（+10 dB 信噪比）</strong>：<a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">请使用上方 WAV 链接下载。</audio> —— 背景谈笑隐约可闻，但主说话人吐字依然清楚。</li>
-<li><strong>咖啡馆强噪版（+5 dB 信噪比）</strong>：<a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">请使用上方 WAV 链接下载。</audio> —— 与公共领域餐厅人声底噪按线性比例混合，直观听辨嘈杂环境下清辅音如何被淹没。</li>
-</ul>
-</blockquote>
-<p>紧接着，不必安装任何软件，直接展开下方内嵌的 <strong>Lab 1 编解码微模拟器</strong>。把多层压缩层数 $Q$ 从 <code>1</code> 依次拖到 <code>2, 4, 8</code>，听辨发闷的金属量化噪点如何逐层消退，再勾选“普通话四声反例”，亲耳感受极低码率如何把“妈、麻、马、骂”四个声调压成一条平板机器音。</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/lab01_mel_rvq_codec.html?embed=1" data-sim-title="语音多层离散编解码实测模拟器">
-  <div class="sim-embed-bar">
-    <div class="sim-embed-info">微模拟器：语音多层离散编解码实测体验 · Lab 1<span class="sim-embed-sub">拖动码本层数 Q（1 → 8）并切换普通话四声反例，直接听辨低码率杂音退去与声调压平</span></div>
-    <div class="sim-embed-actions">
-      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
-      <a href="../assets/readme/lab/lab01_mel_rvq_codec.html">新窗口打开</a>
-    </div>
-  </div>
-  <div class="sim-embed-stage"></div>
-</div>
-
-<p>如果想继续听清延迟冷场和其他高频工程故障，可以顺手打开 <a href="../assets/readme/lab/lab04_duplex_latency_bargein.html">Lab 4（全双工打断与 1,150 ms vs 320 ms 延迟）</a> 与首页 <a href="../site/index.html#course-play">4 组精选 A/B 失效对照</a>（全部离线交互工具说明见<a href="../assets/readme/lab/README.md"><code>assets/readme/lab/README.md</code></a>）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（首页失效对照 / 重点听哪几秒）"><table>
-<thead>
-<tr>
-<th scope="col">首页失效对照</th>
-<th scope="col">重点听哪几秒</th>
-<th scope="col">坏掉的声音像什么（对比修复后）</th>
-<th scope="col">对应原理章节</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>速听 1 · 分块硬切爆音</strong></td>
-<td>每隔 <code>0.16 s</code> 的拼接节拍</td>
-<td>接缝处反复蹦出刺耳“哒、哒”咔哒声（改用 <code>16 ms</code> 重叠淡入淡出后突跳降 <code>27.2×</code>）</td>
-<td>卷二第 12 章</td>
-</tr>
-<tr>
-<td><strong>速听 2 · 附和对比真插话</strong></td>
-<td>戴耳机，左耳“嗯”与真抢话瞬间</td>
-<td>好系统遇轻声附和继续讲完、遇真插话 <code>150 ms</code> 停嘴；坏系统被“嗯”反复打断</td>
-<td>卷三第 18 章</td>
-</tr>
-<tr>
-<td><strong>速听 3 · 声码器粗量化</strong></td>
-<td>通听元音尾音与齿擦音</td>
-<td>全 <code>INT4</code> 伴随持续高频金属电流蜂鸣（混合精度保护后回升 <code>+27.3 dB</code>）</td>
-<td>卷三第 21 章</td>
-</tr>
-<tr>
-<td><strong>速听 4 · 四声被压平</strong></td>
-<td>依次听四个 <code>/ma/</code> 音节</td>
-<td>音高曲线被拉成水平直线，“妈、麻、马、骂”听感混成一个平板机器音</td>
-<td>卷二第 12 章</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>两个常见工程词一句话白话注</strong>：<strong>重叠相加（OLA，Overlap-Add）</strong>是在相邻两块音频的拼接缝处留出短暂重叠区，前块逐渐淡出、后块同步淡入，用来消除硬切产生的“哒哒”爆音；<strong>4 比特整数量化（INT4）</strong>是把原本占 16 比特小数的模型权重压成仅 16 档的粗整数，能省下近四分之三显存，但直接套在敏感的波形还原层上容易诱发高频电流杂音。</p>
-</blockquote>
-<h3 id="h3-第二步-3-分钟建好-venv-并跑通-doctor-与-toy-01-">第二步：3 分钟建好 <code>.venv</code> 并跑通 <code>doctor</code> 与 <code>toy 01 / 02</code></h3>
-<p>开始敲命令前，只需认识仓库里最常用的 5 个顶层目录：<code>chapters/</code> 存放中文主文档（英文对照在 <code>chapters_en/</code>）；<code>exercises/</code> 存放配套独立习题册；<code>codes/</code> 存放纯 NumPy 核心模块、<code>codes/toys/</code> 微玩具与 <code>HB-00</code>–<code>HB-07</code> 源码手册；<code>assets/</code> 存放随仓试听音频与浏览器交互工具；<code>scripts/</code> 存放统一入口 <code>omni_lab.py</code> 与本地预览服务。</p>
-<p>只做零 GPU 学习、运行微玩具和纯 NumPy 练习时，核心依赖只有 <code>numpy&gt;=1.26</code>（通过 <code>pip install -e .</code> 安装，全程不需要 PyTorch 或独立显卡）；如果后续准备自行重绘插图、构建静态课程站或导出 PDF，再追加安装 <code>requirements.txt</code> 中的轻量出版包。在仓库根目录确认 Python 版本为 <code>3.10+</code>（推荐 <code>3.12+</code>）后，执行以下命令即可完成初始化与体检（Windows PowerShell 将首行换为 <code>py -3.12 -m venv .venv</code>，后续 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>）：</p>
+<h2 id="sec-1">1. 三分钟建好 <code>.venv</code> 并跑通 <code>doctor</code>、<code>toy 01</code> 与 <code>workshop smoke</code></h2>
+<p>把一段自然语音送进大语言模型并低延迟说出口，整体经过五个顺次衔接的环节：把声压采成离散数字 → 切成短帧降低时间密度 → 编码成低帧率序列 → 交给主干模型理解与续写 → 把输出特征反向还原为连续波形。</p>
+<figure id="fig-svg_00a_wave_to_token" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_00a_wave_to_token.svg" title="点击查看原尺寸图"><img alt="声音怎样变成大模型的 Token 并说出口：00b 快速上手全景流水线" src="../figures/svg/svg_00a_wave_to_token.svg" /></a><figcaption>声音怎样变成大模型的 Token 并说出口：00b 快速上手全景流水线</figcaption></figure>
+<p>顺着上方流水线看，零 GPU 学习阶段完全不需要安装 PyTorch 或配置显卡驱动——本仓库核心运行依赖只有 <code>numpy&gt;=1.26</code>（通过 <code>pip install -e .</code> 秒级安装）。先认识仓库里最常用的 5 个顶层目录：<code>chapters/</code> 存放中文主文（英文版在 <code>chapters_en/</code>）；<code>exercises/</code> 存放独立纯题解；<code>codes/</code> 存放纯 NumPy 核心模块、微玩具与源码手册；<code>assets/</code> 存放随仓真实音频与浏览器交互工具；<code>scripts/</code> 存放统一命令调度器 <code>omni_lab.py</code> 与本地 HTTP 206 预览服务。</p>
+<p>在仓库根目录确认 Python 版本为 <code>3.10+</code>（推荐 <code>3.12+</code>）后，执行以下四行命令即可完成初始化、体检、微玩具体验与全套实战营冒烟验证（Windows PowerShell 将首行换为 <code>py -3.12 -m venv .venv</code>，后续 <code>.venv/bin/python</code> 换为 <code>.\.venv\Scripts\python.exe</code>）：</p>
 <pre><code class="language-bash">python3 -m venv .venv &amp;&amp; .venv/bin/python -m pip install --upgrade pip &amp;&amp; .venv/bin/python -m pip install -e .
-# 如需构建静态站、重绘插图或导出 PDF，再补装轻量出版依赖：
-# .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python scripts/omni_lab.py doctor
 .venv/bin/python scripts/omni_lab.py toy 01
-.venv/bin/python scripts/omni_lab.py toy 02
+.venv/bin/python scripts/omni_lab.py workshop smoke
 </code></pre>
-<p>这三条 <code>omni_lab.py</code> 命令均在普通 CPU 上秒级结束，并输出可直接听辨的实测读数：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（运行命令 / 默认母源与检测目标）"><table>
+<p>这三条 <code>omni_lab.py</code> 命令在普通 CPU 笔记本上均可秒级跑完，各自验收一个明确目标：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（核心入门命令 / 检测目标与运行内容）"><table>
 <thead>
 <tr>
-<th scope="col">运行命令</th>
-<th scope="col">默认母源与检测目标</th>
-<th scope="col">你会立刻看到并听见的实测现象</th>
+<th scope="col">核心入门命令</th>
+<th scope="col">检测目标与运行内容</th>
+<th scope="col">正常通关标志</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>omni_lab.py doctor</code></td>
-<td>10 秒体检 Python、NumPy、播放器、随仓母源、Audio Pack v2 与微玩具</td>
-<td>全部项显示 <code>[PASS]</code>，确认 <code>hero_v2</code> 与全套微玩具就绪，耗时不足 <code>0.5 s</code></td>
+<td>体检 Python、NumPy、播放器、随仓真声母源与全套微玩具完整性</td>
+<td>所有项打印 <code>[PASS]</code>，耗时通常不足 <code>0.5 s</code></td>
 </tr>
 <tr>
 <td><code>omni_lab.py toy 01</code></td>
-<td>以 3.20 秒咖啡馆订单母源演示<strong>欠采样混叠</strong>与<strong>切窗长短权衡</strong></td>
-<td>4 倍无抗混叠抽取信噪比跌至 <strong><code>-1.6 dB</code></strong>（高频折返怪音）；同等稀疏截断下 <code>32 ms</code> 甜点达 <strong><code>+12.5 dB</code></strong>，<code>4 ms</code> 短窗跌至 <strong><code>+7.0 dB</code></strong>（音色发糊），<code>128 ms</code> 长窗跌至 <strong><code>+10.2 dB</code></strong>（瞬态拖尾缝漏升至 <code>0.0164</code>）；<code>25 ms</code> 无截断重叠重建达 <strong><code>+101.6 dB</code></strong></td>
+<td>以 <code>3.20 s</code> 中文真声母源生成混叠与 <code>4 ms / 32 ms / 128 ms</code> 窗长对照</td>
+<td>终端打印实测信噪比，并写出 5 段 <code>-18 dBFS</code> 共享增益 <code>.wav</code></td>
 </tr>
 <tr>
-<td><code>omni_lab.py toy 02</code></td>
-<td>以同一 3.20 秒母源演示<strong>单层粗量化电音</strong>与<strong>硬切咔哒对比平滑衔接</strong></td>
-<td>单层编码仅 <strong><code>4.6 dB</code></strong>（强金属杂音），增至 4 层回升到 <strong><code>9.8 dB</code></strong>（人声清晰）；<code>160 ms</code> 独立分块硬切接缝平均跳变 <strong><code>0.1038</code></strong>（咔哒爆音），改用 <code>50%</code> 重叠平滑窗后跳变降至 <strong><code>0.0234</code></strong>（降跳 <strong><code>4.4×</code></strong>，SNR 升至 <strong><code>+9.7 dB</code></strong>）</td>
+<td><code>omni_lab.py workshop smoke</code></td>
+<td>一次性跑通全书零 GPU 实战营的 28 项端到端冒烟测试</td>
+<td>全部实战营测试返回通过，确认后续动手练习环境畅通</td>
 </tr>
 </tbody>
 </table></div>
-<p>每次运行微玩具，脚本都会按同组 <code>-18 dBFS</code> 共享增益写出对照 <code>.wav</code> 文件，不单独拉高每段峰值，从而保证不同失真版本之间的响度对比真实公平。你也可以把导出目录指定到固定位置，甚至传入自己用手机录制的 3 秒单声道 WAV 亲自听听声音怎样崩塌：</p>
-<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py toy 01 --out /tmp/toy01
-.venv/bin/python scripts/omni_lab.py toy 02 --out /tmp/toy02 --in your_voice.wav
-</code></pre>
-<hr />
-<h2 id="sec-2">2. 首个零 GPU 音频原型：四元音波形、多级压缩与延迟预算</h2>
-<p>听完声音崩塌之后，花 10 分钟亲手跑通全书第一个端到端纯 NumPy 迷你原型。这条脚本把<strong>四元音合成波形 → 100 Hz 听觉频谱 → 时间池化降帧 → 8 级残差压缩 → 首响延迟（TTFA）对比</strong>串在同一段轻量代码里，帮助新手一次看清“采样、帧率、码率、失真与延迟”五个旋钮怎样互相牵制。</p>
-<p>动手前先用一句人话对齐实验里的五个基础词：<strong>PCM</strong> 是未压缩的原始声压采样点；声带每秒振动次数决定听到的音高，称为<strong>基频</strong> $f_0$；口腔共鸣放大某些频段形成的能量带叫<strong>共振峰</strong>（$F_1, F_2, F_3$），它决定了耳朵听到的是 <code>/a/</code>、<code>/i/</code>、<code>/u/</code> 还是 <code>/e/</code>；把长音频按固定时长切成小段计算能量分布时，每段长度叫<strong>窗长</strong>，相邻两段起点的间隔叫<strong>帧移</strong>；<strong>多级残差压缩</strong>则是第 1 层先抓住声波大轮廓，后面每一层专门修补上一层剩下的细微误差。</p>
-<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures/fig165_concept_quickstart_lab_pipeline.png" title="点击查看原尺寸图"><img loading="lazy" alt="图165 15 分钟入门实验信号流：元音波形、频谱降帧、多级压缩与全双工首响对比" src="../figures/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>图165 15 分钟入门实验信号流：元音波形、频谱降帧、多级压缩与全双工首响对比</figcaption></figure>
-<p><a class="fig-ref" href="#fig-165">图 165</a> 展示了这段原型的完整信号流：<code>40,960</code> 点合成四元音波形（<code>2.56 s @ 16 kHz</code>）先切成 <code>254</code> 帧 <code>100 Hz</code> 对数频谱作为参考基准，再经过 <code>2×</code> 时间合并降为 <code>127</code> 帧 <code>50 Hz</code> 特征序列，随后逐层测试 <code>Q = 1..8</code> 级离散压缩的失真变化，并同步核对传统级联 <code>1,150 ms</code> 与原生全双工 <code>320 ms</code> 的首响差距。</p>
-<h3 id="h3-动手前先心算两笔直观账">动手前先心算两笔直观账</h3>
-<p>第一笔算<strong>离散码率与帧步进周期</strong>。对 <code>16 kHz</code> 录音，按 <code>25 ms</code> 窗长（<code>400</code> 点）与 <code>10 ms</code> 帧移（<code>160</code> 点）切成 <code>100 Hz</code> 频谱，经 <code>2×</code> 合并得到 <code>50 Hz</code> 的编码帧率（相邻帧步进周期 $L_{\mathrm{buf}} = 1 / 50 = 20\ \mathrm{ms}$）。如果每层码本提供 $V_q = 8$ 个候选编号（每个编号占 $\log_2 8 = 3\ \mathrm{bit}$），总码率为 $R = f_r \cdot Q \cdot \log_2 V_q = 50 \times Q \times 3 = 150\,Q\ \mathrm{bps}$。</p>
-<p>将 $Q = 1, 2, 4, 8$ 依次代入，码率分别为 <strong><code>0.15</code>、<code>0.30</code>、<code>0.60</code>、<code>1.20 kbps</code></strong>，相对 <code>256 kbps</code> 原始 <code>16 kHz</code> 波形压缩超过 <code>200×</code>。套用到工业界常用的 <code>12.5 Hz</code> 流式音频编码器（8 层、每层 <code>2,048</code> 词表占 <code>11 bit</code>），总码率恰好是 <code>12.5 × 8 × 11 = 1,100 bps</code>（<code>1.1 kbps</code>），相对 <code>256 kbps</code> 压缩约 <strong><code>233×</code></strong>，相对 <code>24 kHz</code> 原始音频（<code>384 kbps</code>）更是压缩 <strong><code>349×</code></strong>。</p>
-<p>顺带掌握<strong>不补零有效帧数的直观数法</strong>：长度为 $N$ 点的音频按窗长 $N_{\mathrm{win}}$、帧移 $H$ 切帧时，总帧数为 $1 + \lfloor (N - N_{\mathrm{win}}) / H \rfloor$。拿一把 10 格小尺子（$N=10$、窗宽 <code>4</code>、帧移 <code>2</code>）就能一眼看懂——第 1 帧先占掉 <code>0..3</code> 四格，剩下 <code>6</code> 格还能向右平移 <code>6 / 2 = 3</code> 次，合计 <code>4</code> 帧：</p>
-<pre><code class="language-text">采样点下标:  0  1  2  3  4  5  6  7  8  9
-第 1 帧:   [0..3]
-第 2 帧:         [2..5]
-第 3 帧:               [4..7]
-第 4 帧:                     [6..9]   -&gt; 共 1 + (10 - 4) / 2 = 4 帧
-</code></pre>
-<p>把这把尺子套用到本原型的 <code>40,960</code> 点录音（<code>400</code> 窗长、<code>160</code> 帧移），正好得到 <code>254</code> 帧；做 <code>2×</code> 合并后是 <code>127</code> 帧，凑齐第 1 组需要 <code>400 + 160 = 560</code> 点（<code>35 ms</code>），而 <code>8×</code> 合并凑齐第 1 组需要 <code>400 + 7 × 160 = 1,520</code> 点（<code>95 ms</code>）。</p>
-<p>第二笔算<strong>传统级联与原生全双工的首响加速比</strong>：传统半双工五段串行耗时为静音判停 <code>300 ms</code> + 语音转写 <code>200 ms</code> + 语言模型首词 <code>350 ms</code> + 合成首包 <code>220 ms</code> + 网络 <code>80 ms</code> = <strong><code>1,150 ms</code></strong>；原生全双工四段耗时为因果编码 <code>80 ms</code> + 双流主干 <code>100 ms</code> + 因果还原 <code>60 ms</code> + 网络 <code>80 ms</code> = <strong><code>320 ms</code></strong>，端到端首响提速比为 <code>1,150 / 320 ≈ 3.59×</code>。单看级联里那 <code>300 ms</code> 的静音干等，几乎就和全双工跑完全程的时间相当。</p>
-<h3 id="h3-一行跑通原型-改-4-个参数并自检录音">一行跑通原型、改 4 个参数并自检录音</h3>
-<p>在仓库根目录执行下面两条命令：第一条生成合成四元音文件 <code>first_vowel.wav</code> 并打印 <code>Q = 1, 2, 4, 8</code> 级压缩读数；第二条通过统一入口复现导读图 0 的 <code>25 Hz / Q = 1..4</code> 轻量对照：</p>
-<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
-.venv/bin/python scripts/omni_lab.py run quickstart
-</code></pre>
-<p>完整源码位于 <a href="../codes/chapters/ch00/first_omni_lab.py"><code>codes/chapters/ch00/first_omni_lab.py</code></a>，在仓库根目录也可直接运行以下 12 行 Python 代码复现全部读数：</p>
-<pre><code class="language-python">from pathlib import Path
-from codes.chapters.ch00.first_omni_lab import run_first_omni_lab
-
-res = run_first_omni_lab(
-    fs=16000, dur=2.56, n_fft=400, hop=160, pool=2,
-    bits=3, q_max=8, vad_eot=300.0,
-    save_wav_path=Path(&quot;first_vowel.wav&quot;), quiet=True,
-)
-print(f&quot;Token rate: {res['token_rate_hz']:.1f} Hz ({res['token_frames']} frames, first group {res['first_group_ms']:.1f} ms)&quot;)
-for st in res[&quot;stages&quot;]:
-    if st[&quot;q&quot;] in (1, 2, 4, 8):
-        print(f&quot;Q={st['q']}: {st['bitrate_kbps']:.2f} kbps | Mel SNR={st['mel_snr_db']:.2f} dB&quot;)
-print(f&quot;TTFA speedup: {res['speedup_x']:.2f}x ({res['cascaded_ms']:.0f} ms vs {res['duplex_ms']:.0f} ms)&quot;)
-</code></pre>
-<p>默认参数运行后，终端会给出三条清晰规律：<code>50 Hz / 127</code> 帧（首组攒帧 <code>35.0 ms</code>）把全局自注意力矩阵压成原来的 <code>1/4</code>；压缩层数增加时信噪比逐级抬升但增速放缓——<code>Q=1</code> 得 <code>6.86 dB</code>、<code>Q=2</code> 涨到 <code>8.99 dB</code>（<code>+2.13 dB</code>）、<code>Q=4</code> 到 <code>12.22 dB</code>、<code>Q=8</code> 到 <code>15.19 dB</code>，而名义步进恒为 <code>20.0 ms</code>；首响提速比为 <code>3.59×</code>。调低音量播放 <code>first_vowel.wav</code>，能够听出 <code>/a/ → /i/ → /u/ → /e/</code> 四段平滑滑音。</p>
-<p>接下来在 <code>.venv/bin/python -m codes.chapters.ch00.first_omni_lab</code> 后分别追加下方 4 个开关，亲眼观察四条核心工程权衡如何发生：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（改参实验 / 追加开关）"><table>
-<thead>
-<tr>
-<th scope="col">改参实验</th>
-<th scope="col">追加开关</th>
-<th scope="col">实测读数变化</th>
-<th scope="col">背后的工程权衡与主讲章节</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>实验 A · 只留 1 层编码</strong></td>
-<td><code>--q-max 1</code></td>
-<td>码率降 <code>8×</code>（<code>1.20 → 0.15 kbps</code>），SNR 跌 <code>-8.33 dB</code>（<code>15.19 → 6.86 dB</code>），步进仍 <code>20 ms</code></td>
-<td>单层极省码率但保不住音色细节与四声起伏（卷二第 12 章）</td>
-</tr>
-<tr>
-<td><strong>实验 B · 压到 12.5 Hz</strong></td>
-<td><code>--pool 8</code></td>
-<td>帧数 <code>127 → 31</code>，码率降 <code>4×</code>（<code>0.30 kbps</code>），SNR 微降 <code>-2.13 dB</code>（<code>13.06 dB</code>），首组拉长至 <code>95 ms</code>、步进 <code>80 ms</code></td>
-<td>低帧率大幅减轻序列负担，但拉长每帧攒齐等待（卷二第 12 章）</td>
-</tr>
-<tr>
-<td><strong>实验 C · 每层少 1 比特</strong></td>
-<td><code>--bits 2</code></td>
-<td>每层候选数减半（$V_q = 8 \to 4$），<code>Q=8</code> SNR 跌 <code>-2.98 dB</code>（<code>12.21 dB</code>），<code>Q=1</code> 跌至 <code>3.71 dB</code></td>
-<td>刻度变粗导致离散阶梯感明显加重（卷二第 12 章）</td>
-</tr>
-<tr>
-<td><strong>实验 D · 调长静音等待</strong></td>
-<td><code>--vad-eot 700</code></td>
-<td>级联 TTFA 拉长至 <code>1,550 ms</code>，全双工稳守 <code>320 ms</code>，提速比扩至 <code>4.84×</code></td>
-<td>延长静音判停虽能少误打断，却把对话拖进漫长冷场（卷三第 18 章）</td>
-</tr>
-</tbody>
-</table></div>
-<p>离开本节前，顺手用下面这 <strong>10 行零外部依赖录音体检脚本</strong>测一遍咖啡馆母源或你自己的 3 秒单声道 WAV，核对采样率、声道、响度（<code>dBFS</code>）和削波点数：</p>
-<pre><code class="language-python">import sys, wave, numpy as np
-path = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav&quot;
-with wave.open(path, &quot;rb&quot;) as wf:
-    sr, ch = wf.getframerate(), wf.getnchannels()
-    x = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).reshape(-1, ch) / 32768.0
-mono = x.mean(axis=1)
-rms_dbfs = 20.0 * np.log10(max(float(np.sqrt(np.mean(mono ** 2))), 1e-12))
-peak, clips = float(np.max(np.abs(mono))), int(np.sum(np.abs(mono) &gt;= 0.999))
-print(f&quot;SR={sr} Hz | ch={ch} | dur={len(mono)/sr:.2f} s | RMS={rms_dbfs:.2f} dBFS | peak={peak:.3f} | clips={clips}&quot;)
-</code></pre>
-<p>对随仓咖啡馆母源运行后会打印 <code>SR=16000 Hz | ch=1 | dur=3.20 s | RMS=-18.38 dBFS | peak=0.683 | clips=0</code>；若自录音频出现 <code>clips &gt; 0</code>，降低麦克风增益让峰值保持在 <code>0.85</code> 以下再做后续实验。</p>
-<hr />
-<h2 id="sec-3">3. 五档硬件能力边界与四条二进制 GiB 显存估算式</h2>
-<p>跑通零 GPU 原型后，新手紧接着会问一个很现实的问题：“等我学到后面想亲手跑开源语音识别、语音合成或 7B 全模态模型时，手头这台电脑够不够用？如果去租云端显卡，究竟该选哪一档？”与其靠感觉猜显存，不如直接学会用二进制 GiB 口径（$1\ \mathrm{GiB} = 2^{30}\ \mathrm{B} = 1{,}073{,}741{,}824\ \mathrm{B}$）算清四笔账，再对照五档常见硬件对号入座。</p>
-<p>硬件厂商在包装盒和云控制台上常标称十进制 GB（如 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code>），但操作系统与显卡驱动实际按二进制 GiB 分配显存，标称 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code> 在二进制口径下分别约为 <code>11.18 GiB</code>、<code>22.35 GiB</code>、<code>74.51 GiB</code>（部分数据中心卡标称 <code>80 GB HBM</code> 实际可用接近 <code>79.2 GiB</code>，具体以 <code>nvidia-smi</code> 实测为准）。所有显存预算统一折算为二进制 GiB，才能避免“账面刚好够、一加载就显存溢出”的尴尬。</p>
-<h3 id="h3-四条二进制-gib-显存估算式">四条二进制 GiB 显存估算式</h3>
-<p>设模型总参数量为 $P = P_B \times 10^9$（其中 $P_B$ 以“十亿参数 / B”为单位，例如 7B 模型取 $P_B = 7$）。以下四条式子依次给出 <strong><code>BF16</code> 推理快算</strong>、<strong><code>INT4</code> 量化推理快算</strong>、<strong>轻量参数高效微调快算</strong>以及<strong>含 KV Cache、音频激活与系统余量的单卡精确推理总账</strong>。</p>
-<h4 id="h4-第一条-bf16-推理权重与单路快算-2-2-p-b-口径">第一条：<code>BF16</code> 推理权重与单路快算（<code>2.2 P_B</code> 口径）</h4>
-<p id="eq-0b-1" class="equation-anchor">$$
-M_{\mathrm{wt,bf16}} = \frac{16\,P}{8 \times 2^{30}} \approx 1.86\,P_B\ \mathrm{GiB}, \qquad
-M_{\mathrm{bf16}} \approx 2.2\,P_B\ \mathrm{GiB}. \tag{0b-1}
-$$</p>
-<p>其中 $P$ 为模型总参数量，$P_B = P / 10^9$ 为以十亿计的参数规模，$M_{\mathrm{wt,bf16}}$ 为 <code>BF16</code>（每参数 <code>16 bit</code> 即 <code>2</code> 字节）纯权重二进制显存占用，$M_{\mathrm{bf16}}$ 为加上约 <code>18%～20%</code> 音频前端与运行开销后的单路推理速算值。代入 7B 模型（$P_B = 7$）：纯 <code>BF16</code> 权重为 <strong><code>13.04 GiB</code></strong>（已经超过 <code>12 GB</code> 档显卡），按 <code>2.2 P_B</code> 速算约 <strong><code>15.4 GiB</code></strong>（下表计入长上下文 KV 与完整 1.2× 安全余量后精确为 <strong><code>16.00 GiB</code></strong>），需要 <code>24 GB</code> 档或更大显存。</p>
-<h4 id="h4-第二条-int4-量化推理权重与单路快算-0-7-p-b-口径">第二条：<code>INT4</code> 量化推理权重与单路快算（<code>0.7 P_B</code> 口径）</h4>
-<p id="eq-0b-2" class="equation-anchor">$$
-M_{\mathrm{wt,int4}} = \frac{4\,P}{8 \times 2^{30}} \approx 0.47\,P_B\ \mathrm{GiB}, \qquad
-M_{\mathrm{int4}} \approx 0.7\,P_B\ \mathrm{GiB}. \tag{0b-2}
-$$</p>
-<p>其中 $M_{\mathrm{wt,int4}}$ 为 4 比特整数量化（每参数 <code>4 bit</code>）纯权重占用，$M_{\mathrm{int4}}$ 为计入分组量化缩放因子、未量化的敏感音频头与运行余量后的单路速算值。代入 7B 模型：纯 <code>INT4</code> 权重骤降至 <strong><code>3.26 GiB</code></strong>，按 <code>0.7 P_B</code> 速算约 <strong><code>4.9 GiB</code></strong>（下表单路精确总账 <strong><code>4.27 GiB</code></strong>），轻松装进 <code>12 GB</code> 消费独显或 <code>16 GiB</code> 统一内存 Mac。</p>
-<h4 id="h4-第三条-轻量参数高效微调显存快算-1-5-3-0-p-b-口径">第三条：轻量参数高效微调显存快算（<code>1.5～3.0 P_B</code> 口径）</h4>
-<p id="eq-0b-3" class="equation-anchor">$$
-M_{\mathrm{ft}} \in [1.5,\, 3.0] \cdot P_B\ \mathrm{GiB}. \tag{0b-3}
-$$</p>
-<p>其中 $M_{\mathrm{ft}}$ 为冻结原主干、仅更新少量低秩适配层（<code>LoRA</code> / 轻量微调）时的单卡显存速算区间。采用量化底座加轻量适配微调时接近下界 <strong><code>1.5 P_B</code></strong>（7B 约 <strong><code>10.5 GiB</code></strong>，短片段可跑在 <code>12～24 GB</code> 显卡上）；采用 <code>BF16</code> 冻结底座加轻量适配层与激活重算时接近 <strong><code>2.5～3.0 P_B</code></strong>（7B 约 <strong><code>17.5～21.0 GiB</code></strong>，单张 <code>24 GB</code> 显卡稳跑）。若改为更新全部参数的全参微调，梯度与优化器状态会推高至 <code>16～18 GiB / B</code> 以上，7B 模型单卡需 <code>80 GB</code> 档配合显存优化或多卡切分（详见卷四第 25 章）。</p>
-<h4 id="h4-第四条-单卡推理总显存精确核算-含-kv-cache-音频激活与-1-2">第四条：单卡推理总显存精确核算（含 KV Cache、音频激活与 1.2× 余量）</h4>
-<p id="eq-0b-4" class="equation-anchor">$$
-\mathrm{VRAM}_{\mathrm{KV}} = \frac{2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot S \cdot B \cdot b_{\mathrm{kv}}}{8 \times 2^{30}}, \qquad
-M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}} + M_{\mathrm{act}}\bigr) \le M_{\mathrm{gpu}}. \tag{0b-4}
-$$</p>
-<p>其中 $\mathrm{VRAM}_{\mathrm{KV}}$ 为自回归历史键值缓存（KV Cache，系数 <code>2</code> 对应 Key 和 Value），$L_{\mathrm{lyr}}$ 为主干层数，$n_{\mathrm{kv}}$ 为每层分组键值头数，$d_{\mathrm{head}}$ 为单头维度，$S$ 为上下文总步数，$B$ 为并发路数，$b_{\mathrm{kv}}$ 为缓存位宽（常见取 <code>16 bit</code>）；$M_{\mathrm{wt}}$ 为对应精度的模型权重，$M_{\mathrm{act}} \approx B \cdot T_{\mathrm{aud}} \cdot d_{\mathrm{model}} \cdot c_{\mathrm{act}} \cdot b_{\mathrm{act}} / (8 \times 2^{30})$ 为单次 <code>T_aud</code> 帧音频编码与前向激活临时缓冲（$d_{\mathrm{model}}$ 为隐藏维度、缓冲系数 $c_{\mathrm{act}}$ 常取 <code>16</code>），$\eta_{\mathrm{oh}}$ 为框架与显存碎片余量系数（推荐 <code>1.20</code>），$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。</p>
-<p>拿一组典型 7B 级语音大语言模型配置代入手算一遍：$P_B = 7$、$L_{\mathrm{lyr}} = 28$、$n_{\mathrm{kv}} = 4$、$d_{\mathrm{head}} = 128$、$d_{\mathrm{model}} = 3{,}584$、上下文 $S = 4{,}096$、单路 60 秒 <code>12.5 Hz</code> 音频 $T_{\mathrm{aud}} = 750$、缓存与激活按 <code>16 bit</code> 计且余量 $\eta_{\mathrm{oh}} = 1.20$。代入式 <code>(0a-1)</code>～<code>(0a-4)</code>，立刻得到五种典型推理形态的统一精确数字：</p>
-<figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures/fig04_ch00_rope_kv_growth.png" title="点击查看原尺寸图"><img loading="lazy" alt="图4 长上下文推进下的 KV Cache 显存增长曲线" src="../figures/fig04_ch00_rope_kv_growth.png" /></a><figcaption>图4 长上下文推进下的 KV Cache 显存增长曲线</figcaption></figure>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（模型规模与推理配置 / 权重）"><table>
-<thead>
-<tr>
-<th scope="col">模型规模与推理配置</th>
-<th scope="col" style="text-align: right;">权重 $M_{\mathrm{wt}}$</th>
-<th scope="col" style="text-align: right;">KV Cache $\mathrm{VRAM}_{\mathrm{KV}}$</th>
-<th scope="col" style="text-align: right;">激活缓冲 $M_{\mathrm{act}}$</th>
-<th scope="col" style="text-align: right;">含 1.2× 余量总计 $M_{\mathrm{total}}$</th>
-<th scope="col">最低稳妥硬件档位</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>1.5B INT4 单路推理</strong>（$S=4{,}096$）</td>
-<td style="text-align: right;"><code>0.70 GiB</code></td>
-<td style="text-align: right;"><code>0.11 GiB</code></td>
-<td style="text-align: right;"><code>0.03 GiB</code></td>
-<td style="text-align: right;"><strong><code>1.01 GiB</code></strong></td>
-<td>CPU 笔记本 / Apple Silicon Mac</td>
-</tr>
-<tr>
-<td><strong>7B INT4 单路推理</strong>（$S=4{,}096$）</td>
-<td style="text-align: right;"><code>3.26 GiB</code></td>
-<td style="text-align: right;"><code>0.22 GiB</code></td>
-<td style="text-align: right;"><code>0.08 GiB</code></td>
-<td style="text-align: right;"><strong><code>4.27 GiB</code></strong></td>
-<td>Apple Silicon Mac / 12 GB 档独显</td>
-</tr>
-<tr>
-<td><strong>7B BF16 单路推理</strong>（$S=4{,}096$）</td>
-<td style="text-align: right;"><code>13.04 GiB</code></td>
-<td style="text-align: right;"><code>0.22 GiB</code></td>
-<td style="text-align: right;"><code>0.08 GiB</code></td>
-<td style="text-align: right;"><strong><code>16.00 GiB</code></strong></td>
-<td>24 GB 档独显 / 24+ GiB Mac</td>
-</tr>
-<tr>
-<td><strong>7B BF16 8 路并发</strong>（$S=4{,}096$）</td>
-<td style="text-align: right;"><code>13.04 GiB</code></td>
-<td style="text-align: right;"><code>1.75 GiB</code></td>
-<td style="text-align: right;"><code>0.64 GiB</code></td>
-<td style="text-align: right;"><strong><code>18.52 GiB</code></strong></td>
-<td>24 GB 档独显</td>
-</tr>
-<tr>
-<td><strong>32B BF16 单路推理</strong>（$S=8{,}192$）</td>
-<td style="text-align: right;"><code>59.60 GiB</code></td>
-<td style="text-align: right;"><code>2.00 GiB</code></td>
-<td style="text-align: right;"><code>0.11 GiB</code></td>
-<td style="text-align: right;"><strong><code>74.06 GiB</code></strong></td>
-<td>80 GB 档单卡（A800 / H100）</td>
-</tr>
-</tbody>
-</table></div>
-<p>从这张算账表可以直观看到一条选型铁律：当单路并发、上下文长度适中时，权重位宽决定生死（<code>7B</code> 从 <code>BF16</code> 压到 <code>INT4</code> 后，总显存从 <strong><code>16.00 GiB</code></strong> 骤降到 <strong><code>4.27 GiB</code></strong>）；一旦上线做高并发通话或超长会议音频，并发路数 $B$ 与上下文长度 $S$ 会共同推高 $\mathrm{VRAM}_{\mathrm{KV}}$，成为第二道显存瓶颈。</p>
-<h3 id="h3-五档硬件能力边界总览表">五档硬件能力边界总览表</h3>
-<p>把上面四条算式对应到现实里最常见的五档硬件，就能明确知道不同设备能顺畅做哪些事、不适合勉强硬跑哪些任务：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（硬件档位（标称与二进制可用参考） / 零 GPU 教程实验）"><table>
-<thead>
-<tr>
-<th scope="col">硬件档位（标称与二进制可用参考）</th>
-<th scope="col">零 GPU 教程实验</th>
-<th scope="col">开源语音与全模态推理边界</th>
-<th scope="col">模型微调与训练边界</th>
-<th scope="col">典型适用阶段</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>第 1 档 · 普通 CPU 笔记本</strong>（16 GiB 内存，无独显）</td>
-<td>全部 36 核、微玩具、浏览器工具秒级跑通</td>
-<td>可离线跑轻量语音识别与小参数 <code>INT4</code> 原型，生成速度较慢</td>
-<td>不适合神经网络微调</td>
-<td>完整学完 Vol.0–Vol.3 原理与零 GPU 实战</td>
-</tr>
-<tr>
-<td><strong>第 2 档 · Apple Silicon Mac</strong>（16～64 GiB 统一内存）</td>
-<td>全部零 GPU 实验流畅运行</td>
-<td>16 GiB 稳跑 <code>1.5B–7B INT4</code>；32～64 GiB 可本地跑 <code>7B BF16</code>（<code>16.00 GiB</code>）或 <code>14B–32B INT4</code> 对话原型</td>
-<td>仅适合极小规模实验，吞吐明显低于同内存数据中心 GPU</td>
-<td>个人本地全流程开发与离线语音助手演示</td>
-</tr>
-<tr>
-<td><strong>第 3 档 · 12 GB 档消费独显</strong>（约 <code>11.2 GiB</code> 可用）</td>
-<td>全部零 GPU 实验流畅运行</td>
-<td>轻松单路流式运行 <code>7B INT4</code> 音频理解与轻量级联语音助手（<code>4.27 GiB</code> 级别），剩余显存可配声码器</td>
-<td>可跑小参数声学编码器或量化底座轻量微调，不适合 7B 全参训练</td>
-<td>入门实操部署、轻量单路实时语音演示</td>
-</tr>
-<tr>
-<td><strong>第 4 档 · 24 GB 档单卡</strong>（约 <code>22.4 GiB</code> 可用，如 RTX 4090 / L4）</td>
-<td>全部零 GPU 实验流畅运行</td>
-<td>稳跑 <code>7B BF16</code> 单路（<code>16.00 GiB</code>）乃至 8 路并发（<code>18.52 GiB</code>），亦可运行开源全双工语音对话原型</td>
-<td>胜任 <code>7B</code> 级轻量参数高效微调（<code>1.5～3.0 P_B</code>）与小批量压测</td>
-<td>个人主力算法卡、中小团队原型验证</td>
-</tr>
-<tr>
-<td><strong>第 5 档 · 80 GB 档数据中心单卡</strong>（约 <code>74.5～79.2 GiB</code> 可用，如 A800 / H100）</td>
-<td>全部零 GPU 实验流畅运行</td>
-<td>稳跑 <code>32B BF16</code> 单路（<code>74.06 GiB</code>）或 <code>7B</code> 高并发生产推理服务，支持长音频批量吞吐</td>
-<td>支持 <code>7B</code> 级全参数微调与中等规模音频对齐实验（超大规模预训练需多机多卡）</td>
-<td>科研主训、生产压测与商业级服务上线</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>选卡实用提醒</strong>：如果只是跟着本教程打牢基础并做出可演示原型，不必一开始就购买或包月租用 80 GB 显卡。先用普通 CPU 笔记本跑通导引卷与零 GPU 实验，等真正进入真实权重微调或高并发压测，再按小时按需租用第 4 档或第 5 档云卡即可。</p>
-</blockquote>
-<hr />
-<h2 id="sec-4">4. 常见排查、实验台通关自检与下一步</h2>
-<p>若配置虚拟环境、运行脚本或浏览器试听时遇到异常，先对照下方排查表一步定位：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（常见报错现象 / 常见根因）"><table>
+<p>如果遇到报错，按下方四行速查表一步解决：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（常见报错现象 / 常见根因）"><table>
 <thead>
 <tr>
 <th scope="col">常见报错现象</th>
@@ -725,7 +424,7 @@ $$</p>
 <tr>
 <td><code>python3: command not found</code></td>
 <td>未安装 Python 3.10+ 或 Windows 命令名不同</td>
-<td>核对 <code>python --version &gt;= 3.10</code> 或在 Windows 改用 <code>py -3.12</code></td>
+<td>核对 <code>python --version &gt;= 3.10</code>，Windows 改用 <code>py -3.12</code></td>
 </tr>
 <tr>
 <td><code>No module named 'codes'</code></td>
@@ -733,40 +432,268 @@ $$</p>
 <td><code>cd</code> 回到含 <code>pyproject.toml</code> 的根目录并保留 <code>-m</code></td>
 </tr>
 <tr>
-<td>提示找不到已安装的 <code>numpy</code></td>
-<td>调到了系统全局解释器而非虚拟环境</td>
-<td>显式运行 <code>.venv/bin/python</code>（Windows 用 <code>.\.venv\Scripts\python.exe</code>）</td>
+<td>提示找不到 <code>numpy</code></td>
+<td>误调系统全局 Python 而非虚拟环境</td>
+<td>显式使用 <code>.venv/bin/python</code>（Windows 用 <code>.\.venv\Scripts\python.exe</code>）</td>
 </tr>
 <tr>
-<td>浏览器音频进度条无法拖动</td>
-<td>直接打开本地文件而非 HTTP 206 服务</td>
-<td>在仓库根目录启动 <code>.venv/bin/python scripts/serve_site.py</code> 后访问 <code>http://127.0.0.1:8877/site/index.html</code></td>
+<td>浏览器音频进度条不能拖动</td>
+<td>直接双击打开本地文件，缺少 HTTP 206 分段响应</td>
+<td>运行 <code>.venv/bin/python scripts/serve_site.py</code> 后访问 <code>http://127.0.0.1:8877/site/index.html</code></td>
 </tr>
 </tbody>
 </table></div>
-<p>离开快速上手前，依次执行下面 4 条验证命令，确认本地环境、微玩具与练习模块全部畅通（完整练习清单见 <a href="research/05_exercises_audio_and_labs.html#sec-2"><code>HB-05</code></a>）：</p>
-<pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py doctor
-.venv/bin/python scripts/omni_lab.py toy 01
-.venv/bin/python scripts/omni_lab.py toy 02
-.venv/bin/python -m codes.chapters.ch00.chapter00_exercises
+<hr />
+<h2 id="sec-2">2. 首个 40 行纯 NumPy 帧率压缩原型与实盘真声联动</h2>
+<p>为什么语音不能直接按采样点送进大语言模型？因为 <code>16 kHz</code> 录音每秒就有 <code>16,000</code> 个数字，哪怕只说 3 秒钟就是 <code>48,000</code> 个点；而前端只需做两步极简操作——先按 <code>25 ms</code> 窗长（<code>400</code> 点）与 <code>10 ms</code> 帧移（<code>160</code> 点）切成 <code>100 Hz</code> 短时频谱帧，再把相邻 <code>2</code> 帧合并压成 <strong><code>50 Hz</code></strong>——序列长度就能瞬间缩短 <strong><code>320×</code></strong>（<code>16,000 点/秒 ÷ 50 帧/秒 = 320</code>）。</p>
+<p>动手跑代码前，先记住<strong>不补零有效帧数的直观数法</strong>：长度为 $N$ 点的音频按窗长 $N_{\mathrm{win}}$、帧移 $H$ 切帧时，总帧数为：</p>
+<p id="eq-0b-1" class="equation-anchor">$$
+T_{100} = 1 + \left\lfloor \frac{N - N_{\mathrm{win}}}{H} \right\rfloor, \qquad
+r_{\mathrm{comp}} = \frac{f_s}{f_r}. \tag{0b-1}
+$$</p>
+<p>其中 $N$ 为总采样点数，$N_{\mathrm{win}}$ 为单帧窗长采样点数，$H$ 为相邻帧起始偏移（帧移），$T_{100}$ 为切出的基础帧数，$f_s$ 为输入采样率，$f_r$ 为压缩后的输出帧率，$r_{\mathrm{comp}}$ 为标称序列长度压缩倍率。拿 <code>10</code> 格小尺子心算最清楚（$N=10$、窗宽 <code>4</code>、帧移 <code>2</code>）：第 1 帧占 <code>0..3</code> 四格，剩下 <code>6</code> 格还能向右平移 <code>6 / 2 = 3</code> 次，合计 <code>1 + 3 = 4</code> 帧。</p>
+<p>把下面这段 <strong>40 行纯 NumPy 脚本</strong>直接存成脚本或粘贴进 <code>.venv/bin/python</code> 运行，亲眼看到 <code>3.20 s</code>、<code>16 kHz</code> 的 <code>51,200</code> 个波形点如何逐级压缩为 <code>100 Hz</code>、<code>50 Hz</code> 与 <code>12.5 Hz</code> 特征序列（音频文件规范读取与健康检查见<a href="00a_acoustics-intuition.html#sec-3"><code>00a §3</code></a>）：</p>
+<pre><code class="language-python">import numpy as np
+
+
+def frame_rate_compression_demo(fs: int = 16000, dur_s: float = 3.20) -&gt; None:
+    &quot;&quot;&quot;将 16 kHz 波形逐级压缩到 100 Hz / 50 Hz / 12.5 Hz，直观测算序列缩短倍率。&quot;&quot;&quot;
+    n_samples = int(fs * dur_s)
+    t = np.arange(n_samples, dtype=np.float32) / fs
+    # 1. 构造含音高起伏与音节包络的类语音多谐波测试波（3.20 s = 51,200 点）
+    f0 = 180.0 + 30.0 * np.sin(2.0 * np.pi * 0.8 * t)
+    phase = 2.0 * np.pi * np.cumsum(f0) / fs
+    env = 0.5 * (1.0 - np.cos(2.0 * np.pi * 1.25 * t))
+    wave = (0.45 * np.sin(phase) + 0.20 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)) * env
+
+    # 2. 按 25 ms 窗长 (400 点) 与 10 ms 帧移 (160 点) 切成 100 Hz 短时频谱帧
+    win, hop = 400, 160
+    n_100 = 1 + (n_samples - win) // hop
+    idx = np.arange(win)[None, :] + np.arange(n_100)[:, None] * hop
+    frames = wave[idx] * np.hanning(win)[None, :]
+    spec_power = np.abs(np.fft.rfft(frames, axis=1)) ** 2
+    feat_100 = np.log10(spec_power + 1e-12)  # 形状: (318, 201)
+
+    # 3. 相邻 2 帧平均合并 -&gt; 50 Hz (标称压缩 320x)；8 帧合并 -&gt; 12.5 Hz (1,280x)
+    n_50 = n_100 // 2
+    feat_50 = feat_100[: n_50 * 2].reshape(n_50, 2, -1).mean(axis=1)
+    n_125 = n_100 // 8
+    feat_125 = feat_100[: n_125 * 8].reshape(n_125, 8, -1).mean(axis=1)
+
+    print(f&quot;原始波形 : {n_samples:6d} 点 ({fs} Hz, {dur_s:.2f} s)&quot;)
+    print(f&quot;100 Hz 帧: {n_100:6d} 帧 | 标称 160x (实测 {n_samples / n_100:.1f}x) | 形状 {feat_100.shape}&quot;)
+    print(f&quot; 50 Hz 帧: {n_50:6d} 帧 | 标称 320x (实测 {n_samples / n_50:.1f}x) | 形状 {feat_50.shape}&quot;)
+    print(f&quot;12.5 Hz 帧: {n_125:5d} 帧 | 标称 1280x (实测 {n_samples / n_125:.1f}x) | 形状 {feat_125.shape}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    frame_rate_compression_demo()
 </code></pre>
-<p>核对以下四项通关标志，即可顺利进入下一篇：</p>
+<p>实跑上述代码，终端会精确输出：原始 <code>51,200</code> 个采样点经 <code>100 Hz</code> 切帧缩成 <strong><code>318</code> 帧</strong>（标称 <code>160×</code>），再经 <code>2×</code> 合并压成 <code>50 Hz</code> 的 <strong><code>159</code> 帧</strong>（标称 <strong><code>320×</code></strong>、实测 <code>322.0×</code>），若进一步 <code>8×</code> 合并至 <code>12.5 Hz</code> 则仅剩 <strong><code>39</code> 帧</strong>（标称 <strong><code>1,280×</code></strong>）。你也可以运行仓库内置的完整原型脚本对比不同帧率与首响延迟：</p>
+<pre><code class="language-bash">.venv/bin/python -m codes.chapters.ch00.first_omni_lab --save-wav
+.venv/bin/python scripts/omni_lab.py run quickstart
+</code></pre>
+<figure id="fig-165" class="book-figure"><a class="figure-original" href="../figures/fig165_concept_quickstart_lab_pipeline.png" title="点击查看原尺寸图"><img loading="lazy" alt="图165 15 分钟入门实验信号流：元音波形、频谱降帧、多级压缩与全双工首响对比" src="../figures/fig165_concept_quickstart_lab_pipeline.png" /></a><figcaption>图165 15 分钟入门实验信号流：元音波形、频谱降帧、多级压缩与全双工首响对比</figcaption></figure>
+<h3 id="h3-实盘真声试听与-sim-01-交互联动">实盘真声试听与 <code>Sim-01</code> 交互联动</h3>
+<p>理解帧率缩短之后，听听真实环境噪声与多句长录音会给序列长度带来什么变化。请先调低音量，依次点听下面 4 段随仓真实音频：</p>
 <ul>
-<li><code>omni_lab.py doctor</code> 所有检测项全部打印 <code>[PASS]</code>，且已试听 3.20 秒咖啡馆订单母源及其 <code>+10 dB / +5 dB</code> 混噪对照。</li>
-<li><code>toy 01</code> 与 <code>toy 02</code> 顺利写出共享增益对照音频，耳朵已经能分辨高频混叠怪音、长窗拖尾、单层粗量化金属噪与分块硬切咔哒声。</li>
-<li><code>first_omni_lab</code>、4 组改参实验与 10 行自检脚本全部跑通，并能用式 <code>(0a-1)</code>～<code>(0a-4)</code> 自行核算出你手头电脑或目标显卡的二进制 GiB 推理余量。</li>
-<li><code>chapter00_exercises</code> 以退出码 <code>0</code> 正常结束，确认本地零 GPU 算力环境无误。</li>
+<li><strong>咖啡馆轻度噪声版（<code>+10 dB</code> 信噪比，<code>3.20 s</code>，<code>RMS = -17.94 dBFS</code>）</strong>：<a href="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">hero_cafe_mix_snr10db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr10db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav">请使用上方 WAV 链接下载。</audio> —— 背景谈笑隐约可闻，主说话人依然清晰；按 <code>50 Hz</code> 计为 <code>160</code> 帧。
+    <audio controls preload="none" src="../assets/audio/v2/hero/hero_cafe_mix_snr10db.wav"></audio></li>
+<li><strong>咖啡馆强噪版（<code>+5 dB</code> 信噪比，<code>3.20 s</code>，<code>RMS = -17.16 dBFS</code>）</strong>：<a href="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">hero_cafe_mix_snr5db.wav</a><audio class="audio-sample" controls preload="none" aria-label="hero_cafe_mix_snr5db.wav" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav">请使用上方 WAV 链接下载。</audio> —— 嘈杂环境下清辅音开始被淹没，说明前端降噪门控的必要性。
+    <audio controls preload="none" src="../assets/audio/v2/hero/hero_cafe_mix_snr5db.wav"></audio></li>
+<li><strong>中文多句连续真声（<code>15.0 s</code>，全书黄金锚点）</strong>：<a href="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">golden_zh_multi.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_zh_multi.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg">请使用上方 OGG 音频链接下载。</audio> —— 仅 15 秒连续口语，按 <code>50 Hz</code> 就占 <code>750</code> 步，按 <code>12.5 Hz</code> 则仅占 <code>188</code> 步。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/golden_bundle/golden_zh_multi.ogg"></audio></li>
+<li><strong>英文会议真声片段（<code>2.90 s</code>，全书黄金锚点）</strong>：<a href="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">golden_en_meeting.ogg</a><audio class="audio-sample" controls preload="none" aria-label="golden_en_meeting.ogg" src="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg">请使用上方 OGG 音频链接下载。</audio> —— 真实会议室人声与短停顿，若扩展为 10 分钟或 60 分钟整场会议，下一节的显存账会立刻显现出帧率差距。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/golden_bundle/golden_en_meeting.ogg"></audio></li>
 </ul>
-<p>现在你的工具箱已经搭好，硬件边界也心里有数了。但很多初学者真正开始读入一段本地 <code>.wav</code> 或 <code>.ogg</code> 音频时，依然会立刻撞上一连串莫名其妙的工程事故：声音莫名变调像快进、波形爆音破响、双声道拼错形状导致模型沉默、或者打开一张彩色语谱图却完全看不出里面藏着什么问题。下一篇<a href="00a_acoustics-intuition.html">声音物理、音频读写规范与语谱图排障</a>专门把这套“听得见、看得懂、查得快”的基本功一次讲透。</p>
+<p>顺手展开下方内嵌的 <strong>Sim-01 采样与短时频谱微模拟器</strong>，拖动采样率与窗长滑块，把刚算出的 <code>320×</code> 压缩与 <a href="00a_acoustics-intuition.html"><code>00a</code></a> 的混叠和时频分辨率直观连成一片：</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&tab=a" data-sim-title="采样混叠与短时频谱窗长交互微模拟器">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">微模拟器：采样混叠与短时频谱窗长对比 · Sim-01<span class="sim-embed-sub">先拖动采样率观察高频折返，再切换窗长面板感受切帧步长与分辨率的权衡</span></div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?tab=a">新窗口打开</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<hr />
+<h2 id="sec-3">3. 硬件显存直觉账：<code>Qwen2.5-7B</code> 对比 <code>Llama-3-8B</code></h2>
+<p>跑通零 GPU 原型后，新手最关心的现实问题是：“手头这台电脑能跑多大的开源语音大模型？租云端显卡该选 12 GB、24 GB 还是 80 GB？”算清这笔账不需要任何复杂术语，只需把推理显存拆成两块<strong>透明可手算</strong>的组成部分：<strong>固定不变的模型权重显存</strong>，以及<strong>随音频时长线性增长的历史键值缓存（KV 缓存）</strong>。</p>
+<p>动手前先记住一个容易混淆的单位换算：显卡包装盒常标十进制 GB（如 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code>），但驱动实际按二进制 GiB（$1\ \mathrm{GiB} = 2^{30}\ \mathrm{B} = 1{,}073{,}741{,}824\ \mathrm{B}$）分配显存。因此标称 <code>12 GB</code>、<code>24 GB</code>、<code>80 GB</code> 实际二进制可用空间分别约为 <strong><code>11.18 GiB</code></strong>、<strong><code>22.35 GiB</code></strong> 与 <strong><code>74.51～79.2 GiB</code></strong>（具体以 <code>nvidia-smi</code> 实测为准）。</p>
+<h3 id="h3-第一笔账-模型权重显存-bf16-对比-int4">第一笔账：模型权重显存（<code>BF16</code> 对比 <code>INT4</code>）</h3>
+<p>模型参数量记为 $P = P_B \times 10^9$（其中 $P_B$ 以十亿为单位，如 7B 取 $7$、8B 取 $8$）。<code>BF16</code> 半精度每个参数占 <code>2</code> 字节（<code>16 bit</code>），<code>INT4</code> 4 比特压缩每个参数占 <code>0.5</code> 字节（<code>4 bit</code>），折算为二进制 GiB 极为简洁：</p>
+<p id="eq-0b-2" class="equation-anchor">$$
+M_{\mathrm{wt,bf16}} = \frac{2\,P}{2^{30}} \approx 1.863\,P_B\ \mathrm{GiB}, \qquad
+M_{\mathrm{wt,int4}} = \frac{0.5\,P}{2^{30}} \approx 0.466\,P_B\ \mathrm{GiB}. \tag{0b-2}
+$$</p>
+<p>其中 $P$ 为模型总参数量，$P_B = P / 10^9$，$M_{\mathrm{wt,bf16}}$ 与 $M_{\mathrm{wt,int4}}$ 分别为 <code>BF16</code> 与 <code>INT4</code> 纯权重占用的二进制 GiB 显存。立刻代入两款业界最常作为语音大模型底座的开源主干：</p>
+<ul>
+<li><strong><code>Qwen2.5-7B</code>（标称 <code>7B</code>，<code>28</code> 层 / <code>4</code> 组 KV 头 / 单头 <code>128</code> 维）</strong>：<code>BF16</code> 纯权重为 $7 \times 1.863 \approx \mathbf{13.04\ \mathrm{GiB}}$；压到 <code>INT4</code> 后仅需 <strong><code>3.26 GiB</code></strong>。</li>
+<li><strong><code>Llama-3-8B</code>（标称 <code>8B</code>，<code>32</code> 层 / <code>8</code> 组 KV 头 / 单头 <code>128</code> 维）</strong>：<code>BF16</code> 纯权重为 $8 \times 1.863 \approx \mathbf{14.90\ \mathrm{GiB}}$；压到 <code>INT4</code> 后仅需 <strong><code>3.73 GiB</code></strong>。</li>
+</ul>
+<h3 id="h3-第二笔账-kv-缓存如何随音频时长线性增长">第二笔账：KV 缓存如何随音频时长线性增长？</h3>
+<p>大语言模型每读进一个音频步，都要在显存里为每一层存下一份“键（Key）”和一份“值（Value）”供后续步骤查询，称为 <strong>KV 缓存</strong>（下一篇 <code>00c</code> 会用 15 行代码验证它的作用）。设主干层数为 $L_{\mathrm{lyr}}$、每层分组查询注意力（GQA）键值头数为 $n_{\mathrm{kv}}$、单头维度为 $d_{\mathrm{head}}$、缓存精度按 <code>BF16</code> 取 <code>2</code> 字节，则<strong>每增加 <code>1</code> 个时间步</strong>的缓存字节数与<strong>时长为 $D$ 秒、帧率为 $f_r$ 的音频</strong>总缓存显存满足严格线性关系：</p>
+<p id="eq-0b-3" class="equation-anchor">$$
+m_{\mathrm{step}} = 2 \cdot L_{\mathrm{lyr}} \cdot n_{\mathrm{kv}} \cdot d_{\mathrm{head}} \cdot 2\ \mathrm{B}, \qquad
+\mathrm{VRAM}_{\mathrm{KV}}(D) = \frac{m_{\mathrm{step}} \cdot (D \cdot f_r) \cdot B}{2^{30}}\ \mathrm{GiB}. \tag{0b-3}
+$$</p>
+<p>其中系数首个 <code>2</code> 代表 Key 和 Value 两份张量，末尾 <code>2</code> 代表每个数占 <code>2</code> 字节（<code>BF16</code>），$m_{\mathrm{step}}$ 为单路单步 KV 缓存字节数，$D$ 为音频时长（秒），$f_r$ 为音频送入主干的帧率（<code>Hz</code>），$B$ 为并发路数，$\mathrm{VRAM}_{\mathrm{KV}}(D)$ 为 KV 缓存占用的二进制 GiB 显存。</p>
+<p>现在亲手算一算两款底座的<strong>单步 KV 缓存</strong>——你会瞬间明白为什么只看“7B 还是 8B”远远不够：</p>
+<ul>
+<li><strong><code>Qwen2.5-7B</code>（<code>28</code> 层 / <code>4</code> 组 KV 头 / <code>128</code> 维）</strong>：$m_{\mathrm{step}} = 2 \times 28 \times 4 \times 128 \times 2 = 57{,}344\ \mathrm{B}$，即每步 <strong><code>56.0 KiB</code></strong>。</li>
+<li><strong><code>Llama-3-8B</code>（<code>32</code> 层 / <code>8</code> 组 KV 头 / <code>128</code> 维）</strong>：$m_{\mathrm{step}} = 2 \times 32 \times 8 \times 128 \times 2 = 131{,}072\ \mathrm{B}$，即每步 <strong><code>128.0 KiB</code></strong>。</li>
+</ul>
+<p>两款主干参数量只差 <code>1B</code>，但因为 <code>Llama-3-8B</code> 层数更深且 KV 头数多出一倍，每多一秒音频，它的 KV 缓存增长斜率恰好是 <code>Qwen2.5-7B</code> 的 <strong><code>128 / 56 ≈ 2.29×</code></strong>！再加上框架运行与显存碎片预留系数 $\eta_{\mathrm{oh}} = 1.20$，单卡单路推理总显存估算式为：</p>
+<p id="eq-0b-4" class="equation-anchor">$$
+M_{\mathrm{total}} = \eta_{\mathrm{oh}} \cdot \bigl(M_{\mathrm{wt}} + \mathrm{VRAM}_{\mathrm{KV}}(D)\bigr) \le M_{\mathrm{gpu}}. \tag{0b-4}
+$$</p>
+<p>其中 $M_{\mathrm{wt}}$ 为选定精度下的权重显存，$\eta_{\mathrm{oh}} = 1.20$ 为涵盖前端缓冲与显存碎片的 <code>20%</code> 安全余量，$M_{\mathrm{gpu}}$ 为显卡实测可用二进制显存上限。</p>
+<figure id="fig-4" class="book-figure"><a class="figure-original" href="../figures/fig04_ch00_rope_kv_growth.png" title="点击查看原尺寸图"><img loading="lazy" alt="图4 长上下文推进下的 KV Cache 显存增长曲线" src="../figures/fig04_ch00_rope_kv_growth.png" /></a><figcaption>图4 长上下文推进下的 KV Cache 显存增长曲线</figcaption></figure>
+<p>将 <code>1 分钟</code>、<code>10 分钟</code> 与 <code>60 分钟</code> 单路音频分别按 <code>50 Hz</code> 和 <code>12.5 Hz</code> 代入式 <a class="eq-ref" href="#eq-0b-2">(0b-2)</a>～<a class="eq-ref" href="#eq-0b-4">(0b-4)</a>，两款底座的精确显存账一目了然：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（主干底座与单步 KV / 音频时长与输入帧率）"><table>
+<thead>
+<tr>
+<th scope="col">主干底座与单步 KV</th>
+<th scope="col">音频时长与输入帧率</th>
+<th scope="col" style="text-align: right;">总步数 $D \cdot f_r$</th>
+<th scope="col" style="text-align: right;">KV 缓存占用</th>
+<th scope="col" style="text-align: right;"><code>BF16</code> 总显存（含 <code>1.2×</code>）</th>
+<th scope="col" style="text-align: right;"><code>INT4</code> 总显存（含 <code>1.2×</code>）</th>
+<th scope="col">稳妥硬件档位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>Qwen2.5-7B</code></strong>（<code>56 KiB/步</code>）</td>
+<td><code>1 分钟 @ 50 Hz</code></td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>0.16 GiB</code>（<code>164 MiB</code>）</td>
+<td style="text-align: right;"><code>15.84 GiB</code></td>
+<td style="text-align: right;"><code>4.10 GiB</code></td>
+<td><code>BF16</code> 用 24 GB 卡；<code>INT4</code> 用 12 GB 卡 / Mac</td>
+</tr>
+<tr>
+<td><strong><code>Qwen2.5-7B</code></strong>（<code>56 KiB/步</code>）</td>
+<td><code>10 分钟 @ 50 Hz</code></td>
+<td style="text-align: right;"><code>30,000</code></td>
+<td style="text-align: right;"><code>1.60 GiB</code></td>
+<td style="text-align: right;"><code>17.57 GiB</code></td>
+<td style="text-align: right;"><code>5.83 GiB</code></td>
+<td><code>BF16</code> 稳跑 24 GB 卡；<code>INT4</code> 稳跑 12 GB 卡</td>
+</tr>
+<tr>
+<td><strong><code>Qwen2.5-7B</code></strong>（<code>56 KiB/步</code>）</td>
+<td><code>60 分钟 @ 12.5 Hz</code></td>
+<td style="text-align: right;"><code>45,000</code></td>
+<td style="text-align: right;"><code>2.40 GiB</code></td>
+<td style="text-align: right;"><code>18.53 GiB</code></td>
+<td style="text-align: right;"><code>6.80 GiB</code></td>
+<td>低帧率下 1 小时会议仍稳跑 24 GB 卡</td>
+</tr>
+<tr>
+<td><strong><code>Llama-3-8B</code></strong>（<code>128 KiB/步</code>）</td>
+<td><code>1 分钟 @ 50 Hz</code></td>
+<td style="text-align: right;"><code>3,000</code></td>
+<td style="text-align: right;"><code>0.37 GiB</code>（<code>375 MiB</code>）</td>
+<td style="text-align: right;"><code>18.32 GiB</code></td>
+<td style="text-align: right;"><code>4.91 GiB</code></td>
+<td><code>BF16</code> 用 24 GB 卡；<code>INT4</code> 用 12 GB 卡 / Mac</td>
+</tr>
+<tr>
+<td><strong><code>Llama-3-8B</code></strong>（<code>128 KiB/步</code>）</td>
+<td><code>10 分钟 @ 50 Hz</code></td>
+<td style="text-align: right;"><code>30,000</code></td>
+<td style="text-align: right;"><code>3.66 GiB</code></td>
+<td style="text-align: right;"><strong><code>22.28 GiB</code></strong></td>
+<td style="text-align: right;"><code>8.86 GiB</code></td>
+<td><code>BF16</code> 紧贴 24 GB 卡（<code>22.35 GiB</code>）警戒线！</td>
+</tr>
+<tr>
+<td><strong><code>Llama-3-8B</code></strong>（<code>128 KiB/步</code>）</td>
+<td><code>10 分钟 @ 12.5 Hz</code></td>
+<td style="text-align: right;"><code>7,500</code></td>
+<td style="text-align: right;"><code>0.92 GiB</code></td>
+<td style="text-align: right;"><code>18.98 GiB</code></td>
+<td style="text-align: right;"><code>5.57 GiB</code></td>
+<td>降帧 <code>4×</code> 后立刻腾出 <code>3.3 GiB</code> 安全余量</td>
+</tr>
+<tr>
+<td><strong><code>Llama-3-8B</code></strong>（<code>128 KiB/步</code>）</td>
+<td><code>60 分钟 @ 12.5 Hz</code></td>
+<td style="text-align: right;"><code>45,000</code></td>
+<td style="text-align: right;"><code>5.49 GiB</code></td>
+<td style="text-align: right;"><strong><code>24.47 GiB</code></strong></td>
+<td style="text-align: right;"><code>11.06 GiB</code></td>
+<td><code>BF16</code> 需 48/80 GB 卡；<code>INT4</code> 压线 12 GB 卡</td>
+</tr>
+</tbody>
+</table></div>
+<p>看看表里加粗的那两行数字，你立刻就能体会音频帧率和模型头数在真实工程里的威力：同样是 <code>10 分钟</code> 会议、<code>BF16</code> 单路推理，<code>Qwen2.5-7B</code> 在 <code>50 Hz</code> 下只占 <code>17.57 GiB</code>；换到 <code>Llama-3-8B</code> 后总显存飙到 <strong><code>22.28 GiB</code></strong>，距离标称 <code>24 GB</code> 显卡的 <code>22.35 GiB</code> 实测天花板只差一步就会溢出崩溃！而把音频帧率压到 <code>12.5 Hz</code> 后，缓存立刻缩小 <code>4</code> 倍，整张卡瞬间从红灯回到绿灯。</p>
+<h3 id="h3-五档常见硬件能力边界速查表">五档常见硬件能力边界速查表</h3>
+<p>对照上方手算结果，你可以立刻给手头电脑或云端预算对号入座：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（硬件档位（标称与二进制可用参考） / 零 GPU 教程脚本与实战营）"><table>
+<thead>
+<tr>
+<th scope="col">硬件档位（标称与二进制可用参考）</th>
+<th scope="col">零 GPU 教程脚本与实战营</th>
+<th scope="col">开源语音与全模态模型推理能力</th>
+<th scope="col">典型适用阶段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>第 1 档 · 普通 CPU 笔记本</strong>（<code>16 GiB</code> 内存，无独显）</td>
+<td>全部纯 NumPy 核、微玩具、实战营与浏览器工具秒级跑通</td>
+<td>可离线跑轻量语音识别与小参数 <code>INT4</code> 原型，生成速度偏慢</td>
+<td>完整学完导引卷及全书原理与零 GPU 动手站</td>
+</tr>
+<tr>
+<td><strong>第 2 档 · Apple Silicon Mac</strong>（<code>16～64 GiB</code> 统一内存）</td>
+<td>全部零 GPU 实验流畅运行</td>
+<td><code>16 GiB</code> 稳跑 <code>Qwen2.5-7B</code> / <code>Llama-3-8B</code> <code>INT4</code>（<code>4～9 GiB</code>）；<code>32～64 GiB</code> 可跑 <code>BF16</code> 单路</td>
+<td>个人本地原型开发与离线语音助手演示</td>
+</tr>
+<tr>
+<td><strong>第 3 档 · <code>12 GB</code> 档消费独显</strong>（约 <code>11.2 GiB</code> 可用）</td>
+<td>全部零 GPU 实验流畅运行</td>
+<td>稳跑 <code>7B–8B INT4</code> 短音频与 10 分钟会议理解（<code>4.1～8.9 GiB</code>）</td>
+<td>入门实机推理、轻量单路语音演示</td>
+</tr>
+<tr>
+<td><strong>第 4 档 · <code>24 GB</code> 档主力单卡</strong>（约 <code>22.4 GiB</code> 可用，如 RTX 4090 / L4）</td>
+<td>全部零 GPU 实验流畅运行</td>
+<td>稳跑 <code>Qwen2.5-7B BF16</code> 长会议（<code>18.5 GiB</code>）与 <code>Llama-3-8B BF16 @ 12.5 Hz</code>（<code>19.0 GiB</code>）</td>
+<td>个人主力开发卡、中小团队原型验证与流式演示</td>
+</tr>
+<tr>
+<td><strong>第 5 档 · <code>80 GB</code> 档数据中心单卡</strong>（约 <code>74.5～79.2 GiB</code> 可用，如 A800 / H100）</td>
+<td>全部零 GPU 实验流畅运行</td>
+<td>稳跑 <code>32B BF16</code> 单路、长上下文高并发多路服务与大规模实测</td>
+<td>科研压测、高并发生产服务上线（多卡训推见<a href="20_data-pipelines-scaling-omni-pretraining.html">卷三第 20～21 章</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-4">4. 通关自检与下一步</h2>
+<p>离开本篇前，依次核对以下四项通关标志：</p>
+<ul>
+<li>已建好 <code>.venv</code> 并跑通 <code>omni_lab.py doctor</code>、<code>omni_lab.py toy 01</code> 与 <code>omni_lab.py workshop smoke</code>，全部返回通过。</li>
+<li>已亲手运行第 2 节的 40 行帧率压缩原型，验证 <code>16 kHz</code> 到 <code>50 Hz</code> 的 <strong><code>320×</code></strong> 序列缩短，并试听过 4 段咖啡馆噪声与会议真声。</li>
+<li>已展开并体验 <strong>Sim-01</strong>，将采样率、窗长与帧率压缩联系起来。</li>
+<li>能用式 <a class="eq-ref" href="#eq-0b-2">(0b-2)</a>～<a class="eq-ref" href="#eq-0b-4">(0b-4)</a> 自行手算出 <code>Qwen2.5-7B</code> 与 <code>Llama-3-8B</code> 在任意音频时长和帧率下的二进制 GiB 显存需求。</li>
+</ul>
+<p>现在环境畅通、显存边界也一清二楚了。可还有一个最关键的“黑盒”没打开：压缩后的音频帧序列送进大语言模型之后，模型内部到底怎么把这些向量“算在一起”，为什么连 <code>0%</code> 错字的语音识别都会听错反讽，以及业界三条主流架构路线该怎么选？翻到导引卷收官篇<a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a>，一次打通最后一块拼图。</p>
 <hr />
 <blockquote>
-<p>前篇：<a href="00_overview.html">导读：适用人群、前置知识说明与全书阅读路线</a> ｜ 下一篇：<a href="00a_acoustics-intuition.html">声音物理、音频读写规范、语谱图判读与六类故障排查</a></p>
+<p>前篇：<a href="00a_acoustics-intuition.html">声音物理、音频读写规范、语谱图判读与六类入门排坑</a> ｜ 下一篇：<a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a></p>
 </blockquote>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00a_acoustics-intuition.html">← 声音物理、音频读写规范、语谱图判读与六类入门排坑</a><a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

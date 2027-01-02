@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>声音物理、音频读写规范、语谱图判读与六类入门排坑 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -56,15 +56,15 @@ window.MathJax = {
 </li>
 <li data-ch-id="ch00a" data-ch-html="00a_acoustics-intuition.html" data-vol="vol0" data-tracks="zero_ramp full_research"><a href="00a_acoustics-intuition.html" class="active">声音物理、音频读写规范、语谱图判读与六类入门排坑</a>
 <ul class="toc-sub">
-<li><a href="#sec-1">1. 声音变成数字的两把尺子：采样率、位深与硬削波</a></li>
-<li><a href="#h3-第一把尺-采样率与最高可听频率">第一把尺：采样率与最高可听频率</a></li>
-<li><a href="#h3-第二把尺-位深-波峰因数与硬削波">第二把尺：位深、波峰因数与硬削波</a></li>
-<li><a href="#sec-2">2. 音频数组读写规范：避开 (N, C) 与 (C, N) 的隐形错位</a></li>
-<li><a href="#sec-3">3. dBFS 与 SNR 响度直觉：为什么对比音频必须共享增益？</a></li>
-<li><a href="#sec-4">4. 12 段真实母源盲听训练：给耳朵建立失真档案库</a></li>
-<li><a href="#sec-5">5. 语谱图四枚肉眼指纹：不用公式也能一眼排障</a></li>
-<li><a href="#h3-交互实操-在微模拟器与命令行里亲手破坏语谱图">交互实操：在微模拟器与命令行里亲手破坏语谱图</a></li>
-<li><a href="#sec-6">6. 一页纸《六类常见音频异常 30 秒速查表》</a></li>
+<li><a href="#sec-1">1. 声音振动、采样率与混叠：手算一眼看透高频折返</a></li>
+<li><a href="#h3-奈奎斯特采样边界与极小混叠手算例">奈奎斯特采样边界与极小混叠手算例</a></li>
+<li><a href="#h3-实盘试听一-干净基准母源-电话窄带与-4-混叠失真">实盘试听一：干净基准母源、电话窄带与 4× 混叠失真</a></li>
+<li><a href="#sec-2">2. 16-bit PCM、全刻度分贝 dBFS 与信噪比 SNR</a></li>
+<li><a href="#h3-为什么数字音量是负数-看懂-dbfs-与-snr">为什么数字音量是负数？看懂 dBFS 与 SNR</a></li>
+<li><a href="#sec-3">3. 全书唯一规范的 wave.open() 音频体检代码与数组契约</a></li>
+<li><a href="#sec-4">4. 短时傅里叶变换（STFT）窗长权衡与语谱图四枚指纹</a></li>
+<li><a href="#h3-实盘试听二-8-ms-窄窗-vs-64-ms-宽窗真声对比与-toy-0">实盘试听二：8 ms 窄窗 vs 64 ms 宽窗真声对比与 toy 01 实操</a></li>
+<li><a href="#sec-5">5. 六类新手音频常见故障排查表（30 秒定位数据锅还是模型锅）</a></li>
 </ul>
 </li>
 <li data-ch-id="ch00b" data-ch-html="00b_first-listening-lab.html" data-vol="vol0" data-tracks="zero_ramp tech_lead full_research"><a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a>
@@ -369,360 +369,216 @@ window.MathJax = {
     <div class="content">
       <h1>声音物理、音频读写规范、语谱图判读与六类入门排坑</h1>
 <blockquote>
-<p><strong>阅读节奏</strong>：精读 35 分钟 · 12 段盲听 10 分钟 · 交互实验与排障演练 15 分钟</p>
-<p><strong>本篇边界</strong>：全程用物理直觉、数组规范与肉眼图像指纹讲清音频读写和排障，不引入复数频谱推导、矩阵运算或二进制文件头手工字节解析；如果你已熟悉日常音频 I/O 与语谱图目检，可直接跳至第 4 节的 12 段盲听对照与第 6 节《六类常见音频异常 30 秒速查表》。</p>
+<p><strong>阅读节奏</strong>：精读 30 分钟 · 6 段实盘真声听辨 8 分钟 · 代码体检与 <code>toy 01</code> 实操 12 分钟</p>
+<p><strong>本篇边界</strong>：作为导引卷第 1 站，全程只用物理直觉、极小手算、规范读写代码与肉眼图像指纹讲清声音底层常识，不引入复数频谱推导、梅尔滤波器组数学或任何深度学习模型黑话；如果你已熟悉日常音频 I/O、采样混叠与语谱图目检，可直接跳至第 3 节唯一体检模板与第 5 节《六类新手音频常见故障排查表》。</p>
 </blockquote>
-<p>很多工程师第一次把一段手机录好的语音读进 Python 程序时，都会遇到一段令人困惑的开局：程序既没有报错，模型也正常吐出了结果，可识别文字却答非所问，或者合成出来的声音听上去像快进两倍的卡通片，又或者每隔不到一秒就夹杂刺耳杂音。翻开模型代码逐行排查半天，最后往往发现模型本身毫发无损，真正出岔子的是进门前的三行音频读取代码——采样率没对齐、通道维度写反、整数波形忘了缩放到 <code>[-1, 1]</code>，或者录音本身早已削波破音。</p>
-<p>这些看似零碎的工程故障，背后其实共享同一条物理链条：空气中连续起伏的气压波，经麦克风变成电压，再按固定时间间隔“拍快照”采成一串离散数字，按指定通道顺序排进二维数组，最后切成一个个时间小窗画成按频率着色的能量图。只要其中任意一环的单位、形状或标尺发生了错位，模型看到的就不再是人类听到的那段声音，而是一堆扭曲的数字噪声。</p>
-<p>读完本篇后，你将同时拿到三件立即可用的基本功：第一，用极简直觉理解采样率、位深、<code>dBFS</code> 与信噪比 <code>SNR</code>，彻底避开 <code>(N, C)</code> 与 <code>(C, N)</code> 的数组形状混乱；第二，借 12 段共享增益真实母源把抽象失真转化为耳朵能秒辨的听觉记忆；第三，看懂语谱图上的 4 枚肉眼指纹，并手握一页纸《六类常见音频异常 30 秒速查表》，以后拿到任何音频文件，30 秒内就能判断“锅在数据还是在模型”。</p>
+<p>很多工程师第一次把一段手机录好的语音读进 Python 程序时，都会遇到令人困惑的开局：程序既没有报错，模型也正常吐出了结果，可识别文字却答非所问，或者回放出来的声音像快进两倍的卡通片，又或者每隔不到一秒就夹杂刺耳杂音。翻开后端代码排查半天，最后往往发现模型本身毫发无损，真正出岔子的是进门前的几行音频读取代码——采样率没对齐、声道顺序写反、整数波形忘了除以 <code>32768.0</code> 归一化，或者录音本身早已削波破音。</p>
+<p>这些看似零碎的工程事故，背后共享同一条物理链条：空气中连续起伏的气压波，经麦克风变成电压，再按固定时间间隔“拍快照”采成离散数字，以 <code>16-bit PCM</code> 等格式排进字节流，最后切成短时间窗画出按频率着色的能量图。只要其中任意一环的采样率、字节序、声道排布或幅度标尺发生错位，送进后续系统的就不再是人类听到的那段声音，而是一堆扭曲的数字噪声。</p>
+<p>读完本篇后，你将拿到三件立即可用的基本功：第一，用极简直觉与手算例搞懂采样率、混叠折返、<code>16-bit PCM</code>、<code>dBFS</code> 与信噪比 <code>SNR</code>；第二，收藏全书唯一规范的 <code>wave.open()</code> 除以 <code>32768.0</code> 音频体检代码，并用《六类新手音频常见故障排查表》在 30 秒内定位常见脏数据；第三，通过 6 段真实人声对比听懂电话窄带、混叠失真以及 <code>8 ms</code> 窄窗与 <code>64 ms</code> 宽窗的时频权衡，顺手跑通 <code>toy 01</code> 建立听觉肌肉记忆。</p>
 <hr />
-<h2 id="sec-1">1. 声音变成数字的两把尺子：采样率、位深与硬削波</h2>
-<p>对着麦克风说话时，声带振动推动空气反复压缩与稀疏，麦克风内部的振膜跟着前后抖动，把气压变化翻译成连续起伏的电信号。计算机无法记录无穷多个连续瞬间，只能像高速相机拍动画一样，每秒固定拍下 $f_s$ 张“气压快照”，并把每一张快照的高度记作一个数字。这个每秒快照次数 $f_s$ 就是<strong>采样率</strong>（单位 <code>Hz</code>），而每次记录数字能分出多少档精细刻度就是<strong>位深</strong>（常见为 <code>16-bit</code> 整数或 <code>32-bit</code> 浮点数）。</p>
-<h3 id="h3-第一把尺-采样率与最高可听频率">第一把尺：采样率与最高可听频率</h3>
-<p>采样率不是越大越玄学，它直接划定了录音能保住的最高声音频率。想要无失真地抓住一个上下起伏的声波周期，每个周期里至少得采到超过两个点；如果采得太稀疏，原本急促振动的高频声波会被错连成一条缓慢起伏的假低频波，就像电影画面里高速旋转的车轮看起来在倒转一样，这种不可逆的折返伪音称为<strong>混叠（Aliasing）</strong>。采样率 $f_s$ 与不发生混叠的最高频率上限（奈奎斯特频率 $f_{\mathrm{Nyq}}$）满足极简关系：</p>
+<h2 id="sec-1">1. 声音振动、采样率与混叠：手算一眼看透高频折返</h2>
+<p>对着麦克风说话时，声带振动推动空气反复压缩与稀疏，麦克风内部振膜跟着前后抖动，把连续气压变化翻译成电信号。计算机无法存下无穷多个连续瞬间，只能像高速相机拍定格动画一样，每秒固定拍下 $f_s$ 张“气压快照”，把每一张快照的高度记作一个数字。每秒快照次数 $f_s$ 称为<strong>采样率</strong>（单位 <code>Hz</code>），相邻两次快照的时间间隔就是 $1 / f_s$。</p>
+<h3 id="h3-奈奎斯特采样边界与极小混叠手算例">奈奎斯特采样边界与极小混叠手算例</h3>
+<p>采样率直接划定了录音能无失真记录的最高声音频率。想抓住一个上下起伏的声波周期，每个周期里至少要采到超过两个点；一旦采得太稀疏，急促振动的高频声波会被错连成一条缓慢起伏的假低频波，就像电影画面里高速旋转的车轮看起来在倒转，这种不可逆的折返伪音称为<strong>频谱混叠（Aliasing）</strong>。采样率 $f_s$ 与不发生混叠的最高频率上限（奈奎斯特频率 $f_{\mathrm{Nyq}}$）满足极简关系，当输入频率 $f_{\mathrm{in}}$ 越过该上限且缺少抗混叠低通滤波时，它会折返为表观假频率 $f_{\mathrm{alias}}$：</p>
 <p id="eq-0a-1" class="equation-anchor">$$
-f_{\mathrm{Nyq}} = \frac{f_s}{2}, \qquad f_{\max} \lt  f_{\mathrm{Nyq}}. \tag{0a-1}
+f_{\mathrm{Nyq}} = \frac{f_s}{2}, \qquad
+f_{\mathrm{alias}} = \bigl\lvert f_{\mathrm{in}} - k\,f_s \bigr\rvert \in [0,\ f_{\mathrm{Nyq}}], \quad k = \operatorname{round}\!\left(\frac{f_{\mathrm{in}}}{f_s}\right). \tag{0a-1}
 $$</p>
-<p>其中 $f_s$ 为采样率（单位 <code>Hz</code>），$f_{\mathrm{Nyq}}$ 为该采样率所能无失真记录的理论最高频率上限（单位 <code>Hz</code>），$f_{\max}$ 为输入声音在采样前经过抗混叠过滤后保留的最高有效频率。拿日常工程里最常见的四档采样率心算一遍，用途一目了然：<code>8 kHz</code> 电话语音的频率天花板是 <code>4 kHz</code>，能听清字义，但高频齿擦音发闷；<code>16 kHz</code> 是绝大多数语音识别与语音大模型的主力标准，上限 <code>8 kHz</code> 刚好覆盖普通话“四、嘶”与英语 <code>/s/</code> 等清辅音；<code>24 kHz</code> 常用于现代神经语音编解码与语音合成；<code>48 kHz</code> 则用于实时通话传输、音乐和影视音效，能保留细腻的空气感与乐器泛音（完整时钟漂移与重采样原理见<a href="02_audio-io-physics-classical-features.html">卷一第 2 章</a>）。</p>
+<p>其中 $f_s$ 为采样率（单位 <code>Hz</code>），$f_{\mathrm{Nyq}}$ 为该采样率所能无失真记录的理论最高频率上限（单位 <code>Hz</code>），$f_{\mathrm{in}}$ 为输入声波的实际频率，$k$ 为最接近 $f_{\mathrm{in}} / f_s$ 的整数，$f_{\mathrm{alias}}$ 为欠采样后折返到低频区的虚假频率。</p>
+<p>用一支笔 10 秒钟就能算清一个真实工程反例：假设一段录音包含 <code>6,000 Hz</code> 的齿擦音高频成分（$f_{\mathrm{in}} = 6{,}000\ \mathrm{Hz}$），如果我们图省事直接把采样率降到电话标准的 <code>8,000 Hz</code>（$f_s = 8{,}000\ \mathrm{Hz}$，$f_{\mathrm{Nyq}} = 4{,}000\ \mathrm{Hz}$）却不做前置低通滤波，代入<a class="eq-ref" href="#eq-0a-1">式 (0a-1)</a> 得 $k = \operatorname{round}(6{,}000 / 8{,}000) = 1$，于是 $f_{\mathrm{alias}} = \lvert 6{,}000 - 1 \times 8{,}000 \rvert = \mathbf{2{,}000\ \mathrm{Hz}}$！原本清脆的 <code>6 kHz</code> 擦音不仅彻底丢失，还凭空在 <code>2 kHz</code> 人耳最敏感的中频区变成了一道刺耳的金属假音，而且一旦混进低频就再也洗不掉。</p>
 <figure id="fig-1" class="book-figure"><a class="figure-original" href="../figures/fig01_ch00_sampling_aliasing.png" title="点击查看原尺寸图"><img loading="lazy" alt="图1 奈奎斯特采样边界与无抗混叠欠采样造成的频率折返示意" src="../figures/fig01_ch00_sampling_aliasing.png" /></a><figcaption>图1 奈奎斯特采样边界与无抗混叠欠采样造成的频率折返示意</figcaption></figure>
-<p><a class="fig-ref" href="#fig-1">图 1</a> 直观画出了超过 $f_s / 2$ 之后高频分量折返到低频区的路径。工程里要把一段 <code>48 kHz</code> 录音降到 <code>16 kHz</code> 送给模型，必须使用标准音频重采样函数（内部会自动先滤除 <code>8 kHz</code> 以上高频再抽取），不要直接用 Python 切片 <code>x[::3]</code> 硬抽点，否则原本清脆的高频能量会直接折返成刺耳的怪音。</p>
-<h3 id="h3-第二把尺-位深-波峰因数与硬削波">第二把尺：位深、波峰因数与硬削波</h3>
-<p>采样率管的是时间横轴的密度，位深管的则是振幅纵轴的精细度。常见 <code>16-bit</code> 有符号整数（<code>int16</code>）把从最大负压到最大正压的范围切成 $2^{16} = 65{,}536$ 格（数值从 <code>-32,768</code> 到 <code>+32,767</code>）；转换为神经网络习惯的浮点数（<code>float32</code>）时，通常除以 <code>32768.0</code> 映射到 <code>[-1.0, +1.0]</code> 区间。理想均匀量化每增加 <code>1 bit</code> 位深，量化底噪大约下降 <code>6.02 dB</code>：</p>
-<p id="eq-0a-2" class="equation-anchor">$$
-\mathrm{SQNR}_{\max} \approx 6.02\,B_{\mathrm{bit}} + 1.76\ \mathrm{dB}. \tag{0a-2}
-$$</p>
-<p>其中 $\mathrm{SQNR}_{\max}$ 为满幅正弦波下的理论信噪比上限（单位 <code>dB</code>），$B_{\mathrm{bit}}$ 为每采样点的量化位深（如 <code>16</code> 对应约 <code>98.1 dB</code>，<code>6</code> 仅对应约 <code>37.9 dB</code>）。表面上看 <code>16-bit</code> 已经绰绰有余，但真实人声并非平稳正弦波——像“啪、突、咔”这类爆破音的瞬时尖峰，往往比整句话的平均响度高出 <code>9～15 dB</code>（声学上称为高<strong>波峰因数</strong>）。如果录音增益开得太满，这些瞬时尖峰冲过 <code>+1.0</code> 或 <code>-1.0</code> 天花板就会被硬生生削平，变成尖刺刺耳的<strong>硬削波（Clipping）</strong>失真。</p>
-<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_quant_clipping.svg" title="点击查看原尺寸图"><img alt="量化阶梯误差与超出满幅边界导致的硬削波示意图" src="../figures/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>量化阶梯误差与超出满幅边界导致的硬削波示意图</figcaption></figure>
-<p>如上图所示，量化位深过低会在安静处添上一层嘶嘶沙沙的阶梯底噪，而幅度超限则会把圆润的波峰切出平顶方波，在高频泼洒大量原本不存在的谐波毛刺。因此工程录音通常会刻意留出安全余量，而不是把音量顶到满格。</p>
+<p>拿日常工程最常见的四档采样率套用 $f_{\mathrm{Nyq}} = f_s / 2$，各自用途立刻一目了然：<code>8 kHz</code> 电话窄带上限 <code>4 kHz</code>，能听清字义，但普通话“四、嘶”与英语 <code>/s/</code> 等齿擦音明显发闷；<code>16 kHz</code> 上限 <code>8 kHz</code>，刚好罩住人类语音核心清辅音，是绝大多数语音识别与语音理解模型的主力输入标准；<code>24 kHz</code> 上限 <code>12 kHz</code>，广泛用于现代语音合成与神经编解码；<code>48 kHz</code> 上限 <code>24 kHz</code>，超过人耳 <code>20 kHz</code> 听觉上限，用于实时通话传输、音乐与影视声景（完整重采样与时钟漂移推导详见<a href="02_audio-io-physics-classical-features.html">卷一第 2 章</a>）。</p>
+<h3 id="h3-实盘试听一-干净基准母源-电话窄带与-4-混叠失真">实盘试听一：干净基准母源、电话窄带与 <code>4×</code> 混叠失真</h3>
+<blockquote>
+<p><strong>听力保护提示</strong>：点击下方任意音频播放前，请先将耳机或音箱音量调至偏低舒适档。混叠失真与窄窗重建的主观刺耳度高于普通干净人声。</p>
+</blockquote>
+<p>先试听全书贯穿使用的中英文干净真声母源（均为 <code>16 kHz</code> 单声道 <code>16-bit PCM</code>，<code>3.20 s</code>，按 <code>-18 dBFS</code> 口径统一标定），再切换对比同源女声在 <code>8 kHz</code> 抗混叠带限与 <code>4×</code> 无抗混叠抽取下的真实听感差异：</p>
+<ul>
+<li><strong>中文清晰真声母源（<code>3.20 s</code>，AISHELL-3 演播室普通话，<code>RMS = -18.38 dBFS</code>）</strong>：<a href="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav">hero_zh_cafe_clean_3200ms.wav</a>
+    <audio controls preload="none" src="../assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav"></audio></li>
+<li><strong>英文清晰真声母源（<code>3.20 s</code>，<em>"Concord returned to its place amidst the tents."</em>，<code>RMS = -18.00 dBFS</code>）</strong>：<a href="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav">hero_en_cafe_clean_3200ms.wav</a>
+    <audio controls preload="none" src="../assets/audio/v2/hero/hero_en_cafe_clean_3200ms.wav"></audio></li>
+<li><strong><code>8 kHz</code> 电话窄带（抗混叠带限，<code>3.77 s</code>）</strong>：<a href="../assets/audio/real_bench/part1/rb_t0_02.ogg">rb_t0_02.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_02.ogg" src="../assets/audio/real_bench/part1/rb_t0_02.ogg">请使用上方 OGG 音频链接下载。</audio> —— <code>4 kHz</code> 以上高频被干净滤除，声音变闷像老式座机，但没有额外假怪音。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_02.ogg"></audio></li>
+<li><strong><code>4×</code> 无抗混叠抽取混叠失真（<code>3.77 s</code>）</strong>：<a href="../assets/audio/real_bench/part1/rb_t0_03.ogg">rb_t0_03.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_03.ogg" src="../assets/audio/real_bench/part1/rb_t0_03.ogg">请使用上方 OGG 音频链接下载。</audio> —— 对比上一条：这里不仅高频发闷，还冒出粗糙刺耳的金属折返伪音，正是高频越过 $f_s / 2$ 倒灌进低频区的真实声音。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_03.ogg"></audio></li>
+</ul>
+<p>把 <code>rb_t0_02.ogg</code> 和 <code>rb_t0_03.ogg</code> 来回点听两遍，你的耳朵就能在一秒内分辨出工程预处理代码到底有没有做抗混叠滤波——切记不要用 Python 切片 <code>x[::3]</code> 硬抽点降采样，而要调用带抗混叠滤波的标准重采样函数。</p>
 <hr />
-<h2 id="sec-2">2. 音频数组读写规范：避开 <code>(N, C)</code> 与 <code>(C, N)</code> 的隐形错位</h2>
-<p>理解了采样率与幅度范围后，接下来就是新手最常栽跟头的实操环节：<strong>不同 Python 音频库读出来的数组形状、数据类型和声道排布并不统一</strong>。假设一段 3 秒、<code>16 kHz</code> 的立体声录音共有 <code>48,000</code> 个时间采样点（$N = 48{,}000$）和 <code>2</code> 个声道（$C = 2$），有些库返回 <code>(48000, 2)</code>，另一些库返回 <code>(2, 48000)</code>；有的默认返回 <code>int16</code>，有的直接归一化成 <code>float32</code>。如果直接把 <code>(N, C)</code> 喂进期待 <code>(C, N)</code> 的模块，程序有时甚至不会报错，而是把 2 帧长度为 <code>48,000</code> 的乱序切片当成正常音频处理。</p>
-<p>下表汇总了语音开发中最常见的四种读取入口，建议直接作为团队统一读写契约收藏：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（常见读取工具 / 默认数组形状）"><table>
-<thead>
-<tr>
-<th scope="col">常见读取工具</th>
-<th scope="col">默认数组形状</th>
-<th scope="col">默认数据类型与数值区间</th>
-<th scope="col">多声道转单声道常见隐患</th>
-<th scope="col">推荐统一出口规范</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Python 标准库 <code>wave</code> + NumPy</strong></td>
-<td>一维交错字节，重塑后为 <code>(N, C)</code></td>
-<td><code>int16</code>（<code>-32768..32767</code>）</td>
-<td>忘记按声道数 <code>reshape(-1, C)</code> 直接截断，导致音频变慢或左右错位</td>
-<td>先转 <code>float32</code> 除 <code>32768.0</code>，再沿通道轴求均值</td>
-</tr>
-<tr>
-<td><strong><code>scipy.io.wavfile.read</code></strong></td>
-<td>单声道 <code>(N,)</code>，多声道 <code>(N, C)</code></td>
-<td>保持文件原格式（常为 <code>int16</code> 或 <code>int32</code>）</td>
-<td><code>int16</code> 两声道直接相加再除 2 容易先整数溢出爆音</td>
-<td>先显式转 <code>float32</code> 归一化至 <code>[-1, 1]</code> 再混音</td>
-</tr>
-<tr>
-<td><strong><code>soundfile.read</code></strong></td>
-<td>单声道 <code>(N,)</code>，多声道 <code>(N, C)</code>（加 <code>always_2d=True</code> 恒为 <code>(N, C)</code>）</td>
-<td><code>float64</code>（默认已归一化到 <code>[-1, 1]</code>）</td>
-<td>默认不自动重采样，直接拿 <code>48 kHz</code> 文件给 <code>16 kHz</code> 模型</td>
-<td>指定 <code>dtype="float32"</code> 并校验 <code>sr == 16000</code></td>
-</tr>
-<tr>
-<td><strong><code>torchaudio.load</code></strong></td>
-<td>恒为 <code>(C, N)</code>（通道在前！）</td>
-<td><code>float32</code>（<code>[-1, 1]</code>）</td>
-<td>与 <code>soundfile</code> 恰好转置；直接传给期待 <code>(N, C)</code> 的写入函数会写出 2 帧极短怪音</td>
-<td>入模型前统一约定形状注释，跨库衔接显式 <code>.T</code></td>
-</tr>
-</tbody>
-</table></div>
-<p>在零 GPU 学习阶段，只靠 Python 标准库 <code>wave</code> 与 <code>numpy</code> 就能写出一段零外部依赖、带完整健康检查的音频读取模板。下面这段 18 行代码会自动校验采样率、安全归一、防溢出合并单声道，并立刻汇报峰值、削波比例与有效响度：</p>
+<h2 id="sec-2">2. <code>16-bit PCM</code>、全刻度分贝 <code>dBFS</code> 与信噪比 <code>SNR</code></h2>
+<p>采样率决定了时间横轴的密度，而每次拍照记录振幅精细度的尺子称为<strong>位深</strong>。最通用的无压缩音频格式是 <strong><code>16-bit PCM</code></strong>（脉冲编码调制，以 16 位有符号整数 <code>int16</code> 逐点存下声压高度），它把振幅纵轴切成 $2^{16} = 65{,}536$ 档刻度，整数范围从 <strong><code>-32,768</code></strong> 到 <strong><code>+32,767</code></strong>。送进数值计算或神经网络前，规范做法是先转成 <code>float32</code> 再统一除以 <strong><code>32768.0</code></strong>，把所有采样点无溢出地映射到 <code>[-1.0, +1.0)</code> 区间。</p>
+<p>从物理直觉上看，位深每增加 <code>1 bit</code>，相邻两档台阶的高度就缩小一半，对应的量化底噪大约下降 <strong><code>6.02 dB</code></strong>。<code>16-bit</code> 提供了约 <code>96 dB</code> 以上的理论动态空间，听上去非常宽裕，但真实人声不是平稳正弦波——发“啪、突、咔”这类爆破音时，瞬时能量尖峰往往比整句话的平均响度高出 <code>9～15 dB</code>。一旦前置麦克风增益开得太满，或者在 <code>int16</code> 整数状态下直接把两路音轨相加，尖峰冲过 <code>+1.0</code> 或 <code>-1.0</code> 天花板就会被硬生生切出平顶，产生干裂刺耳的<strong>硬削波（Clipping）</strong>失真。</p>
+<figure id="fig-svg_ch00_quant_clipping" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch00_quant_clipping.svg" title="点击查看原尺寸图"><img alt="量化阶梯误差与超出满幅边界导致的硬削波示意图" src="../figures/svg/svg_ch00_quant_clipping.svg" /></a><figcaption>量化阶梯误差与超出满幅边界导致的硬削波示意图</figcaption></figure>
+<h3 id="h3-为什么数字音量是负数-看懂-dbfs-与-snr">为什么数字音量是负数？看懂 <code>dBFS</code> 与 <code>SNR</code></h3>
+<p>初学音频最常困惑的问题之一，是工具打印出的音量常带着负号（比如 <code>-18.38 dBFS</code>）。其实逻辑非常简单：<strong>全刻度分贝（dBFS，Decibels relative to Full Scale）</strong>把数字世界允许的最大不失真幅度 <code>1.0</code> 定为天花板 <code>0 dBFS</code>。所有没有破音的正常波形幅度都小于 <code>1.0</code>，取对数后自然都是负数——数值越靠近 <code>0</code> 越响，数值越负越轻。用整段归一化音频的均方根幅度 $x_{\mathrm{rms}}$ 计算有效响度：</p>
+<p id="eq-0a-2" class="equation-anchor">$$
+x_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n=0}^{N-1} x[n]^2}, \qquad
+L_{\mathrm{dBFS}} = 20 \log_{10}\!\bigl(\max(x_{\mathrm{rms}}, 10^{-12})\bigr). \tag{0a-2}
+$$</p>
+<p>其中 $x[n] \in [-1, +1]$ 为归一化后的第 $n$ 个采样点，$N$ 为总采样点数，$x_{\mathrm{rms}}$ 为均方根幅度，$L_{\mathrm{dBFS}}$ 为全刻度有效响度（单位 <code>dBFS</code>），分母下界 $10^{-12}$ 用来防止全零静音段取对数报错。日常记住三个黄金刻度就够用：<strong><code>-18 dBFS</code> 左右</strong>是语音教材与数据清洗常用的舒适基准（既听得清楚，又给爆破音尖峰留出约 <code>18 dB</code> 不削波的余量）；每下降 <strong><code>6 dB</code></strong>，波形振幅减半；低到 <strong><code>-45 dBFS</code> 以下</strong>通常就落入了环境底噪或静音区间。</p>
+<p>第二把核心尺子是<strong>信噪比（SNR，Signal-to-Noise Ratio）</strong>，用来衡量“想听清的干净人声能量”比“不想听的背景噪声或重建误差能量”强出多少倍：</p>
+<p id="eq-0a-3" class="equation-anchor">$$
+\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\left(\frac{\sum_{n=0}^{N-1} s[n]^2}{\sum_{n=0}^{N-1} v[n]^2}\right). \tag{0a-3}
+$$</p>
+<p>其中 $s[n]$ 为干净参考语音，$v[n]$ 为背景噪声或失真残差信号（$v[n] = \hat{s}[n] - s[n]$），$\mathrm{SNR}_{\mathrm{dB}}$ 单位为 <code>dB</code>。拿一个极小手算例巩固直觉：若干净人声能量是噪声能量的 <code>10</code> 倍，则 $\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}(10) = \mathbf{+10\ \mathrm{dB}}$（轻度咖啡馆背景声）；若噪声能量与人声 <code>1 : 1</code> 持平，则 $\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}(1) = \mathbf{0\ \mathrm{dB}}$；若误差能量反超人声（例如无抗混叠混叠），$\mathrm{SNR}_{\mathrm{dB}}$ 会跌破 <code>0 dB</code> 变成负数。</p>
+<blockquote>
+<p><strong>公平试听铁律——同组共享导出增益</strong>：比较“原声 vs 失真版”或“模型 A vs 模型 B”时，必须按参考基准算出同一个缩放乘数，统一乘到同组每一段音频上（本仓库统一标定在 <code>-18 dBFS</code> 左右并限制峰值安全）。不要对每段音频各自做峰值归一化，否则被压坏的削波版或强噪版可能反而听着更响，制造“更响即更好”的听觉错觉。</p>
+</blockquote>
+<hr />
+<h2 id="sec-3">3. 全书唯一规范的 <code>wave.open()</code> 音频体检代码与数组契约</h2>
+<p>明白采样率、<code>16-bit PCM</code> 与 <code>dBFS</code> 后，就能写出一段<strong>零外部依赖、全书统一引用</strong>的音频体检函数。它只使用 Python 标准库 <code>wave</code> 与 <code>numpy</code>，明确按小端 16 位整数 <code>&lt;i2</code> 解包原始字节、先转 <code>float32</code> 再除以 <code>32768.0</code>、按 <code>(N, C)</code> 校验双声道相关性防反相抵消，并一次性打印采样率、时长、直流偏置、有效响度、削波占比与静音占比：</p>
 <pre><code class="language-python">import wave
 import numpy as np
 
-def load_wav_checked(path: str) -&gt; tuple[np.ndarray, int]:
+
+def inspect_wav_16bit(path: str) -&gt; tuple[np.ndarray, int]:
+    &quot;&quot;&quot;全书唯一规范的 16-bit PCM 音频读取与健康体检入口。&quot;&quot;&quot;
     with wave.open(path, &quot;rb&quot;) as wf:
-        sr, ch, sw = wf.getframerate(), wf.getnchannels(), wf.getsampwidth()
-        raw = wf.readframes(wf.getnframes())
+        sr = wf.getframerate()
+        ch = wf.getnchannels()
+        sw = wf.getsampwidth()
+        n_frames = wf.getnframes()
+        raw = wf.readframes(n_frames)
     if sw != 2:
-        raise ValueError(f&quot;当前最小检查器仅处理 16-bit PCM，实测 sampwidth={sw}&quot;)
-    x = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+        raise ValueError(f&quot;仅支持 16-bit PCM (sampwidth=2)，实测 sampwidth={sw}&quot;)
+
+    # 明确指定小端 int16 (&lt;i2)，先转 float32 再除以 32768.0，彻底避开 int16 溢出
+    pcm = np.frombuffer(raw, dtype=&quot;&lt;i2&quot;).astype(np.float32) / 32768.0
     if ch &gt; 1:
-        x = x.reshape(-1, ch).mean(axis=1)  # 先转 float32 再按通道轴求均值，避免整数溢出
+        stereo = pcm.reshape(-1, ch)  # 规范形状为 (N, C)
+        if ch == 2 and np.std(stereo[:, 0]) &gt; 1e-8 and np.std(stereo[:, 1]) &gt; 1e-8:
+            corr = float(np.corrcoef(stereo[:, 0], stereo[:, 1])[0, 1])
+            if corr &lt; -0.5:
+                print(f&quot;[警告] 左右声道相关系数 {corr:+.2f}，警惕反相抵消！&quot;)
+        x = stereo.mean(axis=1)
+    else:
+        x = pcm
+
+    dc = float(np.mean(x)) if x.size else 0.0
+    x_zero = x - dc  # 去除直流偏置后再评估有效能量
     peak = float(np.max(np.abs(x))) if x.size else 0.0
-    rms = float(np.sqrt(np.mean(x ** 2))) if x.size else 0.0
+    rms = float(np.sqrt(np.mean(x_zero ** 2))) if x.size else 0.0
     dbfs = 20.0 * np.log10(max(rms, 1e-12))
     clip_pct = 100.0 * float(np.mean(np.abs(x) &gt;= 0.999)) if x.size else 0.0
-    print(f&quot;sr={sr}Hz, dur={len(x)/sr:.2f}s, ch={ch}-&gt;1, peak={peak:.3f}, RMS={dbfs:.1f} dBFS, clip={clip_pct:.2f}%&quot;)
-    return x, sr
+    win = max(1, int(0.02 * sr))
+    n_win = len(x_zero) // win
+    sil_pct = (
+        100.0
+        * float(
+            np.mean(
+                np.sqrt(np.mean(x_zero[: n_win * win].reshape(n_win, win) ** 2, axis=1))
+                &lt; 10.0 ** (-45.0 / 20.0)
+            )
+        )
+        if n_win &gt; 0
+        else 0.0
+    )
+    print(
+        f&quot;SR={sr} Hz | ch={ch}-&gt;1 | dur={len(x)/sr:.2f} s | DC={dc:+.4f} | &quot;
+        f&quot;RMS={dbfs:.2f} dBFS | peak={peak:.3f} | clip={clip_pct:.2f}% | sil={sil_pct:.1f}%&quot;
+    )
+    return x_zero, sr
 </code></pre>
-<p>养成在任何预处理脚本入口先打印这一行健康摘要的习惯，可以挡掉超过一半的“模型莫名变差”假故障。特别提醒一个容易忽略的细节：当双声道录音里左声道与右声道因麦克风接线反相而恰好互为相反数时，直接做 <code>mean(axis=1)</code> 会把人声互相抵消变成微弱空洞声；如果发现混音后能量骤降超过 <code>6 dB</code>，应立即回看单声道原轨而不是盲目调大音量。</p>
+<p>对随仓中文母源 <code>assets/audio/v2/hero/hero_zh_cafe_clean_3200ms.wav</code> 调用上述函数，会立即打印 <code>SR=16000 Hz | ch=1-&gt;1 | dur=3.20 s | ... | RMS=-18.38 dBFS | peak=0.683 | clip=0.00%</code>，一目了然确认录音干净、无削波、无直流偏置。</p>
 <figure id="fig-140" class="book-figure"><a class="figure-original" href="../figures/fig140_concept_tensor_axis_bridge.png" title="点击查看原尺寸图"><img loading="lazy" alt="图140 跨库音频与特征张量轴序对齐桥接示意图" src="../figures/fig140_concept_tensor_axis_bridge.png" /></a><figcaption>图140 跨库音频与特征张量轴序对齐桥接示意图</figcaption></figure>
-<p>除了形状转置和反相抵消，真实录音里还有两类看不见摸不着、却会让后续特征提取悄悄失真的基础瑕疵：<strong>直流偏置（DC Offset）</strong>与<strong>首尾长静音拖尾</strong>。直流偏置是指整段波形的平均值没有落在 <code>0.0</code> 附近，而是受廉价声卡电路漂移影响整体抬高或压低了 <code>0.02～0.08</code>；人耳几乎听不出直流偏置，但剪辑拼接时会在接缝处蹦出明显“咔哒”声，还会在语谱图最底端烧出一条死亮的 <code>0 Hz</code> 横线。解决办法只有一行代码：<code>x = x - np.mean(x)</code>，先减去整段均值把中轴归零。至于首尾长达数秒的死寂拖尾，则会白白拉长送入模型的无效时间步，还会在某些识别模型上诱发重复幻觉词。用下面这 12 行纯 NumPy 体检补丁，可以在读完文件后立刻把直流偏置、左右反相风险和静音占比一次查清：</p>
-<pre><code class="language-python">def extra_io_health(x_stereo_or_mono: np.ndarray, sr: int) -&gt; None:
-    if x_stereo_or_mono.ndim == 2 and x_stereo_or_mono.shape[1] == 2:
-        l_ch, r_ch = x_stereo_or_mono[:, 0], x_stereo_or_mono[:, 1]
-        corr = float(np.corrcoef(l_ch, r_ch)[0, 1]) if np.std(l_ch) &gt; 1e-8 and np.std(r_ch) &gt; 1e-8 else 0.0
-        print(f&quot;stereo corr={corr:+.2f} (若低于 -0.5 警惕反相抵消)&quot;)
-        x = 0.5 * (l_ch + r_ch)
-    else:
-        x = x_stereo_or_mono.reshape(-1)
-    dc = float(np.mean(x))
-    frame_len = max(1, int(0.02 * sr))
-    n_fr = len(x) // frame_len
-    fr_rms = np.sqrt(np.mean(x[: n_fr * frame_len].reshape(n_fr, frame_len) ** 2, axis=1))
-    sil_pct = 100.0 * float(np.mean(fr_rms &lt; 10.0 ** (-45.0 / 20.0)))
-    print(f&quot;dc_offset={dc:+.4f}, silence(&lt;-45 dBFS)={sil_pct:.1f}%&quot;)
-</code></pre>
-<p>这段检查把工程里最折腾新手的“隐形脏数据”全部摆上了台面：只要看到 <code>dc_offset</code> 绝对值大于 <code>0.01</code>，就先做减均值；只要看到 <code>stereo corr</code> 掉到 <code>-0.5</code> 以下，就单独保留一路单声道；只要看到 <code>silence</code> 占比高得离谱（比如超过 <code>40%</code>），就先做静音裁切再送入下游模块。把这套输入自检固化进团队脚本，比事后调参省时十倍。</p>
+<p>跨工具读取音频时，还要特别留神各库默认的数组形状约定：<code>wave</code> 与 <code>scipy.io.wavfile</code>、<code>soundfile</code> 习惯把时间维放前面，即 <strong><code>(N, C)</code></strong>；而 <code>torchaudio.load</code> 恒返回 <strong><code>(C, N)</code></strong>（声道维在前）。如果不打印 <code>x.shape</code> 直接互传，程序往往不会报错，而是把 <code>2</code> 声道当成 <code>2</code> 个时间点吐出几毫秒的乱码怪音。养成“入口体检 + 形状注释”的习惯，能挡掉一半以上的假模型故障。</p>
 <hr />
-<h2 id="sec-3">3. <code>dBFS</code> 与 <code>SNR</code> 响度直觉：为什么对比音频必须共享增益？</h2>
-<p>刚才的健康检查打印出了 <code>RMS = -18.0 dBFS</code>。对于没接触过音频工程的读者，带负号的分贝数字常让人一头雾水：音量为什么是负数？负数越大（越接近 <code>0</code>）是更响还是更轻？</p>
-<p><strong>dBFS（相对满幅分贝，Decibels relative to Full Scale）</strong>把数字世界里允许的最大不失真幅度 <code>1.0</code> 定为天花板 <code>0 dBFS</code>。所有不削波的正常音频幅度都小于 <code>1.0</code>，取对数后自然都是负数——数值越靠近 <code>0</code> 越响，数值越负越轻。用整段音频的均方根幅度 $x_{\mathrm{rms}}$ 计算有效响度的式子非常简洁：</p>
-<p id="eq-0a-3" class="equation-anchor">$$
-x_{\mathrm{rms}} = \sqrt{\frac{1}{N}\sum_{n=0}^{N-1} x[n]^2}, \qquad
-L_{\mathrm{dBFS}} = 20 \log_{10}\!\bigl(\max(x_{\mathrm{rms}}, 10^{-12})\bigr). \tag{0a-3}
-$$</p>
-<p>其中 $x[n]$ 为归一化到 <code>[-1, +1]</code> 的第 $n$ 个采样点，$N$ 为总采样点数，$x_{\mathrm{rms}}$ 为均方根幅度，$L_{\mathrm{dBFS}}$ 为以满幅为基准的有效响度（单位 <code>dBFS</code>）。记住三个极好用的经验刻度就够日常使用：<strong><code>-18 dBFS</code> 左右</strong>是语音教材与数据清洗常用的舒适基准响度（既听得清楚，又给爆破音尖峰留足了约 <code>18 dB</code> 不削波的头顶余量）；每降 <strong><code>6 dB</code></strong>，波形振幅减半；低到 <strong><code>-45 dBFS</code> 以下</strong>通常已经落入背景静音或底噪区间。</p>
-<p>第二把响度标尺是<strong>信噪比（SNR，Signal-to-Noise Ratio）</strong>，用来衡量“想听清的干净人声”比“不想听的背景噪声或失真误差”强出多少倍：</p>
-<p id="eq-0a-4" class="equation-anchor">$$
-\mathrm{SNR}_{\mathrm{dB}} = 10 \log_{10}\!\left(\frac{\sum_{n=0}^{N-1} s[n]^2}{\sum_{n=0}^{N-1} v[n]^2}\right). \tag{0a-4}
-$$</p>
-<p>其中 $s[n]$ 为干净目标信号，$v[n]$ 为背景噪声或重建误差信号（$v[n] = \hat{s}[n] - s[n]$），$\mathrm{SNR}_{\mathrm{dB}}$ 的单位为 <code>dB</code>。把常见数字映射到耳朵的真实感受上，马上就能建立标尺感：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（信噪比档位 / 能量倍数关系）"><table>
-<thead>
-<tr>
-<th scope="col">信噪比档位</th>
-<th scope="col" style="text-align: right;">能量倍数关系</th>
-<th scope="col">人耳真实听感与典型场景</th>
-<th scope="col">对语音识别与模型的影响</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong><code>+20 dB</code> 及以上</strong></td>
-<td style="text-align: right;">人声能量是噪声的 <code>100×</code></td>
-<td>安静室内近讲麦克风，清晰透亮</td>
-<td>现代模型几乎不受底噪干扰</td>
-</tr>
-<tr>
-<td><strong><code>+10 dB</code></strong></td>
-<td style="text-align: right;">人声能量是噪声的 <code>10×</code></td>
-<td>轻度咖啡馆或空调环境（参考 <code>00a</code> 的 <code>+10 dB</code> 混音版）</td>
-<td>语义完全可懂，极轻气声略有掩蔽</td>
-</tr>
-<tr>
-<td><strong><code>+5 dB</code></strong></td>
-<td style="text-align: right;">人声能量约为噪声的 <code>3.16×</code></td>
-<td>嘈杂餐厅或地铁车厢（参考 <code>00a</code> 的 <code>+5 dB</code> 混音版）</td>
-<td>高频清辅音开始被淹没，错字率明显抬头</td>
-</tr>
-<tr>
-<td><strong><code>0 dB</code></strong></td>
-<td style="text-align: right;">人声与噪声能量 <code>1 : 1</code> 持平</td>
-<td>多人同时交谈或强风直吹麦克风</td>
-<td>不经前端增强或定向分离时识别大幅退化</td>
-</tr>
-<tr>
-<td><strong><code>&lt; 0 dB</code></strong>（负值）</td>
-<td style="text-align: right;">噪声或误差能量反超人声</td>
-<td>严重欠采样混叠（如 <code>toy 01</code> 的 <code>-1.6 dB</code>）或强掩蔽现场</td>
-<td>出现明显怪音、断词或整句听漏</td>
-</tr>
-</tbody>
-</table></div>
-<blockquote>
-<p><strong>公平对比铁律——同组共享导出增益</strong>：在做“原声 vs 失真版”或“模型 A vs 模型 B”试听对比时，应当以整组参考基准统一算出一个固定缩放系数（本仓库统一标定在 <code>-18 dBFS</code> 左右，同时限制整组峰值不超过安全门限），再把这个相同的乘数应用到同组每一段音频。如果偷懒对每段音频各自做峰值归一化，原本被压坏的削波版或噪底版可能会听上去更响、产生“更响就是更好”的听觉错觉，反而掩盖了真实失真。</p>
-</blockquote>
-<hr />
-<h2 id="sec-4">4. 12 段真实母源盲听训练：给耳朵建立失真档案库</h2>
-<p>光背概念很难在实战里一听就准。仓库在 <code>assets/audio/real_bench/part1/</code> 下预先准备了一套专为导引卷编排的 <strong>12 段共享增益真实音频对照集（分组 <code>rb_t0</code>，整组共享导出增益 <code>0.955112</code>，均源自公共领域或 CC BY 真实真人录音）</strong>。</p>
-<p>建议按下面两步完成一次 10 分钟的耳朵训练：先<strong>不看右栏说明</strong>，调低音量依次点听 <code>rb_t0_01</code> 到 <code>rb_t0_12</code>，用一句话记下你觉得哪几段发闷、哪几段发炸、哪几段像电话声、哪几段节奏或音调变化最明显；听完后再核对表中的精确工艺与听觉特征。所有音频均为真实磁盘文件（在本地 HTTP 206 预览站或支持的播放器中可直接拖动对比）：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（编号与直听链接 / 时长）"><table>
-<thead>
-<tr>
-<th scope="col">编号与直听链接</th>
-<th scope="col" style="text-align: right;">时长</th>
-<th scope="col">精确对照状态（源自真实母源）</th>
-<th scope="col">重点用耳朵抓什么特征</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_01.ogg"><code>rb_t0_01.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_01.ogg" src="../assets/audio/real_bench/part1/rb_t0_01.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong>基准 <code>16 kHz</code> 清晰中文女声原声</strong>（《徬徨》朗读）</td>
-<td>先记住干净齿擦音、自然换气与通透声色作为整组标尺</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_02.ogg"><code>rb_t0_02.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_02.ogg" src="../assets/audio/real_bench/part1/rb_t0_02.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong><code>8 kHz</code> 抗混叠带限对照（电话带宽）</strong></td>
-<td><code>4 kHz</code> 以上被干净切掉，人声变闷像老式座机，但没有虚假怪音</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_03.ogg"><code>rb_t0_03.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_03.ogg" src="../assets/audio/real_bench/part1/rb_t0_03.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong>无抗混叠 <code>4×</code> 抽取混叠折返失真</strong></td>
-<td>对比上一条：这里不仅发闷，还冒出粗糙刺耳的金属折返伪音</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_04.ogg"><code>rb_t0_04.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_04.ogg" src="../assets/audio/real_bench/part1/rb_t0_04.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong><code>6-bit</code> 均匀量化阶梯噪声对照</strong></td>
-<td>字句之间与尾音处浮出一层明显的沙沙颗粒底噪（仅 64 档台阶）</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_05.ogg"><code>rb_t0_05.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_05.ogg" src="../assets/audio/real_bench/part1/rb_t0_05.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong><code>8 ms</code> 窄窗重建对照</strong></td>
-<td>吐字起音利落，但元音音色略显粗糙（时间锐利、频率刻度粗）</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_06.ogg"><code>rb_t0_06.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_06.ogg" src="../assets/audio/real_bench/part1/rb_t0_06.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong><code>64 ms</code> 宽窗重建对照</strong></td>
-<td>谐波细腻，但短促辅音听上去发软拖尾（频率细、时间被抹糊）</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_07.ogg"><code>rb_t0_07.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_07.ogg" src="../assets/audio/real_bench/part1/rb_t0_07.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong>16 维粗粒度梅尔频带瓶颈重建</strong></td>
-<td>频段合得太粗，音色发空像隔着纸筒说话，共振峰辨识度下降</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_08.ogg"><code>rb_t0_08.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_08.ogg" src="../assets/audio/real_bench/part1/rb_t0_08.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>3.77 s</code></td>
-<td><strong>模数转换硬削波非线性失真对照</strong></td>
-<td>响亮字音处出现干裂破音与毛刺感，正是波峰被平顶切掉的典型听感</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_09.ogg"><code>rb_t0_09.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_09.ogg" src="../assets/audio/real_bench/part1/rb_t0_09.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>5.37 s</code></td>
-<td><strong>前后静音噪底与语音起止能量边界</strong></td>
-<td>留意开口前与收尾后的环境底噪和起止落差，这是端点检测要判的边界</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_10.ogg"><code>rb_t0_10.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_10.ogg" src="../assets/audio/real_bench/part1/rb_t0_10.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>4.13 s</code></td>
-<td><strong>快语速高音节率真实朗读对照</strong>（英文戏剧朗读）</td>
-<td>音节高度密集、停顿极短，考验短时时间分辨与流式解码跟拍能力</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_11.ogg"><code>rb_t0_11.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_11.ogg" src="../assets/audio/real_bench/part1/rb_t0_11.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>4.59 s</code></td>
-<td><strong>慢语速低音节率真实朗读对照</strong>（英文诗歌朗读）</td>
-<td>元音拉长、气口充裕，适合观察清晰的水平谐波纹理与韵律起伏</td>
-</tr>
-<tr>
-<td><a href="../assets/audio/real_bench/part1/rb_t0_12.ogg"><code>rb_t0_12.ogg</code></a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_12.ogg" src="../assets/audio/real_bench/part1/rb_t0_12.ogg">请使用上方 OGG 音频链接下载。</audio></td>
-<td style="text-align: right;"><code>4.45 s</code></td>
-<td><strong>普通话四声调（<code>mā, má, mǎ, mà</code>）基频轮廓</strong></td>
-<td>清楚听出阴平高平、阳平上扬、上声先降后升、去声急降四条音高轨迹</td>
-</tr>
-</tbody>
-</table></div>
-<p>这 12 段音频覆盖了语音预处理阶段九成以上的常见声学变化。特别是把 <code>rb_t0_02</code>（正常降采样带限）与 <code>rb_t0_03</code>（偷懒直接硬抽点造成混叠）反复切换听两遍，你的耳朵以后只要一秒钟就能听出工程代码里有没有漏掉抗混叠过滤。</p>
-<p>同样值得反复对比的还有 <code>rb_t0_05</code>（<code>8 ms</code> 窄窗）与 <code>rb_t0_06</code>（<code>64 ms</code> 宽窗），以及 <code>rb_t0_10</code>（快语速）与 <code>rb_t0_11</code>（慢语速）。在 <code>rb_t0_05</code> 里，每个辅音起音都干净利落，但长元音听起来略微发散毛糙，因为 8 毫秒窗口连低音男声的完整声带周期都装不满；切到 <code>rb_t0_06</code> 后，元音的顺滑感立刻回来，可短促的爆破音边缘变得发软、带有轻微前后晕影，这正是窗口拉得过长带来的时间涂抹。再把快语速 <code>rb_t0_10</code> 与慢语速 <code>rb_t0_11</code> 并排试听，可以切身体会为什么语音系统不能靠“写死固定毫秒静音”来切句：快语速朗读者字缝常常短于 <code>150 ms</code>，而慢语速朗读者句内换气停顿就能拉到 <code>400 ms</code> 以上。记住这组真实听感差异，在后续理解切窗参数与流式停顿判断时会事半功倍。</p>
-<hr />
-<h2 id="sec-5">5. 语谱图四枚肉眼指纹：不用公式也能一眼排障</h2>
-<p>只看时间波形图，你只能看到声音何时大、何时小，却看不出这段响声究竟是低沉的男声元音、清脆的“嘶”声，还是空调嗡鸣或削波毛刺。把一段音频按短时间窗切成很多片，画出<strong>横轴为时间（秒）、纵轴为频率（赫兹）、颜色深浅或亮暗表示能量强弱</strong>的二维热力图，就是语音工程师每天都要盯的<strong>语谱图（Spectrogram）</strong>。</p>
-<p>在导引卷阶段，不需要背诵任何复数变换或滤波器公式，只要抓住两个常识就够了：第一，<strong>窗长越短，时间切得越细</strong>，能把“哒”一声鼓点锁在几毫秒内，但频率条纹会变糊；<strong>窗长越长，频率看得越细</strong>，能把声带振动的根根谐波丝丝分明地画出来，但急促起音会被抹成糊状阴影。语音工程常取 <code>25 ms</code> 窗长配 <code>10 ms</code> 帧移，正是两者的经典折中。第二，盯着一张语谱图，只需要认准下面 <strong>4 枚肉眼指纹</strong>，就能在 10 秒内读懂画面里发生了什么：</p>
-<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures/fig02_ch00_stft_cola_mel.png" title="点击查看原尺寸图"><img loading="lazy" alt="图2 不同窗长下的语谱图分辨率权衡与听觉频带压缩示意" src="../figures/fig02_ch00_stft_cola_mel.png" /></a><figcaption>图2 不同窗长下的语谱图分辨率权衡与听觉频带压缩示意</figcaption></figure>
+<h2 id="sec-4">4. 短时傅里叶变换（STFT）窗长权衡与语谱图四枚指纹</h2>
+<p>只看时间波形图，我们只能看出声音什么时候响、什么时候轻，却分不清响起来的是低沉男声、清脆“嘶”声还是空调嗡鸣。把长音频按短时间窗一片片切开，分别算出每一片里各个频率的能量强弱，再拼成<strong>横轴为时间（秒）、纵轴为频率（赫兹）、亮暗表示能量</strong>的二维热力图，就是<strong>短时傅里叶变换（STFT）语谱图</strong>。</p>
+<p>在导引卷阶段，不需要碰任何复数求和或梅尔滤波器组推导，只要亲耳听懂一个核心物理矛盾——<strong>窗长时频权衡</strong>：</p>
+<ul>
+<li><strong>窄窗（如 <code>8 ms</code>）</strong>：时间切得很细，能把“p、t、k”爆破音或鼓点瞬态锁在几毫秒内，起音干净利落；但因为每个窗装不下几个完整的低频声带周期，频率刻度变粗，长元音听起来略显粗糙发散。</li>
+<li><strong>宽窗（如 <code>64 ms</code>）</strong>：每个窗能装下大量周期，把声带谐波纹路画得丝丝分明，元音顺滑细腻；但窗口拉得太长，会把短促辅音的能量涂抹到相邻几十毫秒里，导致瞬态发软拖尾。</li>
+<li><strong>语音工程经典折中</strong>：因此语音任务最常选 <strong><code>25 ms</code> 窗长配 <code>10 ms</code> 帧移</strong>（每秒 100 帧），在抓稳谐波与保住辅音利落感之间取得甜点。</li>
+</ul>
+<figure id="fig-2" class="book-figure"><a class="figure-original" href="../figures/fig02_ch00_stft_cola_mel.png" title="点击查看原尺寸图"><img loading="lazy" alt="图2 不同窗长下的语谱图时频分辨率权衡示意" src="../figures/fig02_ch00_stft_cola_mel.png" /></a><figcaption>图2 不同窗长下的语谱图时频分辨率权衡示意</figcaption></figure>
+<h3 id="h3-实盘试听二-8-ms-窄窗-vs-64-ms-宽窗真声对比与-toy-0">实盘试听二：<code>8 ms</code> 窄窗 vs <code>64 ms</code> 宽窗真声对比与 <code>toy 01</code> 实操</h3>
+<p>调低音量依次点听下面两段共享增益真实女声重建对照（源自同一段 <code>3.77 s</code> 清晰母源）：</p>
+<ul>
+<li><strong><code>8 ms</code> 窄窗重建对照（<code>3.77 s</code>）</strong>：<a href="../assets/audio/real_bench/part1/rb_t0_05.ogg">rb_t0_05.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_05.ogg" src="../assets/audio/real_bench/part1/rb_t0_05.ogg">请使用上方 OGG 音频链接下载。</audio> —— 吐字起音利落，但长元音音色略带粗糙毛边（时间锐利、频率刻度粗）。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_05.ogg"></audio></li>
+<li><strong><code>64 ms</code> 宽窗重建对照（<code>3.77 s</code>）</strong>：<a href="../assets/audio/real_bench/part1/rb_t0_06.ogg">rb_t0_06.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t0_06.ogg" src="../assets/audio/real_bench/part1/rb_t0_06.ogg">请使用上方 OGG 音频链接下载。</audio> —— 元音谐波细腻顺滑，但短促辅音边缘发软、有轻微前后晕影（频率细、时间被抹糊）。
+    <audio controls preload="none" src="../assets/audio/real_bench/part1/rb_t0_06.ogg"></audio></li>
+</ul>
+<p>听完这组对照后，盯住任意一张语谱图只需认准 <strong>4 枚肉眼指纹</strong>，10 秒内就能读出声音状态：</p>
 <ol>
-<li><strong>指纹一：成排平行的水平亮线与宽亮带（元音、音高与声调）</strong>。发元音时声带做周期性振动，语谱图上会出现从低到高按整数倍排列的细平行横线（最底一条就是基频 $f_0$，上方是它的各次谐波），而口腔共鸣会把其中两三条横带照得格外明亮（即共振峰）。看普通话四声 <code>rb_t0_12.ogg</code> 时，这排水平纹路会随着“妈、麻、马、骂”同步平走、上翘、下弯再上勾或陡降；如果看到这排线条突然被拉成一条死板的直线，说明声调或音高已被过度压缩压平。</li>
-<li><strong>指纹二：中高频区域（<code>4～8 kHz</code>）的片状“云雾亮斑”（清辅音与齿擦音）</strong>。发“四、嘶、十、西”或英语 <code>/s/</code>、<code>/sh/</code> 时，声带并不振动，而是气流穿过狭窄齿缝摩擦出随机宽带高频能量，在语谱图上半区形成一片没有横纹的朦胧云雾。一旦 <code>4 kHz</code> 以上空空如也、这片云雾消失，说明音频已被压成 <code>8 kHz</code> 电话窄带，高频清晰度会明显下降。</li>
-<li><strong>指纹三：横跨几乎整个纵轴的极细竖直亮线（爆破音、拍手与鼓点）</strong>。发“p、t、k”爆破音或敲击鼓面时，气流或冲击在几毫秒内同时激发从低频到高频的全部能量，在图上表现为一根锐利的垂直尖刺。如果这根垂直细线在左右两侧散开了明显晕影，说明切窗拉得太长（如 <code>128 ms</code> 宽窗），发生了时间涂抹。</li>
-<li><strong>指纹四：非自然几何线条（四类工程故障的“作案现场”）</strong>。真正的人声和自然环境音很少出现像尺子画出来的僵硬直线。只要在语谱图上看到这四种僵硬图案，多半是工程链路出了错：顶部像被刀平平削掉一条直线（例如 <code>4 kHz</code> 以上全黑，表示上游已做窄带截断）；响亮处出现从底顶到天花板的整片垂直毛刺刷屏（硬削波溢出）；从头到尾在 <code>50 Hz</code> 或 <code>60 Hz</code> 及倍频处横贯一根笔直亮杠（电源交流工频干扰）；或者画面最底端贴着 <code>0 Hz</code> 一条刺眼死亮线（直流偏置未归零）。</li>
+<li><strong>成排平行的水平亮线与宽亮带（元音、音高与声调）</strong>：声带周期振动在低中频画出按整数倍排列的细横线，口腔共鸣照亮其中两三条主亮带；如果普通话语句里这排线条被拉成僵硬水平直线，说明声调轮廓已遭破坏。</li>
+<li><strong>中高频 <code>4～8 kHz</code> 片状云雾亮斑（清辅音与齿擦音）</strong>：发“四、嘶”或 <code>/s/</code> 时气流摩擦出随机宽带高频能量；若 <code>4 kHz</code> 以上像被刀平切全黑，说明音频已落入 <code>8 kHz</code> 电话窄带。</li>
+<li><strong>贯穿纵轴的极细竖直亮线（爆破音与瞬态冲击）</strong>：发“p、t、k”或拍手时在几毫秒内同时点亮全频段；若细线左右散开明显模糊晕影，正是窗长过宽造成的时间涂抹。</li>
+<li><strong>僵硬的非自然几何直线（故障作案现场）</strong>：响亮处从底到顶的垂直毛刺刷屏是硬削波；全程横贯 <code>50 Hz</code> 或 <code>60 Hz</code> 及倍频的笔直亮杠是交流电源干扰；紧贴最底端 <code>0 Hz</code> 的死亮横线则是直流偏置未归零。</li>
 </ol>
-<h3 id="h3-交互实操-在微模拟器与命令行里亲手破坏语谱图">交互实操：在微模拟器与命令行里亲手破坏语谱图</h3>
-<p>先展开下方内嵌的 <strong>Sim-01 采样与时频微模拟器</strong>（默认停留在采样与混叠面板 <code>tab=a</code>），试着调低采样率观察高频信号如何折返，再切换到时频窗长面板直观对比短窗与长窗的画面差异：</p>
-<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim01_math_sampling_stft_rope.html?embed=1&tab=a" data-sim-title="采样混叠与短时频谱窗长交互微模拟器">
-  <div class="sim-embed-bar">
-    <div class="sim-embed-info">微模拟器：采样混叠与短时频谱窗长对比 · Sim-01<span class="sim-embed-sub">先在 tab=a 拖动采样率观察高频折返，再切换窗长面板感受时间与频率分辨率的此消彼长</span></div>
-    <div class="sim-embed-actions">
-      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
-      <a href="../assets/readme/lab/sim01_math_sampling_stft_rope.html?tab=a">新窗口打开</a>
-    </div>
-  </div>
-  <div class="sim-embed-stage"></div>
-</div>
-
-<p>接着在终端运行带反例开关的微玩具命令，触发同一段 3.20 秒咖啡馆订单母源的混叠与窗长故障：</p>
+<p>接着在终端运行全书第 1 套零 GPU 微玩具 <code>toy 01</code> 的反例模式，用同一段 <code>3.20 s</code> 演播室中文真声母源亲手验证混叠与窗长失真（环境配置见<a href="00b_first-listening-lab.html">下一篇 <code>00b</code></a>）：</p>
 <pre><code class="language-bash">.venv/bin/python scripts/omni_lab.py toy 01 --break
 </code></pre>
-<p>实测终端会打印出清晰对比：无抗混叠 4 倍抽取让信噪比暴跌至 <strong><code>-1.6 dB</code></strong>；同等 <code>6%</code> 频谱稀疏截断下，<code>32 ms</code> 居中窗达到 <strong><code>+12.5 dB</code></strong> 甜点，<code>4 ms</code> 过短窗频宽粗达 <code>250 Hz</code>（信噪比跌至 <strong><code>+7.0 dB</code></strong>），而 <code>128 ms</code> 过长窗虽然频纹更细，却把爆破音能量涂抹进安静缝隙（静音缝漏均方根升至 <strong><code>0.0164</code></strong>，信噪比跌至 <strong><code>+10.2 dB</code></strong>）；作为基准的 <code>25 ms</code> 无截断重叠重建则高达 <strong><code>+101.6 dB</code></strong>。用耳朵和眼睛把这几个数字牢牢对应起来，后面再看任意模型的声学前端配置，你都能立刻明白每个参数在保护什么。</p>
+<p>实测终端会打印出清晰读数并导出 5 段 <code>-18 dBFS</code> 共享增益 <code>.wav</code> 对照文件：无抗混叠 <code>4×</code> 抽取使信噪比暴跌至 <strong><code>-1.1 dB</code></strong>（高频折返怪音）；同等稀疏截断下，<code>4 ms</code> 过短窗频宽粗达 <code>250 Hz</code>、信噪比仅 <strong><code>+8.9 dB</code></strong>，<code>32 ms</code> 居中窗达到 <strong><code>+20.6 dB</code></strong> 甜点，<code>128 ms</code> 过长窗虽然频纹细密（<code>+20.5 dB</code>），却把瞬态能量漏进静音缝（缝漏均方根升至 <strong><code>0.0093</code></strong>）；作为参考的 <code>25 ms</code> 无截断重叠重建则高达 <strong><code>+101.6 dB</code></strong>。</p>
 <hr />
-<h2 id="sec-6">6. 一页纸《六类常见音频异常 30 秒速查表》</h2>
-<p>当你把一段新录音接进语音识别、语音理解或语音克隆流程，结果突然明显异常时，不要急着怀疑大模型权重或重跑训练。按下面这张一页纸速查表，花 30 秒先过一遍输入与输出音频，绝大多数低级事故都能当场定位：</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（异常类型 / 听感症状）"><table>
+<h2 id="sec-5">5. 六类新手音频常见故障排查表（30 秒定位数据锅还是模型锅）</h2>
+<p>以后每当一段新录音接进语音识别或语音大模型后表现异常，别急着怀疑模型权重。先跑一遍第 3 节的 <code>inspect_wav_16bit</code>，对照下表 <strong>6 类最高频新手故障</strong>，30 秒内就能当场定位根因：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（故障类别 / 典型听感症状）"><table>
 <thead>
 <tr>
-<th scope="col">异常类型</th>
-<th scope="col">听感症状</th>
-<th scope="col">波形或语谱图特征</th>
-<th scope="col">10 秒快速核查动作</th>
-<th scope="col">对应修复方向</th>
+<th scope="col">故障类别</th>
+<th scope="col">典型听感症状</th>
+<th scope="col">体检指标或语谱图特征</th>
+<th scope="col">10 秒快速定位法</th>
+<th scope="col">规范修复方式</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>1. 采样率错配</strong></td>
-<td>声音像快进变尖（花栗鼠声）或慢放变粗（低沉拖长）</td>
-<td>整张语谱图纵轴整体上移或下压，时长按比例缩放</td>
-<td>核对文件头 <code>sr</code> 与模型要求（常见 <code>16 kHz</code> / <code>24 kHz</code>）是否一致</td>
-<td>使用带抗混叠滤波的标准重采样，不要改写标头了事</td>
+<td>声音像快进变尖（花栗鼠声）或慢放变粗拖长</td>
+<td>时长按倍数缩放，语谱图纵轴整体上移或下压</td>
+<td>核对文件头 <code>SR</code> 与下游要求（常见 <code>16 kHz</code> / <code>24 kHz</code>）</td>
+<td>调用带抗混叠滤波的标准重采样，不要只改写文件头标称值</td>
 </tr>
 <tr>
-<td><strong>2. 无抗混叠欠采样</strong></td>
-<td>人声变闷同时夹杂尖锐金属折返怪音（参考 <code>rb_t0_03</code>）</td>
-<td>高频消失，但中低频出现与人声相反走势的异常斜纹</td>
-<td>检查预处理代码是否存在 <code>x[::k]</code> 或线性跳点抽取</td>
-<td>替换为规范多相或滤波重采样（如 <code>resample_poly</code>）</td>
+<td><strong>2. 单/双声道交错与形状转置</strong></td>
+<td>声音变慢一倍、左右跳拍，或变成几毫秒杂音、混音后人声骤轻空洞</td>
+<td>读出时长变成 <code>2</code> 帧，或双声道混音前后能量骤跌超 <code>6 dB</code></td>
+<td>打印 <code>x.shape</code> 核对 <code>(N, C)</code> 与 <code>(C, N)</code>；检查左右声道相关系数</td>
+<td>跨库显式转置；交错字节先 <code>reshape(-1, ch)</code>；反相双声道只取单轨</td>
 </tr>
 <tr>
-<td><strong>3. 幅度硬削波</strong></td>
-<td>响亮字音发炸、干裂毛刺，像麦克风贴嘴喊（参考 <code>rb_t0_08</code>）</td>
-<td>波形顶底被切出明显平顶；语谱图出现通顶垂直宽带毛刺</td>
-<td>检查 <code>max(\lvert x \rvert) &gt;= 0.999</code> 占比与 <code>int16</code> 混音溢出</td>
-<td>录音降低前置增益留足余量；代码先转 <code>float32</code> 再混音缩放</td>
+<td><strong>3. <code>int16</code> 溢出削波</strong></td>
+<td>响亮字音发炸干裂，或两路叠加处突然爆出刺耳“啪嗒”反转噪</td>
+<td>波形顶底平顶，<code>clip &gt; 0%</code>；整数回绕时波峰直接翻到负半轴</td>
+<td>检查 <code>peak &gt;= 0.999</code> 占比与混音前是否未转 <code>float32</code></td>
+<td>录音降增益留余量；代码先转 <code>float32</code> 除 <code>32768.0</code> 再做混音缩放</td>
 </tr>
 <tr>
-<td><strong>4. 形状或相位错位</strong></td>
-<td>音频变成极短噪音、左右跳拍，或混音后人声骤轻空洞</td>
-<td>读出时长变成几毫秒（<code>2</code> 帧），或混音前后能量骤跌超 <code>6 dB</code></td>
-<td>打印 <code>x.shape</code> 核对 <code>(N, C)</code> 与 <code>(C, N)</code>；单独试听各声道</td>
-<td>跨库显式转置对齐；反相双声道只取单轨而非盲目求均值</td>
+<td><strong>4. 静音直流偏置</strong></td>
+<td>剪辑拼接缝蹦出“咔哒”声，静默段发闷或触发异常能量</td>
+<td><code>DC</code> 均值绝对值大于 <code>0.01</code>；语谱图紧贴 <code>0 Hz</code> 出现死亮横线</td>
+<td>读取 <code>inspect_wav_16bit</code> 输出的 <code>DC</code> 字段</td>
+<td>预处理入口固定减去整段均值 <code>x = x - np.mean(x)</code> 归零中轴</td>
 </tr>
 <tr>
-<td><strong>5. 增益极端或静音过长</strong></td>
-<td>声音极微弱听不清，或开头结尾拖着数十秒死寂底噪</td>
-<td>波形缩成一条细线（<code>RMS &lt; -45 dBFS</code>），或前后大段全平无起伏</td>
-<td>打印 <code>RMS dBFS</code> 与首尾能量分布（参考 <code>rb_t0_09</code>）</td>
-<td>按组统一标定至 <code>-18 dBFS</code> 左右；超长静音先切段再入模型</td>
+<td><strong>5. 字节序错位</strong></td>
+<td>整段音频变成震耳欲聋的纯白噪声沙沙声，完全听不出人声</td>
+<td>波形杂乱满幅跳动，RMS 逼近 <code>-3 dBFS</code> 且频谱全频段平坦铺满</td>
+<td>检查原始裸 PCM/AIFF 是否为大端序（<code>&gt;i2</code>）却按小端（<code>&lt;i2</code>）读取</td>
+<td>WAV 默认显式写 <code>dtype="&lt;i2"</code>；大端网络/AIFF 流改用 <code>dtype="&gt;i2"</code> 或 <code>.byteswap()</code></td>
 </tr>
 <tr>
-<td><strong>6. 切窗或量化粗化</strong></td>
-<td>鼓点拖泥带水像水下回声，或安静处伴随沙沙颗粒噪</td>
-<td>长窗使竖直尖刺发虚晕开；低位深在暗底抬高均匀灰雾</td>
-<td>核对帧长是否在语音常用 <code>20～32 ms</code> 及位深是否为 <code>16-bit+</code></td>
-<td>切回 <code>25 ms</code> 窗长与 <code>10 ms</code> 帧移；保存中间文件避用低位深</td>
+<td><strong>6. 重采样抗混叠缺失</strong></td>
+<td>人声变闷同时夹杂尖锐金属折返怪音（对照 <code>rb_t0_03.ogg</code>）</td>
+<td>高频消失，但中低频冒出与人声走势相反的异常斜纹</td>
+<td>搜索预处理代码是否存在 <code>x[::k]</code> 或直接隔点抽样</td>
+<td>替换为规范多相滤波重采样（先滤除新 $f_s / 2$ 以上频率再抽取）</td>
 </tr>
 </tbody>
 </table></div>
-<p>到这一步，你已经把“好声音长什么样、坏声音怎么一眼揪出来”练成了肌肉记忆。但真正进入大模型时代，哪怕你的录音完美无缺、语音识别做到了零错字，系统依然可能把一句阴阳怪气的吐槽当成热情夸奖，而且直接把干净声波送进大语言模型还会瞬间撑爆显存。下一篇<a href="00c_roadmap-and-tracks.html">音频进入大语言模型的接口、三类路线、度量尺与 20 问索引</a>将补齐导引卷最后一块拼图，带你正式跨进全模态语音大模型的世界。</p>
+<p>到这一步，你已经把声音从物理振动、离散采样、字节格式到语谱图排障的底层链路完全摸清。接下来进入导引卷第 2 站——<a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a>，3 分钟搭好纯 NumPy 实验台，亲手写出第一个 40 行帧率压缩原型，并算清大模型吃音频到底占多少显存。</p>
 <hr />
 <blockquote>
-<p>前篇：<a href="00b_first-listening-lab.html">快速上手：零 GPU 环境、首个音频原型与五档硬件显存账</a> ｜ 下一篇：<a href="00c_roadmap-and-tracks.html">音频入模型接口、三类架构路线、核心度量尺与 20 问索引</a></p>
+<p>前篇：<a href="00_overview.html">导读：全书地图、三条分流路线与实证准则</a> ｜ 下一篇：<a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a></p>
 </blockquote>
     </div>
     <nav class="pager" aria-label="章节翻页"><a href="00_overview.html">← 导读：全书地图、三条分流路线与实证准则</a><a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

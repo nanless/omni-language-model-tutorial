@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 16 章 · 音乐信息检索（MIR）与音乐理解大模型 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -103,7 +103,7 @@ window.MathJax = {
 <li><a href="#sec-16-1">16.1 问题边界与核心直觉</a></li>
 <li><a href="#sec-16-1-1">16.1.1 核心任务定义与系统位置</a></li>
 <li><a href="#sec-16-2">16.2 关键机制与数学建模框架</a></li>
-<li><a href="#sec-16-2-1">16.2.1 数学模型与退化极限检验</a></li>
+<li><a href="#sec-16-2-1">16.2.1 数学模型、双教师音乐自监督（MERT）与退化极限检验</a></li>
 <li><a href="#sec-16-3">16.3 工程实现契约、算例核验与失效边界</a></li>
 <li><a href="#sec-16-3-1">16.3.1 工程选型清单与跨卷衔接锚点</a></li>
 </ul>
@@ -374,7 +374,10 @@ window.MathJax = {
 <p>在真实实时语音与全模态系统中，单一模块的设计抉择往往同时受到声学物理特性、计算延迟预算与下游表征对齐目标的三重约束。本小节围绕核心输入信号形态、输出目标与上下游接口边界展开梳理，明确本章与其他章节的单一事实归口分工，避免跨卷重复推导或口径偏移。</p>
 <h2 id="sec-16-2">16.2 关键机制与数学建模框架</h2>
 <p>本节将围绕核心算法机理展开逐行数学推导、退化极限检验与可复现数值算例设计，重点剖析关键超参数对信息保留度、计算复杂度与流式因果前瞻窗的定量影响。所有公式将严格遵守附录 A 规定的九条全局符号基准，并在推导后给出可直接对照的纯 NumPy 零 GPU 验证入口。</p>
-<h3 id="sec-16-2-1">16.2.1 数学模型与退化极限检验</h3>
+<h3 id="sec-16-2-1">16.2.1 数学模型、双教师音乐自监督（MERT）与退化极限检验</h3>
+<p>直接拿语音自监督编码器做音乐表征会遇到声学与乐理的拉扯：单靠声学码本容易记混和声，单靠常 Q 变换（CQT）又会丢掉唱腔音色与母带空间感。<strong><code>MERT</code></strong>（Li et al., <code>arXiv:2306.00107</code>）给出了一套教科书级的双教师自监督解法，如图 PF-92 所示（该原图以 <strong>CC BY-SA 4.0</strong> 协议原样白底保留，不改像素）：将原始音乐波形切帧掩码后输入一维卷积前端与 Transformer 主干，在顶部同时施加两路掩码语言建模目标——左侧 <strong>Acoustic MLM</strong> 预测由神经编解码器 <code>EnCodec</code> 离散残差向量量化（RVQ-VAE）提供的声学教师标签，守住乐器音色、混响与节奏瞬态；右侧 <strong>Musical MLM</strong> 回归由 <code>CQT</code> 提供的乐理教师频谱，将和弦结构与音高比例强行注入主干中间层。</p>
+<figure id="fig-pf-92" class="book-figure book-figure--paper" data-aspect-ratio="1.83"><div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" aria-label="原论文宽图横向滚动容器"><img title="点击在无障碍灯箱中放大查看原论文高清图" tabindex="0" data-paper-figure="true" class="omni-zoomable paper-figure-zoom" loading="lazy" alt="图 PF-92：MERT 声学 RVQ-VAE 与乐理 CQT 双教师联合自监督蒸馏架构原图（CC BY-SA 4.0 原样白底保留，源自 arXiv:2306.00107 Fig. 1）" src="../figures/papers/tier1/PF-92.png" /></div><figcaption>图 PF-92：MERT 声学 RVQ-VAE 与乐理 CQT 双教师联合自监督蒸馏架构原图（CC BY-SA 4.0 原样白底保留，源自 arXiv:2306.00107 Fig. 1） <a class="figure-original-link" href="../figures/papers/tier1/PF-92.png" target="_blank" rel="noopener" title="点击查看原尺寸图">新窗口查看原图 ↗</a></figcaption></figure>
+<p><em>图 PF-92 原样白底展示 MERT 双教师蒸馏范式（Li et al., 2023，<code>arXiv:2306.00107</code> Fig. 1，CC BY-SA 4.0 署名原样保留）：右下角带和弦标注（<code>G, Em, C, D, B7, Am7</code>）的音频经 <code>1D Convolution Feature Extractor</code> 抽特征并掩码 $x_2, x_3$，经 <code>Transformer Encoder</code> 输出上下文表征 $z_1..z_4$ 后，并行向 <code>Acoustic Teacher (VQ)</code> 与 <code>Musical Teacher (CQT)</code> 做双轨预测。</em></p>
 <p>围绕本章核心算子与目标函数，先给出最小维度的手算玩具算例，再展开完整的矩阵或概率推导，并在零噪声、无限带宽或单步前瞻等边界条件下进行退化极限自检。通过对比不同架构路线在速率压缩、表征保真度与显存占用之间的权衡，为后续工程选型提供量化依据。</p>
 <h2 id="sec-16-3">16.3 工程实现契约、算例核验与失效边界</h2>
 <p>本节聚焦线上部署与评测实践中的关键工程契约，涵盖延迟与内存预算核算、典型失效模式诊断以及跨硬件平台的吞吐边界。评测对比均严格遵守全书四条音频评测红线与八要素性能口径，并将配套代码核、微玩具与源码研究手册入口统一汇入本节结尾的衔接清单。</p>
@@ -384,7 +387,7 @@ window.MathJax = {
     <nav class="pager" aria-label="章节翻页"><a href="15_cocktail-party-bss-pse-avtse-avsr.html">← 第 15 章 · 鸡尾酒会盲源分离（BSS）、注册声纹提取（PSE）与视觉引导 AV-TSE / 唇读 AVSR</a><a href="17_paralinguistics-emotion-sarcasm-asg.html">第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG） →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

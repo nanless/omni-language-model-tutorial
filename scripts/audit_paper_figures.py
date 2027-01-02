@@ -788,10 +788,19 @@ def _check_positive_chapter_coverage(
     is_main_repo = root.resolve() == ROOT.resolve()
     zh_dir = root / "chapters"
     en_dir = root / "chapters_en"
+    stage = ""
+    manifest_file = root / "scripts" / "book_manifest.json"
+    if manifest_file.is_file():
+        try:
+            bm = json.loads(manifest_file.read_text(encoding="utf-8"))
+            if isinstance(bm, dict):
+                stage = str(bm.get("workflow_stage") or "").strip().lower()
+        except Exception:
+            stage = ""
     check_dirs: list[tuple[str, Path]] = []
     if is_main_repo or zh_dir.is_dir():
         check_dirs.append(("chapters", zh_dir))
-    if is_main_repo or en_dir.is_dir():
+    if stage != "zh_rewrite" and (is_main_repo or en_dir.is_dir()):
         check_dirs.append(("chapters_en", en_dir))
     if not check_dirs:
         return {"coverage_dirs_checked": 0, "tier1_orphans": 0, "tier2_orphans": 0}

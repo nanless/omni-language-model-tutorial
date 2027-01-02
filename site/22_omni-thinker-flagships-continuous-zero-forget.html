@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<meta name="tutorial-source-digest" content="75c1f4537934">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <title>第 22 章 · 全模态 Thinker 旗舰演化链（一）：早期 LALM 与连续编码器零遗忘破局 · 全模态与语音语言模型教程</title>
 <meta name="omni-site-root" content="">
@@ -549,7 +549,13 @@ $$</p>
 <p>掌握了这份“七字段透视卡”，接下来我们把第 13 章涵盖的八大前沿旗舰体系逐一推上解剖台。为了避免每款模型重复铺陈同质化流程，本章以 <strong>Qwen-Omni 四代演进</strong>作为首席模型完整走通六步解剖，随后各前沿家族均以一行“3 秒骨架锚定卡”锁定基本盘，把核心篇幅精准聚焦到它相较前代动手术的那一根关键差异骨头。</p>
 <hr />
 <h2 id="sec-22-2">22.2 双脑稀疏专家四代演进：Qwen2.5-Omni 至 Qwen3.8-Omni-Flash</h2>
-<p>在开源全模态主干的演进脉络中，阿里通义团队的 <code>Qwen-Omni</code> 系列是极少数连续四代系统性迭代并公开核心机理的工业标杆。理解它从 <code>Qwen2.5-Omni</code>（<code>arXiv:2503.20215</code>）、<code>Qwen3-Omni</code>（<code>arXiv:2509.17765</code>）、<code>Qwen3.5-Omni</code>（<code>arXiv:2604.15804</code>）到 <code>Qwen3.8-Omni-Flash</code>（<code>arXiv:2609.25611</code>）的每一次手术，基本就看清了现代双脑稀疏专家路线的全部底层逻辑。</p>
+<p>在开源全模态主干的演进脉络中，阿里通义团队的 <code>Qwen-Omni</code> 系列是极少数连续四代系统性迭代并公开核心机理的工业标杆。理解它从早期纯音频理解先驱 <code>Qwen2-Audio</code>（Chu et al., 2024，<code>arXiv:2407.10759</code>）过渡到 <code>Qwen2.5-Omni</code>（<code>arXiv:2503.20215</code>）、<code>Qwen3-Omni</code>（<code>arXiv:2509.17765</code>）、<code>Qwen3.5-Omni</code>（<code>arXiv:2604.15804</code>）再到 <code>Qwen3.8-Omni-Flash</code>（<code>arXiv:2609.25611</code>）的每一次手术，基本就看清了现代双脑稀疏专家路线的全部底层逻辑。</p>
+<blockquote>
+<p><strong>早期连续编码器先驱原图（站内查阅）</strong>：<a href="../figures/papers/tier2/PF-11.png">图 PF-11：Qwen2-Audio 极简音频编码器、自然语言多任务预训练、双轨 SFT 与 DPO 架构原图（CC BY 4.0，源自 arXiv:2407.10759 Fig. 2）</a>
+<em>图 PF-11 导读（Chu et al., 2024，<code>arXiv:2407.10759</code> Fig. 2，CC BY 4.0）：中央仅保留 <code>Audio Encoder</code> 与 <code>QwenLM</code> 两块极简骨架，把音频与文本序列直接拼接执行 <code>Next Token Prediction</code>；左侧自上而下依次展示自然语言提示驱动的 <code>Multi-Task Pre-training</code>（ASR 与 AAC）、双轨 <code>SFT</code>（<code>Voice Chat</code> 情绪共情回复与 <code>Audio Analysis</code> 说话人情绪分析），以及依据偏好打分反馈优化的 <code>DPO</code> 阶段。</em></p>
+</blockquote>
+<figure id="fig-110" class="book-figure"><a class="figure-original" href="../figures/fig110_concept_lalm_caption_aqa.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 22-0：大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈" src="../figures/fig110_concept_lalm_caption_aqa.png" /></a><figcaption>图 22-0：大型音频语言模型执行音频字幕与音频问答的典型架构流与感知瓶颈</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-110">图 22-0</a> 以一条 10 秒录音为例，直观展示音频经统一单塔编码器（<code>50 Hz</code>、500 帧）与保序降采样投影器（压至 <code>12.5 Hz</code>、125 帧）保留精确先后顺序并汇入语言主干执行字幕与音频问答的典型管线。</em></p>
 <figure id="fig-svg_v3_v2_07_qwen_omni_evolution" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_07_qwen_omni_evolution.svg" title="点击查看原尺寸图"><img alt="图 13-1 Qwen-Omni 四代架构演进总图（2.5 至 3.8-Omni-Flash）：从 25 Hz 稠密双脑到 6.25 Hz 空间听觉与混合线性 MoE" src="../figures/svg/svg_v3_v2_07_qwen_omni_evolution.svg" /></a><figcaption>图 13-1 Qwen-Omni 四代架构演进总图（2.5 至 3.8-Omni-Flash）：从 25 Hz 稠密双脑到 6.25 Hz 空间听觉与混合线性 MoE</figcaption></figure>
 <p><em>图 13-1 串联四代核心架构变迁：音频前端由 Whisper 25 Hz 逐步演化为 12.5 Hz AuT、6.25 Hz 16× AuT 及并行 Spatial AuT；主干由 7B 稠密升级为 30B-A3B 稀疏 MoE 与 3:1 Gated DeltaNet 混合稀疏主干；Talker 侧逐步解耦为独立多码本流式声码器并演进至 48 kHz。</em></p>
 <h3 id="sec-22-2-1">22.2.1 首席模型 6 步全展：Qwen3-Omni 及跨代架构差分</h3>
@@ -1068,7 +1074,7 @@ $$</p>
     <nav class="pager" aria-label="章节翻页"><a href="21_multimodal-sft-antiforget-offline-pref.html">← 第 21 章 · 多模态监督微调（SFT）、防语音税隔离与离线偏好优化</a><a href="23_omni-thinker-flagships-vq-patch-dualpath.html">第 23 章 · 全模态 Thinker 旗舰演化链（二）：单流监督 VQ、Patch 折叠与双路融合 →</a></nav>
     <footer class="footer-meta">
       <div>信息更新截止：2026-12-25</div>
-      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>75c1f4537934</code></div>
     </footer>
   </main>
   </div>

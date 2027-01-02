@@ -71,7 +71,7 @@
       ],
       "answer_1line_zh": "语音税指同一多模态底座在口语音频输入下的推理准确率明显低于等价纯文本；根因在于语音序列过长分散注意力、模态对齐损失以及训练中音频挤压文本推理能力。",
       "answer_1line_en": "Voice Tax is the reasoning drop when an omni model hears speech instead of reading identical text, driven by long acoustic sequences, alignment loss, and text-reasoning erosion.",
-      "target_href_zh": "01_problem-definition.html#sec-1-4-4",
+      "target_href_zh": "01_problem-definition.html#sec-1-6-1",
       "target_href_en": "01_problem-definition.html#sec-1-4-4",
       "related_lab": null,
       "related_toy": "sim09"
@@ -311,7 +311,7 @@
       ],
       "answer_1line_zh": "自监督语音编码器呈“底层声学/音色 → 中层音素 → 顶层语义聚类”的层级演化，做说话人识别或韵律任务盲取最顶层会把音色和细节丢光，应按任务加权融合多层。",
       "answer_1line_en": "Speech SSL models progress from acoustic/timbre cues in lower layers to phonetics in middle layers and abstract semantics at the top; taking only the last layer erases speaker and prosody cues.",
-      "target_href_zh": "08_ssl-jepa-sylber-unified-encoders.html#sec-8-5-1",
+      "target_href_zh": "08_ssl-jepa-sylber-unified-encoders.html#sec-8-6-3",
       "target_href_en": "05_self-supervised-speech-audio-ssl.html#sec-5-5-1",
       "related_lab": null,
       "related_toy": "sim01"
