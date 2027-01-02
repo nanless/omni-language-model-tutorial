@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex09_speaker-diarization-tse-avsr.md)
 
-> 本册为 [第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪](../chapters/09_speaker-diarization-tse-avsr.md) 的独立纯题解（《卷七》），收录全部 **12 道零 GPU 习题**（`E09-01`～`E09-12`），全部数值经纯 NumPy 与仓内标本实跑核验。
+> 本册为 [第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪](../chapters/14_speaker-verification-diarization-mtasr.md) 的独立纯题解（《卷七》），收录全部 **12 道零 GPU 习题**（`E09-01`～`E09-12`），全部数值经纯 NumPy 与仓内标本实跑核验。
 
 ## 本章 12 题速查表
 
@@ -25,14 +25,14 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e09-01`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-01) | [`E09-01`](#e09-01) / [`E09-09`](#e09-09) | 同主题不同角度参数（`30° / 75°` 二分类），详见文末点拨 |
-| [`q-e09-02`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-02) | [`E09-09`](#e09-09) | 完全对应 Top-2 `AS-Norm` 手算与离线缓存分析（含文末分步） |
-| [`q-e09-03`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-03) | [`E09-09`](#e09-09) | 完全对应 `EER = 25%` 处 `DCF = 1.25` 与 `minDCF = 0.25` |
-| [`q-e09-04`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-04) | [`E09-10`](#e09-10) | 对应 Powerset 7 类编码，7×3 矩阵与单行解码详见文末点拨 |
-| [`q-e09-05`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-05) | [`E09-03`](#e09-03) / [`E09-04`](#e09-04) / [`E09-10`](#e09-10) | 覆盖 `cpWER / tcpWER / DER`，`DER = 150%` 反例详见文末点拨 |
-| [`q-e09-06`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-06) | [`E09-03`](#e09-03)（关联） | 独立思考题（AOSC 排他纯净分与恒定显存），详见文末点拨 |
-| [`q-e09-07`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-07) | [`E09-11`](#e09-11)（关联） | 独立思考题（恒等 FiLM 与静音感知负损），详见文末点拨 |
-| [`q-e09-08`](../chapters/09_speaker-diarization-tse-avsr.md#q-e09-08) | [`E09-12`](#e09-12) | 覆盖零初始化门控梯度，三线客户选型要点详见文末点拨 |
+| [`q-e09-01`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-01`](#e09-01) / [`E09-09`](#e09-09) | 同主题不同角度参数（`30° / 75°` 二分类），详见文末点拨 |
+| [`q-e09-02`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-09`](#e09-09) | 完全对应 Top-2 `AS-Norm` 手算与离线缓存分析（含文末分步） |
+| [`q-e09-03`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-09`](#e09-09) | 完全对应 `EER = 25%` 处 `DCF = 1.25` 与 `minDCF = 0.25` |
+| [`q-e09-04`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-10`](#e09-10) | 对应 Powerset 7 类编码，7×3 矩阵与单行解码详见文末点拨 |
+| [`q-e09-05`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-03`](#e09-03) / [`E09-04`](#e09-04) / [`E09-10`](#e09-10) | 覆盖 `cpWER / tcpWER / DER`，`DER = 150%` 反例详见文末点拨 |
+| [`q-e09-06`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-03`](#e09-03)（关联） | 独立思考题（AOSC 排他纯净分与恒定显存），详见文末点拨 |
+| [`q-e09-07`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-11`](#e09-11)（关联） | 独立思考题（恒等 FiLM 与静音感知负损），详见文末点拨 |
+| [`q-e09-08`](../chapters/14_speaker-verification-diarization-mtasr.md#sec-14-1) | [`E09-12`](#e09-12) | 覆盖零初始化门控梯度，三线客户选型要点详见文末点拨 |
 
 ---
 

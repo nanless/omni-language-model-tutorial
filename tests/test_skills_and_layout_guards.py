@@ -427,6 +427,28 @@ class TestSkillsAndLayoutGuards(unittest.TestCase):
                 f"Expected missing local PDF error, got {errs_local}",
             )
 
+            # Negative checks: tampered sha256 or missing volume fails strictly even under v4 zh_rewrite,
+            # and bilingual_release rejects a v3-only PDF_MANIFEST.json when v4 is active.
+            tampered = json.loads(json.dumps(pdf_manifest))
+            tampered["volumes"][0]["sha256"] = "not-a-valid-sha"
+            (bundle / "dist" / "PDF_MANIFEST.json").write_text(json.dumps(tampered), encoding="utf-8")
+            errs_sha: list[str] = []
+            stage_pages._validate_staged_pdf_manifest(bundle, errs_sha, book_manifest=synth_manifest)
+            self.assertTrue(
+                any("invalid sha256" in e for e in errs_sha),
+                f"Expected invalid sha256 error, got {errs_sha}",
+            )
+
+            if manifest.get("workflow_stage") == "zh_rewrite" and (manifest.get("v4_architecture") or {}).get("active"):
+                bilingual_manifest = json.loads(json.dumps(manifest))
+                bilingual_manifest["workflow_stage"] = "bilingual_release"
+                errs_bilingual: list[str] = []
+                stage_pages._validate_staged_pdf_manifest(ROOT, errs_bilingual, book_manifest=bilingual_manifest)
+                self.assertTrue(
+                    any("missing expected volume entries" in e for e in errs_bilingual),
+                    f"Expected v4 volume mismatch under bilingual_release, got {errs_bilingual}",
+                )
+
     def test_staged_lint_runs_in_isolation(self) -> None:
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

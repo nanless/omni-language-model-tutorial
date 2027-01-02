@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex38_appendix-advanced-math.md)
 
-> 本册为[附录 C · 关卡 3 进阶数学推导库](../chapters/40_appendix-advanced-math.md#q-e38-01)独立纯题解，完整继承旧附录 C 全部 **6** 题（原 `E23-01` ～ `E23-06`）并衔接新版 `C-N1` ～ `C-N6` 定理（`E38-01` ～ `E38-06`）。
+> 本册为[附录 C · 关卡 3 进阶数学推导库](../chapters/66_appendix-proofs-derivation.md#sec-c-1)独立纯题解，完整继承旧附录 C 全部 **6** 题（原 `E23-01` ～ `E23-06`）并衔接新版 `C-N1` ～ `C-N6` 定理（`E38-01` ～ `E38-06`）。
 >
-> - **返回正文**：[附录 C 正文](../chapters/40_appendix-advanced-math.md) ｜ **CLI 入口**：`python3 scripts/omni_lab.py run <23.1..23.6> --trace`（兼容 `23.1..23.6` / `E23-01..06`，底层直调 `codes/chapters/appendix_c/verify_gate3.py`）
+> - **返回正文**：[附录 C 正文](../chapters/66_appendix-proofs-derivation.md) ｜ **CLI 入口**：`python3 scripts/omni_lab.py run <23.1..23.6> --trace`（兼容 `23.1..23.6` / `E23-01..06`，底层直调 `codes/chapters/appendix_c/verify_gate3.py`）
 
 ## 题号与 CLI 复现索引
 
@@ -27,7 +27,7 @@
 
 ### E38-01 · PPO 不对称截断与三分布异步离策（`C-N3`）
 
-- **题型**：T2 证明核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.1 --trace`（兼容 `E23-01`） ｜ **正文**：[`q-e38-01`](../chapters/40_appendix-advanced-math.md#q-e38-01)
+- **题型**：T2 证明核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.1 --trace`（兼容 `E23-01`） ｜ **正文**：[`q-e38-01`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）$\varepsilon_{\mathrm{clip}}=0.2,\ \hat{A}_t=+1.5,\ \rho_t=0.65$，判梯度是否锁零；（2）$\pi_{\mathrm{beh}}=[0.99,0.01],\ \pi_{\mathrm{old}}=[0.95,0.05],\ \pi_\theta=[0.90,0.10],\ g=[1,1]$，算未截断与 $C_{\mathrm{is}}=2.0$ 截断偏差、方差与 MSE。
 
 $$L_t^{\mathrm{CLIP}} = \min\!\Bigl(\rho_t\hat{A}_t,\; \operatorname{clip}(\rho_t, 1-\varepsilon_{\mathrm{clip}}, 1+\varepsilon_{\mathrm{clip}})\hat{A}_t\Bigr), \qquad \mathrm{MSE}(\hat{g}) = \mathrm{Var}(\hat{g}) + \mathrm{Bias}(\hat{g})^2 \tag{S38-1}$$
@@ -50,7 +50,7 @@ $$L_t^{\mathrm{CLIP}} = \min\!\Bigl(\rho_t\hat{A}_t,\; \operatorname{clip}(\rho_
 
 ### E38-02 · 吸收态 ELBO、VRPO 琴生收敛与双峰 OT-CFM（`C-N4` / `C-N6`）
 
-- **题型**：T3 极限数值 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.2 --trace`（兼容 `E23-02`） ｜ **正文**：[`q-e38-02`](../chapters/40_appendix-advanced-math.md#q-e38-02)
+- **题型**：T3 极限数值 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.2 --trace`（兼容 `E23-02`） ｜ **正文**：[`q-e38-02`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）在线性调度 $\bar{\alpha}_{\tau_{\mathrm{mask}}}=1-\tau_{\mathrm{mask}}$ 下证 $1/\tau_{\mathrm{mask}}$ 不致 ELBO 积分发散；（2）构偶对称函数验 $\rho=+1$ 方差翻倍；（3）对 $\mu=\pm 2, \sigma_0=1, \sigma_1=0$ 算 $(\tau=0.5, x=0.5)$ 边缘速度并证 $x'=2\tau$ 单步 Heun 零误差。
 
 $$\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1-\bar{\alpha}_{\tau_{\mathrm{mask}}}}\,P\bigl(x_{\tau_{\mathrm{mask}},i}=\mathrm{[M]}\bigr) = \frac{1}{\tau_{\mathrm{mask}}}\cdot\tau_{\mathrm{mask}} \equiv 1, \qquad u_\tau(x) = \frac{\mu\tanh\!\bigl(\tau\mu x/(1-\tau)^2\bigr) - x}{1-\tau} \tag{S38-2}$$
@@ -75,7 +75,7 @@ $$\frac{-\bar{\alpha}'_{\tau_{\mathrm{mask}}}}{1-\bar{\alpha}_{\tau_{\mathrm{mas
 
 ### E38-03 · 3D 交错 TMRoPE、DeltaNet 谱界与 SARSteer（`C-N1` / `C-N2` / `C-N5`）
 
-- **题型**：T2 谱界投影 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.3 --trace`（兼容 `E23-03`） ｜ **正文**：[`q-e38-03`](../chapters/40_appendix-advanced-math.md#q-e38-03)
+- **题型**：T2 谱界投影 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.3 --trace`（兼容 `E23-03`） ｜ **正文**：[`q-e38-03`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）在 $\theta_{\mathrm{base}}=10^6, d_k=128$ 下算连续 `[16,24,24]`（`25 Hz`）与交错 `[24,20,20]`（`12.5 Hz`）时长比并解纯音频退化；（2）对 $\|\mathbf{k}_t\|_2=2, \alpha_t=1, \beta_t=1.5$ 判稳定性；（3）对 $\mathbf{Q}_{\mathrm{safe}}=[1,0,0]^\top, \mathbf{v}_{\mathrm{ref}}=[0.8,0.6,0]^\top$ 求最优单位转向与保留比。
 
 $$\frac{\lambda_{\max}^{\mathrm{inter}}}{\lambda_{\max}^{\mathrm{contig}}} = \theta_{\mathrm{base}}^{\frac{2(63-15)}{128}}\frac{\Delta t_{\mathrm{inter}}}{\Delta t_{\mathrm{contig}}}, \qquad \lambda_k = \alpha_t\bigl(1 - \beta_t\|\mathbf{k}_t\|_2^2\bigr), \qquad \mathbf{v}_\perp = \frac{(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}}{\|(\mathbf{I}-\mathbf{Q}_{\mathrm{safe}}\mathbf{Q}_{\mathrm{safe}}^\top)\mathbf{v}_{\mathrm{ref}}\|_2} \tag{S38-3}$$
@@ -98,7 +98,7 @@ $$\frac{\lambda_{\max}^{\mathrm{inter}}}{\lambda_{\max}^{\mathrm{contig}}} = \th
 
 ### E38-04 · InfoNCE 天花板、PSD FAD 与 BT-Elo 去偏
 
-- **题型**：T3 信息评测 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.4 --trace`（兼容 `E23-04`） ｜ **正文**：[`q-e38-04`](../chapters/40_appendix-advanced-math.md#q-e38-04)
+- **题型**：T3 信息评测 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.4 --trace`（兼容 `E23-04`） ｜ **正文**：[`q-e38-04`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）$I(A;T)=5.0\ \mathrm{nats}, K=32$ 求 InfoNCE 天花板与最小 $K_{\min}$；（2）手算同均值 $\boldsymbol{\Sigma}_r=\operatorname{diag}(4,1),\ \boldsymbol{\Sigma}_g=\operatorname{diag}(1,4)$ 的精确 FAD；（3）证对称双序互换消去 $\delta_{\mathrm{pos}}$。
 
 $$\ln K - \mathcal{L}_{\mathrm{InfoNCE}} \le \ln K, \qquad \mathrm{FAD}_{\mathrm{diag}} = \sum_{k=1}^{d}\Bigl(\sqrt{\sigma_{r,k}^2}-\sqrt{\sigma_{g,k}^2}\Bigr)^2, \qquad \frac{\operatorname{logit} p^{\mathrm{fwd}} + \operatorname{logit} p^{\mathrm{rev}}}{2} = \beta_i - \beta_j \tag{S38-4}$$
@@ -120,7 +120,7 @@ $$\ln K - \mathcal{L}_{\mathrm{InfoNCE}} \le \ln K, \qquad \mathrm{FAD}_{\mathrm
 
 ### E38-05 · FOA 非保相镜像反转与 Wigner-D 旋转守恒
 
-- **题型**：T4 空间群论 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.5 --trace`（兼容 `E23-05`） ｜ **正文**：[`q-e38-05`](../chapters/40_appendix-advanced-math.md#q-e38-05)
+- **题型**：T4 空间群论 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.5 --trace`（兼容 `E23-05`） ｜ **正文**：[`q-e38-05`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）$X$ 轴相对 $W_{\mathrm{FOA}}$ 引入 $120^\circ$ 相位滞后，判断正前声源重建方向与幅值衰减；（2）验证绕 $+z$ 轴逆时针转 $90^\circ$ 的一阶 Wigner-D 阵作用于 `[1,0,0,1]` 后的通道结果与能量守恒。
 
 $$\hat{I}_{a,x} = |S|^2\cos(\Delta\phi_x), \qquad \mathbf{D}^{(1)}\!\bigl(\mathbf{R}_z(90^\circ)\bigr) = \mathbf{P}_{\mathrm{ACN}}\mathbf{R}_z(90^\circ)\mathbf{P}_{\mathrm{ACN}}^\top = \begin{bmatrix}0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0\end{bmatrix} \tag{S38-5}$$
@@ -142,7 +142,7 @@ $$\hat{I}_{a,x} = |S|^2\cos(\Delta\phi_x), \qquad \mathbf{D}^{(1)}\!\bigl(\mathb
 
 ### E38-06 · Kingman 排队定长减半与海森 KKT / SmoothQuant
 
-- **题型**：T4 排队优化 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.6 --trace`（兼容 `E23-06`） ｜ **正文**：[`q-e38-06`](../chapters/40_appendix-advanced-math.md#q-e38-06)
+- **题型**：T4 排队优化 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run 23.6 --trace`（兼容 `E23-06`） ｜ **正文**：[`q-e38-06`](../chapters/66_appendix-proofs-derivation.md#sec-c-1)
 - **题干**：（1）$\mathbb{E}[S]=20\ \mathrm{ms}, c_a^2=1, \rho_{\mathrm{util}}=0.75$，$c_s^2$ 由 `1` 压至 `0`，算平均排队等待 $W_q$ 降幅；（2）编码器单位海森灵敏度高 `256×`，算应多拨比特；（3）$M_X=64, M_W=1$，求 SmoothQuant 最优 $s_j^*$ 与均衡峰值。
 
 $$W_q = \frac{\rho_{\mathrm{util}}}{1-\rho_{\mathrm{util}}}\cdot\frac{c_a^2+c_s^2}{2}\,\mathbb{E}[S], \qquad \Delta B^* = \frac{1}{2}\log_2\!\left(\frac{\rho_a}{\rho_b}\right), \qquad s_j^* = \sqrt{\frac{M_X}{M_W}} \tag{S38-6}$$

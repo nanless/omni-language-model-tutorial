@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex14_omni-thinker-architectures-part2.md)
 
-> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进](../chapters/14_omni-thinker-architectures-part2.md)，收录全部 **11** 道零 GPU 习题（`E14-01`～`E14-11`），公式统一使用 `S14-k` 独立编号并经端侧标本与 `omni_lab.py` 实测核验。
+> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进](../chapters/25_omni-thinker-flagships-edge-selection.md)，收录全部 **11** 道零 GPU 习题（`E14-01`～`E14-11`），公式统一使用 `S14-k` 独立编号并经端侧标本与 `omni_lab.py` 实测核验。
 
 | 题号 | 核心考点 | 难度 | CLI 路由 | 正文节 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -22,12 +22,12 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e14-01`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-01) | [`E14-06`](#e14-06) | 延伸 `MiniCPM-o 4.5` TDM 单秒总 token、`9.23 min` 与前瞻核查，见文末点拨 |
-| [`q-e14-02`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-02) | [`E14-07`](#e14-07) / [`E14-10`](#e14-10) | 对应 `Phi-4` $\alpha/r = 2.0$ vs `AF3` $0.25$ 与两阶段隔离解冻，见文末点拨 |
-| [`q-e14-03`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-03) | [`E14-08`](#e14-08) | 延伸 `Voxtral` 离线 `40 min`、实时 `750 / 8192` 滑窗与 `832 MiB` 上界，见文末点拨 |
-| [`q-e14-04`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-04) | [`E14-10`](#e14-10) | 独立防语音税三条路线四维权衡题，详见文末点拨 |
-| [`q-e14-05`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-05) | [`E14-09`](#e14-09)（关联） | 独立手机端侧 `3 GiB NPU + 12 GiB RAM` 架构拆账题，详见文末点拨 |
-| [`q-e14-06`](../chapters/14_omni-thinker-architectures-part2.md#q-e14-06) | [`E14-05`](#e14-05) | 对应十五强综合选型，三类项目首选方案与许可核查见文末点拨 |
+| [`q-e14-01`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-06`](#e14-06) | 延伸 `MiniCPM-o 4.5` TDM 单秒总 token、`9.23 min` 与前瞻核查，见文末点拨 |
+| [`q-e14-02`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-07`](#e14-07) / [`E14-10`](#e14-10) | 对应 `Phi-4` $\alpha/r = 2.0$ vs `AF3` $0.25$ 与两阶段隔离解冻，见文末点拨 |
+| [`q-e14-03`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-08`](#e14-08) | 延伸 `Voxtral` 离线 `40 min`、实时 `750 / 8192` 滑窗与 `832 MiB` 上界，见文末点拨 |
+| [`q-e14-04`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-10`](#e14-10) | 独立防语音税三条路线四维权衡题，详见文末点拨 |
+| [`q-e14-05`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-09`](#e14-09)（关联） | 独立手机端侧 `3 GiB NPU + 12 GiB RAM` 架构拆账题，详见文末点拨 |
+| [`q-e14-06`](../chapters/25_omni-thinker-flagships-edge-selection.md#sec-25-1) | [`E14-05`](#e14-05) | 对应十五强综合选型，三类项目首选方案与许可核查见文末点拨 |
 
 ---
 

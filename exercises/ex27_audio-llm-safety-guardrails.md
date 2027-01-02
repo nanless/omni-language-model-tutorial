@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex27_audio-llm-safety-guardrails.md)
 
-> [第 27 章](../chapters/27_audio-llm-safety-guardrails.md)独立纯题解（《卷七》），收录全部 **11** 题（`E27-01` ～ `E27-11`），同步覆盖正文章尾 `q-e27-01` ～ `q-e27-08` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
+> [第 27 章](../chapters/32_audio-llm-safety-attacks-guardrails.md)独立纯题解（《卷七》），收录全部 **11** 题（`E27-01` ～ `E27-11`），同步覆盖正文章尾 `q-e27-01` ～ `q-e27-08` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
 
 | 题号 | CLI 规格 | 题型与难度 | 核心主题与正文对照 |
 |---|---|---|---|
-| [E27-01](#e27-01) | `E16-01` | `[T1]` | VoiceJailbreak 与 CADV（[`q-e27-01`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-01) / [`q-e27-04`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-04)） |
-| [E27-02](#e27-02) | `E16-02` | `[T3]` | 心理声学掩蔽 PGD 与 EoT（[`q-e27-02`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-02)） |
-| [E27-03](#e27-03) | `E16-03` | `[T2]` | AudioGuard 或门与快慢路由（[`q-e27-05`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-05)） |
+| [E27-01](#e27-01) | `E16-01` | `[T1]` | VoiceJailbreak 与 CADV（[`q-e27-01`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1) / [`q-e27-04`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
+| [E27-02](#e27-02) | `E16-02` | `[T3]` | 心理声学掩蔽 PGD 与 EoT（[`q-e27-02`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
+| [E27-03](#e27-03) | `E16-03` | `[T2]` | AudioGuard 或门与快慢路由（[`q-e27-05`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
 | [E27-04](#e27-04) | `E16-04` | `[T2]` | 深度伪造 EER 与 ASVspoof `min-tDCF` |
 | [E27-05](#e27-05) | `E16-05` | `[T1]` | PartialSpoof 50 帧局部伪造手算 |
-| [E27-06](#e27-06) | `E16-06` | `[T3]` | 跨域滞回 FSM 与 L4 熔断（[`q-e27-07`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-07)） |
+| [E27-06](#e27-06) | `E16-06` | `[T3]` | 跨域滞回 FSM 与 L4 熔断（[`q-e27-07`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
 | [E27-07](#e27-07) | `E16-13` | `[T3]` | McAdams 极点弯曲匿名化权衡 |
-| [E27-08](#e27-08) | `V3-E27-08` | `[T3]` | 波形梯度穿透 STFT 与 Cloak（[`q-e27-03`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-03)） |
-| [E27-09](#e27-09) | `V3-E27-09` | `[T3]` | SARSteer 正交转向零漂移（[`q-e27-06`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-06)） |
-| [E27-10](#e27-10) | `V3-E27-10` | `[T2]` | 良性误拒率与帕累托评分（[`q-e27-08`](../chapters/27_audio-llm-safety-guardrails.md#q-e27-08)） |
+| [E27-08](#e27-08) | `V3-E27-08` | `[T3]` | 波形梯度穿透 STFT 与 Cloak（[`q-e27-03`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
+| [E27-09](#e27-09) | `V3-E27-09` | `[T3]` | SARSteer 正交转向零漂移（[`q-e27-06`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
+| [E27-10](#e27-10) | `V3-E27-10` | `[T2]` | 良性误拒率与帕累托评分（[`q-e27-08`](../chapters/32_audio-llm-safety-attacks-guardrails.md#sec-32-1)） |
 | [E27-11](#e27-11) | `V3-E27-11` | `[T2]` | SACRED-Bench `-22 dB` 隐藏注入门控 |
 
 <a id="e27-01"></a>

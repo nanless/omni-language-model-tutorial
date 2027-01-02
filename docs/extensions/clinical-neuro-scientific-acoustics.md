@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](clinical-neuro-scientific-acoustics_EN.md)
 
-> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 GitHub Releases 发布的九卷正式 PDF（清单见 `dist/PDF_MANIFEST.json`），浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)。零 GPU 核与 10 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`〔兼容题号〕）。
+> **出版定位声明（不入纸 PDF）**：本页为课程站**独立线上延伸专题**，不编入 GitHub Releases 发布的九卷正式 PDF（清单见 `dist/PDF_MANIFEST.json`），浓缩承接跨学科选修精华与 5 幅实证插图及 3 幅解剖机理矢量图。两项通用机制已归口正文——**口吃静默阻塞自适应挂起**见[第 35 章 §35.4.3](../../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-4-3)，**Coppock 等（2024）临床设备混杂类内正交去偏审计**见[第 49 章 §49.4.1](../../chapters/49_eval-first-principles-metrics-derivations.md#sec-49-4-1)。零 GPU 核与 10 段 WAV 保存在 [`codes/chapters/ch19/`](../../codes/chapters/ch19/chapter19_experiments.py)（运行 `.venv/bin/python scripts/omni_lab.py run E20-01` ～ `E20-11`〔兼容题号〕）。
 
 ![图 EXT-1（原图 138）：打破洁净成人语音 Tokenizer 归纳偏置的四条正交域偏移轴全景](../../figures/fig138_concept_four_domain_shift_axes.png)
 
@@ -23,7 +23,7 @@ $$\mathrm{VSA} = \frac{1}{2}\Big|F_{1i}(F_{2a}-F_{2u}) + F_{1a}(F_{2u}-F_{2i}) +
 
 *图 EXT-1b 解析声门声源与口腔/咽腔滤波器如何共同决定第一、第二共振峰 $(F_1, F_2)$，并对比健康成人与中重度构音障碍 `/i, a, u/` 元音三角形面积塌缩 `85.0%` 的几何机理。*
 
-面对口吃句中 `1.0～2.0 s` 喉部静默阻塞，固定 `600 ms` VAD 误截率高达 `75.0%`，须按[第 18 章 §18.4.3](../../chapters/18_full-duplex-16step-webrtc-svad.md#sec-18-4-3)联动句法未完结与不流利事件检测（`SEP-28k`，`arXiv:2102.12394`）动态放宽至 `2,000 ms`（误截压至 `4.5%`）。临床呼吸与咳嗽筛查（Google HeAR `arXiv:2403.02522`、OPERA `arXiv:2406.16148`、UIUC SAP `arXiv:2507.22047`）严守非诊断合规红线，并强制落实[第 31 章 §31.4.1](../../chapters/31_eval-principles-anti-shortcuts.md#sec-31-4-1)的说话人/设备/医院三隔离与类内正交去混杂，防止设备捷径制造 `0.865 → 0.107` 跨院崩塌。
+面对口吃句中 `1.0～2.0 s` 喉部静默阻塞，固定 `600 ms` VAD 误截率高达 `75.0%`，须按[第 35 章 §35.4.3](../../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-4-3)联动句法未完结与不流利事件检测（`SEP-28k`，`arXiv:2102.12394`）动态放宽至 `2,000 ms`（误截压至 `4.5%`）。临床呼吸与咳嗽筛查（Google HeAR `arXiv:2403.02522`、OPERA `arXiv:2406.16148`、UIUC SAP `arXiv:2507.22047`）严守非诊断合规红线，并强制落实[第 49 章 §49.4.1](../../chapters/49_eval-first-principles-metrics-derivations.md#sec-49-4-1)的说话人/设备/医院三隔离与类内正交去混杂，防止设备捷径制造 `0.865 → 0.107` 跨院崩塌。
 
 ![图 EXT-2（原图 81）：口吃静默阻塞触发默认 VAD 提前打断与自适应救援曲线及临床声学混杂因素导致的虚高 AUC 对比](../../figures/fig81_ch18_stutter_vad_and_clinical_confound.png)
 

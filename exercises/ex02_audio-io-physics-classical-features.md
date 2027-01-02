@@ -38,12 +38,12 @@ $$
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e02-01`](../chapters/02_audio-io-physics-classical-features.md#q-e02-01) | PCM 非对称除数、补码回绕与 WAV 块解析 | [`E02-07`](#e02-07) | 见文末补充点拨（补全 `-32768/32767` 与补码回绕） |
-| [`q-e02-02`](../chapters/02_audio-io-physics-classical-features.md#q-e02-02) | 4 抽头 RIR 卷积与去直流高通 | 见文末补充点拨 | 独立于 CLI 题，文末给出逐拍手算与截止频率 |
-| [`q-e02-03`](../chapters/02_audio-io-physics-classical-features.md#q-e02-03) | `G03` 双晶振时钟漂移与 ASRC 补偿 | [`E02-09`](#e02-09) | 参数完全一致（`62.5 ppm / 540 点 / +62.47 dB`） |
-| [`q-e02-04`](../chapters/02_audio-io-physics-classical-features.md#q-e02-04) | `G01` 平方 COLA 推导与对称窗反例 | [`E02-10`](#e02-10) | 参数完全一致（`N=4` 与 `N=16, H=4`） |
-| [`q-e02-05`](../chapters/02_audio-io-physics-classical-features.md#q-e02-05) | `G02` `128-Mel` 死带与 `G.711` 通道黑洞 | [`E02-05`](#e02-05)、[`E02-11`](#e02-11) | 文末补充 `300～3,400 Hz` 双端截断口径差异 |
-| [`q-e02-06`](../chapters/02_audio-io-physics-classical-features.md#q-e02-06) | `G04/G05` 综合与 `wav2vec 2.0` 感受野 | [`E02-12`](#e02-12) | 文末补充 `13×40` DCT-II $\alpha_c$ 与 `wav2vec 2.0` 视野 |
+| [`q-e02-01`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | PCM 非对称除数、补码回绕与 WAV 块解析 | [`E02-07`](#e02-07) | 见文末补充点拨（补全 `-32768/32767` 与补码回绕） |
+| [`q-e02-02`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | 4 抽头 RIR 卷积与去直流高通 | 见文末补充点拨 | 独立于 CLI 题，文末给出逐拍手算与截止频率 |
+| [`q-e02-03`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | `G03` 双晶振时钟漂移与 ASRC 补偿 | [`E02-09`](#e02-09) | 参数完全一致（`62.5 ppm / 540 点 / +62.47 dB`） |
+| [`q-e02-04`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | `G01` 平方 COLA 推导与对称窗反例 | [`E02-10`](#e02-10) | 参数完全一致（`N=4` 与 `N=16, H=4`） |
+| [`q-e02-05`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | `G02` `128-Mel` 死带与 `G.711` 通道黑洞 | [`E02-05`](#e02-05)、[`E02-11`](#e02-11) | 文末补充 `300～3,400 Hz` 双端截断口径差异 |
+| [`q-e02-06`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1) | `G04/G05` 综合与 `wav2vec 2.0` 感受野 | [`E02-12`](#e02-12) | 文末补充 `13×40` DCT-II $\alpha_c$ 与 `wav2vec 2.0` 视野 |
 
 ---
 
@@ -371,7 +371,7 @@ $$
 
 本节面向 [第 2 章 §2.7.2](../chapters/02_audio-io-physics-classical-features.md#sec-2-7-2) 中独立于 CLI 题或存在参数口径差异的思考题，补齐纸笔验算与工程要点。
 
-- **[`q-e02-01`](../chapters/02_audio-io-physics-classical-features.md#q-e02-01)（PCM 非对称除数、补码回绕与 WAV 块解析）**：
+- **[`q-e02-01`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1)（PCM 非对称除数、补码回绕与 WAV 块解析）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **非对称除数越界**：`int16` 取值范围为 `[-32768, +32767]`。若误用 `32767.0` 归一化，负满幅 `-32768 / 32767.0 = -1.00003052`，严格越出 `[-1.0, 1.0]`，会触发下游编码器或音频接口断言异常；规范除数必须统一取 `32768.0`。
@@ -380,7 +380,7 @@ $$
 
   </details>
 
-- **[`q-e02-02`](../chapters/02_audio-io-physics-classical-features.md#q-e02-02)（4 抽头 RIR 卷积与去直流高通）**：
+- **[`q-e02-02`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1)（4 抽头 RIR 卷积与去直流高通）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **线性卷积逐拍手算**：干声 $x = [4, 1, 0, 0]$ 与 $h = [1, 0.5, 0.25]$ 按 $y[n] = \sum_{m=0}^{2} h[m]x[n-m]$ 展开：`y[0] = 4`，`y[1] = 1 + 0.5×4 = 3.0`，`y[2] = 0 + 0.5×1 + 0.25×4 = 1.5`，`y[3] = 0.25×1 = 0.25`，其余为 `0`，输出序列为 `[4.0, 3.0, 1.5, 0.25, 0.0, 0.0]`。
@@ -388,14 +388,14 @@ $$
 
   </details>
 
-- **[`q-e02-05`](../chapters/02_audio-io-physics-classical-features.md#q-e02-05)（`G.711` `300～3,400 Hz` 双端通道黑洞补充口径）**：
+- **[`q-e02-05`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1)（`G.711` `300～3,400 Hz` 双端通道黑洞补充口径）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   `E02-11` 仅核算 `> 3,400 Hz` 高频单端失能（Slaney `22/80 = 27.5%`，HTK `24/80 = 30.0%`）。若按正文 `300～3,400 Hz` 双端电话通带统计，在 `0～8 kHz` 范围内中心频点落出通带的通道为：Slaney 共 `30/80 = 37.5%`（`8` 个低于 `300 Hz` + `22` 个高于 `3,400 Hz`；在 `f_min = 50～80 Hz` 常见配置下无重叠失能 `26/80 = 32.5%`），HTK 共 `35/80 = 43.75%`（`11` 个低于 `300 Hz` + `24` 个高于 `3,400 Hz`）。
 
   </details>
 
-- **[`q-e02-06`](../chapters/02_audio-io-physics-classical-features.md#q-e02-06)（`13×40` DCT-II $\alpha_c$ 与 `wav2vec 2.0` 七层前端感受野补充）**：
+- **[`q-e02-06`](../chapters/02_audio-io-physics-classical-features.md#sec-2-1)（`13×40` DCT-II $\alpha_c$ 与 `wav2vec 2.0` 七层前端感受野补充）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **正交 DCT-II 归一化因子**：第 0 行直流分量取 $\alpha_0 = \sqrt{1/N}$，第 $c \ge 1$ 行取 $\alpha_c = \sqrt{2/N}$（其中 $N = 40$），保证截断矩阵 $\mathbf{D}_{13 \times 40}$ 满足 $\mathbf{D}\mathbf{D}^\top = \mathbf{I}_{13}$。

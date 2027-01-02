@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex05_self-supervised-speech-audio-ssl.md)
 
-> 本分册为 [第 5 章 · 八类自监督语音与通用音频表征学习](../chapters/05_self-supervised-speech-audio-ssl.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **11** 道零 GPU 练习（`E05-01`～`E05-11`），覆盖 `k-means++` 离线聚类、wav2vec 2.0 对比与多样性惩罚、HuBERT 层级表征纯度、CIF 守恒与适配器总账、高温蒸馏 Softmax 与 KL 不对称性、BEST-RQ 单位球几何，以及 Dasheng MAE 与 EAT 多视角克隆蒸馏算力账。全部编号公式均使用独立题解命名空间 `S5-k`。
+> 本分册为 [第 5 章 · 八类自监督语音与通用音频表征学习](../chapters/08_ssl-jepa-sylber-unified-encoders.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **11** 道零 GPU 练习（`E05-01`～`E05-11`），覆盖 `k-means++` 离线聚类、wav2vec 2.0 对比与多样性惩罚、HuBERT 层级表征纯度、CIF 守恒与适配器总账、高温蒸馏 Softmax 与 KL 不对称性、BEST-RQ 单位球几何，以及 Dasheng MAE 与 EAT 多视角克隆蒸馏算力账。全部编号公式均使用独立题解命名空间 `S5-k`。
 >
-> - **返回主干正文**：[第 5 章 · 八类自监督语音与通用音频表征学习](../chapters/05_self-supervised-speech-audio-ssl.md)
+> - **返回主干正文**：[第 5 章 · 八类自监督语音与通用音频表征学习](../chapters/08_ssl-jepa-sylber-unified-encoders.md)
 > - **批量复现命令**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
 
 ## 本章题解核心关系与速查表
@@ -37,12 +37,12 @@ $$
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e05-01`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-01) | Gumbel-Softmax 多样性损失（$V=8$）与死码梯度 | [`E05-08`](#e05-08) | CLI 用 $V=4$；文末按 $V=8$ 补算并推导梯度 |
-| [`q-e05-02`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-02) | HuBERT 低温余弦头（$K=500$）与 $\alpha=1$ | 见文末补充点拨 | 独立于 CLI 题（可参 [`E05-03`](#e05-03)），文末精确算术 |
-| [`q-e05-03`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-03) | WavLM 混叠信噪比缩放与 GRPB 门控边界 | 见文末补充点拨 | 独立于 CLI 题，文末给出时长上限、$\gamma_{\mathrm{mix}}$ 与门控值 |
-| [`q-e05-04`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-04) | BEST-RQ 单位球几何与未归一化均值偏斜反例 | [`E05-09`](#e05-09) | 文末补充 `+5.0` 偏移反例脚本要点与偏斜诊断 |
-| [`q-e05-05`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-05) | `30 s` Dasheng 1D 块 vs BEATs 与 EAT $M \in \{1,4,16\}$ | [`E05-10`](#e05-10)、[`E05-11`](#e05-11) | CLI 用 `10 s`；文末按 `30 s` 与三档 $M$ 补全算账 |
-| [`q-e05-06`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-06) | 边缘终端双路冻结编码器选型与层级融合方案 | 见文末补充点拨 | 独立于 CLI 题，文末给出双路组合与验收判据 |
+| [`q-e05-01`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | Gumbel-Softmax 多样性损失（$V=8$）与死码梯度 | [`E05-08`](#e05-08) | CLI 用 $V=4$；文末按 $V=8$ 补算并推导梯度 |
+| [`q-e05-02`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | HuBERT 低温余弦头（$K=500$）与 $\alpha=1$ | 见文末补充点拨 | 独立于 CLI 题（可参 [`E05-03`](#e05-03)），文末精确算术 |
+| [`q-e05-03`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | WavLM 混叠信噪比缩放与 GRPB 门控边界 | 见文末补充点拨 | 独立于 CLI 题，文末给出时长上限、$\gamma_{\mathrm{mix}}$ 与门控值 |
+| [`q-e05-04`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | BEST-RQ 单位球几何与未归一化均值偏斜反例 | [`E05-09`](#e05-09) | 文末补充 `+5.0` 偏移反例脚本要点与偏斜诊断 |
+| [`q-e05-05`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | `30 s` Dasheng 1D 块 vs BEATs 与 EAT $M \in \{1,4,16\}$ | [`E05-10`](#e05-10)、[`E05-11`](#e05-11) | CLI 用 `10 s`；文末按 `30 s` 与三档 $M$ 补全算账 |
+| [`q-e05-06`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1) | 边缘终端双路冻结编码器选型与层级融合方案 | 见文末补充点拨 | 独立于 CLI 题，文末给出双路组合与验收判据 |
 
 ---
 
@@ -353,9 +353,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 5 章 §5.6.2](../chapters/05_self-supervised-speech-audio-ssl.md#sec-5-6-2) 中与 CLI 参数不同或独立设立的 6 道思考题，补充精确手算与系统设计要点。
+本节面向 [第 5 章 §5.6.2](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-6-2) 中与 CLI 参数不同或独立设立的 6 道思考题，补充精确手算与系统设计要点。
 
-- **[`q-e05-01`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-01)（$G=1, V=8$ 多样性损失与死码恢复梯度）**：
+- **[`q-e05-01`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（$G=1, V=8$ 多样性损失与死码恢复梯度）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **三种分布的熵与损失值**（同时对照正文式 `5-1` 负熵形式 $\mathcal{L}_d = \frac{1}{V}\sum_v \bar{p}_v\ln\bar{p}_v = -H/V$ 与本册式 `S5-1` 困惑度形式 $1 - e^H/V$）：
@@ -366,7 +366,7 @@ $$
 
   </details>
 
-- **[`q-e05-02`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-02)（HuBERT $K=500$ 低温余弦分类头与 $\alpha = 1$ 机理）**：
+- **[`q-e05-02`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（HuBERT $K=500$ 低温余弦分类头与 $\alpha = 1$ 机理）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **两档温度精确算术**：真类余弦 `+0.8`，其余 `499` 类为 `0.0`。
@@ -377,7 +377,7 @@ $$
 
   </details>
 
-- **[`q-e05-03`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-03)（WavLM 混叠缩放与 GRPB 门控边界）**：
+- **[`q-e05-03`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（WavLM 混叠缩放与 GRPB 门控边界）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **混叠约束与振幅缩放**：`8 s` 主语音须满足干扰占比 $\rho_{\mathrm{ovl}} < 0.5$，故合法干扰时长上限严格 **`< 4.0 s`**；目标信噪比 `3 dB` 下振幅比满足 $20\log_{10}(\mathrm{RMS}_{\mathrm{main}} / (\gamma_{\mathrm{mix}}\mathrm{RMS}_{\mathrm{int}})) = 3$，解得 $\gamma_{\mathrm{mix}} = (0.20 / 0.10)\times 10^{-3/20} \approx \mathbf{1.4159}$。
@@ -388,14 +388,14 @@ $$
 
   </details>
 
-- **[`q-e05-04`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-04)（BEST-RQ 未归一化 `+5.0` 偏移反例诊断）**：
+- **[`q-e05-04`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（BEST-RQ 未归一化 `+5.0` 偏移反例诊断）**：
   <details><summary>展开补充点拨</summary>
 
   虽然式 `(S5-6)` 保证正标量缩放不变，但对常量均值偏移 $\mathbf{x} + 5\mathbf{1}$ 并不免疫：均值 `+5.0`、标准差 `0.2` 的全部 `10,000` 帧经随机矩阵投影并 $L_2$ 归一后，会以极窄张角高度坍缩在 $\mathbf{A}\mathbf{1} / \|\mathbf{A}\mathbf{1}\|_2$ 附近，活跃码字覆盖率从近 `100%` 骤跌至极少数热点码字，分布熵急剧下挫；因此 BEST-RQ 入口必须执行逐维零均值单位方差归一化。
 
   </details>
 
-- **[`q-e05-05`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-05)（`30 s` 音频 Dasheng vs BEATs 与 EAT 三档克隆算账）**：
+- **[`q-e05-05`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（`30 s` 音频 Dasheng vs BEATs 与 EAT 三档克隆算账）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **总块数对比（`30 s = 3,000` 帧 @ `100 Hz`）**：BEATs 对 `128 × 3,000` 梅尔谱按 `16 × 16` 2D 切块，频率轴 `8` 块 × 时间轴 `187` 块 = **`1,496` 块**（若时间轴补零至 `3,008` 帧则为 `188 × 8 = 1,504` 块）；Dasheng 按 `64 × 4` 全频 1D 切块仅得 $3{,}000 / 4 = \mathbf{750}$ 块（约减半）。
@@ -403,7 +403,7 @@ $$
 
   </details>
 
-- **[`q-e05-06`](../chapters/05_self-supervised-speech-audio-ssl.md#q-e05-06)（边缘终端双路冻结编码器选型与验收判据）**：
+- **[`q-e05-06`](../chapters/08_ssl-jepa-sylber-unified-encoders.md#sec-8-1)（边缘终端双路冻结编码器选型与验收判据）**：
   <details><summary>展开补充点拨</summary>
 
   推荐组合为 **路 1：`WavLM`**（原生混叠去噪预训练，覆盖远场多人会议转写与声纹验证）+ **路 2：`Dasheng`（或 `EAT` / `OpenBEATs`）**（通用全频声景预训练，覆盖火警铃与玻璃碎裂警报）。层级配置遵循 §5.5.1 与式 `(5-9)`：三任务均接带 `LayerNorm` 的可学习层融合权重，预期收敛后声纹验证权重集中于 `WavLM` 浅层（第 1～4 层）、会议 ASR 集中于 `WavLM` 中高层（第 7～10 层）、异常声警报依托 `Dasheng` 全频表征。可证伪验收判据：在同硬件固定参数量下，将层融合替换为仅抽最顶层，若说话人验证 EER 恶化超过 `1.0` 个百分点且异常声召回率下降，即证伪“单取最顶层足够”的假设。

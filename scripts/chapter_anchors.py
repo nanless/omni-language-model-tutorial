@@ -9,10 +9,10 @@ import re
 
 if __package__:
     from .build_markdown_helpers import code_block_ranges, without_chapter_anchors
-    from .manifest_utils import is_v3_active, load_manifest, v3_architecture, workflow_stage
+    from .manifest_utils import active_architecture, is_v3_or_v4_active, load_manifest, workflow_stage
 else:
     from build_markdown_helpers import code_block_ranges, without_chapter_anchors
-    from manifest_utils import is_v3_active, load_manifest, v3_architecture, workflow_stage
+    from manifest_utils import active_architecture, is_v3_or_v4_active, load_manifest, workflow_stage
 
 ROOT = Path(__file__).resolve().parents[1]
 # Only these exact reserved forms are managed; exercise and custom anchors survive.
@@ -89,13 +89,13 @@ def _paired_en_path(zh_path: Path) -> Path:
 
 
 def _v3_extra_pages(root: Path, manifest: dict) -> list[Path]:
-    if not is_v3_active(manifest):
+    if not is_v3_or_v4_active(manifest):
         return []
-    v3 = v3_architecture(manifest)
+    arch = active_architecture(manifest)
     pages: list[Path] = []
     seen: set[Path] = set()
     for key in ("extension_pages", "ecosystem_pages"):
-        raw = v3.get(key)
+        raw = arch.get(key)
         if not isinstance(raw, list):
             continue
         for rel in raw:

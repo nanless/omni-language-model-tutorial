@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Manifest-driven English A4 tagged PDF hardcover builder (3-volume, 9-volume v3, and legacy).
+"""Manifest-driven English A4 tagged PDF hardcover builder (3-volume, 9-volume v3, 12-volume v4, and legacy).
 
 Uses offline MathJax 3.2.2 SVG + SRE 4.0.6 MathSpeak + Chrome --export-tagged-pdf
 + PDF/UA accessibility post-processing (/Formula, /ActualText, /LBody, /RoleMap, XMP)
@@ -96,15 +96,18 @@ def build_combined_html_en(
 
 
 def main(argv: list[str] | None = None) -> int:
+    manifest = load_manifest()
+    active_keys = active_or_default_volume_keys(manifest)
+    dynamic_choices = tuple(dict.fromkeys([*VOLUME_CHOICES, *active_keys]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
     parser.add_argument(
         "--volume",
-        choices=VOLUME_CHOICES,
+        choices=dynamic_choices,
         default=None,
-        help="Target hardcover volume (all|vol0..vol8|v3 9-volume keys|legacy v2 keys|legacy)",
+        help="Target hardcover volume (all|vol0..vol11|v3 9-vol or v4 12-vol keys|legacy v2 keys|legacy)",
     )
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-en.pdf")
@@ -114,11 +117,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
-    manifest = load_manifest()
     build_date = _resolve_build_date(args)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    active_keys = active_volume_keys(manifest) or active_or_default_volume_keys(manifest)
     raw_vol = args.volume if args.volume is not None else active_keys[0]
     volumes = list(active_keys) if raw_vol == "all" else [normalize_pdf_volume(raw_vol, manifest)]
     for vol in volumes:

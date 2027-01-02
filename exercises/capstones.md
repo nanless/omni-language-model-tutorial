@@ -33,7 +33,7 @@
 
 ## CAP-01：多硬件采集、`62.5 ppm` 时钟漂移与 AEC 双路分叉低延迟网关架构
 
-> **关联章节**：[第 2 章](../chapters/02_audio-io-physics-classical-features.md)、[第 3 章](../chapters/03_front-end-enhancement-aec-kws-vad.md)。
+> **关联章节**：[第 2 章](../chapters/02_audio-io-physics-classical-features.md)、[第 3 章](../chapters/03_front-end-enhancement-aec.md)。
 
 #### 1. 场景与硬约束
 
@@ -86,7 +86,7 @@ $$
 
 ## CAP-02：千小时多方言/码切流式 ASR（FastConformer / TDT / LLM-ASR）与热词偏置架构
 
-> **关联章节**：[第 4 章](../chapters/04_continuous-audio-encoders-alignment.md)、[第 5 章](../chapters/05_self-supervised-speech-audio-ssl.md)、[第 6 章](../chapters/06_streaming-asr-core-algorithms.md)、[第 7 章](../chapters/07_flagship-asr-architectures.md)。
+> **关联章节**：[第 4 章](../chapters/05_neural-bridge-continuous-encoders.md)、[第 5 章](../chapters/08_ssl-jepa-sylber-unified-encoders.md)、[第 6 章](../chapters/10_streaming-asr-core-algorithms.md)、[第 7 章](../chapters/11_flagship-asr-architectures.md)。
 
 #### 1. 场景与硬约束
 
@@ -138,7 +138,7 @@ $$
 
 ## CAP-03：多语会议实时 ASR、热词对齐、同声传译与说话人日志/AVSR 架构
 
-> **关联章节**：[第 8 章](../chapters/08_asr-engineering-alignment-and-st.md)、[第 9 章](../chapters/09_speaker-diarization-tse-avsr.md)（继承升级旧 `CAP-04`）。
+> **关联章节**：[第 8 章](../chapters/12_forced-alignment-hotwords-post-asr.md)、[第 9 章](../chapters/14_speaker-verification-diarization-mtasr.md)（继承升级旧 `CAP-04`）。
 
 #### 1. 场景与硬约束
 
@@ -191,7 +191,7 @@ $$
 
 ## CAP-04：多流主干交错与 Thinker–Talker（TMRoPE / DeltaNet / MoE）显存选型架构
 
-> **关联章节**：[第 12 章](../chapters/12_omni-backbone-tmrope-deltanet.md)、[第 13 章](../chapters/13_omni-thinker-architectures-part1.md)、[第 14 章](../chapters/14_omni-thinker-architectures-part2.md)（继承升级旧 `CAP-06`）。
+> **关联章节**：[第 12 章](../chapters/18_omni-backbone-multicodebook-tmrope.md)、[第 13 章](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md)、[第 14 章](../chapters/25_omni-thinker-flagships-edge-selection.md)（继承升级旧 `CAP-06`）。
 
 #### 1. 场景与硬约束
 
@@ -243,7 +243,7 @@ $$
 
 ## CAP-05：反讽客服质检防 Audio-Blind 声学推理与 AudioSAE/SARSteer 干预架构
 
-> **关联章节**：[第 10 章](../chapters/10_general-audio-sed-music-lalm.md)、[第 11 章](../chapters/11_paralinguistics-emotion-asa.md)、[第 15 章](../chapters/15_acoustic-reasoning-long-memory.md)、[第 16 章](../chapters/16_mechanistic-interp-audiosae-steer.md)（继承升级旧 `CAP-07`）。
+> **关联章节**：[第 10 章](../chapters/09_general-audio-sed-clap.md)、[第 11 章](../chapters/17_paralinguistics-emotion-sarcasm-asg.md)、[第 15 章](../chapters/26_acoustic-reasoning-tools-long-memory.md)、[第 16 章](../chapters/31_mechanistic-interp-audiosae-sarsteer.md)（继承升级旧 `CAP-07`）。
 
 #### 1. 场景与硬约束
 
@@ -296,7 +296,7 @@ $$
 
 ## CAP-06：低码率可插拔神经 Codec、Split-RVQ 四声保真与 Thinker→Talker 接口架构
 
-> **关联章节**：[第 17 章](../chapters/17_pluggable-speech-output-codecs.md)（继承升级旧 `CAP-03`）。
+> **关联章节**：[第 17 章](../chapters/06_discrete-quantization-neural-codecs-part1.md)（继承升级旧 `CAP-03`）。
 
 #### 1. 场景与硬约束
 
@@ -348,7 +348,7 @@ $$
 
 ## CAP-07：WebRTC/NetEQ + PBFDAF AEC3 + 语义 sVAD 外放抗自打断 16 步通话网关架构
 
-> **关联章节**：[第 18 章](../chapters/18_full-duplex-16step-webrtc-svad.md)。
+> **关联章节**：[第 18 章](../chapters/35_full-duplex-16step-asrc-aec3.md)。
 
 #### 1. 场景与硬约束
 
@@ -400,7 +400,7 @@ $$
 
 ## CAP-08：`200 ms` 级全双工外放通话架构选型与四层许可红绿灯
 
-> **关联章节**：[第 19 章](../chapters/19_full-duplex-parallel-tdm-continuous.md)、[第 20 章](../chapters/20_full-duplex-bypass-ssm-frontiers.md)（继承升级旧 `CAP-09`）。
+> **关联章节**：[第 19 章](../chapters/37_full-duplex-parallel-dualstream-moshi.md)、[第 20 章](../chapters/39_full-duplex-bypass-dualres-ssm.md)（继承升级旧 `CAP-09`）。
 
 #### 1. 场景与硬约束
 
@@ -455,7 +455,7 @@ $$
 
 ## CAP-09：咖啡馆全双工、`played_ms` 实播回滚与幂等 MCP/SAGA Voice Agent 架构
 
-> **关联章节**：[第 21 章](../chapters/21_voice-agents-frameworks-edge-cases.md)（继承升级旧 `CAP-10`）。
+> **关联章节**：[第 21 章](../chapters/43_voice-agents-pda-speechrag-tco.md)（继承升级旧 `CAP-10`）。
 
 #### 1. 场景与硬约束
 
@@ -508,7 +508,7 @@ $$
 
 ## CAP-10：A800/H100 与端侧 `200 ms` 三池 Serving、异构量化与 5 步回滚架构
 
-> **关联章节**：[第 22 章](../chapters/22_streaming-serving-quant-rollback.md)（继承升级旧 `CAP-14`）。
+> **关联章节**：[第 22 章](../chapters/41_streaming-serving-epd-cache-specdecode.md)（继承升级旧 `CAP-14`）。
 
 #### 1. 场景与硬约束
 
@@ -561,7 +561,7 @@ $$
 
 ## CAP-11：100 万小时双轨清洗防污染、`varlen` 打包与 500 条小样本防遗忘 SFT 架构
 
-> **关联章节**：[第 23 章](../chapters/23_data-pipelines-omni-pretraining.md)、[第 24 章](../chapters/24_multimodal-sft-offline-preference.md)（继承升级旧 `CAP-11`）。
+> **关联章节**：[第 23 章](../chapters/20_data-pipelines-scaling-omni-pretraining.md)、[第 24 章](../chapters/21_multimodal-sft-antiforget-offline-pref.md)（继承升级旧 `CAP-11`）。
 
 #### 1. 场景与硬约束
 
@@ -615,7 +615,7 @@ $$
 
 ## CAP-12：异步 Rollout、六大优化器与抗 Audio-Blind MGRD/AudioRubrics 后训练闭环架构
 
-> **关联章节**：[第 25 章](../chapters/25_audio-online-rl-optimizers.md)、[第 26 章](../chapters/26_audio-online-rl-domains.md)（继承升级旧 `CAP-13`）。
+> **关联章节**：[第 25 章](../chapters/27_audio-online-rl-optimizers-engines.md)、[第 26 章](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md)（继承升级旧 `CAP-13`）。
 
 #### 1. 场景与硬约束
 
@@ -667,7 +667,7 @@ $$
 
 ## CAP-13：Thinker 纵深安全护栏（CADV / AudioGuard / SARSteer）、抗重压水印与 7 法规合规审计架构
 
-> **关联章节**：[第 27 章](../chapters/27_audio-llm-safety-guardrails.md)、[第 28 章](../chapters/28_forgery-localization-watermarks.md)。
+> **关联章节**：[第 27 章](../chapters/32_audio-llm-safety-attacks-guardrails.md)、[第 28 章](../chapters/33_deepfake-tfl-anonymization-watermarks.md)。
 
 #### 1. 场景与硬约束
 
@@ -726,7 +726,7 @@ $$
 
 ## CAP-14：防污染、抗共偏、2 天私有评测 MVP 与四层许可合规的全栈选型平台架构
 
-> **关联章节**：[第 29 章](../chapters/29_corpora-asr-dialects-speaker.md)、[第 31 章](../chapters/31_eval-principles-anti-shortcuts.md)、[第 32 章](../chapters/32_benchmarks-tracks-1-2-cases.md)、[第 33 章](../chapters/33_benchmarks-tracks-3-5-cases.md)、[第 34 章](../chapters/34_benchmarks-tracks-6-7-hardcases.md)（继承升级旧 `CAP-15`）。
+> **关联章节**：[第 29 章](../chapters/44_corpora-multilingual-asr-translation.md)、[第 31 章](../chapters/49_eval-first-principles-metrics-derivations.md)、[第 32 章](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md)、[第 33 章](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md)、[第 34 章](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md)（继承升级旧 `CAP-15`）。
 
 #### 1. 场景与硬约束
 
@@ -780,7 +780,7 @@ $$
 
 ## CAP-15：高并发低 TTFA 零样本流式声学生成（OT-CFM / MaskGCT）与指令音频分离架构
 
-> **关联章节**：[第 35 章](../chapters/35_elective-modern-acoustic-generation.md)、[第 36 章](../chapters/36_elective-music-sfx-av-separation.md)（继承升级旧 `CAP-05`）。
+> **关联章节**：[第 35 章](../chapters/56_elective-ar-hybrid-codec-tts.md)、[第 36 章](../chapters/59_elective-broadband-sfx-longform-music.md)（继承升级旧 `CAP-05`）。
 
 #### 1. 场景与硬约束
 
@@ -832,7 +832,7 @@ $$
 
 ## CAP-16：远场麦克风阵列桥接、正向声驱唇数字人与具身 Audio-VLA 安全急停系统架构
 
-> **关联章节**：[第 37 章](../chapters/37_elective-spatial-arrays-avatars-embodied.md)（继承升级旧 `CAP-19`）。
+> **关联章节**：[第 37 章](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md)（继承升级旧 `CAP-19`）。
 
 #### 1. 场景与硬约束
 

@@ -38,7 +38,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts import build_pdf, build_site, portable_figure_report_checks
+from scripts import build_pdf, build_site, manifest_utils as _manifest_utils, portable_figure_report_checks
 from scripts.build_markdown_helpers import (
     _inside_sorted_ranges,
     _math_ranges,
@@ -80,8 +80,63 @@ SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+_V4_EQ_PREFIX_PAT_FALLBACK = (
+    r"(?:0[a-c]?|[1-9]|[1-5]\d|6[0-3]|[ABC]|CAP|S(?:0|[1-9]|[1-5]\d|6[0-3])|H[0-7])"
+)
+_V3_EQ_PREFIX_PAT_FALLBACK = (
+    r"(?:0[a-c]?|[1-9]|[12]\d|3[0-7]|[ABC]|S(?:[1-9]|[12]\d|3[0-8])|H[0-7])"
+)
+
+
+def _v4_architecture(manifest: dict | None = None) -> dict:
+    fn = getattr(_manifest_utils, "v4_architecture", None)
+    if callable(fn):
+        arch = fn(manifest)
+        return arch if isinstance(arch, dict) else {}
+    data = load_manifest() if manifest is None else manifest
+    arch = data.get("v4_architecture")
+    return arch if isinstance(arch, dict) else {}
+
+
+def _is_v4_active(manifest: dict | None = None) -> bool:
+    fn = getattr(_manifest_utils, "is_v4_active", None)
+    if callable(fn):
+        return bool(fn(manifest))
+    return _v4_architecture(manifest).get("active") is True
+
+
+def _is_v3_or_v4_active(manifest: dict | None = None) -> bool:
+    return _is_v4_active(manifest) or is_v3_active(manifest)
+
+
+def _active_eq_prefix_pat(manifest: dict | None = None) -> str:
+    attr = getattr(_manifest_utils, "active_eq_prefix_pat", None)
+    if callable(attr):
+        raw = attr(manifest)
+        pat = raw.pattern if isinstance(raw, re.Pattern) else str(raw)
+    elif isinstance(attr, re.Pattern):
+        pat = attr.pattern
+    elif isinstance(attr, str) and attr:
+        pat = attr
+    elif _is_v4_active(manifest):
+        pat = _V4_EQ_PREFIX_PAT_FALLBACK
+    else:
+        pat = getattr(_manifest_utils, "V3_EQ_PREFIX_PAT", _V3_EQ_PREFIX_PAT_FALLBACK)
+    if pat.startswith("^"):
+        pat = pat[1:]
+    if pat.endswith("$"):
+        pat = pat[:-1]
+    return pat
+
+
+def equation_tag_regex(manifest: dict | None = None) -> re.Pattern[str]:
+    """Return compiled \\tag{<prefix>-<num>[sub]} regex derived from active_eq_prefix_pat."""
+    pat = _active_eq_prefix_pat(manifest)
+    return re.compile(rf"\\tag\{{({pat})-(\d+)([a-z]?)\}}")
+
+
 def effective_quality_floors(manifest: dict | None = None) -> dict[str, int]:
-    """Return active quality floors (merging v3_architecture.quality_floors_v3 when v3 is active)."""
+    """Return active quality floors (merging v3/v4 architecture floors when active)."""
     data = load_manifest() if manifest is None else manifest
     merged = dict(quality_floors(data))
     if is_v3_active(data):
@@ -90,6 +145,14 @@ def effective_quality_floors(manifest: dict | None = None) -> dict[str, int]:
             for k, v in v3_floors.items():
                 if isinstance(v, int) and not isinstance(v, bool):
                     merged[k] = v
+    if _is_v4_active(data):
+        v4_arch = _v4_architecture(data)
+        for floor_key in ("quality_floors_v4", "quality_floors"):
+            v4_floors = v4_arch.get(floor_key)
+            if isinstance(v4_floors, dict):
+                for k, v in v4_floors.items():
+                    if isinstance(v, int) and not isinstance(v, bool):
+                        merged[k] = v
     return merged
 
 
@@ -105,21 +168,45 @@ def resolve_pdf_mode(manifest: dict, pdf_mode: str = "auto") -> str:
     return mode
 
 
+def _extract_arch_volumes_map(arch: dict | None) -> dict[str, dict]:
+    if not isinstance(arch, dict):
+        return {}
+    raw_pdf = arch.get("pdf_volumes")
+    if isinstance(raw_pdf, dict) and raw_pdf:
+        return raw_pdf
+    raw_vols = arch.get("volumes")
+    if isinstance(raw_vols, list) and raw_vols:
+        out: dict[str, dict] = {}
+        for idx, item in enumerate(raw_vols):
+            if isinstance(item, dict):
+                key = str(item.get("key") or f"vol{idx:02d}")
+                out[key] = item
+        return out
+    if isinstance(raw_vols, dict) and raw_vols:
+        return raw_vols
+    return {}
+
+
 def active_pdf_volume_keys(manifest: dict) -> list[str]:
-    """Return active PDF volume keys from manifest (9-volume v3.0 or legacy fallback)."""
+    """Return active PDF volume keys from manifest (12-vol v4.0, 9-vol v3.0, or legacy fallback)."""
+    if _is_v4_active(manifest):
+        v4_vols = _extract_arch_volumes_map(_v4_architecture(manifest))
+        if v4_vols:
+            return list(v4_vols.keys())
     keys = active_volume_keys(manifest)
     return keys if keys else list(build_pdf.THREE_VOLUME_KEYS)
 
 
 def _manifest_volume_spec(manifest: dict, volume: str) -> dict | None:
-    for arch_key in (
-        ("v3_architecture", "v2_architecture")
-        if is_v3_active(manifest)
-        else ("v2_architecture", "v3_architecture")
-    ):
-        arch = manifest.get(arch_key)
-        vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
-        if isinstance(vols, dict) and volume in vols and isinstance(vols[volume], dict):
+    if _is_v4_active(manifest):
+        arch_order = ("v4_architecture", "v3_architecture", "v2_architecture")
+    elif is_v3_active(manifest):
+        arch_order = ("v3_architecture", "v4_architecture", "v2_architecture")
+    else:
+        arch_order = ("v2_architecture", "v3_architecture", "v4_architecture")
+    for arch_key in arch_order:
+        vols = _extract_arch_volumes_map(manifest.get(arch_key))
+        if volume in vols and isinstance(vols[volume], dict):
             return vols[volume]
     return None
 
@@ -127,27 +214,33 @@ def _manifest_volume_spec(manifest: dict, volume: str) -> dict | None:
 def pdf_volume_gates(manifest: dict, volume: str) -> dict[str, int | float]:
     """Return effective per-volume PDF quality gates via ``manifest_utils.volume_pdf_gates``.
 
-    Uses explicit ``pdf_gates`` declared in ``book_manifest.json`` (e.g. all v3 volumes)
-    when present; for legacy v2 volumes without an explicit ``pdf_gates`` block, preserves
-    legacy per-volume page/formula/LBody floors while inheriting ``max_bytes`` and
-    ``min_ctm`` from ``manifest_utils.volume_pdf_gates``.
+    Uses explicit ``pdf_gates`` or ``quality_floors`` declared in ``book_manifest.json``
+    (e.g. all v3/v4 volumes) when present; for legacy v2 volumes without an explicit
+    ``pdf_gates`` block, preserves legacy per-volume page/formula/LBody floors while
+    inheriting ``max_bytes`` and ``min_ctm`` from ``manifest_utils.volume_pdf_gates``.
     """
     vol_spec = _manifest_volume_spec(manifest, volume)
-    has_explicit_gates = bool(
-        isinstance(vol_spec, dict)
-        and isinstance(vol_spec.get("pdf_gates"), dict)
-        and vol_spec.get("pdf_gates")
-    )
-    try:
-        gates = dict(volume_pdf_gates(manifest, volume))
-    except KeyError:
-        floors = quality_floors(manifest)
-        gates = {
-            "min_pages": int(floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES),
-            "min_formulas": int(floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS),
-            "max_bytes": int(manifest.get("pdf_max_bytes") or 52428800),
-            "min_ctm": 0.74,
-        }
+    explicit_gates = None
+    if isinstance(vol_spec, dict):
+        for gkey in ("pdf_gates", "quality_floors"):
+            cand = vol_spec.get(gkey)
+            if isinstance(cand, dict) and cand:
+                explicit_gates = cand
+                break
+    has_explicit_gates = explicit_gates is not None
+    if has_explicit_gates and explicit_gates is not None:
+        gates: dict[str, int | float] = dict(explicit_gates)
+    else:
+        try:
+            gates = dict(volume_pdf_gates(manifest, volume))
+        except KeyError:
+            floors = effective_quality_floors(manifest)
+            gates = {
+                "min_pages": int(floors.get("pdf_min_pages") or EXPECTED_PDF_MIN_PAGES),
+                "min_formulas": int(floors.get("pdf_min_formulas") or EXPECTED_PDF_MIN_FORMULAS),
+                "max_bytes": int(manifest.get("pdf_max_bytes") or 52428800),
+                "min_ctm": 0.74,
+            }
     if not has_explicit_gates and volume in PDF_VOLUME_EXTRA_FLOORS:
         cfg = PDF_VOLUME_EXTRA_FLOORS[volume]
         gates["min_pages"] = cfg["min_pages"]
@@ -483,7 +576,7 @@ def validate_monotonic_equation_tags(
             prev_k, prev_sub = k, sub
 
 
-_SINGLE_TAG_ITEM_RE = re.compile(r"^((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+)([a-z]?)$")
+_SINGLE_TAG_ITEM_RE = re.compile(r"^((?:\d+[a-z]?|[ABC]|CAP|S\d+|H\d+))-(\d+)([a-z]?)$")
 
 
 def validate_chapter_equation_tags(
@@ -491,11 +584,14 @@ def validate_chapter_equation_tags(
     numeric_tags: list[tuple[str, int, str]],
     display: str,
     errors: list[str],
+    *,
+    manifest: dict | None = None,
 ) -> None:
     """Validate chapter equation tags, supporting 2-tier main + <details> folded derivations for any chapter.
 
     Always enforces:
     - uniform chapter prefix across all numeric tags in the file,
+    - active mutually exclusive equation namespace (v3 90-group or v4 143-group via ``active_eq_prefix_pat``) when ``manifest`` is provided,
     - zero duplicate equation tags,
     - positive base numbers and zero orphan sub-tags (`c-ka` without base `c-k`).
     """
@@ -515,6 +611,14 @@ def validate_chapter_equation_tags(
     if len(prefixes) > 1:
         errors.append(f"Mixed chapter prefixes in \\tag of {display}: {sorted(prefixes)}")
         return
+    if manifest is not None and _is_v3_or_v4_active(manifest):
+        active_prefix_re = re.compile(rf"^(?:{_active_eq_prefix_pat(manifest)})$")
+        for pref in sorted(prefixes):
+            if not active_prefix_re.fullmatch(pref):
+                errors.append(
+                    f"Equation \\tag prefix {pref!r} outside active equation namespace in {display}"
+                )
+                return
     if len(expanded) != len(set(expanded)):
         errors.append(f"Duplicate equation \\tag in {display}")
         return
@@ -579,7 +683,7 @@ LOCKFILE_REQUIRED_TEXT_FIELDS: tuple[str, ...] = (
     "commit_verified_date",
 )
 
-TAG_RE = re.compile(r"\\tag\{((?:\d+[a-z]?|[ABC]|S\d+|H\d+))-(\d+)([a-z]?)\}")
+TAG_RE = re.compile(r"\\tag\{((?:\d+[a-z]?|[ABC]|CAP|S\d+|H\d+))-(\d+)([a-z]?)\}")
 ALL_TAG_RE = re.compile(r"\\tag\{([^}]+)\}")
 EXERCISE_ANCHOR_RE = re.compile(r'<a\s+id="(e\d{2}[a-z]?-\d{2})"[^>]*></a>')
 CAPSTONE_ANCHOR_RE = re.compile(r'<a\s+id="(cap-\d{2}[a-z]?)"[^>]*></a>')
@@ -973,7 +1077,7 @@ class SiteDomInspector(HTMLParser):
             self.figure_ids.add(elem_id)
         if t == "figure" and re.fullmatch(r"fig-pf-[A-Za-z0-9_-]+", elem_id, re.I):
             self.paper_figure_ids.add(elem_id)
-        if re.fullmatch(r"eq-(?:\d+[a-z]?|[abc]|s\d+|h\d+)-\d+[a-z]?", elem_id, re.I):
+        if re.fullmatch(r"eq-(?:\d+[a-z]?|[abc]|cap|s\d+|h\d+)-\d+[a-z]?", elem_id, re.I):
             self.equation_ids.add(elem_id)
 
         if "data-ssot-count" in attr_map and (attr_map.get("data-ssot-count") or "").strip():
@@ -1229,7 +1333,7 @@ def verify_site_contract(
             hb_hits = extract_markdown_wav_links(hb_path, hb_path.read_text(encoding="utf-8"), root=root)
             expected_md_wav_refs += len(hb_hits)
             referenced_wav_rels.update(hb_hits)
-    if is_v3_active(manifest):
+    if _is_v3_or_v4_active(manifest):
         ex_doc_files = {exercise_doc_path(d, english=is_en_site, root=root).resolve() for d in exercise_docs}
         cap_md = (root / ("exercises_en" if is_en_site else "exercises") / "capstones.md")
         if cap_md.is_file() and cap_md.resolve() not in ex_doc_files:
@@ -1458,7 +1562,7 @@ def verify_site_contract(
         if (site_dir / "architectures.html").is_file():
             standalone_pages.add("architectures.html")
         cap_src_exists = (root / ("exercises_en" if is_en_site else "exercises") / "capstones.md").is_file()
-        if (site_dir / "capstones.html").is_file() or (is_v3_active(manifest) and cap_src_exists):
+        if (site_dir / "capstones.html").is_file() or (_is_v3_or_v4_active(manifest) and cap_src_exists):
             standalone_pages.add("capstones.html")
         arch_cfg = active_architecture(manifest)
         for key in ("extension_pages", "ecosystem_pages"):
@@ -1879,7 +1983,7 @@ def verify_pdf_release_manifest(
         errors.append(
             f"{disp}: missing active {target_lang.upper()} volume entries: {missing_vols}"
         )
-    if is_v3_active(manifest):
+    if _is_v3_or_v4_active(manifest):
         min_pdf_vols = int(effective_quality_floors(manifest).get("min_pdf_volumes", len(active_vols)))
         if len(covered_target_vols) < min_pdf_vols:
             errors.append(
@@ -2128,7 +2232,7 @@ def check_chapters(
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
-    v3_active = is_v3_active(manifest)
+    v3_active = _is_v3_or_v4_active(manifest)
     capstones_zh_path = root / "exercises" / "capstones.md"
     if exercise_docs:
         exercises_dir = root / "exercises"
@@ -2175,7 +2279,8 @@ def check_chapters(
     ex_anchors = collect_exercise_anchors(manifest, english=False, root=root)
     eco_tabs = valid_ecosystem_tabs(manifest)
     paper_registry = load_paper_figures_registry(root=root)
-    v3_active = is_v3_active(manifest)
+    v3_active = _is_v3_or_v4_active(manifest)
+    active_tag_re = equation_tag_regex(manifest) if v3_active else TAG_RE
     dl_errors: list[str] = []
     dl_totals = {
         "hb_bare": 0,
@@ -2231,8 +2336,8 @@ def check_chapters(
             continue
         text = path.read_text(encoding="utf-8")
 
-        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_chapter_equation_tags(text, numeric_tags, display, errors)
+        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(text)]
+        validate_chapter_equation_tags(text, numeric_tags, display, errors, manifest=manifest)
         total_tags += len(numeric_tags)
 
         # Unique & monotonic <a id="eXX-YY"></a> exercise anchors (jointly across chapters/ + exercises/)
@@ -2280,8 +2385,8 @@ def check_chapters(
             errors.append(f"Missing authored exercise book: {display}")
             continue
         text = path.read_text(encoding="utf-8")
-        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_chapter_equation_tags(text, numeric_tags, display, errors)
+        numeric_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(text)]
+        validate_chapter_equation_tags(text, numeric_tags, display, errors, manifest=manifest)
         total_tags += len(numeric_tags)
         _record_exercise_anchors(EXERCISE_ANCHOR_RE.findall(text), display)
         referenced_fig_names.update(MD_ZH_FIG_RE.findall(text))
@@ -2328,6 +2433,9 @@ def check_chapters(
             )
         if capstones_zh_path.resolve() not in ex_doc_paths:
             cap_display = "exercises/capstones.md"
+            cap_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(cap_text)]
+            validate_chapter_equation_tags(cap_text, cap_tags, cap_display, errors, manifest=manifest)
+            total_tags += len(cap_tags)
             referenced_fig_names.update(MD_ZH_FIG_RE.findall(cap_text))
             validate_paper_figure_refs(
                 mask_fenced_code(cap_text), cap_display, paper_registry, errors, root=root

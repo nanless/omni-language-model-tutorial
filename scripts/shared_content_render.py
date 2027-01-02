@@ -838,10 +838,12 @@ def resolve_chapter_slice_map(
             if "_" in stem:
                 resolved_map.setdefault(stem.split("_", 1)[1], inferred)
 
-    # Also honor optional explicit ecosystem_slice entries in v3_architecture.ecosystem_pages
-    v3_arch = manifest.get("v3_architecture")
-    if isinstance(v3_arch, dict):
-        for page in v3_arch.get("ecosystem_pages") or []:
+    # Also honor optional explicit ecosystem_slice entries in active architecture's ecosystem_pages
+    from scripts.manifest_utils import active_architecture
+
+    active_arch = active_architecture(manifest)
+    if isinstance(active_arch, dict):
+        for page in active_arch.get("ecosystem_pages") or []:
             if isinstance(page, dict):
                 spec = _parse_manifest_slice_spec(page.get("ecosystem_slice"))
                 if spec is None:

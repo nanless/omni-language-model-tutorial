@@ -13,6 +13,7 @@ from codes.chapters.ch03 import chapter03_experiments as codec
 from scripts.check_exercise_catalog import suites
 from scripts.manifest_utils import (
     is_v3_active,
+    is_v4_active,
     load_manifest,
     quality_floors,
     v3_architecture,
@@ -87,15 +88,16 @@ class IndependentCases(TestCase):
             else:
                 self.assertIsNone(card["primary_command"])
                 self.assertIn(card["cli"], card["extension_command"])
+        v3_reg_active = is_v3_active(manifest) or is_v4_active(manifest)
         shared_specs = [
             spec
-            for _, cli in suites()
+            for _, cli in suites(include_v3=v3_reg_active)
             for spec in cli.specs
             if len(spec.textbook_ids) > 1
         ]
         expected_shared = sum(len(spec.textbook_ids) for spec in shared_specs)
         shared_cards = [c for c in cards if c["shared_cli"]]
-        if is_v3_active(manifest):
+        if v3_reg_active:
             self.assertEqual(len(shared_cards), len(shared_specs))
             self.assertEqual({c["cli"] for c in shared_cards}, {spec.id for spec in shared_specs})
             self.assertEqual(sum(len(c["legacy_case_keys"]) for c in shared_cards), expected_shared)

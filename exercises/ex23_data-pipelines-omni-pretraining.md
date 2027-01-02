@@ -2,21 +2,21 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex23_data-pipelines-omni-pretraining.md)
 
-> 本分册归属《卷七》，为 [第 23 章](../chapters/23_data-pipelines-omni-pretraining.md) 的配套纯题解，收录全部 **11** 道零 GPU 练习（`E23-01`～`E23-11`），与章尾 [`q-e23-01`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-01)～[`q-e23-08`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-08) 逐项对应（独立分布式思考题详答见文末补充点拨）。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
+> 本分册归属《卷七》，为 [第 23 章](../chapters/20_data-pipelines-scaling-omni-pretraining.md) 的配套纯题解，收录全部 **11** 道零 GPU 练习（`E23-01`～`E23-11`），与章尾 [`q-e23-01`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)～[`q-e23-08`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) 逐项对应（独立分布式思考题详答见文末补充点拨）。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
 
 | 题号 | 难度与题型 | CLI ID | 正文思考题 | 核心能力 |
 |---|---|---|---|---|
-| [`E23-01`](#e23-01) | T1 · 手算+复核 | `E11-01` | [`q-e23-01`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-01) | 信息密度、缩放律与 SALAD 前向 KL |
-| [`E23-02`](#e23-02) | T2 · 手算+填空 | `E11-02` | [`q-e23-02`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-02) | Emilia `S1–S6` 清洗漏斗与 DNSMOS 误删 |
-| [`E23-03`](#e23-03) | T2 · 手算+填空 | `E11-03` | [`q-e23-03`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-03) | 4-Gram Jaccard 与 MinHash LSH 碰撞 |
-| [`E23-04`](#e23-04) | T2 · 手算+复核 | `E11-04` | [`q-e23-03`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-03) | 六源四层许可与声纹防污染审计 |
+| [`E23-01`](#e23-01) | T1 · 手算+复核 | `E11-01` | [`q-e23-01`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 信息密度、缩放律与 SALAD 前向 KL |
+| [`E23-02`](#e23-02) | T2 · 手算+填空 | `E11-02` | [`q-e23-02`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | Emilia `S1–S6` 清洗漏斗与 DNSMOS 误删 |
+| [`E23-03`](#e23-03) | T2 · 手算+填空 | `E11-03` | [`q-e23-03`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 4-Gram Jaccard 与 MinHash LSH 碰撞 |
+| [`E23-04`](#e23-04) | T2 · 手算+复核 | `E11-04` | [`q-e23-03`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 六源四层许可与声纹防污染审计 |
 | [`E23-05`](#e23-05) | T3 · 零 GPU 仿真 | `E11-05` | — | Synchformer 五时延音画对齐与 ITU 窗 |
-| [`E23-06`](#e23-06) | T3 · 手算+填空 | `E11-06` | [`q-e23-04`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-04) | 递归合成数据模型塌缩十代演化 |
-| [`E23-07`](#e23-07) | T3 · 手算+复核 | `E11-07` | [`q-e23-01`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-01)、[`q-e23-05`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-05) | 四模态损失重加权、温度混合与回放膝点 |
-| [`E23-08`](#e23-08) | T4 · 手算+复核 | `E11-08` | [`q-e23-06`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-06) | ARIA 自适应交错与 WebDataset 吞吐 |
-| [`E23-09`](#e23-09) | T3 · V3 内核 | `V3-E23-09` | [`q-e23-06`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-06) | `G33` `cu_seqlens` 块对角掩码与零泄漏 |
-| [`E23-10`](#e23-10) | T3 · V3 内核 | `V3-E23-10` | [`q-e23-05`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-05)、[`q-e23-06`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-06) | 3D TMRoPE 边界归零、回放稳态与可分性 |
-| [`E23-11`](#e23-11) | T2 · V3 样本审计 | `V3-E23-11` | [`q-e23-02`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-02)、[`q-e23-06`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-06) | 双轨清洗阈值与 `SPEC-10` 打包校验 |
+| [`E23-06`](#e23-06) | T3 · 手算+填空 | `E11-06` | [`q-e23-04`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 递归合成数据模型塌缩十代演化 |
+| [`E23-07`](#e23-07) | T3 · 手算+复核 | `E11-07` | [`q-e23-01`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)、[`q-e23-05`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 四模态损失重加权、温度混合与回放膝点 |
+| [`E23-08`](#e23-08) | T4 · 手算+复核 | `E11-08` | [`q-e23-06`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | ARIA 自适应交错与 WebDataset 吞吐 |
+| [`E23-09`](#e23-09) | T3 · V3 内核 | `V3-E23-09` | [`q-e23-06`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | `G33` `cu_seqlens` 块对角掩码与零泄漏 |
+| [`E23-10`](#e23-10) | T3 · V3 内核 | `V3-E23-10` | [`q-e23-05`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)、[`q-e23-06`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 3D TMRoPE 边界归零、回放稳态与可分性 |
+| [`E23-11`](#e23-11) | T2 · V3 样本审计 | `V3-E23-11` | [`q-e23-02`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)、[`q-e23-06`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) | 双轨清洗阈值与 `SPEC-10` 打包校验 |
 
 <a id="e23-01"></a>
 
@@ -24,7 +24,7 @@
 
 `[T1 热身 · 手算与复核]` ｜ `python3 scripts/omni_lab.py run E11-01 --trace`
 
-**题干**：以 1,000 小时口语（文本 `3.5 tok/s`、$H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$）为基准，按 [§23.1](../chapters/23_data-pipelines-omni-pretraining.md#sec-23-1) 式 `(23-1)` 对比 `12.5 Hz` 单码本（$V = 2048$）、`12.5 Hz` 8 码本 Mimi 与 `50 Hz` 8 码本 RVQ（$V = 1024$）的算力倍率；再在 $C = 10^{21}\ \mathrm{FLOPs}$ 下比较纯文本与纯语音最优损失，并核验 SALAD 批次梯度。
+**题干**：以 1,000 小时口语（文本 `3.5 tok/s`、$H_{\mathrm{text}} = 30.0\ \mathrm{bit/s}$）为基准，按 [§23.1](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1) 式 `(23-1)` 对比 `12.5 Hz` 单码本（$V = 2048$）、`12.5 Hz` 8 码本 Mimi 与 `50 Hz` 8 码本 RVQ（$V = 1024$）的算力倍率；再在 $C = 10^{21}\ \mathrm{FLOPs}$ 下比较纯文本与纯语音最优损失，并核验 SALAD 批次梯度。
 
 $$
 R_{\mathrm{aud}} = Q_{\mathrm{eff}}\, f_r \log_2 V, \qquad \eta_{\mathrm{sem}} = \frac{H_{\mathrm{text}}}{R_{\mathrm{aud}}} \tag{S23-1}
@@ -149,7 +149,7 @@ $$
 
 `[T3 实验 · 手算与复核]` ｜ `python3 scripts/omni_lab.py run E11-07 --trace`
 
-**题干**：按 [§23.2](../chapters/23_data-pipelines-omni-pretraining.md#sec-23-2) 式 `(23-6)`、`(23-8)`～`(23-10)` 核算：① `35/0/125/5120` 与 `40/125/2560` 批在 $\gamma = 0, 0.5, 1.0$ 下的文音话语权；② 文本回放 $\rho_{\mathrm{txt}}$ 最优膝点；③ 五域 `[50%, 25%, 15%, 8%, 2%]` 在 $T_{\mathrm{mix}} = 2, 3$ 下稀缺方言倍率。
+**题干**：按 [§23.2](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-2) 式 `(23-6)`、`(23-8)`～`(23-10)` 核算：① `35/0/125/5120` 与 `40/125/2560` 批在 $\gamma = 0, 0.5, 1.0$ 下的文音话语权；② 文本回放 $\rho_{\mathrm{txt}}$ 最优膝点；③ 五域 `[50%, 25%, 15%, 8%, 2%]` 在 $T_{\mathrm{mix}} = 2, 3$ 下稀缺方言倍率。
 
 <details><summary>展开详解与数值验算</summary>
 
@@ -183,7 +183,7 @@ $$
 
 `[T3 实验 · V3 内核实跑]` ｜ `python3 scripts/omni_lab.py run V3-E23-09 --trace`
 
-**题干**：运行 [`g33_varlen_packing_tmrope_reset.py`](../codes/kernels/g33_varlen_packing_tmrope_reset.py) 验证 `cu_seqlens = [0, 4, 10]`（[§23.3](../chapters/23_data-pipelines-omni-pretraining.md#sec-23-3) 式 `23-12`）的合法因果对数、拦截泄漏对数、打包与逐样本最大误差、漏设掩码污染漂移，以及 `[0, 3, 5, 9]` 合法对数。
+**题干**：运行 [`g33_varlen_packing_tmrope_reset.py`](../codes/kernels/g33_varlen_packing_tmrope_reset.py) 验证 `cu_seqlens = [0, 4, 10]`（[§23.3](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-3) 式 `23-12`）的合法因果对数、拦截泄漏对数、打包与逐样本最大误差、漏设掩码污染漂移，以及 `[0, 3, 5, 9]` 合法对数。
 
 $$
 N_{\mathrm{valid}} = \sum_{s=0}^{B-1} \frac{L_s(L_s + 1)}{2}, \qquad N_{\mathrm{leak}} = \frac{L_{\mathrm{tot}}(L_{\mathrm{tot}} + 1)}{2} - N_{\mathrm{valid}} \tag{S23-5}
@@ -250,7 +250,7 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-- **[`q-e23-05`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-05)（多语温度混合与回放 ODE）**：4 语种 `[10000, 625, 16, 1]` 代入式 `(23-8)` 在 $T_{\mathrm{mix}} = 1 / 2 / 4$ 下占比依次为 `[93.967%, 5.873%, 0.150%, 0.009%]`、`[76.923%, 19.231%, 3.077%, 0.769%]` 与 `[55.556%, 27.778%, 11.111%, 5.556%]`（精确比 `10:5:2:1`）。在 $\eta_{\mathrm{aud}} = 1.2, \eta_{\mathrm{txt}} = 1.0$ 下，令 $\Delta_\infty = 1.2(1 - \rho_{\mathrm{txt}})/\rho_{\mathrm{txt}} \le 1.5$ 解得最小纯文本回放占比 $\rho_{\mathrm{txt}} \ge \mathbf{44.44\%}$（`4/9`）。
-- **[`q-e23-06`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-06)（`G33` `[3, 5, 4]` 打包核算与 `2×2` 视频复位坐标）**：矩形补零总格 `15`，有效 `12`，浪费率 **`20.0%`**；块对角合法因果对数 $6 + 15 + 10 = \mathbf{31}$，全局因果对数 `78`，漏传 `cu_seqlens` 将泄露 **`47`** 对跨样本注意力。参照 [`g33_varlen_packing_tmrope_reset.py`](../codes/kernels/g33_varlen_packing_tmrope_reset.py)（`grid_hw = (2, 2)`），第 3 条样本复位 $t_{\mathrm{cur}} = 0$ 后的精确 3D 坐标序列为 **`[(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1)]`**。
-- **[`q-e23-07`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-07)（`FSDP2` 显存账与 `USP` 长音频切分）**：对 `30B` 参数模型在 `8×A800-80GB` 上按式 `(23-14)` 核算，`ZeRO-2` 单卡静态模型状态 $2P + 14P/8 = 3.75P \approx \mathbf{104.77\ GiB}$（超过 `80 GiB` 显存墙），而 `FSDP2` 全切分 $16P/8 = 2P \approx \mathbf{55.88\ GiB}$ 稳落安全区。在 2 机 `16×A800` 上训练 $n_{\mathrm{kv}} = 4$ 的 `7B` 长音频（`45,000` Token），受 $P_u \le n_{\mathrm{kv}} = 4$ 约束，可取机内 `P_u = 4` 配机间 `P_r = 2`（总序列并行 `8`、外层 `N_dp = 2`，或 `P_u = 4, P_r = 4` 全 16 卡）；Ring 侧必须采用 Zig-Zag 折返配对，使各卡非零因果格数严格均等，消除末卡空等倾斜。
-- **[`q-e23-08`](../chapters/23_data-pipelines-omni-pretraining.md#q-e23-08)（跨卡有效批换算与 BF16 吞梯度边界）**：单卡原 $B_{\mathrm{eff,base}} = 1 \times 2 \times 32 = 64$，扩至 `8×A800` 并将有效批翻倍至 `128`（保持 `micro = 2`），按式 `(23-16)` 得新梯度累积步数 $A_{\mathrm{accum}} = 128 / (8 \times 2) = \mathbf{8}$，平方根缩放学习率 $\eta_{\mathrm{new}} = 10^{-4}\sqrt{2} \approx \mathbf{1.414 \times 10^{-4}}$。BF16 仅 7 位尾数，在权重数量级 `1.0` 处的半 `ulp` 约 `0.0039`，`lr = 1e-5` 更新步长会被直接舍入归零而触发静默吞梯度，故必须保留 FP32 主权重与优化器状态。
+- **[`q-e23-05`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)（多语温度混合与回放 ODE）**：4 语种 `[10000, 625, 16, 1]` 代入式 `(23-8)` 在 $T_{\mathrm{mix}} = 1 / 2 / 4$ 下占比依次为 `[93.967%, 5.873%, 0.150%, 0.009%]`、`[76.923%, 19.231%, 3.077%, 0.769%]` 与 `[55.556%, 27.778%, 11.111%, 5.556%]`（精确比 `10:5:2:1`）。在 $\eta_{\mathrm{aud}} = 1.2, \eta_{\mathrm{txt}} = 1.0$ 下，令 $\Delta_\infty = 1.2(1 - \rho_{\mathrm{txt}})/\rho_{\mathrm{txt}} \le 1.5$ 解得最小纯文本回放占比 $\rho_{\mathrm{txt}} \ge \mathbf{44.44\%}$（`4/9`）。
+- **[`q-e23-06`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)（`G33` `[3, 5, 4]` 打包核算与 `2×2` 视频复位坐标）**：矩形补零总格 `15`，有效 `12`，浪费率 **`20.0%`**；块对角合法因果对数 $6 + 15 + 10 = \mathbf{31}$，全局因果对数 `78`，漏传 `cu_seqlens` 将泄露 **`47`** 对跨样本注意力。参照 [`g33_varlen_packing_tmrope_reset.py`](../codes/kernels/g33_varlen_packing_tmrope_reset.py)（`grid_hw = (2, 2)`），第 3 条样本复位 $t_{\mathrm{cur}} = 0$ 后的精确 3D 坐标序列为 **`[(0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1)]`**。
+- **[`q-e23-07`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)（`FSDP2` 显存账与 `USP` 长音频切分）**：对 `30B` 参数模型在 `8×A800-80GB` 上按式 `(23-14)` 核算，`ZeRO-2` 单卡静态模型状态 $2P + 14P/8 = 3.75P \approx \mathbf{104.77\ GiB}$（超过 `80 GiB` 显存墙），而 `FSDP2` 全切分 $16P/8 = 2P \approx \mathbf{55.88\ GiB}$ 稳落安全区。在 2 机 `16×A800` 上训练 $n_{\mathrm{kv}} = 4$ 的 `7B` 长音频（`45,000` Token），受 $P_u \le n_{\mathrm{kv}} = 4$ 约束，可取机内 `P_u = 4` 配机间 `P_r = 2`（总序列并行 `8`、外层 `N_dp = 2`，或 `P_u = 4, P_r = 4` 全 16 卡）；Ring 侧必须采用 Zig-Zag 折返配对，使各卡非零因果格数严格均等，消除末卡空等倾斜。
+- **[`q-e23-08`](../chapters/20_data-pipelines-scaling-omni-pretraining.md#sec-20-1)（跨卡有效批换算与 BF16 吞梯度边界）**：单卡原 $B_{\mathrm{eff,base}} = 1 \times 2 \times 32 = 64$，扩至 `8×A800` 并将有效批翻倍至 `128`（保持 `micro = 2`），按式 `(23-16)` 得新梯度累积步数 $A_{\mathrm{accum}} = 128 / (8 \times 2) = \mathbf{8}$，平方根缩放学习率 $\eta_{\mathrm{new}} = 10^{-4}\sqrt{2} \approx \mathbf{1.414 \times 10^{-4}}$。BF16 仅 7 位尾数，在权重数量级 `1.0` 处的半 `ulp` 约 `0.0039`，`lr = 1e-5` 更新步长会被直接舍入归零而触发静默吞梯度，故必须保留 FP32 主权重与优化器状态。

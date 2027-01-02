@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex13_omni-thinker-architectures-part1.md)
 
-> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰](../chapters/13_omni-thinker-architectures-part1.md)，收录全部 **11** 道零 GPU 习题（`E13-01`～`E13-11`），公式统一使用 `S13-k` 独立编号并经仓内标本与 `omni_lab.py` 实测核验。
+> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md)，收录全部 **11** 道零 GPU 习题（`E13-01`～`E13-11`），公式统一使用 `S13-k` 独立编号并经仓内标本与 `omni_lab.py` 实测核验。
 
 | 题号 | 核心考点 | 难度 | CLI 路由 | 正文节 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -22,12 +22,12 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e13-01`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-01) | [`E13-06`](#e13-06) | 同标本延伸算账（`96 vs 56 KiB/tok` 与 `15 min` 纯音比 `6/7`），见文末点拨 |
-| [`q-e13-02`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-02) | [`E13-06`](#e13-06) / [`E13-07`](#e13-07) / [`E13-09`](#e13-09) | 对应三标本字段排雷（占位更名、`use_cache`、缺 `model_type`），见文末点拨 |
-| [`q-e13-03`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-03) | [`E13-02`](#e13-02) / [`E13-08`](#e13-08) | 对应 `MiMo-Audio` `16×` 基线与 `8,192` 原生上限纠错，见文末点拨 |
-| [`q-e13-04`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-04) | [`E13-03`](#e13-03) / [`E13-09`](#e13-09) | 对应词表增量计算与 `Step-Audio 2` `1:1` 均衡联训原理，见文末点拨 |
-| [`q-e13-05`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-05) | [`E13-05`](#e13-05) / [`E13-06`](#e13-06) | 独立部署算账题（`1×A800-80GB` 12 路客服质检与 `W4A16`），见文末点拨 |
-| [`q-e13-06`](../chapters/13_omni-thinker-architectures-part1.md#q-e13-06) | [`E13-07`](#e13-07)（关联） | 独立边界审题（`45 min` 播客秒级定位与百万窗陷阱），见文末点拨 |
+| [`q-e13-01`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-06`](#e13-06) | 同标本延伸算账（`96 vs 56 KiB/tok` 与 `15 min` 纯音比 `6/7`），见文末点拨 |
+| [`q-e13-02`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-06`](#e13-06) / [`E13-07`](#e13-07) / [`E13-09`](#e13-09) | 对应三标本字段排雷（占位更名、`use_cache`、缺 `model_type`），见文末点拨 |
+| [`q-e13-03`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-02`](#e13-02) / [`E13-08`](#e13-08) | 对应 `MiMo-Audio` `16×` 基线与 `8,192` 原生上限纠错，见文末点拨 |
+| [`q-e13-04`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-03`](#e13-03) / [`E13-09`](#e13-09) | 对应词表增量计算与 `Step-Audio 2` `1:1` 均衡联训原理，见文末点拨 |
+| [`q-e13-05`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-05`](#e13-05) / [`E13-06`](#e13-06) | 独立部署算账题（`1×A800-80GB` 12 路客服质检与 `W4A16`），见文末点拨 |
+| [`q-e13-06`](../chapters/22_omni-thinker-flagships-continuous-zero-forget.md#sec-22-1) | [`E13-07`](#e13-07)（关联） | 独立边界审题（`45 min` 播客秒级定位与百万窗陷阱），见文末点拨 |
 
 ---
 

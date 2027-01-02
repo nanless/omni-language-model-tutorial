@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.manifest_utils import (
+    active_architecture,
     active_volume_keys,
     authored_labs,
     authored_micro_simulators,
@@ -403,14 +404,14 @@ def _load_chapter_anchors(chapters_dir: Path) -> dict[str, set[str]]:
 
 
 def _load_extra_page_anchors(root: Path, *, english: bool = False) -> dict[str, set[str]]:
-    """Load section anchors for authored v3 extra pages (docs/extensions/*.md, ecosystem/*.md)."""
+    """Load section anchors for authored v3/v4 extra pages (docs/extensions/*.md, ecosystem/*.md)."""
     anchors: dict[str, set[str]] = {}
     rel_specs: list[str] = []
     manifest = _load_manifest_safe(root)
     if manifest is not None:
-        v3 = v3_architecture(manifest)
+        arch = active_architecture(manifest)
         for key in ("extension_pages", "ecosystem_pages"):
-            for raw in v3.get(key) or []:
+            for raw in arch.get(key) or []:
                 if isinstance(raw, str) and raw.strip():
                     rel_norm = raw.replace("\\", "/").lstrip("/")
                     if rel_norm not in rel_specs:

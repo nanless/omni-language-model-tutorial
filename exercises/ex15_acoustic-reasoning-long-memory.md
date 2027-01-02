@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex15_acoustic-reasoning-long-memory.md)
 
-> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用](../chapters/15_acoustic-reasoning-long-memory.md)，收录全部 **12** 道零 GPU 习题（`E15-01`～`E15-12`），公式统一使用 `S15-k` 独立编号并经 `omni_lab.py` 实跑核验。
+> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用](../chapters/26_acoustic-reasoning-tools-long-memory.md)，收录全部 **12** 道零 GPU 习题（`E15-01`～`E15-12`），公式统一使用 `S15-k` 独立编号并经 `omni_lab.py` 实跑核验。
 
 | 题号 | 核心考点 | 难度 | CLI 路由 | 正文节 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -23,14 +23,14 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e15-01`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-01) | [`E15-02`](#e15-02) / [`E15-03`](#e15-03) | 同机理不同参数（`2` 音 + `k` 词 30 秒口算），详见文末点拨 |
-| [`q-e15-02`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-02) | [`E15-08`](#e15-08) | 同公式不同样本量（`1,000 / 840 / 462 / 420`），详见文末点拨 |
-| [`q-e15-03`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-03) | [`E15-10`](#e15-10) | 完全对应对称 RoPE 核偶对称性与 `4.30% / 14.32% / 35.68%` 对拍 |
-| [`q-e15-04`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-04) | [`E15-10`](#e15-10)（关联） | 独立推导题（对数包络对称项与底线正则导数），详见文末点拨 |
-| [`q-e15-05`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-05) | [`E15-04`](#e15-04) / [`E15-11`](#e15-11) | 同门禁不同样例（`A: 0.69 / B: 0.02 / C: 0.17`），详见文末点拨 |
-| [`q-e15-06`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-06) | [`E15-12`](#e15-12) | 延伸 `crop_and_zoom` `30 min` 省 `87.17%` 账本，详见文末点拨 |
-| [`q-e15-07`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-07) | [`E15-12`](#e15-12) | 延伸混合三段（`5×80 + 3×10 + 4×80 ms`）时间戳守恒，见文末点拨 |
-| [`q-e15-08`](../chapters/15_acoustic-reasoning-long-memory.md#q-e15-08) | [`E15-07`](#e15-07) / [`E15-12`](#e15-12) | 独立系统设计题（`2` 小时车载会议四引擎组合），详见文末点拨 |
+| [`q-e15-01`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-02`](#e15-02) / [`E15-03`](#e15-03) | 同机理不同参数（`2` 音 + `k` 词 30 秒口算），详见文末点拨 |
+| [`q-e15-02`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-08`](#e15-08) | 同公式不同样本量（`1,000 / 840 / 462 / 420`），详见文末点拨 |
+| [`q-e15-03`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-10`](#e15-10) | 完全对应对称 RoPE 核偶对称性与 `4.30% / 14.32% / 35.68%` 对拍 |
+| [`q-e15-04`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-10`](#e15-10)（关联） | 独立推导题（对数包络对称项与底线正则导数），详见文末点拨 |
+| [`q-e15-05`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-04`](#e15-04) / [`E15-11`](#e15-11) | 同门禁不同样例（`A: 0.69 / B: 0.02 / C: 0.17`），详见文末点拨 |
+| [`q-e15-06`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-12`](#e15-12) | 延伸 `crop_and_zoom` `30 min` 省 `87.17%` 账本，详见文末点拨 |
+| [`q-e15-07`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-12`](#e15-12) | 延伸混合三段（`5×80 + 3×10 + 4×80 ms`）时间戳守恒，见文末点拨 |
+| [`q-e15-08`](../chapters/26_acoustic-reasoning-tools-long-memory.md#sec-26-1) | [`E15-07`](#e15-07) / [`E15-12`](#e15-12) | 独立系统设计题（`2` 小时车载会议四引擎组合），详见文末点拨 |
 
 ---
 

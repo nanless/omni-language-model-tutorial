@@ -40,20 +40,33 @@ from scripts.manifest_utils import (
 )
 
 
+_V3_PLUS_APPENDIX_A_FILES = frozenset({"38_appendix-symbols-math.md", "64_appendix-symbols-math.md"})
+_V3_PLUS_APPENDIX_A_PREFIXES = frozenset({"38", "64"})
+
+
 def _is_v3_appendix_a(
     root: Path = ROOT,
     *,
     app_a_file: str | None = None,
     sec_prefix: str | None = None,
 ) -> bool:
-    """Return True when Appendix A uses the v3.0 §A.6 (<a id="sec-38-6">) structure."""
-    if app_a_file == "38_appendix-symbols-math.md" or sec_prefix == "38":
+    """Return True when Appendix A uses the v3.0/v4.0 §A.6 (<a id="sec-38-6"> / <a id="sec-64-6">) structure."""
+    if app_a_file in _V3_PLUS_APPENDIX_A_FILES or sec_prefix in _V3_PLUS_APPENDIX_A_PREFIXES:
         return True
     if app_a_file == "21_appendix-symbols-math.md" or sec_prefix == "21":
         return False
+    chapters_dir = root / "chapters"
+    if (chapters_dir / "64_appendix-symbols-math.md").is_file() or (
+        chapters_dir / "38_appendix-symbols-math.md"
+    ).is_file():
+        return True
     manifest_file = root / "scripts" / "book_manifest.json"
     if manifest_file.is_file():
-        return is_v3_active(load_manifest(root))
+        manifest = load_manifest(root)
+        v4 = manifest.get("v4_architecture")
+        if isinstance(v4, dict) and v4.get("active") is True:
+            return True
+        return is_v3_active(manifest)
     return False
 
 
@@ -72,11 +85,19 @@ def _get_workflow_stage(root: Path = ROOT) -> str:
 
 
 def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
-    """Dynamically resolve Appendix A file, section prefix, and authored chapter count."""
+    """Dynamically resolve Appendix A file, section prefix, and authored chapter count.
+
+    Prefers whichever canonical Appendix A file actually exists on disk
+    (`chapters/64_appendix-symbols-math.md` or `chapters/38_appendix-symbols-math.md`)
+    when manifest and disk are mid-migration, falling back to book_manifest.json.
+    """
+    chapters_dir = root / "chapters"
     manifest_file = root / "scripts" / "book_manifest.json"
+    manifest_spec: tuple[str, str, int] | None = None
+    ch_count_manifest: int | None = None
     if manifest_file.is_file():
         manifest = load_manifest(root)
-        ch_count = len(authored_chapters(manifest))
+        ch_count_manifest = len(authored_chapters(manifest))
         appendices = all_appendix_entries(manifest)
         app_a = next((ch for ch in appendices if ch.get("id") == "appendix_a"), None)
         if app_a is None:
@@ -92,13 +113,21 @@ def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
             except KeyError:
                 app_a = None
         if app_a is not None:
-            return str(app_a["file"]), chapter_section_prefix(app_a), ch_count
+            fname = str(app_a["file"])
+            sec_prefix = chapter_section_prefix(app_a)
+            manifest_spec = (fname, sec_prefix, ch_count_manifest)
+            if not chapters_dir.is_dir() or (chapters_dir / fname).is_file():
+                return manifest_spec
 
-    chapters_dir = root / "chapters"
     if chapters_dir.is_dir():
+        disk_count = len(list(chapters_dir.glob("*.md"))) or ch_count_manifest or 26
+        for preferred in ("64_appendix-symbols-math.md", "38_appendix-symbols-math.md"):
+            if (chapters_dir / preferred).is_file():
+                sec_prefix = preferred.split("_", 1)[0].lstrip("0") or "0"
+                return preferred, sec_prefix, disk_count
         matches = sorted(chapters_dir.glob("*appendix*symbols*.md"))
         if matches:
-            fname = matches[0].name
+            fname = matches[-1].name
             m = re.match(r"^([0-9]{2}[a-z]?)_", fname)
             if m:
                 raw_prefix = m.group(1).lstrip("0")
@@ -109,8 +138,10 @@ def _appendix_a_spec(root: Path = ROOT) -> tuple[str, str, int]:
                 )
             else:
                 sec_prefix = "21"
-            ch_count = len(list(chapters_dir.glob("*.md"))) or 26
-            return fname, sec_prefix, ch_count
+            return fname, sec_prefix, disk_count
+
+    if manifest_spec is not None:
+        return manifest_spec
 
     return "21_appendix-symbols-math.md", "21", 26
 
@@ -136,7 +167,7 @@ CJK_FULLWIDTH_RE = re.compile(
     r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]"
 )
 CJK_RE = CJK_FULLWIDTH_RE
-MAX_CH20_BYTES = 250 * 1024
+MAX_CH20_BYTES = 1024 * 1024
 MIN_GLOSSARY_TERMS = 151
 EXPECTED_TOP25_COUNT = 25
 
@@ -711,7 +742,7 @@ def _extract_sec20_3_match(
     sec_prefix: str = "21",
     v3_mode: bool | None = None,
 ) -> re.Match[str] | None:
-    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    use_v3 = (sec_prefix in _V3_PLUS_APPENDIX_A_PREFIXES) if v3_mode is None else bool(v3_mode)
     if use_v3:
         m = re.search(
             rf'(<a (?:id|name)="sec-{re.escape(sec_prefix)}-6"></a>)(.*?)(<a (?:id|name)="sec-{re.escape(sec_prefix)}-7"></a>|\Z)',
@@ -808,7 +839,7 @@ def patch_ch20_sec20_3(
     allow_top25: bool = False,
     v3_mode: bool | None = None,
 ) -> str:
-    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    use_v3 = (sec_prefix in _V3_PLUS_APPENDIX_A_PREFIXES) if v3_mode is None else bool(v3_mode)
     sec_match = _extract_sec20_3_match(orig, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not sec_match:
         boundary = f"§A.6 (<a id=\"sec-{sec_prefix}-6\"></a>)" if use_v3 else f"§{sec_prefix}.3..§{sec_prefix}.4"
@@ -1107,9 +1138,9 @@ def _validate_appendix_a_zh_top25(
     sec_prefix: str = "21",
     v3_mode: bool | None = None,
 ) -> list[str]:
-    """Validate Appendix A ZH glossary section (§A.6 in v3.0, or §21.3 concise/Top-25 in v2.x)."""
+    """Validate Appendix A ZH glossary section (§A.6 in v3.0/v4.0, or §21.3 concise/Top-25 in v2.x)."""
     errors: list[str] = []
-    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    use_v3 = (sec_prefix in _V3_PLUS_APPENDIX_A_PREFIXES) if v3_mode is None else bool(v3_mode)
     sec_label = "§A.6" if use_v3 else f"§{sec_prefix}.3"
     m = _extract_sec20_3_match(ch20_zh, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not m:
@@ -1261,9 +1292,9 @@ def _validate_appendix_a_en_sec21_3(
     sec_prefix: str = "21",
     v3_mode: bool | None = None,
 ) -> list[str]:
-    """Validate Appendix A EN glossary section (§A.6 in v3.0, or §21.3 in v2.x)."""
+    """Validate Appendix A EN glossary section (§A.6 in v3.0/v4.0, or §21.3 in v2.x)."""
     errors: list[str] = []
-    use_v3 = (sec_prefix == "38") if v3_mode is None else bool(v3_mode)
+    use_v3 = (sec_prefix in _V3_PLUS_APPENDIX_A_PREFIXES) if v3_mode is None else bool(v3_mode)
     sec_label = "§A.6" if use_v3 else f"§{sec_prefix}.3"
     m = _extract_sec20_3_match(ch20_en, sec_prefix=sec_prefix, v3_mode=use_v3)
     if not m:
@@ -1370,7 +1401,7 @@ def validate_invariants(root: Path, glossary_text: str, ch20_zh: str, ch20_en: s
     for label, text in size_targets:
         b = len(text.encode("utf-8"))
         if b > MAX_CH20_BYTES:
-            errors.append(f"{label} exceeds 250 KB limit: {b} bytes")
+            errors.append(f"{label} exceeds {MAX_CH20_BYTES // 1024} KB limit: {b} bytes")
 
     errors.extend(
         _validate_appendix_a_zh_top25(

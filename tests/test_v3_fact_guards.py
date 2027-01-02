@@ -893,9 +893,15 @@ class TestStyleLintAndManifestV3Guards(unittest.TestCase):
         self.assertIn("table_bare_pipe", self._hard_rules(bad_table, "chapters/99_test.md"))
 
     def test_exercise_tag_namespace_isolation_under_v3_checks(self) -> None:
+        v4_active = bool(getattr(manifest_utils, "is_v4_active", lambda: False)())
         bad_ex = "# 第 1 章习题册\n\n$$x_t = a x_{t-1} \\tag{1-1}$$\n"
         good_ex = "# 第 1 章习题册\n\n$$x_t = a x_{t-1} \\tag{S1-1}$$\n"
-        oob_ex = "# 第 39 章越界习题\n\n$$x_t = a x_{t-1} \\tag{S39-1}$$\n"
+        if v4_active:
+            oob_ex = "# 第 66 章越界习题\n\n$$x_t = a x_{t-1} \\tag{S66-1}$$\n"
+            oob_path = "exercises/ex66_bad.md"
+        else:
+            oob_ex = "# 第 39 章越界习题\n\n$$x_t = a x_{t-1} \\tag{S39-1}$$\n"
+            oob_path = "exercises/ex39_bad.md"
 
         self.assertIn(
             "exercise_tag_namespace",
@@ -907,7 +913,7 @@ class TestStyleLintAndManifestV3Guards(unittest.TestCase):
         )
         self.assertIn(
             "exercise_tag_namespace",
-            self._hard_rules(oob_ex, "exercises/ex39_bad.md", v3_checks=True),
+            self._hard_rules(oob_ex, oob_path, v3_checks=True),
         )
 
         # Verify CLI --v3-checks flag end-to-end on isolated temporary exercise files.
@@ -959,30 +965,68 @@ class TestStyleLintAndManifestV3Guards(unittest.TestCase):
             self.assertNotIn(forbidden, clean_rules)
 
     def test_v3_equation_prefix_regex_exact_90_namespaces(self) -> None:
-        pat = manifest_utils.v3_equation_prefix_regex()
+        v4_active = bool(getattr(manifest_utils, "is_v4_active", lambda: False)())
 
+        # Always keep the legacy v3 exact-90 contract verified with zero weakening.
+        v3_pat = manifest_utils.v3_equation_prefix_regex()
         vol0 = ["0", "0a", "0b", "0c"]
-        chapters = [str(i) for i in range(1, 38)]
         appendices = ["A", "B", "C"]
-        exercises = [f"S{i}" for i in range(1, 39)]
         handbooks = [f"H{i}" for i in range(0, 8)]
 
-        valid_90 = vol0 + chapters + appendices + exercises + handbooks
-        self.assertEqual(len(valid_90), 90)
-        self.assertEqual(len(set(valid_90)), 90)
-
-        for prefix in valid_90:
-            self.assertIsNotNone(pat.fullmatch(prefix), msg=f"Expected valid prefix {prefix!r} to match")
-
-        # Spot-check full tag prefixes requested in spec.
+        v3_valid_90 = (
+            vol0
+            + [str(i) for i in range(1, 38)]
+            + appendices
+            + [f"S{i}" for i in range(1, 39)]
+            + handbooks
+        )
+        self.assertEqual(len(v3_valid_90), 90)
+        self.assertEqual(len(set(v3_valid_90)), 90)
+        for prefix in v3_valid_90:
+            self.assertIsNotNone(v3_pat.fullmatch(prefix), msg=f"Expected valid v3 prefix {prefix!r} to match")
         for tag in ("0a-1", "37-9", "A-1", "C-12", "S1-1", "S38-4", "H0-1", "H7-3"):
             prefix = tag.split("-", 1)[0]
-            self.assertIsNotNone(pat.fullmatch(prefix), msg=f"Tag prefix {prefix!r} ({tag}) should pass")
-
-        # Out-of-bounds prefixes must be rejected.
+            self.assertIsNotNone(v3_pat.fullmatch(prefix), msg=f"v3 tag prefix {prefix!r} ({tag}) should pass")
         for bad_tag in ("38-1", "39-2", "0d-1", "00-1", "01-1", "D-1", "S0-1", "S39-1", "H8-1", "E1-1"):
             prefix = bad_tag.split("-", 1)[0]
-            self.assertIsNone(pat.fullmatch(prefix), msg=f"Out-of-bounds prefix {prefix!r} ({bad_tag}) should fail")
+            self.assertIsNone(v3_pat.fullmatch(prefix), msg=f"Out-of-bounds v3 prefix {prefix!r} ({bad_tag}) should fail")
+
+        if v4_active:
+            active_fn = getattr(manifest_utils, "active_equation_prefix_regex", manifest_utils.v3_equation_prefix_regex)
+            pat = active_fn(self.manifest)
+
+            # v4.0 12-volume mutually exclusive equation prefix grammar (143 namespaces):
+            # Vol.0: 0, 0a..0c (4) | Ch01-63: 1..63 (63) | AppA-C: A, B, C (3) |
+            # Vol.9-10 exercises: S0..S63 (64) | Capstones: CAP (1) | Vol.11 handbooks: H0..H7 (8) => 143.
+            valid_143 = (
+                vol0
+                + [str(i) for i in range(1, 64)]
+                + appendices
+                + [f"S{i}" for i in range(0, 64)]
+                + ["CAP"]
+                + handbooks
+            )
+            self.assertEqual(len(valid_143), 143)
+            self.assertEqual(len(set(valid_143)), 143)
+            for prefix in valid_143:
+                self.assertIsNotNone(pat.fullmatch(prefix), msg=f"Expected valid v4 prefix {prefix!r} to match")
+
+            # Every authored chapter eq_prefix in book_manifest.json must match.
+            for ch in manifest_utils.authored_chapters(self.manifest):
+                eq_pfx = ch.get("eq_prefix")
+                if isinstance(eq_pfx, str) and eq_pfx.strip():
+                    self.assertIsNotNone(
+                        pat.fullmatch(eq_pfx.strip()),
+                        msg=f"Manifest eq_prefix {eq_pfx!r} ({ch.get('id')}) failed v4 regex",
+                    )
+
+            for tag in ("0a-1", "63-9", "A-1", "C-12", "S0-1", "S63-4", "CAP-1", "H0-1", "H7-3"):
+                prefix = tag.split("-", 1)[0]
+                self.assertIsNotNone(pat.fullmatch(prefix), msg=f"v4 tag prefix {prefix!r} ({tag}) should pass")
+
+            for bad_tag in ("64-1", "65-2", "0d-1", "00-1", "01-1", "D-1", "S64-1", "S65-1", "H8-1", "E1-1"):
+                prefix = bad_tag.split("-", 1)[0]
+                self.assertIsNone(pat.fullmatch(prefix), msg=f"Out-of-bounds v4 prefix {prefix!r} ({bad_tag}) should fail")
 
 
 # ---------------------------------------------------------------------------
@@ -1036,11 +1080,30 @@ class TestSharedPaperFiguresAndFrontendContracts(unittest.TestCase):
         )
 
     def test_architectures_app_source_and_node_runtime_contracts(self) -> None:
-        js_path = ROOT / "scripts" / "site_assets" / "architectures_app.js"
-        src = js_path.read_text(encoding="utf-8")
+        v4_active = bool(getattr(manifest_utils, "is_v4_active", lambda: False)())
 
-        # Source-level invariants: dynamic vol0..vol8, ⚠️SA pure-white plate class, zero static aria-modal="true" HTML.
-        self.assertIn("([0-8])", src)
+        js_path = ROOT / "scripts" / "site_assets" / "architectures_app.js"
+        glossary_js_path = ROOT / "scripts" / "site_assets" / "glossary_app.js"
+        src = js_path.read_text(encoding="utf-8")
+        glossary_src = glossary_js_path.read_text(encoding="utf-8")
+
+        # Source-level invariants: dynamic vol0..vol8 (v3) / vol0..vol11 (v4), ⚠️SA white plate, zero static aria-modal.
+        vol_pat = (
+            r"s\.match\(/[^\n]*(?:1\[01\]|\\d\{1,2\}|\\d\+)"
+            if v4_active
+            else r"s\.match\(/[^\n]*(?:\(\[0-8\]\)|1\[01\]|\\d\{1,2\}|\\d\+)"
+        )
+        self.assertRegex(
+            src,
+            vol_pat,
+            msg="architectures_app.js normalizeVolume must support dynamic vol0..vol11 when v4 is active",
+        )
+        self.assertRegex(
+            glossary_src,
+            vol_pat,
+            msg="glossary_app.js normalizeVolumeKey must support dynamic vol0..vol11 when v4 is active",
+        )
+        max_vol = 11 if v4_active else 8
         self.assertIn(".arch-paper-plate--sa", src)
         self.assertIn("background:#FFFFFF !important;filter:none !important;", src)
         self.assertNotIn('aria-modal="true"', src)
@@ -1052,16 +1115,25 @@ class TestSharedPaperFiguresAndFrontendContracts(unittest.TestCase):
         js_script = r"""
 const assert = require("assert");
 const app = require(process.argv[1]);
+const glossary = require(process.argv[2]);
+const maxVol = Number(process.argv[3]);
 
-// 1. Dynamic vol0..vol8 normalization & filtering
-for (let i = 0; i <= 8; i++) {
+// 1. Dynamic vol0..vol{maxVol} normalization & filtering (9 volumes in v3, 12 volumes in v4)
+for (let i = 0; i <= maxVol; i++) {
+  const padded = String(i).padStart(2, "0");
   assert.strictEqual(app.normalizeVolume("vol" + i), "vol" + i);
   assert.strictEqual(app.normalizeVolume("Vol." + i), "vol" + i);
   assert.strictEqual(app.normalizeVolume("卷" + i), "vol" + i);
+  assert.strictEqual(app.normalizeVolume("vol" + padded + "_demo"), "vol" + i);
+  assert.strictEqual(glossary.normalizeVolumeKey("vol" + i), "vol" + i);
+  assert.strictEqual(glossary.normalizeVolumeKey("Vol." + i), "vol" + i);
+  assert.strictEqual(glossary.normalizeVolumeKey("卷" + i), "vol" + i);
+  assert.strictEqual(glossary.normalizeVolumeKey("vol" + padded + "_demo"), "vol" + i);
 }
+assert.strictEqual(glossary.normalizeVolumeKey("vol" + (maxVol + 1)), "");
 
 const exhibits = [];
-for (let i = 0; i <= 8; i++) {
+for (let i = 0; i <= maxVol; i++) {
   exhibits.push({
     id: "arch-" + i,
     code: "ARCH-" + i,
@@ -1075,7 +1147,7 @@ for (let i = 0; i <= 8; i++) {
     compare_slots: { input: "in", rate: "12.5 Hz", backbone: "LM", output: "wav", boundary: "b" }
   });
 }
-for (let i = 0; i <= 8; i++) {
+for (let i = 0; i <= maxVol; i++) {
   const hits = app.filterExhibits(exhibits, { volume: "Vol." + i }, []);
   assert.strictEqual(hits.length, 1);
   assert.strictEqual(hits[0].volume, "vol" + i);
@@ -1201,12 +1273,14 @@ function findAll(node, pred, out = []) {
   return out;
 }
 
-// Verify Vol.0..Vol.8 dynamic volume buttons rendered
+// Verify Vol.0..Vol.{maxVol} dynamic volume buttons rendered
 const volButtons = findAll(rootEl, (n) => n.classList && n.classList.contains("arch-vol-btn") && n.hasAttribute("data-vol"));
 const volKeys = volButtons.map((b) => b.getAttribute("data-vol"));
 const volTexts = volButtons.map((b) => b.textContent);
-assert.deepStrictEqual(volKeys, ["", "vol0", "vol1", "vol2", "vol3", "vol4", "vol5", "vol6", "vol7", "vol8"]);
-for (let i = 0; i <= 8; i++) {
+const expectedVolKeys = [""];
+for (let i = 0; i <= maxVol; i++) expectedVolKeys.push("vol" + i);
+assert.deepStrictEqual(volKeys, expectedVolKeys);
+for (let i = 0; i <= maxVol; i++) {
   assert.ok(volTexts.some((t) => t.startsWith("Vol." + i + " (")), "Missing button label for Vol." + i);
 }
 
@@ -1254,7 +1328,7 @@ inst.destroy();
 console.log("NODE_ARCH_CONTRACTS_OK");
 """
         proc = subprocess.run(
-            [node_bin, "-e", js_script, str(js_path)],
+            [node_bin, "-e", js_script, str(js_path), str(glossary_js_path), str(max_vol)],
             capture_output=True,
             text=True,
             check=False,

@@ -4,20 +4,20 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：学完 v3.0 正文[第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)的可插拔输出接口与 RVQ/FSQ 原理，或对照[第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)声学生成数学总纲落地真实开源编解码器时，用本篇查张量契约与采样率排障。
+> - **什么时候看这篇**：学完 v3.0 正文[第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)的可插拔输出接口与 RVQ/FSQ 原理，或对照[第 35 章](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)声学生成数学总纲落地真实开源编解码器时，用本篇查张量契约与采样率排障。
 > - **看完能解决什么**：亲手在普通笔记本上把 24 kHz 波形压成 `(1, 8, 25)` 离散码并还原试听，同时掌握 7 款主流编解码器（含 `MOSS-Audio-Tokenizer v1/v2/Nano`）的张量契约与商用许可边界。
 > - **10 分钟最小跑通路径**：只跑 §1 的 20 行 `kyutai/mimi` Hello-World（CPU 即可运行），观察 `Q=8` 与 `Q=16` 的码率与重建音质差异。
 > - **什么情况可以先跳过**：如果你只调用云端全模态 API 或只做纯文本端微调，可以先跳过 §4.2～§4.7 的 6 套扩展配方，等需要自选编解码器时再回查。
 
-> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中主锚定 **Vol.3 [第 17 章（可插拔流式语音输出接口与神经音频编解码基础）](../../../../chapters/17_pluggable-speech-output-codecs.md)** 与 **Vol.6 [第 35 章（现代声学生成唯一数学 SSOT）](../../../../chapters/35_elective-modern-acoustic-generation.md)**，并向上衔接 Vol.1 [第 2 章（数字音频与梅尔前端）](../../../../chapters/02_audio-io-physics-classical-features.md)及[第 4～5 章（连续编码器与自监督表征）](../../../../chapters/04_continuous-audio-encoders-alignment.md)（底层纯 NumPy 兼容代码目录仍通过 `omni_lab.py` 保留 `ch02`/`ch03`）。全篇按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开。
+> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中主锚定 **Vol.3 [第 17 章（可插拔流式语音输出接口与神经音频编解码基础）](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)** 与 **Vol.6 [第 35 章（现代声学生成唯一数学 SSOT）](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)**，并向上衔接 Vol.1 [第 2 章（数字音频与梅尔前端）](../../../../chapters/02_audio-io-physics-classical-features.md)及[第 4～5 章（连续编码器与自监督表征）](../../../../chapters/05_neural-bridge-continuous-encoders.md)（底层纯 NumPy 兼容代码目录仍通过 `omni_lab.py` 保留 `ch02`/`ch03`）。全篇按**“20 行最小可运行实例 → 核心源码逐行解剖 → 关键参数红线表 → 七大编解码器隔离配方”**四步展开。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部编解码器全景谱系、Pareto 榜单与四层开源许可字典统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)。
 
 | v3.0 归属章节与分卷 | 核心边界（避免与正文章节重复推导） | 本手册对应源码与 HF 配置标本 |
 | :--- | :--- | :--- |
-| **Vol.1 [第 2 章](../../../../chapters/02_audio-io-physics-classical-features.md) / [第 4～5 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)** | 采样率重采样、HTK/Slaney 梅尔标度与 SSL 教师表征 | §3 梅尔红线表、WavLM 蒸馏与 `ch02` 纯 NumPy 核 |
-| **Vol.3 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)（接口 SSOT）** | Thinker→Talker 六类可插拔输出协议、VQ-STE/EMA/RVQ/FSQ（`G24`）、`6.25 Hz` 悬崖（`arXiv:2606.16969`）与声码器相位/OLA/TTFA 预算（`G25`） | §2 Split-RVQ/8D FSQ/N9 轴序、§3.1 四大声码器、§4.1–§4.7 七大 Codec；HF 标本 `#08`（Mimi）、`#19`（Qwen3-TTS-12Hz） |
-| **Vol.6 [第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)（生成数学 SSOT）** | AR/混合 TTS 防卡带、OT-CFM 唯一数学推导（`G39`）、无 Tokenizer 连续潜空间（`MELLE`/`σ-VAE`/`VibeVoice`/`Pocket-TTS`）与块扩散/`VRPO` | §4.2 S3 Tokenizer 流匹配前端衔接、§4.6 `MOSS-Audio-Tokenizer` 宽带生成底座；HF 标本 `#12`（VibeVoice-1.5B）、`#15`（MiMo Tokenizer） |
+| **Vol.1 [第 2 章](../../../../chapters/02_audio-io-physics-classical-features.md) / [第 4～5 章](../../../../chapters/05_neural-bridge-continuous-encoders.md)** | 采样率重采样、HTK/Slaney 梅尔标度与 SSL 教师表征 | §3 梅尔红线表、WavLM 蒸馏与 `ch02` 纯 NumPy 核 |
+| **Vol.3 [第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)（接口 SSOT）** | Thinker→Talker 六类可插拔输出协议、VQ-STE/EMA/RVQ/FSQ（`G24`）、`6.25 Hz` 悬崖（`arXiv:2606.16969`）与声码器相位/OLA/TTFA 预算（`G25`） | §2 Split-RVQ/8D FSQ/N9 轴序、§3.1 四大声码器、§4.1–§4.7 七大 Codec；HF 标本 `#08`（Mimi）、`#19`（Qwen3-TTS-12Hz） |
+| **Vol.6 [第 35 章](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)（生成数学 SSOT）** | AR/混合 TTS 防卡带、OT-CFM 唯一数学推导（`G39`）、无 Tokenizer 连续潜空间（`MELLE`/`σ-VAE`/`VibeVoice`/`Pocket-TTS`）与块扩散/`VRPO` | §4.2 S3 Tokenizer 流匹配前端衔接、§4.6 `MOSS-Audio-Tokenizer` 宽带生成底座；HF 标本 `#12`（VibeVoice-1.5B）、`#15`（MiMo Tokenizer） |
 
 ---
 
@@ -90,7 +90,7 @@ with torch.no_grad():
 
 ## 2. 核心源码逐行解剖：Split-RVQ、8D FSQ 与轴序桥接（`[A-一手源码核验]`）
 
-跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把[第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
+跑通黑盒调用后，我们需要打开两套最具代表性的上游源码，把[第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)的数学公式与真实张量流逐行对上号：一套是低帧率多码本标杆 **Mimi Split-RVQ**，另一套是免码表平坦单流标杆 **NeuCodec / S3 Tokenizer 8D FSQ**。
 
 <a name="sec-2-1"></a>
 
@@ -204,7 +204,7 @@ codes_wrong = codes_mimi.transpose(1, 2)          # 错位：(1, 25, 8) —— �
 | **NeuCodec** | `(B, 1, T_wav)` | **`(B, 1, T)`** | $Q = 1$，`0..65535`（8D FSQ `[4]*8`） | `(B, 1, T_wav)` @24 kHz | 320 (@16k) / 480 (@24k) |
 | **本书零 GPU 核 (`math_foundations`)** | `(T_wav,)` | **`(T, Q)`**（延迟矩阵同轴） | 任意 $Q$ | `(T_wav,)` | 可配置 |
 
-先拆封装，再查[附录 A §A.4](../../../../chapters/38_appendix-symbols-math.md#sec-38-4)。下列编号对应[源码锁表](../SOURCES.lock.json)。
+先拆封装，再查[附录 A §A.4](../../../../chapters/64_appendix-symbols-math.md#sec-64-4)。下列编号对应[源码锁表](../SOURCES.lock.json)。
 
 | 接口位置 | 需要保留的信息 |
 |---|---|
@@ -657,9 +657,9 @@ sf.write("out_neucodec_24k.wav", recon_24k, 24000)
 
 ### 延伸与关联导航（v3.0 章号校准）
 
-- **[第 2 章：数字音频封装、硬件时钟漂移与经典声学特征](../../../../chapters/02_audio-io-physics-classical-features.md)** 与 **[第 4～5 章：连续编码器与自监督表征](../../../../chapters/04_continuous-audio-encoders-alignment.md)**：前端 HTK 与 Slaney 标度增益差异见 [`fig09`](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)。
-- **[第 17 章：可插拔流式语音输出接口与神经音频编解码基础](../../../../chapters/17_pluggable-speech-output-codecs.md)**（Vol.3 接口与编解码主责章）：码本坍塌与 FSQ 对比见 [`fig15`](../../../../figures/fig15_ch03_codebook_collapse_vs_fsq.png)，Mimi 三档码率权衡见 [`fig16`](../../../../figures/fig16_ch03_mimi_three_bitrates.png)，因果分块声码器 OLA 重叠相加见 [`fig18`](../../../../figures/fig18_ch03_vocoder_streaming_ola.png)。
-- **[第 35 章：选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型](../../../../chapters/35_elective-modern-acoustic-generation.md)**（Vol.6 声学生成唯一数学 SSOT）：承接离散/连续 Tokenizer 之后的流式 AR TTS、OT-CFM（`G39`）、`VibeVoice`/`Pocket-TTS` 连续潜空间与块扩散生成推导。
+- **[第 2 章：数字音频封装、硬件时钟漂移与经典声学特征](../../../../chapters/02_audio-io-physics-classical-features.md)** 与 **[第 4～5 章：连续编码器与自监督表征](../../../../chapters/05_neural-bridge-continuous-encoders.md)**：前端 HTK 与 Slaney 标度增益差异见 [`fig09`](../../../../figures/fig09_ch02_htk_vs_slaney_mel.png)。
+- **[第 17 章：可插拔流式语音输出接口与神经音频编解码基础](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)**（Vol.3 接口与编解码主责章）：码本坍塌与 FSQ 对比见 [`fig15`](../../../../figures/fig15_ch03_codebook_collapse_vs_fsq.png)，Mimi 三档码率权衡见 [`fig16`](../../../../figures/fig16_ch03_mimi_three_bitrates.png)，因果分块声码器 OLA 重叠相加见 [`fig18`](../../../../figures/fig18_ch03_vocoder_streaming_ola.png)。
+- **[第 35 章：选修专论：现代声学生成、流匹配、连续潜空间与离散扩散音频语言模型](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)**（Vol.6 声学生成唯一数学 SSOT）：承接离散/连续 Tokenizer 之后的流式 AR TTS、OT-CFM（`G39`）、`VibeVoice`/`Pocket-TTS` 连续潜空间与块扩散生成推导。
 
 ---
 

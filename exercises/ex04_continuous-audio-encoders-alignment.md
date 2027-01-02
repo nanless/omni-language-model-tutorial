@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex04_continuous-audio-encoders-alignment.md)
 
-> 本分册为 [第 4 章 · 现代连续音频编码器主干与跨模态模长校准](../chapters/04_continuous-audio-encoders-alignment.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **11** 道零 GPU 练习（`E04-01`～`E04-11`），系统核验卷积步幅视野、严格因果左填充、跨模态适配器速率与未来泄漏、Cache-Aware FastConformer 双环形缓存等价性、Zipformer `BiasNorm`/`SwooshR` 以及三代 AuT 下采样算力账。全部编号公式均使用独立题解命名空间 `S4-k`。
+> 本分册为 [第 4 章 · 现代连续音频编码器主干与跨模态模长校准](../chapters/05_neural-bridge-continuous-encoders.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **11** 道零 GPU 练习（`E04-01`～`E04-11`），系统核验卷积步幅视野、严格因果左填充、跨模态适配器速率与未来泄漏、Cache-Aware FastConformer 双环形缓存等价性、Zipformer `BiasNorm`/`SwooshR` 以及三代 AuT 下采样算力账。全部编号公式均使用独立题解命名空间 `S4-k`。
 >
-> - **返回主干正文**：[第 4 章 · 现代连续音频编码器主干与跨模态模长校准](../chapters/04_continuous-audio-encoders-alignment.md)
+> - **返回主干正文**：[第 4 章 · 现代连续音频编码器主干与跨模态模长校准](../chapters/05_neural-bridge-continuous-encoders.md)
 > - **批量复现命令**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
 
 ## 本章题解核心关系与速查表
@@ -36,12 +36,12 @@ $$
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e04-01`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-01) | AuT 四级卷积感受野与 Whisper 30 s 补零浪费 | [`E04-02`](#e04-02)、[`E04-11`](#e04-11) | 亦参第 3 章 `E03-03`；文末补算 `1.5 s / 6.0 s` 浪费比 |
-| [`q-e04-02`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-02) | Conformer ConvMod 六步张量形状与因果死穴 | 见文末补充点拨 | 独立于 CLI 题，文末给出六步形状与参数量 |
-| [`q-e04-03`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-03) | `G08` 24 层右看延迟膨胀与双环缓等价复验 | [`E04-09`](#e04-09) | 文末补算 `24` 层 $C_{\mathrm{right}} \in \{0, 1, 2\}$ 算法等待时长 |
-| [`q-e04-04`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-04) | Zipformer BiasNorm 能量保留与 SwooshR 渐近斜率 | [`E04-10`](#e04-10) | 文末按 $\mathbf{b}=[-2,-2]$ 补算三帧模长对比 |
-| [`q-e04-05`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-05) | AuT `10 min` 块对角算力与 7 帧 CIF 水位走查 | [`E04-11`](#e04-11) | 亦参第 5 章 `E05-04`；文末给出 `600 s` 与 7 帧手算 |
-| [`q-e04-06`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-06) | Pre-RMSNorm 残差模长校准与梯度倒数律 | 见文末补充点拨 | 独立于 CLI 题，文末给出 `20×` 畸变核算与校准伪代码 |
+| [`q-e04-01`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | AuT 四级卷积感受野与 Whisper 30 s 补零浪费 | [`E04-02`](#e04-02)、[`E04-11`](#e04-11) | 亦参第 3 章 `E03-03`；文末补算 `1.5 s / 6.0 s` 浪费比 |
+| [`q-e04-02`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | Conformer ConvMod 六步张量形状与因果死穴 | 见文末补充点拨 | 独立于 CLI 题，文末给出六步形状与参数量 |
+| [`q-e04-03`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | `G08` 24 层右看延迟膨胀与双环缓等价复验 | [`E04-09`](#e04-09) | 文末补算 `24` 层 $C_{\mathrm{right}} \in \{0, 1, 2\}$ 算法等待时长 |
+| [`q-e04-04`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | Zipformer BiasNorm 能量保留与 SwooshR 渐近斜率 | [`E04-10`](#e04-10) | 文末按 $\mathbf{b}=[-2,-2]$ 补算三帧模长对比 |
+| [`q-e04-05`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | AuT `10 min` 块对角算力与 7 帧 CIF 水位走查 | [`E04-11`](#e04-11) | 亦参第 5 章 `E05-04`；文末给出 `600 s` 与 7 帧手算 |
+| [`q-e04-06`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) | Pre-RMSNorm 残差模长校准与梯度倒数律 | 见文末补充点拨 | 独立于 CLI 题，文末给出 `20×` 畸变核算与校准伪代码 |
 
 ---
 
@@ -320,9 +320,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 4 章章尾习题](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-01) 中独立于 CLI 题或带扩展参数的 6 道思考题，补齐纸笔验算与核心推论。
+本节面向 [第 4 章章尾习题](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1) 中独立于 CLI 题或带扩展参数的 6 道思考题，补齐纸笔验算与核心推论。
 
-- **[`q-e04-01`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-01)（AuT 四级卷积与 Whisper `1.5 s / 6.0 s` 补零浪费）**：
+- **[`q-e04-01`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（AuT 四级卷积与 Whisper `1.5 s / 6.0 s` 补零浪费）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **AuT 四级卷积**：`4` 层 `(k=3, s=2, d=1)` 累积步幅 $S_4 = 16$（`6.25 Hz`），梅尔感受野 $R_{\mathrm{mel}} = 1 + 2(1+2+4+8) = 31$ 帧，波形感受野 $400 + 30\times 160 = 5{,}200$ 点（`325.0 ms`），居中填充累计右前瞻为 `1 + 2 + 4 + 8 = 15` 帧（`150 ms`）。
@@ -330,28 +330,28 @@ $$
 
   </details>
 
-- **[`q-e04-02`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-02)（Conformer `ConvMod` 六步形状、参数量与因果改造）**：
+- **[`q-e04-02`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（Conformer `ConvMod` 六步形状、参数量与因果改造）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   输入 `(B=4, T=125, D=512)` 经式 `(4-5)` 六步：`(1) LayerNorm -> (4, 125, 512)`（`2D = 1,024` 参）；`(2) PWConv1D_{D->2D} -> (4, 125, 1024)`（含偏置 `525,312` 参）；`(3) GLU -> (4, 125, 512)`（`0` 参）；`(4) DWConv1D_{K_c=9} -> (4, 125, 512)`（含偏置 `9×512 + 512 = 5,120` 参）；`(5) Norm + SiLU -> (4, 125, 512)`（`1,024` 参）；`(6) PWConv1D_{D->D} + Dropout -> (4, 125, 512)`（含偏置 `262,656` 参），合计约 `0.795 M` 参。流式因果改造须把 `K_c = 9` 改为左填 `8`、右填 `0` 杜绝 `4` 帧未来泄漏，并用 `LayerNorm` 替代 `BatchNorm` 以免跨帧批统计泄露未来帧均值与方差。
 
   </details>
 
-- **[`q-e04-03`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-03)（`24` 层 FastConformer 右看膨胀与错误提交 KV 诊断）**：
+- **[`q-e04-03`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（`24` 层 FastConformer 右看膨胀与错误提交 KV 诊断）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   由式 `(4-7)` $T_{\mathrm{algo}} = (C_{\mathrm{chunk}} + N_{\mathrm{lyr}} C_{\mathrm{right}})\Delta t$，代入 $N_{\mathrm{lyr}} = 24, C_{\mathrm{chunk}} = 4, \Delta t = 80\ \mathrm{ms}$：$C_{\mathrm{right}} = 0$ 时锁死 **`320 ms`**；$C_{\mathrm{right}} = 1$ 膨胀至 $(4 + 24)\times 80 = \mathbf{2{,}240\ \mathrm{ms}}$；$C_{\mathrm{right}} = 2$ 飙升至 $(4 + 48)\times 80 = \mathbf{4{,}160\ \mathrm{ms}}$。在 `T = 37` 非整除长度下，双环缓与整句掩码差值 $< 10^{-12}$；一旦误把右看帧提交进历史 KV 环缓，后续块会重复读取被过早截断上下文算出的脏键，立即破坏训推等价性。
 
   </details>
 
-- **[`q-e04-04`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-04)（`BiasNorm` 能量区分度与 `SwooshR` 双端渐近斜率）**：
+- **[`q-e04-04`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（`BiasNorm` 能量区分度与 `SwooshR` 双端渐近斜率）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   取 $\mathbf{b} = [-2, -2], \gamma = 0$：普通 `RMSNorm` 将三帧全部硬拉成 `[1, 1]`（欧氏模长恒为 `1.4142`），彻底抹平静音与元音能量差；而 `BiasNorm` 下静音帧 `[0.004, 0.004]` 输出 `[0.0020, 0.0020]`（模长 `0.0028`），轻声帧 `[1, 1]` 输出 `[0.3333, 0.3333]`（模长 `0.4714`），强元音帧 `[4, 4]` 输出 `[0.6667, 0.6667]`（模长 `0.9428`），忠实保留能量层级。`SwooshR` 导数为 $\sigma(x - 1) - 0.08$，$x \to -\infty$ 时斜率收敛至 `-0.08`，$x \to +\infty$ 时收敛至 `1 - 0.08 = +0.92`。
 
   </details>
 
-- **[`q-e04-05`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-05)（`10 min` AuT 块对角配对数与 7 帧 CIF 走查）**：
+- **[`q-e04-05`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（`10 min` AuT 块对角配对数与 7 帧 CIF 走查）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **块对角注意力配对数**：`600 s × 6.25 Hz = 3,750` 步。全序列双向配对 $3{,}750^2 = \mathbf{14{,}062{,}500}$；$W = 8\ \mathrm{s}$ 共 `75` 块每块 `50` 步，配对 $75 \times 50^2 = \mathbf{187{,}500}$（压降 `75×`）；$W = 1\ \mathrm{s}$ 共 `600` 块每块约 `6.25` 步，配对约 **`23,438`**（压降 `600×`）。
@@ -359,7 +359,7 @@ $$
 
   </details>
 
-- **[`q-e04-06`](../chapters/04_continuous-audio-encoders-alignment.md#q-e04-06)（Pre-RMSNorm 模长校准 `20×` 畸变与初始化代码）**：
+- **[`q-e04-06`](../chapters/05_neural-bridge-continuous-encoders.md#sec-5-1)（Pre-RMSNorm 模长校准 `20×` 畸变与初始化代码）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **双畸变核算**：适配器出口均方根 `0.70` 为文本嵌入 $\sigma_{\mathrm{txt}} = 0.035$ 的精确 **`20×`**。代入式 `(4-17)` 与 `(4-18)`：浅层子层增量相对残差主干被压缩至 `1/20 = 5%`（音频向量僵直透传）；同时因 $\operatorname{RMSNorm}$ 雅可比范数反比于输入均方根，回传给适配器的有效梯度被同步缩水 **`20×`**。真正根因是残差主干模长失配与倒数梯度律，而非 Softmax 数值溢出（现代实现均已做减最大值防溢出）。

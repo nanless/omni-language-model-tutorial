@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex16_mechanistic-interp-audiosae-steer.md)
 
-> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向](../chapters/16_mechanistic-interp-audiosae-steer.md)，收录全部 **11** 道零 GPU 习题（`E16-01`～`E16-11`），公式统一使用 `S16-k` 独立编号并经 `omni_lab.py` 实跑核验。
+> 本分册归属《卷七 · 独立习题解析卷》，对应主干正文 [第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向](../chapters/31_mechanistic-interp-audiosae-sarsteer.md)，收录全部 **11** 道零 GPU 习题（`E16-01`～`E16-11`），公式统一使用 `S16-k` 独立编号并经 `omni_lab.py` 实跑核验。
 
 | 题号 | 核心考点 | 难度 | CLI 路由 | 正文节 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -22,15 +22,15 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e16-01`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-01) | [`E16-01`](#e16-01) / [`E16-10`](#e16-10) | 对应 U 形重现，选择性探针 `12 vs 53 pp` 手算见文末点拨 |
-| [`q-e16-02`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-02) | [`E16-05`](#e16-05) | 对应四类注意力头，`Logit Lens` 两类病因区分见文末点拨 |
-| [`q-e16-03`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-03) | [`E16-02`](#e16-02) / [`E16-06`](#e16-06) | 同公式不同数值（`L10～L13` 锁定枢纽 `L12`），见文末点拨 |
-| [`q-e16-04`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-04) | [`E16-08`](#e16-08) | 对应 1D 幅值收缩，解码列单位化缩放证明见文末点拨 |
-| [`q-e16-05`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-05) | [`E16-08`](#e16-08) / [`E16-11`](#e16-11) | 对应 STE 梯度与四变体选型（`55%` 静音选 JumpReLU），见文末点拨 |
-| [`q-e16-06`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-06) | [`E16-03`](#e16-03) / [`E16-11`](#e16-11) | 对应残差保留减法，$\gamma = 1.0 / 1.25 / 2.0$ 算例见文末点拨 |
-| [`q-e16-07`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-07) | [`E16-09`](#e16-09) | 完全对应 3D 勾股正交投影 `[0, 1, 0]` 与零良性漂移证明 |
-| [`q-e16-08`](../chapters/16_mechanistic-interp-audiosae-steer.md#q-e16-08) | [`E16-03`](#e16-03) / [`E16-09`](#e16-09) | 对应 `d = 2048, 8×` `AudioSAE` `128.04 MiB` 与四维验收，见文末点拨 |
-| [`cap-16`](../chapters/16_mechanistic-interp-audiosae-steer.md#cap-16) | [`E16-03`](#e16-03) / [`E16-09`](#e16-09) / [`E16-11`](#e16-11) | 系统设计大题（免重训联合微创 SOP），方案要点见文末点拨 |
+| [`q-e16-01`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-01`](#e16-01) / [`E16-10`](#e16-10) | 对应 U 形重现，选择性探针 `12 vs 53 pp` 手算见文末点拨 |
+| [`q-e16-02`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-05`](#e16-05) | 对应四类注意力头，`Logit Lens` 两类病因区分见文末点拨 |
+| [`q-e16-03`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-02`](#e16-02) / [`E16-06`](#e16-06) | 同公式不同数值（`L10～L13` 锁定枢纽 `L12`），见文末点拨 |
+| [`q-e16-04`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-08`](#e16-08) | 对应 1D 幅值收缩，解码列单位化缩放证明见文末点拨 |
+| [`q-e16-05`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-08`](#e16-08) / [`E16-11`](#e16-11) | 对应 STE 梯度与四变体选型（`55%` 静音选 JumpReLU），见文末点拨 |
+| [`q-e16-06`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-03`](#e16-03) / [`E16-11`](#e16-11) | 对应残差保留减法，$\gamma = 1.0 / 1.25 / 2.0$ 算例见文末点拨 |
+| [`q-e16-07`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-09`](#e16-09) | 完全对应 3D 勾股正交投影 `[0, 1, 0]` 与零良性漂移证明 |
+| [`q-e16-08`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-03`](#e16-03) / [`E16-09`](#e16-09) | 对应 `d = 2048, 8×` `AudioSAE` `128.04 MiB` 与四维验收，见文末点拨 |
+| [`cap-16`](../chapters/31_mechanistic-interp-audiosae-sarsteer.md#sec-31-1) | [`E16-03`](#e16-03) / [`E16-09`](#e16-09) / [`E16-11`](#e16-11) | 系统设计大题（免重训联合微创 SOP），方案要点见文末点拨 |
 
 ---
 

@@ -94,9 +94,9 @@ def cleanup_dist_temp_files(
         for candidate in sorted(target_dir.glob(pattern)):
             if not re.fullmatch(
                 r"(?:printed|validated)-(?:en-)?[0-9]+\.pdf"
-                r"|combined(?:_en)?(?:_vol[0-8])?\.html"
+                r"|combined(?:_en)?(?:_vol(?:1[01]|[0-9]))?\.html"
                 r"|\.combined-(?:zh|en)-[A-Za-z0-9_.-]+-[0-9]+(?:-[A-Za-z0-9_.-]+)?\.html"
-                r"|draft-(?:zh|en)(?:-vol[0-8])?\.pdf",
+                r"|draft-(?:zh|en)(?:-vol(?:1[01]|[0-9]))?\.pdf",
                 candidate.name,
             ):
                 continue
@@ -171,14 +171,18 @@ def main(argv: list[str] | None = None) -> int:
     from scripts.manifest_utils import active_volume_keys, load_manifest
     from scripts.pdf_input_identity import PDFInputIdentity
 
+    manifest = load_manifest()
+    active_keys = active_or_default_volume_keys(manifest)
+    dynamic_choices = tuple(dict.fromkeys([*VOLUME_CHOICES, *active_keys]))
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
     parser.add_argument(
         "--volume",
-        choices=VOLUME_CHOICES,
+        choices=dynamic_choices,
         default=None,
-        help="Target hardcover volume (all|vol0..vol8|v3 9-volume keys|legacy v2 keys|legacy)",
+        help="Target hardcover volume (all|vol0..vol11|v3 9-vol or v4 12-vol keys|legacy v2 keys|legacy)",
     )
     parser.add_argument(
         "--workers",
@@ -201,8 +205,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.skip_if_unchanged:
         base_passthrough.append("--skip-if-unchanged")
 
-    manifest = load_manifest()
-    active_keys = active_volume_keys(manifest) or active_or_default_volume_keys(manifest)
     raw_vol = args.volume if args.volume is not None else active_keys[0]
     volumes = list(active_keys) if raw_vol == "all" else [normalize_pdf_volume(raw_vol, manifest)]
     started = time.monotonic()

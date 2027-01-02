@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex11_paralinguistics-emotion-asa.md)
 
-> 本册为 [第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析](../chapters/11_paralinguistics-emotion-asa.md) 的独立纯题解（归属《卷七》），收录注册表全部 **10 道零 GPU 习题**（`E11-01`～`E11-10`）。前 5 题完整承接旧版反讽 DPI `81.13%` 信息损失、VERA 语音税、SER 跨语料去偏、临床构音与 ECoG 延迟预算精髓，后 5 题覆盖 `SD-Eval` 损毁、语音税与韵律红利分解、DPI 闭式、跨性别 $f_0$ z-norm 与四轨 ASA 解耦正交性。
+> 本册为 [第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析](../chapters/17_paralinguistics-emotion-sarcasm-asg.md) 的独立纯题解（归属《卷七》），收录注册表全部 **10 道零 GPU 习题**（`E11-01`～`E11-10`）。前 5 题完整承接旧版反讽 DPI `81.13%` 信息损失、VERA 语音税、SER 跨语料去偏、临床构音与 ECoG 延迟预算精髓，后 5 题覆盖 `SD-Eval` 损毁、语音税与韵律红利分解、DPI 闭式、跨性别 $f_0$ z-norm 与四轨 ASA 解耦正交性。
 
 ## 本章 10 题速查表
 
@@ -23,11 +23,11 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e11-01`](../chapters/11_paralinguistics-emotion-asa.md#q-e11-01) | [`E11-01`](#e11-01) / [`E11-08`](#e11-08) | 完全对应 DPI `81.13%` 与有噪信道（含两路比值 `3.97×`） |
-| [`q-e11-02`](../chapters/11_paralinguistics-emotion-asa.md#q-e11-02) | [`E11-09`](#e11-09) | 同主题不同参数（男 `130 Hz` vs 女 `180 Hz` 排序反转），见文末点拨 |
-| [`q-e11-03`](../chapters/11_paralinguistics-emotion-asa.md#q-e11-03) | [`E11-10`](#e11-10)（关联） | 独立手算与机理题（$\alpha^* = 0.25$ 与 CLUB 上界），详见文末点拨 |
-| [`q-e11-04`](../chapters/11_paralinguistics-emotion-asa.md#q-e11-04) | [`E11-03`](#e11-03) / [`E11-06`](#e11-06) | 同主题不同比例（`90:10`、`CCC = 0.667` 与口径核查），见文末点拨 |
-| [`q-e11-05`](../chapters/11_paralinguistics-emotion-asa.md#q-e11-05) | [`E11-10`](#e11-10)（关联） | 独立场景图手算题（$\mathrm{IoU}_{\mathrm{ovl}} = 0.714$ 与串扰排障），见文末点拨 |
+| [`q-e11-01`](../chapters/17_paralinguistics-emotion-sarcasm-asg.md#sec-17-1) | [`E11-01`](#e11-01) / [`E11-08`](#e11-08) | 完全对应 DPI `81.13%` 与有噪信道（含两路比值 `3.97×`） |
+| [`q-e11-02`](../chapters/17_paralinguistics-emotion-sarcasm-asg.md#sec-17-1) | [`E11-09`](#e11-09) | 同主题不同参数（男 `130 Hz` vs 女 `180 Hz` 排序反转），见文末点拨 |
+| [`q-e11-03`](../chapters/17_paralinguistics-emotion-sarcasm-asg.md#sec-17-1) | [`E11-10`](#e11-10)（关联） | 独立手算与机理题（$\alpha^* = 0.25$ 与 CLUB 上界），详见文末点拨 |
+| [`q-e11-04`](../chapters/17_paralinguistics-emotion-sarcasm-asg.md#sec-17-1) | [`E11-03`](#e11-03) / [`E11-06`](#e11-06) | 同主题不同比例（`90:10`、`CCC = 0.667` 与口径核查），见文末点拨 |
+| [`q-e11-05`](../chapters/17_paralinguistics-emotion-sarcasm-asg.md#sec-17-1) | [`E11-10`](#e11-10)（关联） | 独立场景图手算题（$\mathrm{IoU}_{\mathrm{ovl}} = 0.714$ 与串扰排障），见文末点拨 |
 
 ---
 

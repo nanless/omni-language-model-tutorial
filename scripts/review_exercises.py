@@ -24,9 +24,15 @@ from scripts.manifest_utils import (
     authored_exercise_docs,
     exercise_doc_path,
     is_v3_active,
+    is_v4_active,
     load_manifest,
     workflow_stage,
 )
+
+
+def _uses_v3_registry(manifest=None) -> bool:
+    """Return True when the v3+ dual-namespace exercise registry (v3 or v4) is active."""
+    return is_v3_active(manifest) or is_v4_active(manifest)
 
 # Canonical Layer-3 solution anchor (isolated from Layer-1 chapter-end prompt `id="q-eXX-YY"`).
 ANCHOR = re.compile(r'<a\s+id="(e\d+[a-z]?-\d+)"></a>')
@@ -104,7 +110,7 @@ def _load_exercise_registry_v3(root: Path = ROOT) -> dict:
 def exercises():
     manifest = load_manifest()
     stage = workflow_stage(manifest)
-    v3_active = is_v3_active(manifest)
+    v3_active = _uses_v3_registry(manifest)
     zh = prompts(ROOT / "chapters", manifest=manifest)
     en = prompts(ROOT / "chapters_en", manifest=manifest)
 
@@ -200,7 +206,7 @@ def verified_exercises(selected=None):
     from scripts.exercise_numeric_checks import CASES, verify_result
 
     manifest = load_manifest()
-    v3_active = is_v3_active(manifest)
+    v3_active = _uses_v3_registry(manifest)
     cards = list(exercises())
 
     if v3_active:
@@ -364,7 +370,7 @@ def transfer_cases(selected=None):
 
     yield from alternate_inputs(selected)
 
-    if is_v3_active(load_manifest()) or (isinstance(selected, str) and re.fullmatch(r"G\d{2}", selected)):
+    if _uses_v3_registry(load_manifest()) or (isinstance(selected, str) and re.fullmatch(r"G\d{2}", selected)):
         from scripts.exercise_transfer_checks_v3 import alternate_inputs_v3
         yield from alternate_inputs_v3(selected)
 

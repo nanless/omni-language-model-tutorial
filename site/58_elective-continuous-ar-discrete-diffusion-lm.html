@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>第 58 章 · 选修专论 8A（三）：免离散编码连续潜空间自回归与吸收态/块离散扩散音频 LM · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var z=parseInt(localStorage.getItem('omni_content_zoom')||'',10);if(z>=70&&z<=150&&z!==100){r.dataset.contentZoom=String(z);r.style.setProperty('--omni-content-zoom',String(z/100));}var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">4.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音物理与语音大模型破冰</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="zero_ramp full_research"><a href="00_overview.html">导读：全书地图、三条分流路线与实证准则</a>
+</li>
+<li data-ch-id="ch00a" data-ch-html="00a_acoustics-intuition.html" data-vol="vol0" data-tracks="zero_ramp full_research"><a href="00a_acoustics-intuition.html">声音物理、音频读写规范、语谱图判读与六类入门排坑</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_first-listening-lab.html" data-vol="vol0" data-tracks="zero_ramp tech_lead full_research"><a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_roadmap-and-tracks.html" data-vol="vol0" data-tracks="zero_ramp llm_builder full_research"><a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学前端、神经 Codec 与通用表征</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、信息论文本漏斗与全模态演进地图</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、时钟同步（ASRC）、流式 WOLA 与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="03_front-end-enhancement-aec.html">第 3 章 · 前端门控（上）：在线噪声跟踪、因果流式增强（SE）、SE-ASR 伪影与双路回声消除（AEC）</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_front-end-kws-vad-eou.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="04_front-end-kws-vad-eou.html">第 4 章 · 前端门控（下）：端侧关键词唤醒（KWS）、工业声学 VAD 与多级语义端点检测（EOU/sVAD）</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_neural-bridge-continuous-encoders.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="05_neural-bridge-continuous-encoders.html">第 5 章 · 音频神经网络基石与现代连续声学编码器主干</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_discrete-quantization-neural-codecs-part1.html" data-vol="vol1" data-tracks="zero_ramp llm_builder full_research"><a href="06_discrete-quantization-neural-codecs-part1.html">第 6 章 · 离散音频量化数学基石与神经音频 Codec（上）：失真边界、抗坍缩与超低帧率极限</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_four-gen-codecs-and-audio-vae.html" data-vol="vol1" data-tracks="zero_ramp llm_builder full_research"><a href="07_four-gen-codecs-and-audio-vae.html">第 7 章 · 四代神经音频 Codec（下）全栈解剖与全频带连续 Audio-VAE</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_ssl-jepa-sylber-unified-encoders.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="08_ssl-jepa-sylber-unified-encoders.html">第 8 章 · 自监督语音与通用音频表征学习（SSL）、潜空间预测（JEPA）与统一全领域编码器</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_general-audio-sed-clap.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="09_general-audio-sed-clap.html">第 9 章 · 通用声景编码器、弱/半监督与开放词汇声音事件检测（SED）及音文对比（CLAP）</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 流式 ASR、同传、多说话人、音乐与副语言</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_streaming-asr-core-algorithms.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="10_streaming-asr-core-algorithms.html">第 10 章 · 流式与长音频语音识别核心算法引擎</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_flagship-asr-architectures.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="11_flagship-asr-architectures.html">第 11 章 · 旗舰语音识别系统架构、多阶段训练配方与工业选型全景</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_forced-alignment-hotwords-post-asr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="12_forced-alignment-hotwords-post-asr.html">第 12 章 · 词与音素级强制对齐、上下文热词偏置、后 ASR 稳定性层与生产排障</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_simultaneous-st-s2st-dubbing.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="13_simultaneous-st-s2st-dubbing.html">第 13 章 · 跨语种语音同声传译（SimulST &amp; S2ST）与影视等时自动配音</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_speaker-verification-diarization-mtasr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="14_speaker-verification-diarization-mtasr.html">第 14 章 · 声纹表征、多说话人日志（Diarization）与多人重叠语音转写</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_cocktail-party-bss-pse-avtse-avsr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="15_cocktail-party-bss-pse-avtse-avsr.html">第 15 章 · 鸡尾酒会盲源分离（BSS）、注册声纹提取（PSE）与视觉引导 AV-TSE / 唇读 AVSR</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_music-mir-and-music-understanding-lms.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="16_music-mir-and-music-understanding-lms.html">第 16 章 · 音乐信息检索（MIR）与音乐理解大模型</a>
+</li>
+<li data-ch-id="ch17" data-ch-html="17_paralinguistics-emotion-sarcasm-asg.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="17_paralinguistics-emotion-sarcasm-asg.html">第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG）</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 全模态主干机制、预训练/SFT 与 21 旗舰</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch18" data-ch-html="18_omni-backbone-multicodebook-tmrope.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="18_omni-backbone-multicodebook-tmrope.html">第 18 章 · 全模态主干底层机制（上）：多码本调度、BBPE 词表分区、GQA 升维与 3D 交错 TMRoPE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_omni-backbone-moe-linear-deltanet.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="19_omni-backbone-moe-linear-deltanet.html">第 19 章 · 全模态主干底层机制（下）：多模态稀疏 MoE、核线性注意力与 Gated DeltaNet 5 步 WY 推导</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_data-pipelines-scaling-omni-pretraining.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="20_data-pipelines-scaling-omni-pretraining.html">第 20 章 · 百万小时双轨音频清洗、多模态 Scaling Law 与分布式预训练引擎</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_multimodal-sft-antiforget-offline-pref.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="21_multimodal-sft-antiforget-offline-pref.html">第 21 章 · 多模态监督微调（SFT）、防语音税隔离与离线偏好优化</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_omni-thinker-flagships-continuous-zero-forget.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="22_omni-thinker-flagships-continuous-zero-forget.html">第 22 章 · 全模态 Thinker 旗舰演化链（一）：早期 LALM 与连续编码器零遗忘破局</a>
+</li>
+<li data-ch-id="ch23" data-ch-html="23_omni-thinker-flagships-vq-patch-dualpath.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="23_omni-thinker-flagships-vq-patch-dualpath.html">第 23 章 · 全模态 Thinker 旗舰演化链（二）：单流监督 VQ、Patch 折叠与双路融合</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_omni-thinker-flagships-dualbrain-moe-gdn.html" data-vol="vol3" data-tracks="zero_ramp tech_lead full_research"><a href="24_omni-thinker-flagships-dualbrain-moe-gdn.html">第 24 章 · 全模态 Thinker 旗舰演化链（三）：云端双脑解耦、百亿/五千亿 MoE 与混合线性主干</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_omni-thinker-flagships-edge-selection.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="25_omni-thinker-flagships-edge-selection.html">第 25 章 · 全模态 Thinker 旗舰演化链（四）：端侧硬极限小模型与 21 家族终极选型总表</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_acoustic-reasoning-tools-long-memory.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="26_acoustic-reasoning-tools-long-memory.html">第 26 章 · 测试时声学多跳推理、听觉工具闭环与小时级长上下文记忆</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 在线音频 RL、可解释性与安全鉴伪水印</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch27" data-ch-html="27_audio-online-rl-optimizers-engines.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="27_audio-online-rl-optimizers-engines.html">第 27 章 · 音频在线强化学习（一）：从马尔可夫轨迹、PPO-GAE 到六大 RLVR 优化器与异步引擎</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_audio-online-rl-grounding-mgrd-selfsup.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="28_audio-online-rl-grounding-mgrd-selfsup.html">第 28 章 · 音频在线强化学习（二）：声学理解抗幻觉、长链推理防失明与自监督 RLVR</a>
+</li>
+<li data-ch-id="ch29" data-ch-html="29_audio-online-rl-agents-duplex-rubrics.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="29_audio-online-rl-agents-duplex-rubrics.html">第 29 章 · 音频在线强化学习（三）：自适应分段、空间工具 Agent、全双工交互对齐与生成式评分卡</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_audio-online-rl-generation-diffro-flow.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="30_audio-online-rl-generation-diffro-flow.html">第 30 章 · 音频在线强化学习（四）：声学生成可微直通（DiffRO）、连续流匹配 RL 与韵律防崩塌</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_mechanistic-interp-audiosae-sarsteer.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="31_mechanistic-interp-audiosae-sarsteer.html">第 31 章 · 音频大模型机械可解释性：线性探针、LatentLens、BatchTopK AudioSAE 与 SARSteer</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_audio-llm-safety-attacks-guardrails.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="32_audio-llm-safety-attacks-guardrails.html">第 32 章 · 全模态音频安全攻防：心理声学对抗、跨模态越狱与 L1–L4 实时纵深护栏</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_deepfake-tfl-anonymization-watermarks.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="33_deepfake-tfl-anonymization-watermarks.html">第 33 章 · 被动深度伪造鉴伪、局部篡改定位（TFL）、声纹匿名化、三代深度水印与合规门禁</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 流式发声、全双工专卷、Serving 与 Voice Agent</span><span class="nav-group-count">10</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch34" data-ch-html="34_pluggable-talker-text-frontend-vocoders.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="34_pluggable-talker-text-frontend-vocoders.html">第 34 章 · 可插拔流式语音输出架构（Talker）、文本前端规整与因果神经声码器</a>
+</li>
+<li data-ch-id="ch35" data-ch-html="35_full-duplex-16step-asrc-aec3.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="35_full-duplex-16step-asrc-aec3.html">第 35 章 · 全双工工程地基（上）：进麦到回耳 16 步全景账本、ASRC 时钟同步与 WebRTC AEC3</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_full-duplex-webrtc-neteq-vap-control.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="36_full-duplex-webrtc-neteq-vap-control.html">第 36 章 · 全双工工程地基（下）：WebRTC/NetEQ WSOLA、VAP 256 态、sVAD 与 6 队列 played_ms 控制面</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_full-duplex-parallel-dualstream-moshi.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="37_full-duplex-parallel-dualstream-moshi.html">第 37 章 · 原生全双工架构（一）：并行双流与模块化延迟流（dGSLM、Moshi、Kyutai DSM、PersonaPlex 与 MoshiVis）</a>
+</li>
+<li data-ch-id="ch38" data-ch-html="38_full-duplex-tdm-flatten-continuous.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="38_full-duplex-tdm-flatten-continuous.html">第 38 章 · 原生全双工架构（二）：一维标准主干与连续/中层融合双工（MiniCPM-o、OmniFlatten、SyncLLM、SALMONN-omni、LSLM、Mini-Omni2）</a>
+</li>
+<li data-ch-id="ch39" data-ch-html="39_full-duplex-bypass-dualres-ssm.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="39_full-duplex-bypass-dualres-ssm.html">第 39 章 · 原生全双工架构（三）：冻结旁路、双分辨率压缩与常数显存 SSM（Freeze-Omni、VITA-1.5、FlexDuo、Fun-Audio-Chat、DuplexMamba/DeltaNet）</a>
+</li>
+<li data-ch-id="ch40" data-ch-html="40_full-duplex-action-selflisten-synthesis.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="40_full-duplex-action-selflisten-synthesis.html">第 40 章 · 原生全双工架构（四）：动作工具同步内化、回放因果、投机聆听与 21 套系统终审选型</a>
+</li>
+<li data-ch-id="ch41" data-ch-html="41_streaming-serving-epd-cache-specdecode.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="41_streaming-serving-epd-cache-specdecode.html">第 41 章 · 高并发全模态流式 Serving 引擎：E→P→D 分离、前缀缓存与语音投机解码</a>
+</li>
+<li data-ch-id="ch42" data-ch-html="42_hetero-quantization-distill-edge-chains.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="42_hetero-quantization-distill-edge-chains.html">第 42 章 · 三子系统异构量化门禁、少步蒸馏协同与端侧 6 链部署</a>
+</li>
+<li data-ch-id="ch43" data-ch-html="43_voice-agents-pda-speechrag-tco.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="43_voice-agents-pda-speechrag-tco.html">第 43 章 · 端到端实时 Voice Agent 系统编排、PDA 结构化约束、免转写语音 RAG 与企业级 TCO</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 全量 161 语料库与工业标注原件百科</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch44" data-ch-html="44_corpora-multilingual-asr-translation.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="44_corpora-multilingual-asr-translation.html">第 44 章 · 音频数据工程全景、双轨清洗漏斗与多语大规模 ASR 语料库</a>
+</li>
+<li data-ch-id="ch45" data-ch-html="45_corpora-chinese-dialects-codeswitch-clinical.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="45_corpora-chinese-dialects-codeswitch-clinical.html">第 45 章 · 中文普通话、四大方言、语码切换与老幼/耳语/临床特殊人群语料库</a>
+</li>
+<li data-ch-id="ch46" data-ch-html="46_corpora-frontend-meeting-speaker-avsr.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="46_corpora-frontend-meeting-speaker-avsr.html">第 46 章 · 声学前端增强、远场多麦会议、说话人声纹与视听 AVSR 语料库</a>
+</li>
+<li data-ch-id="ch47" data-ch-html="47_corpora-tts-paralinguistics-fullduplex.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="47_corpora-tts-paralinguistics-fullduplex.html">第 47 章 · 高保真 TTS/Codec 发声、情感副语言、反讽与全双工对话指令语料库</a>
+</li>
+<li data-ch-id="ch48" data-ch-html="48_corpora-soundscape-music-spatial-safety.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="48_corpora-soundscape-music-spatial-safety.html">第 48 章 · 通用声景事件、音频字幕、音乐多轨、空间音频与安全/工业异常语料库</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 评测宪法与全量 154 Benchmark 百科</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch49" data-ch-html="49_eval-first-principles-metrics-derivations.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="49_eval-first-principles-metrics-derivations.html">第 49 章 · 音频评测第一性原理：四红线、八要素与核心指标完整数学推导</a>
+</li>
+<li data-ch-id="ch50" data-ch-html="50_eval-anti-shortcuts-contamination-judges.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="50_eval-anti-shortcuts-contamination-judges.html">第 50 章 · 反捷径、防训测污染与裁判去偏工程审计协议（Audio-Blind 红队指南）</a>
+</li>
+<li data-ch-id="ch51" data-ch-html="51_benchmarks-tracks-1-2-asr-meeting-speaker.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="51_benchmarks-tracks-1-2-asr-meeting-speaker.html">第 51 章 · 赛道 1–2 百科与旗舰榜：通用/多语/热词 ASR、远场会议、声纹与 AVSR 基准</a>
+</li>
+<li data-ch-id="ch52" data-ch-html="52_benchmarks-tracks-3-4-sed-music-paraling.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="52_benchmarks-tracks-3-4-sed-music-paraling.html">第 52 章 · 赛道 3–4 百科与旗舰榜：通用声景 SED、音乐、副语言反讽与裁判一致性基准</a>
+</li>
+<li data-ch-id="ch53" data-ch-html="53_benchmarks-tracks-5-6-reasoning-long-omni.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="53_benchmarks-tracks-5-6-reasoning-long-omni.html">第 53 章 · 赛道 5–6 百科与旗舰榜：深度声学推理、思维链过程评测与长音频/全模态基准</a>
+</li>
+<li data-ch-id="ch54" data-ch-html="54_benchmarks-tracks-7-8-dialogue-agent-duplex.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="54_benchmarks-tracks-7-8-dialogue-agent-duplex.html">第 54 章 · 赛道 7–8 百科与旗舰榜：口语对话、指令遵循、Voice Agent 与全双工交互基准</a>
+</li>
+<li data-ch-id="ch55" data-ch-html="55_benchmarks-tracks-9-12-gen-safety-hardcases.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="55_benchmarks-tracks-9-12-gen-safety-hardcases.html">第 55 章 · 赛道 9–12 百科、旗舰榜与“一音多维”终极难例解剖（TTS/Codec/深伪/安全/幻觉）</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 选修专论：声学生成、音乐分离、空间具身与科学声学</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch56" data-ch-html="56_elective-ar-hybrid-codec-tts.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="56_elective-ar-hybrid-codec-tts.html">第 56 章 · 选修专论 8A（一）：自回归与混合流式 Codec TTS、对齐稳定性与双向交错起播</a>
+</li>
+<li data-ch-id="ch57" data-ch-html="57_elective-otcfm-flow-distill-editing.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="57_elective-otcfm-flow-distill-editing.html">第 57 章 · 选修专论 8A（二）：连续最优传输流匹配（OT-CFM）TTS、少步流蒸馏与属性解耦改词</a>
+</li>
+<li data-ch-id="ch58" data-ch-html="58_elective-continuous-ar-discrete-diffusion-lm.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="58_elective-continuous-ar-discrete-diffusion-lm.html" class="active">第 58 章 · 选修专论 8A（三）：免离散编码连续潜空间自回归与吸收态/块离散扩散音频 LM</a>
+<ul class="toc-sub">
+<li><a href="#sec-58-1">58.1 问题边界与核心直觉</a></li>
+<li><a href="#sec-58-1-1">58.1.1 核心任务定义与系统位置</a></li>
+<li><a href="#sec-58-2">58.2 关键机制与数学建模框架</a></li>
+<li><a href="#sec-58-2-1">58.2.1 数学模型与退化极限检验</a></li>
+<li><a href="#sec-58-3">58.3 工程实现契约、算例核验与失效边界</a></li>
+<li><a href="#sec-58-3-1">58.3.1 工程选型清单与跨卷衔接锚点</a></li>
+</ul>
+</li>
+<li data-ch-id="ch59" data-ch-html="59_elective-broadband-sfx-longform-music.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="59_elective-broadband-sfx-longform-music.html">第 59 章 · 选修专论 8B（一）：宽带立体声连续音效（T2A/SFX）与分钟级长曲音乐生成（T2M）</a>
+</li>
+<li data-ch-id="ch60" data-ch-html="60_elective-mss-v2a-foley-javg-samaudio.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="60_elective-mss-v2a-foley-javg-samaudio.html">第 60 章 · 选修专论 8B（二）：音乐源分离（MSS 四天王）、视频拟音同步（V2A Foley）、原生 JAVG 与开放提示分离</a>
+</li>
+<li data-ch-id="ch61" data-ch-html="61_elective-spatial-arrays-gense-hrtf-foa.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="61_elective-spatial-arrays-gense-hrtf-foa.html">第 61 章 · 选修专论 8C（一）：自包含空间麦克风阵列、生成式增强、神经 HRTF/FOA 大模型与超低延迟助听器</a>
+</li>
+<li data-ch-id="ch62" data-ch-html="62_elective-avatars-gui-embodied-audiovla.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="62_elective-avatars-gui-embodied-audiovla.html">第 62 章 · 选修专论 8C（二）：多时钟音视同步、2D/3DGS 实时说话数字人、看屏 GUI 门控与具身机器人听觉急停</a>
+</li>
+<li data-ch-id="ch63" data-ch-html="63_clinical-neuro-scientific-acoustics.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="63_clinical-neuro-scientific-acoustics.html">第 63 章 · 选修专论 8D：跨学科科学声学——临床病理、脑机语音、生态生物声学与工业声振诊断</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol9" data-vol="vol9">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.9 · 卷九 · 独立纯题解（上：导引及卷一至卷四）</span><span class="nav-group-count">39</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol9"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol9"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol9"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol9"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol9"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol9"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol9"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol9"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol9"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol9"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol9"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol9"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol9"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol9"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol9"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol9"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol9"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol9"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol9"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol9"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol9"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol9"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol9"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol9"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol9"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol9"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol9"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol9"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol9"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol9"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol9"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol9"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol9"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol9"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol9"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol9"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol9"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol9"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol9"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol10" data-vol="vol10">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.10 · 卷十 · 独立纯题解（下）、24 道系统设计大题与三篇技术附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="64_appendix-symbols-math.html" data-vol="vol10" data-tracks="full_research"><a href="64_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="65_appendix-triage-playbook.html" data-vol="vol10" data-tracks="full_research"><a href="65_appendix-triage-playbook.html">附录 B · 全栈排障总览、生产崩溃速查与音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="66_appendix-proofs-derivation.html" data-vol="vol10" data-tracks="full_research"><a href="66_appendix-proofs-derivation.html">附录 C · 全书高阶数学推导与进阶定理证明（T3 进阶卷）</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol10"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol10"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol10"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol10"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol10"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol10"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol10"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol10"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol10"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol10"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol10"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol10"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol10"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol10"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol10"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol10"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol10"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol10"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol10"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol10"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol10"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol10"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol10"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol10"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol10"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol10"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol10"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol10"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol10"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol10"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol10"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol10"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol10"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol10"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol10"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol10"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol10"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol10"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol10"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol11" data-vol="vol11">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.11 · 卷十一 · 跨模型源码精读手册、HF Config 标本与 7 座实战营</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol11"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol11"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol11"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol11"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol11"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol11"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol11"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol11"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/index.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><div class="topnav-zoom" role="group" aria-label="页面内容整体缩放"><button type="button" class="topnav-zoom-btn" data-zoom-step="-1" aria-label="缩小页面内容" title="缩小页面内容（Alt+-）">&minus;</button><button type="button" class="topnav-zoom-val" data-zoom-reset aria-label="当前页面缩放 100%，点击重置为 100%" title="点击重置页面缩放为 100%（Alt+0）">100%</button><button type="button" class="topnav-zoom-btn" data-zoom-step="1" aria-label="放大页面内容" title="放大页面内容（Alt+=）">+</button></div><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 58 章 · 选修专论 8A（三）：免离散编码连续潜空间自回归与吸收态/块离散扩散音频 LM</span>
+      <span class="lang-pill">
+        <a href="../site_en/index.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>第 58 章 · 选修专论 8A（三）：免离散编码连续潜空间自回归与吸收态/块离散扩散音频 LM</h1>
+<blockquote>
+<p><strong>本章定位</strong>：本章隶属<strong>卷八 · 选修专论：声学生成、音乐分离、空间具身与科学声学</strong>，公式编号命名空间锁定为 <code>58-k</code>（与全书其余章、附录、习题册及源码研究手册严格互斥）。本章由原单章专题细化拆出，与主继承章 <a href="56_elective-ar-hybrid-codec-tts.html">第 56 章 · 选修专论 8A（一）：自回归与混合流式 Codec TTS、对齐稳定性与双向交错起播</a> 共同覆盖本赛道从核心原理推导到工程落地边界的完整知识链。前序衔接：<a href="57_elective-otcfm-flow-distill-editing.html">第 57 章 · 选修专论 8A（二）：连续最优传输流匹配（OT-CFM）TTS、少步流蒸馏与属性解耦改词</a>；后续延伸：<a href="59_elective-broadband-sfx-longform-music.html">第 59 章 · 选修专论 8B（一）：宽带立体声连续音效（T2A/SFX）与分钟级长曲音乐生成（T2M）</a>。</p>
+</blockquote>
+<h2 id="sec-58-1">58.1 问题边界与核心直觉</h2>
+<p>本节界定本专题在全模态与语音语言模型系统中的输入输出契约、核心物理或信息论直觉以及前置依赖条件，帮助读者先建立清晰的问题图像，再进入细粒度模块拆解。学习前建议先通读前序章节中的基础记号与全局符号基准（附录 A），以确保对采样率、帧移、张量轴序与延迟口径保持一致理解。</p>
+<h3 id="sec-58-1-1">58.1.1 核心任务定义与系统位置</h3>
+<p>在真实实时语音与全模态系统中，单一模块的设计抉择往往同时受到声学物理特性、计算延迟预算与下游表征对齐目标的三重约束。本小节围绕核心输入信号形态、输出目标与上下游接口边界展开梳理，明确本章与其他章节的单一事实归口分工，避免跨卷重复推导或口径偏移。</p>
+<h2 id="sec-58-2">58.2 关键机制与数学建模框架</h2>
+<p>本节将围绕核心算法机理展开逐行数学推导、退化极限检验与可复现数值算例设计，重点剖析关键超参数对信息保留度、计算复杂度与流式因果前瞻窗的定量影响。所有公式将严格遵守附录 A 规定的九条全局符号基准，并在推导后给出可直接对照的纯 NumPy 零 GPU 验证入口。</p>
+<h3 id="sec-58-2-1">58.2.1 数学模型与退化极限检验</h3>
+<p>围绕本章核心算子与目标函数，先给出最小维度的手算玩具算例，再展开完整的矩阵或概率推导，并在零噪声、无限带宽或单步前瞻等边界条件下进行退化极限自检。通过对比不同架构路线在速率压缩、表征保真度与显存占用之间的权衡，为后续工程选型提供量化依据。</p>
+<h2 id="sec-58-3">58.3 工程实现契约、算例核验与失效边界</h2>
+<p>本节聚焦线上部署与评测实践中的关键工程契约，涵盖延迟与内存预算核算、典型失效模式诊断以及跨硬件平台的吞吐边界。评测对比均严格遵守全书四条音频评测红线与八要素性能口径，并将配套代码核、微玩具与源码研究手册入口统一汇入本节结尾的衔接清单。</p>
+<h3 id="sec-58-3-1">58.3.1 工程选型清单与跨卷衔接锚点</h3>
+<p>本章由原单章专题细化拆出，与主继承章 <a href="56_elective-ar-hybrid-codec-tts.html">第 56 章 · 选修专论 8A（一）：自回归与混合流式 Codec TTS、对齐稳定性与双向交错起播</a> 共同覆盖本赛道从核心原理推导到工程落地边界的完整知识链。前序衔接：<a href="57_elective-otcfm-flow-distill-editing.html">第 57 章 · 选修专论 8A（二）：连续最优传输流匹配（OT-CFM）TTS、少步流蒸馏与属性解耦改词</a>；后续延伸：<a href="59_elective-broadband-sfx-longform-music.html">第 59 章 · 选修专论 8B（一）：宽带立体声连续音效（T2A/SFX）与分钟级长曲音乐生成（T2M）</a>。读者可结合独立习题册与源码研究手册中的实测脚本，对照本专题的核心指标与失效边界完成端到端复现验证。</p>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="57_elective-otcfm-flow-distill-editing.html">← 第 57 章 · 选修专论 8A（二）：连续最优传输流匹配（OT-CFM）TTS、少步流蒸馏与属性解耦改词</a><a href="59_elective-broadband-sfx-longform-music.html">第 59 章 · 选修专论 8B（一）：宽带立体声连续音效（T2A/SFX）与分钟级长曲音乐生成（T2M） →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

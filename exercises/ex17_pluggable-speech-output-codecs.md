@@ -2,22 +2,22 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex17_pluggable-speech-output-codecs.md)
 
-> 本册为 [第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础](../chapters/17_pluggable-speech-output-codecs.md) 独立纯题解，收录全部 **12** 道零 GPU 练习（`E17-01`～`E17-12`），与章尾 [`q-e17-01`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-01)～[`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08) 思考题配套（其中前两道思考题详答见文末补充点拨）。配套核：[`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py)、[`g24_vq_ste_ema_fsq.py`](../codes/kernels/g24_vq_ste_ema_fsq.py)、[`g25_griffin_lim_phase.py`](../codes/kernels/g25_griffin_lim_phase.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
+> 本册为 [第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础](../chapters/06_discrete-quantization-neural-codecs-part1.md) 独立纯题解，收录全部 **12** 道零 GPU 练习（`E17-01`～`E17-12`），与章尾 [`q-e17-01`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)～[`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) 思考题配套（其中前两道思考题详答见文末补充点拨）。配套核：[`chapter03_experiments.py`](../codes/chapters/ch03/chapter03_experiments.py)、[`g24_vq_ste_ema_fsq.py`](../codes/kernels/g24_vq_ste_ema_fsq.py)、[`g25_griffin_lim_phase.py`](../codes/kernels/g25_griffin_lim_phase.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
 
 | 题号 | 难度与题型 | CLI 复现 ID | 正文思考题 | 核心考点 |
 |---|---|---|---|---|
-| [`E17-01`](#e17-01) | T1 · 仿真 | `E03-01` | [`q-e17-03`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-03) | MR-STFT 相移 vs 包络畸变 |
-| [`E17-02`](#e17-02) | T1 · 手算+仿真 | `E03-03` | [`q-e17-04`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-04) | VQ-VAE STE 与承诺梯度（含填空） |
-| [`E17-03`](#e17-03) | T1 · 仿真 | `E03-04` | [`q-e17-04`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-04) | 码本坍缩与 EMA 死码复活 |
+| [`E17-01`](#e17-01) | T1 · 仿真 | `E03-01` | [`q-e17-03`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | MR-STFT 相移 vs 包络畸变 |
+| [`E17-02`](#e17-02) | T1 · 手算+仿真 | `E03-03` | [`q-e17-04`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | VQ-VAE STE 与承诺梯度（含填空） |
+| [`E17-03`](#e17-03) | T1 · 仿真 | `E03-04` | [`q-e17-04`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | 码本坍缩与 EMA 死码复活 |
 | [`E17-04`](#e17-04) | T2 · 仿真 | `E03-08` | — | 8 级 RVQ 递进与轴序桥接（含填空） |
-| [`E17-05`](#e17-05) | T2 · 手算+仿真 | `E03-09` | [`q-e17-05`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-05) | FSQ、LFQ 熵与 BSQ 误差界 |
-| [`E17-06`](#e17-06) | T3 · 实验 | `E03-10` | [`q-e17-06`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-06) | Mimi 感受野、Split-RVQ 与 WavLM 蒸馏 |
-| [`E17-07`](#e17-07) | T3 · 算账 | `E03-11` | [`q-e17-06`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-06) | Mimi、Qwen 与单流码率（含填空） |
-| [`E17-08`](#e17-08) | T4 · 推导+仿真 | `E03-13` | [`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07) | 转置卷积棋盘混叠与 Snake 单调性 |
-| [`E17-09`](#e17-09) | T4 · 仿真 | `E03-15` | [`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08) | 块边界硬切 vs 互补 Hann OLA |
-| [`E17-10`](#e17-10) | T4 · 核算 | `E03-16` | [`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08) | 上采样链与四类系统首包延迟 |
-| [`E17-11`](#e17-11) | T3 · v3 内核 | `V3-E17-11` | [`q-e17-05`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-05) | `G24` FSQ 双射、EMA 与 Mimi/MOSS 码率 |
-| [`E17-12`](#e17-12) | T3 · v3 内核 | `V3-E17-12` | [`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07) | `G25` Griffin-Lim 与 FGLA 相位收敛 |
+| [`E17-05`](#e17-05) | T2 · 手算+仿真 | `E03-09` | [`q-e17-05`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | FSQ、LFQ 熵与 BSQ 误差界 |
+| [`E17-06`](#e17-06) | T3 · 实验 | `E03-10` | [`q-e17-06`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | Mimi 感受野、Split-RVQ 与 WavLM 蒸馏 |
+| [`E17-07`](#e17-07) | T3 · 算账 | `E03-11` | [`q-e17-06`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | Mimi、Qwen 与单流码率（含填空） |
+| [`E17-08`](#e17-08) | T4 · 推导+仿真 | `E03-13` | [`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | 转置卷积棋盘混叠与 Snake 单调性 |
+| [`E17-09`](#e17-09) | T4 · 仿真 | `E03-15` | [`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | 块边界硬切 vs 互补 Hann OLA |
+| [`E17-10`](#e17-10) | T4 · 核算 | `E03-16` | [`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | 上采样链与四类系统首包延迟 |
+| [`E17-11`](#e17-11) | T3 · v3 内核 | `V3-E17-11` | [`q-e17-05`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | `G24` FSQ 双射、EMA 与 Mimi/MOSS 码率 |
+| [`E17-12`](#e17-12) | T3 · v3 内核 | `V3-E17-12` | [`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) | `G25` Griffin-Lim 与 FGLA 相位收敛 |
 
 ---
 
@@ -25,7 +25,7 @@
 
 ### E17-01 · 多分辨率 STFT 损失对相移与包络畸变的敏感度
 
-**题型与难度**：`[T1 热身 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-01 --trace`（对应 `§17.2.1`、[`q-e17-03`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-03)）。
+**题型与难度**：`[T1 热身 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-01 --trace`（对应 `§17.2.1`、[`q-e17-03`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 在 `16 kHz` 下构造 `2,048` 点参考双谐波 $0.6\sin(2\pi\cdot 220 t)+0.3\sin(2\pi\cdot 880 t)$，对比恒等信号、纯相移（$+0.8, -1.1\ \mathrm{rad}$）与高频包络畸变（改至 `0.12`, `1,200 Hz`）在窗长 `256/512/1,024` 下的谱收敛与对数幅度损失：
 
@@ -37,7 +37,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-两项损失仅依赖幅度谱，纯相移仅因有限窗截断产生微弱基底，而包络畸变令谱收敛与对数项同步暴涨（如 [`q-e17-03`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-03) 中 `[20, 2]→[20, 0.5]` 时线性项约 `0.075`，对数项达 `0.693`）。实跑断言：恒等总损 `0.0`；纯相移谱收敛 `0.0021`、总损 `0.3490`；包络畸变谱收敛 `0.4814`（比值 `224.25×`）、总损 `1.3313`。
+两项损失仅依赖幅度谱，纯相移仅因有限窗截断产生微弱基底，而包络畸变令谱收敛与对数项同步暴涨（如 [`q-e17-03`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) 中 `[20, 2]→[20, 0.5]` 时线性项约 `0.075`，对数项达 `0.693`）。实跑断言：恒等总损 `0.0`；纯相移谱收敛 `0.0021`、总损 `0.3490`；包络畸变谱收敛 `0.4814`（比值 `224.25×`）、总损 `1.3313`。
 
 **易错点**：幅度谱损失归零不代表相位已对齐，重建清晰相位仍需对抗判别器配合。
 
@@ -47,7 +47,7 @@ $$
 
 ### E17-02 · VQ-VAE 直通估计前向等价与承诺损失解析梯度验证
 
-**题型与难度**：`[T1 热身 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-03 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E03-03`（对应 `§17.2.2`、[`q-e17-04`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-04)）。
+**题型与难度**：`[T1 热身 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-03 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E03-03`（对应 `§17.2.2`、[`q-e17-04`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 给定 $\mathbf{Z}_e = \begin{bmatrix}1.2 & -0.7\\ -0.8 & 0.9\end{bmatrix}$、码本 $\mathbf{E} = \begin{bmatrix}1.0 & -1.0\\ -1.0 & 1.0\\ 0.0 & 0.0\end{bmatrix}$ 与 $\beta_{\mathrm{cmt}} = 0.25$，按 STE 与对称损失求最近邻索引、前向偏差、码本损失及 $z_{e,0,0}$ 的承诺偏导：
 
@@ -117,7 +117,7 @@ $$
 
 ### E17-06 · Mimi 注意力前十层感受野、并行 Split-RVQ 与 WavLM 蒸馏
 
-**题型与难度**：`[T3 实验 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-10 --trace`（对应 `§17.3.2`、[`q-e17-06`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-06)）。
+**题型与难度**：`[T3 实验 · 纸笔与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-10 --trace`（对应 `§17.3.2`、[`q-e17-06`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 依据 `08_kyutai_mimi_config.json` 核算 `Mimi` 注意力前 SEANet 步幅与感受野（`24 kHz`），对照简化 5 层与 `EnCodec` 10 层；核验 64 帧并行 Split-RVQ 重构 MSE、WavLM 余弦蒸馏损及 `sliding_window = 250` 的真实秒数。
 
@@ -155,13 +155,13 @@ $$
 
 ### E17-08 · 转置卷积棋盘混叠与 BigVGAN Snake 周期激活单调性
 
-**题型与难度**：`[T4 进阶 · 推导与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-13 --trace`（对应 `§17.4.2`、[`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07)）。
+**题型与难度**：`[T4 进阶 · 推导与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-13 --trace`（对应 `§17.4.2`、[`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 在 $N_{\mathrm{in}} = 8, S = 2$ 的一维转置卷积上比较 $K = 5$ 与 $K = 4$ 的内部覆盖重数 $m[n]$；并在 `[-2, 2]` 网格验证 `Snake` 激活 $f_\alpha(x) = x + \frac{1}{\alpha}\sin^2(\alpha x)$（$\alpha = 2.0$）原点值与非负导数单调性。
 
 <details><summary>展开详解与实测数值验算</summary>
 
-当且仅当 $S \mid K$ 时内部输出点覆盖重数恒定无棋盘涟漪。实跑测得 $K = 5, S = 2$ 重数在 `[2.0, 3.0]` 交替，$K = 4, S = 2$ 恒为 `[2.0, 2.0]`（同理 [`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07) 中 $S = 4$ 须取 $K = 8$）。`Snake` 导数 $f'_\alpha(x) = 1 + \sin(2\alpha x) \ge 0$ 且 $f_2(0) = 0.0$，9 点网格严格单调非减。
+当且仅当 $S \mid K$ 时内部输出点覆盖重数恒定无棋盘涟漪。实跑测得 $K = 5, S = 2$ 重数在 `[2.0, 3.0]` 交替，$K = 4, S = 2$ 恒为 `[2.0, 2.0]`（同理 [`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) 中 $S = 4$ 须取 $K = 8$）。`Snake` 导数 $f'_\alpha(x) = 1 + \sin(2\alpha x) \ge 0$ 且 $f_2(0) = 0.0$，9 点网格严格单调非减。
 
 **易错点**：排查高频滋滋音时漏查声码器 `(stride, kernel_size)` 整除关系。
 
@@ -171,13 +171,13 @@ $$
 
 ### E17-09 · 块边界硬切 vs 互补 Hann 窗 OLA 交叉淡化压制咔哒声
 
-**题型与难度**：`[T4 进阶 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-15 --trace`（对应 `§17.4.2`、[`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08)）。
+**题型与难度**：`[T4 进阶 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-15 --trace`（对应 `§17.4.2`、[`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 对 `16 kHz` 下 4 段 `40 ms`、`240 Hz` 正弦块（奇数块相移 `0.75 rad`）对比硬切与 `8 ms`（128 点）互补 Hann 窗 OLA 的窗和误差、最大边界差分与咔哒压制倍率。
 
 <details><summary>展开详解与实测数值验算</summary>
 
-互补 Hann 窗满足 $\sin^2 + \cos^2 \equiv 1$，窗和误差精确 `0.0`。硬切最大边界台阶 `0.3435`，经 OLA 降至 `0.0677`，咔哒峰值压制 `5.08×`；工程上须权衡重叠率 $\rho$ 带来的 $\rho/(1-\rho)$ 冗余算力（如 [`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08) 中 $\rho = 0.40$ 增耗 `66.7%`）。
+互补 Hann 窗满足 $\sin^2 + \cos^2 \equiv 1$，窗和误差精确 `0.0`。硬切最大边界台阶 `0.3435`，经 OLA 降至 `0.0677`，咔哒峰值压制 `5.08×`；工程上须权衡重叠率 $\rho$ 带来的 $\rho/(1-\rho)$ 冗余算力（如 [`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) 中 $\rho = 0.40$ 增耗 `66.7%`）。
 
 **易错点**：两块反相接近 $180^\circ$ 时线性交叉淡化会在中点出现振幅抵消凹陷，低延迟优先用严格因果环形缓存。
 
@@ -187,7 +187,7 @@ $$
 
 ### E17-10 · 流式声码器上采样链与四类旗舰系统首包延迟预算
 
-**题型与难度**：`[T4 进阶 · 纸笔核算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-16 --trace`（对应 `§17.4.3`、[`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08)）。
+**题型与难度**：`[T4 进阶 · 纸笔核算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E03-16 --trace`（对应 `§17.4.3`、[`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 核对 `Code2Wav` `(8,5,4,3)` 叠 `(2,2)` 与 `Mimi` `(2,8,6,5,4)` 总上采样倍率，并核算 `Qwen3-TTS-12Hz`、`Mimi + Moshi`、`CosyVoice 2` 与 `Qwen2.5-Omni` 滑窗 DiT 四类系统的首包延迟。
 
@@ -203,7 +203,7 @@ $$
 
 ### E17-11 · VQ-STE、EMA 死码复活、FSQ 双射编码与 Mimi/MOSS 码率
 
-**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E17-11 --trace`（`g24_vq_ste_ema_fsq.py`；对应 `§17.2.2`、[`q-e17-05`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-05)）。
+**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E17-11 --trace`（`g24_vq_ste_ema_fsq.py`；对应 `§17.2.2`、[`q-e17-05`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 运行 `g24` 与 `08_kyutai_mimi_config.json` 标本，核验 FSQ `L = [5, 3], q = [1, 0]` 混合进制双射、偶级 `L = [4, 4]` 全覆盖、EMA 死码复活、2 级 RVQ MSE 及 Mimi/MOSS 码率。奇偶统一量化式为：
 
@@ -225,7 +225,7 @@ $$
 
 ### E17-12 · Griffin-Lim 与 FGLA 相位恢复（3-4-5 锚点与双音收敛）
 
-**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E17-12 --trace`（`g25_griffin_lim_phase.py`；对应 `§17.4.1`、[`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07)）。
+**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E17-12 --trace`（`g25_griffin_lim_phase.py`；对应 `§17.4.1`、[`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)）。
 
 验证 3-4-5 幅度投影锚点（$Z = 1.5 + 2.0\mathrm{j}, A = 5.0$），并在 `16 kHz` `512` 点双音（`440 + 880 Hz`, $N_{\mathrm{fft}} = 256, H = 64$）上对比 15 步 GLA 与动量 `0.99` FGLA 谱收敛：
 
@@ -237,7 +237,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-$|1.5 + 2.0\mathrm{j}| = 2.5$，缩放 $5.0/2.5 = 2.0$ 输出精确 $3.0 + 4.0\mathrm{j}$（模长 `5.0`；同理 [`q-e17-07`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-07) 中 $A=10, Z=3+4\mathrm{j}$ 输出 $6+8\mathrm{j}$）。双音初始谱收敛 `0.620413`，15 步 GLA 降至 `0.154352`，FGLA 降至 `0.051227`（`fgla_beats_gla = True`）。
+$|1.5 + 2.0\mathrm{j}| = 2.5$，缩放 $5.0/2.5 = 2.0$ 输出精确 $3.0 + 4.0\mathrm{j}$（模长 `5.0`；同理 [`q-e17-07`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1) 中 $A=10, Z=3+4\mathrm{j}$ 输出 $6+8\mathrm{j}$）。双音初始谱收敛 `0.620413`，15 步 GLA 降至 `0.154352`，FGLA 降至 `0.051227`（`fgla_beats_gla = True`）。
 
 **易错点**：$|Z| = 0$ 的静音点未加 $\varepsilon$ 保护会产生 `NaN` 污染整帧逆 STFT。
 
@@ -247,6 +247,6 @@ $|1.5 + 2.0\mathrm{j}| = 2.5$，缩放 $5.0/2.5 = 2.0$ 输出精确 $3.0 + 4.0\m
 
 ## 正文章尾思考题补充点拨
 
-- **[`q-e17-01`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-01)（Thinker–Talker 解耦与 `R:W = 5:15` 吞吐边界）**：多码本高频声学拟合梯度直接反传进语言主干会改写底层语义表示几何，从而在 `VoiceBench` 上引发显著“语音税”；采用 Thinker–Talker 解耦可把声学拟合隔离在下游。按式 `(17-1)` 以 `R:W = 5:15` 驱动 `25 Hz` 声学流，不断流的最低稳态吐字速率为 $r_{\mathrm{think}} \ge 25 \times (5/15) = 25/3 \approx \mathbf{8.33\ \mathrm{tok/s}}$；当后端拥塞跌破该下界时，即便首包起播很快，持续播报数秒后仍会因声学队列耗尽而出现周期性欠载卡顿、插入静音空拍或拉长机械停顿。
-- **[`q-e17-02`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-02)（双流卫生屏蔽重归一化与 `g2pW` 候选掩码）**：禁用排版符 `**`、`#`、`` ` `` 共占 $P_{\mathcal{F}} = 50\%$，按式 `(17-2)` 将其 logit 置 $-\infty$ 后剩余合法概率池为 $1 - 0.50 = 0.50$，重归一化得“方案” $30\% / 0.50 = \mathbf{60\%}$、“路线” $20\% / 0.50 = \mathbf{40\%}$，两者相对比例仍严格保持 `3:2`。结合式 `(17-3)`，`g2pW` 用示性掩码将归一化锁定在单字合法发音集 $\mathcal{C}(c_i)$ 内以杜绝越界读音；同理，语音卫生屏蔽只能施加在独立分叉的口语播报流上，不能在同时承载 JSON 工具调用的单一主干文本流中封禁 `{}`，否则会直接阻断结构化参数生成。
-- **[`q-e17-08`](../chapters/17_pluggable-speech-output-codecs.md#q-e17-08)（因果环形缓存与 `TTFA <= 140 ms` 预算）**：4 层因果卷积（$K_l = 3, d_l \in \{1, 2, 4, 8\}$）总环形缓存帧数为 $\sum_l (K_l - 1)d_l = 2 \times (1 + 2 + 4 + 8) = \mathbf{30}$ 帧；非因果 `40%` 重叠 OLA 的冗余算力倍率为 $1 / (1 - 0.40) \approx \mathbf{1.67\times}$（增耗 `66.7%`）；目标 `TTFA <= 140 ms` 可按首词语义准备 `45 ms`、Talker 首块生成 `55 ms`、因果声码 `15 ms`、网络与播放缓冲 `20 ms` 分配（合计 `135 ms <= 140 ms`）。
+- **[`q-e17-01`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)（Thinker–Talker 解耦与 `R:W = 5:15` 吞吐边界）**：多码本高频声学拟合梯度直接反传进语言主干会改写底层语义表示几何，从而在 `VoiceBench` 上引发显著“语音税”；采用 Thinker–Talker 解耦可把声学拟合隔离在下游。按式 `(17-1)` 以 `R:W = 5:15` 驱动 `25 Hz` 声学流，不断流的最低稳态吐字速率为 $r_{\mathrm{think}} \ge 25 \times (5/15) = 25/3 \approx \mathbf{8.33\ \mathrm{tok/s}}$；当后端拥塞跌破该下界时，即便首包起播很快，持续播报数秒后仍会因声学队列耗尽而出现周期性欠载卡顿、插入静音空拍或拉长机械停顿。
+- **[`q-e17-02`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)（双流卫生屏蔽重归一化与 `g2pW` 候选掩码）**：禁用排版符 `**`、`#`、`` ` `` 共占 $P_{\mathcal{F}} = 50\%$，按式 `(17-2)` 将其 logit 置 $-\infty$ 后剩余合法概率池为 $1 - 0.50 = 0.50$，重归一化得“方案” $30\% / 0.50 = \mathbf{60\%}$、“路线” $20\% / 0.50 = \mathbf{40\%}$，两者相对比例仍严格保持 `3:2`。结合式 `(17-3)`，`g2pW` 用示性掩码将归一化锁定在单字合法发音集 $\mathcal{C}(c_i)$ 内以杜绝越界读音；同理，语音卫生屏蔽只能施加在独立分叉的口语播报流上，不能在同时承载 JSON 工具调用的单一主干文本流中封禁 `{}`，否则会直接阻断结构化参数生成。
+- **[`q-e17-08`](../chapters/06_discrete-quantization-neural-codecs-part1.md#sec-6-1)（因果环形缓存与 `TTFA <= 140 ms` 预算）**：4 层因果卷积（$K_l = 3, d_l \in \{1, 2, 4, 8\}$）总环形缓存帧数为 $\sum_l (K_l - 1)d_l = 2 \times (1 + 2 + 4 + 8) = \mathbf{30}$ 帧；非因果 `40%` 重叠 OLA 的冗余算力倍率为 $1 / (1 - 0.40) \approx \mathbf{1.67\times}$（增耗 `66.7%`）；目标 `TTFA <= 140 ms` 可按首词语义准备 `45 ms`、Talker 首块生成 `55 ms`、因果声码 `15 ms`、网络与播放缓冲 `20 ms` 分配（合计 `135 ms <= 140 ms`）。

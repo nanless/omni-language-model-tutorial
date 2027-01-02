@@ -373,3 +373,42 @@ body.course-page .footer-meta {
   border-color: #364456;
   color: #8FC0F9;
 }
+
+/* Primary-paper figures (figures/papers/): horizontal scroll wrapper & fullscreen zoomable hint */
+.book-figure-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.book-figure-scroll:focus-visible {
+  outline: 2.5px solid var(--accent-warm, #B45309);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.book-figure--paper img.paper-figure-zoom {
+  cursor: zoom-in;
+  max-width: 100%;
+  height: auto;
+}
+.book-figure--ultrawide .book-figure-scroll img.paper-figure-zoom {
+  max-width: none;
+  width: auto;
+  min-height: 220px;
+  height: clamp(220px, 34vh, 360px);
+}
+.book-figure .figure-original-link {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media print {
+  .book-figure-scroll { overflow: visible !important; }
+  .book-figure--ultrawide .book-figure-scroll img.paper-figure-zoom {
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}

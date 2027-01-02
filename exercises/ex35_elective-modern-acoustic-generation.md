@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex35_elective-modern-acoustic-generation.md)
 
-> 本册为[第 35 章 · 现代声学生成专题](../chapters/35_elective-modern-acoustic-generation.md#q-e35-01)独立纯题解，覆盖全部 **12** 题（`E35-01` ～ `E35-12`），对齐正文章尾 `q-e35-01` ～ `q-e35-12` 新参数与注册表 `E05/E17/V3-E35` CLI 基准核。
+> 本册为[第 35 章 · 现代声学生成专题](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)独立纯题解，覆盖全部 **12** 题（`E35-01` ～ `E35-12`），对齐正文章尾 `q-e35-01` ～ `q-e35-12` 新参数与注册表 `E05/E17/V3-E35` CLI 基准核。
 >
-> - **返回正文**：[第 35 章正文](../chapters/35_elective-modern-acoustic-generation.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
+> - **返回正文**：[第 35 章正文](../chapters/56_elective-ar-hybrid-codec-tts.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
 
 ## 题号与 CLI 复现索引
 
@@ -12,18 +12,18 @@
 
 | 题号 | 难度 / 题型 | CLI ID | 关联正文与核验核心 |
 |---|---|---|---|
-| [`E35-01`](#e35-01) | T2 · 手算 | `E05-01` | [`q-e35-01`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-01) 帧率前缀账本与熵/RAS |
-| [`E35-02`](#e35-02) | T1 · 手算 | `E05-04` | [`q-e35-02`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-02) 步级香农熵、RAS 与 TTFA |
-| [`E35-03`](#e35-03) | T2 · 核算 | `E05-05` | [`q-e35-03`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-03) 双向起播 TTFA 与掩码 OT-CFM |
-| [`E35-04`](#e35-04) | T3 · 推导 | `E05-07` | [`q-e35-04`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-04) 双峰 `±6` 速度场与 Sway 密度 |
-| [`E35-05`](#e35-05) | T3 · 阶验算 | `E05-08` | [`q-e35-05`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-05) 等 NFE Euler/Heun 与 CFG 扫描 |
-| [`E35-06`](#e35-06) | T2 · 分析 | `E05-09` | [`q-e35-06`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-06) Sway 倒流区间与余弦解蔽 |
-| [`E35-07`](#e35-07) | T3 · 证明 | `E17-03` | [`q-e35-07`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-07) Dual-CFG 抵消律与连续漂移 |
-| [`E35-08`](#e35-08) | T1 · 核算 | `E17-04` | [`q-e35-08`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-08) 棋盘整除判据、iSTFT 与步幅链 |
-| [`E35-09`](#e35-09) | T1 · 极限 | `E17-07` | [`q-e35-09`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-09) 少步蒸馏、SDE 奇异与 AudioVAE |
-| [`E35-10`](#e35-10) | T2 · 定界 | `E17-08` | [`q-e35-10`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-10) 噪声稳定走廊与掩码调度 |
-| [`E35-11`](#e35-11) | T3 · 实验 | `V3-E35-11` | [`q-e35-11`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-11) 余弦配重、BD3-LM 与 `G39` 对拍 |
-| [`E35-12`](#e35-12) | T3 · 实验 | `V3-E35-12` | [`q-e35-12`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-12) VRPO 琴生界与 `G39` 单调/CFG |
+| [`E35-01`](#e35-01) | T2 · 手算 | `E05-01` | [`q-e35-01`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 帧率前缀账本与熵/RAS |
+| [`E35-02`](#e35-02) | T1 · 手算 | `E05-04` | [`q-e35-02`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 步级香农熵、RAS 与 TTFA |
+| [`E35-03`](#e35-03) | T2 · 核算 | `E05-05` | [`q-e35-03`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 双向起播 TTFA 与掩码 OT-CFM |
+| [`E35-04`](#e35-04) | T3 · 推导 | `E05-07` | [`q-e35-04`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 双峰 `±6` 速度场与 Sway 密度 |
+| [`E35-05`](#e35-05) | T3 · 阶验算 | `E05-08` | [`q-e35-05`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 等 NFE Euler/Heun 与 CFG 扫描 |
+| [`E35-06`](#e35-06) | T2 · 分析 | `E05-09` | [`q-e35-06`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) Sway 倒流区间与余弦解蔽 |
+| [`E35-07`](#e35-07) | T3 · 证明 | `E17-03` | [`q-e35-07`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) Dual-CFG 抵消律与连续漂移 |
+| [`E35-08`](#e35-08) | T1 · 核算 | `E17-04` | [`q-e35-08`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 棋盘整除判据、iSTFT 与步幅链 |
+| [`E35-09`](#e35-09) | T1 · 极限 | `E17-07` | [`q-e35-09`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 少步蒸馏、SDE 奇异与 AudioVAE |
+| [`E35-10`](#e35-10) | T2 · 定界 | `E17-08` | [`q-e35-10`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 噪声稳定走廊与掩码调度 |
+| [`E35-11`](#e35-11) | T3 · 实验 | `V3-E35-11` | [`q-e35-11`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) 余弦配重、BD3-LM 与 `G39` 对拍 |
+| [`E35-12`](#e35-12) | T3 · 实验 | `V3-E35-12` | [`q-e35-12`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1) VRPO 琴生界与 `G39` 单调/CFG |
 
 ---
 
@@ -33,7 +33,7 @@
 
 ### E35-01 · 零样本续写帧率与全局前缀账本
 
-- **题型**：T2 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-01 --trace` ｜ **正文**：[`q-e35-01`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-01)
+- **题型**：T2 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-01 --trace` ｜ **正文**：[`q-e35-01`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：参考文本 `12` 词、目标 `28` 词，参考音 `6 s`、目标 `5 s`。求 `50 Hz` 拼接、`12.5 Hz` 拼接与 `24` 步全局音色前缀总步数及相对 `50 Hz` 的二次注意力节约率。
 
 $$L_{\mathrm{cat}}(f_r) = L_{\mathrm{txt}}^{(p)} + L_{\mathrm{txt}}^{(y)} + (D_p + D_y)f_r, \qquad R_{\mathrm{save}} = 1 - (L_{\mathrm{new}}/L_{50})^2 \tag{S35-1}$$
@@ -57,7 +57,7 @@ $$L_{\mathrm{cat}}(f_r) = L_{\mathrm{txt}}^{(p)} + L_{\mathrm{txt}}^{(y)} + (D_p
 
 ### E35-02 · 步级香农熵与 RAS 联合核算
 
-- **题型**：T1 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-04 --trace` ｜ **正文**：[`q-e35-02`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-02)
+- **题型**：T1 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-04 --trace` ｜ **正文**：[`q-e35-02`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：$V = 32$，最高码占 `92%` 其余 31 码均分 `8%`，求 $H_t, \tilde{H}_t$；又 $z_1=6.2, z_2=4.4$，码 1 出现 `3` 次且 $\lambda_{\mathrm{rep}}=1.5, T_{\mathrm{temp}}=0.8$，求 $\tilde{p}_{t,2}/\tilde{p}_{t,1}$。
 
 $$H_t = -p_{\max}\ln p_{\max} - (1-p_{\max})\ln\frac{1-p_{\max}}{V-1}, \qquad \frac{\tilde{p}_{t,2}}{\tilde{p}_{t,1}} = \exp\!\left(\frac{\tilde{z}_{t,2}-\tilde{z}_{t,1}}{T_{\mathrm{temp}}}\right) \tag{S35-2}$$
@@ -80,7 +80,7 @@ $$H_t = -p_{\max}\ln p_{\max} - (1-p_{\max})\ln\frac{1-p_{\max}}{V-1}, \qquad \f
 
 ### E35-03 · 双向交错起播与标点切分 TTFA
 
-- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-05 --trace` ｜ **正文**：[`q-e35-03`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-03)
+- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-05 --trace` ｜ **正文**：[`q-e35-03`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：`20 Hz` TTS 单帧 LM `12 ms`、首块 `3` 帧加 `1` 帧前瞻、解码 `35 ms`、淡化 `10 ms`，上游 `30 tok/s`。对比攒 `3` 词双向流式与等 `12` 词标点切分的 `TTFA` 与稳态 $\mathrm{RTF}_{\mathrm{steady}}$。
 
 $$\mathrm{TTFA} = 1000\,\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}} + (N_{\mathrm{chunk}}+N_{\mathrm{la}})\,t_{\mathrm{LM}} + t_{\mathrm{dec}} + t_{\mathrm{ola}}, \qquad \mathrm{RTF}_{\mathrm{steady}} = \frac{f_r(t_{\mathrm{LM}} + t_{\mathrm{dec}}/N_{\mathrm{chunk}})}{1000} \tag{S35-3}$$
@@ -103,7 +103,7 @@ $$\mathrm{TTFA} = 1000\,\frac{N_{\mathrm{txt}}^{\mathrm{wait}}}{R_{\mathrm{txt}}
 
 ### E35-04 · 一维双峰 `±6` 闭式速度场验算
 
-- **题型**：T3 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-07 --trace` ｜ **正文**：[`q-e35-04`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-04)
+- **题型**：T3 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-07 --trace` ｜ **正文**：[`q-e35-04`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：式 `(35-7)` 取 $\mu=6.0, \sigma_0=1.0, \sigma_1=0$，证 $u_\tau(0)=0$，并求 $(\tau=0.4, x=0.5)$ 处 $m_{\mathrm{post}}$ 与 $u_{0.4}(0.5)$，说明早期加密原因。
 
 $$m_{\mathrm{post}}(x,\tau) = \mu\tanh\!\left(\frac{\tau\mu x}{(1-\tau)^2\sigma_0^2}\right), \qquad u_\tau(x) = \frac{m_{\mathrm{post}}(x,\tau) - x}{1 - \tau} \tag{S35-4}$$
@@ -126,7 +126,7 @@ $$m_{\mathrm{post}}(x,\tau) = \mu\tanh\!\left(\frac{\tau\mu x}{(1-\tau)^2\sigma_
 
 ### E35-05 · 三次曲线上 Euler 与 Heun 等 NFE 对拍
 
-- **题型**：T3 数值阶 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-08 --trace` ｜ **正文**：[`q-e35-05`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-05)
+- **题型**：T3 数值阶 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-08 --trace` ｜ **正文**：[`q-e35-05`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：对 $x'(\tau)=3\tau^2, x(0)=0$（真解 `1.0`），手算 `2` 步 Euler 与 `1` 步 Heun（同为 `2 NFE`）的终点与绝对误差，结合 `G39` 解释二阶优势。
 
 $$x_{k+1}^{\mathrm{Eu}} = x_k + h\,f(\tau_k), \qquad x_{k+1}^{\mathrm{Heun}} = x_k + \frac{h}{2}\bigl(f(\tau_k) + f(\tau_k + h)\bigr) \tag{S35-5}$$
@@ -149,7 +149,7 @@ $$x_{k+1}^{\mathrm{Eu}} = x_k + h\,f(\tau_k), \qquad x_{k+1}^{\mathrm{Heun}} = x
 
 ### E35-06 · Sway 节点分布与越界倒流定位
 
-- **题型**：T2 分析 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-09 --trace` ｜ **正文**：[`q-e35-06`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-06)
+- **题型**：T2 分析 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E05-09 --trace` ｜ **正文**：[`q-e35-06`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：取 $N=4$，按式 `(35-9)` 算 $s \in \{0, -0.8, 2.0\}$ 在 $u \in \{0, 0.25, 0.5, 0.75, 1\}$ 的映射时刻与步长，定位 $s=2.0$ 非法倒流区间。
 
 $$f_{\mathrm{sway}}(u; s) = u + s\left(\cos\!\left(\frac{\pi}{2}u\right) - 1 + u\right), \qquad -1 \le s \le \frac{2}{\pi - 2} \approx 1.7519 \tag{S35-6}$$
@@ -177,7 +177,7 @@ $$f_{\mathrm{sway}}(u; s) = u + s\left(\cos\!\left(\frac{\pi}{2}u\right) - 1 + u
 
 ### E35-07 · Dual-CFG 望远镜抵消律验证
 
-- **题型**：T3 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-03 --trace` ｜ **正文**：[`q-e35-07`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-07)
+- **题型**：T3 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-03 --trace` ｜ **正文**：[`q-e35-07`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：$\mathbf{v}(\varnothing,\varnothing)=[-0.5, 0.5]^\top$、$\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)=[1.5, 1.5]^\top$、$\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\mathbf{c}_{\mathrm{spk}})=[2.5, 4.0]^\top$。求 $(2.0, 1.5)$ 合成速度并证第二项误减双无条件导致文本双倍叠加。
 
 $$\tilde{\mathbf{v}}_{\mathrm{dual}} = \mathbf{v}(\varnothing,\varnothing) + w_{\mathrm{txt}}\bigl(\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)-\mathbf{v}(\varnothing,\varnothing)\bigr) + w_{\mathrm{spk}}\bigl(\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\mathbf{c}_{\mathrm{spk}})-\mathbf{v}(\mathbf{c}_{\mathrm{txt}},\varnothing)\bigr) \tag{S35-7}$$
@@ -200,7 +200,7 @@ $$\tilde{\mathbf{v}}_{\mathrm{dual}} = \mathbf{v}(\varnothing,\varnothing) + w_{
 
 ### E35-08 · 棋盘伪影整除判据与 iSTFT 尾缓存
 
-- **题型**：T1 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-04 --trace` ｜ **正文**：[`q-e35-08`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-08)
+- **题型**：T1 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-04 --trace` ｜ **正文**：[`q-e35-08`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：对 $S=3$ 算 $K=7$ 与 $K=6$ 在 `n=6..11` 的覆盖重数 $m[n]$ 及 `24 kHz` 伪影基频；求 $N_{\mathrm{fft}}=2{,}048, H=512$ 的流式 iSTFT 尾缓存点数与时长。
 
 $$m[n] = \sum_t \mathbb{I}(tS \le n < tS + K), \qquad f_{\mathrm{art}} = \frac{f_s}{S}, \qquad L_{\mathrm{tail}} = N_{\mathrm{fft}} - H \tag{S35-8}$$
@@ -223,7 +223,7 @@ $$m[n] = \sum_t \mathbb{I}(tS \le n < tS + K), \qquad f_{\mathrm{art}} = \frac{f
 
 ### E35-09 · 少步蒸馏差异与 FlowTTS-GRPO 奇异边界
 
-- **题型**：T1 极限 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-07 --trace` ｜ **正文**：[`q-e35-09`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-09)
+- **题型**：T1 极限 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-07 --trace` ｜ **正文**：[`q-e35-09`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：对比 `IntMeanFlow` 与 `Kyutai LSD` 的 JVP 显存与教师依赖；验式 `(35-13)` 取 $\sigma_{\tau_{\mathrm{rev}}}=a\sqrt{\tau_{\mathrm{rev}}/(1-\tau_{\mathrm{rev}})}$ 时 $\tau_{\mathrm{rev}}\to 0^+$ 极限并解释为何末步须截断。
 
 $$\lim_{\tau_{\mathrm{rev}} \to 0^+} \frac{\sigma_{\tau_{\mathrm{rev}}}^2}{2\tau_{\mathrm{rev}}} = \lim_{\tau_{\mathrm{rev}} \to 0^+} \frac{a^2\tau_{\mathrm{rev}}}{2\tau_{\mathrm{rev}}(1-\tau_{\mathrm{rev}})} = \frac{a^2}{2} < \infty \tag{S35-9}$$
@@ -246,7 +246,7 @@ $$\lim_{\tau_{\mathrm{rev}} \to 0^+} \frac{\sigma_{\tau_{\mathrm{rev}}}^2}{2\tau
 
 ### E35-10 · 连续潜空间稳定下界与双级走廊定界
 
-- **题型**：T2 定界 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-08 --trace` ｜ **正文**：[`q-e35-10`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-10)
+- **题型**：T2 定界 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E17-08 --trace` ｜ **正文**：[`q-e35-10`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：$f_r=10\ \mathrm{Hz}, D=48, \sigma_z^2=0.64, a=0.95, \eta=0.14$。求 $\sigma_{\min}$ 以及 $R_{\min}=1{,}200\ \mathrm{bps}$ 与 `600 bps` 对应的 $\sigma_{\max}$，判定走廊开关。
 
 $$\sigma_{\min} = \sigma_z\sqrt{\max(a+\eta-1,0)}, \qquad \sigma_{\max}(R_{\min}) = \frac{\sigma_z}{\sqrt{2^{2 R_{\min}/(D f_r)} - 1}} \tag{S35-10}$$
@@ -269,7 +269,7 @@ $$\sigma_{\min} = \sigma_z\sqrt{\max(a+\eta-1,0)}, \qquad \sigma_{\max}(R_{\min}
 
 ### E35-11 · 余弦掩码配重、BD3-LM 压缩比与 G39 对拍
 
-- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E35-11 --trace` ｜ **正文**：[`q-e35-11`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-11)
+- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E35-11 --trace` ｜ **正文**：[`q-e35-11`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：推余弦保留调度 $\bar{\alpha}_{\tau_{\mathrm{rev}}}=\cos(\frac{\pi}{2}\tau_{\mathrm{rev}})$ 的配重 $w(\tau_{\mathrm{rev}})$ 及 `0.20 / 0.80` 处比值；对 $L_p=48, L=192$ 对比 $S_{\mathrm{full}}=24$ 与块扩散（$B_{\mathrm{blk}}=12, S_{\mathrm{blk}}=4$）计算量；实跑 `V3-E35-11` 核对 `G39`。
 
 $$w(\tau_{\mathrm{rev}}) = \frac{-\bar{\alpha}'_{\tau_{\mathrm{rev}}}}{1-\bar{\alpha}_{\tau_{\mathrm{rev}}}} = \frac{\pi}{2}\cot\!\left(\frac{\pi}{4}\tau_{\mathrm{rev}}\right), \qquad \mathcal{C}_{\mathrm{block}} = \sum_{b=0}^{N_b-1} S_{\mathrm{blk}} B_{\mathrm{blk}}\bigl(L_p + (b+1)B_{\mathrm{blk}}\bigr) \tag{S35-11}$$
@@ -292,7 +292,7 @@ $$w(\tau_{\mathrm{rev}}) = \frac{-\bar{\alpha}'_{\tau_{\mathrm{rev}}}}{1-\bar{\a
 
 ### E35-12 · VRPO 琴生上界、偶对称失效与 G39 单调域检验
 
-- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E35-12 --trace` ｜ **正文**：[`q-e35-12`](../chapters/35_elective-modern-acoustic-generation.md#q-e35-12)
+- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E35-12 --trace` ｜ **正文**：[`q-e35-12`](../chapters/56_elective-ar-hybrid-codec-tts.md#sec-1)
 - **题干**：取 $\Delta=0.5, \beta_{\mathrm{DPO}}=0.5$，对比标准差 `2.0` 与降噪 `4×` 后的琴生上界；构偶对称函数证镜像配对致 $\rho=+1$ 且方差翻倍；实跑 `V3-E35-12` 核对 `G39` Sway 边界与 Dual-CFG 极限。
 
 $$\Delta_{\mathrm{Jensen}}^{\mathrm{UB}} = \frac{1}{8}\,\beta_{\mathrm{DPO}}^2\,\mathrm{Var}(\hat{\Delta}_{\mathrm{ELBO}}), \qquad \mathrm{Var}\!\left(\frac{h(U)+h(1-U)}{2}\right) = \frac{1+\rho}{2}\,\mathrm{Var}(h(U)) \tag{S35-12}$$

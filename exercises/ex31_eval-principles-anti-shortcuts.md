@@ -2,21 +2,21 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex31_eval-principles-anti-shortcuts.md)
 
-> 本册为 [第 31 章正文](../chapters/31_eval-principles-anti-shortcuts.md) 独立纯题解，收录全部 **11** 题（`E31-01`～`E31-11`），继承旧 `E15-01`～`E15-07` 并新增 `G38` 内核与 `AR-01..08` 校验，覆盖章尾 `q-e31-01`～`q-e31-11`；大题见 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
+> 本册为 [第 31 章正文](../chapters/49_eval-first-principles-metrics-derivations.md) 独立纯题解，收录全部 **11** 题（`E31-01`～`E31-11`），继承旧 `E15-01`～`E15-07` 并新增 `G38` 内核与 `AR-01..08` 校验，覆盖章尾 `q-e31-01`～`q-e31-11`；大题见 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
 
 | 题号 | 题型/难度 | CLI 复现 ID | 核心考题与反刷分机制 | 关联正文/溯源 |
 | :---: | :---: | :---: | :--- | :--- |
-| [`E31-01`](#e31-01) | `T1 热身` | `E15-01` | 最小编辑距离 WER / CER 与静音幻觉 | [`q-e31-06`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-06) / `E15-01` |
-| [`E31-02`](#e31-02) | `T3 实验` | `E15-02` | Whisper 归一化五大陷阱与单边偏差 | [`q-e31-07`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-07) / `E15-02` |
-| [`E31-03`](#e31-03) | `T1 热身` | `E15-03` | 中英混读 MER 与帧移 `RTF_hop` 延迟账 | [`q-e31-03`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-03) / `E15-03` |
+| [`E31-01`](#e31-01) | `T1 热身` | `E15-01` | 最小编辑距离 WER / CER 与静音幻觉 | [`q-e31-06`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / `E15-01` |
+| [`E31-02`](#e31-02) | `T3 实验` | `E15-02` | Whisper 归一化五大陷阱与单边偏差 | [`q-e31-07`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / `E15-02` |
+| [`E31-03`](#e31-03) | `T1 热身` | `E15-03` | 中英混读 MER 与帧移 `RTF_hop` 延迟账 | [`q-e31-03`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / `E15-03` |
 | [`E31-04`](#e31-04) | `T2 推导` | `E15-04` | 多说话人会议 `cpWER` 最小置换搜索 | 旧 `E15-04` |
-| [`E31-05`](#e31-05) | `T3 实验` | `E15-05` | 红线一：跨面板 MOS 漂移 vs 配对 CMOS | [`q-e31-02`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-02) / `E15-05` |
-| [`E31-06`](#e31-06) | `T2 推导` | `E15-06` | 红线二 A：`SIM-o` vs `SIM-r` 染色反转 | [`q-e31-05`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-05) / `E15-06` |
+| [`E31-05`](#e31-05) | `T3 实验` | `E15-05` | 红线一：跨面板 MOS 漂移 vs 配对 CMOS | [`q-e31-02`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / `E15-05` |
+| [`E31-06`](#e31-06) | `T2 推导` | `E15-06` | 红线二 A：`SIM-o` vs `SIM-r` 染色反转 | [`q-e31-05`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / `E15-06` |
 | [`E31-07`](#e31-07) | `T3 实验` | `E15-07` | 红线二 B：DEAF 盲区与 AudioJudge 偏置 | 旧 `E15-07` |
-| [`E31-08`](#e31-08) | `T3 实验` | `V3-E31-08` | `G38` `SI-SDR`（`6.0206 dB`）与正交性 | [`q-e31-04`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-04) |
-| [`E31-09`](#e31-09) | `T3 实验` | `V3-E31-09` | `G38` 短时 `STOI` 与门控 `LUFS` 静音剔除 | [`q-e31-04`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-04) |
-| [`E31-10`](#e31-10) | `T2 推导` | `V3-E31-10` | `G38` `AR-01` 遮音门控与类内去混杂 | [`q-e31-01`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-01) / [`q-e31-08`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-08) |
-| [`E31-11`](#e31-11) | `T4 系统` | `V3-E31-11` | `AR-01..08` 八闸口批校验与 MVP 门禁 | [`q-e31-09`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-09) / [`q-e31-10`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-10) / [`q-e31-11`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-11) |
+| [`E31-08`](#e31-08) | `T3 实验` | `V3-E31-08` | `G38` `SI-SDR`（`6.0206 dB`）与正交性 | [`q-e31-04`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) |
+| [`E31-09`](#e31-09) | `T3 实验` | `V3-E31-09` | `G38` 短时 `STOI` 与门控 `LUFS` 静音剔除 | [`q-e31-04`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) |
+| [`E31-10`](#e31-10) | `T2 推导` | `V3-E31-10` | `G38` `AR-01` 遮音门控与类内去混杂 | [`q-e31-01`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-08`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) |
+| [`E31-11`](#e31-11) | `T4 系统` | `V3-E31-11` | `AR-01..08` 八闸口批校验与 MVP 门禁 | [`q-e31-09`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-10`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-11`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) |
 
 ---
 
@@ -24,7 +24,7 @@
 
 ### E31-01 · 最小编辑距离 WER / CER 与静音循环幻觉上界
 
-`[T1 热身 · 手算 + 填空]` ｜ 旧 `E15-01` ｜ 联动 [`q-e31-06`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-06) ｜ 复现：`python3 scripts/omni_lab.py run E15-01 --trace`
+`[T1 热身 · 手算 + 填空]` ｜ 旧 `E15-01` ｜ 联动 [`q-e31-06`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-01 --trace`
 
 **题干**：对 8 词英语句对求守恒分项与 WER；求 2 词后循环插 4 遍 `"thank you"` 的 WER、7 字中文 CER，并证明 $\mathrm{WER} > 100\%$ 的充要条件。
 
@@ -52,7 +52,7 @@ $$
 
 ### E31-02 · Whisper 文本归一化器五大陷阱与单边错配偏差
 
-`[T3 实验 · 零 GPU 实跑]` ｜ 旧 `E15-02` ｜ 联动 [`q-e31-07`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-07) ｜ 复现：`python3 scripts/omni_lab.py run E15-02 --trace`
+`[T3 实验 · 零 GPU 实跑]` ｜ 旧 `E15-02` ｜ 联动 [`q-e31-07`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-02 --trace`
 
 **题干**：对仅含 1 处真错（`Boston -> Austin`）的 5 句对，对比原始、基础、双边 Whisper 与单边仅假设归一化 WER，并说明幂等性要求。
 
@@ -72,7 +72,7 @@ $$
 
 ### E31-03 · 中英混读 MER 对比不安全英文正则、纯字符 CER 与帧移 `RTF_hop` 延迟账
 
-`[T1 热身 · 纸笔手算]` ｜ 旧 `E15-03` ｜ 联动 [`q-e31-03`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-03) ｜ 复现：`python3 scripts/omni_lab.py run E15-03 --trace`
+`[T1 热身 · 纸笔手算]` ｜ 旧 `E15-03` ｜ 联动 [`q-e31-03`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-03 --trace`
 
 **题干**：对比中英等义标点句与单英文词替换句（`"请打开 Whisper 模型"` 对 `"请打开 WavLM 模型"`）在空格正则 WER、原始 CER 与标准 MER 下的差异；并手算正文 `q-e31-03`（`400 ms` 滑窗、`100 ms` 帧移、`2` 帧前瞻、8 路并发耗时 `115 ms`）的 $\mathrm{RTF}_{\mathrm{hop}}$、每秒净积压与算法延迟下界 $L_{\mathrm{algo}}$。
 
@@ -111,7 +111,7 @@ $$
 
 ### E31-05 · 红线一：跨听测面板 MOS 锚点漂移对比同面板配对 CMOS
 
-`[T3 实验 · 仿真 + 统计]` ｜ 旧 `E15-05` ｜ 联动 [`q-e31-02`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-02) ｜ 复现：`python3 scripts/omni_lab.py run E15-05 --trace`
+`[T3 实验 · 仿真 + 统计]` ｜ 旧 `E15-05` ｜ 联动 [`q-e31-02`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-05 --trace`
 
 **题干**：对比 2 号系统分置弱/强面板的绝对 MOS 漂移与同面板配对 CMOS；证明个体偏置 $b_u$ 相消，并手算 `[+1.0, +0.5, +1.5, -0.5, +2.0, +1.0]` 的 Wilcoxon 秩和。
 
@@ -136,7 +136,7 @@ $$
 
 ### E31-06 · 红线二 A：`SIM-o` 与 `SIM-r` 染色膨胀及跨编解码器排位反转
 
-`[T2 推导 · 理论 + 仿真]` ｜ 旧 `E15-06` ｜ 联动 [`q-e31-05`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-05) ｜ 复现：`python3 scripts/omni_lab.py run E15-06 --trace`
+`[T2 推导 · 理论 + 仿真]` ｜ 旧 `E15-06` ｜ 联动 [`q-e31-05`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-06 --trace`
 
 **题干**：对比干净编解码器 A（$\beta_{\mathrm{col}}=0.10$）与强染色 B（$\beta_{\mathrm{col}}=0.68$）的理论与 64 维实测 `SIM-o` / `SIM-r`，核对排位反转机理。
 
@@ -182,7 +182,7 @@ $$
 
 ### E31-08 · `G38` 尺度不变 `SI-SDR`（`6.0206 dB`）与 10 倍缩放正交证明
 
-`[T3 实验 · 推导 + 核验]` ｜ 联动 [`q-e31-04`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-08 --trace`
+`[T3 实验 · 推导 + 核验]` ｜ 联动 [`q-e31-04`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-08 --trace`
 
 **题干**：对 $\mathbf{s}=[2,0]^\top$、$\hat{\mathbf{s}}=[4,2]^\top$ 手算投影因子 $\alpha_{\mathrm{proj}}$、`SI-SDR` 与正交内积，验证 $10\hat{\mathbf{s}}$ 缩放不变性。
 
@@ -209,7 +209,7 @@ $$
 
 ### E31-09 · `G38` 短时 `STOI` 代理与 BS.1770-4 相对门控 `LUFS`
 
-`[T3 实验 · 信号处理内核]` ｜ 联动 [`q-e31-04`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-09 --trace`
+`[T3 实验 · 信号处理内核]` ｜ 联动 [`q-e31-04`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-09 --trace`
 
 **题干**：对比干净/带噪短时 `STOI` 代理，并验证拼接 `-30 dB` 静音窗后 BS.1770-4 相对门控如何防响度被拉低。
 
@@ -228,7 +228,7 @@ $$
 
 ### E31-10 · `G38` `AR-01` 遮音增益门控与类内正交去混杂
 
-`[T2 推导 · 门控 + 去混杂]` ｜ 联动 [`q-e31-01`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-01) / [`q-e31-08`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-08) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-10 --trace`
+`[T2 推导 · 门控 + 去混杂]` ｜ 联动 [`q-e31-01`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-08`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-10 --trace`
 
 **题干**：按 $\Delta_{\min}=0.10$ 与盲答上限 `0.60` 裁定三模型 `AR-01` 结果，并总结正文 `q-e31-01` 六项追问与 `q-e31-08` 类内正交去混杂 $\mathbf{P}_\perp$。
 
@@ -254,7 +254,7 @@ $$
 
 ### E31-11 · `AR-01..08` 八大反捷径闸口批校验与 MVP 门禁审查
 
-`[T4 系统 · 全闸口闭环]` ｜ 联动 [`q-e31-09`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-09) / [`q-e31-10`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-10) / [`q-e31-11`](../chapters/31_eval-principles-anti-shortcuts.md#q-e31-11) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-11 --trace`
+`[T4 系统 · 全闸口闭环]` ｜ 联动 [`q-e31-09`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-10`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) / [`q-e31-11`](../chapters/49_eval-first-principles-metrics-derivations.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E31-11 --trace`
 
 **题干**：批校验 `AR-01..08` 八闸口及 `Yes-Rate = 0.71` 红牌拦截，并核算正文 `q-e31-09`（`85% / 34% / 64% / 78%` 逐条裁定）、`q-e31-10` 盲测样本量与 $\mathrm{Pass}^4$ 偏差，以及 `q-e31-11` 25 条 MVP 整改方案。
 

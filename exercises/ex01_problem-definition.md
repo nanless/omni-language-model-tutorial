@@ -38,11 +38,11 @@ $$
 
 | 正文章尾题号 | 正文核心主题 | 对应独立题解 | 导航说明 |
 |---|---|---|---|
-| [`q-e01-01`](../chapters/01_problem-definition.md#q-e01-01) | 速率阶梯（`60 s` 与 `600 s`） | [`E01-02`](#e01-02) | 本册完整推导与数值验算，支持填空校验 |
-| [`q-e01-02`](../chapters/01_problem-definition.md#q-e01-02) | GQA KV 缓存显存预算与 24 GiB 续航 | [`E01-06`](#e01-06) | 本册按二进制单位 `KiB/MiB/GiB` 逐项验算 |
-| [`q-e01-03`](../chapters/01_problem-definition.md#q-e01-03) | 帧移 RTF、窗长陷阱与交替排队序列 | [`E01-08`](#e01-08) | 本册给出 `60 s` 滞后与 6 步递推检验 |
-| [`q-e01-04`](../chapters/01_problem-definition.md#q-e01-04) | 级联与原生全双工 V2V 延迟瀑布 | [`E01-10`](#e01-10) | 本册核对提速比与 `650 ms` 端点占比 |
-| [`q-e01-05`](../chapters/01_problem-definition.md#q-e01-05) | DPI 反讽信道与纯文本 `81.13%` 损失 | [`ex11 · E11-01`](ex11_paralinguistics-emotion-asa.md#e11-01) | 归口第 11 章副语言专题，同册含 VERA 语音税题 [`E11-02`](ex11_paralinguistics-emotion-asa.md#e11-02) |
+| [`q-e01-01`](../chapters/01_problem-definition.md#sec-1-1) | 速率阶梯（`60 s` 与 `600 s`） | [`E01-02`](#e01-02) | 本册完整推导与数值验算，支持填空校验 |
+| [`q-e01-02`](../chapters/01_problem-definition.md#sec-1-1) | GQA KV 缓存显存预算与 24 GiB 续航 | [`E01-06`](#e01-06) | 本册按二进制单位 `KiB/MiB/GiB` 逐项验算 |
+| [`q-e01-03`](../chapters/01_problem-definition.md#sec-1-1) | 帧移 RTF、窗长陷阱与交替排队序列 | [`E01-08`](#e01-08) | 本册给出 `60 s` 滞后与 6 步递推检验 |
+| [`q-e01-04`](../chapters/01_problem-definition.md#sec-1-1) | 级联与原生全双工 V2V 延迟瀑布 | [`E01-10`](#e01-10) | 本册核对提速比与 `650 ms` 端点占比 |
+| [`q-e01-05`](../chapters/01_problem-definition.md#sec-1-1) | DPI 反讽信道与纯文本 `81.13%` 损失 | [`ex11 · E11-01`](ex11_paralinguistics-emotion-asa.md#e11-01) | 归口第 11 章副语言专题，同册含 VERA 语音税题 [`E11-02`](ex11_paralinguistics-emotion-asa.md#e11-02) |
 
 ---
 

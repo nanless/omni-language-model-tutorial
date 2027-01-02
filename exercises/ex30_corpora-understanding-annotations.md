@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex30_corpora-understanding-annotations.md)
 
-> 本册为 [第 30 章正文](../chapters/30_corpora-understanding-annotations.md) 独立纯题解，收录全部 **10** 题（`E30-01`～`E30-10`），同步覆盖章尾 `q-e30-01`～`q-e30-05` 手算要点；本卷系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
+> 本册为 [第 30 章正文](../chapters/47_corpora-tts-paralinguistics-fullduplex.md) 独立纯题解，收录全部 **10** 题（`E30-01`～`E30-10`），同步覆盖章尾 `q-e30-01`～`q-e30-05` 手算要点；本卷系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
 
 | 题号 | 题型/难度 | CLI 复现 ID | 核心标本或契约 | 关联正文/溯源 |
 | :---: | :---: | :---: | :--- | :--- |
 | [`E30-01`](#e30-01) | `T1 热身` | `E21-09` | `MiB/GiB` vs `MB/GB` 与码率换算 | 旧 `E21-09` |
 | [`E30-02`](#e30-02) | `T2 推导` | `V3-E30-02` | `SPEC-07` AudioSet Strong 多音轨并发 | `SPEC-07` |
-| [`E30-03`](#e30-03) | `T2 推导` | `V3-E30-03` | `SPEC-10` `12.5 Hz` 占位与 Megatron 打包 | [`q-e30-01`](../chapters/30_corpora-understanding-annotations.md#q-e30-01) |
-| [`E30-04`](#e30-04) | `T2 推导` | `V3-E30-04` | `SPEC-11` Thinker `-100` 掩码与 EOS | [`q-e30-01`](../chapters/30_corpora-understanding-annotations.md#q-e30-01) |
-| [`E30-05`](#e30-05) | `T2 推导` | `V3-E30-05` | `SPEC-12` MCP 掩码、`played_ms` 与 SAGA | [`q-e30-03`](../chapters/30_corpora-understanding-annotations.md#q-e30-03) |
-| [`E30-06`](#e30-06) | `T2 推导` | `V3-E30-06` | `SPEC-13` 反事实 DPO 与 `SPEC-14` `tIoU` | [`q-e30-02`](../chapters/30_corpora-understanding-annotations.md#q-e30-02) |
-| [`E30-07`](#e30-07) | `T2 推导` | `V3-E30-07` | `SPEC-15` PartialSpoof 与 `SPEC-16` RTC | [`q-e30-03`](../chapters/30_corpora-understanding-annotations.md#q-e30-03) |
+| [`E30-03`](#e30-03) | `T2 推导` | `V3-E30-03` | `SPEC-10` `12.5 Hz` 占位与 Megatron 打包 | [`q-e30-01`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
+| [`E30-04`](#e30-04) | `T2 推导` | `V3-E30-04` | `SPEC-11` Thinker `-100` 掩码与 EOS | [`q-e30-01`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
+| [`E30-05`](#e30-05) | `T2 推导` | `V3-E30-05` | `SPEC-12` MCP 掩码、`played_ms` 与 SAGA | [`q-e30-03`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
+| [`E30-06`](#e30-06) | `T2 推导` | `V3-E30-06` | `SPEC-13` 反事实 DPO 与 `SPEC-14` `tIoU` | [`q-e30-02`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
+| [`E30-07`](#e30-07) | `T2 推导` | `V3-E30-07` | `SPEC-15` PartialSpoof 与 `SPEC-16` RTC | [`q-e30-03`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
 | [`E30-08`](#e30-08) | `T2 推导` | `V3-E30-08` | `SPEC-19` JAMS 音乐与 `SPEC-20` 唇音 | `SPEC-19..20` |
-| [`E30-09`](#e30-09) | `T2 推导` | `V3-E30-09` | `SPEC-21` W3C SSML 1.1 与 21 标本闭合 | [`q-e30-05`](../chapters/30_corpora-understanding-annotations.md#q-e30-05) |
-| [`E30-10`](#e30-10) | `T2 推导` | `V3-E30-10` | `144` 语料 + `125` 基准 + `B46` 闭合 | [`q-e30-04..05`](../chapters/30_corpora-understanding-annotations.md#q-e30-04) |
+| [`E30-09`](#e30-09) | `T2 推导` | `V3-E30-09` | `SPEC-21` W3C SSML 1.1 与 21 标本闭合 | [`q-e30-05`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
+| [`E30-10`](#e30-10) | `T2 推导` | `V3-E30-10` | `144` 语料 + `125` 基准 + `B46` 闭合 | [`q-e30-04..05`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) |
 
 ---
 
@@ -67,7 +67,7 @@ $$
 
 ### E30-03 · `SPEC-10` `12.5 Hz` 占位恒等与 Megatron 变长打包审计
 
-`[T2 推导 · 标本 + 算力账]` ｜ 联动 [`q-e30-01`](../chapters/30_corpora-understanding-annotations.md#q-e30-01) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-03 --trace`
+`[T2 推导 · 标本 + 算力账]` ｜ 联动 [`q-e30-01`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-03 --trace`
 
 **题干**：校验 `SPEC-10` 样本 0（`4.8 s, 12.5 Hz`）占位计数与 `cu_seqlens` 省填充率；并手算正文 `q-e30-01`（`6.4 s, 12.5 Hz` 与批长 `[120, 320, 160, 200]`）的占位 Token 数及 $\rho_{\mathrm{waste}}$。
 
@@ -93,7 +93,7 @@ $$
 
 ### E30-04 · `SPEC-11` Thinker Audio-CoT `labels=-100` 掩码与末尾 EOS 监督
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-01`](../chapters/30_corpora-understanding-annotations.md#q-e30-01) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-04 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-01`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-04 --trace`
 
 **题干**：检查 `SPEC-11` 分段连续性、监督/忽略 Token 数及音频占位与末尾 EOS 掩码，说明两类掩码错设引发的故障。
 
@@ -112,7 +112,7 @@ $$
 
 ### E30-05 · `SPEC-12` Voice MCP 工具掩码、`played_ms` 截断与 SAGA 补偿
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-03`](../chapters/30_corpora-understanding-annotations.md#q-e30-03) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-05 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-03`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-05 --trace`
 
 **题干**：解析 `SPEC-12` 核验 `role=tool` 掩码、口语自纠 PNR、`played_ms` 截断占比与 SAGA 纪元推进补偿。
 
@@ -131,7 +131,7 @@ $$
 
 ### E30-06 · `SPEC-13` 反事实遮音与 `SPEC-14` RLVR `tIoU` 及 Dr.GRPO
 
-`[T2 推导 · 标本 + 手算]` ｜ 联动 [`q-e30-02`](../chapters/30_corpora-understanding-annotations.md#q-e30-02) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-06 --trace`
+`[T2 推导 · 标本 + 手算]` ｜ 联动 [`q-e30-02`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-06 --trace`
 
 **题干**：核验 `SPEC-13` 遮音门控数、独立重算 `SPEC-14` BLAB `tIoU` 与 Dr.GRPO 优势值，并手算正文 `q-e30-02` 的 DPO 过滤、掌声 `tIoU` 与净回报 $R_{\mathrm{net}}$。
 
@@ -157,7 +157,7 @@ $$
 
 ### E30-07 · `SPEC-15` PartialSpoof 与 `SPEC-16` WebRTC 毫秒遥测防假打断
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-03`](../chapters/30_corpora-understanding-annotations.md#q-e30-03) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-07 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e30-03`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-07 --trace`
 
 **题干**：检查 `SPEC-16` 墙钟单调性、抖动尖峰下 `AEC3 ERLE` 跌落与假打断拦截、真打断队列冲刷数与丢包数，并提取 `SPEC-15` 帧级 EER。
 
@@ -202,7 +202,7 @@ $$
 
 ### E30-09 · `SPEC-21` W3C SSML 1.1 多音字消歧与 21 标本字节闭合
 
-`[T2 推导 · 标本 + XML]` ｜ 联动 [`q-e30-05`](../chapters/30_corpora-understanding-annotations.md#q-e30-05) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-09 --trace`
+`[T2 推导 · 标本 + XML]` ｜ 联动 [`q-e30-05`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-09 --trace`
 
 **题干**：统计 `SPEC-21` 的 `<say-as>`、`<phoneme>`、`<break>` 标签与 `hang2/xing2` 消歧，核对 `SPECIMENS_MANIFEST.json` 21 文件字节闭合，并写出正文 `q-e30-05` 中文播报句的 SSML 片段。
 
@@ -221,7 +221,7 @@ $$
 
 ### E30-10 · `144` 语料 + `125` 活跃基准 + `B46` 墓碑 SSOT 聚合闭合
 
-`[T2 推导 · SSOT 审计]` ｜ 联动 [`q-e30-04..05`](../chapters/30_corpora-understanding-annotations.md#q-e30-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-10 --trace`
+`[T2 推导 · SSOT 审计]` ｜ 联动 [`q-e30-04..05`](../chapters/47_corpora-tts-paralinguistics-fullduplex.md#sec-47-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E30-10 --trace`
 
 **题干**：校验 `datasets_benchmarks_ssot.json` 的活跃语料、基准、墓碑与红绿灯分布，并排查正文 `q-e30-04`、`q-e30-05` 的嵌套加总、跨折泄露与非商传染陷阱。
 

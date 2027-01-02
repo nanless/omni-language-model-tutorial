@@ -9,11 +9,11 @@
 > - **10 分钟最小跑通路径**：只装 §1 的“环境 B（纯 CPU）”，运行 20 行 `hello_pocket_tts.py` 测出本地 `RTF < 1.0` 的实时发声结果。
 > - **什么情况可以先跳过**：如果你当前只关注模型微调或生产级 Serving 部署，可跳过 §4 的扩展配方，直接转去 `HB-03` 或 `HB-04`。
 
-> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中横跨 **Vol.1 [第 4～9 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)**（连续编码器、SSL、流式与旗舰 ASR、对齐同传与说话人）、**Vol.2 [第 10～15 章](../../../../chapters/12_omni-backbone-tmrope-deltanet.md)**（通用音频理解、全模态主干与旗舰 Thinker 剖析、声学推理）、**Vol.3 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)**（可插拔输出接口）及 **Vol.6 [第 35～36 章](../../../../chapters/35_elective-modern-acoustic-generation.md)**（现代声学生成数学 SSOT、音乐音效与指令分离）。全篇按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 硬件阶梯任务配方与 v3.0 旗舰 Thinker / ASR 源码对照卡”**四步展开。
+> **手册定位与 v3.0 章号映射**（信息截止日期：2026-12-25）：本手册在 v3.0 九册精装体系中横跨 **Vol.1 [第 4～9 章](../../../../chapters/05_neural-bridge-continuous-encoders.md)**（连续编码器、SSL、流式与旗舰 ASR、对齐同传与说话人）、**Vol.2 [第 10～15 章](../../../../chapters/18_omni-backbone-multicodebook-tmrope.md)**（通用音频理解、全模态主干与旗舰 Thinker 剖析、声学推理）、**Vol.3 [第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)**（可插拔输出接口）及 **Vol.6 [第 35～36 章](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)**（现代声学生成数学 SSOT、音乐音效与指令分离）。全篇按**“20 行纯 CPU Hello-World → 流式 ASR / 投影器 / Thinker–Talker 源码逐行解剖 → 关键参数红线表 → 硬件阶梯任务配方与 v3.0 旗舰 Thinker / ASR 源码对照卡”**四步展开。
 >
 > **证据徽章与权威口径**：本页按 [`README.md`](README.md) 标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部旗舰模型四层许可谱系、实时 API 价目与定量榜单统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-sota)（由 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 与 [`SOURCES.lock.json`](../SOURCES.lock.json) 自动渲染）及 [`06_benchmarks_errata_and_licenses.md`](06_benchmarks_errata_and_licenses.md#sec-0-1)（`HB-06`）。
 >
-> **实战手册反向章节索引（v3.0）**：流式与旗舰 ASR 架构见 [第 6～7 章](../../../../chapters/07_flagship-asr-architectures.md)、工程对齐与同传见 [第 8 章](../../../../chapters/08_asr-engineering-alignment-and-st.md)、说话人与唇读见 [第 9 章](../../../../chapters/09_speaker-diarization-tse-avsr.md)；旗舰 Thinker 剖析与配置标本见 [第 12～14 章](../../../../chapters/13_omni-thinker-architectures-part1.md)；可插拔语音输出与现代声学生成数学总纲见 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md) 与 [第 35 章](../../../../chapters/35_elective-modern-acoustic-generation.md)。
+> **实战手册反向章节索引（v3.0）**：流式与旗舰 ASR 架构见 [第 6～7 章](../../../../chapters/11_flagship-asr-architectures.md)、工程对齐与同传见 [第 8 章](../../../../chapters/12_forced-alignment-hotwords-post-asr.md)、说话人与唇读见 [第 9 章](../../../../chapters/14_speaker-verification-diarization-mtasr.md)；旗舰 Thinker 剖析与配置标本见 [第 12～14 章](../../../../chapters/22_omni-thinker-flagships-continuous-zero-forget.md)；可插拔语音输出与现代声学生成数学总纲见 [第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md) 与 [第 35 章](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)。
 
 ---
 
@@ -150,7 +150,7 @@ class StreamingCaptionStabilizer:
 
 ### 2.2 三类音频-LLM 跨模态投影器维度对比（`funasr/models/llm_asr/adaptor.py`）
 
-核验 `funasr-repo/funasr/models/llm_asr/adaptor.py`（154 行）可见，短短百余行代码通过 `@tables.register` 实现了三套主流音频到 LLM 空间的降帧投影器（对应 v3.0 [第 4 章](../../../../chapters/04_continuous-audio-encoders-alignment.md)与 [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)）：
+核验 `funasr-repo/funasr/models/llm_asr/adaptor.py`（154 行）可见，短短百余行代码通过 `@tables.register` 实现了三套主流音频到 LLM 空间的降帧投影器（对应 v3.0 [第 4 章](../../../../chapters/05_neural-bridge-continuous-encoders.md)与 [`ch02/core/ssl_kmeans_projector.py`](../../ch02/core/ssl_kmeans_projector.py)）：
 
 ```python
 # 源码解剖：funasr/models/llm_asr/adaptor.py (154 行核心张量形状流转)
@@ -180,7 +180,7 @@ def forward_qformer_projector(x, queries, cross_attn, win_frames: int = 17):
     return cross_attn(q, x_win, x_win).reshape(b, n_win, q.shape[-1])
 ```
 
-四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见 v3.0 [第 6～8 章](../../../../chapters/08_asr-engineering-alignment-and-st.md)配套图 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
+四套本地源码核验流式 ASR 仓库（含 2026 流式不确定等待策略 `X2Streaming-ASR` `arXiv:2609.08672` 对照）的架构特征汇总如下（详见 v3.0 [第 6～8 章](../../../../chapters/12_forced-alignment-hotwords-post-asr.md)配套图 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)）：
 
 | 本地仓库 | 范式与核心源码文件 | 流式分块、端点与防闪烁机制 | 实测延迟与精度特征 |
 | :--- | :--- | :--- | :--- |
@@ -564,7 +564,7 @@ print(requests.post("http://localhost:8000/v1/chat/completions", json=payload, t
 
 ### 4.8 `[v3.0 旗舰 Thinker 对照卡]` 六大全模态主干源码与 HF Config 排雷（`Ch12–14`）
 
-v3.0 [第 12～14 章](../../../../chapters/13_omni-thinker-architectures-part1.md)系统剖析了六代主流 Thinker 主干如何通过前端压帧、离散折叠或同帧相加把长音频塞进大语言模型窗口。部署或二次开发前，先用下面这条跨框架帧率压缩账本核对音频输入序列长度：
+v3.0 [第 12～14 章](../../../../chapters/22_omni-thinker-flagships-continuous-zero-forget.md)系统剖析了六代主流 Thinker 主干如何通过前端压帧、离散折叠或同帧相加把长音频塞进大语言模型窗口。部署或二次开发前，先用下面这条跨框架帧率压缩账本核对音频输入序列长度：
 
 $$
 f_{\mathrm{llm}} = \frac{f_{\mathrm{enc}}}{g}, \qquad L_{\mathrm{audio}} = \left\lceil D \cdot f_{\mathrm{llm}} \right\rceil \tag{H2-1}
@@ -585,7 +585,7 @@ $$
 
 ### 4.9 `[v3.0 旗舰 ASR 对照卡]` 四大开源转写主干源码与配置核查（`Ch06–08`）
 
-面向 v3.0 [第 6～8 章](../../../../chapters/07_flagship-asr-architectures.md)的离线高精度、极速批处理、超长上下文与全球长尾四大工业转写需求，下表补全四套最新旗舰 ASR 仓的源码架构、同口径基准、加载契约与许可边界（其中 `Granite 5.0` 完整推理脚本见 §4.2，`Qwen3-ASR` 与 `SenseVoiceSmall` 实存配置标本分别对应 `#16` 与 `#09`）：
+面向 v3.0 [第 6～8 章](../../../../chapters/11_flagship-asr-architectures.md)的离线高精度、极速批处理、超长上下文与全球长尾四大工业转写需求，下表补全四套最新旗舰 ASR 仓的源码架构、同口径基准、加载契约与许可边界（其中 `Granite 5.0` 完整推理脚本见 §4.2，`Qwen3-ASR` 与 `SenseVoiceSmall` 实存配置标本分别对应 `#16` 与 `#09`）：
 
 | 旗舰 ASR 模型 | 论文与锁表编号 | 架构路线与输入契约 | 严格口径指标与吞吐（H200） | 源码加载要点与许可边界 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -604,9 +604,9 @@ $$
 
 ### 延伸与关联导航（v3.0 章号校准）
 
-- **[第 4～5 章：连续音频编码器与自监督表征](../../../../chapters/04_continuous-audio-encoders-alignment.md)** 与 **[第 6～9 章：流式与旗舰 ASR、工程对齐、同传与说话人](../../../../chapters/07_flagship-asr-architectures.md)**：流式前端投影与后 ASR 防闪烁稳定器详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
-- **[第 12～14 章：全模态主干底层机制与旗舰 Thinker 剖析](../../../../chapters/13_omni-thinker-architectures-part1.md)** 与 **[第 10～11 / 15 章：音频理解、副语言与声学推理](../../../../chapters/15_acoustic-reasoning-long-memory.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)。
-- **[第 17 章：可插拔语音输出接口与编解码基础](../../../../chapters/17_pluggable-speech-output-codecs.md)**、**[第 35 章：现代声学生成唯一数学 SSOT](../../../../chapters/35_elective-modern-acoustic-generation.md)** 与 **[第 36 章：音乐、音效、音画同步与开放指令分离](../../../../chapters/36_elective-music-sfx-av-separation.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
+- **[第 4～5 章：连续音频编码器与自监督表征](../../../../chapters/05_neural-bridge-continuous-encoders.md)** 与 **[第 6～9 章：流式与旗舰 ASR、工程对齐、同传与说话人](../../../../chapters/11_flagship-asr-architectures.md)**：流式前端投影与后 ASR 防闪烁稳定器详见 [`fig28`](../../../../figures/fig28_ch05_post_asr_stabilizer.png) 与 [`fig105`](../../../../figures/fig105_concept_rnnt_lattice_stabilizer.png)。
+- **[第 12～14 章：全模态主干底层机制与旗舰 Thinker 剖析](../../../../chapters/22_omni-thinker-flagships-continuous-zero-forget.md)** 与 **[第 10～11 / 15 章：音频理解、副语言与声学推理](../../../../chapters/26_acoustic-reasoning-tools-long-memory.md)**：倒置扩展与 MGRD 见 [`fig111`](../../../../figures/fig111_concept_inverted_scaling_mgrd.png)，多声部计数盲区见 [`fig161`](../../../../figures/fig161_ch07_event_counting_polyphonic_blindspot.png)。
+- **[第 17 章：可插拔语音输出接口与编解码基础](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)**、**[第 35 章：现代声学生成唯一数学 SSOT](../../../../chapters/56_elective-ar-hybrid-codec-tts.md)** 与 **[第 36 章：音乐、音效、音画同步与开放指令分离](../../../../chapters/59_elective-broadband-sfx-longform-music.md)**：掩码 OT-CFM 与 Sway-CFG 采样路径见 [`fig147`](../../../../figures/fig147_concept_masked_otcfm_sway_cfg.png)，块扩散 KV 掩码见 [`fig167`](../../../../figures/fig167_concept_block_diffusion_kv_masks.png)。
 
 ---
 

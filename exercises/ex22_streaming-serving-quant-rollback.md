@@ -2,22 +2,22 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex22_streaming-serving-quant-rollback.md)
 
-> 本分册归属《卷七》，为 [第 22 章](../chapters/22_streaming-serving-quant-rollback.md) 的配套纯题解，收录全部 **12** 道零 GPU 练习（`E22-01`～`E22-12`），与章尾 [`q-e22-01`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-01)～[`q-e22-08`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-08) 逐项对应。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
+> 本分册归属《卷七》，为 [第 22 章](../chapters/41_streaming-serving-epd-cache-specdecode.md) 的配套纯题解，收录全部 **12** 道零 GPU 练习（`E22-01`～`E22-12`），与章尾 [`q-e22-01`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)～[`q-e22-08`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) 逐项对应。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
 
 | 题号 | 难度与题型 | CLI ID | 正文思考题 | 核心能力 |
 |---|---|---|---|---|
-| [`E22-01`](#e22-01) | T1 · 手算+复核 | `E14-01` | [`q-e22-01`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-01) | Roofline 算术强度与跨硬件拐点 |
-| [`E22-02`](#e22-02) | T2 · 手算+复核 | `E14-02` | [`q-e22-01`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-01)、[`q-e22-05`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-05) | HBM3 带宽墙与单卡实时并发上限 |
-| [`E22-03`](#e22-03) | T2 · 手算+复核 | `E14-03` | [`q-e22-05`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-05) | 双流 Thinker–Talker 二进制显存总账 |
-| [`E22-04`](#e22-04) | T1 · 手算+填空 | `E14-04` | [`q-e22-02`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-02)、[`q-e22-06`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-06) | 帧移 RTF、延迟雪球与 ASG 投机解码 |
-| [`E22-05`](#e22-05) | T1 · 手算+复核 | `E14-05` | [`q-e22-03`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-03) | 解耦 Serving 提速与跨阶段 IPC 带宽 |
-| [`E22-06`](#e22-06) | T2 · 手算+复核 | `E14-06` | [`q-e22-03`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-03) | `VoxServe` 132-SM 空间切分与吞吐 |
-| [`E22-07`](#e22-07) | T3 · 仿真+填空 | `E14-07` | [`q-e22-07`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-07) | 均匀量化与逐通道离群通道挽救 |
-| [`E22-08`](#e22-08) | T3 · 仿真+手算 | `E14-10` | [`q-e22-07`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-07) | 声码器 INT4 `Snake` 悬崖与 `T-Mimi` |
-| [`E22-09`](#e22-09) | T4 · 零 GPU 优化 | `E14-11` | [`q-e22-07`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-07) | Hessian 灵敏度与动态规划混合精度 |
-| [`E22-10`](#e22-10) | T3 · 仿真+手算 | `E14-17` | [`q-e22-08`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-08) | 端侧滑窗 KV 驱逐与 RoPE 后缀左移 |
-| [`E22-11`](#e22-11) | T3 · V3 内核 | `V3-E22-11` | [`q-e22-04`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-04) | `G30` 安全在线 Softmax 与零 NaN 防护 |
-| [`E22-12`](#e22-12) | T4 · V3 内核 | `V3-E22-12` | [`q-e22-05`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-05)、[`q-e22-06`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-06) | `G31/G32` DeltaNet 快照与无损投机采样 |
+| [`E22-01`](#e22-01) | T1 · 手算+复核 | `E14-01` | [`q-e22-01`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | Roofline 算术强度与跨硬件拐点 |
+| [`E22-02`](#e22-02) | T2 · 手算+复核 | `E14-02` | [`q-e22-01`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)、[`q-e22-05`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | HBM3 带宽墙与单卡实时并发上限 |
+| [`E22-03`](#e22-03) | T2 · 手算+复核 | `E14-03` | [`q-e22-05`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 双流 Thinker–Talker 二进制显存总账 |
+| [`E22-04`](#e22-04) | T1 · 手算+填空 | `E14-04` | [`q-e22-02`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)、[`q-e22-06`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 帧移 RTF、延迟雪球与 ASG 投机解码 |
+| [`E22-05`](#e22-05) | T1 · 手算+复核 | `E14-05` | [`q-e22-03`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 解耦 Serving 提速与跨阶段 IPC 带宽 |
+| [`E22-06`](#e22-06) | T2 · 手算+复核 | `E14-06` | [`q-e22-03`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | `VoxServe` 132-SM 空间切分与吞吐 |
+| [`E22-07`](#e22-07) | T3 · 仿真+填空 | `E14-07` | [`q-e22-07`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 均匀量化与逐通道离群通道挽救 |
+| [`E22-08`](#e22-08) | T3 · 仿真+手算 | `E14-10` | [`q-e22-07`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 声码器 INT4 `Snake` 悬崖与 `T-Mimi` |
+| [`E22-09`](#e22-09) | T4 · 零 GPU 优化 | `E14-11` | [`q-e22-07`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | Hessian 灵敏度与动态规划混合精度 |
+| [`E22-10`](#e22-10) | T3 · 仿真+手算 | `E14-17` | [`q-e22-08`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | 端侧滑窗 KV 驱逐与 RoPE 后缀左移 |
+| [`E22-11`](#e22-11) | T3 · V3 内核 | `V3-E22-11` | [`q-e22-04`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | `G30` 安全在线 Softmax 与零 NaN 防护 |
+| [`E22-12`](#e22-12) | T4 · V3 内核 | `V3-E22-12` | [`q-e22-05`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)、[`q-e22-06`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) | `G31/G32` DeltaNet 快照与无损投机采样 |
 
 <a id="e22-01"></a>
 
@@ -25,7 +25,7 @@
 
 `[T1 热身 · 手算与复核]` ｜ `python3 scripts/omni_lab.py run E14-01 --trace`
 
-**题干**：按 [§22.1](../chapters/22_streaming-serving-quant-rollback.md#sec-22-1) 式 `(22-1)`～`(22-2)` 计算 `1×A800-80GB`（BF16 `312 TFLOPS / 2.039 TB/s`）、`H100 SXM`（FP16 `989` / FP8 `1979 TFLOPS`，`3.35 TB/s`）、`RTX 4090` 与 `M4 Max` 的拐点 $I^*$，再核算 $4096 \times 4096$ FP16 线性层在 $M \in \{1, 32, 2048\}$ 下的算术强度与利用率。
+**题干**：按 [§22.1](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1) 式 `(22-1)`～`(22-2)` 计算 `1×A800-80GB`（BF16 `312 TFLOPS / 2.039 TB/s`）、`H100 SXM`（FP16 `989` / FP8 `1979 TFLOPS`，`3.35 TB/s`）、`RTX 4090` 与 `M4 Max` 的拐点 $I^*$，再核算 $4096 \times 4096$ FP16 线性层在 $M \in \{1, 32, 2048\}$ 下的算术强度与利用率。
 
 $$
 I^* = \frac{P_{\max}}{B_{\mathrm{HBM}}}, \qquad I(M) = \frac{M}{1 + 2 M / d} \tag{S22-1}
@@ -111,7 +111,7 @@ $$
 
 `[T1 热身 · 手算与复核]` ｜ `python3 scripts/omni_lab.py run E14-05 --trace`
 
-**题干**：核验 `vLLM-Omni` 首包 `426,078 → 1,164 ms` 降幅、Qwen3-TTS `15,513 → 64 ms` 提速与 `SGLang-Omni` $\mathrm{RTF} = 0.0513$ 的 RTFx；再按 [§22.2](../chapters/22_streaming-serving-quant-rollback.md#sec-22-2) 式 `(22-5)` 算 32 路 `12.5 Hz` 4096 维 FP16 隐状态与 `int32` ID 的带宽比（对照 64 路 `25 Hz` 3584 维 BF16）。
+**题干**：核验 `vLLM-Omni` 首包 `426,078 → 1,164 ms` 降幅、Qwen3-TTS `15,513 → 64 ms` 提速与 `SGLang-Omni` $\mathrm{RTF} = 0.0513$ 的 RTFx；再按 [§22.2](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-2) 式 `(22-5)` 算 32 路 `12.5 Hz` 4096 维 FP16 隐状态与 `int32` ID 的带宽比（对照 64 路 `25 Hz` 3584 维 BF16）。
 
 <details><summary>展开详解与数值验算</summary>
 
@@ -145,7 +145,7 @@ $$
 
 `[T3 实验 · 仿真与填空]` ｜ `python3 scripts/omni_lab.py run E14-07 --trace` ｜ 填空：`check E14-07`
 
-**题干**：按 [§22.4](../chapters/22_streaming-serving-quant-rollback.md#sec-22-4) 式 `(22-12)`（种子 `1207`）核验：① 4096 点正弦波 INT8/INT4 对照 $6.02 B + 1.76\ \mathrm{dB}$；② 2048 点 ReLU 对称与非对称 INT4；③ 含 `12×` 离群通道权重的逐张量与逐通道 INT4。
+**题干**：按 [§22.4](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-4) 式 `(22-12)`（种子 `1207`）核验：① 4096 点正弦波 INT8/INT4 对照 $6.02 B + 1.76\ \mathrm{dB}$；② 2048 点 ReLU 对称与非对称 INT4；③ 含 `12×` 离群通道权重的逐张量与逐通道 INT4。
 
 $$
 \Delta_{\mathrm{sym}} = \frac{\max \lvert \mathbf{X} \rvert}{2^{B-1} - 1}, \qquad \mathrm{SQNR}_{\mathrm{dB}} = 10 \log_{10}\frac{\lVert \mathbf{X} \rVert_F^2}{\lVert \mathbf{X} - \widehat{\mathbf{X}} \rVert_F^2} \tag{S22-4}
@@ -201,7 +201,7 @@ $$
 
 `[T3 实验 · 仿真与手算]` ｜ `python3 scripts/omni_lab.py run E14-17 --trace`
 
-**题干**：永久锚点 $N_{\mathrm{keep}} = 256$、水位 `4000 / 3500`，连续输入 45 个 100-token 单元，求驱逐次数、累计丢弃量与终态 $n_{\mathrm{past}}$；再以种子 `1217` 按 [§22.5](../chapters/22_streaming-serving-quant-rollback.md#sec-22-5) 式 `(22-17)` 验证 $m = 3850, n = 3610, N_{\mathrm{disc}} = 600$ 的平移误差与漏移畸变。
+**题干**：永久锚点 $N_{\mathrm{keep}} = 256$、水位 `4000 / 3500`，连续输入 45 个 100-token 单元，求驱逐次数、累计丢弃量与终态 $n_{\mathrm{past}}$；再以种子 `1217` 按 [§22.5](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-5) 式 `(22-17)` 验证 $m = 3850, n = 3610, N_{\mathrm{disc}} = 600$ 的平移误差与漏移畸变。
 
 <details><summary>展开详解与数值验算</summary>
 
@@ -218,7 +218,7 @@ $$
 
 `[T3 实验 · V3 内核实跑]` ｜ `python3 scripts/omni_lab.py run V3-E22-11 --trace`
 
-**题干**：按 [§22.3](../chapters/22_streaming-serving-quant-rollback.md#sec-22-3) 式 `(22-7)` 对 $\mathbf{s} = [0, \ln 2, 0, \ln 4]$ 与 $\mathbf{v} = [10, 20, 30, 40]$ 按 `block_size = 2` 手算在线 Softmax 递推表，并运行 [`g30_flash_online_softmax.py`](../codes/kernels/g30_flash_online_softmax.py) 核验分块等价精度与全 `-inf` 掩码行零 NaN 防护。
+**题干**：按 [§22.3](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-3) 式 `(22-7)` 对 $\mathbf{s} = [0, \ln 2, 0, \ln 4]$ 与 $\mathbf{v} = [10, 20, 30, 40]$ 按 `block_size = 2` 手算在线 Softmax 递推表，并运行 [`g30_flash_online_softmax.py`](../codes/kernels/g30_flash_online_softmax.py) 核验分块等价精度与全 `-inf` 掩码行零 NaN 防护。
 
 $$
 m_{\mathrm{new}} = \max(m_{\mathrm{prev}}, m_{\mathrm{blk}}), \qquad \alpha_{\mathrm{scale}} = e^{m_{\mathrm{prev}} - m_{\mathrm{new}}}, \qquad \ell_{\mathrm{new}} = \alpha_{\mathrm{scale}} \ell_{\mathrm{prev}} + \sum_{j \in \mathcal{B}} e^{s_j - m_{\mathrm{new}}} \tag{S22-5}
@@ -262,8 +262,8 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-- **[`q-e22-02`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-02)（延迟雪球与最小抖动缓冲增量）**：8 块 `80 ms` 帧移耗时 `[65, 70, 155, 62, 60, 58, 60, 60] ms`，均耗时 `73.75 ms`，平均 $\mathrm{RTF} = 73.75 / 80 = \mathbf{0.9219}$。按 `0`-based 零起播缓冲（第 `0` 块 `65 ms` 起播、第 $i$ 块死线 $65 + 80i\ \mathrm{ms}$），各块相对死线偏移为 `[0, -10, +65, +47, +27, +5, -15, -35] ms`，第 `2`～`5` 块连续迟到，最大迟到量为 **`+65 ms`**；故消除全部断音所需最小客户端抖动缓冲增量为 **`65 ms`**。
-- **[`q-e22-04`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-04)（`G30` 差异参数手算与零 `RuntimeWarning` 防护）**：对 $\mathbf{s} = [0, \ln 2, \ln 2, \ln 8], \mathbf{v} = [12, 24, 36, 48]$ 按 `block_size = 2` 分块递推：块 1 得 $m_1 = \ln 2, \ell_1 = 0.5 + 1 = 1.5, \mathrm{acc}_1 = 0.5 \times 12 + 24 = 30$；块 2 得 $m_2 = \ln 8, \alpha_{\mathrm{scale}} = e^{\ln 2 - \ln 8} = 0.25$，更新 $\ell_2 = 0.25 \times 1.5 + 0.25 + 1 = 1.625$（`13/8`）、$\mathrm{acc}_2 = 0.25 \times 30 + 0.25 \times 36 + 48 = 64.5$（`129/2`），最终精确输出 $64.5 / 1.625 = \mathbf{516 / 13 \approx 39.692}$。[`g30_flash_online_softmax.py`](../codes/kernels/g30_flash_online_softmax.py) 在减最大值前用 `np.isfinite` 拦截全 `-inf` 掩码行并将缩放与指数项置 `0.0`，从根源消除 `(-inf) - (-inf)` 触发的 `RuntimeWarning` 与 `NaN`。
-- **[`q-e22-05`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-05)（`G31` 32 路全 GQA 与 DeltaNet FP32 快照对账）**：32 层、$n_{\mathrm{kv}} = 8, d_k = 128$、FP8（`1 B`）单 Token KV 为 $2 \times 32 \times 8 \times 128 \times 1 = 64\ \mathrm{KiB}$，`49,152` Token 单路精确 $49{,}152 \times 64\ \mathrm{KiB} / 2^{20} = \mathbf{3.000\ GiB}$（32 路 `96.00 GiB`）；`24L DeltaNet`（$H = 16, d = 128$, BF16）8 份快照精确 **`96.00 MiB/路`**（32 路 `3.00 GiB`），若改 `FP32`（`4 B`）则翻倍为 **`192.00 MiB/路`**（32 路 **`6.00 GiB`**）。
-- **[`q-e22-06`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-06)（无损投机验证与最低接受率门槛）**：$p = [0.6, 0.2, 0.2], q = [0.3, 0.5, 0.2]$ 得 $\alpha(x) = [1.0, 0.4, 1.0]$、$\bar{\alpha}_{\mathrm{acc}} = \mathbf{0.7}$、$p_{\mathrm{res}} = [1, 0, 0]$，满足 $P_{\mathrm{out}} = p$。当 $\gamma = 4, \gamma_{\mathrm{cost}} = 0.15$ 时，令 $(1 + \bar{\alpha} + \bar{\alpha}^2 + \bar{\alpha}^3 + \bar{\alpha}^4) / 1.6 > 1$，解得净加速门槛 $\bar{\alpha}_{\mathrm{acc}} > \mathbf{0.380}$（精确 `0.37995`）。
-- **[`q-e22-08`](../chapters/22_streaming-serving-quant-rollback.md#q-e22-08)（端侧选型与 RoPE 左移证明）**：`8 GiB` 统一内存笔记本推荐 `llama.cpp / MLX`（Thinker `Q4_K_M`、编码器与声码器保 FP16），Android 旗舰机推荐 `ExecuTorch / ONNX Runtime Mobile`（主干 `W4A16`、声码器 `FP16/INT8` 防金属音）。由旋转矩阵正交性 $\mathbf{R}_a^\top \mathbf{R}_b = \mathbf{R}_{b-a}$，同步左移 $N_{\mathrm{disc}} = 600$ 后新相对距离不变，注意力内积严格保真。
+- **[`q-e22-02`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)（延迟雪球与最小抖动缓冲增量）**：8 块 `80 ms` 帧移耗时 `[65, 70, 155, 62, 60, 58, 60, 60] ms`，均耗时 `73.75 ms`，平均 $\mathrm{RTF} = 73.75 / 80 = \mathbf{0.9219}$。按 `0`-based 零起播缓冲（第 `0` 块 `65 ms` 起播、第 $i$ 块死线 $65 + 80i\ \mathrm{ms}$），各块相对死线偏移为 `[0, -10, +65, +47, +27, +5, -15, -35] ms`，第 `2`～`5` 块连续迟到，最大迟到量为 **`+65 ms`**；故消除全部断音所需最小客户端抖动缓冲增量为 **`65 ms`**。
+- **[`q-e22-04`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)（`G30` 差异参数手算与零 `RuntimeWarning` 防护）**：对 $\mathbf{s} = [0, \ln 2, \ln 2, \ln 8], \mathbf{v} = [12, 24, 36, 48]$ 按 `block_size = 2` 分块递推：块 1 得 $m_1 = \ln 2, \ell_1 = 0.5 + 1 = 1.5, \mathrm{acc}_1 = 0.5 \times 12 + 24 = 30$；块 2 得 $m_2 = \ln 8, \alpha_{\mathrm{scale}} = e^{\ln 2 - \ln 8} = 0.25$，更新 $\ell_2 = 0.25 \times 1.5 + 0.25 + 1 = 1.625$（`13/8`）、$\mathrm{acc}_2 = 0.25 \times 30 + 0.25 \times 36 + 48 = 64.5$（`129/2`），最终精确输出 $64.5 / 1.625 = \mathbf{516 / 13 \approx 39.692}$。[`g30_flash_online_softmax.py`](../codes/kernels/g30_flash_online_softmax.py) 在减最大值前用 `np.isfinite` 拦截全 `-inf` 掩码行并将缩放与指数项置 `0.0`，从根源消除 `(-inf) - (-inf)` 触发的 `RuntimeWarning` 与 `NaN`。
+- **[`q-e22-05`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)（`G31` 32 路全 GQA 与 DeltaNet FP32 快照对账）**：32 层、$n_{\mathrm{kv}} = 8, d_k = 128$、FP8（`1 B`）单 Token KV 为 $2 \times 32 \times 8 \times 128 \times 1 = 64\ \mathrm{KiB}$，`49,152` Token 单路精确 $49{,}152 \times 64\ \mathrm{KiB} / 2^{20} = \mathbf{3.000\ GiB}$（32 路 `96.00 GiB`）；`24L DeltaNet`（$H = 16, d = 128$, BF16）8 份快照精确 **`96.00 MiB/路`**（32 路 `3.00 GiB`），若改 `FP32`（`4 B`）则翻倍为 **`192.00 MiB/路`**（32 路 **`6.00 GiB`**）。
+- **[`q-e22-06`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)（无损投机验证与最低接受率门槛）**：$p = [0.6, 0.2, 0.2], q = [0.3, 0.5, 0.2]$ 得 $\alpha(x) = [1.0, 0.4, 1.0]$、$\bar{\alpha}_{\mathrm{acc}} = \mathbf{0.7}$、$p_{\mathrm{res}} = [1, 0, 0]$，满足 $P_{\mathrm{out}} = p$。当 $\gamma = 4, \gamma_{\mathrm{cost}} = 0.15$ 时，令 $(1 + \bar{\alpha} + \bar{\alpha}^2 + \bar{\alpha}^3 + \bar{\alpha}^4) / 1.6 > 1$，解得净加速门槛 $\bar{\alpha}_{\mathrm{acc}} > \mathbf{0.380}$（精确 `0.37995`）。
+- **[`q-e22-08`](../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-1)（端侧选型与 RoPE 左移证明）**：`8 GiB` 统一内存笔记本推荐 `llama.cpp / MLX`（Thinker `Q4_K_M`、编码器与声码器保 FP16），Android 旗舰机推荐 `ExecuTorch / ONNX Runtime Mobile`（主干 `W4A16`、声码器 `FP16/INT8` 防金属音）。由旋转矩阵正交性 $\mathbf{R}_a^\top \mathbf{R}_b = \mathbf{R}_{b-a}$，同步左移 $N_{\mathrm{disc}} = 600$ 后新相对距离不变，注意力内积严格保真。

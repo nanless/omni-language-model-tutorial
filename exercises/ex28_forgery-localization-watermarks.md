@@ -2,21 +2,21 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex28_forgery-localization-watermarks.md)
 
-> [第 28 章](../chapters/28_forgery-localization-watermarks.md)独立纯题解（《卷七》），收录全部 **11** 题（`E28-01` ～ `E28-11`），同步覆盖正文章尾 `q-e28-01` ～ `q-e28-08` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
+> [第 28 章](../chapters/33_deepfake-tfl-anonymization-watermarks.md)独立纯题解（《卷七》），收录全部 **11** 题（`E28-01` ～ `E28-11`），同步覆盖正文章尾 `q-e28-01` ～ `q-e28-08` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
 
 | 题号 | CLI 规格 | 题型与难度 | 核心主题与正文对照 |
 |---|---|---|---|
-| [E28-01](#e28-01) | `E16-07` | `[T2 推导]` | 后置波形扩频水印与精确二项检验 · [`q-e28-05`](../chapters/28_forgery-localization-watermarks.md#q-e28-05) |
+| [E28-01](#e28-01) | `E16-07` | `[T2 推导]` | 后置波形扩频水印与精确二项检验 · [`q-e28-05`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
 | [E28-02](#e28-02) | `E16-08` | `[T3 实验]` | AudioMarkBench 神经 RVQ 重编码洗白实证 |
-| [E28-03](#e28-03) | `E16-09` | `[T3 实验]` | 潜空间脏纸水印跨未见 RVQ 存活 · [`q-e28-06`](../chapters/28_forgery-localization-watermarks.md#q-e28-06) |
+| [E28-03](#e28-03) | `E16-09` | `[T3 实验]` | 潜空间脏纸水印跨未见 RVQ 存活 · [`q-e28-06`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
 | [E28-04](#e28-04) | `E16-10` | `[T4 系统] ★` | Redwing 图拉普拉斯离散 token 谱衰减定理 |
-| [E28-05](#e28-05) | `E16-11` | `[T4 系统] ★` | 香农水印容量、Platt 校准与碎片归零 · [`q-e28-02`](../chapters/28_forgery-localization-watermarks.md#q-e28-02) |
-| [E28-06](#e28-06) | `E16-12` | `[T2 推导]` | PeakNetFP 抗变速三峰指纹 · [`q-e28-07`](../chapters/28_forgery-localization-watermarks.md#q-e28-07) |
-| [E28-07](#e28-07) | `E16-14` | `[T1 热身]` | 全球音频 AI 法规合规矩阵审计 · [`q-e28-08`](../chapters/28_forgery-localization-watermarks.md#q-e28-08) |
-| [E28-08](#e28-08) | `V3-E28-08` | `[T3 实验]` | ASVspoof 5 minDCF、min-tDCF 与 C_llr · [`q-e28-03`](../chapters/28_forgery-localization-watermarks.md#q-e28-03) |
-| [E28-09](#e28-09) | `V3-E28-09` | `[T3 实验]` | McAdams 共轭极角弯曲与潜水印 BER · [`q-e28-04`](../chapters/28_forgery-localization-watermarks.md#q-e28-04) |
+| [E28-05](#e28-05) | `E16-11` | `[T4 系统] ★` | 香农水印容量、Platt 校准与碎片归零 · [`q-e28-02`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
+| [E28-06](#e28-06) | `E16-12` | `[T2 推导]` | PeakNetFP 抗变速三峰指纹 · [`q-e28-07`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
+| [E28-07](#e28-07) | `E16-14` | `[T1 热身]` | 全球音频 AI 法规合规矩阵审计 · [`q-e28-08`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
+| [E28-08](#e28-08) | `V3-E28-08` | `[T3 实验]` | ASVspoof 5 minDCF、min-tDCF 与 C_llr · [`q-e28-03`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
+| [E28-09](#e28-09) | `V3-E28-09` | `[T3 实验]` | McAdams 共轭极角弯曲与潜水印 BER · [`q-e28-04`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
 | [E28-10](#e28-10) | `V3-E28-10` | `[T2 推导]` | 全球 7 项音频 AI 法规（HB-06 §3.4）合规盘点 |
-| [E28-11](#e28-11) | `V3-E28-11` | `[T2 推导]` | PartialSpoof 20 ms 帧定位与 144 语料红绿灯 · [`q-e28-01`](../chapters/28_forgery-localization-watermarks.md#q-e28-01) |
+| [E28-11](#e28-11) | `V3-E28-11` | `[T2 推导]` | PartialSpoof 20 ms 帧定位与 144 语料红绿灯 · [`q-e28-01`](../chapters/33_deepfake-tfl-anonymization-watermarks.md#sec-33-1) |
 
 <a id="e28-01"></a>
 

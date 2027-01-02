@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex36_elective-music-sfx-av-separation.md)
 
-> 本册为[第 36 章 · 音乐生成、音效拟音与多模态声源分离专题](../chapters/36_elective-music-sfx-av-separation.md#q-e36-01)独立纯题解，覆盖全部 **11** 题（`E36-01` ～ `E36-11`），对齐正文章尾 `q-e36-01` ～ `q-e36-11` 与 `codes/chapters/ch08/chapter08_experiments.py`。
+> 本册为[第 36 章 · 音乐生成、音效拟音与多模态声源分离专题](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)独立纯题解，覆盖全部 **11** 题（`E36-01` ～ `E36-11`），对齐正文章尾 `q-e36-01` ～ `q-e36-11` 与 `codes/chapters/ch08/chapter08_experiments.py`。
 >
-> - **返回正文**：[第 36 章正文](../chapters/36_elective-music-sfx-av-separation.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
+> - **返回正文**：[第 36 章正文](../chapters/59_elective-broadband-sfx-longform-music.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
 
 ## 题号与 CLI 复现索引
 
@@ -12,17 +12,17 @@
 
 | 题号 | 难度 / 题型 | CLI ID | 关联正文与核验核心 |
 |---|---|---|---|
-| [`E36-01`](#e36-01) | T3 · 证明手算 | `E08-01` | [`q-e36-01`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-01) `AdaLN-Zero` 死锁反证与手算 |
-| [`E36-02`](#e36-02) | T3 · 无奇点 | `E08-03` | [`q-e36-02`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-02) `v`-预测无除法反演与流曲率 |
-| [`E36-03`](#e36-03) | T1 · 收缩边界 | `E08-05` | [`q-e36-03`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-03) Dual-CFG 收缩、排序与削波悬崖 |
-| [`E36-04`](#e36-04) | T2 · 切向证明 | `E08-08` | [`q-e36-04`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-04) 同雾度掩码、REPA 切向与漂移 |
-| [`E36-05`](#e36-05) | T1 · 漂移分解 | `E08-09` | [`q-e36-05`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-05) 四分钟步数账本与 96 小节漂移 |
-| [`E36-06`](#e36-06) | T2 · 碰撞归中 | `E08-10` | [`q-e36-06`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-06) `180 BPM` 碰撞与 `<120 Hz` 归中 |
-| [`E36-07`](#e36-07) | T1 · 亚帧插值 | `E08-12` | [`q-e36-07`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-07) ITU-R 非对称窗、亚帧与 FAD |
-| [`E36-08`](#e36-08) | T2 · 锁相汇聚 | `E08-13` | [`q-e36-08`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-08) `Scaled-RoPE` 锁相与 Audio Sink |
-| [`E36-09`](#e36-09) | T4 · 张量核算 | `E08-14` | [`q-e36-09`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-09) JAVG `54×` 失衡与 `SAM 464d` |
-| [`E36-10`](#e36-10) | T1 · 相移守恒 | `E08-15` | [`q-e36-10`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-10) `500 Hz` 相移归零与混音平分 |
-| [`E36-11`](#e36-11) | T4 · 极值选型 | `E08-16` | [`q-e36-11`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-11) `Best-of-k` 拐点、失配与实时界 |
+| [`E36-01`](#e36-01) | T3 · 证明手算 | `E08-01` | [`q-e36-01`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `AdaLN-Zero` 死锁反证与手算 |
+| [`E36-02`](#e36-02) | T3 · 无奇点 | `E08-03` | [`q-e36-02`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `v`-预测无除法反演与流曲率 |
+| [`E36-03`](#e36-03) | T1 · 收缩边界 | `E08-05` | [`q-e36-03`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) Dual-CFG 收缩、排序与削波悬崖 |
+| [`E36-04`](#e36-04) | T2 · 切向证明 | `E08-08` | [`q-e36-04`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) 同雾度掩码、REPA 切向与漂移 |
+| [`E36-05`](#e36-05) | T1 · 漂移分解 | `E08-09` | [`q-e36-05`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) 四分钟步数账本与 96 小节漂移 |
+| [`E36-06`](#e36-06) | T2 · 碰撞归中 | `E08-10` | [`q-e36-06`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `180 BPM` 碰撞与 `<120 Hz` 归中 |
+| [`E36-07`](#e36-07) | T1 · 亚帧插值 | `E08-12` | [`q-e36-07`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) ITU-R 非对称窗、亚帧与 FAD |
+| [`E36-08`](#e36-08) | T2 · 锁相汇聚 | `E08-13` | [`q-e36-08`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `Scaled-RoPE` 锁相与 Audio Sink |
+| [`E36-09`](#e36-09) | T4 · 张量核算 | `E08-14` | [`q-e36-09`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) JAVG `54×` 失衡与 `SAM 464d` |
+| [`E36-10`](#e36-10) | T1 · 相移守恒 | `E08-15` | [`q-e36-10`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `500 Hz` 相移归零与混音平分 |
+| [`E36-11`](#e36-11) | T4 · 极值选型 | `E08-16` | [`q-e36-11`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1) `Best-of-k` 拐点、失配与实时界 |
 
 ---
 
@@ -32,7 +32,7 @@
 
 ### E36-01 · AdaLN-Zero 死锁反证与手算
 
-- **题型**：T3 证明手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-01 --trace` ｜ **正文**：[`q-e36-01`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-01)
+- **题型**：T3 证明手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-01 --trace` ｜ **正文**：[`q-e36-01`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：证裸写 $\boldsymbol{\gamma}_1$ 令第 0 步 $\partial\mathcal{L}/\partial\boldsymbol{\alpha}_1$ 与 $\partial\mathcal{L}/\partial\boldsymbol{\gamma}_1$ 同零；对 $\mathbf{x}=[2,6]^\top, \boldsymbol{\gamma}_1=[0.25,-0.25]^\top, \boldsymbol{\beta}_1=[1,-1]^\top$ 算 $\mathbf{H}_1$ 并对拍 `E08-01`。
 
 $$\frac{\partial \mathcal{L}}{\partial \boldsymbol{\alpha}_1} = \frac{\partial \mathcal{L}}{\partial \mathbf{Y}} \odot \mathrm{Attn}(\mathbf{0}) = \mathbf{0}, \qquad \frac{\partial \mathcal{L}}{\partial \boldsymbol{\gamma}_1}\Big|_{\boldsymbol{\alpha}_1=\mathbf{0}} = \mathbf{0} \tag{S36-1}$$
@@ -55,7 +55,7 @@ $$\frac{\partial \mathcal{L}}{\partial \boldsymbol{\alpha}_1} = \frac{\partial \
 
 ### E36-02 · v-预测高噪声无奇点推导与流曲率对比
 
-- **题型**：T3 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-03 --trace` ｜ **正文**：[`q-e36-02`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-02)
+- **题型**：T3 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-03 --trace` ｜ **正文**：[`q-e36-02`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：由 $\alpha_\tau=\sin(\tfrac{\pi}{2}\tau), \sigma_\tau=\cos(\tfrac{\pi}{2}\tau)$ 推无除法反演，比 $\tau=0.01$ 时 $\epsilon$-预测与 `v`-预测误差放大倍数并结合 `E08-03`。
 
 $$\mathbf{z}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau, \qquad \frac{\|\Delta\mathbf{z}_1^{(\epsilon)}\|}{\|\Delta\boldsymbol{\epsilon}\|} = \frac{\sigma_\tau}{\alpha_\tau}, \qquad \frac{\|\Delta\mathbf{z}_1^{(v)}\|}{\|\Delta\mathbf{v}\|} = \sigma_\tau \tag{S36-2}$$
@@ -77,7 +77,7 @@ $$\mathbf{z}_1 = \alpha_\tau\mathbf{z}_\tau - \sigma_\tau\mathbf{v}_\tau, \qquad
 
 ### E36-03 · Dual-CFG 退化收缩、条件排序与削波边界
 
-- **题型**：T1 代数实验 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-05 --trace` ｜ **正文**：[`q-e36-03`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-03)
+- **题型**：T1 代数实验 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-05 --trace` ｜ **正文**：[`q-e36-03`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：证 $w_1=w_2=w_{\mathrm{cfg}}$ 精确收缩为单 CFG；构反例说明条件排序不可交换，并在 `E08-05` 定位削波临界权重和。
 
 $$\tilde{\mathbf{v}}_\theta = \mathbf{v}(\varnothing,\varnothing) + w_{\mathrm{cfg}}\Bigl(\mathbf{v}(\mathbf{c}_1,\varnothing)-\mathbf{v}(\varnothing,\varnothing)+\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)-\mathbf{v}(\mathbf{c}_1,\varnothing)\Bigr) = \mathbf{v}(\varnothing,\varnothing) + w_{\mathrm{cfg}}\bigl(\mathbf{v}(\mathbf{c}_1,\mathbf{c}_2)-\mathbf{v}(\varnothing,\varnothing)\bigr) \tag{S36-3}$$
@@ -99,7 +99,7 @@ $$\tilde{\mathbf{v}}_\theta = \mathbf{v}(\varnothing,\varnothing) + w_{\mathrm{c
 
 ### E36-04 · 同雾度掩码 ODE 与 REPA 切向梯度证明
 
-- **题型**：T2 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-08 --trace` ｜ **正文**：[`q-e36-04`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-04)
+- **题型**：T2 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-08 --trace` ｜ **正文**：[`q-e36-04`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：说明 $\tau=0.3$ 硬拼干净 $\mathbf{z}_{\mathrm{known}}$ 为何诱发爆音；推式 `(36-9)` 证 $\langle\nabla_{\mathbf{p}}\mathcal{L}_{\mathrm{REPA}},\mathbf{p}\rangle=0$，解释为何不宜挂 DiT 最末层。
 
 $$\nabla_{\mathbf{p}}\mathcal{L}_{\mathrm{REPA}}^{(t)} = -\frac{1}{\|\mathbf{p}\|_2}\left(\mathbf{I} - \frac{\mathbf{p}\mathbf{p}^\top}{\|\mathbf{p}\|_2^2}\right)\hat{\mathbf{y}}_t^*, \qquad \bigl\langle\nabla_{\mathbf{p}}\mathcal{L}_{\mathrm{REPA}}^{(t)},\; \mathbf{p}\bigr\rangle \equiv 0 \tag{S36-4}$$
@@ -122,7 +122,7 @@ $$\nabla_{\mathbf{p}}\mathcal{L}_{\mathrm{REPA}}^{(t)} = -\frac{1}{\|\mathbf{p}\
 
 ### E36-05 · 四分钟全曲预算与 96 小节漂移分解
 
-- **题型**：T1 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-09 --trace` ｜ **正文**：[`q-e36-05`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-05)
+- **题型**：T1 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-09 --trace` ｜ **正文**：[`q-e36-05`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：核算 `240 s` 曲目四档帧率总步数；取 $\mu_{\mathrm{bias}}=2.5\ \mathrm{ms}, \sigma_{\mathrm{jit}}=14\ \mathrm{ms}$，手算第 `48 / 96` 小节理论 RMS 漂移及 $\mu_{\mathrm{bias}}=0$ 退化值。
 
 $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathrm{RMS}(E_b) = \sqrt{b^2\mu_{\mathrm{bias}}^2 + b\sigma_{\mathrm{jit}}^2} \tag{S36-5}$$
@@ -145,7 +145,7 @@ $$L_{\mathrm{seq}} = D \cdot f_r \cdot Q_{\mathrm{eff}}, \qquad \mathrm{RMS}(E_b
 
 ### E36-06 · 高 BPM 碰撞率与低频单声道化
 
-- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-10 --trace` ｜ **正文**：[`q-e36-06`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-06)
+- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-10 --trace` ｜ **正文**：[`q-e36-06`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：求 `180 BPM` 连续 8 个三十二分音符在 `12.5 Hz` 与 `25 Hz` 网格的碰撞率；对 `60 Hz` 反相底鼓 $L=+1, R=-1$ 做 `<120 Hz` 归中，验单声道求和能量变化。
 
 $$\Delta t_{32} = \frac{60{,}000}{8\cdot\mathrm{BPM}}, \qquad \begin{bmatrix}M\\S\end{bmatrix} = \frac{1}{\sqrt{2}}\begin{bmatrix}1 & 1\\1 & -1\end{bmatrix}\begin{bmatrix}L\\R\end{bmatrix} \tag{S36-6}$$
@@ -168,7 +168,7 @@ $$\Delta t_{32} = \frac{60{,}000}{8\cdot\mathrm{BPM}}, \qquad \begin{bmatrix}M\\
 
 ### E36-07 · 非对称 ITU-R 窗与抛物线亚帧互相关
 
-- **题型**：T1 插值 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-12 --trace` ｜ **正文**：[`q-e36-07`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-07)
+- **题型**：T1 插值 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-12 --trace` ｜ **正文**：[`q-e36-07`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：仅查 $|\Delta_{\mathrm{AV}}|\le 100\ \mathrm{ms}$ 会漏放哪类穿帮；在 `100 Hz` 测得 $k^*=2,\ R[1]=0.78, R[2]=0.94, R[3]=0.88$，手算亚帧偏移 $\hat{\Delta}_{\mathrm{AV}}$。
 
 $$\delta^* = \frac{R[k^*-1]-R[k^*+1]}{2\bigl(R[k^*-1]-2R[k^*]+R[k^*+1]\bigr)}, \qquad \hat{\Delta}_{\mathrm{AV}} = (k^* + \delta^*)\Delta t \tag{S36-7}$$
@@ -191,7 +191,7 @@ $$\delta^* = \frac{R[k^*-1]-R[k^*+1]}{2\bigl(R[k^*-1]-2R[k^*]+R[k^*+1]\bigr)}, \
 
 ### E36-08 · Scaled-RoPE 锁相与 Audio Sink 抑串扰
 
-- **题型**：T2 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-13 --trace` ｜ **正文**：[`q-e36-08`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-08)
+- **题型**：T2 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-13 --trace` ｜ **正文**：[`q-e36-08`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：$r_v=24\ \mathrm{FPS}, r_a=12.5\ \mathrm{Hz}$ 时求音频角频率缩放因子，验 $t_v=t_a=3.5\ \mathrm{s}$ 相位差；说明零值 Audio Sink 如何在保 Softmax 归一化前提下砍串扰范数。
 
 $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})}\,\frac{r_v}{r_a}, \qquad \Delta\varphi_j = \theta_j^{(\mathrm{vid})}\,r_v\,(t_v - t_a) \tag{S36-8}$$
@@ -214,7 +214,7 @@ $$\theta_j^{(\mathrm{aud})} = \theta_j^{(\mathrm{vid})}\,\frac{r_v}{r_a}, \qquad
 
 ### E36-09 · JAVG 体量失衡与 SAM Audio 464d 张量核算
 
-- **题型**：T4 架构核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-14 --trace` ｜ **正文**：[`q-e36-09`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-09)
+- **题型**：T4 架构核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-14 --trace` ｜ **正文**：[`q-e36-09`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：算 `4.0 s` `24 FPS`（`8×` 时域压缩、每帧 `448` 块）视频配 `25 Hz` 音频的 token 比并说明 $\lambda_a$ 作用；写出该 `4.0 s` 音频进 `SAM Audio 464d` 的入口形状与 `Best-of-4` 总 NFE。
 
 $$N_v = \frac{D f_v}{R_t}\,P_{\mathrm{spatial}}, \qquad N_a = D f_a, \qquad C_{\mathrm{in}} = 256 + 128 + 64 + 16 = 464 \tag{S36-9}$$
@@ -237,7 +237,7 @@ $$N_v = \frac{D f_v}{R_t}\,P_{\mathrm{spatial}}, \qquad N_a = D f_a, \qquad C_{\
 
 ### E36-10 · 4 数字证毕 SI-SDR 相移陷阱与混音守恒
 
-- **题型**：T1 优化证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-15 --trace` ｜ **正文**：[`q-e36-10`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-10)
+- **题型**：T1 优化证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-15 --trace` ｜ **正文**：[`q-e36-10`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：构造 `500 Hz` 四点序列求令 SI-SDR 投影归零的最小延迟；设原混音 `12`、目标 `5`、残余 `3`，算平分结果并证平分总修改平方代价最小。
 
 $$\delta_1^2 + \delta_2^2 = \frac{(\delta_1+\delta_2)^2 + (\delta_1-\delta_2)^2}{2} \ge \frac{e_{\mathrm{cons}}^2}{2} \iff \delta_1 = \delta_2 = \frac{e_{\mathrm{cons}}}{2} \tag{S36-10}$$
@@ -260,7 +260,7 @@ $$\delta_1^2 + \delta_2^2 = \frac{(\delta_1+\delta_2)^2 + (\delta_1-\delta_2)^2}
 
 ### E36-11 · Best-of-k 拐点、裁判失配与实时工程边界
 
-- **题型**：T4 系统选型 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-16 --trace` ｜ **正文**：[`q-e36-11`](../chapters/36_elective-music-sfx-av-separation.md#q-e36-11)
+- **题型**：T4 系统选型 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E08-16 --trace` ｜ **正文**：[`q-e36-11`](../chapters/59_elective-broadband-sfx-longform-music.md#sec-59-1)
 - **题干**：比较 `k=8 → 16` 边际增益，对比 $\rho=0.85$ 与 `0.05` 的真实收益，并论证 `<50 ms` 实时通话不宜直套 `SAM Audio Best-of-8`。
 
 $$\Delta Q_{\mathrm{Bo}k} \approx \rho\,\sigma_Q\,\mathbb{E}\!\left[\max_{1 \le j \le k} Z_j\right], \qquad \frac{\Delta Q(0.85)}{\Delta Q(0.05)} = 17.0\times \tag{S36-11}$$

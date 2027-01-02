@@ -30,6 +30,12 @@ VALID_PDF_DELIVERY_MODES = frozenset({"local", "release-manifest"})
 V3_EQ_PREFIX_PAT = r"(?:0[a-c]?|[1-9]|[12]\d|3[0-7]|[ABC]|S(?:[1-9]|[12]\d|3[0-8])|H[0-7])"
 V3_EQ_PREFIX_RE = re.compile(rf"^{V3_EQ_PREFIX_PAT}$")
 
+# v4.0 12-volume mutually exclusive equation prefix grammar (143 file-level prefixes, Audit-A §1.5):
+# Vol.0: 0, 0a..0c (4) | Ch01-63: 1..63 (63) | AppA-C: A, B, C (3) |
+# Vol.9-10 exercises: S0..S63 (64) | Capstones: CAP (1) | Vol.11 handbooks: H0..H7 (8) => 143 unique namespaces.
+V4_EQ_PREFIX_PAT = r"(?:0[a-c]?|[1-9]|[1-5]\d|6[0-3]|[ABC]|CAP|S(?:0|[1-9]|[1-5]\d|6[0-3])|H[0-7])"
+V4_EQ_PREFIX_RE = re.compile(rf"^{V4_EQ_PREFIX_PAT}$")
+
 DEFAULT_FIGURE_HOST_DIRS: tuple[str, ...] = (
     "chapters/",
     "exercises/",
@@ -101,7 +107,15 @@ def quality_floors(manifest: dict | None = None) -> dict[str, int]:
         for key, value in raw.items():
             if isinstance(value, int) and not isinstance(value, bool):
                 merged[key] = value
-    if is_v3_active(data):
+    if is_v4_active(data):
+        v4_arch = v4_architecture(data)
+        for floor_key in ("quality_floors", "quality_floors_v4"):
+            v4_raw = v4_arch.get(floor_key)
+            if isinstance(v4_raw, dict):
+                for key, value in v4_raw.items():
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        merged[key] = value
+    elif is_v3_active(data):
         v3_raw = v3_architecture(data).get("quality_floors_v3")
         if isinstance(v3_raw, dict):
             for key, value in v3_raw.items():
@@ -110,9 +124,29 @@ def quality_floors(manifest: dict | None = None) -> dict[str, int]:
     return merged
 
 
+def effective_quality_floors(manifest: dict | None = None) -> dict[str, int]:
+    """Return effective quality floors merging active v3/v4 architecture overrides."""
+    return quality_floors(manifest)
+
+
+def get_chapters(manifest: dict | None = None, *, authored_only: bool = True) -> list[dict]:
+    data = load_manifest() if manifest is None else manifest
+    chapters = data.get("chapters", [])
+    if not isinstance(chapters, list):
+        return []
+    if authored_only:
+        return [ch for ch in chapters if isinstance(ch, dict) and ch.get("authored")]
+    return [ch for ch in chapters if isinstance(ch, dict)]
+
+
 def authored_chapters(manifest: dict | None = None) -> list[dict]:
-    data = manifest or load_manifest()
-    return [ch for ch in data["chapters"] if ch.get("authored")]
+    return get_chapters(manifest, authored_only=True)
+
+
+def role_chapters(manifest: dict | None = None) -> dict:
+    data = load_manifest() if manifest is None else manifest
+    raw = data.get("role_chapters")
+    return copy.deepcopy(raw) if isinstance(raw, dict) else {}
 
 
 def authored_research(manifest: dict | None = None) -> list[dict]:
@@ -152,13 +186,56 @@ def v3_architecture(manifest: dict | None = None) -> dict:
     return arch if isinstance(arch, dict) else {}
 
 
+def v4_architecture(manifest: dict | None = None) -> dict:
+    data = manifest if manifest is not None else load_manifest()
+    arch = data.get("v4_architecture")
+    return arch if isinstance(arch, dict) else {}
+
+
 def is_v3_active(manifest: dict | None = None) -> bool:
     return v3_architecture(manifest).get("active") is True
 
 
+def is_v4_active(manifest: dict | None = None) -> bool:
+    return v4_architecture(manifest).get("active") is True
+
+
+def is_v3_or_v4_active(manifest: dict | None = None) -> bool:
+    data = manifest if manifest is not None else load_manifest()
+    return is_v3_active(data) or is_v4_active(data)
+
+
+def _extract_volumes_map(arch: dict | None) -> dict[str, dict]:
+    if not isinstance(arch, dict):
+        return {}
+    raw_pdf = arch.get("pdf_volumes")
+    if isinstance(raw_pdf, dict) and raw_pdf:
+        return raw_pdf
+    raw_vols = arch.get("volumes")
+    if isinstance(raw_vols, list) and raw_vols:
+        out: dict[str, dict] = {}
+        for idx, item in enumerate(raw_vols):
+            if isinstance(item, dict):
+                key = str(item.get("key") or f"vol{idx:02d}")
+                out[key] = item
+        return out
+    if isinstance(raw_vols, dict) and raw_vols:
+        return raw_vols
+    return {}
+
+
 def active_architecture(manifest: dict | None = None) -> dict:
     data = manifest if manifest is not None else load_manifest()
-    return v3_architecture(data) if is_v3_active(data) else v2_architecture(data)
+    if is_v4_active(data):
+        v4 = v4_architecture(data)
+        if "pdf_volumes" not in v4 and v4.get("volumes"):
+            view = dict(v4)
+            view["pdf_volumes"] = _extract_volumes_map(v4)
+            return view
+        return v4
+    if is_v3_active(data):
+        return v3_architecture(data)
+    return v2_architecture(data)
 
 
 def pdf_delivery_mode(manifest: dict | None = None) -> str:
@@ -174,44 +251,69 @@ def pdf_delivery_mode(manifest: dict | None = None) -> str:
     return val
 
 
+def get_volumes(manifest: dict | None = None) -> list[dict]:
+    """Return ordered list of active physical volumes (`Vol.0`..`Vol.11` under v4)."""
+    data = load_manifest() if manifest is None else manifest
+    arch = active_architecture(data)
+    raw_vols = arch.get("volumes")
+    if isinstance(raw_vols, list) and raw_vols:
+        return [dict(v) for v in raw_vols if isinstance(v, dict)]
+    vols_map = _extract_volumes_map(arch)
+    if not vols_map:
+        vols_map = _extract_volumes_map(v2_architecture(data))
+    result: list[dict] = []
+    for idx, (key, spec) in enumerate(vols_map.items()):
+        if isinstance(spec, dict):
+            entry = dict(spec)
+            entry.setdefault("key", key)
+            entry.setdefault("index", idx)
+            result.append(entry)
+    return result
+
+
 def pdf_volumes(manifest: dict | None = None) -> dict[str, dict]:
     data = load_manifest() if manifest is None else manifest
-    vols = active_architecture(data).get("pdf_volumes")
-    if not isinstance(vols, dict) or not vols:
-        vols = v2_architecture(data).get("pdf_volumes")
-    return vols if isinstance(vols, dict) else {}
+    vols = _extract_volumes_map(active_architecture(data))
+    if not vols:
+        vols = _extract_volumes_map(v2_architecture(data))
+    return vols
 
 
 def active_volume_keys(manifest: dict | None = None) -> list[str]:
-    vols = active_architecture(manifest).get("pdf_volumes")
-    return list(vols.keys()) if isinstance(vols, dict) else []
+    return list(_extract_volumes_map(active_architecture(manifest)).keys())
 
 
 def volume_pdf_gates(manifest: dict | None = None, volume_key: str = "") -> dict[str, int | float]:
     """Return per-volume PDF quality gates for `volume_key`.
 
-    Searches active architecture first, then falls back to `v3_architecture` and
-    `v2_architecture` so v3 gates can be validated even while `v3_architecture.active`
-    remains `false`. For legacy v2 volumes without an explicit `pdf_gates` block,
-    synthesizes compatible defaults from `quality_floors` and `pdf_max_bytes`.
+    Searches active architecture first, then falls back through `v4_architecture`,
+    `v3_architecture`, and `v2_architecture`. For legacy v2 volumes without an
+    explicit `pdf_gates` block, synthesizes compatible defaults from
+    `quality_floors` and `pdf_max_bytes`.
     """
     data = load_manifest() if manifest is None else manifest
     if not isinstance(volume_key, str) or not volume_key:
         raise KeyError(f"Unknown volume_key in book_manifest.json: {volume_key!r}")
 
     vol_spec: dict | None = None
-    for arch in (active_architecture(data), v3_architecture(data), v2_architecture(data)):
-        vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
-        if isinstance(vols, dict) and volume_key in vols and isinstance(vols[volume_key], dict):
+    for arch in (
+        active_architecture(data),
+        v4_architecture(data),
+        v3_architecture(data),
+        v2_architecture(data),
+    ):
+        vols = _extract_volumes_map(arch)
+        if volume_key in vols and isinstance(vols[volume_key], dict):
             vol_spec = vols[volume_key]
             break
 
     if vol_spec is None:
         raise KeyError(f"Unknown volume_key in book_manifest.json: {volume_key!r}")
 
-    explicit = vol_spec.get("pdf_gates")
-    if isinstance(explicit, dict) and explicit:
-        return dict(explicit)
+    for gate_key in ("pdf_gates", "quality_floors"):
+        explicit = vol_spec.get(gate_key)
+        if isinstance(explicit, dict) and explicit:
+            return dict(explicit)
 
     floors = quality_floors(data)
     max_bytes = data.get("pdf_max_bytes")
@@ -226,12 +328,12 @@ def volume_pdf_gates(manifest: dict | None = None, volume_key: str = "") -> dict
 def retired_lab_redirects(manifest: dict | None = None) -> dict[str, dict]:
     """Return retired browser-lab redirect specifications (`sim02/sim14/sim18/sim19`)."""
     data = load_manifest() if manifest is None else manifest
-    raw = v3_architecture(data).get("retired_lab_redirects")
-    if not isinstance(raw, dict):
-        raw = data.get("retired_lab_redirects")
-    if not isinstance(raw, dict):
-        return {}
-    return copy.deepcopy(raw)
+    for container in (active_architecture(data), v4_architecture(data), v3_architecture(data), data):
+        if isinstance(container, dict):
+            raw = container.get("retired_lab_redirects")
+            if isinstance(raw, dict) and raw:
+                return copy.deepcopy(raw)
+    return {}
 
 
 def all_appendix_entries(manifest: dict | None = None) -> list[dict]:
@@ -249,17 +351,19 @@ def valid_figure_host_dirs(manifest: dict | None = None) -> tuple[str, ...]:
     """Return normalized repository-relative directories allowed to host/reference figures."""
     data = load_manifest() if manifest is None else manifest
     dirs: list[str] = list(DEFAULT_FIGURE_HOST_DIRS)
-    v3 = v3_architecture(data)
-    for key in ("extension_pages", "ecosystem_pages"):
-        pages = v3.get(key)
-        if not isinstance(pages, list):
+    for arch in (active_architecture(data), v4_architecture(data), v3_architecture(data)):
+        if not isinstance(arch, dict):
             continue
-        for page in pages:
-            if not isinstance(page, str) or "/" not in page:
+        for key in ("extension_pages", "ecosystem_pages"):
+            pages = arch.get(key)
+            if not isinstance(pages, list):
                 continue
-            parent = page.rsplit("/", 1)[0].strip("/") + "/"
-            if parent and parent not in dirs:
-                dirs.append(parent)
+            for page in pages:
+                if not isinstance(page, str) or "/" not in page:
+                    continue
+                parent = page.rsplit("/", 1)[0].strip("/") + "/"
+                if parent and parent not in dirs:
+                    dirs.append(parent)
     return tuple(dirs)
 
 
@@ -268,16 +372,33 @@ def v3_equation_prefix_regex() -> re.Pattern[str]:
     return V3_EQ_PREFIX_RE
 
 
-def authored_exercise_docs(manifest: dict | None = None) -> list[dict]:
-    """Return authored standalone exercise-book entries from the active architecture (v3 or v2)."""
+def v4_equation_prefix_regex() -> re.Pattern[str]:
+    """Return the compiled regex matching the 143 mutually exclusive v4 equation prefixes."""
+    return V4_EQ_PREFIX_RE
+
+
+def active_eq_prefix_pat(manifest: dict | None = None) -> str:
+    """Return the active equation prefix regex pattern string (`V4_EQ_PREFIX_PAT` or `V3_EQ_PREFIX_PAT`)."""
     data = load_manifest() if manifest is None else manifest
-    arch = active_architecture(data)
-    raw_books = arch.get("exercise_books") if isinstance(arch, dict) else None
-    if not isinstance(raw_books, list):
-        v2_arch = v2_architecture(data)
-        raw_books = v2_arch.get("exercise_books") if isinstance(v2_arch, dict) else None
-    if not isinstance(raw_books, list):
-        raw_books = data.get("exercise_books", [])
+    return V4_EQ_PREFIX_PAT if is_v4_active(data) else V3_EQ_PREFIX_PAT
+
+
+def active_equation_prefix_regex(manifest: dict | None = None) -> re.Pattern[str]:
+    """Return the compiled regex matching the active architecture's equation prefixes."""
+    data = load_manifest() if manifest is None else manifest
+    return V4_EQ_PREFIX_RE if is_v4_active(data) else V3_EQ_PREFIX_RE
+
+
+def authored_exercise_docs(manifest: dict | None = None) -> list[dict]:
+    """Return authored standalone exercise-book entries from active architecture (with v3/v2 fallback)."""
+    data = load_manifest() if manifest is None else manifest
+    raw_books = None
+    for arch in (active_architecture(data), v3_architecture(data), v2_architecture(data), data):
+        if isinstance(arch, dict):
+            candidate = arch.get("exercise_books")
+            if isinstance(candidate, list) and candidate:
+                raw_books = candidate
+                break
     if not isinstance(raw_books, list):
         return []
     return [doc for doc in raw_books if isinstance(doc, dict) and doc.get("authored", True)]
@@ -369,7 +490,7 @@ def chapter_section_prefix(entry_or_id: dict | str, manifest: dict | None = None
 def exercise_chapter_numbers(manifest: dict | None = None) -> list[int]:
     nums: list[int] = []
     for ch in authored_chapters(manifest):
-        if ch["id"] in {"overview", "quickstart"}:
+        if ch["id"] in {"overview", "quickstart", "ch00a", "ch00b", "ch00c"}:
             continue
         prefix = chapter_file_prefix(ch)
         if prefix.isdigit():
@@ -401,7 +522,9 @@ def pdf_manifest_digest_bytes(manifest: dict | None = None) -> bytes:
         for ch in chapters:
             if isinstance(ch, dict):
                 ch.pop("code_pkg", None)
-    if not is_v3_active(data):
+    if not is_v4_active(data):
+        data.pop("v4_architecture", None)
+    if not is_v3_active(data) and not is_v4_active(data):
         data.pop("v3_architecture", None)
         if data.get("pdf_delivery_mode") == DEFAULT_PDF_DELIVERY_MODE:
             data.pop("pdf_delivery_mode", None)

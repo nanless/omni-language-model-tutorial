@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "active_epoch": "v3_0_nine_volumes",
-  "description": "Authoritative v3.0 nine-volume legacy HTML and cross-file #eXX-YY/#cap-XX/#legacy-cap-XX redirect routing table (flat 1-hop invariant).",
+  "active_epoch": "v4_0_twelve_volumes",
+  "description": "Authoritative v4.0 twelve-volume legacy HTML and cross-file #eXX-YY/#cap-XX/#legacy-cap-XX redirect routing table (flat 1-hop invariant).",
   "redirects": {
     "00_math-foundations.html": {
-      "default": "00b_sound-io-and-spectrograms.html",
+      "default": "00a_acoustics-intuition.html",
       "fragments": {
         "e00-01": "ex02_audio-io-physics-classical-features.html#e02-01",
         "e00-02": "ex05_self-supervised-speech-audio-ssl.html#e05-06",
@@ -15,8 +15,17 @@
         "e00-07": "ex08_asr-engineering-alignment-and-st.html#e08-07"
       }
     },
+    "00a_quickstart.html": {
+      "default": "00b_first-listening-lab.html"
+    },
+    "00b_sound-io-and-spectrograms.html": {
+      "default": "00a_acoustics-intuition.html"
+    },
+    "00c_audio-llm-interfaces-metrics.html": {
+      "default": "00c_roadmap-and-tracks.html"
+    },
     "02_acoustic-frontends-ssl.html": {
-      "default": "04_continuous-audio-encoders-alignment.html",
+      "default": "05_neural-bridge-continuous-encoders.html",
       "fragments": {
         "e02-01": "ex02_audio-io-physics-classical-features.html#e02-05",
         "e02-02": "ex02_audio-io-physics-classical-features.html#e02-06",
@@ -36,9 +45,13 @@
         "e02-16": "ex05_self-supervised-speech-audio-ssl.html#e05-05"
       }
     },
+    "03_front-end-enhancement-aec-kws-vad.html": {
+      "default": "03_front-end-enhancement-aec.html"
+    },
     "03_neural-codecs-tokenizers.html": {
-      "default": "17_pluggable-speech-output-codecs.html",
+      "default": "06_discrete-quantization-neural-codecs-part1.html",
       "fragments": {
+        "cap-03": "capstones.html#cap-06",
         "e03-01": "ex17_pluggable-speech-output-codecs.html#e17-01",
         "e03-03": "ex17_pluggable-speech-output-codecs.html#e17-02",
         "e03-04": "ex17_pluggable-speech-output-codecs.html#e17-03",
@@ -48,13 +61,13 @@
         "e03-11": "ex17_pluggable-speech-output-codecs.html#e17-07",
         "e03-13": "ex17_pluggable-speech-output-codecs.html#e17-08",
         "e03-15": "ex17_pluggable-speech-output-codecs.html#e17-09",
-        "e03-16": "ex17_pluggable-speech-output-codecs.html#e17-10",
-        "cap-03": "capstones.html#cap-06"
+        "e03-16": "ex17_pluggable-speech-output-codecs.html#e17-10"
       }
     },
     "04_asr-translation-speaker.html": {
-      "default": "06_streaming-asr-core-algorithms.html",
+      "default": "10_streaming-asr-core-algorithms.html",
       "fragments": {
+        "cap-04": "capstones.html#cap-03",
         "e04-01": "ex06_streaming-asr-core-algorithms.html#e06-01",
         "e04-02": "ex06_streaming-asr-core-algorithms.html#e06-02",
         "e04-03": "ex06_streaming-asr-core-algorithms.html#e06-03",
@@ -74,12 +87,14 @@
         "e04-17": "ex09_speaker-diarization-tse-avsr.html#e09-03",
         "e04-18": "ex09_speaker-diarization-tse-avsr.html#e09-04",
         "e04-19": "ex07_flagship-asr-architectures.html#e07-03",
-        "e04-20": "ex07_flagship-asr-architectures.html#e07-04",
-        "cap-04": "capstones.html#cap-03"
+        "e04-20": "ex07_flagship-asr-architectures.html#e07-04"
       }
     },
+    "04_continuous-audio-encoders-alignment.html": {
+      "default": "05_neural-bridge-continuous-encoders.html"
+    },
     "04_multistream-omni-architectures.html": {
-      "default": "12_omni-backbone-tmrope-deltanet.html",
+      "default": "18_omni-backbone-multicodebook-tmrope.html",
       "fragments": {
         "e04-01": "ex12_omni-backbone-tmrope-deltanet.html#e12-01",
         "e04-02": "ex12_omni-backbone-tmrope-deltanet.html#e12-02",
@@ -102,7 +117,7 @@
       }
     },
     "05_asr-translation-speaker.html": {
-      "default": "06_streaming-asr-core-algorithms.html",
+      "default": "10_streaming-asr-core-algorithms.html",
       "fragments": {
         "e05-01": "ex06_streaming-asr-core-algorithms.html#e06-01",
         "e05-02": "ex06_streaming-asr-core-algorithms.html#e06-02",
@@ -126,9 +141,13 @@
         "e05-20": "ex07_flagship-asr-architectures.html#e07-04"
       }
     },
+    "05_self-supervised-speech-audio-ssl.html": {
+      "default": "08_ssl-jepa-sylber-unified-encoders.html"
+    },
     "05_tts-speech-generation.html": {
-      "default": "35_elective-modern-acoustic-generation.html",
+      "default": "56_elective-ar-hybrid-codec-tts.html",
       "fragments": {
+        "cap-05": "capstones.html#cap-15",
         "e05-01": "ex06_streaming-asr-core-algorithms.html#e06-01",
         "e05-02": "ex06_streaming-asr-core-algorithms.html#e06-02",
         "e05-03": "ex06_streaming-asr-core-algorithms.html#e06-03",
@@ -146,13 +165,13 @@
         "e05-15": "ex09_speaker-diarization-tse-avsr.html#e09-01",
         "e05-16": "ex09_speaker-diarization-tse-avsr.html#e09-02",
         "e05-17": "ex09_speaker-diarization-tse-avsr.html#e09-03",
-        "e05-18": "ex09_speaker-diarization-tse-avsr.html#e09-04",
-        "cap-05": "capstones.html#cap-15"
+        "e05-18": "ex09_speaker-diarization-tse-avsr.html#e09-04"
       }
     },
     "06_multistream-omni-architectures.html": {
-      "default": "12_omni-backbone-tmrope-deltanet.html",
+      "default": "18_omni-backbone-multicodebook-tmrope.html",
       "fragments": {
+        "cap-06": "capstones.html#cap-04",
         "e06-01": "ex12_omni-backbone-tmrope-deltanet.html#e12-01",
         "e06-02": "ex12_omni-backbone-tmrope-deltanet.html#e12-02",
         "e06-03": "ex12_omni-backbone-tmrope-deltanet.html#e12-03",
@@ -170,12 +189,14 @@
         "e06-15": "ex14_omni-thinker-architectures-part2.html#e14-03",
         "e06-16": "ex12_omni-backbone-tmrope-deltanet.html#e12-08",
         "e06-17": "ex14_omni-thinker-architectures-part2.html#e14-04",
-        "e06-18": "ex14_omni-thinker-architectures-part2.html#e14-05",
-        "cap-06": "capstones.html#cap-04"
+        "e06-18": "ex14_omni-thinker-architectures-part2.html#e14-05"
       }
     },
+    "06_streaming-asr-core-algorithms.html": {
+      "default": "10_streaming-asr-core-algorithms.html"
+    },
     "06_tts-speech-generation.html": {
-      "default": "35_elective-modern-acoustic-generation.html",
+      "default": "56_elective-ar-hybrid-codec-tts.html",
       "fragments": {
         "e06-01": "ex06_streaming-asr-core-algorithms.html#e06-01",
         "e06-02": "ex06_streaming-asr-core-algorithms.html#e06-02",
@@ -198,8 +219,9 @@
       }
     },
     "07_audio-understanding-reasoning.html": {
-      "default": "10_general-audio-sed-music-lalm.html",
+      "default": "09_general-audio-sed-clap.html",
       "fragments": {
+        "cap-07": "capstones.html#cap-05",
         "e07-01": "ex10_general-audio-sed-music-lalm.html#e10-01",
         "e07-02": "ex10_general-audio-sed-music-lalm.html#e10-02",
         "e07-03": "ex10_general-audio-sed-music-lalm.html#e10-03",
@@ -215,12 +237,17 @@
         "e07-13": "ex16_mechanistic-interp-audiosae-steer.html#e16-01",
         "e07-14": "ex15_acoustic-reasoning-long-memory.html#e15-05",
         "e07-15": "ex16_mechanistic-interp-audiosae-steer.html#e16-02",
-        "e07-16": "ex16_mechanistic-interp-audiosae-steer.html#e16-03",
-        "cap-07": "capstones.html#cap-05"
+        "e07-16": "ex16_mechanistic-interp-audiosae-steer.html#e16-03"
       }
     },
+    "07_flagship-asr-architectures.html": {
+      "default": "11_flagship-asr-architectures.html"
+    },
+    "08_asr-engineering-alignment-and-st.html": {
+      "default": "12_forced-alignment-hotwords-post-asr.html"
+    },
     "08_music-sfx-av-generation.html": {
-      "default": "36_elective-music-sfx-av-separation.html",
+      "default": "59_elective-broadband-sfx-longform-music.html",
       "fragments": {
         "e08-01": "ex36_elective-music-sfx-av-separation.html#e36-01",
         "e08-03": "ex36_elective-music-sfx-av-separation.html#e36-02",
@@ -236,7 +263,7 @@
       }
     },
     "09_data-engineering-and-multimodal-pretraining.html": {
-      "default": "23_data-pipelines-omni-pretraining.html",
+      "default": "20_data-pipelines-scaling-omni-pretraining.html",
       "fragments": {
         "e09-01": "ex18_full-duplex-16step-webrtc-svad.html#e18-01",
         "e09-02": "ex18_full-duplex-16step-webrtc-svad.html#e18-02",
@@ -249,8 +276,9 @@
       }
     },
     "09_full-duplex-dialogue.html": {
-      "default": "18_full-duplex-16step-webrtc-svad.html",
+      "default": "35_full-duplex-16step-asrc-aec3.html",
       "fragments": {
+        "cap-09": "capstones.html#cap-08",
         "e09-01": "ex18_full-duplex-16step-webrtc-svad.html#e18-01",
         "e09-02": "ex18_full-duplex-16step-webrtc-svad.html#e18-02",
         "e09-03": "ex18_full-duplex-16step-webrtc-svad.html#e18-03",
@@ -268,12 +296,17 @@
         "e09-15": "ex19_full-duplex-parallel-tdm-continuous.html#e19-08",
         "e09-16": "ex19_full-duplex-parallel-tdm-continuous.html#e19-09",
         "e09-17": "ex20_full-duplex-bypass-ssm-architectures.html#e20-01",
-        "e09-18": "ex18_full-duplex-16step-webrtc-svad.html#e18-08",
-        "cap-09": "capstones.html#cap-08"
+        "e09-18": "ex18_full-duplex-16step-webrtc-svad.html#e18-08"
       }
     },
+    "09_speaker-diarization-tse-avsr.html": {
+      "default": "14_speaker-verification-diarization-mtasr.html"
+    },
+    "10_general-audio-sed-music-lalm.html": {
+      "default": "09_general-audio-sed-clap.html"
+    },
     "10_sft-preference-and-audio-rl.html": {
-      "default": "24_multimodal-sft-offline-preference.html",
+      "default": "21_multimodal-sft-antiforget-offline-pref.html",
       "fragments": {
         "e10-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e10-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
@@ -296,8 +329,9 @@
       }
     },
     "10_voice-agent-engineering.html": {
-      "default": "21_voice-agents-frameworks-edge-cases.html",
+      "default": "43_voice-agents-pda-speechrag-tco.html",
       "fragments": {
+        "cap-10": "capstones.html#cap-09",
         "e10-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e10-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
         "e10-03": "ex20_full-duplex-bypass-ssm-architectures.html#e20-04",
@@ -315,17 +349,16 @@
         "e10-15": "ex21_voice-agents-frameworks-edge-cases.html#e21-08",
         "e10-16": "ex21_voice-agents-frameworks-edge-cases.html#e21-09",
         "e10-17": "ex21_voice-agents-frameworks-edge-cases.html#e21-10",
-        "e10-18": "ex26_audio-online-rl-domains.html#e26-03",
-        "cap-10": "capstones.html#cap-09"
+        "e10-18": "ex26_audio-online-rl-domains.html#e26-03"
       }
     },
     "10a_data-engineering-and-multimodal-pretraining.html": {
-      "default": "23_data-pipelines-omni-pretraining.html",
-      "fragments": {}
+      "default": "20_data-pipelines-scaling-omni-pretraining.html"
     },
     "11_data-engineering-and-multimodal-pretraining.html": {
-      "default": "23_data-pipelines-omni-pretraining.html",
+      "default": "20_data-pipelines-scaling-omni-pretraining.html",
       "fragments": {
+        "cap-11": "capstones.html#cap-11",
         "e11-01": "ex18_full-duplex-16step-webrtc-svad.html#e18-01",
         "e11-02": "ex18_full-duplex-16step-webrtc-svad.html#e18-02",
         "e11-03": "ex18_full-duplex-16step-webrtc-svad.html#e18-03",
@@ -333,12 +366,11 @@
         "e11-05": "ex18_full-duplex-16step-webrtc-svad.html#e18-05",
         "e11-06": "ex18_full-duplex-16step-webrtc-svad.html#e18-06",
         "e11-07": "ex18_full-duplex-16step-webrtc-svad.html#e18-07",
-        "e11-08": "ex19_full-duplex-parallel-tdm-continuous.html#e19-01",
-        "cap-11": "capstones.html#cap-11"
+        "e11-08": "ex19_full-duplex-parallel-tdm-continuous.html#e19-01"
       }
     },
     "11_full-duplex-dialogue.html": {
-      "default": "18_full-duplex-16step-webrtc-svad.html",
+      "default": "35_full-duplex-16step-asrc-aec3.html",
       "fragments": {
         "e11-01": "ex18_full-duplex-16step-webrtc-svad.html#e18-01",
         "e11-02": "ex18_full-duplex-16step-webrtc-svad.html#e18-02",
@@ -360,8 +392,11 @@
         "e11-18": "ex18_full-duplex-16step-webrtc-svad.html#e18-08"
       }
     },
+    "11_paralinguistics-emotion-asa.html": {
+      "default": "17_paralinguistics-emotion-sarcasm-asg.html"
+    },
     "11_sft-preference-and-audio-rl.html": {
-      "default": "24_multimodal-sft-offline-preference.html",
+      "default": "21_multimodal-sft-antiforget-offline-pref.html",
       "fragments": {
         "e11-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e11-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
@@ -384,7 +419,7 @@
       }
     },
     "12_multimodal-sft-and-preference.html": {
-      "default": "24_multimodal-sft-offline-preference.html",
+      "default": "21_multimodal-sft-antiforget-offline-pref.html",
       "fragments": {
         "e12-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e12-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
@@ -398,12 +433,14 @@
         "e12-10": "ex21_voice-agents-frameworks-edge-cases.html#e21-03"
       }
     },
+    "12_omni-backbone-tmrope-deltanet.html": {
+      "default": "18_omni-backbone-multicodebook-tmrope.html"
+    },
     "12_streaming-serving-edge.html": {
-      "default": "22_streaming-serving-quant-rollback.html",
-      "fragments": {}
+      "default": "41_streaming-serving-epd-cache-specdecode.html"
     },
     "12_voice-agent-engineering.html": {
-      "default": "21_voice-agents-frameworks-edge-cases.html",
+      "default": "43_voice-agents-pda-speechrag-tco.html",
       "fragments": {
         "e12-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e12-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
@@ -426,8 +463,9 @@
       }
     },
     "13_audio-reinforcement-learning.html": {
-      "default": "25_audio-online-rl-optimizers.html",
+      "default": "27_audio-online-rl-optimizers-engines.html",
       "fragments": {
+        "cap-13": "capstones.html#cap-12",
         "e13-01": "ex22_streaming-serving-quant-rollback.html#e22-01",
         "e13-02": "ex22_streaming-serving-quant-rollback.html#e22-02",
         "e13-03": "ex22_streaming-serving-quant-rollback.html#e22-03",
@@ -435,16 +473,17 @@
         "e13-05": "ex22_streaming-serving-quant-rollback.html#e22-05",
         "e13-06": "ex22_streaming-serving-quant-rollback.html#e22-06",
         "e13-07": "ex22_streaming-serving-quant-rollback.html#e22-07",
-        "e13-08": "ex26_audio-online-rl-domains.html#e26-03",
-        "cap-13": "capstones.html#cap-12"
+        "e13-08": "ex26_audio-online-rl-domains.html#e26-03"
       }
     },
     "13_evaluation-benchmarks-selection.html": {
-      "default": "31_eval-principles-anti-shortcuts.html",
-      "fragments": {}
+      "default": "49_eval-first-principles-metrics-derivations.html"
+    },
+    "13_omni-thinker-architectures-part1.html": {
+      "default": "22_omni-thinker-flagships-continuous-zero-forget.html"
     },
     "13_streaming-serving-edge.html": {
-      "default": "22_streaming-serving-quant-rollback.html",
+      "default": "41_streaming-serving-epd-cache-specdecode.html",
       "fragments": {
         "e13-01": "ex22_streaming-serving-quant-rollback.html#e22-01",
         "e13-02": "ex22_streaming-serving-quant-rollback.html#e22-02",
@@ -466,7 +505,7 @@
       }
     },
     "14_evaluation-benchmarks-selection.html": {
-      "default": "31_eval-principles-anti-shortcuts.html",
+      "default": "49_eval-first-principles-metrics-derivations.html",
       "fragments": {
         "e14-01": "ex31_eval-principles-anti-shortcuts.html#e31-01",
         "e14-02": "ex31_eval-principles-anti-shortcuts.html#e31-02",
@@ -486,13 +525,16 @@
         "e14-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03"
       }
     },
+    "14_omni-thinker-architectures-part2.html": {
+      "default": "25_omni-thinker-flagships-edge-selection.html"
+    },
     "14_spatial-array-enhancement-bridge.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
-      "fragments": {}
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html"
     },
     "14_streaming-serving-edge.html": {
-      "default": "22_streaming-serving-quant-rollback.html",
+      "default": "41_streaming-serving-epd-cache-specdecode.html",
       "fragments": {
+        "cap-14": "capstones.html#cap-10",
         "e14-01": "ex22_streaming-serving-quant-rollback.html#e22-01",
         "e14-02": "ex22_streaming-serving-quant-rollback.html#e22-02",
         "e14-03": "ex22_streaming-serving-quant-rollback.html#e22-03",
@@ -509,17 +551,19 @@
         "e14-14": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-01",
         "e14-15": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-02",
         "e14-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03",
-        "e14-17": "ex22_streaming-serving-quant-rollback.html#e22-10",
-        "cap-14": "capstones.html#cap-10"
+        "e14-17": "ex22_streaming-serving-quant-rollback.html#e22-10"
       }
     },
+    "15_acoustic-reasoning-long-memory.html": {
+      "default": "26_acoustic-reasoning-tools-long-memory.html"
+    },
     "15_continuous-and-diffusion-audio-lm.html": {
-      "default": "35_elective-modern-acoustic-generation.html",
-      "fragments": {}
+      "default": "56_elective-ar-hybrid-codec-tts.html"
     },
     "15_evaluation-benchmarks-selection.html": {
-      "default": "31_eval-principles-anti-shortcuts.html",
+      "default": "49_eval-first-principles-metrics-derivations.html",
       "fragments": {
+        "cap-15": "capstones.html#cap-14",
         "e15-01": "ex31_eval-principles-anti-shortcuts.html#e31-01",
         "e15-02": "ex31_eval-principles-anti-shortcuts.html#e31-02",
         "e15-03": "ex31_eval-principles-anti-shortcuts.html#e31-03",
@@ -535,12 +579,11 @@
         "e15-13": "ex33_benchmarks-tracks-3-5-cases.html#e33-03",
         "e15-14": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-01",
         "e15-15": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-02",
-        "e15-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03",
-        "cap-15": "capstones.html#cap-14"
+        "e15-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03"
       }
     },
     "15_spatial-array-enhancement-bridge.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
         "e15-01": "ex37_elective-spatial-arrays-avatars-embodied.html#e37-01",
         "e15-02": "ex37_elective-spatial-arrays-avatars-embodied.html#e37-06",
@@ -553,7 +596,7 @@
       }
     },
     "16_continuous-and-diffusion-audio-lm.html": {
-      "default": "35_elective-modern-acoustic-generation.html",
+      "default": "56_elective-ar-hybrid-codec-tts.html",
       "fragments": {
         "e16-01": "ex27_audio-llm-safety-guardrails.html#e27-01",
         "e16-02": "ex27_audio-llm-safety-guardrails.html#e27-02",
@@ -571,8 +614,11 @@
         "e16-14": "ex28_forgery-localization-watermarks.html#e28-07"
       }
     },
+    "16_mechanistic-interp-audiosae-steer.html": {
+      "default": "31_mechanistic-interp-audiosae-sarsteer.html"
+    },
     "16_safety-watermarking-privacy.html": {
-      "default": "27_audio-llm-safety-guardrails.html",
+      "default": "32_audio-llm-safety-attacks-guardrails.html",
       "fragments": {
         "e16-01": "ex27_audio-llm-safety-guardrails.html#e27-01",
         "e16-02": "ex27_audio-llm-safety-guardrails.html#e27-02",
@@ -591,7 +637,7 @@
       }
     },
     "17_continuous-and-diffusion-audio-lm.html": {
-      "default": "35_elective-modern-acoustic-generation.html",
+      "default": "56_elective-ar-hybrid-codec-tts.html",
       "fragments": {
         "e17-01": "ex27_audio-llm-safety-guardrails.html#e27-01",
         "e17-02": "ex27_audio-llm-safety-guardrails.html#e27-02",
@@ -610,11 +656,13 @@
       }
     },
     "17_embodied-av-avatars-gui-agents.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
-      "fragments": {}
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html"
+    },
+    "17_pluggable-speech-output-codecs.html": {
+      "default": "06_discrete-quantization-neural-codecs-part1.html"
     },
     "17_safety-watermarking-privacy.html": {
-      "default": "27_audio-llm-safety-guardrails.html",
+      "default": "32_audio-llm-safety-attacks-guardrails.html",
       "fragments": {
         "e17-01": "ex27_audio-llm-safety-guardrails.html#e27-01",
         "e17-02": "ex27_audio-llm-safety-guardrails.html#e27-02",
@@ -633,7 +681,7 @@
       }
     },
     "18_embodied-av-avatars-gui-agents.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
         "e18-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-06",
         "e18-02": "ex09_speaker-diarization-tse-avsr.html#e09-05",
@@ -648,13 +696,14 @@
         "e18-12": "ex04_continuous-audio-encoders-alignment.html#e04-07"
       }
     },
+    "18_full-duplex-16step-webrtc-svad.html": {
+      "default": "35_full-duplex-16step-asrc-aec3.html"
+    },
     "18_multilingual-clinical-bioacoustics.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
-      "fragments": {},
-      "note": "Clinical/neuro/scientific acoustics moved to docs/extensions/clinical-neuro-scientific-acoustics.html; 1-hop fallback targets Vol.6 elective Ch37."
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html"
     },
     "18_spatial-array-enhancement-bridge.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
         "e18-01": "ex37_elective-spatial-arrays-avatars-embodied.html#e37-01",
         "e18-02": "ex37_elective-spatial-arrays-avatars-embodied.html#e37-06",
@@ -667,11 +716,10 @@
       }
     },
     "19_appendix-symbols-math.html": {
-      "default": "38_appendix-symbols-math.html",
-      "fragments": {}
+      "default": "64_appendix-symbols-math.html"
     },
     "19_clinical-neuro-and-scientific-acoustics.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
         "e19-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-06",
         "e19-02": "ex09_speaker-diarization-tse-avsr.html#e09-05",
@@ -682,12 +730,12 @@
         "e19-08": "ex09_speaker-diarization-tse-avsr.html#e09-08",
         "e19-09": "ex30_corpora-understanding-annotations.html#e30-01",
         "e19-11": "ex08_asr-engineering-alignment-and-st.html#e08-05"
-      },
-      "note": "Clinical/neuro/scientific acoustics moved to docs/extensions/clinical-neuro-scientific-acoustics.html; 1-hop fallback targets Vol.6 elective Ch37."
+      }
     },
     "19_embodied-av-avatars-gui-agents.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
+        "cap-19": "capstones.html#cap-16",
         "e19-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-06",
         "e19-02": "ex09_speaker-diarization-tse-avsr.html#e09-05",
         "e19-03": "ex09_speaker-diarization-tse-avsr.html#e09-06",
@@ -698,16 +746,17 @@
         "e19-09": "ex30_corpora-understanding-annotations.html#e30-01",
         "e19-10": "ex37_elective-spatial-arrays-avatars-embodied.html#e37-09",
         "e19-11": "ex08_asr-engineering-alignment-and-st.html#e08-05",
-        "e19-12": "ex04_continuous-audio-encoders-alignment.html#e04-07",
-        "cap-19": "capstones.html#cap-16"
+        "e19-12": "ex04_continuous-audio-encoders-alignment.html#e04-07"
       }
     },
+    "19_full-duplex-parallel-tdm-continuous.html": {
+      "default": "37_full-duplex-parallel-dualstream-moshi.html"
+    },
     "20_appendix-guide.html": {
-      "default": "39_appendix-triage-and-review.html",
-      "fragments": {}
+      "default": "65_appendix-triage-playbook.html"
     },
     "20_appendix-symbols-math.html": {
-      "default": "38_appendix-symbols-math.html",
+      "default": "64_appendix-symbols-math.html",
       "fragments": {
         "e20-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
         "e20-02": "ex03_front-end-enhancement-aec-kws-vad.html#e03-05",
@@ -726,7 +775,7 @@
       }
     },
     "20_clinical-neuro-and-scientific-acoustics.html": {
-      "default": "37_elective-spatial-arrays-avatars-embodied.html",
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html",
       "fragments": {
         "e20-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-06",
         "e20-02": "ex09_speaker-diarization-tse-avsr.html#e09-05",
@@ -737,15 +786,16 @@
         "e20-08": "ex09_speaker-diarization-tse-avsr.html#e09-08",
         "e20-09": "ex30_corpora-understanding-annotations.html#e30-01",
         "e20-11": "ex08_asr-engineering-alignment-and-st.html#e08-05"
-      },
-      "note": "Clinical/neuro/scientific acoustics moved to docs/extensions/clinical-neuro-scientific-acoustics.html; 1-hop fallback targets Vol.6 elective Ch37."
+      }
+    },
+    "20_full-duplex-bypass-ssm-frontiers.html": {
+      "default": "39_full-duplex-bypass-dualres-ssm.html"
     },
     "21_appendix-advanced-math.html": {
-      "default": "40_appendix-advanced-math.html",
-      "fragments": {}
+      "default": "66_appendix-proofs-derivation.html"
     },
     "21_appendix-guide.html": {
-      "default": "39_appendix-triage-and-review.html",
+      "default": "65_appendix-triage-playbook.html",
       "fragments": {
         "e21-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
         "e21-02": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
@@ -761,7 +811,7 @@
       }
     },
     "21_appendix-symbols-math.html": {
-      "default": "38_appendix-symbols-math.html",
+      "default": "64_appendix-symbols-math.html",
       "fragments": {
         "e21-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
         "e21-02": "ex03_front-end-enhancement-aec-kws-vad.html#e03-05",
@@ -779,12 +829,14 @@
         "e21-15": "ex08_asr-engineering-alignment-and-st.html#e08-06"
       }
     },
+    "21_voice-agents-frameworks-edge-cases.html": {
+      "default": "43_voice-agents-pda-speechrag-tco.html"
+    },
     "22_appendix-advanced-math.html": {
-      "default": "40_appendix-advanced-math.html",
-      "fragments": {}
+      "default": "66_appendix-proofs-derivation.html"
     },
     "22_appendix-guide.html": {
-      "default": "39_appendix-triage-and-review.html",
+      "default": "65_appendix-triage-playbook.html",
       "fragments": {
         "e22-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
         "e22-02": "ex03_front-end-enhancement-aec-kws-vad.html#e03-04",
@@ -799,9 +851,65 @@
         "e22-12": "ex26_audio-online-rl-domains.html#e26-05"
       }
     },
+    "22_streaming-serving-quant-rollback.html": {
+      "default": "41_streaming-serving-epd-cache-specdecode.html"
+    },
     "23_appendix-advanced-math.html": {
-      "default": "40_appendix-advanced-math.html",
-      "fragments": {}
+      "default": "66_appendix-proofs-derivation.html"
+    },
+    "23_data-pipelines-omni-pretraining.html": {
+      "default": "20_data-pipelines-scaling-omni-pretraining.html"
+    },
+    "24_multimodal-sft-offline-preference.html": {
+      "default": "21_multimodal-sft-antiforget-offline-pref.html"
+    },
+    "25_audio-online-rl-optimizers.html": {
+      "default": "27_audio-online-rl-optimizers-engines.html"
+    },
+    "26_audio-online-rl-domains.html": {
+      "default": "28_audio-online-rl-grounding-mgrd-selfsup.html"
+    },
+    "27_audio-llm-safety-guardrails.html": {
+      "default": "32_audio-llm-safety-attacks-guardrails.html"
+    },
+    "28_forgery-localization-watermarks.html": {
+      "default": "33_deepfake-tfl-anonymization-watermarks.html"
+    },
+    "29_corpora-asr-dialects-speaker.html": {
+      "default": "44_corpora-multilingual-asr-translation.html"
+    },
+    "30_corpora-understanding-annotations.html": {
+      "default": "47_corpora-tts-paralinguistics-fullduplex.html"
+    },
+    "31_eval-principles-anti-shortcuts.html": {
+      "default": "49_eval-first-principles-metrics-derivations.html"
+    },
+    "32_benchmarks-tracks-1-2-cases.html": {
+      "default": "51_benchmarks-tracks-1-2-asr-meeting-speaker.html"
+    },
+    "33_benchmarks-tracks-3-5-cases.html": {
+      "default": "53_benchmarks-tracks-5-6-reasoning-long-omni.html"
+    },
+    "34_benchmarks-tracks-6-7-hardcases.html": {
+      "default": "55_benchmarks-tracks-9-12-gen-safety-hardcases.html"
+    },
+    "35_elective-modern-acoustic-generation.html": {
+      "default": "56_elective-ar-hybrid-codec-tts.html"
+    },
+    "36_elective-music-sfx-av-separation.html": {
+      "default": "59_elective-broadband-sfx-longform-music.html"
+    },
+    "37_elective-spatial-arrays-avatars-embodied.html": {
+      "default": "61_elective-spatial-arrays-gense-hrtf-foa.html"
+    },
+    "38_appendix-symbols-math.html": {
+      "default": "64_appendix-symbols-math.html"
+    },
+    "39_appendix-triage-and-review.html": {
+      "default": "65_appendix-triage-playbook.html"
+    },
+    "40_appendix-advanced-math.html": {
+      "default": "66_appendix-proofs-derivation.html"
     },
     "ex00_math-foundations.html": {
       "default": "ex02_audio-io-physics-classical-features.html",
@@ -839,6 +947,7 @@
     "ex03_neural-codecs-tokenizers.html": {
       "default": "ex17_pluggable-speech-output-codecs.html",
       "fragments": {
+        "cap-03": "capstones.html#cap-06",
         "e03-01": "e17-01",
         "e03-03": "e17-02",
         "e03-04": "e17-03",
@@ -848,13 +957,13 @@
         "e03-11": "e17-07",
         "e03-13": "e17-08",
         "e03-15": "e17-09",
-        "e03-16": "e17-10",
-        "cap-03": "capstones.html#cap-06"
+        "e03-16": "e17-10"
       }
     },
     "ex04_asr-translation-speaker.html": {
       "default": "ex06_streaming-asr-core-algorithms.html",
       "fragments": {
+        "cap-04": "capstones.html#cap-03",
         "e04-01": "e06-01",
         "e04-02": "e06-02",
         "e04-03": "e06-03",
@@ -874,13 +983,13 @@
         "e04-17": "ex09_speaker-diarization-tse-avsr.html#e09-03",
         "e04-18": "ex09_speaker-diarization-tse-avsr.html#e09-04",
         "e04-19": "ex07_flagship-asr-architectures.html#e07-03",
-        "e04-20": "ex07_flagship-asr-architectures.html#e07-04",
-        "cap-04": "capstones.html#cap-03"
+        "e04-20": "ex07_flagship-asr-architectures.html#e07-04"
       }
     },
     "ex05_tts-speech-generation.html": {
       "default": "ex35_elective-modern-acoustic-generation.html",
       "fragments": {
+        "cap-05": "capstones.html#cap-15",
         "e05-01": "ex06_streaming-asr-core-algorithms.html#e06-01",
         "e05-02": "ex06_streaming-asr-core-algorithms.html#e06-02",
         "e05-03": "ex06_streaming-asr-core-algorithms.html#e06-03",
@@ -900,13 +1009,13 @@
         "e05-17": "ex09_speaker-diarization-tse-avsr.html#e09-03",
         "e05-18": "ex09_speaker-diarization-tse-avsr.html#e09-04",
         "e05-19": "ex07_flagship-asr-architectures.html#e07-03",
-        "e05-20": "ex07_flagship-asr-architectures.html#e07-04",
-        "cap-05": "capstones.html#cap-15"
+        "e05-20": "ex07_flagship-asr-architectures.html#e07-04"
       }
     },
     "ex06_multistream-omni-architectures.html": {
       "default": "ex12_omni-backbone-tmrope-deltanet.html",
       "fragments": {
+        "cap-06": "capstones.html#cap-04",
         "e06-01": "e12-01",
         "e06-02": "e12-02",
         "e06-03": "e12-03",
@@ -924,13 +1033,13 @@
         "e06-15": "ex14_omni-thinker-architectures-part2.html#e14-03",
         "e06-16": "e12-08",
         "e06-17": "ex14_omni-thinker-architectures-part2.html#e14-04",
-        "e06-18": "ex14_omni-thinker-architectures-part2.html#e14-05",
-        "cap-06": "capstones.html#cap-04"
+        "e06-18": "ex14_omni-thinker-architectures-part2.html#e14-05"
       }
     },
     "ex07_audio-understanding-reasoning.html": {
       "default": "ex10_general-audio-sed-music-lalm.html",
       "fragments": {
+        "cap-07": "capstones.html#cap-05",
         "e07-01": "e10-01",
         "e07-02": "e10-02",
         "e07-03": "e10-03",
@@ -946,8 +1055,7 @@
         "e07-13": "ex16_mechanistic-interp-audiosae-steer.html#e16-01",
         "e07-14": "ex15_acoustic-reasoning-long-memory.html#e15-05",
         "e07-15": "ex16_mechanistic-interp-audiosae-steer.html#e16-02",
-        "e07-16": "ex16_mechanistic-interp-audiosae-steer.html#e16-03",
-        "cap-07": "capstones.html#cap-05"
+        "e07-16": "ex16_mechanistic-interp-audiosae-steer.html#e16-03"
       }
     },
     "ex08_music-sfx-av-generation.html": {
@@ -969,6 +1077,7 @@
     "ex09_full-duplex-dialogue.html": {
       "default": "ex18_full-duplex-16step-webrtc-svad.html",
       "fragments": {
+        "cap-09": "capstones.html#cap-08",
         "e09-01": "e18-01",
         "e09-02": "e18-02",
         "e09-03": "e18-03",
@@ -986,13 +1095,13 @@
         "e09-15": "ex19_full-duplex-parallel-tdm-continuous.html#e19-08",
         "e09-16": "ex19_full-duplex-parallel-tdm-continuous.html#e19-09",
         "e09-17": "ex20_full-duplex-bypass-ssm-architectures.html#e20-01",
-        "e09-18": "e18-08",
-        "cap-09": "capstones.html#cap-08"
+        "e09-18": "e18-08"
       }
     },
     "ex10_voice-agent-engineering.html": {
       "default": "ex21_voice-agents-frameworks-edge-cases.html",
       "fragments": {
+        "cap-10": "capstones.html#cap-09",
         "e10-01": "ex20_full-duplex-bypass-ssm-architectures.html#e20-02",
         "e10-02": "ex20_full-duplex-bypass-ssm-architectures.html#e20-03",
         "e10-03": "ex20_full-duplex-bypass-ssm-architectures.html#e20-04",
@@ -1010,13 +1119,13 @@
         "e10-15": "e21-08",
         "e10-16": "e21-09",
         "e10-17": "e21-10",
-        "e10-18": "ex26_audio-online-rl-domains.html#e26-03",
-        "cap-10": "capstones.html#cap-09"
+        "e10-18": "ex26_audio-online-rl-domains.html#e26-03"
       }
     },
     "ex11_data-engineering-and-multimodal-pretraining.html": {
       "default": "ex23_data-pipelines-omni-pretraining.html",
       "fragments": {
+        "cap-11": "capstones.html#cap-11",
         "e11-01": "ex18_full-duplex-16step-webrtc-svad.html#e18-01",
         "e11-02": "ex18_full-duplex-16step-webrtc-svad.html#e18-02",
         "e11-03": "ex18_full-duplex-16step-webrtc-svad.html#e18-03",
@@ -1034,8 +1143,7 @@
         "e11-15": "ex19_full-duplex-parallel-tdm-continuous.html#e19-08",
         "e11-16": "ex19_full-duplex-parallel-tdm-continuous.html#e19-09",
         "e11-17": "ex20_full-duplex-bypass-ssm-architectures.html#e20-01",
-        "e11-18": "ex18_full-duplex-16step-webrtc-svad.html#e18-08",
-        "cap-11": "capstones.html#cap-11"
+        "e11-18": "ex18_full-duplex-16step-webrtc-svad.html#e18-08"
       }
     },
     "ex12_multimodal-sft-and-preference.html": {
@@ -1063,6 +1171,7 @@
     "ex13_audio-reinforcement-learning.html": {
       "default": "ex25_audio-online-rl-optimizers.html",
       "fragments": {
+        "cap-13": "capstones.html#cap-12",
         "e13-01": "ex22_streaming-serving-quant-rollback.html#e22-01",
         "e13-02": "ex22_streaming-serving-quant-rollback.html#e22-02",
         "e13-03": "ex22_streaming-serving-quant-rollback.html#e22-03",
@@ -1073,13 +1182,13 @@
         "e13-08": "ex26_audio-online-rl-domains.html#e26-03",
         "e13-10": "ex22_streaming-serving-quant-rollback.html#e22-08",
         "e13-11": "ex22_streaming-serving-quant-rollback.html#e22-09",
-        "e13-17": "ex22_streaming-serving-quant-rollback.html#e22-10",
-        "cap-13": "capstones.html#cap-12"
+        "e13-17": "ex22_streaming-serving-quant-rollback.html#e22-10"
       }
     },
     "ex14_streaming-serving-edge.html": {
       "default": "ex22_streaming-serving-quant-rollback.html",
       "fragments": {
+        "cap-14": "capstones.html#cap-10",
         "e14-01": "e22-01",
         "e14-02": "e22-02",
         "e14-03": "e22-03",
@@ -1096,13 +1205,13 @@
         "e14-14": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-01",
         "e14-15": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-02",
         "e14-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03",
-        "e14-17": "e22-10",
-        "cap-14": "capstones.html#cap-10"
+        "e14-17": "e22-10"
       }
     },
     "ex15_evaluation-benchmarks-selection.html": {
       "default": "ex31_eval-principles-anti-shortcuts.html",
       "fragments": {
+        "cap-15": "capstones.html#cap-14",
         "e15-01": "e31-01",
         "e15-02": "e31-02",
         "e15-03": "e31-03",
@@ -1118,8 +1227,7 @@
         "e15-13": "ex33_benchmarks-tracks-3-5-cases.html#e33-03",
         "e15-14": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-01",
         "e15-15": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-02",
-        "e15-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03",
-        "cap-15": "capstones.html#cap-14"
+        "e15-16": "ex34_benchmarks-tracks-6-7-hardcases.html#e34-03"
       }
     },
     "ex16_safety-watermarking-privacy.html": {
@@ -1176,6 +1284,7 @@
     "ex19_embodied-av-avatars-gui-agents.html": {
       "default": "ex37_elective-spatial-arrays-avatars-embodied.html",
       "fragments": {
+        "cap-19": "capstones.html#cap-16",
         "e19-01": "ex03_front-end-enhancement-aec-kws-vad.html#e03-06",
         "e19-02": "ex09_speaker-diarization-tse-avsr.html#e09-05",
         "e19-03": "ex09_speaker-diarization-tse-avsr.html#e09-06",
@@ -1189,8 +1298,7 @@
         "e19-12": "ex04_continuous-audio-encoders-alignment.html#e04-07",
         "e19-13": "ex15_acoustic-reasoning-long-memory.html#e15-06",
         "e19-14": "ex16_mechanistic-interp-audiosae-steer.html#e16-04",
-        "e19-15": "ex08_asr-engineering-alignment-and-st.html#e08-06",
-        "cap-19": "capstones.html#cap-16"
+        "e19-15": "ex08_asr-engineering-alignment-and-st.html#e08-06"
       }
     },
     "ex20_clinical-neuro-and-scientific-acoustics.html": {

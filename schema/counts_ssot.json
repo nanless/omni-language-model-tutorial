@@ -1,16 +1,17 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "4.0",
   "cutoff_date": "2026-12-25",
   "generated_by": "scripts/sync_counts_ssot.py",
   "documents": {
-    "chapters_zh": 44,
+    "chapters_zh": 70,
     "chapters_en": 44,
     "exercise_books_zh": 38,
     "exercise_books_en": 38,
     "capstone_books_zh": 1,
     "capstone_books_en": 1,
     "research_handbooks_zh": 8,
-    "research_handbooks_en": 8
+    "research_handbooks_en": 8,
+    "pdf_volumes": 12
   },
   "figures": {
     "self_drawn_png_zh": 169,
@@ -92,5 +93,6 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "e50c784392045abd45075220e6a589372fc6f4939bbf9d034736c04e2e586a04"
+  "workflow_stage": "zh_rewrite",
+  "counts_sha256": "20ce33730b5e0d583a5d765b14262a85d0d7bd02eb14feaafb53aa327a8d7a2c"
 }

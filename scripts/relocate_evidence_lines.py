@@ -34,6 +34,10 @@ from typing import Any, Sequence
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.manifest_utils import is_v3_or_v4_active
 
 PAPER_LEDGER_REL = "reports/paper_readings.tsv"
 CATALOG_LEDGER_REL = "reports/catalog_readings.tsv"
@@ -311,8 +315,7 @@ def _is_v2_manifest(root: Path) -> bool:
         return False
     try:
         data = strict_json_loads(manifest_path.read_bytes())
-        v3 = data.get("v3_architecture")
-        return bool(data.get("v2_architecture") or (isinstance(v3, dict) and v3.get("active") is True))
+        return bool(data.get("v2_architecture") or is_v3_or_v4_active(data))
     except Exception:
         return False
 
@@ -326,8 +329,7 @@ def _is_v3_manifest(root: Path) -> bool:
         return False
     try:
         data = strict_json_loads(manifest_path.read_bytes())
-        v3 = data.get("v3_architecture")
-        return isinstance(v3, dict) and v3.get("active") is True
+        return is_v3_or_v4_active(data)
     except Exception:
         return False
 

@@ -1828,9 +1828,19 @@
     lightboxState.ty = 0;
 
     var fig = el.closest ? el.closest("figure, .book-figure") : null;
-    var cap = fig && fig.querySelector("figcaption")
-      ? (fig.querySelector("figcaption").textContent || "").trim()
-      : (el.getAttribute("alt") || el.getAttribute("aria-label") || (IS_EN ? "Figure preview" : "图表放大预览"));
+    var capEl = fig ? fig.querySelector("figcaption") : null;
+    var cap = "";
+    if (capEl) {
+      var capClone = capEl.cloneNode(true);
+      var origLinks = capClone.querySelectorAll(".figure-original-link");
+      for (var i = 0; i < origLinks.length; i++) {
+        if (origLinks[i].parentNode) origLinks[i].parentNode.removeChild(origLinks[i]);
+      }
+      cap = (capClone.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    if (!cap) {
+      cap = (el.getAttribute("alt") || el.getAttribute("aria-label") || (IS_EN ? "Figure preview" : "图表放大预览"));
+    }
     lightboxState.captionEl.textContent = cap;
     lightboxState.mediaWrap.innerHTML = "";
 

@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts import manifest_utils as _manifest_utils
 from scripts.manifest_utils import (
     authored_chapters,
     authored_exercise_docs,
@@ -34,6 +35,49 @@ from scripts.manifest_utils import (
     load_manifest,
     v3_equation_prefix_regex,
 )
+
+_V4_EQ_PREFIX_PAT_FALLBACK = (
+    r"(?:0[a-c]?|[1-9]|[1-5]\d|6[0-3]|[ABC]|CAP|S(?:0|[1-9]|[1-5]\d|6[0-3])|H[0-7])"
+)
+_V3_EQ_PREFIX_PAT_FALLBACK = (
+    r"(?:0[a-c]?|[1-9]|[12]\d|3[0-7]|[ABC]|S(?:[1-9]|[12]\d|3[0-8])|H[0-7])"
+)
+
+
+def _is_v4_arch_active(manifest: dict | None = None) -> bool:
+    fn = getattr(_manifest_utils, "is_v4_active", None)
+    if callable(fn):
+        try:
+            return bool(fn(manifest))
+        except Exception:
+            pass
+    data = manifest if manifest is not None else {}
+    v4 = data.get("v4_architecture")
+    return isinstance(v4, dict) and v4.get("active") is True
+
+
+def _is_v3_or_v4_active(manifest: dict | None = None) -> bool:
+    return _is_v4_arch_active(manifest) or is_v3_active(manifest)
+
+
+def _active_eq_prefix_pat(manifest: dict | None = None) -> str:
+    attr = getattr(_manifest_utils, "active_eq_prefix_pat", None)
+    if callable(attr):
+        raw = attr(manifest)
+        pat = raw.pattern if isinstance(raw, re.Pattern) else str(raw)
+    elif isinstance(attr, re.Pattern):
+        pat = attr.pattern
+    elif isinstance(attr, str) and attr:
+        pat = attr
+    elif _is_v4_arch_active(manifest):
+        pat = _V4_EQ_PREFIX_PAT_FALLBACK
+    else:
+        pat = getattr(_manifest_utils, "V3_EQ_PREFIX_PAT", _V3_EQ_PREFIX_PAT_FALLBACK)
+    if pat.startswith("^"):
+        pat = pat[1:]
+    if pat.endswith("$"):
+        pat = pat[:-1]
+    return pat
 
 try:
     from scripts.build_markdown_helpers import code_block_ranges, math_punctuation_issues
@@ -326,7 +370,9 @@ P3_RETIRED_SYMBOL_RE = re.compile(
     r"|C_R(?![A-Za-z0-9])|C_\{R\}"
     r")"
 )
-P3_APPENDIX_A_FILENAMES = frozenset({"38_appendix-symbols-math.md", "20_appendix-symbols-math.md"})
+P3_APPENDIX_A_FILENAMES = frozenset(
+    {"64_appendix-symbols-math.md", "38_appendix-symbols-math.md", "20_appendix-symbols-math.md"}
+)
 
 
 def _coerce_positive_int(val: object, name: str) -> int:
@@ -954,26 +1000,32 @@ def _check_exercise_tag_namespace(
     report: FileReport,
     *,
     v3_checks: bool,
+    manifest: dict | None = None,
 ) -> None:
     if not v3_checks or not _is_exercise_doc(display_path):
         return
-    prefix_re = v3_equation_prefix_regex()
+    eq_pat = _active_eq_prefix_pat(manifest)
+    prefix_re = re.compile(rf"^(?:{eq_pat})$")
+    tag_re = re.compile(rf"^(?:{eq_pat})-\d+[a-z]?$")
+    is_capstone = Path(display_path).name == "capstones.md"
     for line_no, math_inner in _iter_math_spans(no_fences):
         for m in TEX_TAG_RE.finditer(math_inner):
             tag_val = m.group(1).strip()
             prefix = tag_val.split("-", 1)[0] if "-" in tag_val else ""
+            prefix_ok = (prefix == "CAP") if is_capstone else prefix.startswith("S")
             valid = (
-                prefix.startswith("S")
+                prefix_ok
                 and bool(prefix_re.fullmatch(prefix))
-                and bool(re.fullmatch(r"S(?:[1-9]|[12]\d|3[0-8])-\d+[a-z]?", tag_val))
+                and bool(tag_re.fullmatch(tag_val))
             )
             if not valid:
+                expected_ns = "\\tag{CAP-<k>}" if is_capstone else "\\tag{S<c>-<k>}"
                 report.hard_fails.append(
                     Finding(
                         display_path,
                         line_no,
                         "exercise_tag_namespace",
-                        f"Standalone exercise book equation must use \\tag{{S<c>-<k>}} namespace, got \\tag{{{tag_val}}}",
+                        f"Standalone exercise book equation must use {expected_ns} namespace, got \\tag{{{tag_val}}}",
                     )
                 )
 
@@ -1376,17 +1428,23 @@ def lint_text(
 ) -> FileReport:
     cfg = manifest if manifest is not None else load_manifest()
     th = thresholds if thresholds is not None else LintThresholds.from_manifest(cfg)
-    v3_on = is_v3_active(cfg) if v3_checks is None else bool(v3_checks)
+    v3_on = _is_v3_or_v4_active(cfg) if v3_checks is None else bool(v3_checks)
     raw_bytes = len(text.encode("utf-8"))
     report = FileReport(path=display_path, size_bytes=raw_bytes)
 
-    # Hard byte-size bloat gate (250 KB default)
-    hard_cap_bytes = int(cfg.get("chapter_hard_kb", 250)) * 1024
-    if raw_bytes > hard_cap_bytes:
-        report.hard_fails.append(
-            Finding(display_path, 1, "chapter_bloat_cap",
-                    f"{raw_bytes / 1024:.1f} KB exceeds {hard_cap_bytes // 1024} KB hard cap")
-        )
+    # Hard byte-size bloat gate (None/0 disables cap; otherwise enforces configured KiB limit)
+    raw_hard_kb = cfg.get("chapter_hard_kb", 250)
+    if raw_hard_kb not in (None, 0):
+        hard_cap_bytes = int(raw_hard_kb) * 1024
+        if hard_cap_bytes > 0 and raw_bytes > hard_cap_bytes:
+            report.hard_fails.append(
+                Finding(
+                    display_path,
+                    1,
+                    "chapter_bloat_cap",
+                    f"{raw_bytes / 1024:.1f} KB exceeds {hard_cap_bytes // 1024} KB hard cap",
+                )
+            )
 
     # N8 TeX Chinese-punctuation check
     for issue in math_punctuation_issues(text):
@@ -1428,7 +1486,7 @@ def lint_text(
     _check_hardcoded_pdf_page_counts(body, display_path, report)
     _check_table_bare_pipes(no_fences, display_path, report)
     _check_fragment_outline_wall(body, display_path, report, english=english)
-    _check_exercise_tag_namespace(no_fences, display_path, report, v3_checks=v3_on)
+    _check_exercise_tag_namespace(no_fences, display_path, report, v3_checks=v3_on, manifest=cfg)
     _check_antipattern_18(
         no_fences,
         display_path,

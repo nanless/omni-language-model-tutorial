@@ -264,12 +264,31 @@ def bootstrap_datasets_benchmarks_ssot(root: Path = ROOT) -> dict[str, Any]:
     return payload
 
 
+def _is_v4_active(manifest: dict[str, Any]) -> bool:
+    v4 = manifest.get("v4_architecture")
+    return isinstance(v4, dict) and v4.get("active") is True
+
+
+def _active_volume_count(manifest: dict[str, Any]) -> int:
+    for arch_key in ("v4_architecture", "v3_architecture", "v2_architecture"):
+        arch = manifest.get(arch_key)
+        if not isinstance(arch, dict):
+            continue
+        if arch_key in ("v4_architecture", "v3_architecture") and arch.get("active") is not True:
+            continue
+        vols = arch.get("pdf_volumes") or arch.get("volumes")
+        if isinstance(vols, (dict, list)) and vols:
+            return len(vols)
+    return 0
+
+
 def _active_exercise_books(manifest: dict[str, Any]) -> list[dict[str, Any]]:
-    v3 = manifest.get("v3_architecture")
-    if isinstance(v3, dict) and v3.get("active") is True:
-        v3_books = v3.get("exercise_books")
-        if isinstance(v3_books, list) and v3_books:
-            return [b for b in v3_books if isinstance(b, dict) and b.get("authored", True)]
+    for arch_key in ("v4_architecture", "v3_architecture"):
+        arch = manifest.get(arch_key)
+        if isinstance(arch, dict) and arch.get("active") is True:
+            arch_books = arch.get("exercise_books")
+            if isinstance(arch_books, list) and arch_books:
+                return [b for b in arch_books if isinstance(b, dict) and b.get("authored", True)]
     v2 = manifest.get("v2_architecture")
     v2_books = v2.get("exercise_books") if isinstance(v2, dict) else None
     raw = v2_books if isinstance(v2_books, list) else manifest.get("exercise_books", [])
@@ -1016,10 +1035,15 @@ def _retired_lab_redirect_names(root: Path) -> set[str]:
         manifest = _load_json(manifest_path)
     except Exception:
         return set()
+    v4 = manifest.get("v4_architecture")
     v3 = manifest.get("v3_architecture")
-    if not (isinstance(v3, dict) and v3.get("active") is True):
+    v4_on = isinstance(v4, dict) and v4.get("active") is True
+    v3_on = isinstance(v3, dict) and v3.get("active") is True
+    if not (v4_on or v3_on):
         return set()
-    raw = v3.get("retired_lab_redirects")
+    raw = v4.get("retired_lab_redirects") if v4_on else None
+    if not isinstance(raw, dict) and isinstance(v3, dict):
+        raw = v3.get("retired_lab_redirects")
     if not isinstance(raw, dict):
         raw = manifest.get("retired_lab_redirects")
     if not isinstance(raw, dict):
@@ -1135,31 +1159,53 @@ def compute_counts_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
     rep_errors, rep_files = _count_reports_files(root)
     errors.extend(rep_errors)
 
-    # Documents (unique stems/filenames)
-    chapters_zh = sorted(
-        p.name for p in (root / "chapters").glob("*.md") if p.is_file() and p.name != "README.md"
+    # Documents (unique stems/filenames; tolerates chapters_zh != chapters_en in zh_rewrite mode)
+    manifest_path = root / MANIFEST_REL
+    manifest_data: dict[str, Any] = {}
+    if manifest_path.is_file():
+        try:
+            loaded = _load_json(manifest_path)
+            if isinstance(loaded, dict):
+                manifest_data = loaded
+        except Exception:
+            manifest_data = {}
+    v4_on = _is_v4_active(manifest_data)
+    wf_stage = str(manifest_data.get("workflow_stage") or "bilingual_release")
+
+    chapters_zh = (
+        sorted(p.name for p in (root / "chapters").glob("*.md") if p.is_file() and p.name != "README.md")
+        if (root / "chapters").is_dir()
+        else []
     )
-    chapters_en = sorted(
-        p.name for p in (root / "chapters_en").glob("*.md") if p.is_file() and p.name != "README.md"
+    chapters_en = (
+        sorted(p.name for p in (root / "chapters_en").glob("*.md") if p.is_file() and p.name != "README.md")
+        if (root / "chapters_en").is_dir()
+        else []
     )
-    ex_books_zh = sorted(
-        p.name for p in (root / "exercises").glob("*.md") if p.is_file() and _EX_MD_RE.fullmatch(p.name)
+    ex_books_zh = (
+        sorted(p.name for p in (root / "exercises").glob("*.md") if p.is_file() and _EX_MD_RE.fullmatch(p.name))
+        if (root / "exercises").is_dir()
+        else []
     )
-    ex_books_en = sorted(
-        p.name for p in (root / "exercises_en").glob("*.md") if p.is_file() and _EX_MD_RE.fullmatch(p.name)
+    ex_books_en = (
+        sorted(p.name for p in (root / "exercises_en").glob("*.md") if p.is_file() and _EX_MD_RE.fullmatch(p.name))
+        if (root / "exercises_en").is_dir()
+        else []
     )
-    cap_books_zh = sorted(
-        p.name for p in (root / "exercises").glob("capstones*.md") if p.is_file()
+    cap_books_zh = (
+        sorted(p.name for p in (root / "exercises").glob("capstones*.md") if p.is_file())
+        if (root / "exercises").is_dir()
+        else []
     )
-    cap_books_en = sorted(
-        p.name for p in (root / "exercises_en").glob("capstones*.md") if p.is_file()
+    cap_books_en = (
+        sorted(p.name for p in (root / "exercises_en").glob("capstones*.md") if p.is_file())
+        if (root / "exercises_en").is_dir()
+        else []
     )
-    hb_zh = sorted(
-        p.name for p in (root / "codes" / "chapters" / "ch00" / "research").glob("*.md") if p.is_file()
-    )
-    hb_en = sorted(
-        p.name for p in (root / "codes" / "chapters" / "ch00" / "research_en").glob("*.md") if p.is_file()
-    )
+    hb_zh_dir = root / "codes" / "chapters" / "ch00" / "research"
+    hb_en_dir = root / "codes" / "chapters" / "ch00" / "research_en"
+    hb_zh = sorted(p.name for p in hb_zh_dir.glob("*.md") if p.is_file()) if hb_zh_dir.is_dir() else []
+    hb_en = sorted(p.name for p in hb_en_dir.glob("*.md") if p.is_file()) if hb_en_dir.is_dir() else []
 
     # Figures (self-drawn PNGs & bilingual SVGs)
     png_zh = sorted(p.name for p in (root / "figures").glob("*.png") if p.is_file())
@@ -1204,20 +1250,28 @@ def compute_counts_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
         else []
     )
 
+    documents_block: dict[str, Any] = {
+        "chapters_zh": len(chapters_zh),
+        "chapters_en": len(chapters_en),
+        "exercise_books_zh": len(ex_books_zh),
+        "exercise_books_en": len(ex_books_en),
+        "capstone_books_zh": len(cap_books_zh),
+        "capstone_books_en": len(cap_books_en),
+        "research_handbooks_zh": len(hb_zh),
+        "research_handbooks_en": len(hb_en),
+    }
+    # Preserve exact 3.0 schema keys when disk is still on the 44-chapter baseline so existing
+    # schema/counts_ssot.json remains bit-identical; emit 4.0 + pdf_volumes once v4 chapters land.
+    v4_disk_active = v4_on and len(chapters_zh) >= 60
+    if v4_disk_active:
+        vol_cnt = _active_volume_count(manifest_data)
+        documents_block["pdf_volumes"] = vol_cnt if vol_cnt > 0 else 12
+
     payload: dict[str, Any] = {
-        "schema_version": "3.0",
+        "schema_version": "4.0" if v4_disk_active else "3.0",
         "cutoff_date": _load_cutoff_date(root),
         "generated_by": "scripts/sync_counts_ssot.py",
-        "documents": {
-            "chapters_zh": len(chapters_zh),
-            "chapters_en": len(chapters_en),
-            "exercise_books_zh": len(ex_books_zh),
-            "exercise_books_en": len(ex_books_en),
-            "capstone_books_zh": len(cap_books_zh),
-            "capstone_books_en": len(cap_books_en),
-            "research_handbooks_zh": len(hb_zh),
-            "research_handbooks_en": len(hb_en),
-        },
+        "documents": documents_block,
         "figures": {
             "self_drawn_png_zh": len(png_zh),
             "self_drawn_png_en": len(png_en),
@@ -1261,6 +1315,8 @@ def compute_counts_ssot(root: Path = ROOT) -> tuple[list[str], dict[str, Any]]:
             "files": rep_files,
         },
     }
+    if v4_disk_active:
+        payload["workflow_stage"] = wf_stage
     payload["counts_sha256"] = _canonical_sha256(payload)
     return errors, payload
 
@@ -1300,8 +1356,10 @@ def _format_summary_line(payload: dict[str, Any]) -> str:
     ud = payload["upstream_and_data"]
     ex = payload["exercises"]
     rg = payload["reports_guard"]
+    vol_seg = f"vols={d['pdf_volumes']} | " if "pdf_volumes" in d else ""
     return (
         "sync_counts_ssot: PASS | "
+        f"{vol_seg}"
         f"chapters={d['chapters_zh']}/{d['chapters_en']} | "
         f"ex_books={d['exercise_books_zh']}/{d['exercise_books_en']} | "
         f"handbooks={d['research_handbooks_zh']}/{d['research_handbooks_en']} | "

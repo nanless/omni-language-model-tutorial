@@ -4,12 +4,12 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：学完正文卷四 [第 23～26 章](../../../../chapters/23_data-pipelines-omni-pretraining.md) 的数据工程、抗遗忘微调与音频强化学习及 [第 27 章](../../../../chapters/27_audio-llm-safety-guardrails.md) 安全护栏后，准备在单卡 `1×A800-80GB` 或多卡集群上动手微调 `Qwen3-ASR` / `Qwen-Omni` 或排障 FSDP2 / ZeRO-3 / GRPO 时看这篇。
+> - **什么时候看这篇**：学完正文卷四 [第 23～26 章](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md) 的数据工程、抗遗忘微调与音频强化学习及 [第 27 章](../../../../chapters/32_audio-llm-safety-attacks-guardrails.md) 安全护栏后，准备在单卡 `1×A800-80GB` 或多卡集群上动手微调 `Qwen3-ASR` / `Qwen-Omni` 或排障 FSDP2 / ZeRO-3 / GRPO 时看这篇。
 > - **看完能解决什么**：先在 3 条真实人声样本上用 10 分钟跑通完整单卡 LoRA 过拟合预检，并掌握 `ENABLE_AUDIO_OUTPUT=0` 死锁根因、GSPO/DAPO 开关与无填充序列打包配方。
 > - **10 分钟最小跑通路径**：直接执行 §1.1 的 3 样本预检脚本生成 `tiny_sft_3.jsonl` 并跑 30 步 `swift sft`（无 GPU 读者可先跑 §3.2 底部纯 CPU 奖励插件样例）。
 > - **什么情况可以先跳过**：如果你目前只需部署现成开源模型做推理或搭建 WebRTC 语音智能体，可先跳过本篇直接看 `HB-02` 或 `HB-04`。
 
-> **手册定位**（信息截止日期：2026-12-25；v3.0 卷八增订）：本手册对应正文卷四 [第 23 章](../../../../chapters/23_data-pipelines-omni-pretraining.md)（音频数据工程与全模态预训练）、[第 24 章](../../../../chapters/24_multimodal-sft-offline-preference.md)（多模态指令微调与离线偏好）、[第 25 章](../../../../chapters/25_audio-online-rl-optimizers.md)（在线音频强化学习上：优化器与显存账）、[第 26 章](../../../../chapters/26_audio-online-rl-domains.md)（在线音频强化学习下：Thinker 四大战场与防作弊）、[第 27 章](../../../../chapters/27_audio-llm-safety-guardrails.md)（音频安全护栏与激活转向）、[第 28 章](../../../../chapters/28_forgery-localization-watermarks.md)（伪造定位与神经水印）及 [附录 C §C.1](../../../../chapters/40_appendix-advanced-math.md#sec-c-1)。全篇按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ `verl-omni` RL 与数据工程配方 → 抗遗忘与排障 → 6 项多卡训练黑盒实操 → 26 篇 RL 扩展战域总表 → 单卡 `1×A800` 实存配方脚本（`r01/r02/r03/r07`）”**逐步展开，帮助读者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
+> **手册定位**（信息截止日期：2026-12-25；v3.0 卷八增订）：本手册对应正文卷四 [第 23 章](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md)（音频数据工程与全模态预训练）、[第 24 章](../../../../chapters/21_multimodal-sft-antiforget-offline-pref.md)（多模态指令微调与离线偏好）、[第 25 章](../../../../chapters/27_audio-online-rl-optimizers-engines.md)（在线音频强化学习上：优化器与显存账）、[第 26 章](../../../../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md)（在线音频强化学习下：Thinker 四大战场与防作弊）、[第 27 章](../../../../chapters/32_audio-llm-safety-attacks-guardrails.md)（音频安全护栏与激活转向）、[第 28 章](../../../../chapters/33_deepfake-tfl-anonymization-watermarks.md)（伪造定位与神经水印）及 [附录 C §C.1](../../../../chapters/66_appendix-proofs-derivation.md#sec-c-1)。全篇按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`ms-swift`）→ `verl-omni` RL 与数据工程配方 → 抗遗忘与排障 → 6 项多卡训练黑盒实操 → 26 篇 RL 扩展战域总表 → 单卡 `1×A800` 实存配方脚本（`r01/r02/r03/r07`）”**逐步展开，帮助读者先在 3 条样本上验证全链路无误，再平滑扩展至多卡 MoE 与强化学习。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部训练框架与模型家族注册表及四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-repos) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。端到端双语 LoRA 综合实战详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md#ws-03)。
 
@@ -123,7 +123,7 @@ uv pip install -e ~/src/verl-omni --no-deps
 | :--- | :--- | :--- |
 | **`ENABLE_AUDIO_OUTPUT=0`** | 建图前跳过 Talker 与 Token2Wav 加载，只让 Thinker 进入计算图 | 在 DeepSpeed ZeRO-3 下漏设会令 Talker 被分片纳管却从不前向，触发跨卡同步死锁与保存报错（详剖见 §2.4） |
 | **`--freeze_vit true --freeze_aligner true`** | 小样本 SFT 冷启时冻结视觉与对齐器，保护底层多模态感知 | 冷启样本较少时，全量解冻可能损害通用感知能力；若要适配新方言或专业声学领域，再设 `freeze_aligner=false` 并配文本回放 |
-| **文本回放比例**（$\rho_{\mathrm{txt}} \approx 0.5$） | 在音频指令微调中按 30%～50% 混入纯文本指令回放样本（多流 SFT 掩码与抗遗忘机理见 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png) 与 [第 24 章](../../../../chapters/24_multimodal-sft-offline-preference.md)） | 纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡 |
+| **文本回放比例**（$\rho_{\mathrm{txt}} \approx 0.5$） | 在音频指令微调中按 30%～50% 混入纯文本指令回放样本（多流 SFT 掩码与抗遗忘机理见 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png) 与 [第 24 章](../../../../chapters/21_multimodal-sft-antiforget-offline-pref.md)） | 纯音频单任务微调不加回放会触发“语音税”遗忘，逻辑推理、代码与多轮遵循能力大幅滑坡 |
 | **`--lora_rank 8 --lora_alpha 32`** | 保持缩放系数 $\alpha / r = 4$ 的经典经验比，兼顾表达力与稳定性 | 盲目拉高 `alpha` 相当于放大有效学习率导致损失震荡；`alpha` 过低则音频领域术语适配缓慢 |
 | **`--num_generations 8`（`G`）** | 为每条提示在线采样 $G$ 条候选以估计组内基线均值与标准差 | $G$ 过小（如 `2`）导致优势估计高方差噪声；$G$ 过大按倍数撑爆长回复激活显存触发 OOM |
 | **`--beta 0.0` / `use_kl_in_reward=False`** | 现代 GRPO/GSPO/DAPO 依靠裁剪上下界控步长，释放参考模型显存 | 强行施加过重 KL 惩罚会束缚声学思维链探索，且额外多占一份完整参考权重显存 |
@@ -389,7 +389,7 @@ swift rlhf \
 2. **现象 2（全对/全错组 $\sigma_r = 0$ 梯度归零与长回复偏置）**：同组奖励退化为常数并诱发冗余扩写 → 改用 **DAPO**（动态重采样 + Clip-Higher + `token-mean`），零方差坍塌定量曲线见 [`fig56`](../../../../figures/fig56_ch11_grpo_zero_variance_collapse.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。
 3. **现象 3（除数偏置稀释难题与硬裁剪扼杀反思 token）**：长度与标准差归一化扭曲梯度权重 → 改用 **Dr. GRPO**（去长度与标准差除数偏置）或 **CISPO**（直接裁剪重要性权重），门控对比与偏好基线见 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)。
 
-下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关；完整音频 RL 谱系图见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)，数学推导见正文 [第 25 章](../../../../chapters/25_audio-online-rl-optimizers.md) 与 [第 26 章](../../../../chapters/26_audio-online-rl-domains.md) 及 [附录 C §C.1](../../../../chapters/40_appendix-advanced-math.md#sec-c-1)：
+下表列出各算法在 `ms-swift`、`verl` 与 `TRL` 中的精确配置开关；完整音频 RL 谱系图见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)，数学推导见正文 [第 25 章](../../../../chapters/27_audio-online-rl-optimizers-engines.md) 与 [第 26 章](../../../../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md) 及 [附录 C §C.1](../../../../chapters/66_appendix-proofs-derivation.md#sec-c-1)：
 
 | 策略算法与出处 | 核心机制修正 | `ms-swift` / `verl` / `TRL` 关键配置开关 | 适用语音/全模态场景 |
 | :--- | :--- | :--- | :--- |
@@ -452,7 +452,7 @@ python3 -m verl_omni.trainer.main_omni \
 
 ### 3.2 面向音频任务的“RLVR + 生成式 Rubric RLHF”混合奖励插件（`[B-官方文档与论文]`）
 
-正文 [第 26 章](../../../../chapters/26_audio-online-rl-domains.md)（并衔接 [第 15 章](../../../../chapters/15_acoustic-reasoning-long-memory.md) 声学推理基线）指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。音频偏好/RL 谱系、时长偏置与 DuplexPO/MGRD 关键窗口机理详见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
+正文 [第 26 章](../../../../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md)（并衔接 [第 15 章](../../../../chapters/26_acoustic-reasoning-tools-long-memory.md) 声学推理基线）指出，音频推理模型若仅靠粗放规则奖励容易触发“文本代理倒置扩展”（`Step-Audio-R1` `arXiv:2511.15848`）与“可验证奖励陷阱”（`Step-Audio-R1.5` `arXiv:2604.25719`）。音频偏好/RL 谱系、时长偏置与 DuplexPO/MGRD 关键窗口机理详见 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png) 与 [`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png)。在 `ms-swift` `--external_plugins` 或 `verl-omni` `reward_manager` 中，建议按**三元协同原则**组合可验证规则信号、Rubric 生成式裁判与可微声学奖励（`DiffRO`）：
 
 | 任务类别 | 主可验证准确率奖励 $R_{\mathrm{acc}}$ | 辅助格式 / 生成式 Rubric 裁判 | 工程防作弊要点 |
 | :--- | :--- | :--- | :--- |
@@ -502,7 +502,7 @@ if __name__ == "__main__":
 
 ## 4. 大规模音频数据工程：`Emilia-Pipe`、`Lhotse` 与 `varlen` 打包（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于比特惩罚缩放律（[`fig155`](../../../../figures/fig155_ch09_scaling_laws_bit_penalty.png)）、LSH 去重 S 曲线与合成数据退化（[`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)）、Emilia 清洗漏斗（[`fig54`](../../../../figures/fig54_ch11_emilia_data_funnel.png)）及五阶段预训练全景（[`fig122`](../../../../figures/fig122_concept_five_stage_training.png)），统一由正文 [第 23 章](../../../../chapters/23_data-pipelines-omni-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
+语音预训练的缩放律研究（Cuervo & Marxer `arXiv:2404.00685`）证实纯无文本语音 LM 的语言能力随算力扩展比文本 LLM 慢达 3 个数量级，而 `TWIST`（`arXiv:2305.13009`）与 `AudioPaLM`（`arXiv:2306.12925`）奠定了从预训练文本 LLM 初始化并融合语音词表的工程范式。关于比特惩罚缩放律（[`fig155`](../../../../figures/fig155_ch09_scaling_laws_bit_penalty.png)）、LSH 去重 S 曲线与合成数据退化（[`fig156`](../../../../figures/fig156_ch09_lsh_scurve_synthetic_collapse.png)）、Emilia 清洗漏斗（[`fig54`](../../../../figures/fig54_ch11_emilia_data_funnel.png)）及五阶段预训练全景（[`fig122`](../../../../figures/fig122_concept_five_stage_training.png)），统一由正文 [第 23 章](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md) 托管，本节聚焦可直接执行的 CLI 与加载器配方。
 
 <a name="sec-4-1"></a>
 
@@ -591,7 +591,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ### 5.1 抗遗忘配置增量与多卡排障矩阵（`[C-隔离环境复现配方]`）
 
-五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 23 章](../../../../chapters/23_data-pipelines-omni-pretraining.md) `§23.2`、[第 24 章](../../../../chapters/24_multimodal-sft-offline-preference.md) `§24.1–24.2` 及多流 SFT 掩码图 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
+五大抗遗忘机制的理论推导（MoLoRA、SALMONN 激活调优、DiVA/DeSTA2.5 蒸馏、文本回放与 Thinker–Talker 解耦）详见正文 [第 23 章](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md) `§23.2`、[第 24 章](../../../../chapters/21_multimodal-sft-antiforget-offline-pref.md) `§24.1–24.2` 及多流 SFT 掩码图 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)。下表给出可直接套入命令行的配置差分与高频故障定位矩阵：
 
 | 工程目标 | 对应机制与论文 | `ms-swift` / `TRL` / `OpenRLHF` 直接落地配置差分 |
 | :--- | :--- | :--- |
@@ -618,7 +618,7 @@ def build_lhotse_varlen_batch(shar_dir: str, max_duration: float = 180.0, token_
 
 ## 6. 6 项多卡训练黑盒实操手册（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-从单卡 `1×A800-80GB (sm_80)` 扩展至 `8×A800` 或多机集群运行 `Ch23–26` 预训练、多模态 SFT 与在线 RLVR 时，大量训练崩溃并非源于模型结构，而是卡在分片并行、超长音频序列切分、大词表交叉熵尖峰与跨卡断点续训六个底层黑盒。本节将这 6 项机理拆为可直接落地的配置与核验方程（理论推导详见 [第 23 章](../../../../chapters/23_data-pipelines-omni-pretraining.md) `§23.3` 与 [第 24 章](../../../../chapters/24_multimodal-sft-offline-preference.md) `§24.4`）。
+从单卡 `1×A800-80GB (sm_80)` 扩展至 `8×A800` 或多机集群运行 `Ch23–26` 预训练、多模态 SFT 与在线 RLVR 时，大量训练崩溃并非源于模型结构，而是卡在分片并行、超长音频序列切分、大词表交叉熵尖峰与跨卡断点续训六个底层黑盒。本节将这 6 项机理拆为可直接落地的配置与核验方程（理论推导详见 [第 23 章](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md) `§23.3` 与 [第 24 章](../../../../chapters/21_multimodal-sft-antiforget-offline-pref.md) `§24.4`）。
 
 <a name="sec-6-1"></a>
 
@@ -708,7 +708,7 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -> int:
 
 ## 7. 音频 RL 42 篇全景承接：26 篇扩展战域总表（`[B-官方文档与论文]`）
 
-正文 [第 26 章 `§26.1`](../../../../chapters/26_audio-online-rl-domains.md#sec-26-1) 已围绕 Thinker 四大战场与 Talker 边界精剖了 **16 篇**里程碑主讲文献。为保持主文因果推演流畅且不遗漏任何一线工程路线，下表按相同的五大分组完整承接其余 **26 篇扩展战域文献**（`16 + 26 = 42` 篇闭环；所有 arXiv 编号均通过 `schema/arxiv_verified_allowlist.json` 一手白名单校验）：
+正文 [第 26 章 `§26.1`](../../../../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1) 已围绕 Thinker 四大战场与 Talker 边界精剖了 **16 篇**里程碑主讲文献。为保持主文因果推演流畅且不遗漏任何一线工程路线，下表按相同的五大分组完整承接其余 **26 篇扩展战域文献**（`16 + 26 = 42` 篇闭环；所有 arXiv 编号均通过 `schema/arxiv_verified_allowlist.json` 一手白名单校验）：
 
 | 编号与工作 | 验证 arXiv ID | 战域分组 | 核心机制与奖励 / 干预信号 | 工程落地要点与适用边界 |
 | :--- | :---: | :--- | :--- | :--- |
@@ -778,10 +778,10 @@ def resume_dcp_checkpoint(model, optimizer, ckpt_dir: str) -> int:
 
 ## 延伸与关联导航
 
-- 语音缩放律、双轨清洗、`JIT-17` 防污染、`G33` 打包与多卡预训练：详见正文 [第 23 章 · 音频数据工程与全模态预训练](../../../../chapters/23_data-pipelines-omni-pretraining.md)。
-- 抗遗忘 MoLoRA、单卡 `1×A800` 显存对账与离线偏好优化：详见正文 [第 24 章 · 多模态指令微调与离线偏好](../../../../chapters/24_multimodal-sft-offline-preference.md)。
-- 在线强化学习优化器、Thinker 四大战场、MGRD 遮音反事实听诊与完整推导：详见正文 [第 25 章 · 音频在线强化学习（上）](../../../../chapters/25_audio-online-rl-optimizers.md)、[第 26 章 · 音频在线强化学习（下）](../../../../chapters/26_audio-online-rl-domains.md) 与 [附录 C §C.1](../../../../chapters/40_appendix-advanced-math.md#sec-c-1)（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
-- 音频安全纵深护栏、AudioSAE 激活转向与伪造定位水印：详见正文 [第 27 章 · 音频安全护栏](../../../../chapters/27_audio-llm-safety-guardrails.md) 与 [第 28 章 · 伪造定位与神经水印](../../../../chapters/28_forgery-localization-watermarks.md)。
+- 语音缩放律、双轨清洗、`JIT-17` 防污染、`G33` 打包与多卡预训练：详见正文 [第 23 章 · 音频数据工程与全模态预训练](../../../../chapters/20_data-pipelines-scaling-omni-pretraining.md)。
+- 抗遗忘 MoLoRA、单卡 `1×A800` 显存对账与离线偏好优化：详见正文 [第 24 章 · 多模态指令微调与离线偏好](../../../../chapters/21_multimodal-sft-antiforget-offline-pref.md)。
+- 在线强化学习优化器、Thinker 四大战场、MGRD 遮音反事实听诊与完整推导：详见正文 [第 25 章 · 音频在线强化学习（上）](../../../../chapters/27_audio-online-rl-optimizers-engines.md)、[第 26 章 · 音频在线强化学习（下）](../../../../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md) 与 [附录 C §C.1](../../../../chapters/66_appendix-proofs-derivation.md#sec-c-1)（配套图 [`fig123`](../../../../figures/fig123_concept_audio_rl_taxonomy.png)、[`fig124`](../../../../figures/fig124_concept_duplexpo_mgrd_windows.png)、[`fig157`](../../../../figures/fig157_ch10_dpo_duration_bias_simpo_kto.png)、[`fig158`](../../../../figures/fig158_ch10_rl_gate_dapo_sapo_cispo.png) 与 [`fig166`](../../../../figures/fig166_concept_multistream_sft_mask_antiforget.png)）。
+- 音频安全纵深护栏、AudioSAE 激活转向与伪造定位水印：详见正文 [第 27 章 · 音频安全护栏](../../../../chapters/32_audio-llm-safety-attacks-guardrails.md) 与 [第 28 章 · 伪造定位与神经水印](../../../../chapters/33_deepfake-tfl-anonymization-watermarks.md)。
 - 端到端双语 Omni LoRA 微调与评测部署综合实战：详见 [手册 07 · 营 3](07_capstone_voice_agent_and_omni_sft.md#ws-03)。
 - 零 GPU 复现 GRPO、GSPO 与 DiffRO 梯度：详见 [手册 05](05_exercises_audio_and_labs.md#sec-2-3) 与 Lab 5。
 - 上游训练框架与许可台账：详见 [`SOURCES.lock.json`](../SOURCES.lock.json) 与 [手册 06](06_benchmarks_errata_and_licenses.md#sec-3-3)。

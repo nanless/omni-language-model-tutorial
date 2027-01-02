@@ -2,22 +2,22 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex18_full-duplex-16step-webrtc-svad.md)
 
-> 本册为 [第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测](../chapters/18_full-duplex-16step-webrtc-svad.md) 独立纯题解，收录全部 **12** 道零 GPU 练习（`E18-01`～`E18-12`），与章尾 [`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01)～[`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08) 自检题配套。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py)、[`g26_pbfdaf_aec_dtd.py`](../codes/kernels/g26_pbfdaf_aec_dtd.py)、[`g27_vap_turn_projection.py`](../codes/kernels/g27_vap_turn_projection.py)。
+> 本册为 [第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测](../chapters/35_full-duplex-16step-asrc-aec3.md) 独立纯题解，收录全部 **12** 道零 GPU 练习（`E18-01`～`E18-12`），与章尾 [`q-e18-01`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)～[`q-e18-08`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) 自检题配套。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`verify_appendix_b.py`](../codes/chapters/appendix_b/verify_appendix_b.py)、[`g26_pbfdaf_aec_dtd.py`](../codes/kernels/g26_pbfdaf_aec_dtd.py)、[`g27_vap_turn_projection.py`](../codes/kernels/g27_vap_turn_projection.py)。
 
 | 题号 | 难度与题型 | CLI 复现 ID | 正文思考题 | 核心考点 |
 |---|---|---|---|---|
-| [`E18-01`](#e18-01) | T1 · 手算+仿真 | `E09-01` | [`q-e18-02`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-02) | 200 ms TRP 分布与认知提前量 |
-| [`E18-02`](#e18-02) | T1 · 手算+仿真 | `E09-02` | [`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06) | VAD 施密特迟滞与尾挂税（含填空） |
-| [`E18-03`](#e18-03) | T2 · 推导+仿真 | `E09-03` | [`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06) | 固定静音计时 vs 自适应 EOT |
+| [`E18-01`](#e18-01) | T1 · 手算+仿真 | `E09-01` | [`q-e18-02`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 200 ms TRP 分布与认知提前量 |
+| [`E18-02`](#e18-02) | T1 · 手算+仿真 | `E09-02` | [`q-e18-06`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | VAD 施密特迟滞与尾挂税（含填空） |
+| [`E18-03`](#e18-03) | T2 · 推导+仿真 | `E09-03` | [`q-e18-06`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 固定静音计时 vs 自适应 EOT |
 | [`E18-04`](#e18-04) | T1 · 纸笔手算 | `E09-04` | — | 投机预生成省时与作废算力账 |
-| [`E18-05`](#e18-05) | T2 · 轨迹仿真 | `E09-05` | [`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08) | 五态 FSM vs 二态 VAD（含填空） |
-| [`E18-06`](#e18-06) | T2 · 纸笔手算 | `E09-06` | [`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08) | 四类播报期重叠事件联合判别（含填空） |
-| [`E18-07`](#e18-07) | T3 · 仿真 | `E09-07` | [`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01) | 扬声器回声自打断与 NLMS AEC 救场 |
-| [`E18-08`](#e18-08) | T4 · 仿真+合规 | `E09-18` | [`q-e18-07`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-07) | VAP 256 态守恒与商用许可筛查 |
-| [`E18-09`](#e18-09) | T2 · 排障卡 | `C05`（等价 `E22-09`） | [`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01) | 排障卡 C05 幻影回滚与代际围栏 |
-| [`E18-10`](#e18-10) | T3 · v3 内核 | `V3-E18-10` | [`q-e18-03`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-03)、[`q-e18-04`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-04) | `G26` PBFDAF Overlap-Save 与 Geigel DTD |
-| [`E18-11`](#e18-11) | T3 · v3 内核 | `V3-E18-11` | [`q-e18-07`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-07) | `G27` VAP 256 态投影与净换轮边际 |
-| [`E18-12`](#e18-12) | T4 · v3 预算 | `V3-E18-12` | [`q-e18-05`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-05) | WebRTC UDP vs TCP 600 ms HoL 阻塞 |
+| [`E18-05`](#e18-05) | T2 · 轨迹仿真 | `E09-05` | [`q-e18-08`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 五态 FSM vs 二态 VAD（含填空） |
+| [`E18-06`](#e18-06) | T2 · 纸笔手算 | `E09-06` | [`q-e18-08`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 四类播报期重叠事件联合判别（含填空） |
+| [`E18-07`](#e18-07) | T3 · 仿真 | `E09-07` | [`q-e18-01`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 扬声器回声自打断与 NLMS AEC 救场 |
+| [`E18-08`](#e18-08) | T4 · 仿真+合规 | `E09-18` | [`q-e18-07`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | VAP 256 态守恒与商用许可筛查 |
+| [`E18-09`](#e18-09) | T2 · 排障卡 | `C05`（等价 `E22-09`） | [`q-e18-01`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | 排障卡 C05 幻影回滚与代际围栏 |
+| [`E18-10`](#e18-10) | T3 · v3 内核 | `V3-E18-10` | [`q-e18-03`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)、[`q-e18-04`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | `G26` PBFDAF Overlap-Save 与 Geigel DTD |
+| [`E18-11`](#e18-11) | T3 · v3 内核 | `V3-E18-11` | [`q-e18-07`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | `G27` VAP 256 态投影与净换轮边际 |
+| [`E18-12`](#e18-12) | T4 · v3 预算 | `V3-E18-12` | [`q-e18-05`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) | WebRTC UDP vs TCP 600 ms HoL 阻塞 |
 
 ---
 
@@ -25,7 +25,7 @@
 
 ### E18-01 · 人类 TRP 轮次间隔分布与认知提前量
 
-**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-01 --trace`（对应 `§18.2.1`、[`q-e18-02`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-02)）。
+**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-01 --trace`（对应 `§18.2.1`、[`q-e18-02`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 在 $N = 2{,}000$ 轮对话间隔样本（种子 `901`, `25 ms` 分箱）上统计众数、中位数、`0～400 ms` 占比与负偏移重叠占比；再对 $T_{\mathrm{plan}} = 600.0\ \mathrm{ms}, T_{\mathrm{init}} = 0, \Delta_{\mathrm{TRP}} = 200.0\ \mathrm{ms}$ 核算认知起跑提前量：
 
@@ -37,7 +37,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-实跑统计：众数 `212.5 ms`、中位数 `190.5 ms`、`0～400 ms` 占 `77.0%`、负偏移重叠占 `12.95%`。代入式 `(S18-1)` 算得 $T_{\mathrm{lead}} = 400.0\ \mathrm{ms}$（占规划耗时 `66.67%`；同理 [`q-e18-02`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-02) 中 `520 ms` 规划需提前 `320 ms`）。
+实跑统计：众数 `212.5 ms`、中位数 `190.5 ms`、`0～400 ms` 占 `77.0%`、负偏移重叠占 `12.95%`。代入式 `(S18-1)` 算得 $T_{\mathrm{lead}} = 400.0\ \mathrm{ms}$（占规划耗时 `66.67%`；同理 [`q-e18-02`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) 中 `520 ms` 规划需提前 `320 ms`）。
 
 **易错点**：把 `200 ms` 接话间隙误当大脑总思考耗时，忽略了后台并行的 `400 ms` 预演。
 
@@ -47,13 +47,13 @@ $$
 
 ### E18-02 · 声学 VAD 施密特迟滞与尾挂延迟税的刚性权衡
 
-**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-02 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-02`（对应 `§18.4.1`、[`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06)）。
+**题型与难度**：`[T1 热身 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-02 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-02`（对应 `§18.4.1`、[`q-e18-06`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 一条 `61` 帧（$H_{\mathrm{ms}} = 20\ \mathrm{ms}$）语音概率序列含 `80 ms`（4 帧）塞音微断与 `240 ms`（12 帧）句中犹豫。施密特滞回取高门限 `0.65`、低门限 `0.35`、起音 `2` 帧，核算 $N_{\mathrm{hang}} \in \{1, 5, 13\}$ 下的端点数与尾挂延迟税。
 
 <details><summary>展开详解与实测数值验算</summary>
 
-跨过 $K$ 帧停顿须满足 $N_{\mathrm{hang}} \ge K + 1$。实跑核验：$N_{\mathrm{hang}} = 1$（税 `20.0 ms`）误切为 `3` 段；$N_{\mathrm{hang}} = 5$（税 `100.0 ms`）跨过塞音但仍切为 `2` 段；$N_{\mathrm{hang}} = 13$（税 `260.0 ms`）收敛为 `1` 段，但每句结尾固定多等 `260.0 ms`（同理 [`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06) 中 `16 ms` 帧移跨 `320 ms` 须取 `21` 帧）。
+跨过 $K$ 帧停顿须满足 $N_{\mathrm{hang}} \ge K + 1$。实跑核验：$N_{\mathrm{hang}} = 1$（税 `20.0 ms`）误切为 `3` 段；$N_{\mathrm{hang}} = 5$（税 `100.0 ms`）跨过塞音但仍切为 `2` 段；$N_{\mathrm{hang}} = 13$（税 `260.0 ms`）收敛为 `1` 段，但每句结尾固定多等 `260.0 ms`（同理 [`q-e18-06`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1) 中 `16 ms` 帧移跨 `320 ms` 须取 `21` 帧）。
 
 **易错点**：把尾挂帧数设为等于停顿帧数（如 `12`），计数器在第 `12` 帧恰好归零仍会误切。
 
@@ -63,7 +63,7 @@ $$
 
 ### E18-03 · 固定声学静音计时对比语义与韵律自适应 EOT
 
-**题型与难度**：`[T2 推导 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-03 --trace`（对应 `§18.4.3`、[`q-e18-06`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-06)）。
+**题型与难度**：`[T2 推导 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-03 --trace`（对应 `§18.4.3`、[`q-e18-06`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 取 $\tau_{\min} = 180\ \mathrm{ms}, \tau_{\max} = 1{,}200\ \mathrm{ms}, \gamma = 1.5, p_{\mathrm{eot}} = 0.65 p_{\mathrm{sem}} + 0.35 p_{\mathrm{pros}}$，按式 `(S18-2)` 核算完整问句（`0.90, 0.85`，静音 `320 ms`）与犹豫（`0.15, 0.20`，静音 `420 ms`）的等待窗，并在 `400` 样本上对比固定 `400 ms` 计时与自适应 EOT：
 
@@ -117,7 +117,7 @@ $$
 
 ### E18-06 · 系统播报期四类重叠声学事件的联合判别
 
-**题型与难度**：`[T2 推导 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-06 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-06`（对应 `§18.4.3`、[`q-e18-08`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-08)）。
+**题型与难度**：`[T2 推导 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-06 --trace` ｜ **填空自检**：`python3 scripts/omni_lab.py check E09-06`（对应 `§18.4.3`、[`q-e18-08`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 打断门限 `0.55`，硬门控 $\eta_{\mathrm{harm}} < 0.35 \to 0.05$、$\mathrm{SNR} < 3.0\ \mathrm{dB} \to 0.15$。判别四例：① 轻声附和（`280 ms, 7.0, 0.92, 14.0 dB, 0.80`）；② 强力打断（`520 ms, 18.0, 0.05, 16.0 dB, 0.82`）；③ 远场旁白（`900 ms, 1.2 dB, 0.72`）；④ 咳嗽（`190 ms, 22.0, 15.0 dB, 0.18`）。
 
@@ -133,7 +133,7 @@ $$
 
 ### E18-07 · 扬声器回声自打断环路与 NLMS AEC 救场
 
-**题型与难度**：`[T3 实验 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-07 --trace`（对应 `§18.1.1`、`§18.2.3`、[`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01)）。
+**题型与难度**：`[T3 实验 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-07 --trace`（对应 `§18.1.1`、`§18.2.3`、[`q-e18-01`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 在 `16 kHz`、`1.60 s` 多径房间模型（直达延迟 `18` 点、增益 `0.42`，用户 `1.05 s` 真打断）上串联 48 抽头 DTD-NLMS AEC（$\mu = 0.60, \varepsilon = 10^{-4}$），对比开启 AEC 前后纯回声段 `[0.35, 1.00] s` 的误打断帧数、ERLE 与真打断检出数：
 
@@ -171,7 +171,7 @@ $$
 
 ### E18-09 · 排障卡 C05（L5 双工状态机）：超实时合成幻影回滚与代际围栏
 
-**题型与难度**：`[T2 推导 · 排障卡]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run C05 --trace`（等价 `run E22-09 --trace`；对应 `§18.1.3`、[`q-e18-01`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-01)）。底层注册表物理 spec 对应 `appendix_b` 的 `E22-05`，请勿直接执行 `omni_lab.py run E22-05`，该命令会路由至旧版习题注册表的 L3 卡片。
+**题型与难度**：`[T2 推导 · 排障卡]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run C05 --trace`（等价 `run E22-09 --trace`；对应 `§18.1.3`、[`q-e18-01`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。底层注册表物理 spec 对应 `appendix_b` 的 `E22-05`，请勿直接执行 `omni_lab.py run E22-05`，该命令会路由至旧版习题注册表的 L3 卡片。
 
 流式 TTS 以 $\mathrm{RTF} = 0.15$ 合成，用户在 `0.90 s` 打断，核算后台生成时长与未播幻影占比；随后主目标升代至 $g = 2$，按 $(b_{\mathrm{fork}} = 1)\lor(r = g)$ 裁决旧主回调（$r = 1$）、只读旁路 `"Baggage 23 kg"` 与新主回调 `"Wednesday nonstop"`（$r = 2$）。
 
@@ -187,7 +187,7 @@ $$
 
 ### E18-10 · WebRTC AEC3 PBFDAF Overlap-Save 与 Geigel DTD 双讲锁权
 
-**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-10 --trace`（`g26_pbfdaf_aec_dtd.py`；对应 `§18.2.2`、[`q-e18-03`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-03)/[`q-e18-04`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-04)）。
+**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-10 --trace`（`g26_pbfdaf_aec_dtd.py`；对应 `§18.2.2`、[`q-e18-03`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)/[`q-e18-04`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 核验 `2B` 点 Overlap-Save 线性卷积精度及双讲期开启与关闭 Geigel DTD 的 ERLE 差距：
 
@@ -209,7 +209,7 @@ $$
 
 ### E18-11 · VAP 256 态未来 2 s 活度投影与净换轮概率边际化
 
-**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-11 --trace`（`g27_vap_turn_projection.py`；对应 `§18.4.2`、[`q-e18-07`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-07)）。
+**题型与难度**：`[T3 实验 · v3 内核核验]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-11 --trace`（`g27_vap_turn_projection.py`；对应 `§18.4.2`、[`q-e18-07`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 运行 `g27` 核验 4 态心算锚点与 256 态附和 vs 真实换轮两场景的净换轮边际概率：
 
@@ -231,7 +231,7 @@ $$
 
 ### E18-12 · WebRTC UDP vs TCP 600 ms 队头阻塞长尾延迟与抖动缓冲预算
 
-**题型与难度**：`[T4 进阶 · v3 传输预算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-12 --trace`（`vol3_v3_exercises.py`；对应 `§18.3.1`、[`q-e18-05`](../chapters/18_full-duplex-16step-webrtc-svad.md#q-e18-05)）。
+**题型与难度**：`[T4 进阶 · v3 传输预算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run V3-E18-12 --trace`（`vol3_v3_exercises.py`；对应 `§18.3.1`、[`q-e18-05`](../chapters/35_full-duplex-16step-asrc-aec3.md#sec-35-1)）。
 
 在 `20.0 ms` 打包、`RTT = 120.0 ms`、`200.0 ms` 传输红线下，对比 TCP 丢包重传（`RTO = 480.0 ms`）的队头阻塞停顿与 WebRTC UDP 配 `40.0 ms` 抖动缓冲的单向端到端延迟。
 

@@ -16,10 +16,9 @@ from scripts.exercise_numeric_checks_v3 import V3_CASES
 from scripts.manifest_utils import (
     all_appendix_entries,
     chapter_file_prefix,
-    is_v3_active,
+    effective_quality_floors,
+    is_v3_or_v4_active,
     load_manifest,
-    quality_floors,
-    v3_architecture,
 )
 from scripts.review_exercises import exercises, transfer_cases, verified_exercises
 
@@ -39,11 +38,7 @@ EN_EXPLICIT_NON_TRANSFER_RE = re.compile(
 
 def _min_book_exercises() -> int:
     manifest = load_manifest(_ROOT)
-    floor = int(quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
-    if is_v3_active(manifest):
-        v3_floors = v3_architecture(manifest).get("quality_floors_v3")
-        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_exercises"), int):
-            floor = max(floor, int(v3_floors["min_exercises"]))
+    floor = int(effective_quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
     return max(_MIN_BOOK_EXERCISES_BASE, floor)
 
 
@@ -138,7 +133,8 @@ class ExerciseChecks(unittest.TestCase):
         self.assertGreaterEqual(len({r["cli"] for r in self.rows}), _MIN_CLI_SPECS_BASE)
         by_id = {r["id"]: r for r in self.rows}
         self.assertEqual(len(by_id), len(self.rows))
-        v3_active = is_v3_active(load_manifest(_ROOT))
+        manifest = load_manifest(_ROOT)
+        v3_active = is_v3_or_v4_active(manifest)
         reg = _load_v3_registry()
         if v3_active:
             v3_case_keys = {r["case_key"] for r in self.rows if r.get("check_registry") == "v3"}
@@ -255,7 +251,8 @@ class ExerciseChecks(unittest.TestCase):
             if re.fullmatch(r"G\d{2}", key):
                 v3_probe_count += 1
         self.assertTrue({"00a", "E01-11", "E03-11", "E14-01", "E18-09", "E18-14", "E20-06"} <= counts.keys())
-        if is_v3_active(load_manifest(_ROOT)):
+        manifest = load_manifest(_ROOT)
+        if is_v3_or_v4_active(manifest):
             v3_groups = {k for k in counts if re.fullmatch(r"G\d{2}", k)}
             self.assertGreaterEqual(len(v3_groups), 29)
             self.assertGreaterEqual(v3_probe_count, 108)

@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="zh-CN" data-asset-prefix="" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="tutorial-source-digest" content="c7acdc9a74c8">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG） · 全模态与语音语言模型教程</title>
+<meta name="omni-site-root" content="">
+<meta name="omni-asset-prefix" content="">
+<meta name="omni-repo-root" content="../">
+<script>(function(){var r=document.documentElement;if(!r.hasAttribute('data-asset-prefix'))r.dataset.assetPrefix='';})();(function(){try{var r=document.documentElement;var t=localStorage.getItem('omni_tutorial_theme');if(t==='dark'||t==='light')r.dataset.theme=t;var z=parseInt(localStorage.getItem('omni_content_zoom')||'',10);if(z>=70&&z<=150&&z!==100){r.dataset.contentZoom=String(z);r.style.setProperty('--omni-content-zoom',String(z/100));}var d='';var m=localStorage.getItem('omni_reading_mode')||'';var raw=localStorage.getItem('omni_progress_v1');if(raw){var p=JSON.parse(raw);if(p&&typeof p.readingMode==='string'&&!m)m=p.readingMode;if(p&&typeof p.readingDepth==='string')d=p.readingDepth;}if(!d&&localStorage.getItem('omni_tutorial_beginner')==='1')d='beginner';if(d==='beginner'||d==='delta'||d==='full'){r.dataset.readingDepth=d;if(d==='beginner')r.classList.add('beginner-mode');}if(m!=='compact'&&m!=='full')m=(d==='full')?'full':'compact';r.dataset.readingMode=m;}catch(e){try{document.documentElement.dataset.readingMode='compact';}catch(_){}}})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/v2_overrides.css">
+<script>
+window.MathJax = {
+  tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"]] },
+  svg: { fontCache: "global" },
+  startup: {
+    pageReady: function () {
+      return MathJax.startup.defaultPageReady().then(function () {
+        if (window.OmniTutorialLayout) window.OmniTutorialLayout.apply();
+        if (window.fitWideDisplayMath) window.fitWideDisplayMath();
+      });
+    }
+  }
+};
+</script>
+<script defer src="../scripts/vendor/mathjax-3.2.2/tex-svg.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳至正文</a>
+<div class="layout">
+  <aside id="site-sidebar-rail" class="sidebar" aria-label="全书目录导航">
+    <a class="brand" href="index.html">全模态与语音语言模型教程</a>
+<p class="brand-sub">4.0 双语全本 · 信息截止 2026-12-25</p>
+<details class="sidebar-drawer" open>
+<summary class="sidebar-toggle">章节目录与实验导航</summary>
+<nav class="sidebar-nav" aria-label="章节与实验导航">
+<div class="sidebar-track-slot" data-sidebar-track-slot>
+  <div class="sidebar-track-pills" role="group" aria-label="按学习路线筛选目录">
+    <button type="button" class="sidebar-track-pill is-active" data-sidebar-track="all" aria-pressed="true">全部</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="zero_ramp" aria-pressed="false">零基础</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="llm_builder" aria-pressed="false">Agent</button>
+    <button type="button" class="sidebar-track-pill" data-sidebar-track="tech_lead" aria-pressed="false">落地</button>
+  </div>
+  <div class="sidebar-progress" data-sidebar-progress>
+    <span class="sidebar-progress-text" data-sidebar-progress-text>阅读进度 · 就绪</span>
+    <span class="sidebar-progress-bar" aria-hidden="true"><span data-sidebar-progress-fill style="width:0%"></span></span>
+  </div>
+</div>
+<details class="nav-group" data-group="vol0" data-vol="vol0">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.0 · 导引卷 · 声音物理与语音大模型破冰</span><span class="nav-group-count">4</span></summary>
+<ul class="nav-list">
+<li data-ch-id="overview" data-ch-html="00_overview.html" data-vol="vol0" data-tracks="zero_ramp full_research"><a href="00_overview.html">导读：全书地图、三条分流路线与实证准则</a>
+</li>
+<li data-ch-id="ch00a" data-ch-html="00a_acoustics-intuition.html" data-vol="vol0" data-tracks="zero_ramp full_research"><a href="00a_acoustics-intuition.html">声音物理、音频读写规范、语谱图判读与六类入门排坑</a>
+</li>
+<li data-ch-id="ch00b" data-ch-html="00b_first-listening-lab.html" data-vol="vol0" data-tracks="zero_ramp tech_lead full_research"><a href="00b_first-listening-lab.html">零 GPU 实验环境、首个声学原型与硬件显存直觉账</a>
+</li>
+<li data-ch-id="ch00c" data-ch-html="00c_roadmap-and-tracks.html" data-vol="vol0" data-tracks="zero_ramp llm_builder full_research"><a href="00c_roadmap-and-tracks.html">音频进入大语言模型的直觉、注意力最小台阶与核心度量 20 问</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol1" data-vol="vol1">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.1 · 卷一 · 声学前端、神经 Codec 与通用表征</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch01" data-ch-html="01_problem-definition.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="01_problem-definition.html">第 1 章 · 问题定义、速率失配、信息论文本漏斗与全模态演进地图</a>
+</li>
+<li data-ch-id="ch02" data-ch-html="02_audio-io-physics-classical-features.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="02_audio-io-physics-classical-features.html">第 2 章 · 数字音频封装、时钟同步（ASRC）、流式 WOLA 与经典声学特征</a>
+</li>
+<li data-ch-id="ch03" data-ch-html="03_front-end-enhancement-aec.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="03_front-end-enhancement-aec.html">第 3 章 · 前端门控（上）：在线噪声跟踪、因果流式增强（SE）、SE-ASR 伪影与双路回声消除（AEC）</a>
+</li>
+<li data-ch-id="ch04" data-ch-html="04_front-end-kws-vad-eou.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="04_front-end-kws-vad-eou.html">第 4 章 · 前端门控（下）：端侧关键词唤醒（KWS）、工业声学 VAD 与多级语义端点检测（EOU/sVAD）</a>
+</li>
+<li data-ch-id="ch05" data-ch-html="05_neural-bridge-continuous-encoders.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="05_neural-bridge-continuous-encoders.html">第 5 章 · 音频神经网络基石与现代连续声学编码器主干</a>
+</li>
+<li data-ch-id="ch06" data-ch-html="06_discrete-quantization-neural-codecs-part1.html" data-vol="vol1" data-tracks="zero_ramp llm_builder full_research"><a href="06_discrete-quantization-neural-codecs-part1.html">第 6 章 · 离散音频量化数学基石与神经音频 Codec（上）：失真边界、抗坍缩与超低帧率极限</a>
+</li>
+<li data-ch-id="ch07" data-ch-html="07_four-gen-codecs-and-audio-vae.html" data-vol="vol1" data-tracks="zero_ramp llm_builder full_research"><a href="07_four-gen-codecs-and-audio-vae.html">第 7 章 · 四代神经音频 Codec（下）全栈解剖与全频带连续 Audio-VAE</a>
+</li>
+<li data-ch-id="ch08" data-ch-html="08_ssl-jepa-sylber-unified-encoders.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="08_ssl-jepa-sylber-unified-encoders.html">第 8 章 · 自监督语音与通用音频表征学习（SSL）、潜空间预测（JEPA）与统一全领域编码器</a>
+</li>
+<li data-ch-id="ch09" data-ch-html="09_general-audio-sed-clap.html" data-vol="vol1" data-tracks="zero_ramp full_research"><a href="09_general-audio-sed-clap.html">第 9 章 · 通用声景编码器、弱/半监督与开放词汇声音事件检测（SED）及音文对比（CLAP）</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol2" data-vol="vol2" open>
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.2 · 卷二 · 流式 ASR、同传、多说话人、音乐与副语言</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch10" data-ch-html="10_streaming-asr-core-algorithms.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="10_streaming-asr-core-algorithms.html">第 10 章 · 流式与长音频语音识别核心算法引擎</a>
+</li>
+<li data-ch-id="ch11" data-ch-html="11_flagship-asr-architectures.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="11_flagship-asr-architectures.html">第 11 章 · 旗舰语音识别系统架构、多阶段训练配方与工业选型全景</a>
+</li>
+<li data-ch-id="ch12" data-ch-html="12_forced-alignment-hotwords-post-asr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="12_forced-alignment-hotwords-post-asr.html">第 12 章 · 词与音素级强制对齐、上下文热词偏置、后 ASR 稳定性层与生产排障</a>
+</li>
+<li data-ch-id="ch13" data-ch-html="13_simultaneous-st-s2st-dubbing.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="13_simultaneous-st-s2st-dubbing.html">第 13 章 · 跨语种语音同声传译（SimulST &amp; S2ST）与影视等时自动配音</a>
+</li>
+<li data-ch-id="ch14" data-ch-html="14_speaker-verification-diarization-mtasr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="14_speaker-verification-diarization-mtasr.html">第 14 章 · 声纹表征、多说话人日志（Diarization）与多人重叠语音转写</a>
+</li>
+<li data-ch-id="ch15" data-ch-html="15_cocktail-party-bss-pse-avtse-avsr.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="15_cocktail-party-bss-pse-avtse-avsr.html">第 15 章 · 鸡尾酒会盲源分离（BSS）、注册声纹提取（PSE）与视觉引导 AV-TSE / 唇读 AVSR</a>
+</li>
+<li data-ch-id="ch16" data-ch-html="16_music-mir-and-music-understanding-lms.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="16_music-mir-and-music-understanding-lms.html">第 16 章 · 音乐信息检索（MIR）与音乐理解大模型</a>
+</li>
+<li data-ch-id="ch17" data-ch-html="17_paralinguistics-emotion-sarcasm-asg.html" data-vol="vol2" data-tracks="zero_ramp full_research"><a href="17_paralinguistics-emotion-sarcasm-asg.html" class="active">第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG）</a>
+<ul class="toc-sub">
+<li><a href="#h3-本章核心符号速查">本章核心符号速查</a></li>
+<li><a href="#sec-17-1">17.1 数据处理不等式（DPI）与文本漏斗的定量信息损失</a></li>
+<li><a href="#sec-17-1-1">17.1.1 第 0 代朴素直觉为何失效：零错字转写不等于零信息损失</a></li>
+<li><a href="#sec-17-1-2">17.1.2 数据处理不等式（DPI）完整数学推导与合成前提声明</a></li>
+<li><a href="#sec-17-2">17.2 副语言声学四维指纹、说话人去偏与反讽劫持临界</a></li>
+<li><a href="#sec-17-2-1">17.2.1 副语言声学四维物理指纹</a></li>
+<li><a href="#sec-17-2-2">17.2.2 说话人级 $z$-score 归一化（z-norm）：20 秒口算消除个体基线偏差</a></li>
+<li><a href="#sec-17-2-3">17.2.3 同句反讽文本权重劫持临界与 toy13 实查联动</a></li>
+<li><a href="#sec-17-3">17.3 情感表征与副语言核心模型：emotion2vec、SECap、Emotion-LLaMA 与 SD-Eval</a></li>
+<li><a href="#sec-17-3-1">17.3.1 emotion2vec：50 Hz 逐帧加逐句双粒自监督情感表征</a></li>
+<li><a href="#sec-17-3-2">17.3.2 SECap：借 CLUB 互信息上界切断“偷看词义作弊”</a></li>
+<li><a href="#sec-17-3-3">17.3.3 多模态情感推理：Emotion-LLaMA v1/v2、Omni-Emotion 与核心语料口径</a></li>
+<li><a href="#sec-17-3-4">17.3.4 SD-Eval 四维副语言评测基准与 UA / WA / CCC 指标防线</a></li>
+<li><a href="#sec-17-4">17.4 四轨听觉场景分析（ASA）与听觉场景图建构</a></li>
+<li><a href="#sec-17-4-1">17.4.1 四轨听觉场景图（ASG）形式化定义与跨轨时间绑定</a></li>
+<li><a href="#sec-17-4-2">17.4.2 双真实冲突场景 8 秒四轨走查</a></li>
+<li><a href="#sec-17-4-3">17.4.3 六类高频副语言与听觉场景失效剖面诊断表</a></li>
+<li><a href="#sec-17-5">17.5 交互微仿真实战、失效边界总表与配套练习</a></li>
+<li><a href="#sec-17-5-1">17.5.1 交互微模拟器 Sim-17 与 toy13 双轨实战</a></li>
+<li><a href="#sec-17-5-2">17.5.2 全章核心机制失效边界与工程补救总表</a></li>
+<li><a href="#sec-17-5-3">17.5.3 本章核心练习题干（E11-01 ～ E11-05）</a></li>
+<li><a href="#h2-延伸阅读与核心文献">延伸阅读与核心文献</a></li>
+</ul>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol3" data-vol="vol3">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.3 · 卷三 · 全模态主干机制、预训练/SFT 与 21 旗舰</span><span class="nav-group-count">9</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch18" data-ch-html="18_omni-backbone-multicodebook-tmrope.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="18_omni-backbone-multicodebook-tmrope.html">第 18 章 · 全模态主干底层机制（上）：多码本调度、BBPE 词表分区、GQA 升维与 3D 交错 TMRoPE</a>
+</li>
+<li data-ch-id="ch19" data-ch-html="19_omni-backbone-moe-linear-deltanet.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="19_omni-backbone-moe-linear-deltanet.html">第 19 章 · 全模态主干底层机制（下）：多模态稀疏 MoE、核线性注意力与 Gated DeltaNet 5 步 WY 推导</a>
+</li>
+<li data-ch-id="ch20" data-ch-html="20_data-pipelines-scaling-omni-pretraining.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="20_data-pipelines-scaling-omni-pretraining.html">第 20 章 · 百万小时双轨音频清洗、多模态 Scaling Law 与分布式预训练引擎</a>
+</li>
+<li data-ch-id="ch21" data-ch-html="21_multimodal-sft-antiforget-offline-pref.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="21_multimodal-sft-antiforget-offline-pref.html">第 21 章 · 多模态监督微调（SFT）、防语音税隔离与离线偏好优化</a>
+</li>
+<li data-ch-id="ch22" data-ch-html="22_omni-thinker-flagships-continuous-zero-forget.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="22_omni-thinker-flagships-continuous-zero-forget.html">第 22 章 · 全模态 Thinker 旗舰演化链（一）：早期 LALM 与连续编码器零遗忘破局</a>
+</li>
+<li data-ch-id="ch23" data-ch-html="23_omni-thinker-flagships-vq-patch-dualpath.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="23_omni-thinker-flagships-vq-patch-dualpath.html">第 23 章 · 全模态 Thinker 旗舰演化链（二）：单流监督 VQ、Patch 折叠与双路融合</a>
+</li>
+<li data-ch-id="ch24" data-ch-html="24_omni-thinker-flagships-dualbrain-moe-gdn.html" data-vol="vol3" data-tracks="zero_ramp tech_lead full_research"><a href="24_omni-thinker-flagships-dualbrain-moe-gdn.html">第 24 章 · 全模态 Thinker 旗舰演化链（三）：云端双脑解耦、百亿/五千亿 MoE 与混合线性主干</a>
+</li>
+<li data-ch-id="ch25" data-ch-html="25_omni-thinker-flagships-edge-selection.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="25_omni-thinker-flagships-edge-selection.html">第 25 章 · 全模态 Thinker 旗舰演化链（四）：端侧硬极限小模型与 21 家族终极选型总表</a>
+</li>
+<li data-ch-id="ch26" data-ch-html="26_acoustic-reasoning-tools-long-memory.html" data-vol="vol3" data-tracks="zero_ramp full_research"><a href="26_acoustic-reasoning-tools-long-memory.html">第 26 章 · 测试时声学多跳推理、听觉工具闭环与小时级长上下文记忆</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol4" data-vol="vol4">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.4 · 卷四 · 在线音频 RL、可解释性与安全鉴伪水印</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch27" data-ch-html="27_audio-online-rl-optimizers-engines.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="27_audio-online-rl-optimizers-engines.html">第 27 章 · 音频在线强化学习（一）：从马尔可夫轨迹、PPO-GAE 到六大 RLVR 优化器与异步引擎</a>
+</li>
+<li data-ch-id="ch28" data-ch-html="28_audio-online-rl-grounding-mgrd-selfsup.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="28_audio-online-rl-grounding-mgrd-selfsup.html">第 28 章 · 音频在线强化学习（二）：声学理解抗幻觉、长链推理防失明与自监督 RLVR</a>
+</li>
+<li data-ch-id="ch29" data-ch-html="29_audio-online-rl-agents-duplex-rubrics.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="29_audio-online-rl-agents-duplex-rubrics.html">第 29 章 · 音频在线强化学习（三）：自适应分段、空间工具 Agent、全双工交互对齐与生成式评分卡</a>
+</li>
+<li data-ch-id="ch30" data-ch-html="30_audio-online-rl-generation-diffro-flow.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="30_audio-online-rl-generation-diffro-flow.html">第 30 章 · 音频在线强化学习（四）：声学生成可微直通（DiffRO）、连续流匹配 RL 与韵律防崩塌</a>
+</li>
+<li data-ch-id="ch31" data-ch-html="31_mechanistic-interp-audiosae-sarsteer.html" data-vol="vol4" data-tracks="zero_ramp tech_lead full_research"><a href="31_mechanistic-interp-audiosae-sarsteer.html">第 31 章 · 音频大模型机械可解释性：线性探针、LatentLens、BatchTopK AudioSAE 与 SARSteer</a>
+</li>
+<li data-ch-id="ch32" data-ch-html="32_audio-llm-safety-attacks-guardrails.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="32_audio-llm-safety-attacks-guardrails.html">第 32 章 · 全模态音频安全攻防：心理声学对抗、跨模态越狱与 L1–L4 实时纵深护栏</a>
+</li>
+<li data-ch-id="ch33" data-ch-html="33_deepfake-tfl-anonymization-watermarks.html" data-vol="vol4" data-tracks="zero_ramp full_research"><a href="33_deepfake-tfl-anonymization-watermarks.html">第 33 章 · 被动深度伪造鉴伪、局部篡改定位（TFL）、声纹匿名化、三代深度水印与合规门禁</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol5" data-vol="vol5">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.5 · 卷五 · 流式发声、全双工专卷、Serving 与 Voice Agent</span><span class="nav-group-count">10</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch34" data-ch-html="34_pluggable-talker-text-frontend-vocoders.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="34_pluggable-talker-text-frontend-vocoders.html">第 34 章 · 可插拔流式语音输出架构（Talker）、文本前端规整与因果神经声码器</a>
+</li>
+<li data-ch-id="ch35" data-ch-html="35_full-duplex-16step-asrc-aec3.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="35_full-duplex-16step-asrc-aec3.html">第 35 章 · 全双工工程地基（上）：进麦到回耳 16 步全景账本、ASRC 时钟同步与 WebRTC AEC3</a>
+</li>
+<li data-ch-id="ch36" data-ch-html="36_full-duplex-webrtc-neteq-vap-control.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="36_full-duplex-webrtc-neteq-vap-control.html">第 36 章 · 全双工工程地基（下）：WebRTC/NetEQ WSOLA、VAP 256 态、sVAD 与 6 队列 played_ms 控制面</a>
+</li>
+<li data-ch-id="ch37" data-ch-html="37_full-duplex-parallel-dualstream-moshi.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="37_full-duplex-parallel-dualstream-moshi.html">第 37 章 · 原生全双工架构（一）：并行双流与模块化延迟流（dGSLM、Moshi、Kyutai DSM、PersonaPlex 与 MoshiVis）</a>
+</li>
+<li data-ch-id="ch38" data-ch-html="38_full-duplex-tdm-flatten-continuous.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="38_full-duplex-tdm-flatten-continuous.html">第 38 章 · 原生全双工架构（二）：一维标准主干与连续/中层融合双工（MiniCPM-o、OmniFlatten、SyncLLM、SALMONN-omni、LSLM、Mini-Omni2）</a>
+</li>
+<li data-ch-id="ch39" data-ch-html="39_full-duplex-bypass-dualres-ssm.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="39_full-duplex-bypass-dualres-ssm.html">第 39 章 · 原生全双工架构（三）：冻结旁路、双分辨率压缩与常数显存 SSM（Freeze-Omni、VITA-1.5、FlexDuo、Fun-Audio-Chat、DuplexMamba/DeltaNet）</a>
+</li>
+<li data-ch-id="ch40" data-ch-html="40_full-duplex-action-selflisten-synthesis.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="40_full-duplex-action-selflisten-synthesis.html">第 40 章 · 原生全双工架构（四）：动作工具同步内化、回放因果、投机聆听与 21 套系统终审选型</a>
+</li>
+<li data-ch-id="ch41" data-ch-html="41_streaming-serving-epd-cache-specdecode.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="41_streaming-serving-epd-cache-specdecode.html">第 41 章 · 高并发全模态流式 Serving 引擎：E→P→D 分离、前缀缓存与语音投机解码</a>
+</li>
+<li data-ch-id="ch42" data-ch-html="42_hetero-quantization-distill-edge-chains.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="42_hetero-quantization-distill-edge-chains.html">第 42 章 · 三子系统异构量化门禁、少步蒸馏协同与端侧 6 链部署</a>
+</li>
+<li data-ch-id="ch43" data-ch-html="43_voice-agents-pda-speechrag-tco.html" data-vol="vol5" data-tracks="zero_ramp llm_builder full_research"><a href="43_voice-agents-pda-speechrag-tco.html">第 43 章 · 端到端实时 Voice Agent 系统编排、PDA 结构化约束、免转写语音 RAG 与企业级 TCO</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol6" data-vol="vol6">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.6 · 卷六 · 全量 161 语料库与工业标注原件百科</span><span class="nav-group-count">5</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch44" data-ch-html="44_corpora-multilingual-asr-translation.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="44_corpora-multilingual-asr-translation.html">第 44 章 · 音频数据工程全景、双轨清洗漏斗与多语大规模 ASR 语料库</a>
+</li>
+<li data-ch-id="ch45" data-ch-html="45_corpora-chinese-dialects-codeswitch-clinical.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="45_corpora-chinese-dialects-codeswitch-clinical.html">第 45 章 · 中文普通话、四大方言、语码切换与老幼/耳语/临床特殊人群语料库</a>
+</li>
+<li data-ch-id="ch46" data-ch-html="46_corpora-frontend-meeting-speaker-avsr.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="46_corpora-frontend-meeting-speaker-avsr.html">第 46 章 · 声学前端增强、远场多麦会议、说话人声纹与视听 AVSR 语料库</a>
+</li>
+<li data-ch-id="ch47" data-ch-html="47_corpora-tts-paralinguistics-fullduplex.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="47_corpora-tts-paralinguistics-fullduplex.html">第 47 章 · 高保真 TTS/Codec 发声、情感副语言、反讽与全双工对话指令语料库</a>
+</li>
+<li data-ch-id="ch48" data-ch-html="48_corpora-soundscape-music-spatial-safety.html" data-vol="vol6" data-tracks="zero_ramp full_research"><a href="48_corpora-soundscape-music-spatial-safety.html">第 48 章 · 通用声景事件、音频字幕、音乐多轨、空间音频与安全/工业异常语料库</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol7" data-vol="vol7">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.7 · 卷七 · 评测宪法与全量 154 Benchmark 百科</span><span class="nav-group-count">7</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch49" data-ch-html="49_eval-first-principles-metrics-derivations.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="49_eval-first-principles-metrics-derivations.html">第 49 章 · 音频评测第一性原理：四红线、八要素与核心指标完整数学推导</a>
+</li>
+<li data-ch-id="ch50" data-ch-html="50_eval-anti-shortcuts-contamination-judges.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="50_eval-anti-shortcuts-contamination-judges.html">第 50 章 · 反捷径、防训测污染与裁判去偏工程审计协议（Audio-Blind 红队指南）</a>
+</li>
+<li data-ch-id="ch51" data-ch-html="51_benchmarks-tracks-1-2-asr-meeting-speaker.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="51_benchmarks-tracks-1-2-asr-meeting-speaker.html">第 51 章 · 赛道 1–2 百科与旗舰榜：通用/多语/热词 ASR、远场会议、声纹与 AVSR 基准</a>
+</li>
+<li data-ch-id="ch52" data-ch-html="52_benchmarks-tracks-3-4-sed-music-paraling.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="52_benchmarks-tracks-3-4-sed-music-paraling.html">第 52 章 · 赛道 3–4 百科与旗舰榜：通用声景 SED、音乐、副语言反讽与裁判一致性基准</a>
+</li>
+<li data-ch-id="ch53" data-ch-html="53_benchmarks-tracks-5-6-reasoning-long-omni.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="53_benchmarks-tracks-5-6-reasoning-long-omni.html">第 53 章 · 赛道 5–6 百科与旗舰榜：深度声学推理、思维链过程评测与长音频/全模态基准</a>
+</li>
+<li data-ch-id="ch54" data-ch-html="54_benchmarks-tracks-7-8-dialogue-agent-duplex.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="54_benchmarks-tracks-7-8-dialogue-agent-duplex.html">第 54 章 · 赛道 7–8 百科与旗舰榜：口语对话、指令遵循、Voice Agent 与全双工交互基准</a>
+</li>
+<li data-ch-id="ch55" data-ch-html="55_benchmarks-tracks-9-12-gen-safety-hardcases.html" data-vol="vol7" data-tracks="zero_ramp full_research"><a href="55_benchmarks-tracks-9-12-gen-safety-hardcases.html">第 55 章 · 赛道 9–12 百科、旗舰榜与“一音多维”终极难例解剖（TTS/Codec/深伪/安全/幻觉）</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol8" data-vol="vol8">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.8 · 卷八 · 选修专论：声学生成、音乐分离、空间具身与科学声学</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ch56" data-ch-html="56_elective-ar-hybrid-codec-tts.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="56_elective-ar-hybrid-codec-tts.html">第 56 章 · 选修专论 8A（一）：自回归与混合流式 Codec TTS、对齐稳定性与双向交错起播</a>
+</li>
+<li data-ch-id="ch57" data-ch-html="57_elective-otcfm-flow-distill-editing.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="57_elective-otcfm-flow-distill-editing.html">第 57 章 · 选修专论 8A（二）：连续最优传输流匹配（OT-CFM）TTS、少步流蒸馏与属性解耦改词</a>
+</li>
+<li data-ch-id="ch58" data-ch-html="58_elective-continuous-ar-discrete-diffusion-lm.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="58_elective-continuous-ar-discrete-diffusion-lm.html">第 58 章 · 选修专论 8A（三）：免离散编码连续潜空间自回归与吸收态/块离散扩散音频 LM</a>
+</li>
+<li data-ch-id="ch59" data-ch-html="59_elective-broadband-sfx-longform-music.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="59_elective-broadband-sfx-longform-music.html">第 59 章 · 选修专论 8B（一）：宽带立体声连续音效（T2A/SFX）与分钟级长曲音乐生成（T2M）</a>
+</li>
+<li data-ch-id="ch60" data-ch-html="60_elective-mss-v2a-foley-javg-samaudio.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="60_elective-mss-v2a-foley-javg-samaudio.html">第 60 章 · 选修专论 8B（二）：音乐源分离（MSS 四天王）、视频拟音同步（V2A Foley）、原生 JAVG 与开放提示分离</a>
+</li>
+<li data-ch-id="ch61" data-ch-html="61_elective-spatial-arrays-gense-hrtf-foa.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="61_elective-spatial-arrays-gense-hrtf-foa.html">第 61 章 · 选修专论 8C（一）：自包含空间麦克风阵列、生成式增强、神经 HRTF/FOA 大模型与超低延迟助听器</a>
+</li>
+<li data-ch-id="ch62" data-ch-html="62_elective-avatars-gui-embodied-audiovla.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="62_elective-avatars-gui-embodied-audiovla.html">第 62 章 · 选修专论 8C（二）：多时钟音视同步、2D/3DGS 实时说话数字人、看屏 GUI 门控与具身机器人听觉急停</a>
+</li>
+<li data-ch-id="ch63" data-ch-html="63_clinical-neuro-scientific-acoustics.html" data-vol="vol8" data-tracks="zero_ramp full_research"><a href="63_clinical-neuro-scientific-acoustics.html">第 63 章 · 选修专论 8D：跨学科科学声学——临床病理、脑机语音、生态生物声学与工业声振诊断</a>
+</li>
+</ul></details>
+<details class="nav-group" data-group="vol9" data-vol="vol9">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.9 · 卷九 · 独立纯题解（上：导引及卷一至卷四）</span><span class="nav-group-count">39</span></summary>
+<ul class="nav-list">
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol9"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol9"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol9"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol9"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol9"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol9"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol9"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol9"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol9"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol9"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol9"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol9"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol9"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol9"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol9"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol9"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol9"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol9"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol9"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol9"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol9"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol9"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol9"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol9"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol9"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol9"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol9"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol9"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol9"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol9"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol9"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol9"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol9"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol9"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol9"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol9"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol9"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol9"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol9"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol10" data-vol="vol10">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.10 · 卷十 · 独立纯题解（下）、24 道系统设计大题与三篇技术附录</span><span class="nav-group-count">42</span></summary>
+<ul class="nav-list">
+<li data-ch-id="appendix_a" data-ch-html="64_appendix-symbols-math.html" data-vol="vol10" data-tracks="full_research"><a href="64_appendix-symbols-math.html">附录 A · 全局符号基准、红队防撞规则与旗舰张量轴序总纲</a>
+</li>
+<li data-ch-id="appendix_b" data-ch-html="65_appendix-triage-playbook.html" data-vol="vol10" data-tracks="full_research"><a href="65_appendix-triage-playbook.html">附录 B · 全栈排障总览、生产崩溃速查与音频大模型评审清单</a>
+</li>
+<li data-ch-id="appendix_c" data-ch-html="66_appendix-proofs-derivation.html" data-vol="vol10" data-tracks="full_research"><a href="66_appendix-proofs-derivation.html">附录 C · 全书高阶数学推导与进阶定理证明（T3 进阶卷）</a>
+</li>
+<li data-ch-id="ex_ch01" data-ch-html="ex01_problem-definition.html" data-vol="vol10"><a href="ex01_problem-definition.html">配套纯题解 · 第 1 章 · 问题定义、速率失配、级联信息瓶颈与六类全模态范式</a></li>
+<li data-ch-id="ex_ch02" data-ch-html="ex02_audio-io-physics-classical-features.html" data-vol="vol10"><a href="ex02_audio-io-physics-classical-features.html">配套纯题解 · 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征</a></li>
+<li data-ch-id="ex_ch03" data-ch-html="ex03_front-end-enhancement-aec-kws-vad.html" data-vol="vol10"><a href="ex03_front-end-enhancement-aec-kws-vad.html">配套纯题解 · 第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测</a></li>
+<li data-ch-id="ex_ch04" data-ch-html="ex04_continuous-audio-encoders-alignment.html" data-vol="vol10"><a href="ex04_continuous-audio-encoders-alignment.html">配套纯题解 · 第 4 章 · 现代连续音频编码器主干与跨模态模长校准</a></li>
+<li data-ch-id="ex_ch05" data-ch-html="ex05_self-supervised-speech-audio-ssl.html" data-vol="vol10"><a href="ex05_self-supervised-speech-audio-ssl.html">配套纯题解 · 第 5 章 · 八类自监督语音与通用音频表征学习</a></li>
+<li data-ch-id="ex_ch06" data-ch-html="ex06_streaming-asr-core-algorithms.html" data-vol="vol10"><a href="ex06_streaming-asr-core-algorithms.html">配套纯题解 · 第 6 章 · 流式语音识别核心算法与解码引擎</a></li>
+<li data-ch-id="ex_ch07" data-ch-html="ex07_flagship-asr-architectures.html" data-vol="vol10"><a href="ex07_flagship-asr-architectures.html">配套习题册 · 第 7 章 · 主流语音识别架构剖析与前沿演进</a></li>
+<li data-ch-id="ex_ch08" data-ch-html="ex08_asr-engineering-alignment-and-st.html" data-vol="vol10"><a href="ex08_asr-engineering-alignment-and-st.html">配套习题册 · 第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译</a></li>
+<li data-ch-id="ex_ch09" data-ch-html="ex09_speaker-diarization-tse-avsr.html" data-vol="vol10"><a href="ex09_speaker-diarization-tse-avsr.html">配套习题册 · 第 9 章 · 说话人智能、鸡尾酒会语音分离与视听唇读抗噪</a></li>
+<li data-ch-id="ex_ch10" data-ch-html="ex10_general-audio-sed-music-lalm.html" data-vol="vol10"><a href="ex10_general-audio-sed-music-lalm.html">配套习题册 · 第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进</a></li>
+<li data-ch-id="ex_ch11" data-ch-html="ex11_paralinguistics-emotion-asa.html" data-vol="vol10"><a href="ex11_paralinguistics-emotion-asa.html">配套习题册 · 第 11 章 · 副语言特征、情感与反讽识别、说话人去偏及听觉场景分析</a></li>
+<li data-ch-id="ex_ch12" data-ch-html="ex12_omni-backbone-tmrope-deltanet.html" data-vol="vol10"><a href="ex12_omni-backbone-tmrope-deltanet.html">独立题解 · 第 12 章 · 全模态主干底层机制</a></li>
+<li data-ch-id="ex_ch13" data-ch-html="ex13_omni-thinker-architectures-part1.html" data-vol="vol10"><a href="ex13_omni-thinker-architectures-part1.html">独立题解 · 第 13 章 · 全模态理解主干剖析（上）：双脑稀疏专家与前沿旗舰</a></li>
+<li data-ch-id="ex_ch14" data-ch-html="ex14_omni-thinker-architectures-part2.html" data-vol="vol10"><a href="ex14_omni-thinker-architectures-part2.html">独立题解 · 第 14 章 · 全模态理解主干剖析（下）：端侧轻量、防遗忘隔离与单流演进</a></li>
+<li data-ch-id="ex_ch15" data-ch-html="ex15_acoustic-reasoning-long-memory.html" data-vol="vol10"><a href="ex15_acoustic-reasoning-long-memory.html">独立题解 · 第 15 章 · 声学多跳推理、长上下文记忆与听觉工具调用</a></li>
+<li data-ch-id="ex_ch16" data-ch-html="ex16_mechanistic-interp-audiosae-steer.html" data-vol="vol10"><a href="ex16_mechanistic-interp-audiosae-steer.html">独立题解 · 第 16 章 · 音频大模型机械可解释性：AudioSAE 与 SARSteer 正交安全转向</a></li>
+<li data-ch-id="ex_ch17" data-ch-html="ex17_pluggable-speech-output-codecs.html" data-vol="vol10"><a href="ex17_pluggable-speech-output-codecs.html">独立纯题解 · 第 17 章 · 可插拔流式语音输出接口与神经音频编解码基础</a></li>
+<li data-ch-id="ex_ch18" data-ch-html="ex18_full-duplex-16step-webrtc-svad.html" data-vol="vol10"><a href="ex18_full-duplex-16step-webrtc-svad.html">独立纯题解 · 第 18 章 · 全双工实时交互基础：进麦到回耳 16 步主链、WebRTC/AEC3 与轮次预测</a></li>
+<li data-ch-id="ex_ch19" data-ch-html="ex19_full-duplex-parallel-tdm-continuous.html" data-vol="vol10"><a href="ex19_full-duplex-parallel-tdm-continuous.html">独立纯题解 · 第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流</a></li>
+<li data-ch-id="ex_ch20" data-ch-html="ex20_full-duplex-bypass-ssm-architectures.html" data-vol="vol10"><a href="ex20_full-duplex-bypass-ssm-architectures.html">独立纯题解 · 第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破</a></li>
+<li data-ch-id="ex_ch21" data-ch-html="ex21_voice-agents-frameworks-edge-cases.html" data-vol="vol10"><a href="ex21_voice-agents-frameworks-edge-cases.html">独立纯题解 · 第 21 章 · 实时语音智能体架构、生产边界与系统选型</a></li>
+<li data-ch-id="ex_ch22" data-ch-html="ex22_streaming-serving-quant-rollback.html" data-vol="vol10"><a href="ex22_streaming-serving-quant-rollback.html">配套题解 · 第 22 章 · 全模态流式推理服务、异构量化门禁与毫秒级回滚</a></li>
+<li data-ch-id="ex_ch23" data-ch-html="ex23_data-pipelines-omni-pretraining.html" data-vol="vol10"><a href="ex23_data-pipelines-omni-pretraining.html">配套题解 · 第 23 章 · 双轨音频数据清洗流水线与全模态预训练</a></li>
+<li data-ch-id="ex_ch24" data-ch-html="ex24_multimodal-sft-offline-preference.html" data-vol="vol10"><a href="ex24_multimodal-sft-offline-preference.html">配套题解 · 第 24 章 · 多模态监督微调（SFT）、防遗忘与离线偏好优化</a></li>
+<li data-ch-id="ex_ch25" data-ch-html="ex25_audio-online-rl-optimizers.html" data-vol="vol10"><a href="ex25_audio-online-rl-optimizers.html">配套题解 · 第 25 章 · 音频在线强化学习（上）：策略梯度、KL 与六大 RLVR 优化器</a></li>
+<li data-ch-id="ex_ch26" data-ch-html="ex26_audio-online-rl-domains.html" data-vol="vol10"><a href="ex26_audio-online-rl-domains.html">配套纯题解 · 第 26 章 · 音频在线强化学习（下）：Thinker 四大战场与可微奖励边界</a></li>
+<li data-ch-id="ex_ch27" data-ch-html="ex27_audio-llm-safety-guardrails.html" data-vol="vol10"><a href="ex27_audio-llm-safety-guardrails.html">配套纯题解 · 第 27 章 · 全模态音频安全攻击面、纵深护栏与安全评测</a></li>
+<li data-ch-id="ex_ch28" data-ch-html="ex28_forgery-localization-watermarks.html" data-vol="vol10"><a href="ex28_forgery-localization-watermarks.html">配套纯题解 · 第 28 章 · 局部深度伪造定位、主动音频水印、声纹匿名化与全球法规合规</a></li>
+<li data-ch-id="ex_ch29" data-ch-html="ex29_corpora-asr-dialects-speaker.html" data-vol="vol10"><a href="ex29_corpora-asr-dialects-speaker.html">配套纯题解 · 第 29 章 · 语音识别、中文方言、多说话人与视听语料及 9 类工业标注</a></li>
+<li data-ch-id="ex_ch30" data-ch-html="ex30_corpora-understanding-annotations.html" data-vol="vol10"><a href="ex30_corpora-understanding-annotations.html">卷七 · 第 30 章独立纯题解：声景、音乐、全双工与 12 类工业标注</a></li>
+<li data-ch-id="ex_ch31" data-ch-html="ex31_eval-principles-anti-shortcuts.html" data-vol="vol10"><a href="ex31_eval-principles-anti-shortcuts.html">卷七 · 第 31 章独立纯题解：评测原则、四大红线与反刷分方法</a></li>
+<li data-ch-id="ex_ch32" data-ch-html="ex32_benchmarks-tracks-1-2-cases.html" data-vol="vol10"><a href="ex32_benchmarks-tracks-1-2-cases.html">卷七 · 第 32 章独立纯题解：赛道 1–2 评测基准与 20 道真题剖析</a></li>
+<li data-ch-id="ex_ch33" data-ch-html="ex33_benchmarks-tracks-3-5-cases.html" data-vol="vol10"><a href="ex33_benchmarks-tracks-3-5-cases.html">卷七 · 第 33 章独立纯题解：赛道 3–5 评测基准与 24 道真题剖析</a></li>
+<li data-ch-id="ex_ch34" data-ch-html="ex34_benchmarks-tracks-6-7-hardcases.html" data-vol="vol10"><a href="ex34_benchmarks-tracks-6-7-hardcases.html">卷七 · 第 34 章独立纯题解：赛道 6–7、五大难例零编造与选型</a></li>
+<li data-ch-id="ex_ch35" data-ch-html="ex35_elective-modern-acoustic-generation.html" data-vol="vol10"><a href="ex35_elective-modern-acoustic-generation.html">卷七独立题解 · 第 35 章 · 现代声学生成专题</a></li>
+<li data-ch-id="ex_ch36" data-ch-html="ex36_elective-music-sfx-av-separation.html" data-vol="vol10"><a href="ex36_elective-music-sfx-av-separation.html">卷七独立题解 · 第 36 章 · 音乐生成、音效拟音与多模态声源分离专题</a></li>
+<li data-ch-id="ex_ch37" data-ch-html="ex37_elective-spatial-arrays-avatars-embodied.html" data-vol="vol10"><a href="ex37_elective-spatial-arrays-avatars-embodied.html">卷七独立题解 · 第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题</a></li>
+<li data-ch-id="ex_appendix_c" data-ch-html="ex38_appendix-advanced-math.html" data-vol="vol10"><a href="ex38_appendix-advanced-math.html">卷七独立题解 · 附录 C · 关卡 3 进阶数学推导库</a></li>
+<li data-ch-id="ex_capstones" data-ch-html="capstones.html" data-vol="vol10"><a href="capstones.html">Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）</a></li>
+</ul></details>
+<details class="nav-group" data-group="vol11" data-vol="vol11">
+<summary class="nav-group-summary"><span class="nav-group-title">Vol.11 · 卷十一 · 跨模型源码精读手册、HF Config 标本与 7 座实战营</span><span class="nav-group-count">8</span></summary>
+<ul class="nav-list">
+<li data-ch-id="hb00" data-vol="vol11"><a href="research/index.html">源码与 GPU 复现研究手册总索引</a>
+</li>
+<li data-ch-id="hb01" data-vol="vol11"><a href="research/01_codecs_and_tokenizers.html">手册 01 · 神经音频编解码器与语音 Tokenizer 源码复现</a>
+</li>
+<li data-ch-id="hb02" data-vol="vol11"><a href="research/02_asr_tts_and_omni_models.html">手册 02 · ASR、TTS 与全模态开源模型推理源码剖析</a>
+</li>
+<li data-ch-id="hb03" data-vol="vol11"><a href="research/03_training_sft_and_rl_recipes.html">手册 03 · 预训练、多模态 SFT 与音频 RL（ms-swift / verl-omni）实录</a>
+</li>
+<li data-ch-id="hb04" data-vol="vol11"><a href="research/04_serving_edge_and_voice_agents.html">手册 04 · 流式 Serving、llama.cpp-omni 端侧与 Gander/LiveKit Voice Agent 源码</a>
+</li>
+<li data-ch-id="hb05" data-vol="vol11"><a href="research/05_exercises_audio_and_labs.html">手册 05 · 18 套微玩具、420 道练习、G01–G40 独立核、18 枚交互工具与 5 座实战营</a>
+</li>
+<li data-ch-id="hb06" data-vol="vol11"><a href="research/06_benchmarks_errata_and_licenses.html">手册 06 · 语料全表、定量榜单快照、278 仓库四层许可与勘误总账</a>
+</li>
+<li data-ch-id="hb07" data-vol="vol11"><a href="research/07_capstone_voice_agent_and_omni_sft.html">手册 07 · 端到端综合实战：WebRTC Voice Agent 与全模态 LoRA 落地</a>
+</li>
+</ul></details>
+<div class="sidebar-shortcuts" aria-label="快捷工具与独立资源入口">
+<div class="sidebar-shortcuts-title">固定快捷入口</div>
+<ul class="nav-list sidebar-shortcut-list">
+<li><a href="architectures.html">🏛️ 59 件系统架构图鉴</a></li>
+<li><a href="research/index.html">📘 8 篇 GPU 源码手册</a></li>
+<li><a href="labs.html">🧪 14 枚实验室大厅</a></li>
+<li><a href="ex01_problem-definition.html">📝 39 份独立习题册</a></li>
+<li><a href="ecosystem.html">📊 生态图谱与成本看板</a></li>
+<li><a href="glossary.html">📖 交互术语词典</a></li>
+</ul>
+</div></nav></details>
+  </aside>
+  <div class="page-col">
+  <header class="site-topbar"><nav class="site-topnav" aria-label="主导航"><div class="topnav-left"><button type="button" class="topnav-rail-btn" data-toggle-rail aria-expanded="false">目录</button><div class="topnav-links"><a class="topnav-link" href="index.html"><span>首页</span></a><a class="topnav-link" href="00_overview.html"><span>课程大纲</span></a><a class="topnav-link" href="labs.html"><span>实验室</span></a><a class="topnav-link" href="ecosystem.html"><span>生态选型</span></a><a class="topnav-link" href="glossary.html"><span>术语问答</span></a></div></div><div class="topnav-actions"><button type="button" class="topnav-depth-switch" data-toggle-reading-mode data-mode="compact" aria-pressed="false" aria-label="切换阅读模式：当前为精简阅读（已收起数学深潜块），点击切至完整展开" title="精简阅读：自动收起 [数学深潜·可跳过] 块；完整展开：展示全量推导"><span class="depth-opt is-compact">精简阅读</span><span class="depth-sep" aria-hidden="true">/</span><span class="depth-opt is-full">完整展开</span></button><button type="button" class="topnav-search-btn" data-open-omni-search aria-label="打开离线全文搜索与术语问答（快捷键 / 或 Ctrl+K）" aria-haspopup="dialog"><svg class="topnav-search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7 14 14"/></svg><span>搜索/提问</span> <kbd>/</kbd></button><a class="topnav-lang" href="../site_en/index.html" lang="en" hreflang="en" aria-label="切换到英文版">EN</a><div class="topnav-zoom" role="group" aria-label="页面内容整体缩放"><button type="button" class="topnav-zoom-btn" data-zoom-step="-1" aria-label="缩小页面内容" title="缩小页面内容（Alt+-）">&minus;</button><button type="button" class="topnav-zoom-val" data-zoom-reset aria-label="当前页面缩放 100%，点击重置为 100%" title="点击重置页面缩放为 100%（Alt+0）">100%</button><button type="button" class="topnav-zoom-btn" data-zoom-step="1" aria-label="放大页面内容" title="放大页面内容（Alt+=）">+</button></div><button type="button" class="topnav-toggle-btn" data-toggle-theme aria-pressed="false" aria-label="切换暗黑模式">暗黑</button><a class="topnav-github" href="https://github.com/nanless/omni-language-model-tutorial" target="_blank" rel="noopener noreferrer" aria-label="打开 GitHub 开源仓库（新标签页）" title="GitHub"><svg class="topnav-github-icon" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span class="topnav-github-label">GitHub</span></a></div></nav></header>
+  <main class="main" id="main-content" tabindex="-1">
+    <nav class="breadcrumb" aria-label="当前位置">
+      <span><a href="index.html">首页</a> / 第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG）</span>
+      <span class="lang-pill">
+        <a href="../site_en/index.html" lang="en" hreflang="en">English</a>
+        <a href="https://github.com/nanless/omni-language-model-tutorial/releases" target="_blank" rel="noopener noreferrer">下载 Releases PDF</a>
+        <a href="../dist/PDF_MANIFEST.json">PDF 验签清单</a>
+      </span>
+    </nav>
+    <div class="page-tools-bar" role="region" aria-label="阅读深度与页面工具"><div class="reading-depth-bar"><span class="reading-depth-label">阅读深度</span><div class="depth-capsule" role="radiogroup" aria-label="切换阅读深度档位"><button type="button" class="depth-pill" role="radio" data-reading-depth="beginner" aria-checked="false">零基础精读</button><button type="button" class="depth-pill" role="radio" data-reading-depth="delta" aria-checked="false">LLM 工程师 Delta</button><button type="button" class="depth-pill is-active" role="radio" data-reading-depth="full" aria-checked="true">研究全量</button></div></div><div class="page-tools-inline"><button type="button" class="page-tool-btn" data-toggle-proofs aria-expanded="false">展开本页推导</button></div></div><div class="beginner-banner depth-banner" role="status"><span class="depth-banner-text">当前为「零基础精读」模式：已折叠高阶推导证明与进阶延伸块，可随时切换深度。</span><button type="button" class="page-tool-btn" data-reading-depth-reset="full">切回研究全量</button></div>
+    <div class="content">
+      <h1>第 17 章 · 人类副语言声学指纹、说话人去偏、解耦情感反讽与四轨听觉场景图（ASG）</h1>
+<blockquote>
+<p><strong>卷二核心副语言专章定位与双人群导航（Skip-to-Delta）</strong>：本章承接第 10 章对通用环境声与音乐的感知拓展，将镜头收窄回人类发声本身与多人复合声场，是全书<strong>数据处理不等式（DPI）信息漏斗完整数学推导（§17.1）、副语言声学四维指纹与说话人级 z-norm 校准（§17.2）、情感解耦与多模态推理模型 <code>emotion2vec / SECap / Emotion-LLaMA / SD-Eval</code>（§17.3）及四轨多说话人听觉场景分析（ASA，§17.4）</strong>的唯一事实归口。</p>
+<ul>
+<li><strong>语音识别与文本 NLP 工程师快速通道</strong>：可快速扫过 §17.1.1 基础熵记号，重点细读 <code>[教学合成例 · 25% 反讽率二元对称信道]</code> 下 <code>81.13%</code> 意图信息蒸发与有噪信道 <code>4×</code> 差距（§17.1.2）、反讽文本权重劫持临界 $\alpha^*$（§17.2.3）以及 <code>SECap</code> 利用 CLUB 互信息上界遏制词义偷懒的机理（§17.3.2）。</li>
+<li><strong>多模态大模型算法工程师快速通道</strong>：重点关注说话人级 $z$-score 归一化如何消除跨性别基线偏置（§17.2.2）、<code>SD-Eval</code> 评测集 <code>7,303</code> 句 / <code>8.76 h</code> 与训练集的口径边界（§17.3.4），以及四轨听觉场景图（ASG）如何拦截多方对话中的链式归因故障（§17.4）。</li>
+<li><strong>阅读时间预算</strong>：速览抓骨架 <strong>18 min</strong> ｜ 逐节精读与口算 <strong>50 min</strong> ｜ 试听 7 段真声、实跑 <code>toy13</code> 与体验 <code>Sim-17</code> <strong>20 min</strong>。</li>
+</ul>
+</blockquote>
+<p>第 10 章教会了听觉系统辨识警笛、雨点、钢琴和声与犬吠，但即便走进一间绝对安静的录音棚、把背景噪声降到零、把语音识别词错率（WER）做到 <code>0.0%</code>，纯文字转写依然会把人类日常交流里最关键的弦外之音漏个精光。一句字面完全相同的“行啊，那你可真棒！”，短促上扬是真诚夸奖，前导轻叹加低平拖腔则是冷漠反讽；窗外雷雨交加时问一句“现在出门安全吗？”，忽略环境声的文本模型只会给出荒谬建议。本章要解答的核心问题是：<strong>如何从信息论上定量刻画“纯文本漏斗”的副语言信息损失，怎样提取并校准不受个体音色偏差污染的声学指纹，如何防止情感模型偷看文字作弊，并最终在多人抢话的复杂声场里构建“是谁 + 说了什么 + 什么情绪反讽 + 背景发生何事”的四轨听觉场景图？</strong></p>
+<blockquote>
+<p><strong>最小操作指标盒（完整情感与对话评测协议见卷五评测专章）</strong></p>
+<ul>
+<li><strong>离散情绪分类</strong>：数据集常由中性语调占多数，仅报微平均加权准确率 <code>WA ↑</code> 易产生虚高错觉；必须同步报告各类召回率等权宏平均 <code>UA ↑</code> 与 <code>Macro-F1 ↑</code>。</li>
+<li><strong>连续情绪维度</strong>：针对效价（Valence）、唤醒度（Arousal）与支配度（Dominance），使用一致性相关系数 <code>CCC ↑</code>（同时惩罚相关性不足与整体均值偏移），不用只看趋势的皮尔逊相关系数替代。</li>
+<li><strong>广谱副语言与场景绑定</strong>：<code>SD-Eval</code>（<code>arXiv:2406.13340</code>）评测情绪、口音、年龄、环境四维语用响应（严格锁定测试集 <code>7,303</code> 句 / <code>8.76 h</code>）；多轨听觉场景分析以跨轨时间重叠度 <code>IoU_ovl ↑</code> 衡量说话人情绪突升与背景事件的因果对齐精度。</li>
+</ul>
+</blockquote>
+<h3 id="h3-本章核心符号速查">本章核心符号速查</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 1（符号 / 含义与工程直觉）"><table>
+<thead>
+<tr>
+<th scope="col">符号</th>
+<th scope="col">含义与工程直觉</th>
+<th scope="col">首次出现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>$Y,\ X,\ \hat{W},\ H_2(p)$</td>
+<td>真实意图、完整声波、纯文本转写与二元香农熵</td>
+<td>§17.1.2</td>
+</tr>
+<tr>
+<td>$p_{\mathrm{irony}},\ \epsilon_a,\ \epsilon_w$</td>
+<td>合成信道反讽先验概率、声学误判率与转写误字率</td>
+<td>§17.1.2</td>
+</tr>
+<tr>
+<td>$\mathrm{Jitter}_{\mathrm{rel}},\ \mathrm{Shimmer}_{\mathrm{rel}},\ \mathrm{HFR}$</td>
+<td>相对基频微扰、相对振幅微扰与 <code>4–8 kHz</code> 气声能量比</td>
+<td>§17.2.1</td>
+</tr>
+<tr>
+<td>$z_s(x),\ \mu_s,\ \sigma_s,\ \alpha^*$</td>
+<td>说话人级 z-norm 标准化特征、个体均值标准差与文本劫持临界权重</td>
+<td>§17.2.2</td>
+</tr>
+<tr>
+<td>$\mathcal{L}_{\mathrm{utt}},\ \mathcal{L}_{\mathrm{frame}},\ \hat{I}_{\mathrm{CLUB}}$</td>
+<td><code>emotion2vec</code> 句帧双粒蒸馏损失与 <code>SECap</code> 互信息对比对数比上界</td>
+<td>§17.3.1</td>
+</tr>
+<tr>
+<td>$\mathcal{G}_{\mathrm{ASA}},\ \mathrm{IoU}_{\mathrm{ovl}}$</td>
+<td>四轨听觉场景图（说话人/话语/背景/因果边）与跨轨时间重叠度</td>
+<td>§17.4.1</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-17-1">17.1 数据处理不等式（DPI）与文本漏斗的定量信息损失</h2>
+<p>在正式推演公式之前，先用耳朵建立最直接的证据。下方两组随仓音频分别来自副语言真实基准组 <code>rb_t4</code>（<code>48 kHz</code> 单声道 Opus，7 段严格共享导出增益 <code>0.83032</code>）以及 Audio Pack v2 的同人同句反讽对照（<code>16 kHz</code> WAV，严格共享导出增益 <code>1.007</code>）。请重点留意：<code>rb_t4_01</code> 与 <code>rb_t4_02</code> 展现基频跨度近 <code>6×</code> 的情绪反差，<code>rb_t4_03</code> 与 <code>rb_t4_04</code> 演示语速拖腔与焦点重音移位如何改写句意，而 <code>rb_t4_06</code> 与 <code>rb_t4_07</code> 中的真实笑声与咳嗽在常规转写文本里往往直接消失。</p>
+<blockquote>
+<p><strong>盲听对照：副语言声学四维与非言语事件 7 联实听（<code>rb_t4</code>，共享导出增益 <code>0.83032</code>，试听前请调低音量）</strong></p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 2（试听音轨（48 kHz Opus） / 时长）"><table>
+<thead>
+<tr>
+<th scope="col">试听音轨（<code>48 kHz</code> Opus）</th>
+<th scope="col" style="text-align: right;">时长</th>
+<th scope="col">真实声学内容与许可来源</th>
+<th scope="col">核心副语言听辨焦点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_01.ogg">rb_t4_01.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_01.ogg" src="../assets/audio/real_bench/part1/rb_t4_01.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.59 s</code></td>
+<td>平静低起伏中性陈述语调（<code>Public Domain Mark 1.0</code>）</td>
+<td>基频四分位距 <code>f0 IQR</code> 仅 <code>13.8 Hz</code>，音高曲线平缓克制</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_02.ogg">rb_t4_02.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_02.ogg" src="../assets/audio/real_bench/part1/rb_t4_02.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.13 s</code></td>
+<td>高起伏戏剧兴奋情绪语调（<code>Public Domain Mark 1.0</code>）</td>
+<td><code>f0 IQR</code> 骤增至 <code>81.5 Hz</code>（近 <code>6×</code> 跨度），高唤醒动态强</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_03.ogg">rb_t4_03.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_03.ogg" src="../assets/audio/real_bench/part1/rb_t4_03.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>5.31 s</code></td>
+<td>句尾拉长低降反讽韵律对照（<code>Public Domain Mark 1.0</code>）</td>
+<td><code>0.78×</code> 拖腔降调收尾，纯文字完全看不出讽刺意味</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_04.ogg">rb_t4_04.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_04.ogg" src="../assets/audio/real_bench/part1/rb_t4_04.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.71 s</code></td>
+<td>同句焦点重音前移与后移对比（<code>Public Domain Mark 1.0</code>）</td>
+<td>字面完全一致，仅靠重音能量与时长落点翻转语义焦点</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_05.ogg">rb_t4_05.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_05.ogg" src="../assets/audio/real_bench/part1/rb_t4_05.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.65 s</code></td>
+<td>自然口语句中停顿与换气边界（<code>Public Domain Mark 1.0</code>）</td>
+<td>清晰吸气声与语义停顿窗，反映犹豫、思考与话轮切换意图</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_06.ogg">rb_t4_06.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_06.ogg" src="../assets/audio/real_bench/part1/rb_t4_06.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.21 s</code></td>
+<td>真实人类笑声非言语副语言事件（ESC-50，<code>CC0-1.0</code>）</td>
+<td>典型脉冲式非言语人声爆发，标准 ASR 常漏检或误转拟声词</td>
+</tr>
+<tr>
+<td><a href="../assets/audio/real_bench/part1/rb_t4_07.ogg">rb_t4_07.ogg</a><audio class="audio-sample" controls preload="none" aria-label="rb_t4_07.ogg" src="../assets/audio/real_bench/part1/rb_t4_07.ogg">请使用上方 OGG 音频链接下载。</audio></td>
+<td style="text-align: right;"><code>4.97 s</code></td>
+<td>语音穿插真实咳嗽声副语言干扰（<code>Public Domain Mark 1.0</code>）</td>
+<td>声道生理干扰与正常语音无缝交错，需区分病理/提示与话语</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-17-1-1">17.1.1 第 0 代朴素直觉为何失效：零错字转写不等于零信息损失</h3>
+<p>刚从纯文本大模型切入语音领域的工程团队，几乎都会提出同一个极其自然的第一代方案：“既然文本大语言模型已经足够聪明，我们只要把上游 ASR 词错率压到接近 <code>0%</code>，再把转写出的文字送进最强文本大模型，不就彻底听懂人类说话了吗？”</p>
+<p>上述 7 段实听直接证伪了这一直觉。文本正字法（文字拼写）本身是一个有损极度压缩的符号协议：它在发明之初只负责记录词素顺序，刻意丢弃了基频调型、语速伸缩、吸气叹息、重音落点与背景声景。即便 ASR 系统一字不差地还原了每个汉字，所有落在文字之外的副语言信号都在“声音转文字”这道窄门处被物理裁切。更关键的是，信息论中的<strong>数据处理不等式（Data-Processing Inequality, DPI）</strong>严格证明：一旦信息在中间转写层被不可逆地剥离，后端语言模型即便参数量扩大到十万亿，也绝不可能凭空把丢掉的声学证据重新算回来。</p>
+<h3 id="sec-17-1-2">17.1.2 数据处理不等式（DPI）完整数学推导与合成前提声明</h3>
+<p>在给出具体百分比之前，必须先亮明严格的<strong>证据前提边界</strong>：下文推导中得出的 <strong><code>81.13%</code></strong> 信息蒸发比例，严格属于<strong>零 GPU 教学合成基准与可控信道假设</strong>——即 <strong><code>[教学合成例 · 25% 反讽率二元对称信道]</code></strong>（与卷一第 1 章及纯 NumPy 核 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a> 保持完全一致的数字口径）。该结果以极简可手算的信息论模型揭示纯文本级联管道的理论信息天花板，绝不意味着真实开放域日常语音的反讽占比恒定为 <code>25%</code>，也不等同于某真实语料库上的实测绝对分类准确率。</p>
+<figure id="fig-svg_ch01_dpi_prosody_funnel" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_ch01_dpi_prosody_funnel.svg" title="点击查看原尺寸图"><img alt="图 11-SVG-0：数据处理不等式与反讽语气纯文本信息漏斗" src="../figures/svg/svg_ch01_dpi_prosody_funnel.svg" /></a><figcaption>图 11-SVG-0：数据处理不等式与反讽语气纯文本信息漏斗</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_ch01_dpi_prosody_funnel">图 11-SVG-0</a> 先行勾勒本节的信息论总账：左侧完整声波承载 <code>1.00 bit</code> 真实意图，经过纯文本 ASR 窄缝后，副语言线索被整块拦截，无论无噪极限还是现实有噪，纯文本出口只剩不到四分之一的有效意图信息。</em></p>
+<p>设说话人脑中的真实交际意图为离散随机变量 $Y$，麦克风录下的完整声波为 $X$，经语音识别系统输出的纯文本转写为 $\hat{W}$。因为语音识别器只能听着声波 $X$ 进行转写，无法绕过声音直接窥视说话人内心，三者严格构成一条<strong>马尔可夫链</strong> $Y \to X \to \hat{W}$——即给定完整声波 $X$ 后，纯文本 $\hat{W}$ 与真实意图 $Y$ 条件独立，满足 $P(\hat{W} \mid X, Y) = P(\hat{W} \mid X)$。用香农熵 $H(Y)$ 衡量未听声音前对意图的总不确定度，用条件熵 $H(Y \mid \hat{W})$ 衡量读完纯文本后心中残留的疑惑，两者的差值便是纯文本保留下来的意图互信息 $I(Y; \hat{W})$：</p>
+<p id="eq-17-1" class="equation-anchor">$$
+\begin{aligned}
+H(Y) &= -\sum_{y} P(y)\log_2 P(y), \qquad
+H(Y \mid \hat{W}) = -\sum_{w} P(w)\sum_{y} P(y \mid w)\log_2 P(y \mid w), \\
+I(Y; \hat{W}) &= H(Y) - H(Y \mid \hat{W}), \qquad
+H_2(p) = -\bigl(p\log_2 p + (1 - p)\log_2(1 - p)\bigr)
+\end{aligned} \tag{17-1}
+$$</p>
+<p>其中 $H(Y)$ 与 $H(Y \mid \hat{W})$ 单位均为比特（<code>bit</code>），$I(Y; \hat{W})$ 为纯文本转写保留的意图互信息，$H_2(p)$ 为伯努利随机变量的二元香农熵函数（$p \in [0, 1]$，约定 $0\log_2 0 = 0$）。对联合互信息 $I(Y; X, \hat{W})$ 分别按先 $X$ 后 $\hat{W}$ 与先 $\hat{W}$ 后 $X$ 两种顺序展开链式法则，即可得到数据处理不等式的完整解析形式：</p>
+<p id="eq-17-2" class="equation-anchor">$$
+\begin{aligned}
+I(Y; X, \hat{W}) &= I(Y; X) + I(Y; \hat{W} \mid X) = I(Y; \hat{W}) + I(Y; X \mid \hat{W}), \\
+Y \to X \to \hat{W} &\implies I(Y; \hat{W} \mid X) = 0, \\
+I(Y; \hat{W}) &= I(Y; X) - I(Y; X \mid \hat{W}) \le I(Y; X)
+\end{aligned} \tag{17-2}
+$$</p>
+<p>式中 $I(Y; \hat{W} \mid X)$ 因马尔可夫条件独立恒等于 <code>0</code>，而残余条件互信息 $I(Y; X \mid \hat{W}) \ge 0$ 精确量化了“读完文字之后，原始声波 $X$ 里仍然独占的副语言与声景信息量”。等号仅在 $I(Y; X \mid \hat{W}) = 0$ 时成立——也就是说，只有当字面文字已经构成真实意图的充分统计量、语气和背景声完全不携带任何额外信息时，纯文本管线才没有信息损耗。</p>
+<p>现在代入 <strong><code>[教学合成例 · 25% 反讽率二元对称信道]</code></strong> 执行 15 秒手算。设字面褒贬正负各占一半 $W \in \{0, 1\}$（$P(W=1)=0.5$），独立反讽标志 $S \in \{0, 1\}$ 以概率 $p_{\mathrm{irony}} = 0.25$ 翻转字面极性，真实意图服从异或关系 $Y = W \oplus S$：</p>
+<ul>
+<li>
+<p><strong>无噪理想极限（<code>0% WER</code>，声学完美可分）</strong>：由对称性知真实正负意图各半，总先验熵 $H(Y) = H_2(0.5) = \mathbf{1.0\ \mathrm{bit}}$。完整声波 $X = (W, S)$ 同时承载字面与反讽语调，给定 $X$ 后 $Y$ 完全确定，$H(Y \mid X) = 0$，故保留满格互信息 $I(Y; X) = \mathbf{1.0\ \mathrm{bit}}$（理论判别准确率 <code>100%</code>）。一旦把 $X$ 压成零错字纯文本 $\hat{W} = W$，由于不知是否反讽，字面仍有 $0.25$ 概率发生语义反转，残留条件熵精确等于 $H(Y \mid \hat{W}) = H_2(0.25) = -(0.25 \log_2 0.25 + 0.75 \log_2 0.75) = 0.50 + 0.75(2 - \log_2 3) \approx \mathbf{0.811278\ \mathrm{bit}}$。纯文本出口仅剩 $I(Y; \hat{W}) = 1 - 0.811278 \approx \mathbf{0.188722\ \mathrm{bit}}$——<strong>在零错字前提下依然永久蒸发了 <code>81.13%</code> 的意图互信息</strong>，且任意只读纯文本的大模型贝叶斯最优准确率均被数学硬封顶在 $1 - 0.25 = \mathbf{75\%}$。若极端情景下反讽率升至 <code>50%</code>，则 $H_2(0.5) = 1.0\ \mathrm{bit}$，纯文本互信息彻底归零（<code>0.0 bit</code>）。</p>
+</li>
+<li>
+<p><strong>有噪真实声学信道扩展（$\epsilon_a = 0.10,\ \epsilon_w = 0.05$）</strong>：现实中声学反讽判别器存在错率 $\epsilon_a$，语音识别也存在词错翻转率 $\epsilon_w$。令声学判别输出为 $A \in \{0, 1\}$（满足 $P(A \neq S) = \epsilon_a$），字面独立受转写误码影响 $P(\hat{W} \neq W) = \epsilon_w$。纯文本通道的有效翻转概率为两次独立翻转的异或合成 $p_{\mathrm{eff}} = p_{\mathrm{irony}}(1-\epsilon_w) + (1-p_{\mathrm{irony}})\epsilon_w$；完整声波通道则按贝叶斯后验联合利用 $(W, A)$ 计算条件熵：</p>
+</li>
+</ul>
+<p id="eq-17-3" class="equation-anchor">$$
+\begin{aligned}
+I_{\mathrm{noisy}}(Y; \hat{W}) &= 1 - H_2\!\bigl(p_{\mathrm{irony}}(1 - \epsilon_w) + (1 - p_{\mathrm{irony}})\epsilon_w\bigr), \\
+I_{\mathrm{noisy}}(Y; X) &= 1 - \sum_{a \in \{0, 1\}} P(A = a)\, H_2\!\bigl(P(S = 1 \mid A = a)\bigr)
+\end{aligned} \tag{17-3}
+$$</p>
+<p>其中 $p_{\mathrm{eff}}$ 为叠加反讽与转写误码后的纯文本总翻转概率，$P(A=a)$ 与 $P(S=1 \mid A=a)$ 分别为声学判别器的边缘概率与后验概率。代入 $\epsilon_a = 0.10, \epsilon_w = 0.05$（与卷一第 1 章及 <code>rate_mismatch.py</code> 数值严格对齐）：纯文本通道 $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = \mathbf{0.275}$，互信息进一步跌至 $1 - H_2(0.275) \approx \mathbf{0.151\ \mathrm{bit}}$；而声学通道由下方 2×2 联合概率表可知 $P(A=1)=0.300$（后验 $0.225/0.300 = 0.75$）、$P(A=0)=0.700$（后验 $0.025/0.700 = 1/28$），加权条件熵 $0.30\,H_2(0.75) + 0.70\,H_2(1/28) \approx 0.399\ \mathrm{bit}$，完整声波通道依然稳握 <strong><code>0.601 bit</code></strong>——即便声学前端有 <code>10%</code> 错率，其保留的有效意图信息仍接近纯文本管线的 <strong><code>4×</code></strong>！</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 3（真实反讽 与声学判别 （） / 声学判为反讽）"><table>
+<thead>
+<tr>
+<th scope="col">真实反讽 $S$ 与声学判别 $A$（$\epsilon_a = 0.10$）</th>
+<th scope="col" style="text-align: right;">声学判为反讽 $A = 1$</th>
+<th scope="col" style="text-align: right;">声学判为正常 $A = 0$</th>
+<th scope="col" style="text-align: right;">行合计（先验）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>真反讽 $S = 1$</strong></td>
+<td style="text-align: right;">$0.25 \times 0.90 = \mathbf{0.225}$</td>
+<td style="text-align: right;">$0.25 \times 0.10 = 0.025$</td>
+<td style="text-align: right;"><code>0.250</code></td>
+</tr>
+<tr>
+<td><strong>真正常 $S = 0$</strong></td>
+<td style="text-align: right;">$0.75 \times 0.10 = 0.075$</td>
+<td style="text-align: right;">$0.75 \times 0.90 = 0.675$</td>
+<td style="text-align: right;"><code>0.750</code></td>
+</tr>
+<tr>
+<td><strong>列合计（边缘概率）</strong></td>
+<td style="text-align: right;">$P(A=1) = \mathbf{0.300}$</td>
+<td style="text-align: right;">$P(A=0) = \mathbf{0.700}$</td>
+<td style="text-align: right;"><code>1.000</code></td>
+</tr>
+</tbody>
+</table></div>
+<details class="tutorial-disclosure">
+<summary>展开推导：有噪信道精确数值核验与多维副语言联合条件熵推广</summary>
+<p>将 $p_{\mathrm{eff}} = 0.275$ 代入二元熵：$H_2(0.275) = -(0.275\log_2 0.275 + 0.725\log_2 0.725) \approx 0.848548\ \mathrm{bit}$，因此 $I_{\mathrm{noisy}}(Y; \hat{W}) \approx 0.151452\ \mathrm{bit}$。声学通道中，$H_2(0.75) = H_2(0.25) \approx 0.811278\ \mathrm{bit}$，$H_2(1/28) \approx 0.222285\ \mathrm{bit}$，加权条件熵 $0.30 \times 0.811278 + 0.70 \times 0.222285 \approx 0.398983\ \mathrm{bit}$，于是 $I_{\mathrm{noisy}}(Y; X) \approx 0.601017\ \mathrm{bit}$。</p>
+<p>当交际意图扩展至 $K$ 维广谱副语言状态 $\mathbf{S} = (S_{\mathrm{emo}}, S_{\mathrm{irony}}, S_{\mathrm{age}}, S_{\mathrm{acc}}, S_{\mathrm{env}})$ 时，依据条件熵链式法则，纯文本转写丢失的总副语言互信息可写为 $I(\mathbf{S}; X \mid \hat{W}) = \sum_{k=1}^{K} I(S_k; X \mid \hat{W}, S_{\lt k})$，意味着情绪、反讽、年龄、口音与环境声景五类线索在纯文本窄门处同步叠加流失。</p>
+</details>
+<p>既然数据压缩窄门已经定量证伪了纯文本级联方案，接下来我们必须把藏在声波里的副语言信息拆成可测量、可解释的物理维度，并解决跨人泛化时最大的个体基线偏差难题。</p>
+<hr />
+<h2 id="sec-17-2">17.2 副语言声学四维指纹、说话人去偏与反讽劫持临界</h2>
+<h3 id="sec-17-2-1">17.2.1 副语言声学四维物理指纹</h3>
+<p>人类发声是由肺部气流推动声带周期振动、再经咽喉与口腔声道共鸣滤波完成的物理过程。说话人的情绪激动、敷衍反讽、生理疲惫乃至年龄差异，会毫无保留地刻录在四个相互补充的声学物理维度上。</p>
+<p><strong>第一维：基频 $f_0$ 轮廓与微扰（Jitter）</strong>。声带紧张度直接决定基频高低与波动跨度。回顾章首试听：平静陈述 <code>rb_t4_01.ogg</code> 的基频四分位距（IQR）仅 <code>13.8 Hz</code>，高唤醒兴奋语调 <code>rb_t4_02.ogg</code> 的基频 IQR 立刻跃升至 <code>81.5 Hz</code>，而反讽拖腔 <code>rb_t4_03.ogg</code> 则呈现整体压低与句尾平缓下坠。除了宏观轮廓，声带在紧张、恐惧或犹豫时的微观发颤由<strong>相对基频微扰（Jitter）</strong>度量——用相邻有声帧的音高跳变均值除以说话人平均基频 $\bar{f}_0$，消去男女声天生音高基线差异：</p>
+<p id="eq-17-4" class="equation-anchor">$$
+\mathrm{Jitter}_{\mathrm{rel}} = \frac{1}{\lvert\mathcal{V}_{\mathrm{pair}}\rvert\,\bar{f}_0}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left\lvert f_0[\ell + 1] - f_0[\ell] \right\rvert \tag{17-4}
+$$</p>
+<p>其中 $\mathcal{V}_{\mathrm{pair}}$ 为连续有效浊音帧对的集合，$\bar{f}_0$ 为该段语音的平均基频，$f_0[\ell]$ 为第 $\ell$ 帧的基频估计值。<strong>10 秒手算</strong>：若连续 3 帧基频为 <code>[100, 106, 100] Hz</code>（平均基频约 <code>102 Hz</code>），两步跳变绝对值均为 <code>6 Hz</code>，则 $\mathrm{Jitter}_{\mathrm{rel}} = 6 / 102 \approx \mathbf{5.9\%}$，属于明显的声带发颤区间（正常平稳朗读通常低于 <code>1%～2%</code>）。</p>
+<p><strong>第二维：能量动态、振幅微扰（Shimmer）与高频气声比（HFR）</strong>。声门闭合紧密度与呼吸驱动力反映在逐帧振幅包络 $A[\ell]$ 和高频气声湍流上。愤怒与高支配度情绪声门紧闭、能量陡升且低频谐波饱满；悲伤、叹息、耳语与敷衍冷笑则伴随声门不完全闭合，高频 <code>4–8 kHz</code> 湍流气声比例显著抬高。<strong>相对振幅微扰（Shimmer）</strong>与<strong>高频气声比（HFR）</strong>定义如下：</p>
+<p id="eq-17-5" class="equation-anchor">$$
+\mathrm{Shimmer}_{\mathrm{rel}} = \frac{1}{\lvert\mathcal{V}_{\mathrm{pair}}\rvert\,\bar{A}}\sum_{\ell \in \mathcal{V}_{\mathrm{pair}}} \left\lvert A[\ell + 1] - A[\ell] \right\rvert, \qquad
+\mathrm{HFR} = \frac{\sum_{f_k \in [4, 8]\ \mathrm{kHz}} \lvert X[k, \ell]\rvert^2}{\sum_{k=0}^{N_{\mathrm{fft}}/2} \lvert X[k, \ell]\rvert^2 + \epsilon} \tag{17-5}
+$$</p>
+<p>其中 $A[\ell]$ 与 $\bar{A}$ 分别为第 $\ell$ 帧局部峰值振幅与段均振幅，$\lvert X[k, \ell]\rvert^2$ 为第 $\ell$ 帧第 $k$ 频点的功率谱密度，$f_k$ 为对应物理频率，$\epsilon$ 为防除零极小值。在 <code>rb_t4_04.ogg</code> 的焦点重音对比中，重音所在词不仅基频抬高，其短时能量峰值也同步高出邻词 <code>4～6 dB</code>，从而无需改动一个汉字即可改变整句话的逻辑强调点。</p>
+<p><strong>第三维：语速、停顿分布与非言语人声瞬态</strong>。音节速率、句中换气停顿占比（<code>rb_t4_05.ogg</code>）以及持续仅 <code>80～300 ms</code> 的非言语人声瞬态——包括笑声（<code>rb_t4_06.ogg</code>）、叹息、抽泣、犹豫填充词（<code>uh / um</code>）与生理咳嗽（<code>rb_t4_07.ogg</code>）——对实时对话意图具有决定性指示作用。一句带 <code>350 ms</code> 句前停顿与轻微叹气的“好吧”，表达的是勉强妥协而非爽快答应；如果前端静音裁剪把超过 <code>200 ms</code> 的停顿和叹息全部切掉，下游模型就会误读用户态度。</p>
+<p><strong>第四维：声道共振峰偏移（$F_1, F_2, F_3$）与说话人画像</strong>。声道物理长度决定了共振峰频率缩放：儿童声道短，基频常达 <code>250～400 Hz</code> 且共振峰整体大幅上移；老年说话人伴随声带萎缩与气声加重；口音与方言则表现为元音共振峰分布位移与核重音错位。在语音助手工程中，听出儿童或长者声学画像的目标是执行<strong>自然语用适配</strong>（面对儿童改用更通俗直观的类比与温和语速），而不是机械复读一句“系统检测到你的年龄约为 8 岁”。</p>
+<h3 id="sec-17-2-2">17.2.2 说话人级 $z$-score 归一化（z-norm）：20 秒口算消除个体基线偏差</h3>
+<p>直接拿原始基频 $f_0$ 或能量绝对值去训练跨人情感分类器，一上线就会撞上严重的<strong>跨性别与跨语料基线偏置</strong>。男声正常说话的基频往往落在 <code>90～140 Hz</code>，而女声正常说话落在 <code>180～240 Hz</code>。如果模型只记住了“基频高 = 激动、基频低 = 悲伤/低落”，它就会把天生嗓音低沉的男性用户系统性地误判成“悲伤”，把高音女声误判成“持续兴奋”，从演播室语料（<code>IEMOCAP</code>）裸迁移到自然播客（<code>MSP-Podcast</code>）时宏平均召回率 <code>UA</code> 常暴跌 <code>15～30</code> 个百分点。</p>
+<p>最简单且立竿见影的工程解方是<strong>说话人级 $z$-score 归一化（Speaker-level z-norm）</strong>：以该说话人自身的多轮历史或当前会话统计出的个体均值 $\mu_s$ 与标准差 $\sigma_s$ 为标尺，将所有绝对声学量转化为相对自身基线的偏移倍数：</p>
+<p id="eq-17-6" class="equation-anchor">$$
+z_s(x) = \frac{x - \mu_s}{\sigma_s + \epsilon} \tag{17-6}
+$$</p>
+<p>其中 $x$ 为待归一化的声学特征（如帧级或句级 $\ln f_0$、短时能量或语速），$\mu_s, \sigma_s$ 分别为说话人 $s$ 的个体基线均值与标准差，$\epsilon$ 为防止单调静音段除零的极小平滑项。退化检验：当某位说话人处于常态基准发声 $x = \mu_s$ 时，无论其天生嗓音多低沉或多尖细，归一化结果恒为 $z_s = 0$。</p>
+<blockquote>
+<p><strong>20 秒口算：z-norm 如何瞬间翻转跨性别情绪误判？</strong></p>
+<p>设男声 A 天生低沉，平时说话基频均值 $\mu_A = 100\ \mathrm{Hz}$、标准差 $\sigma_A = 10\ \mathrm{Hz}$；今天他情绪高度激动，基频冲到 <strong><code>130 Hz</code></strong>。再设女声 B 平静基频均值 $\mu_B = 220\ \mathrm{Hz}$、标准差 $\sigma_B = 20\ \mathrm{Hz}$；今天她情绪低落，基频降到 <strong><code>180 Hz</code></strong>。</p>
+<ul>
+<li><strong>不做 z-norm（看绝对值）</strong>：<code>180 Hz &gt; 130 Hz</code>！分类器看着裸数字，把低落的女声判得比暴怒的男声“更兴奋”，结论彻底颠倒。</li>
+<li><strong>执行说话人级 z-norm</strong>：男声 A 的标准分 $z_A = (130 - 100) / 10 = \mathbf{+3.0\sigma}$（罕见剧烈高唤醒！）；女声 B 的标准分 $z_B = (180 - 220) / 20 = \mathbf{-2.0\sigma}$（显著低落！）。两人的真实情绪状态瞬间归位。在线上流式通话中，只需利用开场前 <code>5～10 s</code> 中性寒暄（或滑动指数均值更新）建立个体基线，免重训即可挽回超过 <strong><code>15 pp</code></strong> 的跨语料掉点（仓内实验 <code>E07-08</code> 将裸迁移 <code>UA 0.70</code> 恢复至 <strong><code>0.88</code></strong>，源码见 <a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a>）。</li>
+</ul>
+</blockquote>
+<figure id="fig-37" class="book-figure"><a class="figure-original" href="../figures/fig37_ch07_ser_prosody_confusion.png" title="点击查看原尺寸图"><img loading="lazy" alt="图 37：仅看转写文本的情感中性坍塌、联合声学韵律后的混淆矩阵恢复与效价—唤醒度连续情感空间" src="../figures/fig37_ch07_ser_prosody_confusion.png" /></a><figcaption>图 37：仅看转写文本的情感中性坍塌、联合声学韵律后的混淆矩阵恢复与效价—唤醒度连续情感空间</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-37">图 37</a> 展示纯文本与声学联合的分类混淆矩阵对比：丢弃韵律仅读文字时，约四成高兴、愤怒与悲伤样本全部塌缩进“中性黑洞”；补回经校准的基频、能量与语速线索后，四类召回率齐刷刷恢复至 <code>84%～87%</code>。</em></p>
+<blockquote>
+<p><strong>随仓 6 联试听：韵律基频/语速对照与 SER 三态情绪听诊（播放前请先调低音量；两子组分别锁死组内共享导出增益）</strong></p>
+</blockquote>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 4（随仓对照音轨（16 kHz WAV） / 组别与增益）"><table>
+<thead>
+<tr>
+<th scope="col">随仓对照音轨（<code>16 kHz</code> WAV）</th>
+<th scope="col">组别与增益</th>
+<th scope="col" style="text-align: right;">时长</th>
+<th scope="col" style="text-align: right;">RMS（dBFS）</th>
+<th scope="col">韵律与 SER 听辨焦点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_neutral.wav">ch06_prosody_neutral.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_neutral.wav" src="../codes/chapters/ch06/audio/ch06_prosody_neutral.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>韵律 <code>0.885</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-18.78</code></td>
+<td>中性英语女声基线（<code>1.00×</code> 语速，<code>f0 ≈ 200.0 Hz</code>，平稳调型）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">ch06_prosody_happy_high_f0.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_happy_high_f0.wav" src="../codes/chapters/ch06/audio/ch06_prosody_happy_high_f0.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>韵律 <code>0.885</code></td>
+<td style="text-align: right;"><code>1.92 s</code></td>
+<td style="text-align: right;"><code>-17.77</code></td>
+<td>明快表现力语调（<code>1.25×</code> 快语速、宽音域起伏与明亮共振峰）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">ch06_prosody_sad_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch06_prosody_sad_slow.wav" src="../codes/chapters/ch06/audio/ch06_prosody_sad_slow.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>韵律 <code>0.885</code></td>
+<td style="text-align: right;"><code>3.20 s</code></td>
+<td style="text-align: right;"><code>-22.88</code></td>
+<td>低沉缓慢语调（<code>0.75×</code> 慢语速、<code>f0 ≈ 92.5 Hz</code>、暗淡低能量包络）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">ch07_ser_calm_slow.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_calm_slow.wav" src="../codes/chapters/ch07/audio/ch07_ser_calm_slow.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-21.79</code></td>
+<td>低唤醒平静人声（慢语速、低稳基频与柔和副语言过渡）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">ch07_ser_excited_fast.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_excited_fast.wav" src="../codes/chapters/ch07/audio/ch07_ser_excited_fast.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-17.93</code></td>
+<td>高唤醒激动人声（快语速、大跨度音域与高动态能量峰值）</td>
+</tr>
+<tr>
+<td><a href="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">ch07_ser_hesitant_pause.wav</a><audio class="audio-sample" controls preload="none" aria-label="ch07_ser_hesitant_pause.wav" src="../codes/chapters/ch07/audio/ch07_ser_hesitant_pause.wav">请使用上方 WAV 链接下载。</audio></td>
+<td>SER <code>0.55</code></td>
+<td style="text-align: right;"><code>2.40 s</code></td>
+<td style="text-align: right;"><code>-24.85</code></td>
+<td>犹豫停顿对话人声（显著句间停顿与语调起伏，避免 VAD 粗暴截断）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="sec-17-2-3">17.2.3 同句反讽文本权重劫持临界与 <code>toy13</code> 实查联动</h3>
+<p>解决了个体基线偏移，现代多模态语言模型还会撞上第二道更隐蔽的暗礁——<strong>同句反讽的文本权重劫持</strong>。请先直接对比 Audio Pack v2 中同一说话人、完全相同文字（“行啊，那你可真棒！”）的两段受控教学对照音频（按真实元数据标明为 <code>controlled_tts_demo</code> 离线受控合成对照，两段严格共享导出增益 <code>export_gain = 1.007</code>）：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 5（试听音轨（16 kHz WAV，同句：“行啊，那你可真棒！”） / 时长）"><table>
+<thead>
+<tr>
+<th scope="col">试听音轨（<code>16 kHz</code> WAV，同句：“行啊，那你可真棒！”）</th>
+<th scope="col" style="text-align: right;">时长</th>
+<th scope="col" style="text-align: right;">精算中位 $f_0$ / IQR</th>
+<th scope="col" style="text-align: right;">RMS（dBFS）</th>
+<th scope="col">听辨焦点（字面完全一字不差）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">sarcasm_zh_sincere.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_sincere.wav" src="../assets/audio/v2/scenes/sarcasm_zh_sincere.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><code>1.22 s</code></td>
+<td style="text-align: right;"><strong><code>303 Hz</code> / <code>158 Hz</code></strong></td>
+<td style="text-align: right;"><code>-18.0</code></td>
+<td>短促明快、音高跃动上扬——<strong>真诚赞扬</strong></td>
+</tr>
+<tr>
+<td><a href="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">sarcasm_zh_ironic.wav</a><audio class="audio-sample" controls preload="none" aria-label="sarcasm_zh_ironic.wav" src="../assets/audio/v2/scenes/sarcasm_zh_ironic.wav">请使用上方 WAV 链接下载。</audio></td>
+<td style="text-align: right;"><strong><code>3.14 s</code></strong></td>
+<td style="text-align: right;"><strong><code>139 Hz</code> / <code>30 Hz</code></strong></td>
+<td style="text-align: right;"><code>-18.0</code></td>
+<td>时长拉长 <code>2.58×</code>、前导轻叹 + <code>360 ms</code> 冷漠停顿——<strong>低平反讽</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>为什么前端编码器明明已经听到了长达 <code>360 ms</code> 的停顿和大幅压低的基频，许多端到端语音大模型依然把第二段判成“真诚夸奖”？因为后端语言主干在数万亿纯文本 Token 上预训练出极强的词义惯性。记模型最终判据为声学证据与文本证据的凸组合 $\mathbf{z}(\alpha) = (1 - \alpha)\mathbf{z}_{\mathrm{aud}} + \alpha\mathbf{z}_{\mathrm{txt}}$，其中 $\alpha \in [0, 1]$ 为文本模态权重；在反讽句上，声学分支给真实反讽类领先边距 $\Delta_a > 0$，而褒义字面给误导真诚类领先边距 $\Delta_t > 0$。令两类融合净分打平 $(1 - \alpha)\Delta_a - \alpha\Delta_t = 0$，即可解出<strong>文本劫持临界权重 $\alpha^*$</strong>：</p>
+<p id="eq-17-7" class="equation-anchor">$$
+\Delta_{\mathrm{net}}(\alpha) = (1 - \alpha)\Delta_a - \alpha\Delta_t, \qquad
+\alpha > \alpha^* = \frac{\Delta_a}{\Delta_a + \Delta_t} \implies \text{Textual Hijacking} \tag{17-7}
+$$</p>
+<p>其中 $\Delta_{\mathrm{net}}(\alpha)$ 为融合后真实反讽类相对字面真诚类的净优势，$\Delta_a, \Delta_t > 0$ 分别为声学与文本的局部判别边距，$\alpha^*$ 为发生误判翻转的临界阈值。<strong>30 秒纯整数口算</strong>：面对强褒义句子“那你可真棒！”，文本先验给出极大优势 $\Delta_t = 3$，而声学轻叹反讽给出边距 $\Delta_a = 1$。代入式 <code>(11-7)</code> 立刻算出临界点 $\alpha^* = \frac{1}{1 + 3} = \mathbf{0.25}$——也就是说，<strong>只要后端融合给文字分配了区区 <code>30%</code> 的权重（$\alpha = 0.30 > 0.25$）</strong>，净余量就会跌成 $0.70 \times 1 - 0.30 \times 3 = \mathbf{-0.20} \lt  0$，引发高置信度的彻底误判；同理，在仓内实验 <code>E07-09</code>（源码见 <a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a>）中取 $\Delta_a = 3.2, \Delta_t = 4.0$ 时，临界点则为 $\alpha^* = 4/9 \approx 0.44$。</p>
+<blockquote>
+<p><strong>动手实查微玩具 <code>toy13</code>（<a href="../codes/toys/toy13_sarcasm_audio_blind.py"><code>codes/toys/toy13_sarcasm_audio_blind.py</code></a>）</strong>：</p>
+<p>在仓库根目录运行零 GPU 微玩具：
+<code>bash
+.venv/bin/python scripts/omni_lab.py toy 13
+.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --break audio_blind
+.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --verify</code>
+默认模式会直接读取上述两段音频，用 <code>40 ms</code> 帧自相关追踪中位基频与 <code>rms &lt; 0.015</code> 停顿占比，并输出严格可复现的实测读数：真诚版 <code>sarcasm_zh_sincere.wav</code> 测得 <strong><code>f0 = 266.7 Hz</code>、停顿 <code>4.2%</code> → 反讽分 <code>0.00</code>（<code>[GREEN PRAISE]</code>）</strong>；反讽版 <code>sarcasm_zh_ironic.wav</code> 测得 <strong><code>f0 = 137.9 Hz</code>、停顿 <code>18.4%</code> → 反讽分 <code>0.84</code>（<code>[GREEN SARCASM 反转!]</code>）</strong>，并按 <code>-18 dBFS</code> 共享增益导出对照音频。打开 <code>--break audio_blind</code> 模拟纯文本捷径后，系统对两段音频均直接判为 <strong><code>PRAISE +0.92</code></strong>，直观复现文字失明现场。顺带留心一个极有价值的工程细节：<code>toy13</code> 轻量自相关测得的真诚版中位基频 <code>266.7 Hz</code> 与上表精细音高追踪工具的 <code>303 Hz</code> 存在算法口径差异——这正印证了全书的评测口径铁律：跨实验对比副语言指标必须锁定同一提取工具与参数配置。</p>
+</blockquote>
+<p>从纯物理特征与阈值走向通用语音大模型时代，核心挑战升级为：<strong>如何自动学出既能捕获 200 ms 瞬态笑声与叹气、又绝不偷看字面词义的深度情感表征，并用严谨的多维基准验收它？</strong></p>
+<hr />
+<h2 id="sec-17-3">17.3 情感表征与副语言核心模型：<code>emotion2vec</code>、<code>SECap</code>、<code>Emotion-LLaMA</code> 与 <code>SD-Eval</code></h2>
+<h3 id="sec-17-3-1">17.3.1 <code>emotion2vec</code>：50 Hz 逐帧加逐句双粒自监督情感表征</h3>
+<p>传统语音情感识别习惯在 <code>HuBERT</code> 或 <code>wav2vec 2.0</code> 顶部直接做一次整句平均池化，再微调线性分类头。这种“只留整句平均值”的做法在真实对话里存在明显盲区：整段 <code>6 s</code> 发言里，说话人可能只有最后 <code>200 ms</code> 发出了一声冷笑或轻叹；整句平均池化会把这 <code>10</code> 帧关键瞬态稀释在 <code>290</code> 帧平淡背景里。</p>
+<p><strong><code>emotion2vec</code></strong>（Ma et al., <code>arXiv:2312.15185</code>）针对这一痛点，基于约 <code>90M</code> 参数的 Transformer 编码器在 <strong><code>50 Hz</code>（<code>20 ms</code>/帧）</strong>分辨率上构建在线师生自蒸馏预训练框架。教师网络为学生权重的指数滑动平均（EMA）并读取完整无掩码语音，学生网络读取被高比例掩码的语音并额外拼接若干可学习的话语级全局 Token；训练损失同时监督<strong>整句级宏观情绪一致性 $\mathcal{L}_{\mathrm{utt}}$</strong> 与<strong>被掩码局部帧的瞬态韵律重建 $\mathcal{L}_{\mathrm{frame}}$</strong>：</p>
+<p id="eq-17-8" class="equation-anchor">$$
+\mathcal{L}_{\mathrm{e2v}} = \mathcal{L}_{\mathrm{utt}} + \alpha_{\mathrm{e2v}}\,\mathcal{L}_{\mathrm{frame}}, \qquad
+\mathcal{L}_{\mathrm{utt}} = \left\lVert \bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{stu}} - \bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{tea}} \right\rVert_2^2, \qquad
+\mathcal{L}_{\mathrm{frame}} = \frac{1}{\lvert\mathcal{M}\rvert}\sum_{t \in \mathcal{M}} \left\lVert \mathbf{z}_t^{\mathrm{stu}} - \mathbf{z}_t^{\mathrm{tea}} \right\rVert_2^2 \tag{17-8}
+$$</p>
+<p>其中 $\bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{stu}}, \bar{\mathbf{z}}_{\mathrm{utt}}^{\mathrm{tea}}$ 为学生与 EMA 教师的整句池化隐态，$\mathcal{M}$ 为掩码帧索引集合，$\mathbf{z}_t^{\mathrm{stu}}, \mathbf{z}_t^{\mathrm{tea}}$ 为第 $t$ 帧的局部表征，$\alpha_{\mathrm{e2v}} > 0$ 为帧级损失权重。当 $\alpha_{\mathrm{e2v}} = 0$ 时模型退化为仅捕捉句级基调的粗粒聚合；引入 $\mathcal{L}_{\mathrm{frame}}$ 后，单套表征既能支撑整句情感分类，又能以 <code>20 ms</code> 粒度精确定位笑声、叹气、哭腔等微瞬态事件。</p>
+<p>在科研对比与生产选型中，必须严格区分该家族的两个不同版本口径：<strong>原版基座 <code>emotion2vec</code></strong> 仅使用 <strong><code>262 h</code></strong> 无标注公开语音数据自监督预训练，擅长作通用跨任务冻结特征提取器；而衍生扩展版本 <strong><code>emotion2vec+</code></strong>（含 <code>seed / base / large</code> 档位）则引入了约 <strong><code>4 万 h</code></strong> 级多语种带标注与半监督筛选情感语料进行大规模微调，直接开箱输出多类情绪概率。评测汇报时须标明精确版本号，不可把 <code>4 万 h</code> 扩展版的监督成绩误记到 <code>262 h</code> 自监督基座头上。</p>
+<h3 id="sec-17-3-2">17.3.2 <code>SECap</code>：借 CLUB 互信息上界切断“偷看词义作弊”</h3>
+<p>把语音情绪从封闭的“高兴/愤怒/悲伤/中性”四分类升级为开放自然语言描述（例如“说话人语速放缓、带着一丝压抑的委屈与勉强”），就是<strong>语音情感字幕（Speech Emotion Captioning）</strong>任务。第 0 代朴素做法是把语音编码器直接接上语言大模型、用“录音 → 情感描述句”端到端微调。结果很快撞上了严重的<strong>词义捷径作弊</strong>：因为训练集里“字面开心”和“语气开心”高度共现，模型很快学会了只听懂字面意思就直接按文本套话写情绪——一旦遇到带哭腔说“我真的太开心了”或冷笑说“那你可真棒”，它依然稳稳输出“说话人非常开心”。</p>
+<p><strong><code>SECap</code></strong>（Xu et al., <code>arXiv:2312.10381</code>）抓住根因动了精准手术：<strong>强迫情感编码分支在隐空间里与语音文字内容统计解耦</strong>。具体而言，<code>SECap</code> 将预训练语音编码器提取的特征一分为二，由情感投影器提取情感隐向量 $\mathbf{z}_{\mathrm{emo}}$，由文本内容编码器提取语音对应文字的内容向量 $\mathbf{z}_{\mathrm{txt}}$，在最小化情感描述生成损失的同时，引入信息瓶颈式的互信息惩罚——以 <strong>CLUB（Contrastive Log-ratio Upper Bound，对比对数比上界）</strong>估计器压低 $\mathbf{z}_{\mathrm{emo}}$ 与 $\mathbf{z}_{\mathrm{txt}}$ 之间的互信息：</p>
+<p id="eq-17-9" class="equation-anchor">$$
+\min_{\theta}\;\mathcal{L}_{\mathrm{cap}}\!\bigl(Y_{\mathrm{cap}} \mid \mathbf{z}_{\mathrm{emo}}\bigr) + \lambda_{\mathrm{mi}}\,\hat{I}_{\mathrm{CLUB}}\!\bigl(\mathbf{z}_{\mathrm{emo}};\, \mathbf{z}_{\mathrm{txt}}\bigr), \qquad
+\hat{I}_{\mathrm{CLUB}} = \frac{1}{N}\sum_{i=1}^{N}\left[
+\ln q_\psi(\mathbf{z}_{\mathrm{txt},i} \mid \mathbf{z}_{\mathrm{emo},i})
+- \frac{1}{N}\sum_{j=1}^{N} \ln q_\psi(\mathbf{z}_{\mathrm{txt},j} \mid \mathbf{z}_{\mathrm{emo},i})
+\right] \tag{17-9}
+$$</p>
+<p>其中 $\mathcal{L}_{\mathrm{cap}}$ 为语言模型根据情感向量生成自然语言情绪描述的交叉熵损失，$\lambda_{\mathrm{mi}} > 0$ 为去词义惩罚系数，$N$ 为批内样本数，$q_\psi(\mathbf{z}_{\mathrm{txt}} \mid \mathbf{z}_{\mathrm{emo}})$ 为辅助变分条件分布网络（通常建模为对角高斯）。公式内部形成了一场精妙的极小极大博弈：第一项要求 $\mathbf{z}_{\mathrm{emo}}$ 足够丰富以准确写出细粒度情绪描述；第二项中，辅助网络 $q_\psi$ 拼命尝试从 $\mathbf{z}_{\mathrm{emo}}$ 里猜出说话人念了什么词，而情感编码器 $\theta$ 则反其道而行之，把一切只和字面内容相关的词义信息挤出 $\mathbf{z}_{\mathrm{emo}}$，直至同句正例对数似然与跨句随机负例对数似然持平（$\hat{I}_{\mathrm{CLUB}} \to 0$）。经过这道解耦隔离后，哪怕台词字面全是褒义词，模型也只能老老实实听着基频、停顿与气声写下真实情绪。</p>
+<details class="tutorial-disclosure">
+<summary>展开推导：CLUB 互信息上界的双阶段交替更新机理</summary>
+<p>真实的互信息 $I(\mathbf{z}_{\mathrm{emo}}; \mathbf{z}_{\mathrm{txt}})$ 在高维连续空间中难以直接积分计算，常规对比学习 InfoNCE 给出的是互信息<strong>下界</strong>（适用于最大化对齐，却无法直接最小化压低）。CLUB 的数学价值在于构造了一个可微的互信息<strong>上界</strong>估计：</p>
+<ol>
+<li><strong>内层更新辅助网络 $\psi$</strong>：固定情感编码器 $\theta$，最大化变分条件对数似然 $\frac{1}{N}\sum_{i=1}^{N}\ln q_\psi(\mathbf{z}_{\mathrm{txt}, i} \mid \mathbf{z}_{\mathrm{emo}, i})$，使 $q_\psi$ 尽可能逼近真实条件分布 $p(\mathbf{z}_{\mathrm{txt}} \mid \mathbf{z}_{\mathrm{emo}})$，从而收紧上界；</li>
+<li><strong>外层更新情感编码器 $\theta$</strong>：固定 $q_\psi$，沿梯度下降联合最小化 $\mathcal{L}_{\mathrm{cap}} + \lambda_{\mathrm{mi}}\,\hat{I}_{\mathrm{CLUB}}$，令同一样本的情感与内容特征不再比随机错配样本更相关。若省略内层更新导致 $q_\psi$ 欠拟合，上界会退化为无效噪声；因此两步必须按固定步频交替收敛。</li>
+</ol>
+</details>
+<figure id="fig-svg_v3_v2_03_emotion2vec_secap" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_03_emotion2vec_secap.svg" title="点击查看原尺寸图"><img alt="图 11-SVG-2：emotion2vec 双粒在线蒸馏、SECap CLUB 互信息去词义解耦与 SD-Eval 四维副语言评测基准全景" src="../figures/svg/svg_v3_v2_03_emotion2vec_secap.svg" /></a><figcaption>图 11-SVG-2：emotion2vec 双粒在线蒸馏、SECap CLUB 互信息去词义解耦与 SD-Eval 四维副语言评测基准全景</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v2_03_emotion2vec_secap">图 11-SVG-2</a> 以“上双栏 + 底部总评”呈现副语言表征到评测的完整闭环：上左 A 区为 <code>emotion2vec</code> 的句级+帧级双粒度在线师生自蒸馏；上右 B 区为 <code>SECap</code> 借助 <code>CLUB</code> 互信息上界剥离文本词义捷径的情感描述解耦流水线；底部 C 区锚定 <code>SD-Eval</code>（<code>7,303 句 · 8.76 h · 4 维度</code>：情绪、口音、年龄、环境）对话级基准评测面板。</em></p>
+<h3 id="sec-17-3-3">17.3.3 多模态情感推理：<code>Emotion-LLaMA v1/v2</code>、<code>Omni-Emotion</code> 与核心语料口径</h3>
+<p>在真实视频通话和面对面交流里，单凭音频有时仍存在固有歧义（例如压抑哽咽与感冒鼻音高度相似），需要把声学韵律与面部微表情、肢体姿态联合归因。<strong><code>Emotion-LLaMA</code></strong>（Cheng et al., <code>arXiv:2406.11161</code>）及升级版 <strong><code>Emotion-LLaMA v2</code></strong>（<code>arXiv:2601.16449</code>）同步接入音频韵律编码器、局部面部动作单元/表情编码器与全局画面场景编码器，借助多模态情感指令集让语言主干先陈述音画两路各自观察到的微证据，再执行跨模态冲突消解（例如“嘴角勉强上扬但眉毛紧锁且声音发颤 → 强颜欢笑下的焦躁”）。<strong><code>Omni-Emotion</code></strong>（<code>arXiv:2501.09502</code>）则进一步面向通用视频全模态大模型强化精细面部与音频联合建模，将开放式情感推理无缝纳入统一多模态框架。</p>
+<p>在使用经典情感语料训练或评测上述模型时，必须严守三项真实数据口径边界：第一，<strong><code>IEMOCAP</code></strong> 总计约 <code>12 h</code> 双人多模态表演，社区常用的四分类子集（常将兴奋并入高兴）不可直接冒充全库表现，且表演语音韵律普遍偏夸张；第二，<strong><code>MELD</code></strong>（<code>arXiv:1810.02508</code>）涵盖约 <code>1.3 万</code> 句、源自 <code>1,433</code> 场情景喜剧多方对话，富含上下文对话情绪流转；第三，<strong><code>MSP-Podcast v2.0</code></strong> 包含 <strong><code>264,705</code> 个</strong>带情绪评定的自然播客说话轮次、总时长 <strong><code>409 h</code></strong>，更能检验模型在野外非表演语境下的泛化，但统计样本规模时须将“轮次数”与“独立说话人数”严格分开报告。</p>
+<h3 id="sec-17-3-4">17.3.4 <code>SD-Eval</code> 四维副语言评测基准与 <code>UA / WA / CCC</code> 指标防线</h3>
+<p>为了全面考验语音大模型是否真正听懂了“字面之外的副语言”并据此生成得体的对话回复，<strong><code>SD-Eval</code></strong>（Ao et al., <code>arXiv:2406.13340</code>）构造了面向口语对话理解的四维评测基准，覆盖<strong>情绪（Emotion）、口音（Accent）、年龄（Age）与声学环境（Environment）</strong>四个真实维度——在每道测试题里，用户说出的文字内容基本一致，但声音里携带的情绪、口音、年龄或背景环境（如雷雨、医院、嘈杂街头）会彻底改变助手应当给出的正确回应。</p>
+<p>引用 <code>SD-Eval</code> 必须守住一条铁律：<strong>严格区分评测集与训练集规模</strong>——依据官方论文与仓内基准事实表核验，<code>SD-Eval</code> <strong>测试集精确包含 <code>7,303</code> 句、总时长 <code>8.76 h</code></strong>，而其配套训练集规模为 <code>1,052.72 h</code>，两者在任何报表或实验说明中都不可混并！同时，对于开放对话回复常用大模型作自动裁判（LLM-as-a-Judge）的做法，必须锁定裁判模型版本号与固定提示词模板，防止上游 API 静默升级带来不可复现的分数漂移。</p>
+<p>在底层情感指标汇报上，也必须同时列出 <code>WA</code>（加权准确率）与 <code>UA</code>（未加权平均召回率），以及连续情绪维度的 <code>CCC</code>（一致性相关系数）：</p>
+<p id="eq-17-10" class="equation-anchor">$$
+\mathrm{WA} = \frac{\sum_{c=1}^{C} \mathrm{TP}_c}{\sum_{c=1}^{C} N_c}, \qquad
+\mathrm{UA} = \frac{1}{C}\sum_{c=1}^{C}\frac{\mathrm{TP}_c}{N_c} \tag{17-10}
+$$</p>
+<p>其中 $C$ 为情感类别数，$N_c$ 为第 $c$ 类的真实样本总数，$\mathrm{TP}_c$ 为第 $c$ 类被正确召回的样本数。<strong>10 秒口算识破 <code>WA</code> 陷阱</strong>：设客服质检集有 <code>90</code> 条中性来电与 <code>10</code> 条愤怒投诉。一个偷懒模型闭着眼睛把全部 <code>100</code> 条全猜成“中性”，它的微平均准确率 <code>WA = 90 / 100 = 90%</code>，看似极高；但算一下宏平均 <code>UA = (90/90 + 0/10) / 2 = 50%</code>，愤怒类漏报率 <code>100%</code> 的致命缺陷立刻现形！</p>
+<p>而评估效价与唤醒度等连续打分时，不能只看皮尔逊相关系数 $\rho$——哪怕模型把所有人的情绪得分系统性压低 <code>0.5</code> 分，$\rho$ 依然能拿到 <code>1.0</code> 满分。<strong>一致性相关系数（CCC）</strong>在分母中显式加入均值差平方 $(\mu_y - \mu_{\hat{y}})^2$ 与方差失配项，迫使预测分布与真值分布完全重合：</p>
+<p id="eq-17-11" class="equation-anchor">$$
+\mathrm{CCC} = \frac{2\,\rho\,\sigma_y\,\sigma_{\hat{y}}}{\sigma_y^2 + \sigma_{\hat{y}}^2 + (\mu_y - \mu_{\hat{y}})^2} \tag{17-11}
+$$</p>
+<p>其中 $\rho$ 为预测值 $\hat{y}$ 与人类真值 $y$ 的皮尔逊相关系数，$\mu_y, \mu_{\hat{y}}$ 为两者均值，$\sigma_y, \sigma_{\hat{y}}$ 为两者标准差。只要预测存在恒定系统偏移（$\mu_{\hat{y}} \ne \mu_y$）或幅度坍缩（$\sigma_{\hat{y}} \ll \sigma_y$），<code>CCC</code> 分数就会立刻大幅扣减。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 6（代表副语言系统 / 基准 / 核心结构与解耦机制）"><table>
+<thead>
+<tr>
+<th scope="col">代表副语言系统 / 基准</th>
+<th scope="col">核心结构与解耦机制</th>
+<th scope="col">数据规模与口径核验</th>
+<th scope="col">擅长场景与工程边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>emotion2vec</code> / <code>emotion2vec+</code></strong>（<code>arXiv:2312.15185</code>）</td>
+<td><code>50 Hz</code> 句级+帧级双粒 EMA 自蒸馏（<code>~90M</code>）</td>
+<td>原基座 <code>262 h</code> 无标；<code>+</code> 版约 <code>4 万 h</code> 级扩展</td>
+<td>兼捕瞬态笑声叹气与全局情绪；须严分原版与扩展版口径</td>
+</tr>
+<tr>
+<td><strong><code>SECap</code></strong>（<code>arXiv:2312.10381</code>）</td>
+<td>情感/内容双路 + CLUB 互信息上界解耦</td>
+<td>情感自然语言描述配对语料</td>
+<td>有效遏制反讽与哭腔句偷看词义作弊；需稳定交替训练 $q_\psi$</td>
+</tr>
+<tr>
+<td><strong><code>Emotion-LLaMA v1/v2</code></strong>（<code>2406.11161</code> / <code>2601.16449</code>）</td>
+<td>音频韵律 + 面部微表情 + 全局视觉融合</td>
+<td><code>MELD / IEMOCAP</code> 等多模态情感指令集</td>
+<td>擅长视听冲突归因与长推理；依赖同步视频画面</td>
+</tr>
+<tr>
+<td><strong><code>Omni-Emotion</code></strong>（<code>arXiv:2501.09502</code>）</td>
+<td>视频全模态大模型精细面部+音频联合建模</td>
+<td>多模态情感理解与归因评测集</td>
+<td>融入通用视频 MLLM 生态；纯音频场景退化为单模态</td>
+</tr>
+<tr>
+<td><strong><code>SD-Eval</code></strong>（<code>arXiv:2406.13340</code>）</td>
+<td>情绪 / 口音 / 年龄 / 环境四维对话响应评测</td>
+<td><strong>测试集 <code>7,303</code> 句 / <code>8.76 h</code></strong>（训练集 <code>1,052.72 h</code>）</td>
+<td>检验副语言到得体对话策略的闭环；自动裁判须锁版本</td>
+</tr>
+</tbody>
+</table></div>
+<p>至此，我们已经分别掌握了第 9 章的“分清是谁”、第 10 章的“听懂背景发生了什么事件”，以及本章前三节的“听出情绪、反讽与副语言”。当这四股信息流在同一个真实房间里同时涌入麦克风时，孤立的单任务模型仍会各自为战——把四条轨道统一编织进一张带时间戳与因果关系的图结构，正是听觉场景分析的终极拼图。</p>
+<hr />
+<h2 id="sec-17-4">17.4 四轨听觉场景分析（ASA）与听觉场景图建构</h2>
+<h3 id="sec-17-4-1">17.4.1 四轨听觉场景图（ASG）形式化定义与跨轨时间绑定</h3>
+<p>心理学先驱 Bregman 提出的<strong>听觉场景分析（Auditory Scene Analysis, ASA）</strong>指出，人类听觉皮层并不是把混在一起的声波当成单条流来读，而是实时将混合气压拆解成若干并行的“听觉流”，并推断它们之间的因果关系。面向现代全模态语音智能体，我们将完整场景理解形式化为一张<strong>四轨听觉场景图（Auditory Scene Graph, ASG）</strong>——同步追踪<strong>是谁（说话人节点）、说了什么（话语内容）、什么情绪与反讽（副语言状态）以及背景发生了什么声学事件（环境事件轨）</strong>（注意全书符号约定：时间起止点统一使用 $t^{\mathrm{start}}, t^{\mathrm{end}}$，绝不与连续流时间 $\tau$ 混用）：</p>
+<p id="eq-17-12" class="equation-anchor">$$
+\mathcal{G}_{\mathrm{ASA}} = \Bigl(\mathcal{V}_{\mathrm{spk}},\;
+\mathcal{E}_{\mathrm{utt}} = \bigl\{(s_k,\, w_k,\, t_k^{\mathrm{start}},\, t_k^{\mathrm{end}},\, \mathbf{e}_k)\bigr\},\;
+\mathcal{E}_{\mathrm{bg}} = \bigl\{(c_m,\, t_m^{\mathrm{start}},\, t_m^{\mathrm{end}},\, \mathrm{snr}_m)\bigr\},\;
+\mathcal{R}_{\mathrm{causal}}\Bigr) \tag{17-12}
+$$</p>
+<p>其中 $\mathcal{V}_{\mathrm{spk}}$ 为经声纹日志锁定的活跃说话人集合；$\mathcal{E}_{\mathrm{utt}}$ 为第 $k$ 条带时间戳的话语事件，绑定说话人身份 $s_k \in \mathcal{V}_{\mathrm{spk}}$、转写文字 $w_k$、起止时刻 $[t_k^{\mathrm{start}}, t_k^{\mathrm{end}}]$ 及经过说话人级 z-norm 校准后的副语言情感向量 $\mathbf{e}_k$（含情绪类、唤醒度、反讽置信度与非言语瞬态）；$\mathcal{E}_{\mathrm{bg}}$ 为第 $m$ 条由第 10 章 SED 模型检出的背景声学事件，记录类别 $c_m$、起止时刻与局部信噪比 $\mathrm{snr}_m$；$\mathcal{R}_{\mathrm{causal}}$ 为跨越话语轨与背景轨的有向因果关联边（如“火警响起 → 说话人停顿并高声呼吁撤离”）。</p>
+<p>判断某条情绪突变话语 $k$ 与某条背景突发事件 $m$ 是否构成实时触发关系，不能只靠整段摘要里的关键词共现，而须以时间轴上的<strong>跨轨重叠度 $\mathrm{IoU}_{\mathrm{ovl}}$</strong> 与先后偏移 $\Delta t_{k,m} = t_k^{\mathrm{start}} - t_m^{\mathrm{start}}$ 做硬几何校验：</p>
+<p id="eq-17-13" class="equation-anchor">$$
+\mathrm{IoU}_{\mathrm{ovl}}(k, m) = \frac{\max\!\bigl(0,\; \min(t_k^{\mathrm{end}}, t_m^{\mathrm{end}}) - \max(t_k^{\mathrm{start}}, t_m^{\mathrm{start}})\bigr)}
+{\max(t_k^{\mathrm{end}}, t_m^{\mathrm{end}}) - \min(t_k^{\mathrm{start}}, t_m^{\mathrm{start}})} \tag{17-13}
+$$</p>
+<p>其中分子为话语区间 $[t_k^{\mathrm{start}}, t_k^{\mathrm{end}}]$ 与背景事件区间 $[t_m^{\mathrm{start}}, t_m^{\mathrm{end}}]$ 的交集时长，分母为两者的并集跨度。当背景警报先于说话人情绪骤升 <code>0.2～1.5 s</code> 响起且 $\mathrm{IoU}_{\mathrm{ovl}} > 0$ 时，因果图边即可稳健建立“背景突发事件触发说话人中断”的逻辑链接。</p>
+<figure id="fig-svg_v3_v2_02_dpi_asa_scene" class="book-figure" data-figure-format="svg"><a class="figure-original" href="../figures/svg/svg_v3_v2_02_dpi_asa_scene.svg" title="点击查看原尺寸图"><img alt="图 11-SVG-1：四轨听觉场景分析（ASA）并行解耦视图与说话人级 z-norm 去偏前后对比" src="../figures/svg/svg_v3_v2_02_dpi_asa_scene.svg" /></a><figcaption>图 11-SVG-1：四轨听觉场景分析（ASA）并行解耦视图与说话人级 z-norm 去偏前后对比</figcaption></figure>
+<p><em><a class="fig-ref" href="#fig-svg_v3_v2_02_dpi_asa_scene">图 11-SVG-1</a> 采用左右双栏布局：左侧为四轨听觉场景分析（ASA）并行解耦视图，将混合声波同步拆分为说话人身份、文本词面、副语言/反讽与背景声学事件四条并行轨以规避 DPI 文本漏斗；右侧为说话人级 z-norm 去偏前后对比，线上借助开场 <code>5～10 s</code> 滑动窗口估计个体基线，消除高音平静说话人被全局门限误判为愤怒的基线混叠。</em></p>
+<h3 id="sec-17-4-2">17.4.2 双真实冲突场景 8 秒四轨走查</h3>
+<p>把式 <code>(11-12)</code> 放到两个极具代表性的 <code>8.0 s</code> 复杂声场里逐秒走查，能立刻看清四轨协同为何远胜各自为战的单模块拼盘。</p>
+<p><strong>场景 A · 三人冲突会议抢话叠加建筑火警渐强（<code>[0.0, 8.0] s</code>）</strong>。会议室内 <code>SPK_A</code>、<code>SPK_B</code>、<code>SPK_C</code> 围绕预算争论，同时走廊火警在 <strong><code>3.2 s</code></strong> 突然拉响并持续增强：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 7（时间窗口 / 轨 1 · 说话人身份（Diarization））"><table>
+<thead>
+<tr>
+<th scope="col">时间窗口</th>
+<th scope="col">轨 1 · 说话人身份（Diarization）</th>
+<th scope="col">轨 2 · 发言文字（ASR）</th>
+<th scope="col">轨 3 · 副语言情绪（z-norm 校准）</th>
+<th scope="col">轨 4 · 背景事件（SED）与因果边 $\mathcal{R}_{\mathrm{causal}}$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0.0–3.0 s</code></td>
+<td><code>SPK_A</code> 单人</td>
+<td>“三季度研发预算我们还是维持原案……”</td>
+<td>基频平稳（$z_{f_0} = +0.2\sigma$），语速正常，中性</td>
+<td>空调低频稳态底噪（<code>-28 dBFS</code>），无告警</td>
+</tr>
+<tr>
+<td><code>3.0–5.2 s</code></td>
+<td><code>SPK_A ∩ SPK_B</code> 双人重叠抢话</td>
+<td><code>A</code>: “等等别打断——” / <code>B</code>: “不行，现在必须……”</td>
+<td><code>SPK_B</code> 基频骤升 <strong><code>+45 Hz</code></strong>（$z_{f_0} = +2.8\sigma$），高唤醒焦躁</td>
+<td><code>3.2 s</code> 起检出 <strong><code>+6 dB</code> 双音高频火警</strong>持续鸣响（当前 <code>3.0–5.2 s</code> 窗口内交并比 $\mathrm{IoU}_{\mathrm{ovl}} = 2.0/2.2 \approx 0.91$；若按火警全程 <code>[3.2, 8.0] s</code> 计算则为 <code>0.40</code>）</td>
+</tr>
+<tr>
+<td><code>5.2–8.0 s</code></td>
+<td><code>SPK_C</code> 接入，<code>A/B</code> 戛然停顿</td>
+<td><code>C</code>: “别吵了！门外着火警报响了，快撤！”</td>
+<td><code>SPK_C</code> 极高唤醒紧迫声门（$z_{f_0} = +3.1\sigma$），伴急促吸气</td>
+<td>火警持续 + <code>6.4–7.8 s</code> 密集<strong>推椅摩擦与急促脚步声</strong> → 因果边锁定“火警触发会议中止撤离”</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果系统只跑纯 ASR + 会议纪要摘要，它会把这段录音总结成“A 与 B 讨论了三季度预算分歧，C 提议暂停”，完全错失火警与人员撤离这一最高优先级的物理事实；而四轨听觉场景图在 <code>5.2 s</code> 前后将火警轨、基频突升轨与推椅撤离轨绑定，能够立刻驱动实时智能体切换至应急安全播报模式。</p>
+<p><strong>场景 B · 四人餐馆反讽争执叠加餐具坠落：Diarization Swap 链式认知故障</strong>。假设餐馆圆桌前 <code>SPK_A</code> 用低沉拖腔反讽 <code>SPK_B</code>：“你定的这家店可真划算啊”，就在最后一秒旁桌传来一声响亮的陶瓷盘子碎裂声，导致说话人日志在重叠杂音里发生一次<strong>说话人标签对调（Diarization Swap）</strong>，错把 <code>SPK_A</code> 的反讽句归到了 <code>SPK_B</code> 名下。结果立刻引发三连环认知雪崩：第一，系统拿 <code>SPK_B</code> 的高音基线去给 <code>SPK_A</code> 的低沉男声做 z-norm，算出极端负标准分并误判为“悲伤自责”；第二，对话归因反转成“B 在自我嘲讽”；第三，后端智能体据此给出完全站错队的调解回复。这一反例直接呼应了卷一第 9 章强调的 <code>Powerset</code> 纯净单人声纹掩码与 <code>tcpWER</code> 时间容差评测——<strong>说话人归属精度是四轨场景图绝不可松动的地基</strong>。</p>
+<h3 id="sec-17-4-3">17.4.3 六类高频副语言与听觉场景失效剖面诊断表</h3>
+<p>在将副语言与场景理解能力投入生产前，以下六类高频故障几乎覆盖了 <code>80%</code> 以上的线上错判现场，可作为回归测试的必检清单：</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 8（失效剖面编号与场景 / 典型诱发输入示例）"><table>
+<thead>
+<tr>
+<th scope="col">失效剖面编号与场景</th>
+<th scope="col">典型诱发输入示例</th>
+<th scope="col">朴素系统出错表现</th>
+<th scope="col">根因定位与工程根治手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>F1 · 背景声景策略盲区</strong>（<code>SD-Eval test-env</code>）</td>
+<td>暴雨雷鸣或救护车警笛背景里问“现在出门散步合适吗？”</td>
+<td>只读文字答“天气不错可以去走走”</td>
+<td>缺背景 SED 轨注入场景图 → 联合 $\mathcal{E}_{\mathrm{bg}}$ 与话语执行条件决策</td>
+</tr>
+<tr>
+<td><strong>F2 · 年龄画像机械复读</strong>（<code>SD-Eval test-age</code>）</td>
+<td>7 岁高基频童声问“为什么天会打雷？”</td>
+<td>要么给出满屏麦克斯韦方程，要么生硬回复“检测到你是儿童”</td>
+<td>缺语用降维指令对齐 → 在 SFT 中按年龄画像隐式调整解释粒度与语速</td>
+</tr>
+<tr>
+<td><strong>F3 · 口音叠加犹豫致字面跑偏</strong>（<code>VoiceBench</code> / <code>SD-Eval test-acc</code>）</td>
+<td>非母语口音夹杂 <code>uh</code> 犹豫念出 <code>"placebo"</code></td>
+<td>级联 ASR 误转成 <code>"please bow"</code>，后续回答彻底离题</td>
+<td>过早丢弃原始声学特征 → 让 Thinker 直接看连续音频帧联合上下文纠错</td>
+</tr>
+<tr>
+<td><strong>F4 · 同句反讽文本劫持</strong>（<code>toy13</code> / <code>sarcasm_zh_ironic</code>）</td>
+<td>前导轻叹 + 低平降调念出“行啊，那你可真棒！”</td>
+<td>文本权重越过临界 $\alpha^*$，高置信误判真诚夸奖</td>
+<td>文本先验压过韵律 → 引入 <code>SECap</code> CLUB 去词义解耦与声学锚定推理</td>
+</tr>
+<tr>
+<td><strong>F5 · 跨性别未校准情绪偏置</strong></td>
+<td>低沉男声基频升至 <code>130 Hz</code> vs 高音女声降至 <code>180 Hz</code></td>
+<td>绝对基频比大小，将激动男声判为悲伤、低落女声判为兴奋</td>
+<td>缺个体基线参照 → 强制启用说话人级 z-norm（式 <code>11-6</code>）挽回 <code>&gt;15 pp</code> <code>UA</code></td>
+</tr>
+<tr>
+<td><strong>F6 · 多方场景说话人互换雪崩</strong></td>
+<td>餐馆嘈杂声中 4 人抢话发生 <code>Diarization Swap</code></td>
+<td>把 A 的反讽怒气张冠李戴给 B，且用错 z-norm 基线</td>
+<td>重叠帧污染声纹 → 前端坚持 <code>Powerset</code> 纯净单人掩码与 <code>tcpWER</code> 回归</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="sec-17-5">17.5 交互微仿真实战、失效边界总表与配套练习</h2>
+<h3 id="sec-17-5-1">17.5.1 交互微模拟器 <code>Sim-17</code> 与 <code>toy13</code> 双轨实战</h3>
+<p>展开下方内嵌交互微模拟器 <strong>Sim-17（音频反讽推理与 Audio-CoT / SARSteer 仿真器）</strong>，实听 4 段中英同句真诚/反讽对照 WAV，调节<strong>音高反差系数</strong>、<strong>句末拉长倍数</strong>、<strong>文本先验偏差强度</strong>与 <strong><code>SARSteer</code> 转向强度 $\alpha$</strong>，实时观察 <code>Text-Only (Audio-Blind)</code>、<code>Audio-CoT</code> 与 <code>SARSteer</code> 三条推理管线在式 <code>(11-7)</code> 文本劫持临界前后的概率分叉（合成信道下式 <code>(11-2)</code> <code>81.13%</code> 信息蒸发与式 <code>(11-3)</code> 有噪 <code>0.601 vs 0.151 bit</code> 精确复现见 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a>）：</p>
+<div class="sim-embed-card" data-sim-src="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html?embed=1" data-sim-title="Sim-17 音频反讽推理与 Audio-CoT / SARSteer 仿真器">
+  <div class="sim-embed-bar">
+    <div class="sim-embed-info">
+      微模拟器：Sim-17 音频反讽推理与 Audio-CoT / SARSteer 仿真器
+      <span class="sim-embed-sub">按需加载 · 试听 4 段中英真诚/反讽对照 WAV，实时调节音高反差系数、句末拉长倍数、文本先验偏差强度与 SARSteer 转向强度 α，直观看清同句反讽翻转与正交纠偏（合成信道下 81.13% DPI 信息蒸发由 ch01 rate_mismatch.py 复现）</span>
+    </div>
+    <div class="sim-embed-actions">
+      <button type="button" class="sim-activate-btn" aria-expanded="false">点击展开交互微模拟器</button>
+      <a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html" target="_blank" rel="noopener">新窗口打开</a>
+    </div>
+  </div>
+  <div class="sim-embed-stage"></div>
+</div>
+
+<blockquote>
+<p><strong>动手剧本（<a href="../assets/readme/lab/sim17_audio_reasoning_sarcasm.html">全屏打开 Sim-17</a> 与 <code>toy13</code>）</strong></p>
+<ol>
+<li><strong>在 Sim-17 实听 4 段 WAV 并验证三管线翻转</strong>：先在样本区切换播放 4 段中英同句真诚/反讽 WAV（中文 <code>303 Hz</code> vs <code>139 Hz</code>、英文 <code>245 Hz</code> vs <code>109 Hz</code>）；再依次点击顶部 3 个预设按钮——“反例 A：强文本先验劫持（Audio-Blind 误差 &gt; 95%）”“反例 B：长链 TSR 倒置扩展（Audio-CoT 跌破 50%）”“正例 C：SARSteer 正交甜点（α=1.20 纠偏零漂移）”；随后手动拖动<strong>音高反差系数</strong>、<strong>句末拉长倍数</strong>、<strong>文本先验偏差强度</strong>与 <strong><code>SARSteer</code> 转向强度 $\alpha$</strong>，观察 <code>Text-Only</code>、<code>Audio-CoT</code> 与 <code>SARSteer</code> 三管线判别结果如何跨临界翻转。</li>
+<li><strong>在终端复现合成信道 DPI 与实跑 <code>toy13</code></strong>：运行 <a href="../codes/chapters/ch01/core/rate_mismatch.py"><code>codes/chapters/ch01/core/rate_mismatch.py</code></a> 精确复现合成信道下无噪 <code>81.13%</code> 信息蒸发与有噪 <code>0.601 vs 0.151 bit</code> 对账；运行 <code>.venv/bin/python scripts/omni_lab.py toy 13</code> 核对默认输出（真诚 <code>f0 = 266.7 Hz, 停顿 4.2%, 反讽分 0.00</code> vs 反讽 <code>f0 = 137.9 Hz, 停顿 18.4%, 反讽分 0.84</code>）；再运行 <code>.venv/bin/python codes/toys/toy13_sarcasm_audio_blind.py --in your_ironic.wav</code> 用自录语音检验反讽反转，并执行 <code>--student</code> 完成 <code>E07-01</code> 对称 InfoNCE 编程验收（题目入口与填空存根见 <a href="../codes/chapters/ch07/chapter07_experiments.py"><code>codes/chapters/ch07/chapter07_experiments.py</code></a> 与 <a href="../codes/chapters/ch07/student/stubs.py"><code>codes/chapters/ch07/student/stubs.py</code></a>）。</li>
+</ol>
+</blockquote>
+<h3 id="sec-17-5-2">17.5.2 全章核心机制失效边界与工程补救总表</h3>
+<div class="table-wrap" tabindex="0" role="region" aria-label="数据表 9（核心机制 / 一句话可证伪失效边界）"><table>
+<thead>
+<tr>
+<th scope="col">核心机制</th>
+<th scope="col">一句话可证伪失效边界</th>
+<th scope="col">工程替代或补救手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>纯文本级联对话管道</strong></td>
+<td>在 <code>[教学合成例 · 25% 反讽率二元对称信道]</code> 下，即便 <code>0% WER</code> 仍蒸发 <code>81.13%</code> 意图互信息且准确率硬封顶 <code>75%</code></td>
+<td>改用连续声学特征直连的全模态 Thinker 或至少透传副语言/事件旁路标签</td>
+</tr>
+<tr>
+<td><strong>绝对基频跨人情感分类</strong></td>
+<td>男声激动 <code>130 Hz</code> 低于女声低落 <code>180 Hz</code>，裸特征跨性别完全判反、跨域 <code>UA</code> 掉 <code>&gt;15 pp</code></td>
+<td>执行说话人级 z-norm（式 <code>11-6</code>），在线滑动维护个体均值与标准差基线</td>
+</tr>
+<tr>
+<td><strong>高文本权重的声文融合</strong></td>
+<td>当 $\Delta_a = 1, \Delta_t = 3$ 时，文本权重仅达 <code>30%</code>（超过临界 <code>0.25</code>）即在反讽句上全错</td>
+<td>在副语言模块引入 <code>SECap</code> CLUB 去词义解耦（式 <code>11-9</code>），对话侧引入声学锚定思考</td>
+</tr>
+<tr>
+<td><strong>仅用整句池化做情感表征</strong></td>
+<td><code>6 s</code> 话语中仅持续 <code>200 ms</code> 的冷笑或叹息被整句平均稀释，导致瞬态副语言漏检</td>
+<td>采用 <code>emotion2vec</code> <code>50 Hz</code> 句帧双粒表征（式 <code>11-8</code>）保留局部瞬态分辨率</td>
+</tr>
+<tr>
+<td><strong>单报 <code>WA</code> 或皮尔逊 $\rho$ 验收 SER</strong></td>
+<td><code>90</code> 中性 + <code>10</code> 愤怒全猜中性仍得 <code>WA = 90%</code>；整体偏低 <code>0.5</code> 分仍得 $\rho = 1.0$</td>
+<td>离散任务强制并报 <code>UA</code> 与 <code>Macro-F1</code>，连续维度强制使用 <code>CCC</code>（式 <code>11-11</code>）</td>
+</tr>
+<tr>
+<td><strong>孤立单轨模块处理多方冲突</strong></td>
+<td>单看文字漏掉建筑火警撤离事实，或因 <code>Diarization Swap</code> 触发情绪归属与 z-norm 双重错乱</td>
+<td>构建四轨听觉场景图 $\mathcal{G}_{\mathrm{ASA}}$（式 <code>11-12</code>），锁定 <code>Powerset</code> 纯净声纹与跨轨 $\mathrm{IoU}_{\mathrm{ovl}}$</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>跨章接力棒 → 第 12 章</strong>：至此，第 10 章与第 11 章共同证明了现代语音大模型不可退回“只读纯文字”的级联老路——它必须直接听清环境事件、音乐结构、副语言韵律乃至多人冲突场景的连续声学特征。可一旦把每秒数百甚至上千个音视频连续特征直接塞进千亿参数大语言模型，序列长度爆炸、音画时空错位、纯文本智商塌方（语音税）与显存悬崖四座大山会立刻扑面而来。下一章（第 12 章）将正式揭开全模态语言模型主干（Thinker）的机盖，逐一拆解多帧率前端张量账、三维交错位置编码（3D TMRoPE）、稀疏专家分模态路由与混合线性注意力（Gated DeltaNet）四大核心机制。</p>
+</blockquote>
+<h3 id="sec-17-5-3">17.5.3 本章核心练习题干（E11-01 ～ E11-05）</h3>
+<blockquote>
+<p>以下为本章 5 道防剧透核心题干（完整分步解析与参考数值见卷七对应独立习题册 <code>E11-01</code> ～ <code>E11-05</code> 概念锚点）。</p>
+</blockquote>
+<div id="q-e11-01"></div>
+
+<ol>
+<li><strong><code>E11-01</code>（DPI 合成基准与有噪信道验算）</strong>：在 <code>[教学合成例 · 25% 反讽率二元对称信道]</code> 下，依据式 <code>(11-1)</code> 与 <code>(11-2)</code> 手算无噪极限中纯文本保留的互信息与 <code>81.13%</code> 损失率，并验证当反讽率升至 <code>50%</code> 时纯文本互信息为何归零；再依据式 <code>(11-3)</code> 计算 $\epsilon_a = 0.10, \epsilon_w = 0.05$ 时两路信道的有效互信息比值，并说明为何该 <code>81.13%</code> 不可直接宣称为真实开放域对话的绝对准确率。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>可选思路提示</summary>
+<p>先求 $p_{\mathrm{eff}} = 0.25 \times 0.95 + 0.75 \times 0.05 = 0.275$；声学通道利用 2×2 联合概率表求边缘 $P(A=1)=0.30$ 与 $P(A=0)=0.70$ 再求后验二元熵加权。</p>
+</details></li>
+</ol>
+<div id="q-e11-02"></div>
+
+<ol start="2">
+<li><strong><code>E11-02</code>（说话人级 z-norm 消除跨性别偏置）</strong>：设男声基线 $\mu_A = 100\ \mathrm{Hz}, \sigma_A = 10\ \mathrm{Hz}$ 激动升至 <code>130 Hz</code>，女声基线 $\mu_B = 220\ \mathrm{Hz}, \sigma_B = 20\ \mathrm{Hz}$ 低落降至 <code>180 Hz</code>。依据式 <code>(11-6)</code> 分别计算两者的 $z_s$ 分数并对比归一化前后的排序反转；若一段实时通话刚接通仅 <code>1.2 s</code>、尚未收集到足够中性语音，提出一种避免冷启动误判的工程折中策略。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>可选思路提示</summary>
+<p>分别代入 $(x-\mu_s)/\sigma_s$ 得 <code>+3.0</code> 与 <code>-2.0</code>；冷启动期可先用性别/声道先验均值做贝叶斯收缩平滑，随通话时长增长平滑过渡至个体在线均值。</p>
+</details></li>
+</ol>
+<div id="q-e11-03"></div>
+
+<ol start="3">
+<li><strong><code>E11-03</code>（反讽文本劫持临界与 <code>SECap</code> CLUB 解耦）</strong>：给定反讽句声学边距 $\Delta_a = 1$、文本误导边距 $\Delta_t = 3$，依据式 <code>(11-7)</code> 求出临界文本权重 $\alpha^*$ 并计算 $\alpha = 0.30$ 时的融合净分；随后结合式 <code>(11-9)</code> 解释为何 <code>SECap</code> 需要采用 CLUB 互信息上界而非 InfoNCE 下界来防止情感编码器偷看字面词义。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>可选思路提示</summary>
+<p>InfoNCE 是互信息下界，最小化下界无法保证真实互信息被压低；CLUB 提供可微上界，并通过内层更新辅助网络 $q_\psi$ 收紧上界后再外层压低互信息。</p>
+</details></li>
+</ol>
+<div id="q-e11-04"></div>
+
+<ol start="4">
+<li><strong><code>E11-04</code>（<code>emotion2vec</code> 口径辨析、<code>SD-Eval</code> 防线与 <code>UA / WA / CCC</code> 检验）</strong>：某不平衡情感测试集含 <code>90</code> 条中性、<code>10</code> 条愤怒。若系统将全部 <code>100</code> 条均预测为中性，依据式 <code>(11-10)</code> 分别计算 <code>WA</code> 与 <code>UA</code>；若连续唤醒度预测恒比真值偏低 <code>0.5</code>（均值差 <code>0.5</code>、两者标准差均为 <code>0.5</code>、皮尔逊相关系数 $\rho = 1.0$），依据式 <code>(11-11)</code> 计算 <code>CCC</code> 跌落幅度，并说明汇报 <code>emotion2vec</code> 与 <code>SD-Eval</code> 成绩时必须核查哪两项口径边界。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>可选思路提示</summary>
+<p>将 $\rho=1, \sigma_y=\sigma_{\hat{y}}=0.5, \mu_y-\mu_{\hat{y}}=0.5$ 代入式 <code>(11-11)</code> 得 $0.50 / (0.25+0.25+0.25) = 2/3 \approx 0.667$；口径边界分别对应 <code>262 h</code> 原基座 vs <code>4 万 h</code> <code>emotion2vec+</code>，以及 <code>SD-Eval</code> <code>7,303</code> 句 / <code>8.76 h</code> 测试集 vs <code>1,052.72 h</code> 训练集。</p>
+</details></li>
+</ol>
+<div id="q-e11-05"></div>
+
+<ol start="5">
+<li><strong><code>E11-05</code>（四轨听觉场景图与跨轨重叠度排障）</strong>：在会议室火警场景中，话语抢话段为 <code>[3.0, 5.2] s</code>，背景火警段为 <code>[3.2, 5.8] s</code>。依据式 <code>(11-13)</code> 计算两者的跨轨时间重叠度 $\mathrm{IoU}_{\mathrm{ovl}}$；结合式 <code>(11-12)</code> 与场景 B，分析一次 <code>Diarization Swap</code> 为何会同时污染说话人归属、z-norm 情绪判定与最终对话决策三条链路。
+    <details class="tutorial-disclosure tutorial-hint">
+<summary>可选思路提示</summary>
+<p>交集区间为 <code>[3.2, 5.2] s</code>（长 <code>2.0 s</code>），并集区间为 <code>[3.0, 5.8] s</code>（长 <code>2.8 s</code>），比值为 <code>2.0 / 2.8 ≈ 0.714</code>。</p>
+</details></li>
+</ol>
+<hr />
+<h2 id="h2-延伸阅读与核心文献">延伸阅读与核心文献</h2>
+<ol>
+<li><strong>信息论与语音副语言核心模型</strong>：Ma, Z. et al. (2024), <em>emotion2vec: Self-Supervised Pre-Training for Speech Emotion Representation</em> (<code>arXiv:2312.15185</code>); Xu, Y. et al. (2024), <em>SECap: Speech Emotion Captioning with Large Language Model</em> (<code>arXiv:2312.10381</code>); Cheng, Z. et al. (2024), <em>Emotion-LLaMA: Multimodal Emotion Recognition and Reasoning with Instruction Tuning</em> (<code>arXiv:2406.11161</code>); <em>Emotion-LLaMAv2 and MMEVerse</em> (<code>arXiv:2601.16449</code>); <em>Omni-Emotion: Extending Video MLLM with Detailed Face and Audio Modeling for Multimodal Emotion Analysis</em> (<code>arXiv:2501.09502</code>).</li>
+<li><strong>副语言语料与口语对话基准</strong>：Poria, S. et al. (2019), <em>MELD: A Multimodal Multi-Party Dataset for Emotion Recognition in Conversations</em> (<code>arXiv:1810.02508</code>); Busso, C. et al. (2008), <em>IEMOCAP: Interactive Emotional Dyadic Motion Capture Database</em> (LREC / Language Resources and Evaluation); Lotfian, R. &amp; Busso, C. (2019), <em>Building Naturalistic Emotionally Balanced Speech Corpus by Retrieving Emotional Speech from Existing Podcast Recordings (MSP-Podcast)</em> (IEEE TAC); Ao, J. et al. (2024), <em>SD-Eval: A Benchmark Dataset for Spoken Dialogue Understanding Beyond Words</em> (<code>arXiv:2406.13340</code>); Chen, Y. et al. (2024), <em>VoiceBench: Benchmarking LLM-Based Voice Assistants</em> (<code>arXiv:2410.17196</code>).</li>
+<li><strong>听觉场景分析与跨章节多说话人关联</strong>：Bregman, A. S. (1990), <em>Auditory Scene Analysis: The Perceptual Organization of Sound</em> (MIT Press); Cheng, P. et al. (2020), <em>CLUB: A Contrastive Log-ratio Upper Bound of Mutual Information</em> (ICML 2020); Han, J. et al. (2024), <em>DiariZen</em> (<code>arXiv:2409.09408</code>); Medennikov, I. et al. (2025), <em>Streaming Sortformer</em> (<code>arXiv:2507.18446</code>); von Neumann, T. et al. (2023), <em>MeetEval</em> (<code>arXiv:2307.11394</code>).</li>
+</ol>
+    </div>
+    <nav class="pager" aria-label="章节翻页"><a href="16_music-mir-and-music-understanding-lms.html">← 第 16 章 · 音乐信息检索（MIR）与音乐理解大模型</a><a href="18_omni-backbone-multicodebook-tmrope.html">第 18 章 · 全模态主干底层机制（上）：多码本调度、BBPE 词表分区、GQA 升维与 3D 交错 TMRoPE →</a></nav>
+    <footer class="footer-meta">
+      <div>信息更新截止：2026-12-25</div>
+      <div>代码采用 MIT 许可，正文与插图采用 CC BY-NC-SA 4.0 许可 · <a href="../THIRD_PARTY.md">第三方组件与真实音频原许可</a> · 构建指纹 <code>c7acdc9a74c8</code></div>
+    </footer>
+  </main>
+  </div>
+</div>
+<script defer src="assets/site_runtime_data.js"></script>
+<script defer src="assets/highlight.js"></script>
+<script defer src="assets/glossary_data.js"></script>
+<script defer src="assets/site.js"></script>
+<script defer src="site_search.js"></script>
+<script defer src="assets/v2_shell_enhancer.js"></script>
+</body>
+</html>

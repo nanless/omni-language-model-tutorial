@@ -42,6 +42,7 @@ from scripts.manifest_utils import (
     authored_labs,
     authored_micro_simulators,
     is_v3_active,
+    is_v4_active,
     load_manifest,
     retired_lab_redirects,
 )
@@ -522,10 +523,11 @@ class TestSiteDataBundle(unittest.TestCase):
             self.assertGreaterEqual(eco["counts"]["license_gotchas"], 25)
 
             # Derive active labs dynamically from book_manifest.json (compatible with v2.1 17 labs
-            # and v3.0 14 active labs + 4 retired redirect shells).
+            # and v3.0/v4.0 14 active labs + 4 retired redirect shells).
+            is_v3_plus = is_v3_active(manifest) or is_v4_active(manifest)
             retired_names = (
                 {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-                if is_v3_active(manifest)
+                if is_v3_plus
                 else set()
             )
             seen_files: set[str] = set()
@@ -562,7 +564,7 @@ class TestSiteDataBundle(unittest.TestCase):
             self.assertGreaterEqual(expected_lab_count, len(authored_labs(manifest)))
             self.assertEqual(labs["count"], expected_lab_count)
             self.assertEqual(len(labs["labs"]), expected_lab_count)
-            if is_v3_active(manifest):
+            if is_v3_plus:
                 bundled_names = {Path(item["file"]).name for item in labs["labs"]}
                 self.assertTrue(bundled_names.isdisjoint(retired_names))
 
@@ -769,10 +771,12 @@ class TestSiteShell(unittest.TestCase):
                 )
 
     def test_built_sites_all_non_redirect_pages_include_topnav_github_link(self) -> None:
+        import re
         from scripts import build_site
 
         self.assertTrue((site_shell.SITE_ASSETS_SRC / "architectures_app.js").is_file())
         repo_url = site_shell.GITHUB_REPO_URL
+        meta_refresh_re = re.compile(r'<meta\s+http-equiv=["\']refresh["\']', re.IGNORECASE)
         for site_name in ("site", "site_en"):
             site_dir = ROOT / site_name
             self.assertTrue((site_dir / "architectures.html").is_file(), f"Missing {site_name}/architectures.html")
@@ -787,10 +791,14 @@ class TestSiteShell(unittest.TestCase):
             checked = 0
             for html_file in sorted(site_dir.rglob("*.html")):
                 rel = html_file.relative_to(site_dir).as_posix()
-                if rel in build_site.LEGACY_HTML_REDIRECTS:
+                raw = html_file.read_text(encoding="utf-8")
+                # During zh_rewrite, site_en/ may still carry v3 filenames that became
+                # legacy redirects in v4; only skip files that are actual redirect stubs.
+                if rel in build_site.LEGACY_HTML_REDIRECTS and meta_refresh_re.search(raw):
+                    continue
+                if meta_refresh_re.search(raw):
                     continue
                 checked += 1
-                raw = html_file.read_text(encoding="utf-8")
                 with self.subTest(page=f"{site_name}/{rel}"):
                     self.assertIn('class="topnav-github"', raw)
                     self.assertIn(f'href="{repo_url}"', raw)

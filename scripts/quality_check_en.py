@@ -65,6 +65,7 @@ from scripts.quality_check import (
     UNCONVERTED_ZH_FIG_PATH_RE,
     VALID_PDF_CHECK_MODES,
     _count_site_audio_tags,
+    _is_v3_or_v4_active,
     active_pdf_volume_keys,
     build_denylist_regexes,
     check_handbook_and_ecosystem_anchors,
@@ -73,6 +74,7 @@ from scripts.quality_check import (
     collect_exercise_anchors,
     collect_handbook_anchors,
     effective_quality_floors,
+    equation_tag_regex,
     extract_deep_link_anchors,
     extract_markdown_wav_links,
     extract_paper_figure_refs,
@@ -205,7 +207,7 @@ def check_chapters_en(
             f"missing={missing[:5]}, extra={extra[:5]})"
         )
 
-    v3_active = is_v3_active(manifest)
+    v3_active = _is_v3_or_v4_active(manifest)
     capstones_en_path = root / "exercises_en" / "capstones.md"
     if exercise_docs:
         exercises_en_dir = root / "exercises_en"
@@ -242,7 +244,8 @@ def check_chapters_en(
     en_ex_anchors = collect_exercise_anchors(manifest, english=True, root=root)
     eco_tabs = valid_ecosystem_tabs(manifest)
     paper_registry = load_paper_figures_registry(root=root)
-    v3_active = is_v3_active(manifest)
+    v3_active = _is_v3_or_v4_active(manifest)
+    active_tag_re = equation_tag_regex(manifest) if v3_active else TAG_RE
     hb_files = set(en_hb_anchors.keys())
     dl_errors: list[str] = []
     dl_totals = {
@@ -337,9 +340,9 @@ def check_chapters_en(
         zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
 
         # Exact ZH == EN \tag parity (both monotonic \tag{c-k[sub]} / \tag{10a-k} and all \tag{...})
-        zh_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(zh_text)]
-        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_chapter_equation_tags(text, en_num_tags, display, errors)
+        zh_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(zh_text)]
+        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(text)]
+        validate_chapter_equation_tags(text, en_num_tags, display, errors, manifest=manifest)
         if en_num_tags != zh_num_tags:
             errors.append(
                 f"Numeric equation \\tag mismatch vs ZH in {display}: EN={len(en_num_tags)} vs ZH={len(zh_num_tags)}"
@@ -450,8 +453,8 @@ def check_chapters_en(
             )
         zh_path = exercise_doc_path(ex_doc, english=False, root=root)
         zh_text = zh_path.read_text(encoding="utf-8") if zh_path.is_file() else ""
-        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in TAG_RE.finditer(text)]
-        validate_chapter_equation_tags(text, en_num_tags, display, errors)
+        en_num_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(text)]
+        validate_chapter_equation_tags(text, en_num_tags, display, errors, manifest=manifest)
         total_en_tags += len(en_num_tags)
         zh_ex = EXERCISE_ANCHOR_RE.findall(zh_text)
         en_ex = EXERCISE_ANCHOR_RE.findall(text)
@@ -496,6 +499,9 @@ def check_chapters_en(
             )
         if capstones_en_path.resolve() not in en_ex_paths:
             cap_display = "exercises_en/capstones.md"
+            cap_en_tags = [(m.group(1), int(m.group(2)), m.group(3)) for m in active_tag_re.finditer(cap_en_text)]
+            validate_chapter_equation_tags(cap_en_text, cap_en_tags, cap_display, errors, manifest=manifest)
+            total_en_tags += len(cap_en_tags)
             cap_cjk = CJK_RE.findall(cap_en_body)
             if cap_cjk:
                 errors.append(

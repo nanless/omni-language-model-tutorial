@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from codes.chapters.ch00.io_contracts import strict_json_loads
 from scripts.manifest_utils import (
     is_v3_active,
+    is_v4_active,
     load_manifest,
     pdf_delivery_mode,
     quality_floors,
@@ -240,6 +241,12 @@ def legacy_phase2_conservation_skip_reason(
 ) -> str | None:
     """Return skip reason when legacy 1.x `verify_phase2_conservation.py` should be skipped, else None."""
     data = manifest if manifest is not None else load_manifest(root)
+    if is_v4_active(data):
+        return (
+            "v4_architecture / zh_rewrite"
+            if data.get("workflow_stage") == "zh_rewrite"
+            else "v4_architecture active in scripts/book_manifest.json"
+        )
     if is_v3_active(data) or data.get("workflow_stage") == "zh_rewrite":
         return "v3_architecture / zh_rewrite"
     if isinstance(data.get("v2_architecture"), dict) and data["v2_architecture"]:
@@ -487,7 +494,7 @@ def build_ci_plan(
             CIStep(
                 "verify_phase2_conservation.py",
                 kind="skip",
-                skip_reason="v3_architecture / zh_rewrite",
+                skip_reason=legacy_phase2_conservation_skip_reason(manifest, root) or "v3_architecture / zh_rewrite",
             )
         )
         steps.append(
@@ -711,11 +718,21 @@ def build_ci_plan(
     return steps
 
 
+def _arch_banner_tag(manifest: dict) -> str:
+    if is_v4_active(manifest):
+        return "v4"
+    if is_v3_active(manifest):
+        return "v3"
+    return "v2"
+
+
 def print_plan(active_profile: str, manifest: dict, steps: list[CIStep]) -> None:
     print(
         f"=== PORTABLE CI PLAN: {active_profile} "
         f"(workflow_stage={workflow_stage(manifest)}, "
         f"pdf_delivery_mode={pdf_delivery_mode(manifest)}, "
+        f"arch={_arch_banner_tag(manifest)}, "
+        f"v4_active={is_v4_active(manifest)}, "
         f"v3_active={is_v3_active(manifest)}) ==="
     )
     runnable = 0
@@ -765,6 +782,8 @@ def main(argv: list[str] | None = None) -> int:
         f"=== PORTABLE CI PROFILE: {active_profile} "
         f"(workflow_stage={workflow_stage(manifest)}, "
         f"pdf_delivery_mode={pdf_delivery_mode(manifest)}, "
+        f"arch={_arch_banner_tag(manifest)}, "
+        f"v4_active={is_v4_active(manifest)}, "
         f"v3_active={is_v3_active(manifest)}) ==="
     )
     for step in steps:

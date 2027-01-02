@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__ and str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.manifest_utils import is_v3_or_v4_active
+
 TABLE = ROOT / "reports/paper_readings.tsv"
 FIELDS = ["zh", "en", "reference", "source", "locator", "claim", "boundary",
           "verdict_at_review", "passage", "reading_sha256"]
@@ -71,8 +73,7 @@ def _is_v3_manifest(root: Path = ROOT) -> bool:
         return False
     try:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
-        v3 = data.get("v3_architecture")
-        return isinstance(v3, dict) and v3.get("active") is True
+        return isinstance(data, dict) and is_v3_or_v4_active(data)
     except Exception:
         return False
 
@@ -254,7 +255,7 @@ def _load_manifest_docs_and_denylist(root: Path):
                         abs_path.read_text(encoding="utf-8").splitlines(),
                     )
     titles_path = root / "reports/reference_titles.json"
-    v3_active = isinstance(manifest.get("v3_architecture"), dict) and manifest["v3_architecture"].get("active") is True
+    v3_active = is_v3_or_v4_active(manifest)
     if (manifest.get("v2_architecture") or v3_active) and titles_path.is_file():
         title_lines = titles_path.read_text(encoding="utf-8").splitlines()
         docs[("v1_archive", "zh")] = ("reports/reference_titles.json#zh", title_lines)
@@ -532,7 +533,7 @@ def check_table(table_path: Path = TABLE, *, root: Path = ROOT) -> dict[str, obj
     from scripts import review_evidence as evidence
 
     manifest = json.loads((root / "scripts/book_manifest.json").read_text(encoding="utf-8"))
-    v3_active = isinstance(manifest.get("v3_architecture"), dict) and manifest["v3_architecture"].get("active") is True
+    v3_active = is_v3_or_v4_active(manifest)
     docs, _ = _load_manifest_docs_and_denylist(root)
     titles = json.loads((root / "reports/reference_titles.json").read_text(encoding="utf-8"))
     ledger = json.loads((root / "reports/claim_readings.json").read_text(encoding="utf-8"))

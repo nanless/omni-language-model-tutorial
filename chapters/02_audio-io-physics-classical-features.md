@@ -1,4 +1,4 @@
-# 第 2 章 · 数字音频封装、硬件时钟漂移与经典声学特征
+# 第 2 章 · 数字音频封装、时钟同步（ASRC）、流式 WOLA 与经典声学特征
 
 🌐 **简体中文** ｜ [English](../chapters_en/02_audio-io-physics-classical-features.md)
 
@@ -594,7 +594,7 @@ $$
 
 ![图3 多级卷积感受野与步长演化曲线及七大主流音频前端对比](../figures/fig03_ch00_conv_rf_scaling.png)
 
-图 145 与图 3 揭示了流式音频工程里最常被混淆的一组区分：**历史感受野宽度不等于流式等待延迟**。严格因果卷积的视野全部朝向过去（仅靠每层小型环形缓存记历史），Mimi 回看 `178.3 ms` 历史不会增加一毫秒未来等待；真正迫使系统“攒满一帧才能算”的最小帧缓冲周期，只由总下采样步长决定：$1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$。播放前请先调低音量，在共享导出增益 `0.6` 下可对比 `50 Hz`（`20 ms` 步幅）时间分块平均重建 [ch02_stride_50hz.wav](../codes/chapters/ch02/audio/ch02_stride_50hz.wav) 与 `12.5 Hz`（`80 ms` 步幅）超低帧率反例 [ch02_stride_12hz.wav](../codes/chapters/ch02/audio/ch02_stride_12hz.wav)，直观听辨过宽时间步幅对辅音起振与瞬态细节的抹平效应。至于接收这些下采样帧之后的因果缩放点积注意力、GQA 显存复用与 1D/3D 旋转位置编码（RoPE / TMRoPE），则完整收录于[附录 A](38_appendix-symbols-math.md)与卷二第 12～13 章主干架构推导中，供读者按需查阅。
+图 145 与图 3 揭示了流式音频工程里最常被混淆的一组区分：**历史感受野宽度不等于流式等待延迟**。严格因果卷积的视野全部朝向过去（仅靠每层小型环形缓存记历史），Mimi 回看 `178.3 ms` 历史不会增加一毫秒未来等待；真正迫使系统“攒满一帧才能算”的最小帧缓冲周期，只由总下采样步长决定：$1{,}920 / 24{,}000 = \mathbf{80\ \mathrm{ms}}$。播放前请先调低音量，在共享导出增益 `0.6` 下可对比 `50 Hz`（`20 ms` 步幅）时间分块平均重建 [ch02_stride_50hz.wav](../codes/chapters/ch02/audio/ch02_stride_50hz.wav) 与 `12.5 Hz`（`80 ms` 步幅）超低帧率反例 [ch02_stride_12hz.wav](../codes/chapters/ch02/audio/ch02_stride_12hz.wav)，直观听辨过宽时间步幅对辅音起振与瞬态细节的抹平效应。至于接收这些下采样帧之后的因果缩放点积注意力、GQA 显存复用与 1D/3D 旋转位置编码（RoPE / TMRoPE），则完整收录于[附录 A](64_appendix-symbols-math.md)与卷二第 12～13 章主干架构推导中，供读者按需查阅。
 
 ![图90 因果自注意力掩码、分组查询注意力（GQA）与增量 KV Cache 复用机制](../figures/fig90_concept_causal_gqa.png)
 

@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex29_corpora-asr-dialects-speaker.md)
 
-> [第 29 章](../chapters/29_corpora-asr-dialects-speaker.md)独立纯题解（《卷七》），收录全部 **10** 题（`E29-01` ～ `E29-10`），同步覆盖正文章尾 `q-e29-01` ～ `q-e29-05` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
+> [第 29 章](../chapters/44_corpora-multilingual-asr-translation.md)独立纯题解（《卷七》），收录全部 **10** 题（`E29-01` ～ `E29-10`），同步覆盖正文章尾 `q-e29-01` ～ `q-e29-05` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
 
 | 题号 | CLI 规格 | 题型与难度 | 核心主题与正文对照 |
 |---|---|---|---|
-| [E29-01](#e29-01) | `E20-03` | `[T3 实验]` | 设备混杂正交去偏与语料许可/泄露 · [`q-e29-05`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-05) |
+| [E29-01](#e29-01) | `E20-03` | `[T3 实验]` | 设备混杂正交去偏与语料许可/泄露 · [`q-e29-05`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
 | [E29-02](#e29-02) | `E20-07` | `[T2 推导]` | SPARC（50 Hz）vs. Sylber 2.0（4.5 Hz）码率账本 |
 | [E29-03](#e29-03) | `V3-E29-03` | `[T2 推导]` | SPEC-01 Kaldi 四件套流式管道与 `LC_ALL=C` 排序 |
-| [E29-04](#e29-04) | `V3-E29-04` | `[T2 推导]` | SPEC-02 Lhotse 相对偏移与 MixedCut · [`q-e29-01`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-01) |
-| [E29-05](#e29-05) | `V3-E29-05` | `[T2 推导]` | SPEC-03 Praat TextGrid 无缝拼接与 ARPAbet 重音 · [`q-e29-02`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-02) |
-| [E29-06](#e29-06) | `V3-E29-06` | `[T2 推导]` | SPEC-04 NIST 10 列 RTTM 扫描线重叠 · [`q-e29-02`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-02) |
-| [E29-07](#e29-07) | `V3-E29-07` | `[T2 推导]` | SPEC-05 STM/CTM 列语义与 SPEC-18 SOT 话轮 · [`q-e29-02`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-02) / [`q-e29-04`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-04) |
-| [E29-08](#e29-08) | `V3-E29-08` | `[T2 推导]` | SPEC-06 AVA-Speech 四类 VAD 与 20 ms 帧移 · [`q-e29-04`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-04) |
+| [E29-04](#e29-04) | `V3-E29-04` | `[T2 推导]` | SPEC-02 Lhotse 相对偏移与 MixedCut · [`q-e29-01`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
+| [E29-05](#e29-05) | `V3-E29-05` | `[T2 推导]` | SPEC-03 Praat TextGrid 无缝拼接与 ARPAbet 重音 · [`q-e29-02`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
+| [E29-06](#e29-06) | `V3-E29-06` | `[T2 推导]` | SPEC-04 NIST 10 列 RTTM 扫描线重叠 · [`q-e29-02`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
+| [E29-07](#e29-07) | `V3-E29-07` | `[T2 推导]` | SPEC-05 STM/CTM 列语义与 SPEC-18 SOT 话轮 · [`q-e29-02`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) / [`q-e29-04`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
+| [E29-08](#e29-08) | `V3-E29-08` | `[T2 推导]` | SPEC-06 AVA-Speech 四类 VAD 与 20 ms 帧移 · [`q-e29-04`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
 | [E29-09](#e29-09) | `V3-E29-09` | `[T2 推导]` | SPEC-08 WebVTT 句点毫秒与 SPEC-09 全双工止语 |
-| [E29-10](#e29-10) | `V3-E29-10` | `[T3 实验]` | 五级清洗瀑布、热词 B-WER 与常规词 U-WER · [`q-e29-01`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-01) / [`q-e29-03`](../chapters/29_corpora-asr-dialects-speaker.md#q-e29-03) |
+| [E29-10](#e29-10) | `V3-E29-10` | `[T3 实验]` | 五级清洗瀑布、热词 B-WER 与常规词 U-WER · [`q-e29-01`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) / [`q-e29-03`](../chapters/44_corpora-multilingual-asr-translation.md#sec-44-1) |
 
 <a id="e29-01"></a>
 

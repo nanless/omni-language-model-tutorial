@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex12_omni-backbone-tmrope-deltanet.md)
 
-> 本分册归属《卷七 · 独立习题解析卷》，对应 [第 12 章 · 全模态主干底层机制](../chapters/12_omni-backbone-tmrope-deltanet.md)，收录全部 **12** 道零 GPU 习题（`E12-01`～`E12-12`），公式采用 `S12-k` 独立编号并经 `omni_lab.py` 实跑核验。
+> 本分册归属《卷七 · 独立习题解析卷》，对应 [第 12 章 · 全模态主干底层机制](../chapters/18_omni-backbone-multicodebook-tmrope.md)，收录全部 **12** 道零 GPU 习题（`E12-01`～`E12-12`），公式采用 `S12-k` 独立编号并经 `omni_lab.py` 实跑核验。
 
 | 题号 | 核心考点 | 难度 | CLI 路由 | 正文节 |
 | :--- | :--- | :---: | :--- | :--- |
@@ -23,14 +23,14 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e12-01`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-01) | [`E12-01`](#e12-01)（关联） | 独立前端形状题（`6.0 s` 多前端进入 Thinker 形状），见文末点拨 |
-| [`q-e12-02`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-02) | [`E12-09`](#e12-09) | 同公式不同参数（`(q=5, k=100)` 与 `156,080` 反解），见文末点拨 |
-| [`q-e12-03`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-03) | [`E12-06`](#e12-06)（关联） | 对应 `head_dim = 128` 10 分钟 KV 账与盲除偏差，见文末点拨 |
-| [`q-e12-04`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-04) | [`E12-04`](#e12-04) / [`E12-10`](#e12-10) | 完全对应连续 `6.40 s` vs 交错 `112.52 h / 108.19 h` 与 1D 退化 |
-| [`q-e12-05`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-05) | [`E12-10`](#e12-10) | 对应多轮单射推进，`0.4 s` `16×16` 撞车坐标对比见文末点拨 |
-| [`q-e12-06`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-06) | [`E12-12`](#e12-12) | 对应 90:10 坍塌，动态偏置不污染主梯度说明见文末点拨 |
-| [`q-e12-07`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-07) | [`E12-08`](#e12-08) / [`E12-11`](#e12-11) | 覆盖 DeltaNet 覆写，`96 MiB/路` 与 `32` 路总显存见文末点拨 |
-| [`q-e12-08`](../chapters/12_omni-backbone-tmrope-deltanet.md#q-e12-08) | [`E12-05`](#e12-05) / [`E12-08`](#e12-08) | 独立变参推演（`4.0 s` 音 + `8` 帧视 9 级走查），详见文末点拨 |
+| [`q-e12-01`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-01`](#e12-01)（关联） | 独立前端形状题（`6.0 s` 多前端进入 Thinker 形状），见文末点拨 |
+| [`q-e12-02`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-09`](#e12-09) | 同公式不同参数（`(q=5, k=100)` 与 `156,080` 反解），见文末点拨 |
+| [`q-e12-03`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-06`](#e12-06)（关联） | 对应 `head_dim = 128` 10 分钟 KV 账与盲除偏差，见文末点拨 |
+| [`q-e12-04`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-04`](#e12-04) / [`E12-10`](#e12-10) | 完全对应连续 `6.40 s` vs 交错 `112.52 h / 108.19 h` 与 1D 退化 |
+| [`q-e12-05`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-10`](#e12-10) | 对应多轮单射推进，`0.4 s` `16×16` 撞车坐标对比见文末点拨 |
+| [`q-e12-06`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-12`](#e12-12) | 对应 90:10 坍塌，动态偏置不污染主梯度说明见文末点拨 |
+| [`q-e12-07`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-08`](#e12-08) / [`E12-11`](#e12-11) | 覆盖 DeltaNet 覆写，`96 MiB/路` 与 `32` 路总显存见文末点拨 |
+| [`q-e12-08`](../chapters/18_omni-backbone-multicodebook-tmrope.md#sec-18-1) | [`E12-05`](#e12-05) / [`E12-08`](#e12-08) | 独立变参推演（`4.0 s` 音 + `8` 帧视 9 级走查），详见文末点拨 |
 
 ---
 

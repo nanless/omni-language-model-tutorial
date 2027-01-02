@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex07_flagship-asr-architectures.md)
 
-> 本册为 [第 7 章 · 主流语音识别架构剖析与前沿演进](../chapters/07_flagship-asr-architectures.md) 的独立纯题解（《卷七》），收录全部 **12 道零 GPU 习题**（`E07-01`～`E07-12`），全部数值经纯 NumPy 与仓内标本实跑核验。
+> 本册为 [第 7 章 · 主流语音识别架构剖析与前沿演进](../chapters/11_flagship-asr-architectures.md) 的独立纯题解（《卷七》），收录全部 **12 道零 GPU 习题**（`E07-01`～`E07-12`），全部数值经纯 NumPy 与仓内标本实跑核验。
 
 ## 本章 12 题速查表
 
@@ -25,12 +25,12 @@
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e07-01`](../chapters/07_flagship-asr-architectures.md#q-e07-01) | `24 s` 语音 Whisper 固定窗 vs Parakeet 注意力面积 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-05`](#e07-05)、[`E07-06`](#e07-06)），文末精确算术 |
-| [`q-e07-02`](../chapters/07_flagship-asr-architectures.md#q-e07-02) | `Voxtral-Realtime` 配置反推帧率、延迟与 KV 时长 | [`E07-08`](#e07-08)、[`E07-10`](#e07-10) | 文末补充 `sliding_window` `15.0 s / 655.36 s` 核算 |
-| [`q-e07-03`](../chapters/07_flagship-asr-architectures.md#q-e07-03) | Whisper 三道防幻觉电路式 `(7-2)` 边界判定 | 见文末补充点拨 | 独立于 CLI 题，文末给出互斥分支判定与机理 |
-| [`q-e07-04`](../chapters/07_flagship-asr-architectures.md#q-e07-04) | 非自回归大词表 TurboCTC 的 $U \le T$ 物理边界 | [`E07-11`](#e07-11) | 文末按 `4.5` 词/秒与 `10 s` 补算字符 vs 大 BPE 帧数 |
-| [`q-e07-05`](../chapters/07_flagship-asr-architectures.md#q-e07-05) | 跨评测口径排错与合规审计 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-07`](#e07-07)、[`E07-09`](#e07-09)），文末逐条纠错 |
-| [`q-e07-06`](../chapters/07_flagship-asr-architectures.md#q-e07-06) | 英语 20,000 h 质检与多方言直播双场景架构选型 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-12`](#e07-12)），文末给出双场景方案 |
+| [`q-e07-01`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | `24 s` 语音 Whisper 固定窗 vs Parakeet 注意力面积 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-05`](#e07-05)、[`E07-06`](#e07-06)），文末精确算术 |
+| [`q-e07-02`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | `Voxtral-Realtime` 配置反推帧率、延迟与 KV 时长 | [`E07-08`](#e07-08)、[`E07-10`](#e07-10) | 文末补充 `sliding_window` `15.0 s / 655.36 s` 核算 |
+| [`q-e07-03`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | Whisper 三道防幻觉电路式 `(7-2)` 边界判定 | 见文末补充点拨 | 独立于 CLI 题，文末给出互斥分支判定与机理 |
+| [`q-e07-04`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | 非自回归大词表 TurboCTC 的 $U \le T$ 物理边界 | [`E07-11`](#e07-11) | 文末按 `4.5` 词/秒与 `10 s` 补算字符 vs 大 BPE 帧数 |
+| [`q-e07-05`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | 跨评测口径排错与合规审计 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-07`](#e07-07)、[`E07-09`](#e07-09)），文末逐条纠错 |
+| [`q-e07-06`](../chapters/11_flagship-asr-architectures.md#sec-11-1) | 英语 20,000 h 质检与多方言直播双场景架构选型 | 见文末补充点拨 | 独立于 CLI 题（可参 [`E07-12`](#e07-12)），文末给出双场景方案 |
 
 ---
 
@@ -302,37 +302,37 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 7 章 §7.7](../chapters/07_flagship-asr-architectures.md#sec-7-7) 中独立于 CLI 题或存在扩展问项的 6 道思考题，给出逐项精确验算与合规核查结论。
+本节面向 [第 7 章 §7.7](../chapters/11_flagship-asr-architectures.md#sec-11-7) 中独立于 CLI 题或存在扩展问项的 6 道思考题，给出逐项精确验算与合规核查结论。
 
-- **[`q-e07-01`](../chapters/07_flagship-asr-architectures.md#q-e07-01)（`24 s` 语音 Whisper 固定窗 vs Parakeet-TDT 注意力面积）**：
+- **[`q-e07-01`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（`24 s` 语音 Whisper 固定窗 vs Parakeet-TDT 注意力面积）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   `10 ms` 帧移对应 `100 Hz` 梅尔帧。`Whisper-large-v3` 强行补零至 `30 s`（`3,000` 帧）后经 `2×` 下采样得 $T_{\mathrm{enc}} = \mathbf{1{,}500}$；`Parakeet-TDT-0.6B-v3` 按实际 `24 s`（`2,400` 帧）经 `8×` 下采样得 $T_{\mathrm{enc}} = \mathbf{300}$。两者单层全局自注意力得分矩阵元素数量之比为 $(1{,}500 / 300)^2 = \mathbf{25.0\times}$。
 
   </details>
 
-- **[`q-e07-02`](../chapters/07_flagship-asr-architectures.md#q-e07-02)（`Voxtral-Mini-4B-Realtime` 滚动 KV 缓存时长补充）**：
+- **[`q-e07-02`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（`Voxtral-Mini-4B-Realtime` 滚动 KV 缓存时长补充）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   由标本 `18_voxtral_mini_4b_realtime_2602_config.json`：① 入口 `2×` 卷积后编码器帧率为 **`50.0 Hz`**（`20 ms`/帧），经 `downsample_factor = 4` 投影后为 **`12.5 Hz`**（`80 ms`/token）；② 默认 `default_num_delay_tokens = 6` 对应 **`480.0 ms`**，`240 ms / 960 ms` 分别对应 $\tau_{\mathrm{delay}} = \mathbf{3}$ 与 **`12`** 步；③ 编码器 `sliding_window = 750` 覆盖 $750 / 50 = \mathbf{15.0\ \mathrm{s}}$ 历史音频，语言主干 `sliding_window = 8,192`（GQA `32/8` 头）按纯音频 `12.5 Hz` 计理论可覆盖 $8{,}192 / 12.5 = \mathbf{655.36\ \mathrm{s}}$（约 `10.9 min`，实际需与已生成文本 token 共享窗口）。
 
   </details>
 
-- **[`q-e07-03`](../chapters/07_flagship-asr-architectures.md#q-e07-03)（Whisper 三道防幻觉电路边界判定）**：
+- **[`q-e07-03`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（Whisper 三道防幻觉电路边界判定）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   压缩比 $\mathrm{CR}_{\mathrm{zlib}} = 360 / 120 = \mathbf{3.0} > 2.4$，而 $p_{\mathrm{no\_speech}} = 0.15 \le 0.6$ 且 $\mathrm{avg\_lp} = -0.65 \ge -1.0$。代入式 `(7-2)`：不满足首支静音条件，命中第二支 **`fallback-temp`**，启动温度退火重跑。命中 `skip-silence` 时本窗确认为无人静音，直接跳过可防浪费算力并避免高温抽样在静音里编造乱词；而短语复读常在低噪声或音乐背景中发生，首步 `<|nospeech|>` 概率仍很低且自回归模型对自身复读极其自信（$\mathrm{avg\_lp}$ 较高），故必须由 $\mathrm{CR}_{\mathrm{zlib}} > 2.4$ 独立拦截。
 
   </details>
 
-- **[`q-e07-04`](../chapters/07_flagship-asr-architectures.md#q-e07-04)（TurboCTC 的 $U \le T$ 物理边界核算）**：
+- **[`q-e07-04`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（TurboCTC 的 $U \le T$ 物理边界核算）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   `10 s` 语音在 `12.5 Hz` 下仅有 $T = \mathbf{125}$ 个编码帧，而 `4.5` 词/秒共说出 `45` 词。若用字符级词表，需 $45 \times 5.5 = \mathbf{247.5}$ 帧（约 `248 > 125`），严重突破 CTC 的 $U \le T$ 上限致物理无法对齐；切换 `16,384` 大 BPE 词表后，仅需 $45 \times 1.15 = \mathbf{51.75}$ 帧（约 `52 <= 125`），预留逾一倍帧裕量以容纳重复分隔空白与快语速脉冲。
 
   </details>
 
-- **[`q-e07-05`](../chapters/07_flagship-asr-architectures.md#q-e07-05)（跨评测口径排错与许可协议合规纠错）**：
+- **[`q-e07-05`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（跨评测口径排错与许可协议合规纠错）**：
   <details><summary>展开补充点拨</summary>
 
   1. **评测口径混排错误**：`5.59%` 是 `Qwen3-ASR-1.7B` 在 Mid-2026 7-Set 的口径，而 `6.95%` 是 `Parakeet-TDT-0.6B-v3` 在 H200 9-Set 的口径，跨集相减毫无意义。**严谨改写**：在统一 H200 9-Set 口径下，`Qwen3-ASR-1.7B`（`6.15%` WER）领先 `Parakeet-TDT-0.6B-v3`（`6.95%` WER）`0.80` 个百分点（统一 7 公开集口径为 `5.75%` 对 `6.38%`，差 `0.63` 个百分点）。
@@ -340,7 +340,7 @@ $$
 
   </details>
 
-- **[`q-e07-06`](../chapters/07_flagship-asr-architectures.md#q-e07-06)（双场景私有化 ASR 架构选型设计）**：
+- **[`q-e07-06`](../chapters/11_flagship-asr-architectures.md#sec-11-1)（双场景私有化 ASR 架构选型设计）**：
   <details><summary>展开补充点拨</summary>
 
   - **场景 A（每日 `20,000` h 英语客服离线质检）**：主选 **`Parakeet-TDT-0.6B-v3`**（H200 吞吐 `14,320×`、原生带标点与词时间戳、`CC-BY-4.0` 友好）或 **`Granite-5.0-TurboCTC`**（`21,435×` 单遍零幻觉，补轻量标点模块）；必配前端为 `8 kHz -> 16 kHz` 多相抗混叠重采样 + 批处理 `FSMN-VAD / FireRedVAD` 切段；可证伪失效边界：若在真实 `8 kHz` 电话窄带录音上未做窄带适配直接评测，清擦音漏听致 WER 较宽带恶化超 `3 pp`，即须补电话域微调。

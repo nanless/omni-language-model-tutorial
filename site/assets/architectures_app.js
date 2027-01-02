@@ -83,8 +83,8 @@
     if (s === "上册") return "vol1";
     if (s === "下册") return "vol2";
     if (s === "附册") return "vol3";
-    var m = s.match(/^(?:vol\.?|v|卷)?([0-8])(?:[_-].*)?$/);
-    if (m) return "vol" + m[1];
+    var m = s.match(/^(?:vol\.?|v|卷)?(1[01]|0?[0-9])(?:[_-].*)?$/);
+    if (m) return "vol" + parseInt(m[1], 10);
     return s;
   }
 

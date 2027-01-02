@@ -41,8 +41,14 @@ from scripts.manifest_utils import (
     all_appendix_entries,
     edition_cutoff_date,
     is_v3_active,
+    is_v4_active,
     retired_lab_redirects,
 )
+
+
+def _is_v3_or_newer(manifest: dict[str, Any]) -> bool:
+    """Return True when either v3 or v4 architecture is active."""
+    return is_v3_active(manifest) or is_v4_active(manifest)
 
 DEFAULT_CUTOFF_DATE = DEFAULT_EDITION_CUTOFF_DATE
 SCHEMA_VERSION = 2
@@ -2219,38 +2225,38 @@ def parse_hb06_extended_catalog(*, root: Path = ROOT) -> list[dict[str, Any]]:
 
 _CHAPTER_TOPIC_MATCHERS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("overview", ("overview",)),
-    ("quickstart", ("quickstart",)),
+    ("quickstart", ("quickstart", "first-listening-lab", "roadmap-and-tracks")),
     ("math", ("math-foundations", "dsp-foundations", "audio-io-physics")),
     ("problem", ("problem-definition",)),
     ("frontend", ("acoustic-frontends", "frontends-ssl", "front-end-enhancement")),
-    ("encoder", ("continuous-audio-encoders",)),
-    ("ssl", ("self-supervised-speech",)),
-    ("codec", ("neural-audio-codecs", "speech-output-codecs", "codec")),
-    ("asr", ("asr-ctc", "streaming-asr", "asr", "speech-recognition")),
-    ("speaker", ("speaker-diarization",)),
-    ("tts", ("tts-speech-generation", "tts", "voice-cloning", "pluggable-speech-output")),
-    ("omni", ("multistream-omni", "omni-backbone", "omni-architectures")),
-    ("understanding", ("audio-understanding", "paralinguistic", "acoustic-reasoning")),
+    ("encoder", ("continuous-audio-encoders", "neural-bridge-continuous-encoders")),
+    ("ssl", ("self-supervised-speech", "ssl-jepa-sylber")),
+    ("codec", ("discrete-quantization-neural-codecs", "neural-audio-codecs", "speech-output-codecs", "codec")),
+    ("asr", ("streaming-asr", "asr-ctc", "asr-translation", "flagship-asr", "speech-recognition")),
+    ("speaker", ("speaker-verification-diarization", "speaker-diarization")),
+    ("tts", ("pluggable-talker", "pluggable-speech-output", "tts-speech-generation", "ar-hybrid-codec-tts", "voice-cloning")),
+    ("omni", ("omni-backbone", "multistream-omni", "omni-architectures")),
+    ("understanding", ("general-audio-sed", "audio-understanding", "paralinguistic", "acoustic-reasoning")),
     ("reasoning", ("acoustic-reasoning",)),
     ("interpretability", ("mechanistic-interp",)),
-    ("audiogen", ("music-sfx", "av-generation", "audiogen")),
+    ("audiogen", ("broadband-sfx", "music-sfx", "av-generation", "audiogen", "mss-v2a")),
     ("duplex", ("full-duplex", "duplex-dialogue", "webrtc-svad")),
     ("agent", ("voice-agent",)),
-    ("data", ("multimodal-data", "data-pipelines", "pretraining")),
+    ("data", ("data-pipelines", "multimodal-data", "pretraining")),
     ("sft", ("multimodal-sft", "fine-tuning", "sft")),
-    ("rl", ("reinforcement-learning", "audio-online-rl", "audio-rl", "grpo")),
+    ("rl", ("audio-online-rl", "reinforcement-learning", "audio-rl", "grpo")),
     ("serving", ("streaming-serving", "quant-rollback", "serving")),
-    ("corpora", ("corpora-asr",)),
-    ("evaluation", ("evaluation-benchmarks", "benchmarks-selection", "eval-principles", "case-studies")),
+    ("corpora", ("corpora-multilingual-asr", "corpora-asr")),
+    ("evaluation", ("eval-first-principles", "eval-principles", "evaluation-benchmarks", "benchmarks-selection", "case-studies")),
     ("benchmarks", ("benchmarks-tracks",)),
-    ("safety", ("safety-watermarking", "safety-guardrails", "watermark", "safety-privacy")),
-    ("diffusion", ("continuous-latents", "diffusion-lm", "modern-acoustic-generation")),
+    ("safety", ("safety-attacks-guardrails", "safety-guardrails", "safety-watermarking", "safety-privacy", "watermark")),
+    ("diffusion", ("continuous-ar-discrete-diffusion", "continuous-latents", "diffusion-lm", "modern-acoustic-generation", "otcfm-flow")),
     ("spatial", ("spatial-audio", "spatial-arrays", "array")),
-    ("embodied", ("embodied-av", "avatars", "gui-agents")),
+    ("embodied", ("embodied-av", "embodied-audiovla", "avatars", "gui-agents")),
     ("clinical", ("clinical-neuro",)),
     ("appendix_a", ("appendix-symbols",)),
     ("appendix_b", ("appendix-guide", "appendix-triage")),
-    ("appendix_c", ("appendix-advanced",)),
+    ("appendix_c", ("appendix-proofs", "appendix-advanced")),
 )
 
 
@@ -2289,7 +2295,7 @@ def build_chapter_links(
             if topic_key not in by_topic and any(n in haystack for n in needles):
                 by_topic[topic_key] = ch_html
 
-    if "clinical" not in by_topic and is_v3_active(manifest):
+    if "clinical" not in by_topic and _is_v3_or_newer(manifest):
         by_topic["clinical"] = "docs/extensions/clinical-neuro-scientific-acoustics.html"
 
     return {"by_id": by_id, "by_topic": by_topic}
@@ -3222,7 +3228,7 @@ def extract_lab_records(
     seen_ids: set[str] = set()
     retired_names: set[str] = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if _is_v3_or_newer(manifest)
         else set()
     )
 
@@ -4165,7 +4171,7 @@ def check_data_bundles(*, root: Path = ROOT) -> list[str]:
         errors.append(f"unexpected cutoff_date: {eco['cutoff_date']}")
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if _is_v3_or_newer(manifest)
         else set()
     )
     active_declared_labs = [

@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex37_elective-spatial-arrays-avatars-embodied.md)
 
-> 本册为[第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-01)独立纯题解，覆盖全部 **11** 题（`E37-01` ～ `E37-11`），对齐正文章尾 `q-e37-01` ～ `q-e37-11` 与 `E18 / E19 / V3-E37` CLI 核。
+> 本册为[第 37 章 · 空间声场、麦克风阵列与具身音视频交互专题](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)独立纯题解，覆盖全部 **11** 题（`E37-01` ～ `E37-11`），对齐正文章尾 `q-e37-01` ～ `q-e37-11` 与 `E18 / E19 / V3-E37` CLI 核。
 >
-> - **返回正文**：[第 37 章正文](../chapters/37_elective-spatial-arrays-avatars-embodied.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
+> - **返回正文**：[第 37 章正文](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md) ｜ **实验入口**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`
 
 ## 题号与 CLI 复现索引
 
@@ -12,17 +12,17 @@
 
 | 题号 | 难度 / 题型 | CLI ID | 关联正文与核验核心 |
 |---|---|---|---|
-| [`E37-01`](#e37-01) | T1 · 互谱符号 | `E18-01` | [`q-e37-01`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-01) `GCC-PHAT` 符号与 4 麦 ULA |
-| [`E37-02`](#e37-02) | T2 · 闭式推导 | `E18-03` | [`q-e37-02`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-02) 2 麦 MVDR 与相位破坏律 |
-| [`E37-03`](#e37-03) | T3 · 群论证明 | `E18-04` | [`q-e37-03`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-03) AmbiX `SO(3)` 守恒与 OA |
-| [`E37-04`](#e37-04) | T2 · 投影手算 | `E18-07` | [`q-e37-04`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-04) 3 维 OPD、OA 与 FOA 定位 |
-| [`E37-05`](#e37-05) | T2 · 评测治理 | `E18-12` | [`q-e37-05`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-05) 音素幻觉、URGENT 与四层许可 |
-| [`E37-06`](#e37-06) | T3 · 物理核算 | `E19-02` | [`q-e37-06`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-06) 混淆锥、伪扩散度与 `SING` |
-| [`E37-07`](#e37-07) | T2 · 延迟双耳 | `E19-03` | [`q-e37-07`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-07) `5 ms` 梳状墙与共享双耳掩码 |
-| [`E37-08`](#e37-08) | T3 · 多时钟 | `E19-08` | [`q-e37-08`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-08) 晶振漂移、重采样与 PTS 锁相 |
-| [`E37-09`](#e37-09) | T2 · 稳态阻尼 | `E19-10` | [`q-e37-09`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-09) SyncNet 盲点、双锚点与收口 |
-| [`E37-10`](#e37-10) | T3 · 门控实验 | `V3-E37-10` | [`q-e37-10`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-10) 抽帧节流、GUI 门控与 `G40` |
-| [`E37-11`](#e37-11) | T3 · 急停实验 | `V3-E37-11` | [`q-e37-11`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-11) `Case-09` 急停、眼镜与 `G40` FOA |
+| [`E37-01`](#e37-01) | T1 · 互谱符号 | `E18-01` | [`q-e37-01`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) `GCC-PHAT` 符号与 4 麦 ULA |
+| [`E37-02`](#e37-02) | T2 · 闭式推导 | `E18-03` | [`q-e37-02`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 2 麦 MVDR 与相位破坏律 |
+| [`E37-03`](#e37-03) | T3 · 群论证明 | `E18-04` | [`q-e37-03`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) AmbiX `SO(3)` 守恒与 OA |
+| [`E37-04`](#e37-04) | T2 · 投影手算 | `E18-07` | [`q-e37-04`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 3 维 OPD、OA 与 FOA 定位 |
+| [`E37-05`](#e37-05) | T2 · 评测治理 | `E18-12` | [`q-e37-05`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 音素幻觉、URGENT 与四层许可 |
+| [`E37-06`](#e37-06) | T3 · 物理核算 | `E19-02` | [`q-e37-06`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 混淆锥、伪扩散度与 `SING` |
+| [`E37-07`](#e37-07) | T2 · 延迟双耳 | `E19-03` | [`q-e37-07`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) `5 ms` 梳状墙与共享双耳掩码 |
+| [`E37-08`](#e37-08) | T3 · 多时钟 | `E19-08` | [`q-e37-08`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 晶振漂移、重采样与 PTS 锁相 |
+| [`E37-09`](#e37-09) | T2 · 稳态阻尼 | `E19-10` | [`q-e37-09`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) SyncNet 盲点、双锚点与收口 |
+| [`E37-10`](#e37-10) | T3 · 门控实验 | `V3-E37-10` | [`q-e37-10`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) 抽帧节流、GUI 门控与 `G40` |
+| [`E37-11`](#e37-11) | T3 · 急停实验 | `V3-E37-11` | [`q-e37-11`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1) `Case-09` 急停、眼镜与 `G40` FOA |
 
 ---
 
@@ -32,7 +32,7 @@
 
 ### E37-01 · G40 GCC-PHAT 互谱符号与 $k_{\mathrm{lag}}$
 
-- **题型**：T1 频域相位 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-01 --trace` ｜ **正文**：[`q-e37-01`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-01)
+- **题型**：T1 频域相位 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-01 --trace` ｜ **正文**：[`q-e37-01`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：对 $x_2[n]=x_1[n-2]$ 比较 $X_2 X_1^*$ 与 $X_1 X_2^*$ 相关峰落点，核对 `G40` 的 `k_lag=+2`，说明为何不可裸用 $\tau$。
 
 $$R_{21}(\omega_m) = \frac{X_2(\omega_m)X_1^*(\omega_m)}{|X_2 X_1^*|} = e^{-\mathrm{j}\omega_m k_0} \xrightarrow{\mathrm{IFFT}} \delta[k - k_0], \qquad R_{12}(\omega_m) \xrightarrow{\mathrm{IFFT}} \delta[k + k_0] \tag{S37-1}$$
@@ -54,7 +54,7 @@ $$R_{21}(\omega_m) = \frac{X_2(\omega_m)X_1^*(\omega_m)}{|X_2 X_1^*|} = e^{-\mat
 
 ### E37-02 · 2 麦半波长 MVDR 与相位破坏律
 
-- **题型**：T2 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-03 --trace` ｜ **正文**：[`q-e37-02`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-02)
+- **题型**：T2 推导 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-03 --trace` ｜ **正文**：[`q-e37-02`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：推 $\mathbf{a}_s=[1,1]^\top, \mathbf{a}_i=[1,-1]^\top$ 的 MVDR 权重 $[0.5, 0.5]^\top$ 并验零陷；求 $\sigma_\phi=60^\circ$ 相干保留率与漏能比，阐明“先阵列、后编码”。
 
 $$\mathbf{w}_{\mathrm{MVDR}} = \frac{\mathbf{R}_{nn}^{-1}\mathbf{a}_s}{\mathbf{a}_s^H\mathbf{R}_{nn}^{-1}\mathbf{a}_s} = \frac{1}{2}\begin{bmatrix}1\\1\end{bmatrix}, \qquad \eta_{\mathrm{coh}}(\sigma_\phi) = \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2}, \qquad \eta_{\mathrm{leak}} = 1 - \eta_{\mathrm{coh}} \tag{S37-2}$$
@@ -77,7 +77,7 @@ $$\mathbf{w}_{\mathrm{MVDR}} = \frac{\mathbf{R}_{nn}^{-1}\mathbf{a}_s}{\mathbf{a
 
 ### E37-03 · AmbiX FOA SO(3) 旋转守恒与声强等变证明
 
-- **题型**：T3 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-04 --trace` ｜ **正文**：[`q-e37-03`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-03)
+- **题型**：T3 证明 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-04 --trace` ｜ **正文**：[`q-e37-03`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：据式 `(37-4)` 证任意 $\mathbf{R}\in\mathrm{SO}(3)$ 下 $W_{\mathrm{FOA}}$ 不变、逐帧能量守恒及声强等变 $\mathbf{I}'_{\mathrm{xyz}}=\mathbf{R}\mathbf{I}_{\mathrm{xyz}}$，并核 `G40` 误差（`< 1e-12`）。
 
 $$\mathbf{D}_{\mathrm{AmbiX}}^\top \mathbf{D}_{\mathrm{AmbiX}} = \begin{bmatrix}1 & \mathbf{0}^\top \\ \mathbf{0} & \mathbf{P}\mathbf{R}^\top\mathbf{R}\mathbf{P}^\top\end{bmatrix} = \mathbf{I}_4, \qquad \mathbf{I}'_{\mathrm{xyz}} = \operatorname{Re}\bigl(W_{\mathrm{FOA}}^{*\prime}(\mathbf{R}\mathbf{v}_{\mathrm{xyz}})\bigr) = \mathbf{R}\,\mathbf{I}_{\mathrm{xyz}} \tag{S37-3}$$
@@ -99,7 +99,7 @@ $$\mathbf{D}_{\mathrm{AmbiX}}^\top \mathbf{D}_{\mathrm{AmbiX}} = \begin{bmatrix}
 
 ### E37-04 · OPD 分解与观测回混（OA）手算
 
-- **题型**：T2 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-07 --trace` ｜ **正文**：[`q-e37-04`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-04)
+- **题型**：T2 手算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-07 --trace` ｜ **正文**：[`q-e37-04`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：复算 §37.2.1 三维例在 $\alpha=1.0$ 与 `0.5`（$\lambda_{\mathrm{art}}=10$）下的 SDR、$\mathrm{SAR}_{\mathrm{tgt}}$ 与 `AB-SDR`，说明竞争人声为何 OA 失效须转 TSE/PSE。其中 $\mathbf{s}=[1,0,0]^\top, \mathbf{n}=[0.2,1,0]^\top, \hat{\mathbf{s}}=[0.85,0.25,0.40]^\top$。
 
 $$\mathrm{SDR} = 10\log_{10}\frac{y_x^2}{y_y^2+y_z^2}, \qquad \mathrm{SAR}_{\mathrm{tgt}} = 10\log_{10}\frac{y_x^2}{y_z^2}, \qquad \mathrm{AB\text{-}SDR}(10) = 10\log_{10}\frac{y_x^2}{y_y^2+10y_z^2} \tag{S37-4}$$
@@ -126,7 +126,7 @@ $$\mathrm{SDR} = 10\log_{10}\frac{y_x^2}{y_y^2+y_z^2}, \qquad \mathrm{SAR}_{\mat
 
 ### E37-05 · 低 SNR 音素幻觉、URGENT 与四层许可
 
-- **题型**：T2 诊断治理 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-12 --trace` ｜ **正文**：[`q-e37-05`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-05)
+- **题型**：T2 诊断治理 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E18-12 --trace` ｜ **正文**：[`q-e37-05`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：对比 `-5 dB` 判别式、`SELM`（`48.2%`）与 `LLaSE-G1`（`15.1%`）取舍，解释 SI-SDR 与 MOS 负相关（`-0.49`），指出商用 `LLaSE-G1` 须核查哪一层许可。
 
 $$\mathcal{E}_{\mathrm{total}} = \mathcal{E}_{\mathrm{resid}} + \mathcal{E}_{\mathrm{halluc}}(\mathrm{SNR}), \qquad \mathrm{WER}_{\mathrm{SELM}}(-5\ \mathrm{dB}) = 48.2\% > \mathrm{WER}_{\mathrm{LLaSE\text{-}G1}} = 15.1\% \tag{S37-5}$$
@@ -148,7 +148,7 @@ $$\mathcal{E}_{\mathrm{total}} = \mathcal{E}_{\mathrm{resid}} + \mathcal{E}_{\ma
 
 ### E37-06 · 前后混淆锥、FOA 伪扩散度与 SING 宽带条件
 
-- **题型**：T3 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-02 --trace` ｜ **正文**：[`q-e37-06`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-06)
+- **题型**：T3 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-02 --trace` ｜ **正文**：[`q-e37-06`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：算 $+45^\circ$ 与 $+135^\circ$ 的 $\tau_{\mathrm{ITD}}$；证 $\sigma_\phi=90^\circ$ 时 $\psi_{\mathrm{art}}=1-4/\pi^2 \approx 0.595$；说明 `8 kHz` 为何致 `SING` 失效。
 
 $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{lat}} + \sin\alpha_{\mathrm{lat}}\bigr), \qquad \psi_{\mathrm{art}}(\sigma_\phi) = 1 - \left(\frac{\sin\sigma_\phi}{\sigma_\phi}\right)^{\!2} \tag{S37-6}$$
@@ -170,7 +170,7 @@ $$\tau_{\mathrm{ITD}}(\phi) = \frac{a_{\mathrm{head}}}{c}\bigl(\alpha_{\mathrm{l
 
 ### E37-07 · 助听器 `≤ 5 ms` 延迟墙与共享双耳掩码
 
-- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-03 --trace` ｜ **正文**：[`q-e37-07`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-07)
+- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-03 --trace` ｜ **正文**：[`q-e37-07`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：求 `2 ms` 与 `12 ms` 在 `[300, 4000] Hz` 凹口数；对比 `(0.6, 0.6)` 共享掩码与 `(0.9, 0.3)` 分耳掩码的 ILD 畸变。
 
 $$f_{\mathrm{notch},m} = \frac{2m + 1}{2\tau_p}, \qquad \Delta\mathrm{ILD} = 20\log_{10}\frac{M_L}{M_R}\ \mathrm{dB} \tag{S37-7}$$
@@ -192,7 +192,7 @@ $$f_{\mathrm{notch},m} = \frac{2m + 1}{2\tau_p}, \qquad \Delta\mathrm{ILD} = 20\
 
 ### E37-08 · 晶振漂移、重采样与共享 PTS 锁相
 
-- **题型**：T3 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-08 --trace` ｜ **正文**：[`q-e37-08`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-08)
+- **题型**：T3 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-08 --trace` ｜ **正文**：[`q-e37-08`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：算 `+100 ppm` 一小时漂移；手算 `[0.2, 0.8, 0.2]` 在 `60 ms` 的 ZOH/FOH/线性输出；复算 `E19-01` 最优持音 `250.0 ms` 与总首包 `405.0 ms`。
 
 $$\delta_{\mathrm{drift}}(T) = 10^{-3}\,T\,\Delta\epsilon, \qquad \tau_{\mathrm{hold}}^* = \frac{L_{\mathrm{la}}}{f_v} + \tau_{\mathrm{ren}}, \qquad \mathrm{TTFA}_{\mathrm{AV}} = t_{\mathrm{aud}}^{(0)} + \tau_{\mathrm{hold}}^* + \tau_{\mathrm{net}} \tag{S37-8}$$
@@ -214,7 +214,7 @@ $$\delta_{\mathrm{drift}}(T) = 10^{-3}\,T\,\Delta\epsilon, \qquad \tau_{\mathrm{
 
 ### E37-09 · SyncNet 盲点、双锚点稳态漂移与升余弦阻尼
 
-- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-10 --trace` ｜ **正文**：[`q-e37-09`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-09)
+- **题型**：T2 核算 ｜ **CLI（历史兼容）**：`python3 scripts/omni_lab.py run E19-10 --trace` ｜ **正文**：[`q-e37-09`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：复算 `25 FPS` 下 $s^*=+3, d(2/3/4)=0.72/0.30/0.70$ 的 `-120.5 ms` 并解高 `LSE-C` 盲点；对比 `60 s` 开环与 $\alpha=0.18$ 双锚点稳态漂移；算 $K=3$ 收口三帧值。
 
 $$\mathrm{RMSE}_{\mathrm{AR}}(t) = \sigma\sqrt{t}, \qquad \mathrm{RMSE}_{\mathrm{DA}}(\infty) = \frac{\sigma}{\sqrt{\alpha(2-\alpha)}}, \qquad w(u_k) = \frac{1-\cos(\pi u_k)}{2} \tag{S37-9}$$
@@ -236,7 +236,7 @@ $$\mathrm{RMSE}_{\mathrm{AR}}(t) = \sigma\sqrt{t}, \qquad \mathrm{RMSE}_{\mathrm
 
 ### E37-10 · 自适应抽帧节流、GUI 三级门控与 G40 阵列对拍
 
-- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E37-10 --trace` ｜ **正文**：[`q-e37-10`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-10)
+- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E37-10 --trace` ｜ **正文**：[`q-e37-10`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：算 `1.0/0.3 FPS`、`25%` 活跃下 1 小时（$N_{\mathrm{tok}}=258$）的 $f_{\mathrm{eff}}$、token 与节约比；设计四步发票流三级门控与逆序回滚；实跑 `V3-E37-10` 核对 `G40`。
 
 $$f_{\mathrm{eff}} = \rho_{\mathrm{act}}f_{\mathrm{act}} + (1-\rho_{\mathrm{act}})f_{\mathrm{idle}}, \qquad R_{\mathrm{save}} = 1 - \frac{f_{\mathrm{eff}}}{f_{\mathrm{fix}}}, \qquad N_{\mathrm{vis}} = T f_{\mathrm{eff}} N_{\mathrm{tok}} \tag{S37-10}$$
@@ -258,7 +258,7 @@ $$f_{\mathrm{eff}} = \rho_{\mathrm{act}}f_{\mathrm{act}} + (1-\rho_{\mathrm{act}
 
 ### E37-11 · Case-09 机械臂急停、眼镜热预算与 G40 FOA 验证
 
-- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E37-11 --trace` ｜ **正文**：[`q-e37-11`](../chapters/37_elective-spatial-arrays-avatars-embodied.md#q-e37-11)
+- **题型**：T3 实验 ｜ **CLI**：`python3 scripts/omni_lab.py run V3-E37-11 --trace` ｜ **正文**：[`q-e37-11`](../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md#sec-61-1)
 - **题干**：复算 `E19-10` 与 `Case-09` 高速（$v_0=1.0\ \mathrm{m/s}, a_{\mathrm{brake}}=2.0\ \mathrm{m/s^2}, d_{\mathrm{clear}}=40\ \mathrm{cm}$）制动距离；结合 `770 mWh` 眼镜预算提炼门控原则；实跑 `V3-E37-11` 核 `G40` FOA。
 
 $$d_{\mathrm{stop}}(v_0) = v_0\,t_{\mathrm{react}} + \frac{v_0^2}{2a_{\mathrm{brake}}}, \qquad T_{\mathrm{batt}} = \frac{60\,E_{\mathrm{batt}}}{P_{\mathrm{avg}}} \tag{S37-11}$$

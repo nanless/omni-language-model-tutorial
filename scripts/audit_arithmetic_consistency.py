@@ -1092,76 +1092,261 @@ def _extract_h2_section_bytes(md_path: Path, heading_re: re.Pattern[str]) -> int
     return len(text[m.start() : end].encode("utf-8"))
 
 
-def check_thinker_talker_ratios(root: Path) -> tuple[list[str], dict[str, Any]]:
-    """Recompute Thinker-first ratios across Vol.1-Vol.5 (Ch01-34) and RL pair (Ch25-26)
-    for ZH and EN editions to guard against silent front-door claim drift.
+def _parse_role_chapter_nums(raw: Any) -> list[int]:
+    """Parse a list of chapter numbers or chapter IDs (e.g. [34], ['ch34'], ['27'])."""
+    if not isinstance(raw, (list, tuple)):
+        return []
+    nums: list[int] = []
+    for item in raw:
+        if isinstance(item, int) and not isinstance(item, bool):
+            nums.append(item)
+        elif isinstance(item, str):
+            m = re.search(r"(\d+)", item)
+            if m:
+                nums.append(int(m.group(1)))
+    return nums
 
+
+def _parse_talker_sidebars(raw: Any) -> dict[int, list[str]]:
+    """Parse Talker sidebar section specs such as {24: '24.6', 26: '26.5'} or ['24.6', '26.5']."""
+    sidebars: dict[int, list[str]] = defaultdict(list)
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            k_nums = _parse_role_chapter_nums([k])
+            if not k_nums:
+                continue
+            ch_num = k_nums[0]
+            vals = v if isinstance(v, (list, tuple)) else [v]
+            for sec in vals:
+                if isinstance(sec, str) and sec.strip():
+                    sidebars[ch_num].append(sec.strip())
+    elif isinstance(raw, (list, tuple)):
+        for item in raw:
+            if isinstance(item, str) and "." in item:
+                head = item.strip().split(".", 1)[0]
+                if head.isdigit():
+                    sidebars[int(head)].append(item.strip())
+    return dict(sidebars)
+
+
+def _load_manifest_for_ratios(root: Path) -> dict[str, Any]:
+    mpath = root / "scripts" / "book_manifest.json"
+    if not mpath.is_file():
+        return {}
+    try:
+        data = json.loads(mpath.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def check_thinker_talker_ratios(root: Path) -> tuple[list[str], dict[str, Any]]:
+    """Recompute Thinker-first ratios across Vol.1-Vol.5 core track and RL chapters
+    for ZH (and EN unless workflow_stage == 'zh_rewrite') to guard against silent claim drift.
+
+    Reads ``book_manifest.json:role_chapters`` (supporting both v3.0 44-doc layout
+    and v4.0 12-volume 70-doc layout with ``[0-6][0-9]_*.md``).
     Skips gracefully on minimal synthetic temp roots that do not include chapter trees.
     """
     errors: list[str] = []
     metrics: dict[str, Any] = {}
     is_main_repo = root.resolve() == ROOT.resolve()
-    lang_dirs = (("zh", root / "chapters"), ("en", root / "chapters_en"))
+    manifest = _load_manifest_for_ratios(root)
+    stage = str(manifest.get("workflow_stage") or "bilingual_release")
+    v4_arch = manifest.get("v4_architecture") if isinstance(manifest.get("v4_architecture"), dict) else {}
+    v3_arch = manifest.get("v3_architecture") if isinstance(manifest.get("v3_architecture"), dict) else {}
+    is_v4_manifest = bool(v4_arch.get("active") is True) or len(manifest.get("chapters", [])) >= 60
+
+    if stage == "zh_rewrite":
+        lang_dirs: tuple[tuple[str, Path], ...] = (("zh", root / "chapters"),)
+    else:
+        lang_dirs = (("zh", root / "chapters"), ("en", root / "chapters_en"))
+
     present = [(lang, d) for lang, d in lang_dirs if d.is_dir()]
     if not present and not is_main_repo:
         return errors, {"status": "skipped_no_chapters", "editions": {}}
+
+    raw_roles = (
+        (v4_arch.get("role_chapters") if is_v4_manifest else None)
+        or manifest.get("role_chapters")
+        or (v3_arch.get("role_chapters") if not is_v4_manifest else None)
+        or {}
+    )
+    if not isinstance(raw_roles, dict):
+        raw_roles = {}
 
     for lang, ch_dir in lang_dirs:
         if not ch_dir.is_dir():
             if is_main_repo:
                 errors.append(f"[ratio] Missing chapter directory for {lang}: {ch_dir.name}/")
             continue
-        ch_map: dict[int, Path] = {}
-        for p in sorted(ch_dir.glob("[0-3][0-9]_*.md")):
+
+        all_numbered: dict[int, Path] = {}
+        for p in sorted(ch_dir.glob("[0-6][0-9]_*.md")):
+            if "appendix" in p.name.lower():
+                continue
             m = re.match(r"^(\d{2})_", p.name)
             if m:
                 num = int(m.group(1))
-                if 1 <= num <= 37:
-                    ch_map[num] = p
+                if num >= 1:
+                    all_numbered[num] = p
 
-        missing_core = [i for i in range(1, 35) if i not in ch_map]
+        # Activate v4 70-doc ratio mode only when v4 numbered chapters (> 37) exist on disk;
+        # during pre-migration zh_rewrite staging (disk still at v3 01..37), seamlessly keep v3 ratios.
+        has_v4_disk = any(num > 37 for num in all_numbered)
+        is_v4 = has_v4_disk
+        max_ch_num = 63 if is_v4 else 37
+        ch_map: dict[int, Path] = {n: p for n, p in all_numbered.items() if 1 <= n <= max_ch_num}
+        effective_roles = raw_roles if is_v4 else (
+            v3_arch.get("role_chapters") if isinstance(v3_arch.get("role_chapters"), dict) else {}
+        )
+
+        talker_chapters = _parse_role_chapter_nums(effective_roles.get("talker_chapters"))
+        if not talker_chapters:
+            talker_chapters = [34] if is_v4 else [17]
+
+        talker_rl_chapters = _parse_role_chapter_nums(effective_roles.get("talker_rl_chapters"))
+        if not talker_rl_chapters and is_v4 and "talker_rl_chapters" not in effective_roles:
+            talker_rl_chapters = [30]
+
+        rl_chapters = _parse_role_chapter_nums(effective_roles.get("rl_chapters"))
+        if not rl_chapters:
+            rl_chapters = [27, 28, 29, 30] if is_v4 else [25, 26]
+
+        elective_chapters = _parse_role_chapter_nums(effective_roles.get("elective_chapters"))
+        gen_elective_chapters = _parse_role_chapter_nums(
+            effective_roles.get("gen_elective_chapters") or effective_roles.get("generation_elective_chapters")
+        )
+        if not is_v4:
+            if not elective_chapters:
+                elective_chapters = [35, 36, 37]
+            if not gen_elective_chapters:
+                gen_elective_chapters = [35, 36]
+
+        core_chapters = _parse_role_chapter_nums(
+            effective_roles.get("core_backbone_chapters")
+            or effective_roles.get("core_chapters")
+            or effective_roles.get("vol1_5_chapters")
+            or effective_roles.get("main_track_chapters")
+        )
+        if not core_chapters:
+            if is_v4:
+                elective_set = set(elective_chapters)
+                core_chapters = [n for n in range(1, max_ch_num + 1) if n not in elective_set]
+            else:
+                core_chapters = list(range(1, 35))
+
+        if "talker_sidebars" in effective_roles or "talker_sidebar_sections" in effective_roles:
+            talker_sidebars = _parse_talker_sidebars(
+                effective_roles.get("talker_sidebars")
+                if "talker_sidebars" in effective_roles
+                else effective_roles.get("talker_sidebar_sections")
+            )
+        else:
+            talker_sidebars = {} if is_v4 else {24: ["24.6"], 26: ["26.5"]}
+
+        required_nums = sorted(
+            set(core_chapters) | set(talker_chapters) | set(talker_rl_chapters) | set(rl_chapters)
+        )
+        missing_core = [i for i in required_nums if i not in ch_map]
         if missing_core:
             if is_main_repo:
-                errors.append(f"[ratio] {lang}: missing Vol.1-5 chapters {missing_core[:5]}")
+                errors.append(f"[ratio] {lang}: missing required chapters {missing_core[:5]}")
             continue
 
-        vol1_5_bytes = sum(len(ch_map[i].read_bytes()) for i in range(1, 35))
-        ch17_bytes = len(ch_map[17].read_bytes())
-        s24_6_bytes = _extract_h2_section_bytes(ch_map[24], re.compile(r"^##\s+24\.6\b", re.MULTILINE))
-        s26_5_bytes = _extract_h2_section_bytes(ch_map[26], re.compile(r"^##\s+26\.5\b", re.MULTILINE))
-        if s24_6_bytes is None or s24_6_bytes <= 0:
-            errors.append(f"[ratio] {lang}: missing Talker sidebar heading '## 24.6' in {ch_map[24].name}")
-            continue
-        if s26_5_bytes is None or s26_5_bytes <= 0:
-            errors.append(f"[ratio] {lang}: missing Talker sidebar heading '## 26.5' in {ch_map[26].name}")
+        sidebar_bytes_by_ch: dict[int, int] = {}
+        sidebar_missing = False
+        for sb_ch, sec_ids in sorted(talker_sidebars.items()):
+            if sb_ch not in ch_map:
+                errors.append(f"[ratio] {lang}: missing Talker sidebar host chapter {sb_ch}")
+                sidebar_missing = True
+                continue
+            ch_sb_total = 0
+            for sec_id in sec_ids:
+                sb_bytes = _extract_h2_section_bytes(
+                    ch_map[sb_ch], re.compile(rf"^##\s+{re.escape(sec_id)}\b", re.MULTILINE)
+                )
+                if sb_bytes is None or sb_bytes <= 0:
+                    errors.append(
+                        f"[ratio] {lang}: missing Talker sidebar heading '## {sec_id}' in {ch_map[sb_ch].name}"
+                    )
+                    sidebar_missing = True
+                else:
+                    ch_sb_total += sb_bytes
+            sidebar_bytes_by_ch[sb_ch] = ch_sb_total
+        if sidebar_missing:
             continue
 
-        talker_v1_5 = ch17_bytes + s24_6_bytes + s26_5_bytes
+        core_set = set(core_chapters)
+        talker_set = set(talker_chapters)
+        talker_rl_set = set(talker_rl_chapters)
+        all_talker_chapters_set = talker_set | talker_rl_set
+        vol1_5_bytes = sum(len(ch_map[i].read_bytes()) for i in core_chapters)
+        talker_chapter_bytes = sum(
+            len(ch_map[i].read_bytes()) for i in sorted(all_talker_chapters_set) if i in core_set
+        )
+        talker_sidebar_bytes = sum(
+            b
+            for ch_num, b in sidebar_bytes_by_ch.items()
+            if ch_num in core_set and ch_num not in all_talker_chapters_set
+        )
+        talker_v1_5 = talker_chapter_bytes + talker_sidebar_bytes
+        if talker_v1_5 <= 0 or vol1_5_bytes <= 0:
+            errors.append(f"[ratio] {lang}: non-positive Talker or core track bytes ({talker_v1_5}/{vol1_5_bytes})")
+            continue
+
         non_talker_v1_5 = vol1_5_bytes - talker_v1_5
         v1_5_ratio = non_talker_v1_5 / float(talker_v1_5)
         v1_5_talker_pct = 100.0 * talker_v1_5 / float(vol1_5_bytes)
 
-        ch25_bytes = len(ch_map[25].read_bytes())
-        ch26_bytes = len(ch_map[26].read_bytes())
-        rl_bytes = ch25_bytes + ch26_bytes
-        rl_thinker_pct = 100.0 * (rl_bytes - s26_5_bytes) / float(rl_bytes)
-        rl_talker_pct = 100.0 * s26_5_bytes / float(rl_bytes)
-        ch26_talker_pct = 100.0 * s26_5_bytes / float(ch26_bytes)
+        rl_bytes = sum(len(ch_map[i].read_bytes()) for i in rl_chapters)
+        rl_talker_bytes = sum(
+            len(ch_map[i].read_bytes()) if i in all_talker_chapters_set else sidebar_bytes_by_ch.get(i, 0)
+            for i in rl_chapters
+        )
+        rl_thinker_pct = 100.0 * (rl_bytes - rl_talker_bytes) / float(rl_bytes)
+        rl_talker_pct = 100.0 * rl_talker_bytes / float(rl_bytes)
+
+        max_rl_ch_talker_pct = 0.0
+        max_rl_ch_num: int | None = None
+        for rl_ch in rl_chapters:
+            if rl_ch in all_talker_chapters_set:
+                pct = 100.0 * len(ch_map[rl_ch].read_bytes()) / float(rl_bytes) if rl_bytes > 0 else 0.0
+            else:
+                sb_b = sidebar_bytes_by_ch.get(rl_ch, 0)
+                pct = 100.0 * sb_b / float(len(ch_map[rl_ch].read_bytes())) if sb_b > 0 else 0.0
+            if pct > 0.0 and pct >= max_rl_ch_talker_pct:
+                max_rl_ch_talker_pct = pct
+                max_rl_ch_num = rl_ch
 
         v1_6_ratio: float | None = None
-        if all(i in ch_map for i in (35, 36, 37)):
-            vol1_6_bytes = vol1_5_bytes + sum(len(ch_map[i].read_bytes()) for i in (35, 36, 37))
-            gen_v1_6 = talker_v1_5 + len(ch_map[35].read_bytes()) + len(ch_map[36].read_bytes())
-            v1_6_ratio = round((vol1_6_bytes - gen_v1_6) / float(gen_v1_6), 2)
+        if elective_chapters and all(i in ch_map for i in elective_chapters):
+            extra_electives = [i for i in elective_chapters if i not in core_set]
+            vol1_6_bytes = vol1_5_bytes + sum(len(ch_map[i].read_bytes()) for i in extra_electives)
+            gen_v1_6 = talker_v1_5 + sum(
+                len(ch_map[i].read_bytes())
+                for i in gen_elective_chapters
+                if i in ch_map and i not in all_talker_chapters_set
+            )
+            if gen_v1_6 > 0:
+                v1_6_ratio = round((vol1_6_bytes - gen_v1_6) / float(gen_v1_6), 2)
 
-        metrics[lang] = {
+        ed_metrics: dict[str, Any] = {
             "vol1_5_non_talker_to_talker_ratio": round(v1_5_ratio, 2),
             "vol1_5_talker_pct": round(v1_5_talker_pct, 2),
             "vol1_6_non_gen_to_gen_ratio": v1_6_ratio,
             "rl_ch25_26_thinker_pct": round(rl_thinker_pct, 2),
             "rl_ch25_26_talker_pct": round(rl_talker_pct, 2),
-            "ch26_talker_pct": round(ch26_talker_pct, 2),
+            "ch26_talker_pct": round(max_rl_ch_talker_pct, 2),
         }
+        if is_v4:
+            ed_metrics["rl_thinker_pct"] = round(rl_thinker_pct, 2)
+            ed_metrics["rl_talker_pct"] = round(rl_talker_pct, 2)
+            ed_metrics["rl_chapters"] = rl_chapters
+            ed_metrics["talker_chapters"] = talker_chapters
+            ed_metrics["talker_rl_chapters"] = talker_rl_chapters
+            ed_metrics["core_chapter_count"] = len(core_chapters)
+        metrics[lang] = ed_metrics
 
         if v1_5_ratio < MIN_VOL1_5_NON_TALKER_TO_TALKER_RATIO:
             errors.append(
@@ -1169,13 +1354,16 @@ def check_thinker_talker_ratios(root: Path) -> tuple[list[str], dict[str, Any]]:
                 f"< {MIN_VOL1_5_NON_TALKER_TO_TALKER_RATIO:.1f}:1 floor."
             )
         if rl_thinker_pct < MIN_RL_THINKER_SHARE_PCT:
+            rl_label = f"Ch{rl_chapters[0]}-{rl_chapters[-1]}" if len(rl_chapters) > 1 else f"Ch{rl_chapters[0]}"
             errors.append(
-                f"[ratio] {lang}: Ch25-26 RL Thinker share={rl_thinker_pct:.2f}% "
+                f"[ratio] {lang}: {rl_label} RL Thinker share={rl_thinker_pct:.2f}% "
                 f"< {MIN_RL_THINKER_SHARE_PCT:.1f}% floor."
             )
-        if ch26_talker_pct > MAX_CH26_TALKER_SHARE_PCT:
+        if max_rl_ch_talker_pct > MAX_CH26_TALKER_SHARE_PCT:
+            ch_lbl = f"Ch{max_rl_ch_num}" if max_rl_ch_num is not None else "RL chapter"
+            share_kind = "Talker RL share" if (max_rl_ch_num in all_talker_chapters_set) else "Talker sidebar share"
             errors.append(
-                f"[ratio] {lang}: Ch26 Talker sidebar (§26.5) share={ch26_talker_pct:.2f}% "
+                f"[ratio] {lang}: {ch_lbl} {share_kind}={max_rl_ch_talker_pct:.2f}% "
                 f"> {MAX_CH26_TALKER_SHARE_PCT:.1f}% cap."
             )
 

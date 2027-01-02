@@ -2,21 +2,21 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex26_audio-online-rl-domains.md)
 
-> [第 26 章](../chapters/26_audio-online-rl-domains.md)独立纯题解（《卷七》），收录全部 **11** 题（`E26-01` ～ `E26-11`），同步覆盖正文章尾 `q-e26-01` ～ `q-e26-06` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
+> [第 26 章](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md)独立纯题解（《卷七》），收录全部 **11** 题（`E26-01` ～ `E26-11`），同步覆盖正文章尾 `q-e26-01` ～ `q-e26-06` 核验。统一复现：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`。
 
 | 题号 | CLI 规格 | 题型与难度 | 核心主题与正文对照 |
 |---|---|---|---|
 | [E26-01](#e26-01) | `E13-05` | `[T4] ★` | DuplexPO 关键窗 FCDR 零语义泄漏与帕累托 |
 | [E26-02](#e26-02) | `E13-06` | `[T4] ★` | MGRD 声学锚定拒绝筛选与捷径压制 |
 | [E26-03](#e26-03) | `E13-08` | `[T4] ★` | 跨模态差异化学习率与全局裁剪 |
-| [E26-04](#e26-04) | `E22-07` | `[T2]` | Audio-CoT 注意力稀释与零方差坍塌（[`q-e26-01`](../chapters/26_audio-online-rl-domains.md#q-e26-01)） |
+| [E26-04](#e26-04) | `E22-07` | `[T2]` | Audio-CoT 注意力稀释与零方差坍塌（[`q-e26-01`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
 | [E26-05](#e26-05) | `E22-08` | `[T1]` | TTS 单指标 reward hacking 与红线 2 告警 |
-| [E26-06](#e26-06) | `V3-E26-06` | `[T3]` | MGRD 反事实双门控与 ATAR（[`q-e26-02`](../chapters/26_audio-online-rl-domains.md#q-e26-02)） |
-| [E26-07](#e26-07) | `V3-E26-07` | `[T3]` | AudioRubrics 评分卡与确定性 tIoU（[`q-e26-06`](../chapters/26_audio-online-rl-domains.md#q-e26-06)） |
-| [E26-08](#e26-08) | `V3-E26-08` | `[T3]` | DuplexPO 20 帧关键窗掩码（[`q-e26-05`](../chapters/26_audio-online-rl-domains.md#q-e26-05)） |
+| [E26-06](#e26-06) | `V3-E26-06` | `[T3]` | MGRD 反事实双门控与 ATAR（[`q-e26-02`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
+| [E26-07](#e26-07) | `V3-E26-07` | `[T3]` | AudioRubrics 评分卡与确定性 tIoU（[`q-e26-06`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
+| [E26-08](#e26-08) | `V3-E26-08` | `[T3]` | DuplexPO 20 帧关键窗掩码（[`q-e26-05`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
 | [E26-09](#e26-09) | `V3-E26-09` | `[T3]` | DiffRO 多目标奖励与防 UTMOS 刷分 KL |
-| [E26-10](#e26-10) | `V3-E26-10` | `[T2]` | RL 战域、SPEC-13 与 ASSET 权衡（[`q-e26-04`](../chapters/26_audio-online-rl-domains.md#q-e26-04)） |
-| [E26-11](#e26-11) | `V3-E26-11` | `[T4] ★` | 防失明闸口、HalluAudio 与 CTC（[`q-e26-03`](../chapters/26_audio-online-rl-domains.md#q-e26-03)） |
+| [E26-10](#e26-10) | `V3-E26-10` | `[T2]` | RL 战域、SPEC-13 与 ASSET 权衡（[`q-e26-04`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
+| [E26-11](#e26-11) | `V3-E26-11` | `[T4] ★` | 防失明闸口、HalluAudio 与 CTC（[`q-e26-03`](../chapters/28_audio-online-rl-grounding-mgrd-selfsup.md#sec-28-1)） |
 
 <a id="e26-01"></a>
 

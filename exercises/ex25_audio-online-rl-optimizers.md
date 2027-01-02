@@ -2,22 +2,22 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex25_audio-online-rl-optimizers.md)
 
-> 本分册归属《卷七》，为 [第 25 章](../chapters/25_audio-online-rl-optimizers.md) 的配套纯题解，收录全部 **12** 道零 GPU 练习（`E25-01`～`E25-12`），与章尾 [`q-e25-01`](../chapters/25_audio-online-rl-optimizers.md#q-e25-01)～[`q-e25-06`](../chapters/25_audio-online-rl-optimizers.md#q-e25-06) 逐项对应（差异参数验算另见文末补充点拨）。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
+> 本分册归属《卷七》，为 [第 25 章](../chapters/27_audio-online-rl-optimizers-engines.md) 的配套纯题解，收录全部 **12** 道零 GPU 练习（`E25-01`～`E25-12`），与章尾 [`q-e25-01`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)～[`q-e25-06`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) 逐项对应（差异参数验算另见文末补充点拨）。统一复现入口：`python3 scripts/omni_lab.py run <CLI_ID> --trace`。
 
 | 题号 | 难度与题型 | CLI ID | 正文思考题 | 核心能力 |
 |---|---|---|---|---|
 | [`E25-01`](#e25-01) | T2 · 手算+复核 | `E12-09` | — | SimPO 长度归一化奖励与缩放不变性 |
 | [`E25-02`](#e25-02) | T2 · 手算+复核 | `E12-10` | — | KTO 非成对偏好优化与损失厌恶梯度 |
-| [`E25-03`](#e25-03) | T3 · 仿真+填空 | `E13-01` | [`q-e25-01`](../chapters/25_audio-online-rl-optimizers.md#q-e25-01) | GRPO 组相对优势、KL 与零方差坍塌 |
+| [`E25-03`](#e25-03) | T3 · 仿真+填空 | `E13-01` | [`q-e25-01`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | GRPO 组相对优势、KL 与零方差坍塌 |
 | [`E25-04`](#e25-04) | T3 · 零 GPU 仿真 | `E13-02` | — | WER 单指标投机与复合韵律护栏 |
-| [`E25-05`](#e25-05) | T3 · 零 GPU 仿真 | `E13-03` | [`q-e25-04`](../chapters/25_audio-online-rl-optimizers.md#q-e25-04) | GSPO 序列级比率抗 MoE 路由抖动 |
+| [`E25-05`](#e25-05) | T3 · 零 GPU 仿真 | `E13-03` | [`q-e25-04`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | GSPO 序列级比率抗 MoE 路由抖动 |
 | [`E25-06`](#e25-06) | T3 · 零 GPU 仿真 | `E13-04` | — | DiffRO 直通 Gumbel-Softmax 与温度权衡 |
-| [`E25-07`](#e25-07) | T4 · 手算+复核 | `E13-07` | [`q-e25-06`](../chapters/25_audio-online-rl-optimizers.md#q-e25-06) | 7B 稠密与 30B-A3B MoE BF16 显存总账 |
-| [`E25-08`](#e25-08) | T2 · V3 内核 | `V3-E25-08` | [`q-e25-02`](../chapters/25_audio-online-rl-optimizers.md#q-e25-02) | `G35` Schulman $k_3$ 反传方向有限差分 |
-| [`E25-09`](#e25-09) | T3 · V3 内核 | `V3-E25-09` | [`q-e25-05`](../chapters/25_audio-online-rl-optimizers.md#q-e25-05) | 六大 RLVR 优化器与 SAPO 导数检查点 |
-| [`E25-10`](#e25-10) | T2 · V3 解析核验 | `V3-E25-10` | [`q-e25-06`](../chapters/25_audio-online-rl-optimizers.md#q-e25-06) | 三分布离策比值漂移与截断 IS 校正 |
-| [`E25-11`](#e25-11) | T3 · V3 内核 | `V3-E25-11` | [`q-e25-03`](../chapters/25_audio-online-rl-optimizers.md#q-e25-03) | DAPO 动态过滤与 Dr.GRPO 长度去偏 |
-| [`E25-12`](#e25-12) | T2 · V3 内核 | `V3-E25-12` | [`q-e25-04`](../chapters/25_audio-online-rl-optimizers.md#q-e25-04) | GSPO 几何均值与 $\varepsilon = 4 \times 10^{-4}$ 窄窗 |
+| [`E25-07`](#e25-07) | T4 · 手算+复核 | `E13-07` | [`q-e25-06`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | 7B 稠密与 30B-A3B MoE BF16 显存总账 |
+| [`E25-08`](#e25-08) | T2 · V3 内核 | `V3-E25-08` | [`q-e25-02`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | `G35` Schulman $k_3$ 反传方向有限差分 |
+| [`E25-09`](#e25-09) | T3 · V3 内核 | `V3-E25-09` | [`q-e25-05`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | 六大 RLVR 优化器与 SAPO 导数检查点 |
+| [`E25-10`](#e25-10) | T2 · V3 解析核验 | `V3-E25-10` | [`q-e25-06`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | 三分布离策比值漂移与截断 IS 校正 |
+| [`E25-11`](#e25-11) | T3 · V3 内核 | `V3-E25-11` | [`q-e25-03`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | DAPO 动态过滤与 Dr.GRPO 长度去偏 |
+| [`E25-12`](#e25-12) | T2 · V3 内核 | `V3-E25-12` | [`q-e25-04`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1) | GSPO 几何均值与 $\varepsilon = 4 \times 10^{-4}$ 窄窗 |
 
 <a id="e25-01"></a>
 
@@ -63,7 +63,7 @@ $\hat{r}_w = \mathbf{-2.20}, \hat{r}_l = \mathbf{-2.70}$，边距扶正至 **`+0
 
 `[T3 实验 · 仿真与填空]` ｜ `python3 scripts/omni_lab.py run E13-01 --trace` ｜ 填空：`check E13-01`
 
-**题干**：4 条 3-token 轨迹，奖励 `[1, 1, 0, 0]`，旧/参考 `-2.0 / -2.05`，新偏移 `[0.10, 0.05, 0]`、`[0.25, 0, 0]`、`[-0.10, 0, 0]`、`[-0.30, 0, 0]`，$\varepsilon_{\mathrm{clip}} = 0.2, \beta_{\mathrm{KL}} = 0.04$。按 [§25.3](../chapters/25_audio-online-rl-optimizers.md#sec-25-3) 式 `(25-8)`～`(25-10)` 核算优势、目标、裁剪比、全平局梯度与 $G = 8$ 坍塌率。
+**题干**：4 条 3-token 轨迹，奖励 `[1, 1, 0, 0]`，旧/参考 `-2.0 / -2.05`，新偏移 `[0.10, 0.05, 0]`、`[0.25, 0, 0]`、`[-0.10, 0, 0]`、`[-0.30, 0, 0]`，$\varepsilon_{\mathrm{clip}} = 0.2, \beta_{\mathrm{KL}} = 0.04$。按 [§25.3](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-3) 式 `(25-8)`～`(25-10)` 核算优势、目标、裁剪比、全平局梯度与 $G = 8$ 坍塌率。
 
 $$
 P_{\mathrm{collapse}}(p, G) = p^G + (1 - p)^G, \qquad \hat{A}_j = \frac{R_j - \mu_R}{\sigma_R} \tag{S25-2}
@@ -140,7 +140,7 @@ $T_g = 0.8$ 解析梯度 FD 误差 **`1.03e-10`**；$T_g = 0.1$ 软/ST 方差发
 
 `[T4 系统 · 手算与复核]` ｜ `python3 scripts/omni_lab.py run E13-07 --trace`
 
-**题干**：按 [§25.6](../chapters/25_audio-online-rl-optimizers.md#sec-25-6) 式 `(25-19)`（`16 B/param` + 重计算激活），以 `GiB` 核算 7B 稠密的 1 卡 ZeRO-0、4 卡 ZeRO-2/3、1 卡 1.5% LoRA，及 30B-A3B MoE（88% 专家）8 卡 `EP = 4` + ZeRO-2 单卡显存。
+**题干**：按 [§25.6](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-6) 式 `(25-19)`（`16 B/param` + 重计算激活），以 `GiB` 核算 7B 稠密的 1 卡 ZeRO-0、4 卡 ZeRO-2/3、1 卡 1.5% LoRA，及 30B-A3B MoE（88% 专家）8 卡 `EP = 4` + ZeRO-2 单卡显存。
 
 <details><summary>展开详解与数值验算</summary>
 
@@ -156,7 +156,7 @@ $T_g = 0.8$ 解析梯度 FD 误差 **`1.03e-10`**；$T_g = 0.1$ 软/ST 方差发
 
 `[T2 推导 · V3 内核实跑]` ｜ `python3 scripts/omni_lab.py run V3-E25-08 --trace`
 
-**题干**：按 [§25.2](../chapters/25_audio-online-rl-optimizers.md#sec-25-2) 式 `(25-5)`～`(25-7)` 取 $p = [0.75, 0.25], q = [0.5, 0.5]$，用 [`g35_six_rlvr_kl_k3.py`](../codes/kernels/g35_six_rlvr_kl_k3.py) 验证直接反传 `k3`、停梯度代理与完整莱布尼茨项的方向分裂。
+**题干**：按 [§25.2](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-2) 式 `(25-5)`～`(25-7)` 取 $p = [0.75, 0.25], q = [0.5, 0.5]$，用 [`g35_six_rlvr_kl_k3.py`](../codes/kernels/g35_six_rlvr_kl_k3.py) 验证直接反传 `k3`、停梯度代理与完整莱布尼茨项的方向分裂。
 
 $$
 k_3(r) = (r - 1) - \ln r, \qquad \mathbb{E}_{y \sim \operatorname{sg}[\pi_\theta]}\!\bigl[\nabla_\theta k_3(r)\bigr] = \nabla_\theta D_{\mathrm{KL}}(\pi_{\mathrm{ref}} \,\|\, \pi_\theta) \tag{S25-4}
@@ -178,7 +178,7 @@ $$
 
 `[T3 实验 · V3 内核实跑]` ｜ `python3 scripts/omni_lab.py run V3-E25-09 --trace`
 
-**题干**：按 [§25.4](../chapters/25_audio-online-rl-optimizers.md#sec-25-4) 式 `(25-15)`～`(25-16)` 求 SAPO 导数 $f'(\rho)$ 在 $\rho \in \{1, 1 + \ln 3, 1 + \ln 7\}$（$\tau_{\mathrm{sapo}} = 1.0$）处的精确值，并对比六大优化器在越界 $\rho = 1.5$ 处的回传梯度。
+**题干**：按 [§25.4](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-4) 式 `(25-15)`～`(25-16)` 求 SAPO 导数 $f'(\rho)$ 在 $\rho \in \{1, 1 + \ln 3, 1 + \ln 7\}$（$\tau_{\mathrm{sapo}} = 1.0$）处的精确值，并对比六大优化器在越界 $\rho = 1.5$ 处的回传梯度。
 
 $$
 f'(\rho) = 4\,s\,(1 - s), \qquad s = \sigma_{\mathrm{sig}}\!\bigl(\tau_{\mathrm{sapo}}(\rho - 1)\bigr) \tag{S25-5}
@@ -201,7 +201,7 @@ $$
 
 `[T2 推导 · V3 解析核验]` ｜ `python3 scripts/omni_lab.py run V3-E25-10 --trace`
 
-**题干**：已知 $\pi_\theta = 0.4, \pi_{\mathrm{old}} = 0.2, \pi_{\mathrm{beh}} = 0.1$，按 [§25.5](../chapters/25_audio-online-rl-optimizers.md#sec-25-5) 式 `(25-17)` 求朴素比值、真实离策比值、低估倍数与 $C_{\mathrm{is}} = 1.5$ 截断校正比值。
+**题干**：已知 $\pi_\theta = 0.4, \pi_{\mathrm{old}} = 0.2, \pi_{\mathrm{beh}} = 0.1$，按 [§25.5](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-5) 式 `(25-17)` 求朴素比值、真实离策比值、低估倍数与 $C_{\mathrm{is}} = 1.5$ 截断校正比值。
 
 $$
 \rho_{\mathrm{true}} = \frac{\pi_\theta}{\pi_{\mathrm{old}}} \cdot \frac{\pi_{\mathrm{old}}}{\pi_{\mathrm{beh}}}, \qquad \rho_{\mathrm{capped}} = \rho_{\mathrm{naive}} \cdot \min(w_{\mathrm{stale}}, C_{\mathrm{is}}) \tag{S25-6}
@@ -265,9 +265,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-- **[`q-e25-01`](../chapters/25_audio-online-rl-optimizers.md#q-e25-01)（零方差空转表与基线无偏性）**：$P_{\mathrm{collapse}} = p^G + (1 - p)^G$ 在 $G = 4/8/16$ 下，$p = 0.50$ 为 `12.50% / 0.78% / 0.003%`，$p = 0.80$ 为 `41.12% / 16.78% / 2.81%`，$p = 0.95$ 为 `81.45% / 66.34% / 44.01%`。因与动作无关的基线满足 $\mathbb{E}_{y\sim\pi_\theta}[b(x)\nabla_\theta\ln\pi_\theta(y\mid x)] = b(x)\nabla_\theta\sum_y\pi_\theta(y\mid x) = 0$，减去 $b(x)$ 严格不改期望梯度。
-- **[`q-e25-02`](../chapters/25_audio-online-rl-optimizers.md#q-e25-02)（`G35` $\pi_\theta = [0.9, 0.1]$ 方向反转与 `.detach()` 陷阱）**：取 $\pi_\theta = [0.9, 0.1], \pi_{\mathrm{ref}} = [0.5, 0.5]$ 对 logit $z$ 求导：直接对 `k3` 自动微分得前向 KL 梯度 $p_1 - q_1 = \mathbf{0.4000}$，真实反向 KL 梯度为 $p_1 p_2\ln\frac{p_1 q_2}{p_2 q_1} = 0.09\ln 9 \approx \mathbf{0.1978}$，前者为后者的 **`2.02×`**（`2.0228×`）。若把未 `.detach()` 的 `k3` 直接扣入优势 $A - \beta k_3$，自动微分会对 `k3` 额外求导并与采样权重导数符号相撞，进而引发方向反转或 KL 失控。
-- **[`q-e25-03`](../chapters/25_audio-online-rl-optimizers.md#q-e25-03)（`L = [2, 2, 2, 8]` 三法长度偏差对拍）**：回报 `R = [1, 1, 0, 0], C_max = 8` 下，GRPO 短错词梯度 **`-0.1250`**、长错词被稀释至 **`-0.03125`**（整句总罚均为 **`-0.2500`**）；DAPO 按全组总词数 `14` 归一，长短错词单步梯度均为 **`-0.0714`**（`-1/14`），短/长整句总罚 **`-0.1429 / -0.5714`**（`4×`）；Dr. GRPO 去标准差并固定分母 $G C_{\max} = 32$，长短错词单步梯度均为 **`-0.015625`**（`-1/64`），短/长整句总罚 **`-0.03125 / -0.1250`**（`4×`），与 `g35` 精确一致。
-- **[`q-e25-04`](../chapters/25_audio-online-rl-optimizers.md#q-e25-04)（GSPO 抵消与 `L = 250` 窄窗标度律）**：相邻两步对数偏移 `+1.5` 与 `-1.5` 的几何平均比率为 $\exp(0) = \mathbf{1.0}$ 精确抵消，算术平均则虚高至 $(e^{1.5} + e^{-1.5})/2 \approx \mathbf{2.352}$。在 `L = 250` 词思维链下，$\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$ 对应整句比率上限 $(1 + 4\times 10^{-4})^{250} \approx \mathbf{1.105}$，误用 `0.20` 将膨胀至 $1.20^{250} \approx \mathbf{6.24 \times 10^{19}}$。
-- **[`q-e25-05`](../chapters/25_audio-online-rl-optimizers.md#q-e25-05)（CISPO 与 SAPO 在 $\rho = 1 + \ln 7$ 对拍）**：正优势 $\hat{A} = +1, \tau_{\mathrm{sapo}}^+ = 1.0$ 下，GRPO 与 DAPO 硬裁剪梯度均为 **`0.0`**；CISPO 截断权重至上界并保留对数概率梯度，系数为 **`1.28`**；SAPO 的软门控导数 $f'(\rho) = 7/16 = \mathbf{0.4375}$，乘上链式因子 $\rho$ 后对 $\ln\pi_\theta$ 的总系数为 $\rho f'(\rho) = (1 + \ln 7) \times 0.4375 \approx \mathbf{1.2888}$。SAPO 令 $\tau_{\mathrm{sapo}}^- > \tau_{\mathrm{sapo}}^+$ 是为更快衰减越界负优势推力，防止过度压低错词引发分布坍缩。
-- **[`q-e25-06`](../chapters/25_audio-online-rl-optimizers.md#q-e25-06)（`G = 8` 单卡显存核算与 $\eta_{\mathrm{drift}}$ 告警阈值）**：按式 `(25-18)` 将 `G = 4` 翻倍至 `G = 8`（`L = 2048`）：冻结基座与 LoRA 仍 `16.50 GiB`，KV 翻倍至 **`0.88 GiB`**，检查点激活翻倍至 **`4.92～8.80 GiB`**，单份 FP32 Logits 翻倍至 **`9.28 GiB`**；未分块前反向占 `2～3` 份（`18.56～27.84 GiB`），叠加反事实前向与分配器 `6.00～8.00 GiB` 后总峰值 **`46.86～62.02 GiB`**（仍在 `80 GiB` 内但余量收紧），开启 Chunked Log-Softmax 将 Logits 压至 `< 2.5 GiB` 后总峰值降至 **`30.80～36.67 GiB`**。三分布离策漂移监控 $|\ln \eta_{\mathrm{drift}}|$ 均值，突破 **`0.05`** 或触发大面积裁剪即告警，并切换 BF16 采样或启用 `[0.5, 2.0]` 截断校正与最大 `1` 步异步滞后。
+- **[`q-e25-01`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（零方差空转表与基线无偏性）**：$P_{\mathrm{collapse}} = p^G + (1 - p)^G$ 在 $G = 4/8/16$ 下，$p = 0.50$ 为 `12.50% / 0.78% / 0.003%`，$p = 0.80$ 为 `41.12% / 16.78% / 2.81%`，$p = 0.95$ 为 `81.45% / 66.34% / 44.01%`。因与动作无关的基线满足 $\mathbb{E}_{y\sim\pi_\theta}[b(x)\nabla_\theta\ln\pi_\theta(y\mid x)] = b(x)\nabla_\theta\sum_y\pi_\theta(y\mid x) = 0$，减去 $b(x)$ 严格不改期望梯度。
+- **[`q-e25-02`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（`G35` $\pi_\theta = [0.9, 0.1]$ 方向反转与 `.detach()` 陷阱）**：取 $\pi_\theta = [0.9, 0.1], \pi_{\mathrm{ref}} = [0.5, 0.5]$ 对 logit $z$ 求导：直接对 `k3` 自动微分得前向 KL 梯度 $p_1 - q_1 = \mathbf{0.4000}$，真实反向 KL 梯度为 $p_1 p_2\ln\frac{p_1 q_2}{p_2 q_1} = 0.09\ln 9 \approx \mathbf{0.1978}$，前者为后者的 **`2.02×`**（`2.0228×`）。若把未 `.detach()` 的 `k3` 直接扣入优势 $A - \beta k_3$，自动微分会对 `k3` 额外求导并与采样权重导数符号相撞，进而引发方向反转或 KL 失控。
+- **[`q-e25-03`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（`L = [2, 2, 2, 8]` 三法长度偏差对拍）**：回报 `R = [1, 1, 0, 0], C_max = 8` 下，GRPO 短错词梯度 **`-0.1250`**、长错词被稀释至 **`-0.03125`**（整句总罚均为 **`-0.2500`**）；DAPO 按全组总词数 `14` 归一，长短错词单步梯度均为 **`-0.0714`**（`-1/14`），短/长整句总罚 **`-0.1429 / -0.5714`**（`4×`）；Dr. GRPO 去标准差并固定分母 $G C_{\max} = 32$，长短错词单步梯度均为 **`-0.015625`**（`-1/64`），短/长整句总罚 **`-0.03125 / -0.1250`**（`4×`），与 `g35` 精确一致。
+- **[`q-e25-04`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（GSPO 抵消与 `L = 250` 窄窗标度律）**：相邻两步对数偏移 `+1.5` 与 `-1.5` 的几何平均比率为 $\exp(0) = \mathbf{1.0}$ 精确抵消，算术平均则虚高至 $(e^{1.5} + e^{-1.5})/2 \approx \mathbf{2.352}$。在 `L = 250` 词思维链下，$\varepsilon_{\mathrm{GSPO}} = 4 \times 10^{-4}$ 对应整句比率上限 $(1 + 4\times 10^{-4})^{250} \approx \mathbf{1.105}$，误用 `0.20` 将膨胀至 $1.20^{250} \approx \mathbf{6.24 \times 10^{19}}$。
+- **[`q-e25-05`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（CISPO 与 SAPO 在 $\rho = 1 + \ln 7$ 对拍）**：正优势 $\hat{A} = +1, \tau_{\mathrm{sapo}}^+ = 1.0$ 下，GRPO 与 DAPO 硬裁剪梯度均为 **`0.0`**；CISPO 截断权重至上界并保留对数概率梯度，系数为 **`1.28`**；SAPO 的软门控导数 $f'(\rho) = 7/16 = \mathbf{0.4375}$，乘上链式因子 $\rho$ 后对 $\ln\pi_\theta$ 的总系数为 $\rho f'(\rho) = (1 + \ln 7) \times 0.4375 \approx \mathbf{1.2888}$。SAPO 令 $\tau_{\mathrm{sapo}}^- > \tau_{\mathrm{sapo}}^+$ 是为更快衰减越界负优势推力，防止过度压低错词引发分布坍缩。
+- **[`q-e25-06`](../chapters/27_audio-online-rl-optimizers-engines.md#sec-27-1)（`G = 8` 单卡显存核算与 $\eta_{\mathrm{drift}}$ 告警阈值）**：按式 `(25-18)` 将 `G = 4` 翻倍至 `G = 8`（`L = 2048`）：冻结基座与 LoRA 仍 `16.50 GiB`，KV 翻倍至 **`0.88 GiB`**，检查点激活翻倍至 **`4.92～8.80 GiB`**，单份 FP32 Logits 翻倍至 **`9.28 GiB`**；未分块前反向占 `2～3` 份（`18.56～27.84 GiB`），叠加反事实前向与分配器 `6.00～8.00 GiB` 后总峰值 **`46.86～62.02 GiB`**（仍在 `80 GiB` 内但余量收紧），开启 Chunked Log-Softmax 将 Logits 压至 `< 2.5 GiB` 后总峰值降至 **`30.80～36.67 GiB`**。三分布离策漂移监控 $|\ln \eta_{\mathrm{drift}}|$ 均值，突破 **`0.05`** 或触发大面积裁剪即告警，并切换 BF16 采样或启用 `[0.5, 2.0]` 截断校正与最大 `1` 步异步滞后。

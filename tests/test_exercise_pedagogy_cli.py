@@ -28,7 +28,7 @@ import unittest
 
 from codes.chapters.ch00 import quickstart_demo
 from scripts.check_exercise_catalog import suites
-from scripts.manifest_utils import is_v3_active, load_manifest, quality_floors, v3_architecture
+from scripts.manifest_utils import effective_quality_floors, is_v3_or_v4_active, load_manifest
 
 _ROOT = Path(__file__).resolve().parents[1]
 _V3_REGISTRY_PATH = _ROOT / "schema" / "exercise_registry_v3.json"
@@ -43,11 +43,7 @@ _WORD_CHAR_CLASS = r"[A-Za-z0-9_]"
 
 def _min_book_exercises() -> int:
     manifest = load_manifest(_ROOT)
-    floor = int(quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
-    if is_v3_active(manifest):
-        v3_floors = v3_architecture(manifest).get("quality_floors_v3")
-        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_exercises"), int):
-            floor = max(floor, int(v3_floors["min_exercises"]))
+    floor = int(effective_quality_floors(manifest).get("min_exercises", _MIN_BOOK_EXERCISES_BASE))
     return max(_MIN_BOOK_EXERCISES_BASE, floor)
 
 
@@ -67,7 +63,8 @@ class TestExercisePedagogyCLI(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls._suites = tuple(suites())
+        manifest = load_manifest(_ROOT)
+        cls._suites = tuple(suites(include_v3=is_v3_or_v4_active(manifest)))
 
     def test_catalog_count_and_zh_trace_has_chinese_for_all_338_exercises(self) -> None:
         total = 0

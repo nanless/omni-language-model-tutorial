@@ -6,7 +6,7 @@
 
 ## 一、神经音频编解码器与语音 Tokenizer 权威指标表（LibriSpeech `test-clean` 统一口径）
 
-第 17 章（[`17_pluggable-speech-output-codecs.md`](../chapters/17_pluggable-speech-output-codecs.md) §17.3、图 16、图 17）、第 32 章（[`32_benchmarks-tracks-1-2-cases.md`](../chapters/32_benchmarks-tracks-1-2-cases.md) 图 67(d)）、`HB-01` §6.1 与 `HB-06` §2.3 都涉及 LibriSpeech `test-clean` 重建。相同划分下，不同报告仍可能采用不同配置和评测脚本。横向比较应固定论文、表号和协议。[Matrix 3 快照](../reports/snapshots/2026-12.json)保留原值。Mimi 8 层在图 16、17、67(d) 中采用 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6)，下表采用 [Llasa 复测](../reports/benchmark_sources.json#L3903-L3943)（SAC 与 FlowTokenizer 异口径对照见 [benchmark_followup.tsv](../reports/benchmark_followup.tsv#L126-L131)）。
+第 17 章（[`17_pluggable-speech-output-codecs.md`](../chapters/06_discrete-quantization-neural-codecs-part1.md) §17.3、图 16、图 17）、第 32 章（[`32_benchmarks-tracks-1-2-cases.md`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md) 图 67(d)）、`HB-01` §6.1 与 `HB-06` §2.3 都涉及 LibriSpeech `test-clean` 重建。相同划分下，不同报告仍可能采用不同配置和评测脚本。横向比较应固定论文、表号和协议。[Matrix 3 快照](../reports/snapshots/2026-12.json)保留原值。Mimi 8 层在图 16、17、67(d) 中采用 [SAC 表 1](https://aclanthology.org/2026.acl-long.138.pdf#page=6)，下表采用 [Llasa 复测](../reports/benchmark_sources.json#L3903-L3943)（SAC 与 FlowTokenizer 异口径对照见 [benchmark_followup.tsv](../reports/benchmark_followup.tsv#L126-L131)）。
 
 | 模型与配置 | 因果性 / 帧率 / 码率 | `PESQ-WB / NB` ($\uparrow$) | `STOI` ($\uparrow$) | `UTMOS` ($\uparrow$) | `SIM` ($\uparrow$) | 一手权威来源与协议消歧说明 |
 |---|---|---|---:|---:|---:|---|
@@ -25,7 +25,7 @@ Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [M
 
 ## 二、Meta `T-Mimi` 神经声码器逐层异构量化权威表（`arXiv:2601.20094` Table 2 vs. Table 3）
 
-第 22 章（[`22_streaming-serving-quant-rollback.md`](../chapters/22_streaming-serving-quant-rollback.md) §22.4、图 61、练习 `E22-08`）与 `Lab 6` 引用 [T-Mimi 论文第 4 页](https://arxiv.org/pdf/2601.20094v1#page=4)：表 2 比较 50k 步的量化方案；§4.2.2 末段给出完整训练后的全精度与混合精度 PESQ；表 3 列出时延和存储。量化效果应在同一训练阶段比较。
+第 22 章（[`22_streaming-serving-quant-rollback.md`](../chapters/41_streaming-serving-epd-cache-specdecode.md) §22.4、图 61、练习 `E22-08`）与 `Lab 6` 引用 [T-Mimi 论文第 4 页](https://arxiv.org/pdf/2601.20094v1#page=4)：表 2 比较 50k 步的量化方案；§4.2.2 末段给出完整训练后的全精度与混合精度 PESQ；表 3 列出时延和存储。量化效果应在同一训练阶段比较。
 
 | `T-Mimi` 逐层 QAT 位宽配置（12 层因果 Transformer $T_{1\text{–}12}$ + 线性波形头 $L$） | 二进制体积 `MiB`（论文十进制 `MB`） | 训练阶段与来源表 | `PESQ-WB` ($\uparrow$) | `STOI` ($\uparrow$) | `SI-SDR`（dB，$\uparrow$） | 端侧实测延迟与工程判定 |
 |---|---|---|---|---:|---:|---|
@@ -40,7 +40,7 @@ Qwen 12 Hz 在本表为作者自报。若与 MOSS 进行同表比较，请用 [M
 
 ## 三、`vLLM-Omni`「426 s」归因与跨请求队头阻塞三套实验口径隔离表
 
-第 22 章（[`22_streaming-serving-quant-rollback.md`](../chapters/22_streaming-serving-quant-rollback.md) §22.2、图 125a、练习 `E22-01` / `E22-05`〔底层兼容 `E14-01` / `E14-05`〕）及手册 `HB-04` §5.1 引用的以下三组流式推理数字，源自**三个彼此独立的实验机制与测试负载**，表述时必须严格分清因果归因：
+第 22 章（[`22_streaming-serving-quant-rollback.md`](../chapters/41_streaming-serving-epd-cache-specdecode.md) §22.2、图 125a、练习 `E22-01` / `E22-05`〔底层兼容 `E14-01` / `E14-05`〕）及手册 `HB-04` §5.1 引用的以下三组流式推理数字，源自**三个彼此独立的实验机制与测试负载**，表述时必须严格分清因果归因：
 
 | 口径编号 | 被测模型与硬件负载 | 对比基线（优化前） | 优化后实测值 | 真实物理归因机制 | 一手来源与防混用边界 |
 |---|---|---|---|---|---|

@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -93,6 +94,7 @@ from scripts.manifest_utils import (
     edition_cutoff_date,
     exercise_doc_path,
     is_v3_active,
+    is_v3_or_v4_active,
     load_manifest,
     pdf_delivery_mode,
     pdf_manifest_digest_bytes,
@@ -101,6 +103,7 @@ from scripts.manifest_utils import (
     retired_lab_redirects,
     v3_architecture,
     volume_pdf_gates,
+    workflow_stage,
 )
 from scripts.pdf_input_identity import (
     PDFInputIdentity,
@@ -159,7 +162,11 @@ VOLUME_SHORT_ALIASES: dict[str, str] = {
     "vol6": "vol6_electives_gen_spatial",
     "vol7": "vol7_workbook_appendices",
     "vol8": "vol8_handbooks_workshops",
+    "vol9": "vol9",
+    "vol10": "vol10",
+    "vol11": "vol11",
 }
+TWELVE_VOLUME_SLUGS: tuple[str, ...] = tuple(f"vol{i}" for i in range(12))
 V2_SHORT_ALIASES: dict[str, str] = {
     "vol1": "vol1_core",
     "vol2": "vol2_frontiers_handbooks",
@@ -178,9 +185,24 @@ V3_FULL_EXPAND_VOLUMES = frozenset({
     "vol7_workbook_appendices",
     "vol8_handbooks_workshops",
 })
+TWELVE_VOLUME_KEYS = (
+    "vol00_beginner_ramp",
+    "vol01_acoustics_codec_ssl",
+    "vol02_perception_asr_speaker",
+    "vol03_thinker_pretrain_flagships",
+    "vol04_rl_interp_safety",
+    "vol05_talker_duplex_serving_agent",
+    "vol06_corpora_encyclopedia",
+    "vol07_benchmarks_eval_encyclopedia",
+    "vol08_electives_gen_spatial_science",
+    "vol09_workbook_solutions_part1",
+    "vol10_workbook_appendices",
+    "vol11_engineering_handbooks_workshops",
+)
 VOLUME_CHOICES = (
     *THREE_VOLUME_KEYS,
     *NINE_VOLUME_KEYS,
+    *TWELVE_VOLUME_KEYS,
     *tuple(VOLUME_SHORT_ALIASES.keys()),
     "all",
     "legacy",
@@ -350,6 +372,61 @@ VOLUME_THEME_SPECS: dict[str, dict[str, str]] = {
         "summary_zh": "离线机房手册：单卡/多卡复现命令、HF Config 标本解析与 5 营综合实战",
         "summary_en": "Offline engineering handbook: GPU recipes, HF Config specimens, and 5 workshops",
     },
+    # v4.0 12-volume additional low-saturation hardcover palettes (Vol.9..Vol.11, WCAG AAA >= 7.0:1 on white)
+    "vol9": {
+        "slug": "vol9",
+        "roman": "IX",
+        "running_code": "Vol. IX",
+        "badge_zh": "第九卷 Vol.9 · 独立纯题解（上）",
+        "badge_en": "VOL. IX · WORKBOOK SOLUTIONS I",
+        "kicker_zh": "全模态与语音语言模型教程 · 4.0 十二册精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 4.0 TWELVE-VOLUME SERIES",
+        "accent": "#2D5D5C",
+        "accent_soft": "#EDF5F5",
+        "accent_border": "#3E7C7A",
+        "default_title_zh": "卷九 · 独立纯题解（上：导引及卷一至卷四）",
+        "default_title_en": "Vol.9: Standalone Exercise Solutions (Part I: Vol.0 and Vol.1–Vol.4)",
+        "range_zh": "ex00 ～ ex33（题解上册）",
+        "range_en": "ex00 – ex33 (Part I)",
+        "summary_zh": "案头题解上册：覆盖导引卷及 Ch01 ～ Ch33 全部零 GPU 纸笔推导与数值校验题解",
+        "summary_en": "Workbook Part I: complete zero-GPU analytical and numerical solutions for Vol.0 and Ch01–Ch33",
+    },
+    "vol10": {
+        "slug": "vol10",
+        "roman": "X",
+        "running_code": "Vol. X",
+        "badge_zh": "第十卷 Vol.10 · 题解（下）与附录",
+        "badge_en": "VOL. X · WORKBOOK II & APPENDICES",
+        "kicker_zh": "全模态与语音语言模型教程 · 4.0 十二册精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 4.0 TWELVE-VOLUME SERIES",
+        "accent": "#49467A",
+        "accent_soft": "#F1F0F8",
+        "accent_border": "#625E9E",
+        "default_title_zh": "卷十 · 独立纯题解（下）、24 道系统设计大题与三篇技术附录",
+        "default_title_en": "Vol.10: Standalone Exercise Solutions (Part II), 24 System Design Capstones, and Three Technical Appendices",
+        "range_zh": "ex34 ～ ex63 + 24 CAP + 附录 A ～ C",
+        "range_en": "ex34 – ex63 + 24 CAPs + App. A–C",
+        "summary_zh": "案头工具全集：Ch34 ～ Ch63 题解、24 道系统设计大题与符号轴序、排障树及 T3 证明附录",
+        "summary_en": "Workbook Part II & desk reference: Ch34–Ch63 solutions, 24 capstones, notation, triage trees, and T3 proofs",
+    },
+    "vol11": {
+        "slug": "vol11",
+        "roman": "XI",
+        "running_code": "Vol. XI",
+        "badge_zh": "第十一卷 Vol.11 · 源码实战手册",
+        "badge_en": "VOL. XI · SOURCE HANDBOOKS & WORKSHOPS",
+        "kicker_zh": "全模态与语音语言模型教程 · 4.0 十二册精装版",
+        "kicker_en": "OMNI & SPEECH LANGUAGE MODELS · EDITION 4.0 TWELVE-VOLUME SERIES",
+        "accent": "#6E3F4B",
+        "accent_soft": "#F8EFF1",
+        "accent_border": "#8D5463",
+        "default_title_zh": "卷十一 · 跨模型源码精读手册、HF Config 标本与 7 座实战营",
+        "default_title_en": "Vol.11: Cross-Model Source Walkthrough Handbooks, HF Config Specimens, and 7 Workshops",
+        "range_zh": "HB-00 ～ HB-07（8 篇手册）",
+        "range_en": "HB-00 – HB-07 (8 handbooks)",
+        "summary_zh": "离线机房手册：跨模型源码精读、HF Config 标本解析、单卡/多卡复现命令与 7 座实战营",
+        "summary_en": "Offline engineering handbook: cross-model source walkthroughs, HF Config specimens, GPU recipes, and 7 workshops",
+    },
     # Legacy v2.0 3-volume keys preserved for Step A backward compatibility
     "vol1_core": {
         "slug": "vol1",
@@ -410,31 +487,237 @@ VOLUME_THEME_SPECS: dict[str, dict[str, str]] = {
 }
 
 
+_VOL_SLUG_TO_BASE_THEME: dict[str, str] = {
+    "vol0": "vol0_beginner_ramp",
+    "vol1": "vol1_perception_asr",
+    "vol2": "vol2_thinker_brain",
+    "vol3": "vol3_duplex_agent_serving",
+    "vol4": "vol4_training_rl_safety",
+    "vol5": "vol5_datasets_benchmarks",
+    "vol6": "vol6_electives_gen_spatial",
+    "vol7": "vol7_workbook_appendices",
+    "vol8": "vol8_handbooks_workshops",
+    "vol9": "vol9",
+    "vol10": "vol10",
+    "vol11": "vol11",
+}
+_ZH_VOL_ORDINALS = ("导引", "第一", "第二", "第三", "第四", "第五", "第六", "第七", "第八", "第九", "第十", "第十一")
+_ROMAN_NUMERALS = ("0", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI")
+
+
+def _extract_volumes_dict(container: object) -> dict[str, dict]:
+    if isinstance(container, dict):
+        return {str(k): v for k, v in container.items() if isinstance(v, dict)}
+    if isinstance(container, list):
+        out: dict[str, dict] = {}
+        for idx, item in enumerate(container):
+            if isinstance(item, dict):
+                key = str(item.get("key") or item.get("id") or item.get("slug") or f"vol{idx}")
+                out[key] = item
+        return out
+    return {}
+
+
+def _is_v4_pdf_active(manifest: dict | None = None) -> bool:
+    if not isinstance(manifest, dict):
+        return False
+    v4_arch = manifest.get("v4_architecture")
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        return True
+    keys = active_or_default_volume_keys(manifest)
+    return len(keys) >= 12
+
+
+def _is_multi_volume_pdf(manifest: dict | None = None) -> bool:
+    if not isinstance(manifest, dict):
+        return False
+    return is_v3_active(manifest) or _is_v4_pdf_active(manifest) or len(active_or_default_volume_keys(manifest)) > 3
+
+
 def active_or_default_volume_keys(manifest: dict | None = None) -> list[str]:
-    """Return active volume keys from manifest (3 in v2, 9 in v3), falling back to THREE_VOLUME_KEYS."""
+    """Return active volume keys from manifest (3 in v2, 9 in v3, 12 in v4), falling back to THREE_VOLUME_KEYS."""
+    if isinstance(manifest, dict):
+        v4_arch = manifest.get("v4_architecture")
+        if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+            v4_vols = _extract_volumes_dict(v4_arch.get("pdf_volumes") or v4_arch.get("volumes"))
+            if v4_vols:
+                return list(v4_vols.keys())
+        top_vols = _extract_volumes_dict(manifest.get("volumes"))
+        if len(top_vols) > 3 and not is_v3_active(manifest):
+            return list(top_vols.keys())
     keys = active_volume_keys(manifest)
     return keys if keys else list(THREE_VOLUME_KEYS)
 
 
-def _lookup_volume_spec(manifest: dict, vol: str) -> dict:
-    """Look up volume config across active_architecture -> v3_architecture -> v2_architecture."""
-    for arch in (active_architecture(manifest), v3_architecture(manifest), {"pdf_volumes": pdf_volumes(manifest)}):
-        vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
-        if isinstance(vols, dict) and vol in vols and isinstance(vols[vol], dict):
+def _lookup_volume_spec(manifest: dict | None, vol: str) -> dict:
+    """Look up volume config across v4_architecture -> active_architecture -> v3_architecture -> v2_architecture -> top volumes."""
+    if not isinstance(manifest, dict):
+        return {}
+    candidates = []
+    v4_arch = manifest.get("v4_architecture")
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        candidates.append(v4_arch.get("pdf_volumes") or v4_arch.get("volumes"))
+    candidates.append(active_architecture(manifest).get("pdf_volumes"))
+    if isinstance(v4_arch, dict):
+        candidates.append(v4_arch.get("pdf_volumes") or v4_arch.get("volumes"))
+    candidates.append(v3_architecture(manifest).get("pdf_volumes"))
+    candidates.append(pdf_volumes(manifest))
+    candidates.append(manifest.get("volumes"))
+    for raw in candidates:
+        vols = _extract_volumes_dict(raw)
+        if vol in vols:
             return vols[vol]
     return {}
+
+
+_THEME_COLOR_FIELDS: tuple[str, ...] = ("accent", "accent_soft", "accent_border")
+
+
+def _resolve_volume_theme(vol: str, manifest: dict | None = None) -> dict[str, str]:
+    """Resolve visual theme & metadata for any v2 (3-vol), v3 (9-vol), or v4 (12-vol) volume key."""
+    spec = _lookup_volume_spec(manifest, vol) if isinstance(manifest, dict) else {}
+    raw_slug = str(spec.get("slug") or "").strip().lower()
+    if not raw_slug:
+        m_slug = re.match(r"^vol0*(\d+)", str(vol).lower())
+        raw_slug = f"vol{int(m_slug.group(1))}" if m_slug else str(vol).lower()
+    else:
+        m_slug_norm = re.match(r"^vol0*(\d+)$", raw_slug)
+        if m_slug_norm:
+            raw_slug = f"vol{int(m_slug_norm.group(1))}"
+
+    if vol in VOLUME_THEME_SPECS:
+        base = dict(VOLUME_THEME_SPECS[vol])
+    else:
+        # Never inherit v3 range_*/summary_*/title_* prose onto v4 or custom volume keys:
+        # only copy the low-saturation hardcover palette fields from _VOL_SLUG_TO_BASE_THEME.
+        if raw_slug in _VOL_SLUG_TO_BASE_THEME and _VOL_SLUG_TO_BASE_THEME[raw_slug] in VOLUME_THEME_SPECS:
+            palette_src = VOLUME_THEME_SPECS[_VOL_SLUG_TO_BASE_THEME[raw_slug]]
+        else:
+            idx_m_pal = re.match(r"^vol(\d+)$", raw_slug)
+            idx_val = int(idx_m_pal.group(1)) if idx_m_pal else 1
+            palette_key = _VOL_SLUG_TO_BASE_THEME.get(f"vol{idx_val % 12}", "vol1_perception_asr")
+            palette_src = VOLUME_THEME_SPECS[palette_key]
+        base = {k: palette_src[k] for k in _THEME_COLOR_FIELDS if k in palette_src}
+
+    vol_keys = active_or_default_volume_keys(manifest) if isinstance(manifest, dict) else []
+    is_12 = len(vol_keys) >= 12 or _is_v4_pdf_active(manifest)
+    idx_m = re.match(r"^vol(\d+)$", raw_slug)
+    if idx_m:
+        vnum = int(idx_m.group(1))
+        roman = _ROMAN_NUMERALS[vnum] if vnum < len(_ROMAN_NUMERALS) else str(vnum)
+        base["slug"] = f"vol{vnum}"
+        base["roman"] = roman
+        base["running_code"] = f"Vol. {roman}"
+        if vol not in VOLUME_THEME_SPECS:
+            zh_ord = _ZH_VOL_ORDINALS[vnum] if vnum < len(_ZH_VOL_ORDINALS) else f"第{vnum}"
+            short_zh = str(spec.get("short_title_zh") or spec.get("title_zh") or f"Vol.{vnum}")
+            short_en = str(spec.get("short_title_en") or spec.get("title_en") or f"Vol.{vnum}")
+            base["badge_zh"] = str(spec.get("badge_zh") or f"{zh_ord}卷 Vol.{vnum}")
+            base["badge_en"] = str(spec.get("badge_en") or f"VOL. {roman}")
+            base["default_title_zh"] = short_zh
+            base["default_title_en"] = short_en
+    elif vol not in VOLUME_THEME_SPECS:
+        base.setdefault("slug", raw_slug or str(vol))
+        base.setdefault("roman", "")
+        base.setdefault("running_code", str(spec.get("volume_code") or raw_slug or vol))
+        base.setdefault("badge_zh", str(spec.get("badge_zh") or spec.get("volume_code") or vol))
+        base.setdefault("badge_en", str(spec.get("badge_en") or spec.get("volume_code") or vol))
+        base.setdefault("default_title_zh", str(spec.get("title_zh") or vol))
+        base.setdefault("default_title_en", str(spec.get("title_en") or vol))
+
+    if is_12 and vol != "legacy":
+        base["kicker_zh"] = str(spec.get("kicker_zh") or "全模态与语音语言模型教程 · 4.0 十二册精装版")
+        base["kicker_en"] = str(spec.get("kicker_en") or "OMNI & SPEECH LANGUAGE MODELS · EDITION 4.0 TWELVE-VOLUME SERIES")
+    elif vol not in VOLUME_THEME_SPECS and vol != "legacy":
+        base.setdefault("kicker_zh", "全模态与语音语言模型教程 · 分卷精装版")
+        base.setdefault("kicker_en", "OMNI & SPEECH LANGUAGE MODELS · HARDCOVER SERIES")
+    for field in (
+        "slug",
+        "roman",
+        "running_code",
+        "badge_zh",
+        "badge_en",
+        "kicker_zh",
+        "kicker_en",
+        "accent",
+        "accent_soft",
+        "accent_border",
+        "range_zh",
+        "range_en",
+        "summary_zh",
+        "summary_en",
+    ):
+        val = spec.get(field)
+        if isinstance(val, str) and val.strip():
+            base[field] = val.strip()
+    if isinstance(spec.get("cover_color"), str) and spec["cover_color"].strip():
+        base["accent"] = spec["cover_color"].strip()
+    if isinstance(spec.get("title_zh"), str) and spec["title_zh"].strip():
+        base["default_title_zh"] = spec["title_zh"].strip()
+    if isinstance(spec.get("title_en"), str) and spec["title_en"].strip():
+        base["default_title_en"] = spec["title_en"].strip()
+    if "range_zh" not in base:
+        chs = spec.get("chapters") or []
+        ex_rng = spec.get("exercise_book_range") or []
+        hbs = spec.get("research_handbooks") or []
+        if ex_rng and len(ex_rng) == 2:
+            base["range_zh"] = f"{ex_rng[0]} ～ {ex_rng[1]}"
+        elif hbs:
+            base["range_zh"] = f"{hbs[0].upper()} ～ {hbs[-1].upper()}（{len(hbs)} 篇手册）"
+        elif chs:
+            base["range_zh"] = f"{len(chs)} 篇主文"
+        else:
+            base["range_zh"] = base["running_code"]
+    if "range_en" not in base:
+        chs = spec.get("chapters") or []
+        ex_rng = spec.get("exercise_book_range") or []
+        hbs = spec.get("research_handbooks") or []
+        if ex_rng and len(ex_rng) == 2:
+            base["range_en"] = f"{ex_rng[0]} – {ex_rng[1]}"
+        elif hbs:
+            base["range_en"] = f"{hbs[0].upper()} – {hbs[-1].upper()} ({len(hbs)} handbooks)"
+        elif chs:
+            base["range_en"] = f"{len(chs)} chapters"
+        else:
+            base["range_en"] = base["running_code"]
+    if "summary_zh" not in base:
+        base["summary_zh"] = base.get("default_title_zh", "")
+    if "summary_en" not in base:
+        base["summary_en"] = base.get("default_title_en", "")
+    return base
 
 
 def normalize_pdf_volume(volume: str | None, manifest: dict | None = None) -> str:
     raw = (volume or "").strip()
     if not raw:
         if manifest is not None:
-            keys = active_volume_keys(manifest)
+            keys = active_or_default_volume_keys(manifest)
             if keys:
                 return keys[0]
         return DEFAULT_PDF_VOLUME
+    if raw in ("all", "legacy"):
+        return raw
+    if isinstance(manifest, dict):
+        active_keys = active_or_default_volume_keys(manifest)
+        if raw in active_keys:
+            return raw
+        # Match short alias like "vol9" or "vol09" against active manifest volumes by slug or prefix
+        m_short = re.fullmatch(r"vol0*(\d+)", raw.lower())
+        norm_short = f"vol{int(m_short.group(1))}" if m_short else raw.lower()
+        pad_short = f"vol{int(m_short.group(1)):02d}" if m_short else raw.lower()
+        for k in active_keys:
+            spec = _lookup_volume_spec(manifest, k)
+            slug = str(spec.get("slug") or "").strip().lower()
+            if slug and slug in (raw.lower(), norm_short):
+                return k
+            kl = k.lower()
+            if kl in (raw.lower(), norm_short, pad_short) or kl.startswith(f"{norm_short}_") or kl.startswith(f"{pad_short}_"):
+                return k
+        # Also allow looking up any volume present across v4/v3/v2 architectures
+        if _lookup_volume_spec(manifest, raw):
+            return raw
     if raw in VOLUME_SHORT_ALIASES:
-        if manifest is not None and not is_v3_active(manifest) and raw in V2_SHORT_ALIASES:
+        if manifest is not None and not _is_multi_volume_pdf(manifest) and raw in V2_SHORT_ALIASES:
             return V2_SHORT_ALIASES[raw]
         return VOLUME_SHORT_ALIASES[raw]
     if raw not in VOLUME_CHOICES:
@@ -446,7 +729,8 @@ def volume_pdf_filename(manifest: dict, volume: str, *, english: bool = False) -
     """Return the canonical volume-specific PDF filename under dist/."""
     vol = normalize_pdf_volume(volume, manifest)
     spec = _lookup_volume_spec(manifest, vol)
-    slug = str(spec.get("slug") or VOLUME_THEME_SPECS[vol]["slug"])
+    theme = _resolve_volume_theme(vol, manifest)
+    slug = str(spec.get("slug") or theme["slug"])
     stem = "omni-lm-tutorial-en" if english else "omni-lm-tutorial"
     return f"{stem}-{slug}.pdf"
 
@@ -454,7 +738,7 @@ def volume_pdf_filename(manifest: dict, volume: str, *, english: bool = False) -
 def volume_sync_default_filename(manifest: dict, volume: str, *, english: bool = False) -> str | None:
     """Volume I in v2 local mode also mirrors to the default dist/omni-lm-tutorial[-en].pdf link target."""
     vol = normalize_pdf_volume(volume, manifest)
-    if vol == "vol1_core" and not is_v3_active(manifest):
+    if vol == "vol1_core" and not _is_multi_volume_pdf(manifest):
         val = manifest.get("pdf_filename_en" if english else "pdf_filename_zh")
         return str(val) if val else None
     return None
@@ -523,7 +807,7 @@ def resolve_volume_documents(
     def _exercise_doc(ex: dict) -> dict[str, Any]:
         eid = str(ex["id"])
         ex_path = exercise_doc_path(ex, english=english, root=base)
-        if is_v3_active(manifest):
+        if is_v3_or_v4_active(manifest):
             ex_part = (
                 f"Standalone Chapter Exercise Solutions ({n_chapter_ex_books} Workbooks)"
                 if english
@@ -610,6 +894,35 @@ MATHJAX_SHA256 = {
 
 PDF_CSS = """
 @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
+@page landscape-fig { size: A4 landscape; margin: 16mm; }
+figure.pdf-figure-landscape,
+.pdf-figure-landscape {
+  page: landscape-fig;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  max-width: 100%;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.pdf-figure-landscape img {
+  max-width: 100%;
+  max-height: 146mm;
+  width: auto;
+  height: auto;
+  margin: 0 auto 4mm;
+}
+.pdf-figure-landscape figcaption,
+.pdf-figure-landscape .pdf-figure-caption,
+.pdf-figure-landscape p {
+  margin: 2mm auto 0;
+  max-width: 100%;
+  font-size: 0.9em;
+  line-height: 1.5;
+  text-align: left;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
 @font-face {
   font-family: "OMNI TeX Metrics";
   src: url("../scripts/vendor/mathjax-3.2.2/output/chtml/fonts/woff-v2/MathJax_Math-Regular.woff") format("woff");
@@ -652,43 +965,73 @@ body {
   letter-spacing: .04em;
 }
 .cover--vol0 .cover-ribbon,
-.cover--vol0_beginner_ramp .cover-ribbon { background: #2E5A6B; }
+.cover--vol0_beginner_ramp .cover-ribbon,
+.cover--vol00_beginner_ramp .cover-ribbon { background: #2E5A6B; }
 .cover--vol0 .cover-vol-title,
-.cover--vol0_beginner_ramp .cover-vol-title { color: #2E5A6B; border-left-color: #3F7488; background: #EEF5F7; }
+.cover--vol0_beginner_ramp .cover-vol-title,
+.cover--vol00_beginner_ramp .cover-vol-title { color: #2E5A6B; border-left-color: #3F7488; background: #EEF5F7; }
 .cover--vol1 .cover-ribbon,
 .cover--vol1_perception_asr .cover-ribbon,
+.cover--vol01_acoustics_codec_ssl .cover-ribbon,
 .cover--vol1_core .cover-ribbon { background: #1B4978; }
 .cover--vol1 .cover-vol-title,
 .cover--vol1_perception_asr .cover-vol-title,
+.cover--vol01_acoustics_codec_ssl .cover-vol-title,
 .cover--vol1_core .cover-vol-title { color: #1B4978; border-left-color: #2B6CB0; background: #EEF4FA; }
 .cover--vol2 .cover-ribbon,
-.cover--vol2_thinker_brain .cover-ribbon { background: #2D4A7C; }
+.cover--vol2_thinker_brain .cover-ribbon,
+.cover--vol02_perception_asr_speaker .cover-ribbon { background: #2D4A7C; }
 .cover--vol2 .cover-vol-title,
-.cover--vol2_thinker_brain .cover-vol-title { color: #2D4A7C; border-left-color: #4064A0; background: #EFF2FA; }
+.cover--vol2_thinker_brain .cover-vol-title,
+.cover--vol02_perception_asr_speaker .cover-vol-title { color: #2D4A7C; border-left-color: #4064A0; background: #EFF2FA; }
 .cover--vol3 .cover-ribbon,
-.cover--vol3_duplex_agent_serving .cover-ribbon { background: #1C6356; }
+.cover--vol3_duplex_agent_serving .cover-ribbon,
+.cover--vol03_thinker_pretrain_flagships .cover-ribbon { background: #1C6356; }
 .cover--vol3 .cover-vol-title,
-.cover--vol3_duplex_agent_serving .cover-vol-title { color: #1C6356; border-left-color: #257D6D; background: #EDF6F3; }
+.cover--vol3_duplex_agent_serving .cover-vol-title,
+.cover--vol03_thinker_pretrain_flagships .cover-vol-title { color: #1C6356; border-left-color: #257D6D; background: #EDF6F3; }
 .cover--vol4 .cover-ribbon,
-.cover--vol4_training_rl_safety .cover-ribbon { background: #7A4624; }
+.cover--vol4_training_rl_safety .cover-ribbon,
+.cover--vol04_rl_interp_safety .cover-ribbon { background: #7A4624; }
 .cover--vol4 .cover-vol-title,
-.cover--vol4_training_rl_safety .cover-vol-title { color: #7A4624; border-left-color: #9A5B32; background: #FAF2EC; }
+.cover--vol4_training_rl_safety .cover-vol-title,
+.cover--vol04_rl_interp_safety .cover-vol-title { color: #7A4624; border-left-color: #9A5B32; background: #FAF2EC; }
 .cover--vol5 .cover-ribbon,
-.cover--vol5_datasets_benchmarks .cover-ribbon { background: #5B437A; }
+.cover--vol5_datasets_benchmarks .cover-ribbon,
+.cover--vol05_talker_duplex_serving_agent .cover-ribbon { background: #5B437A; }
 .cover--vol5 .cover-vol-title,
-.cover--vol5_datasets_benchmarks .cover-vol-title { color: #5B437A; border-left-color: #735898; background: #F4F0FA; }
+.cover--vol5_datasets_benchmarks .cover-vol-title,
+.cover--vol05_talker_duplex_serving_agent .cover-vol-title { color: #5B437A; border-left-color: #735898; background: #F4F0FA; }
 .cover--vol6 .cover-ribbon,
-.cover--vol6_electives_gen_spatial .cover-ribbon { background: #3B5F47; }
+.cover--vol6_electives_gen_spatial .cover-ribbon,
+.cover--vol06_corpora_encyclopedia .cover-ribbon { background: #3B5F47; }
 .cover--vol6 .cover-vol-title,
-.cover--vol6_electives_gen_spatial .cover-vol-title { color: #3B5F47; border-left-color: #4E7B5D; background: #EFF5F1; }
+.cover--vol6_electives_gen_spatial .cover-vol-title,
+.cover--vol06_corpora_encyclopedia .cover-vol-title { color: #3B5F47; border-left-color: #4E7B5D; background: #EFF5F1; }
 .cover--vol7 .cover-ribbon,
-.cover--vol7_workbook_appendices .cover-ribbon { background: #963B24; }
+.cover--vol7_workbook_appendices .cover-ribbon,
+.cover--vol07_benchmarks_eval_encyclopedia .cover-ribbon { background: #963B24; }
 .cover--vol7 .cover-vol-title,
-.cover--vol7_workbook_appendices .cover-vol-title { color: #963B24; border-left-color: #B84C30; background: #FBF1EE; }
+.cover--vol7_workbook_appendices .cover-vol-title,
+.cover--vol07_benchmarks_eval_encyclopedia .cover-vol-title { color: #963B24; border-left-color: #B84C30; background: #FBF1EE; }
 .cover--vol8 .cover-ribbon,
-.cover--vol8_handbooks_workshops .cover-ribbon { background: #34424F; }
+.cover--vol8_handbooks_workshops .cover-ribbon,
+.cover--vol08_electives_gen_spatial_science .cover-ribbon { background: #34424F; }
 .cover--vol8 .cover-vol-title,
-.cover--vol8_handbooks_workshops .cover-vol-title { color: #34424F; border-left-color: #4A5D6E; background: #F0F3F6; }
+.cover--vol8_handbooks_workshops .cover-vol-title,
+.cover--vol08_electives_gen_spatial_science .cover-vol-title { color: #34424F; border-left-color: #4A5D6E; background: #F0F3F6; }
+.cover--vol9 .cover-ribbon,
+.cover--vol09_workbook_solutions_part1 .cover-ribbon { background: #2D5D5C; }
+.cover--vol9 .cover-vol-title,
+.cover--vol09_workbook_solutions_part1 .cover-vol-title { color: #2D5D5C; border-left-color: #3E7C7A; background: #EDF5F5; }
+.cover--vol10 .cover-ribbon,
+.cover--vol10_workbook_appendices .cover-ribbon { background: #49467A; }
+.cover--vol10 .cover-vol-title,
+.cover--vol10_workbook_appendices .cover-vol-title { color: #49467A; border-left-color: #625E9E; background: #F1F0F8; }
+.cover--vol11 .cover-ribbon,
+.cover--vol11_engineering_handbooks_workshops .cover-ribbon { background: #6E3F4B; }
+.cover--vol11 .cover-vol-title,
+.cover--vol11_engineering_handbooks_workshops .cover-vol-title { color: #6E3F4B; border-left-color: #8D5463; background: #F8EFF1; }
 .cover--vol2_frontiers_handbooks .cover-ribbon { background: #1C6356; }
 .cover--vol2_frontiers_handbooks .cover-vol-title { color: #1C6356; border-left-color: #237263; background: #EDF6F3; }
 .cover--vol3_workbook_reference .cover-ribbon { background: #A33D22; }
@@ -739,7 +1082,13 @@ body {
 }
 .series-map-grid--tier1 { grid-template-columns: 1fr; }
 .series-map-grid--tier2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.series-map-grid--tier2-v4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .series-map-grid--tier3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.series-map-grid--tier3-v4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.series-map-page--v4 .series-map-tier { margin: 0 0 2.4mm; }
+.series-map-page--v4 .series-map-card { padding: 2.1mm 2.8mm; }
+.series-map-page--v4 .series-map-title { font-size: 7.8pt; }
+.series-map-page--v4 .series-map-desc { font-size: 7.0pt; line-height: 1.28; }
 .series-map-card {
   position: relative;
   padding: 2.8mm 3.4mm;
@@ -799,6 +1148,9 @@ body {
 .series-map-card--vol6 { border-left-color: #3B5F47; }
 .series-map-card--vol7 { border-left-color: #963B24; }
 .series-map-card--vol8 { border-left-color: #34424F; }
+.series-map-card--vol9 { border-left-color: #2D5D5C; }
+.series-map-card--vol10 { border-left-color: #49467A; }
+.series-map-card--vol11 { border-left-color: #6E3F4B; }
 .series-map-card.is-current { border-width: 1.8px; border-left-width: 4.5px; }
 .series-map-card--vol0.is-current { border-color: #2E5A6B; background: #EEF5F7; }
 .series-map-card--vol0.is-current .series-map-badge { background: #2E5A6B; }
@@ -818,6 +1170,12 @@ body {
 .series-map-card--vol7.is-current .series-map-badge { background: #963B24; }
 .series-map-card--vol8.is-current { border-color: #34424F; background: #F0F3F6; }
 .series-map-card--vol8.is-current .series-map-badge { background: #34424F; }
+.series-map-card--vol9.is-current { border-color: #2D5D5C; background: #EDF5F5; }
+.series-map-card--vol9.is-current .series-map-badge { background: #2D5D5C; }
+.series-map-card--vol10.is-current { border-color: #49467A; background: #F1F0F8; }
+.series-map-card--vol10.is-current .series-map-badge { background: #49467A; }
+.series-map-card--vol11.is-current { border-color: #6E3F4B; background: #F8EFF1; }
+.series-map-card--vol11.is-current .series-map-badge { background: #6E3F4B; }
 .series-map-flow {
   margin: 1.4mm 0 0;
   font-size: 7.5pt;
@@ -1362,6 +1720,7 @@ blockquote > p:has(+ table) {
   }
   .cover, .cover *, .cover--vol0, .cover--vol1, .cover--vol2, .cover--vol3,
   .cover--vol4, .cover--vol5, .cover--vol6, .cover--vol7, .cover--vol8,
+  .cover--vol9, .cover--vol10, .cover--vol11,
   .cover-ribbon, .cover-vol-title, .toc-part,
   .series-map-page, .series-map-card, .series-map-card.is-current, .series-map-badge, .series-map-routes,
   .vol-glossary-card-page, .vol-glossary-card,
@@ -1428,13 +1787,19 @@ def pdf_source_digest(
     snapshot_path = base / "reports" / "snapshots" / "2026-12.json"
     if snapshot_path.is_file():
         paths.append(snapshot_path)
+    en_zh_rewrite = english and workflow_stage(cfg) == "zh_rewrite"
+    entries: list[tuple[Path, bool]] = [(p, False) for p in paths]
     for doc in resolve_volume_documents(cfg, vol, english=english, root=base):
-        paths.append(doc["path"])
-    paths.extend(publication_assets(base, cfg, english=english))
-    for p in paths:
+        allow_en_pending = en_zh_rewrite and doc.get("kind") in {"chapter", "exercise", "capstone"}
+        entries.append((doc["path"], allow_en_pending))
+    entries.extend((p, False) for p in publication_assets(base, cfg, english=english))
+    for p, allow_en_pending in entries:
         h.update(p.relative_to(base).as_posix().encode("utf-8"))
         h.update(b"\0")
-        h.update(p.read_bytes())
+        if allow_en_pending and not p.is_file():
+            h.update(b"<zh_rewrite:en_pending>")
+        else:
+            h.update(p.read_bytes())
         h.update(b"\0")
     return h.hexdigest()[:12]
 
@@ -2303,6 +2668,15 @@ def monograph_end_banner(
     if vol in v3_banners:
         zh_txt, en_txt = v3_banners[vol]
         return en_txt if english else zh_txt
+    if _is_multi_volume_pdf(manifest) and vol != "legacy":
+        theme = _resolve_volume_theme(vol, manifest)
+        roman = theme.get("roman") or ""
+        slug = theme.get("slug") or ""
+        m_v = re.match(r"^vol(\d+)$", slug)
+        if m_v and roman:
+            vnum = int(m_v.group(1))
+            zh_ord = _ZH_VOL_ORDINALS[vnum] if vnum < len(_ZH_VOL_ORDINALS) else f"第{vnum}"
+            return f"— End of Vol. {roman} —" if english else f"—— {zh_ord}卷完 · End of Vol. {roman} ——"
     if vol == "vol2_frontiers_handbooks":
         return "— End of Volume II —" if english else "—— 第二卷完 · End of Volume II ——"
     if vol == "vol3_workbook_reference":
@@ -2353,28 +2727,214 @@ def append_book_end(html_body: str, banner: str) -> str:
     return f"{stripped}\n{colophon}"
 
 
-def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, dict[str, str]]:
-    """Anchor numbered PNG figures (id='fig-N') and vector SVG figures (id='fig-svg-...') for PDF export."""
+_PAPER_FIG_SRC_RE = re.compile(r"(?:^|/)figures/papers/", re.I)
+_PDF_IMG_WIDTH_ATTR_RE = re.compile(r'\bwidth=(["\']?)(\d+(?:\.\d+)?)\1', re.I)
+_PDF_IMG_HEIGHT_ATTR_RE = re.compile(r'\bheight=(["\']?)(\d+(?:\.\d+)?)\1', re.I)
+# Align with scripts/audit_paper_figures.py LAYOUT_L1_MAX_AR = 5.0:
+# L0 (AR <= 2.6) standard portrait, L1 (2.6 < AR <= 5.0) portrait full-width scale,
+# only L2+ (AR > 5.0) switches to a dedicated A4 landscape PDF page.
+_PDF_LANDSCAPE_AR_THRESHOLD = 5.0
+_ADJACENT_FIG_CAPTION_RE = re.compile(
+    r"\s*(?:"
+    r"<p\b[^>]*>\s*(?P<em_cap><em\b[^>]*>(?:(?!</?p\b).)*?</em>)\s*</p>"
+    r"|"
+    r'<p\b[^>]*\bclass=(?P<q>["\'])(?:(?!(?P=q)).)*?\bfigure-caption\b(?:(?!(?P=q)).)*?(?P=q)[^>]*>(?P<cls_cap>(?:(?!</?p\b).)*?)</p>'
+    r")",
+    re.S | re.I,
+)
+
+
+def _probe_pdf_image_size(
+    src: str,
+    *,
+    root: Path = ROOT,
+    img_tag: str = "",
+) -> tuple[int, int] | None:
+    """Inspect natural pixel dimensions `(width, height)` for an embedded figure image."""
+    clean = str(src or "").split("?", 1)[0].split("#", 1)[0].strip().replace("\\", "/")
+    candidates: list[Path] = []
+    if clean and not clean.lower().startswith(("http://", "https://", "data:")):
+        candidates.append((Path(root) / "dist" / clean).resolve())
+        stripped = clean.lstrip("/")
+        while stripped.startswith("../"):
+            stripped = stripped[3:]
+        while stripped.startswith("./"):
+            stripped = stripped[2:]
+        candidates.append((Path(root) / stripped).resolve())
+        m_paper = _PAPER_FIG_SRC_RE.search(clean)
+        if m_paper:
+            candidates.append((Path(root) / clean[m_paper.start() :].lstrip("/")).resolve())
+
+    img_path = next((p for p in candidates if p.is_file()), None)
+    if img_path is not None:
+        try:
+            with img_path.open("rb") as fh:
+                head = fh.read(64)
+                if len(head) >= 24 and head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+                    w, h = struct.unpack(">II", head[16:24])
+                    if w > 0 and h > 0:
+                        return int(w), int(h)
+                if len(head) >= 30 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+                    chunk = head[12:16]
+                    if chunk == b"VP8X" and len(head) >= 30:
+                        w = 1 + int.from_bytes(head[24:27], "little")
+                        h = 1 + int.from_bytes(head[27:30], "little")
+                        if w > 0 and h > 0:
+                            return w, h
+                    elif chunk == b"VP8 " and len(head) >= 30:
+                        w = struct.unpack("<H", head[26:28])[0] & 0x3FFF
+                        h = struct.unpack("<H", head[28:30])[0] & 0x3FFF
+                        if w > 0 and h > 0:
+                            return int(w), int(h)
+                    elif chunk == b"VP8L" and len(head) >= 25:
+                        bits = struct.unpack("<I", head[21:25])[0]
+                        w = (bits & 0x3FFF) + 1
+                        h = ((bits >> 14) & 0x3FFF) + 1
+                        if w > 0 and h > 0:
+                            return int(w), int(h)
+                if len(head) >= 2 and head[:2] == b"\xff\xd8":
+                    fh.seek(2)
+                    while True:
+                        byte = fh.read(1)
+                        if not byte:
+                            break
+                        if byte != b"\xff":
+                            continue
+                        marker = fh.read(1)
+                        while marker == b"\xff":
+                            marker = fh.read(1)
+                        if not marker:
+                            break
+                        mval = marker[0]
+                        if mval in (0xD8, 0xD9) or 0xD0 <= mval <= 0xD7:
+                            continue
+                        seg_len_b = fh.read(2)
+                        if len(seg_len_b) < 2:
+                            break
+                        seg_len = struct.unpack(">H", seg_len_b)[0]
+                        if seg_len < 2:
+                            break
+                        if mval in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                            sof = fh.read(5)
+                            if len(sof) == 5:
+                                h, w = struct.unpack(">HH", sof[1:5])
+                                if w > 0 and h > 0:
+                                    return int(w), int(h)
+                            break
+                        fh.seek(seg_len - 2, os.SEEK_CUR)
+        except OSError:
+            pass
+        try:
+            from PIL import Image
+
+            with Image.open(img_path) as im:
+                w, h = im.size
+                if w > 0 and h > 0:
+                    return int(w), int(h)
+        except Exception:
+            pass
+
+    if img_tag:
+        wm = _PDF_IMG_WIDTH_ATTR_RE.search(img_tag)
+        hm = _PDF_IMG_HEIGHT_ATTR_RE.search(img_tag)
+        if wm and hm:
+            try:
+                w = int(float(wm.group(2)))
+                h = int(float(hm.group(2)))
+                if w > 0 and h > 0:
+                    return w, h
+            except ValueError:
+                pass
+    return None
+
+
+def anchor_pdf_figures(
+    html_body: str,
+    *,
+    english: bool = False,
+    root: Path = ROOT,
+    landscape_ar_threshold: float = _PDF_LANDSCAPE_AR_THRESHOLD,
+) -> tuple[str, dict[str, str]]:
+    """Anchor numbered PNG figures, vector SVGs, and primary-paper figures (with auto landscape for L2 AR > 5.0)."""
     existing_ids = {m.group(2) for m in ID_ATTR_RE.finditer(html_body)}
     fig_map: dict[str, str] = {}
     code_ranges = _html_code_and_tag_ranges(html_body, include_tags=False)
     c_starts = [a for a, _ in code_ranges]
     c_ends = [b for _, b in code_ranges]
 
-    def repl(match: re.Match) -> str:
+    def _wrap_landscape_figure(
+        id_attr: str,
+        cls_parts: list[str],
+        img_tag: str,
+        after_pos: int,
+    ) -> tuple[str, int]:
+        cap_m = _ADJACENT_FIG_CAPTION_RE.match(html_body, after_pos)
+        if cap_m and not _inside_sorted_ranges(c_starts, c_ends, cap_m.start()):
+            cap_inner = cap_m.group("em_cap")
+            if cap_inner is None:
+                cap_inner = (cap_m.group("cls_cap") or "").strip()
+            wrapped = (
+                f'<figure{id_attr} class="{" ".join(cls_parts)}">'
+                f"{img_tag}\n"
+                f'<figcaption class="pdf-figure-caption">{cap_inner}</figcaption>'
+                f"</figure>"
+            )
+            return wrapped, cap_m.end()
+        return f'<figure{id_attr} class="{" ".join(cls_parts)}">{img_tag}</figure>', after_pos
+
+    parts: list[str] = []
+    cursor = 0
+    for match in STANDALONE_IMG_P_RE.finditer(html_body):
+        if match.start() < cursor:
+            continue
+        parts.append(html_body[cursor : match.start()])
         if _inside_sorted_ranges(c_starts, c_ends, match.start()):
-            return match.group(0)
+            parts.append(match.group(0))
+            cursor = match.end()
+            continue
+
         img_tag = match.group(1)
         src_m = IMG_SRC_RE.search(img_tag)
         if not src_m:
-            return match.group(0)
+            parts.append(match.group(0))
+            cursor = match.end()
+            continue
         src = unescape(src_m.group(2))
-        is_svg = src.lower().split("?", 1)[0].endswith(".svg")
-        num_m = FIG_NUM_IN_SRC_RE.search(src)
+        src_clean = src.split("?", 1)[0]
+        is_svg = src_clean.lower().endswith(".svg")
+        is_paper_fig = bool(_PAPER_FIG_SRC_RE.search(src_clean)) and not src_clean.lower().startswith(("http://", "https://"))
+        is_landscape_paper = False
+        if is_paper_fig:
+            dims = _probe_pdf_image_size(src_clean, root=root, img_tag=img_tag)
+            if dims and dims[1] > 0 and (dims[0] / dims[1]) > landscape_ar_threshold:
+                is_landscape_paper = True
+
+        num_m = FIG_NUM_IN_SRC_RE.search(src) if not is_paper_fig else None
         if not num_m:
+            if is_paper_fig:
+                stem = re.sub(r"[^0-9A-Za-z_-]+", "-", Path(src_clean).stem).strip("-").lower()
+                fig_id = f"fig-{stem}" if stem.startswith("pf-") else f"fig-pf-{stem or 'paper'}"
+                id_attr = ""
+                if fig_id not in existing_ids:
+                    existing_ids.add(fig_id)
+                    id_attr = f' id="{fig_id}"'
+                cls_parts = ["pdf-figure", "pdf-figure-paper"]
+                if is_svg:
+                    cls_parts.append("pdf-figure-svg")
+                if is_landscape_paper:
+                    cls_parts.append("pdf-figure-landscape")
+                    rendered, next_cursor = _wrap_landscape_figure(id_attr, cls_parts, img_tag, match.end())
+                    parts.append(rendered)
+                    cursor = next_cursor
+                else:
+                    parts.append(f'<p{id_attr} class="{" ".join(cls_parts)}">{img_tag}</p>')
+                    cursor = match.end()
+                continue
             if not is_svg:
-                return match.group(0)
-            stem = re.sub(r"[^0-9A-Za-z_-]+", "-", Path(src.split("?", 1)[0]).stem).strip("-").lower()
+                parts.append(match.group(0))
+                cursor = match.end()
+                continue
+            stem = re.sub(r"[^0-9A-Za-z_-]+", "-", Path(src_clean).stem).strip("-").lower()
             fig_id = f"fig-{stem}" if stem.startswith("svg") else f"fig-svg-{stem or 'diagram'}"
             id_attr = ""
             if fig_id not in existing_ids:
@@ -2385,7 +2945,10 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
             if id_attr and alt_text:
                 for svg_key in extract_svg_figure_keys(alt_text, english=english):
                     fig_map.setdefault(svg_key, fig_id)
-            return f'<p{id_attr} class="pdf-figure pdf-figure-svg">{img_tag}</p>'
+            parts.append(f'<p{id_attr} class="pdf-figure pdf-figure-svg">{img_tag}</p>')
+            cursor = match.end()
+            continue
+
         fig_num_key = f"{int(num_m.group(1))}{num_m.group(2)}"
         fig_id = f"fig-{fig_num_key}"
         id_attr = ""
@@ -2399,10 +2962,20 @@ def anchor_pdf_figures(html_body: str, *, english: bool = False) -> tuple[str, d
             sub_m = (ALT_SUBFIG_EN_RE if english else ALT_SUBFIG_ZH_RE).match(alt_text)
             if sub_m and sub_m.group(1) not in fig_map:
                 fig_map[sub_m.group(1)] = fig_id
-        cls = "pdf-figure pdf-figure-svg" if is_svg else "pdf-figure"
-        return f'<p{id_attr} class="{cls}">{img_tag}</p>'
+        cls_parts = ["pdf-figure"]
+        if is_svg:
+            cls_parts.append("pdf-figure-svg")
+        if is_landscape_paper:
+            cls_parts.append("pdf-figure-landscape")
+            rendered, next_cursor = _wrap_landscape_figure(id_attr, cls_parts, img_tag, match.end())
+            parts.append(rendered)
+            cursor = next_cursor
+        else:
+            parts.append(f'<p{id_attr} class="{" ".join(cls_parts)}">{img_tag}</p>')
+            cursor = match.end()
 
-    return STANDALONE_IMG_P_RE.sub(repl, html_body), fig_map
+    parts.append(html_body[cursor:])
+    return "".join(parts), fig_map
 
 
 def _prefix_explicit_ids(html_body: str, ch_anchor: str) -> str:
@@ -3019,10 +3592,21 @@ def transform_pdf_details_for_volume(
     english: bool = False,
     manifest: dict | None = None,
 ) -> str:
-    """Handle `<details>` per volume policy: Vol.1-6 (and v2 Vol I) turn T3/open-compact into 2-line cards; Vol.0/7/8 expand all."""
+    """Handle `<details>` per volume policy: core main volumes collapse T3/open-compact to 2-line cards; Vol.0/workbook/handbook volumes expand all."""
     vol = normalize_pdf_volume(volume, manifest)
     processed = html_body
-    if vol == "vol1_core" or vol in V3_COLLAPSE_T3_VOLUMES:
+    should_collapse = vol == "vol1_core" or vol in V3_COLLAPSE_T3_VOLUMES
+    if not should_collapse and manifest is not None and vol not in V3_FULL_EXPAND_VOLUMES and vol not in THREE_VOLUME_KEYS and vol != "legacy":
+        spec = _lookup_volume_spec(manifest, vol)
+        slug = str(spec.get("slug") or _resolve_volume_theme(vol, manifest).get("slug") or "").lower()
+        if (
+            slug != "vol0"
+            and not spec.get("include_exercise_books")
+            and not spec.get("research_handbooks")
+            and not spec.get("full_expand_details")
+        ):
+            should_collapse = True
+    if should_collapse:
         processed = collapse_open_compact_details_to_cards(
             processed, online_url=online_url, english=english
         )
@@ -3876,24 +4460,26 @@ def render_series_map_page(
     *,
     english: bool = False,
 ) -> str:
-    """Render Page 2 Nine-Volume Series Map (zero hardcoded PDF page numbers)."""
+    """Render Page 2 Series Map dynamically supporting both 9-volume (v3) and 12-volume (v4) editions."""
     vol = normalize_pdf_volume(volume, manifest)
-    cur_theme = VOLUME_THEME_SPECS.get(vol, VOLUME_THEME_SPECS["vol0_beginner_ramp"])
+    cur_theme = _resolve_volume_theme(vol, manifest)
     cur_spec = _lookup_volume_spec(manifest, vol)
     cur_title = str(
         cur_spec.get("title_en" if english else "title_zh")
         or cur_theme.get("default_title_en" if english else "default_title_zh", vol)
     )
     lang_flag = "en" if english else "zh"
+    vol_keys = active_or_default_volume_keys(manifest)
+    is_classic_9 = tuple(vol_keys) == NINE_VOLUME_KEYS
 
     def _card(vkey: str) -> str:
-        t = VOLUME_THEME_SPECS[vkey]
+        t = _resolve_volume_theme(vkey, manifest)
         s = _lookup_volume_spec(manifest, vkey)
         slug = str(s.get("slug") or t["slug"])
         code = str(s.get("volume_code") or t.get("running_code") or slug)
         title = str(s.get("title_en" if english else "title_zh") or t["default_title_en" if english else "default_title_zh"])
-        rng = t["range_en" if english else "range_zh"]
-        desc = t["summary_en" if english else "summary_zh"]
+        rng = str(s.get("range_en" if english else "range_zh") or t.get("range_en" if english else "range_zh") or code)
+        desc = str(s.get("summary_en" if english else "summary_zh") or t.get("summary_en" if english else "summary_zh") or "")
         is_cur = vkey == vol
         cur_cls = " is-current" if is_cur else ""
         badge = (
@@ -3909,37 +4495,86 @@ def render_series_map_page(
             "</div>"
         )
 
-    tier1_html = _card("vol0_beginner_ramp")
-    tier2_html = "".join(
-        _card(k)
-        for k in (
+    if is_classic_9:
+        tier1_keys = ["vol0_beginner_ramp"]
+        tier2_keys = [
             "vol1_perception_asr",
             "vol2_thinker_brain",
             "vol3_duplex_agent_serving",
             "vol4_training_rl_safety",
             "vol5_datasets_benchmarks",
-        )
-    )
-    tier3_html = "".join(
-        _card(k)
-        for k in (
+        ]
+        tier3_keys = [
             "vol6_electives_gen_spatial",
             "vol7_workbook_appendices",
             "vol8_handbooks_workshops",
+        ]
+        page_cls = "series-map-page"
+        tier2_grid_cls = "series-map-grid series-map-grid--tier2"
+        tier3_grid_cls = "series-map-grid series-map-grid--tier3"
+    else:
+        tier1_keys = [k for k in vol_keys[:1]]
+        remaining = list(vol_keys[1:])
+        tier3_keys = [
+            k
+            for k in remaining
+            if any(
+                tok in f"{k} {(_lookup_volume_spec(manifest, k).get('slug') or '')}".lower()
+                for tok in ("elective", "workbook", "appendix", "appendices", "handbook", "workshop")
+            )
+            or bool(_lookup_volume_spec(manifest, k).get("include_exercise_books"))
+            or bool(_lookup_volume_spec(manifest, k).get("research_handbooks"))
+        ]
+        if not tier3_keys and len(remaining) >= 3:
+            tier3_keys = remaining[-3:]
+        tier3_set = set(tier3_keys)
+        tier2_keys = [k for k in remaining if k not in tier3_set]
+        page_cls = "series-map-page series-map-page--v4" if len(vol_keys) >= 10 else "series-map-page"
+        tier2_grid_cls = (
+            "series-map-grid series-map-grid--tier2-v4"
+            if len(tier2_keys) > 6
+            else "series-map-grid series-map-grid--tier2"
         )
-    )
+        tier3_grid_cls = (
+            "series-map-grid series-map-grid--tier3-v4"
+            if len(tier3_keys) == 4
+            else "series-map-grid series-map-grid--tier3"
+        )
+
+    tier1_html = "".join(_card(k) for k in tier1_keys)
+    tier2_html = "".join(_card(k) for k in tier2_keys)
+    tier3_html = "".join(_card(k) for k in tier3_keys)
+
+    def _code_of(vkey: str) -> str:
+        s = _lookup_volume_spec(manifest, vkey)
+        t = _resolve_volume_theme(vkey, manifest)
+        return str(s.get("volume_code") or t.get("running_code") or t.get("slug") or vkey)
+
+    n_vols = len(vol_keys)
+    is_v4_series = n_vols >= 12 or _is_v4_pdf_active(manifest)
+    t2_first = _code_of(tier2_keys[0]) if tier2_keys else "Vol.1"
+    t2_last = _code_of(tier2_keys[-1]) if tier2_keys else "Vol.5"
+    t3_first = _code_of(tier3_keys[0]) if tier3_keys else "Vol.6"
+    t3_last = _code_of(tier3_keys[-1]) if tier3_keys else "Vol.8"
 
     if english:
+        series_en = "TWELVE-VOLUME SERIES MAP" if n_vols == 12 else ("NINE-VOLUME SERIES MAP" if n_vols == 9 else f"{n_vols}-VOLUME SERIES MAP")
+        series_h2_en = "Twelve-Volume Series Map" if n_vols == 12 else ("Nine-Volume Series Map" if n_vols == 9 else f"{n_vols}-Volume Series Map")
+        ed_en = "EDITION 4.0" if is_v4_series else "EDITION 3.0"
         head_html = (
             '<div class="series-map-head">'
-            '<p class="series-map-kicker">EDITION 3.0 · NINE-VOLUME SERIES MAP</p>'
-            f'<h2>Nine-Volume Series Map · You Are Reading: {escape(cur_title)}</h2>'
+            f'<p class="series-map-kicker">{ed_en} · {series_en}</p>'
+            f'<h2>{series_h2_en} · You Are Reading: {escape(cur_title)}</h2>'
             "</div>"
         )
         t1_lbl = "Tier 1 · Beginner Ramp (Zero DSP Prerequisites)"
-        t2_lbl = "Tier 2 · Core Algorithm & Production Track (Vol.1 → Vol.5)"
-        t2_flow = "Recommended dependency flow: Vol.0 → Vol.1 → Vol.2 → Vol.3; Vol.1–3 → Vol.4 → Vol.5."
-        t3_lbl = "Tier 3 · Electives & Desk Reference Volumes"
+        t2_lbl = f"Tier 2 · Core Algorithm & Production Track ({t2_first} → {t2_last})"
+        t2_flow = (
+            "Recommended dependency flow: Vol.0 → Vol.1 → Vol.2 → Vol.3; Vol.1–3 → Vol.4 → Vol.5."
+            if is_classic_9
+            else f"Recommended dependency flow: {_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → {t2_first} → … → {t2_last} → {t3_first}–{t3_last}."
+        )
+        t3_lbl = f"Tier 3 · Electives & Desk Reference Volumes ({t3_first} – {t3_last})"
         routes_html = (
             '<div class="series-map-routes">'
             "<p><strong>Zero-Prerequisite Ramp:</strong> Vol.0 (00–00c) → Vol.1 (Ch01–09) → Vol.2 → Vol.3</p>"
@@ -3947,18 +4582,32 @@ def render_series_map_page(
             f"<p><strong>Tech Lead &amp; Production:</strong> Vol.0 (00a) → Vol.4 (Ch24/27–28) → Vol.5 (Ch31) · "
             f"Download other volumes: <code>python3 scripts/download_pdfs.py --vol volX --lang {lang_flag}</code></p>"
             "</div>"
+            if is_classic_9
+            else (
+                '<div class="series-map-routes">'
+                f"<p><strong>Zero-Prerequisite Ramp:</strong> {_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → {t2_first} → {t2_last}</p>"
+                f"<p><strong>LLM / Backend Builder:</strong> {_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → ASR / Duplex / Agent / Serving volumes → {t3_last}</p>"
+                f"<p><strong>Download Other Volumes:</strong> <code>python3 scripts/download_pdfs.py --vol volX --lang {lang_flag}</code> (all {n_vols} volumes)</p>"
+                "</div>"
+            )
         )
     else:
+        zh_cnt = {9: "九册", 12: "十二册"}.get(n_vols, f"{n_vols} 册")
+        ed_zh = "EDITION 4.0" if is_v4_series else "EDITION 3.0"
         head_html = (
             '<div class="series-map-head">'
-            '<p class="series-map-kicker">EDITION 3.0 · 全书九册位置坐标图</p>'
-            f'<h2>全书九册位置坐标图 · 你当前正在阅读：{escape(cur_title)}</h2>'
+            f'<p class="series-map-kicker">{ed_zh} · 全书{zh_cnt}位置坐标图</p>'
+            f'<h2>全书{zh_cnt}位置坐标图 · 你当前正在阅读：{escape(cur_title)}</h2>'
             "</div>"
         )
         t1_lbl = "第一阶 · 零基础入门热身（不要求信号与系统）"
-        t2_lbl = "第二阶 · 核心工程与算法主线（Vol.1 ～ Vol.5）"
-        t2_flow = "知识依赖流向：Vol.0 → Vol.1 → Vol.2 → Vol.3；Vol.1–3 → Vol.4 → Vol.5。"
-        t3_lbl = "第三阶 · 选修专题与案头工具书（Vol.6 ～ Vol.8）"
+        t2_lbl = f"第二阶 · 核心工程与算法主线（{t2_first} ～ {t2_last}）"
+        t2_flow = (
+            "知识依赖流向：Vol.0 → Vol.1 → Vol.2 → Vol.3；Vol.1–3 → Vol.4 → Vol.5。"
+            if is_classic_9
+            else f"知识依赖流向：{_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → {t2_first} → … → {t2_last}；按需查阅 {t3_first}～{t3_last}。"
+        )
+        t3_lbl = f"第三阶 · 选修专题与案头工具书（{t3_first} ～ {t3_last}）"
         routes_html = (
             '<div class="series-map-routes">'
             "<p><strong>零基础入门：</strong>Vol.0（00～00c）→ Vol.1（Ch01～09）→ Vol.2 → Vol.3</p>"
@@ -3966,18 +4615,26 @@ def render_series_map_page(
             f"<p><strong>技术负责人 / 业务落地：</strong>Vol.0（00a）→ Vol.4（Ch24/27～28）→ Vol.5（Ch31）· "
             f"补下其余分卷：<code>python3 scripts/download_pdfs.py --vol volX --lang {lang_flag}</code></p>"
             "</div>"
+            if is_classic_9
+            else (
+                '<div class="series-map-routes">'
+                f"<p><strong>零基础入门：</strong>{_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → {t2_first} → {t2_last}</p>"
+                f"<p><strong>LLM / 后端老兵：</strong>{_code_of(tier1_keys[0]) if tier1_keys else 'Vol.0'} → 听觉识别 / 全双工与智能体 / 流式推理卷 → {t3_last}</p>"
+                f"<p><strong>补下其余分卷：</strong><code>python3 scripts/download_pdfs.py --vol volX --lang {lang_flag}</code>（全套 {n_vols} 册）</p>"
+                "</div>"
+            )
         )
 
     return (
-        f'<section class="series-map-page" id="series-map" data-current-volume="{escape(vol)}">'
+        f'<section class="{page_cls}" id="series-map" data-current-volume="{escape(vol)}">'
         f"{head_html}"
         f'<div class="series-map-tier"><p class="series-map-tier-label">{escape(t1_lbl)}</p>'
         f'<div class="series-map-grid series-map-grid--tier1">{tier1_html}</div></div>'
         f'<div class="series-map-tier"><p class="series-map-tier-label">{escape(t2_lbl)}</p>'
-        f'<div class="series-map-grid series-map-grid--tier2">{tier2_html}</div>'
+        f'<div class="{tier2_grid_cls}">{tier2_html}</div>'
         f'<p class="series-map-flow">{escape(t2_flow)}</p></div>'
         f'<div class="series-map-tier"><p class="series-map-tier-label">{escape(t3_lbl)}</p>'
-        f'<div class="series-map-grid series-map-grid--tier3">{tier3_html}</div></div>'
+        f'<div class="{tier3_grid_cls}">{tier3_html}</div></div>'
         f"{routes_html}"
         "</section>\n"
     )
@@ -3991,9 +4648,9 @@ def render_volume_top18_glossary_page(
     root: Path = ROOT,
     glossary_data: dict | None = None,
 ) -> str:
-    """Render a fixed 1-page 2x9 Top 18 glossary quick-reference card when v3 is active and 18 ranked terms exist."""
+    """Render a fixed 1-page 2x9 Top 18 glossary quick-reference card when multi-volume is active and 18 ranked terms exist."""
     vol = normalize_pdf_volume(volume, manifest)
-    vol_theme = VOLUME_THEME_SPECS.get(vol, {})
+    vol_theme = _resolve_volume_theme(vol, manifest)
     vol_spec = _lookup_volume_spec(manifest, vol)
     vol_slug = str(vol_spec.get("slug") or vol_theme.get("slug") or vol)
     vol_code = str(vol_spec.get("volume_code") or vol_theme.get("running_code") or vol_slug)
@@ -4255,7 +4912,7 @@ def build_combined_html_for_edition(
     pdf_math_js = PDF_MATH_SCRIPT.read_text(encoding="utf-8")
     inline_js = INLINE_LAYOUT_SCRIPT.read_text(encoding="utf-8")
     lang_attr = "en" if english else "zh-CN"
-    vol_theme = VOLUME_THEME_SPECS[vol]
+    vol_theme = _resolve_volume_theme(vol, cfg)
     vol_manifest_cfg = _lookup_volume_spec(cfg, vol)
     vol_slug = str(vol_manifest_cfg.get("slug") or vol_theme["slug"])
     vol_title_zh = str(vol_manifest_cfg.get("title_zh") or vol_theme["default_title_zh"])
@@ -4267,7 +4924,8 @@ def build_combined_html_for_edition(
     )
     cutoff = edition_cutoff_date(cfg)
     style_text = f"{PDF_CSS}\n{extra_css}" if extra_css else PDF_CSS
-    v3_on = is_v3_active(cfg)
+    v3_on = _is_multi_volume_pdf(cfg)
+    v4_on = _is_v4_pdf_active(cfg)
     retired_names = {Path(k).name for k in retired_lab_redirects(cfg).keys()} if v3_on else set()
     n_labs = len([l for l in authored_labs(cfg) if Path(str(l.get("file") or "")).name not in retired_names])
     n_sims = len(
@@ -4281,8 +4939,16 @@ def build_combined_html_for_edition(
     n_hb = sum(1 for d in docs if d["kind"] == "handbook")
     n_ex = sum(1 for d in docs if d["kind"] == "exercise")
     n_cap = sum(1 for d in docs if d["kind"] == "capstone")
-    edition_label_en = "EDITION 3.0 · HARDCOVER A4 PRINT" if v3_on else "EDITION 2.0 · HARDCOVER A4 PRINT"
-    edition_label_zh = "EDITION 3.0 · A4 精装出版级" if v3_on else "EDITION 2.0 · A4 精装出版级"
+    edition_label_en = (
+        "EDITION 4.0 · HARDCOVER A4 PRINT"
+        if v4_on
+        else ("EDITION 3.0 · HARDCOVER A4 PRINT" if v3_on else "EDITION 2.0 · HARDCOVER A4 PRINT")
+    )
+    edition_label_zh = (
+        "EDITION 4.0 · A4 精装出版级"
+        if v4_on
+        else ("EDITION 3.0 · A4 精装出版级" if v3_on else "EDITION 2.0 · A4 精装出版级")
+    )
     cover_classes = f"cover cover--{vol} cover--{vol_slug}" if vol_slug != vol else f"cover cover--{vol}"
 
     if english:
@@ -5890,7 +6556,7 @@ def _running_header_chapter_label(item_id: str, *, volume: str = DEFAULT_PDF_VOL
     """Return a clean pure-ASCII running-header indicator safe for OMNITocSans (zero CJK/Kangxi risk)."""
     raw = item_id.strip().lstrip("/")
     vol = normalize_pdf_volume(volume)
-    roman = VOLUME_THEME_SPECS.get(vol, {}).get("roman", "")
+    roman = _resolve_volume_theme(vol).get("roman", "")
     vol_prefix = f"Vol. {roman} - " if roman else ""
 
     if raw.startswith("hb-"):
@@ -5986,7 +6652,7 @@ def stamp_running_headers_and_footers(
         return {"pages_stamped": 0, "headers_stamped": 0, "footers_stamped": 0}
 
     vol = normalize_pdf_volume(volume)
-    roman = VOLUME_THEME_SPECS.get(vol, {}).get("roman", "")
+    roman = _resolve_volume_theme(vol).get("roman", "")
 
     destinations = reader.named_destinations
     page_by_idnum = {
@@ -7086,10 +7752,35 @@ def check_a4_page(page, page_no: int) -> None:
     rotation = int(getattr(page, "rotation", 0)) % 360
     if rotation in (90, 270):
         cw, ch = ch, cw
-    if any(not math.isfinite(x) or abs(x - limit) > 2.5
-           for x, limit in ((width, 595.28), (height, 841.89), (cw, 595.28), (ch, 841.89))):
-        raise SystemExit(f"PDF page {page_no} is not portrait A4: media {width}x{height}, "
-                         f"visible {cw}x{ch} pt, rotation {rotation}")
+
+    def _matches_dims(w: float, h: float, target_w: float, target_h: float, tol: float = 2.5) -> bool:
+        return (
+            math.isfinite(w)
+            and math.isfinite(h)
+            and abs(w - target_w) <= tol
+            and abs(h - target_h) <= tol
+        )
+
+    is_portrait_a4 = (
+        _matches_dims(width, height, 595.28, 841.89)
+        and _matches_dims(cw, ch, 595.28, 841.89)
+    )
+    is_landscape_a4 = (
+        (
+            _matches_dims(width, height, 841.89, 595.28)
+            and _matches_dims(cw, ch, 841.89, 595.28)
+        )
+        or (
+            rotation in (90, 270)
+            and _matches_dims(width, height, 595.28, 841.89)
+            and _matches_dims(cw, ch, 841.89, 595.28)
+        )
+    )
+    if not (is_portrait_a4 or is_landscape_a4):
+        raise SystemExit(
+            f"PDF page {page_no} is not A4 (portrait 595.28x841.89 or landscape 841.89x595.28 pt): "
+            f"media {width}x{height}, visible {cw}x{ch} pt, rotation {rotation}"
+        )
 
 
 def validate_pdf_structure_tags(
@@ -7476,7 +8167,7 @@ def postprocess_and_validate_pdf(
     reader = PdfReader(str(raw_pdf))
     writer = PdfWriter(clone_from=reader)
 
-    vol_theme = VOLUME_THEME_SPECS[vol]
+    vol_theme = _resolve_volume_theme(vol, manifest)
     vol_manifest_cfg = _lookup_volume_spec(manifest, vol)
     vol_title = str(
         vol_manifest_cfg.get("title_en" if english else "title_zh")
@@ -7638,7 +8329,7 @@ def update_pdf_manifest_entry(
     manifest_file = Path(dist_dir) / "PDF_MANIFEST.json"
     vol = normalize_pdf_volume(volume, manifest)
     vol_spec = _lookup_volume_spec(manifest, vol)
-    vol_theme = VOLUME_THEME_SPECS[vol]
+    vol_theme = _resolve_volume_theme(vol, manifest)
     vol_slug = str(vol_spec.get("slug") or vol_theme["slug"])
     lang_code = "en" if english else "zh"
 
@@ -7668,10 +8359,10 @@ def update_pdf_manifest_entry(
     ]
 
     mode_val = pdf_delivery_mode(manifest) if isinstance(manifest, dict) else "local"
-    v3_cfg = v3_architecture(manifest) if isinstance(manifest, dict) else {}
+    active_cfg = active_architecture(manifest) if isinstance(manifest, dict) else {}
     release_tag = (
         str(
-            (v3_cfg.get("pdf_release_tag") if isinstance(v3_cfg, dict) else None)
+            (active_cfg.get("pdf_release_tag") if isinstance(active_cfg, dict) else None)
             or (manifest.get("pdf_release_tag") if isinstance(manifest, dict) else None)
             or "v3.0.0"
         ).strip()
@@ -7745,7 +8436,11 @@ def update_pdf_manifest_entry(
         )
     )
 
-    edition_val = "3.0" if is_v3_active(manifest) else str(existing.get("edition") or "2.1.0-baseline")
+    edition_val = (
+        "4.0"
+        if _is_v4_pdf_active(manifest)
+        else ("3.0" if is_v3_active(manifest) else str(existing.get("edition") or "2.1.0-baseline"))
+    )
     payload = {
         "schema_version": str(existing.get("schema_version") or "3.0"),
         "mode": mode_val,
@@ -7788,7 +8483,7 @@ def publish_edition(
     if vol == "all":
         vol = active_or_default_volume_keys(manifest)[0]
     vol_spec = _lookup_volume_spec(manifest, vol)
-    vol_slug = str(vol_spec.get("slug") or VOLUME_THEME_SPECS[vol]["slug"])
+    vol_slug = str(vol_spec.get("slug") or _resolve_volume_theme(vol, manifest)["slug"])
     effective_min_pages = min_pages_override if min_pages_override is not None else args.min_pages
 
     if args.html_only:
@@ -7948,7 +8643,12 @@ def _resolve_build_date(args) -> str:
 
 
 def _resolve_volume_min_pages(manifest: dict, vol: str, args_min_pages: int, total_volumes: int) -> int:
-    if is_v3_active(manifest):
+    if _is_multi_volume_pdf(manifest):
+        spec = _lookup_volume_spec(manifest, vol)
+        spec_gates = spec.get("pdf_gates") if isinstance(spec, dict) else None
+        if isinstance(spec_gates, dict) and "min_pages" in spec_gates:
+            gate_min = int(spec_gates["min_pages"])
+            return args_min_pages if args_min_pages > 1 else gate_min
         try:
             gate_min = int(volume_pdf_gates(manifest, vol).get("min_pages", 1))
             return args_min_pages if args_min_pages > 1 else gate_min
@@ -7995,15 +8695,17 @@ def _build_single_volume(
 
 
 def main(argv: list[str] | None = None) -> int:
+    manifest = load_manifest()
+    dynamic_choices = tuple(dict.fromkeys([*VOLUME_CHOICES, *active_or_default_volume_keys(manifest)]))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html-only", action="store_true")
     parser.add_argument("--build-date", default=None)
     parser.add_argument("--min-pages", type=int, default=1)
     parser.add_argument(
         "--volume",
-        choices=VOLUME_CHOICES,
+        choices=dynamic_choices,
         default=None,
-        help="Target hardcover volume (all|vol0..vol8|v3 9-volume keys|legacy v2 keys|legacy)",
+        help="Target hardcover volume (all|vol0..vol11|v3 9-vol or v4 12-vol keys|legacy v2 keys|legacy)",
     )
     parser.add_argument("--fast", action="store_true",
                         help="Draft build: skip PDF/UA tagging, verification and lossless optimization; writes dist/draft-zh.pdf")
@@ -8013,7 +8715,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     check_mathjax_assets()
-    manifest = load_manifest()
     build_date = _resolve_build_date(args)
     OUT.mkdir(parents=True, exist_ok=True)
 

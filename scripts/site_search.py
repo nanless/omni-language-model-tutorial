@@ -80,9 +80,11 @@ def min_active_labs(
     Compatible with both v2 (17 active tools) and v3 (14 active tools after 4 retired redirects).
     """
     from scripts.manifest_utils import (
+        active_architecture,
         authored_labs,
         authored_micro_simulators,
         is_v3_active,
+        is_v4_active,
         load_manifest,
         retired_lab_redirects,
     )
@@ -92,9 +94,10 @@ def min_active_labs(
     except Exception:
         return 14
 
+    is_v3_plus = is_v3_active(data) or is_v4_active(data)
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(data).keys()}
-        if is_v3_active(data)
+        if is_v3_plus
         else set()
     )
     active = [
@@ -106,10 +109,15 @@ def min_active_labs(
     ]
     if active:
         return len(active)
-    v3_floors = (data.get("v3_architecture") or {}).get("quality_floors_v3")
-    if is_v3_active(data) and isinstance(v3_floors, dict):
-        bl = int(v3_floors.get("min_browser_labs", 6))
-        ms = int(v3_floors.get("min_micro_simulators", 8))
+    arch_dict = active_architecture(data)
+    floors = (
+        arch_dict.get("quality_floors_v4")
+        or arch_dict.get("quality_floors_v3")
+        or arch_dict.get("quality_floors")
+    )
+    if is_v3_plus and isinstance(floors, dict):
+        bl = int(floors.get("min_browser_labs", 6))
+        ms = int(floors.get("min_micro_simulators", 8))
         return bl + ms
     return 14
 
@@ -3460,6 +3468,7 @@ def build_search_index_payload(
         authored_exercise_docs as _authored_exercise_docs,
         exercise_doc_path as _exercise_doc_path,
         is_v3_active as _is_v3_active,
+        is_v4_active as _is_v4_active,
     )
 
     _ex_cjk_strip_re = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]")
@@ -3476,6 +3485,7 @@ def build_search_index_payload(
             ex_books_meta[Path(str(eb["file"])).stem] = eb
     ex_dir = (root / "exercises_en") if (english and (root / "exercises_en").is_dir()) else (root / "exercises")
     ex_md_paths: list[Path] = []
+    _is_v3_or_newer = _is_v3_active(manifest) or _is_v4_active(manifest)
     if ex_docs_list:
         seen_ex_md: set[Path] = set()
         for eb in ex_docs_list:
@@ -3483,14 +3493,14 @@ def build_search_index_payload(
             if p.is_file() and p not in seen_ex_md:
                 seen_ex_md.add(p)
                 ex_md_paths.append(p)
-        if _is_v3_active(manifest):
+        if _is_v3_or_newer:
             cap_p = ex_dir / "capstones.md"
             if cap_p.is_file() and cap_p not in seen_ex_md:
                 seen_ex_md.add(cap_p)
                 ex_md_paths.append(cap_p)
     elif ex_dir.is_dir():
         ex_md_paths = sorted(ex_dir.glob("ex*.md"))
-        if _is_v3_active(manifest) and (ex_dir / "capstones.md").is_file():
+        if _is_v3_or_newer and (ex_dir / "capstones.md").is_file():
             ex_md_paths.append(ex_dir / "capstones.md")
     if ex_md_paths:
         for ex_md in ex_md_paths:

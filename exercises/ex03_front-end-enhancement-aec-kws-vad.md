@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex03_front-end-enhancement-aec-kws-vad.md)
 
-> 本分册为 [第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测](../chapters/03_front-end-enhancement-aec-kws-vad.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **12** 道零 GPU 练习（`E03-01`～`E03-12`），涵盖声学前端探针、排障定位、维纳降噪与音乐噪声、AEC 双路门控、Pre-roll 唤醒缓冲及施密特滞回 VAD 状态机。全部编号公式均使用独立题解命名空间 `S3-k`。
+> 本分册为 [第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测](../chapters/03_front-end-enhancement-aec.md) 的独立配套纯题解（归属卷七），完整收录本章注册的 **12** 道零 GPU 练习（`E03-01`～`E03-12`），涵盖声学前端探针、排障定位、维纳降噪与音乐噪声、AEC 双路门控、Pre-roll 唤醒缓冲及施密特滞回 VAD 状态机。全部编号公式均使用独立题解命名空间 `S3-k`。
 >
-> - **返回主干正文**：[第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测](../chapters/03_front-end-enhancement-aec-kws-vad.md)
+> - **返回主干正文**：[第 3 章 · 语音系统前端门控：降噪、回声消除双路分叉、唤醒与多级端点检测](../chapters/03_front-end-enhancement-aec.md)
 > - **批量复现命令**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`（`E03-03`、`E03-06` 另配填空校验 `omni_lab.py check`）
 
 ## 本章题解核心关系与速查表
@@ -38,12 +38,12 @@ $$
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e03-01`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-01) | 维纳增益与信噪比单调性口算 | [`E03-09`](#e03-09) | 文末补全 $\xi \in \{0, 9\}$ 与对应输入分贝值 |
-| [`q-e03-02`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-02) | 过减音乐噪声峰度与判决引导平滑对照 | [`E03-09`](#e03-09) | 文末补充 $\beta_{\mathrm{fl}} = 0.02$ 长尾权衡要点 |
-| [`q-e03-03`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-03) | 车载 AEC 后 A/B 双路分叉与混湿比设计 | [`E03-11`](#e03-11) | 文末补充 A/B 双路架构与证伪对照实验设计 |
-| [`q-e03-04`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-04) | 24 h 唤醒误报折算与双通道 Pre-roll 容量 | [`E03-08`](#e03-08)、[`E03-12`](#e03-12) | 文末补算 `24 h` `FA/h` 与 `1.9 s` 双通道 `KiB` |
-| [`q-e03-05`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-05) | `G07` 四态施密特滞回机对比单阈值追踪 | [`E03-10`](#e03-10) | 文末按正文 12 帧概率序列给出双模式逐帧对照 |
-| [`q-e03-06`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-06) | 三层端点联防延迟预算与四款 VAD 合规审计 | 见文末补充点拨 | 独立于 CLI 题，文末给出精确算术与 L08 合规建议 |
+| [`q-e03-01`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | 维纳增益与信噪比单调性口算 | [`E03-09`](#e03-09) | 文末补全 $\xi \in \{0, 9\}$ 与对应输入分贝值 |
+| [`q-e03-02`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | 过减音乐噪声峰度与判决引导平滑对照 | [`E03-09`](#e03-09) | 文末补充 $\beta_{\mathrm{fl}} = 0.02$ 长尾权衡要点 |
+| [`q-e03-03`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | 车载 AEC 后 A/B 双路分叉与混湿比设计 | [`E03-11`](#e03-11) | 文末补充 A/B 双路架构与证伪对照实验设计 |
+| [`q-e03-04`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | 24 h 唤醒误报折算与双通道 Pre-roll 容量 | [`E03-08`](#e03-08)、[`E03-12`](#e03-12) | 文末补算 `24 h` `FA/h` 与 `1.9 s` 双通道 `KiB` |
+| [`q-e03-05`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | `G07` 四态施密特滞回机对比单阈值追踪 | [`E03-10`](#e03-10) | 文末按正文 12 帧概率序列给出双模式逐帧对照 |
+| [`q-e03-06`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) | 三层端点联防延迟预算与四款 VAD 合规审计 | 见文末补充点拨 | 独立于 CLI 题，文末给出精确算术与 L08 合规建议 |
 
 ---
 
@@ -379,9 +379,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 3 章章尾习题](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-01) 中存在参数扩展或独立于 CLI 题的 6 道思考题，给出精确验算与工程方案要点。
+本节面向 [第 3 章章尾习题](../chapters/03_front-end-enhancement-aec.md#sec-3-1) 中存在参数扩展或独立于 CLI 题的 6 道思考题，给出精确验算与工程方案要点。
 
-- **[`q-e03-01`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-01) 与 [`q-e03-02`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-02)（维纳增益全点表与谱下限权衡补充）**：
+- **[`q-e03-01`](../chapters/03_front-end-enhancement-aec.md#sec-3-1) 与 [`q-e03-02`](../chapters/03_front-end-enhancement-aec.md#sec-3-1)（维纳增益全点表与谱下限权衡补充）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **五点维纳增益与分贝值**：$\xi = 0 \Rightarrow G = 0.00$；$\xi = 0.25$（`-6.02 dB`）$\Rightarrow G = 0.20$；$\xi = 1$（`0.00 dB`）$\Rightarrow G = 0.50$；$\xi = 3$（`+4.77 dB`）$\Rightarrow G = 0.75$；$\xi = 9$（`+9.54 dB`）$\Rightarrow G = 0.90$。在 $\xi = 1$ 时信号与噪声功率各占一半，按均方误差最优只需衰减至 `0.5`，强置为 `0` 会同步销毁等量语音能量。
@@ -389,14 +389,14 @@ $$
 
   </details>
 
-- **[`q-e03-03`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-03)（车载 AEC 后 A/B 双路分叉与对照证伪设计）**：
+- **[`q-e03-03`](../chapters/03_front-end-enhancement-aec.md#sec-3-1)（车载 AEC 后 A/B 双路分叉与对照证伪设计）**：
   <details><summary>展开补充点拨</summary>
 
   AEC 出口分叉为两路：**A 路（语义与全模态通路）**保持直通或极轻度混湿（$\eta_{\mathrm{wet}} = 0$ 或 DeepFilterNet3 限制 `atten_lim_db = 6～12 dB`）直供 ASR 与警笛检测；**B 路（门控触发通路）**接强降噪供远场 KWS 与 VAD 决策。证伪“单路强降噪无损”的最简实验：在同一批车载含警笛与人声录音上，对比 A 路直通与 B 路强降噪输出，分别测量警笛事件召回率与 ASR 词错率——若强降噪将警笛滤掉导致召回暴跌或令清辅音 WER 上升，即可直接证伪。
 
   </details>
 
-- **[`q-e03-04`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-04)（`24 h` 误唤醒折算与 `1.9 s` 双通道 Pre-roll 容量）**：
+- **[`q-e03-04`](../chapters/03_front-end-enhancement-aec.md#sec-3-1)（`24 h` 误唤醒折算与 `1.9 s` 双通道 Pre-roll 容量）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **事件级误唤醒率上限**：`24` 小时至多 `2` 次对应 $\mathrm{FA/h} \le 2 / 24 \approx 0.0833\ \mathrm{FA/h}$。
@@ -404,7 +404,7 @@ $$
 
   </details>
 
-- **[`q-e03-05`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-05)（`G07` 正文 12 帧序列双模式逐帧对照）**：
+- **[`q-e03-05`](../chapters/03_front-end-enhancement-aec.md#sec-3-1)（`G07` 正文 12 帧序列双模式逐帧对照）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   对 `[0.10, 0.72, 0.12, 0.65, 0.78, 0.42, 0.20, 0.68, 0.55, 0.15, 0.10, 0.08]` 逐帧追踪如下：
@@ -415,7 +415,7 @@ $$
 
   </details>
 
-- **[`q-e03-06`](../chapters/03_front-end-enhancement-aec-kws-vad.md#q-e03-06)（三层端点联防延迟预算与四款 VAD 合规审计）**：
+- **[`q-e03-06`](../chapters/03_front-end-enhancement-aec.md#sec-3-1)（三层端点联防延迟预算与四款 VAD 合规审计）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **式 `(3-11)` 动态挂起计算**：$p_{\mathrm{eou}} = 0.4\,p_{\mathrm{turn}}^{\mathrm{ac}} + 0.6\,p_{\mathrm{turn}}^{\mathrm{sem}}$，$T_{\mathrm{hang,dyn}} = 160 + (1 - p_{\mathrm{eou}})\times(1{,}400 - 160)$。

@@ -4,12 +4,12 @@
 
 > **初学者四问导读卡**
 >
-> - **什么时候看这篇**：学完正文卷三 [第 17～22 章](../../../../chapters/17_pluggable-speech-output-codecs.md) 的流式发声、全双工交互、Voice Agent 与 Serving 原理（及卷六 [第 37 章](../../../../chapters/37_elective-spatial-arrays-avatars-embodied.md) 空间具身交互）后，准备部署本地流式语音服务、做端侧编译或排查打断/回声故障时看这篇。
+> - **什么时候看这篇**：学完正文卷三 [第 17～22 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md) 的流式发声、全双工交互、Voice Agent 与 Serving 原理（及卷六 [第 37 章](../../../../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md) 空间具身交互）后，准备部署本地流式语音服务、做端侧编译或排查打断/回声故障时看这篇。
 > - **看完能解决什么**：先在单卡或笔记本上跑通 OpenAI 兼容流式音频接口并测出真实端到端延迟，再看懂 `MiniCPM-o 4.5`、`llama.cpp-omni` 与 `Gander` 的全双工核心源码。
 > - **10 分钟最小跑通路径**：按 §1.1 依显卡架构选对应 `vllm serve` 命令启动服务（纯 CPU 笔记本改跑 §6 `mlx_audio.server`），再用 20 行客户端测通 `ch00_pcm_16bit.wav` 转写。
 > - **什么情况可以先跳过**：如果你只需跑离线模型推理或微调，可先跳过 §3 的 C++ `llama.cpp-omni` 剖析与 §7 的 WebRTC 编排蓝图，需要上线实时语音再回查。
 
-> **手册定位**（信息截止日期：2026-12-25；v3.0 卷八增订）：本手册对应正文卷三 [第 17 章](../../../../chapters/17_pluggable-speech-output-codecs.md)（可插拔流式发声与编解码器）、[第 18 章](../../../../chapters/18_full-duplex-16step-webrtc-svad.md)（全双工 16 步链路与语义 VAD）、[第 19 章](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md)（并行/TDM/连续流全双工）、[第 20 章](../../../../chapters/20_full-duplex-bypass-ssm-frontiers.md)（旁路解耦与 SSM 双工前沿）、[第 21 章](../../../../chapters/21_voice-agents-frameworks-edge-cases.md)（Voice Agent 工程与 QA）、[第 22 章](../../../../chapters/22_streaming-serving-quant-rollback.md)（`E→P→D` Serving、异构量化门禁与毫秒级回滚）及卷六 [第 37 章](../../../../chapters/37_elective-spatial-arrays-avatars-embodied.md)（空间阵列与具身交互），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 `E→P→D` Serving / Prefix Caching / 4 项量化探针 → 6 条端侧导出链 → Voice Agent 蓝图 → 单卡 `1×A800` 实存脚本（`r04/r05/r06/r08` + `live_mic_100loc`）”**完整展开。
+> **手册定位**（信息截止日期：2026-12-25；v3.0 卷八增订）：本手册对应正文卷三 [第 17 章](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)（可插拔流式发声与编解码器）、[第 18 章](../../../../chapters/35_full-duplex-16step-asrc-aec3.md)（全双工 16 步链路与语义 VAD）、[第 19 章](../../../../chapters/37_full-duplex-parallel-dualstream-moshi.md)（并行/TDM/连续流全双工）、[第 20 章](../../../../chapters/39_full-duplex-bypass-dualres-ssm.md)（旁路解耦与 SSM 双工前沿）、[第 21 章](../../../../chapters/43_voice-agents-pda-speechrag-tco.md)（Voice Agent 工程与 QA）、[第 22 章](../../../../chapters/41_streaming-serving-epd-cache-specdecode.md)（`E→P→D` Serving、异构量化门禁与毫秒级回滚）及卷六 [第 37 章](../../../../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md)（空间阵列与具身交互），按**“20 行 Hello-World + 参数红线 → 核心源码解剖（`MiniCPM-o 4.5`、`llama.cpp-omni`、`Gander`）→ 云端 `E→P→D` Serving / Prefix Caching / 4 项量化探针 → 6 条端侧导出链 → Voice Agent 蓝图 → 单卡 `1×A800` 实存脚本（`r04/r05/r06/r08` + `live_mic_100loc`）”**完整展开。
 >
 > **证据徽章**：本页按 [`README.md`](README.md) 约定标注 **`[A-一手源码核验]`**、**`[B-官方文档与论文]`** 与 **`[C-隔离环境复现配方]`**；全部端侧运行时谱系与四层许可统一归口交互式 [全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-ops) 与 [`SOURCES.lock.json`](../SOURCES.lock.json)。从零构建亚 400 ms WebRTC + MCP 生产智能体详见 [手册 07 · 营 1](07_capstone_voice_agent_and_omni_sft.md#ws-01)。
 
@@ -570,7 +570,7 @@ if __name__ == "__main__":
 
 ### 5.3 `E→P→D` 三阶段解耦 Serving、BLAKE3 `int16` Prefix Caching 与 5 步原子回滚（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-纯文本大模型广泛采用 `P–D`（Prefill–Decode）分离，但全模态语音服务多出高算力卷积与局部块注意力的 **Encode 阶段（`E`）**。若将 `E`、`P` 与 `D` 绑定在同一串行流，单条 `120 s` 突发语音备忘录（`1,500–3,000` 音频帧）即可让其余 `31` 路 `80 ms` 全双工通话集体破拍 `185 ms`（详见正文 [第 22 章 `§22.2–§22.3`](../../../../chapters/22_streaming-serving-quant-rollback.md#sec-22-2)）。生产架构必须升级为 **`E → P → D` 三阶段物理分离**，并严防跨池隐态传输墙与音频 Prefix Cache 失效两大陷阱：
+纯文本大模型广泛采用 `P–D`（Prefill–Decode）分离，但全模态语音服务多出高算力卷积与局部块注意力的 **Encode 阶段（`E`）**。若将 `E`、`P` 与 `D` 绑定在同一串行流，单条 `120 s` 突发语音备忘录（`1,500–3,000` 音频帧）即可让其余 `31` 路 `80 ms` 全双工通话集体破拍 `185 ms`（详见正文 [第 22 章 `§22.2–§22.3`](../../../../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-2)）。生产架构必须升级为 **`E → P → D` 三阶段物理分离**，并严防跨池隐态传输墙与音频 Prefix Cache 失效两大陷阱：
 
 $$
 \mathrm{BW}_{\mathrm{hid}} = B \cdot f_r \cdot d_{\mathrm{think}} \cdot b_h, \qquad
@@ -630,7 +630,7 @@ $$
 
 ### 5.4 4 项音频量化退化强制探针门禁（配合 `r08`）（`[A-一手源码核验]` / `[B-官方文档与论文]`）
 
-单凭词错率（WER）或困惑度（PPL）验收音频量化会漏放声调发扁、高频齿擦音糊团、情感衰退与低 SNR 插入幻觉。凡经过量化、蒸馏或端侧导出的模型，上线前必须逐项通过下表 **4 项音频量化退化强制探针**（与 [第 22 章 `§22.4.2`](../../../../chapters/22_streaming-serving-quant-rollback.md#sec-22-4-2) 及 [`codes/recipes/r08_codec_vocoder_hetero_quant.py`](../../../../codes/recipes/r08_codec_vocoder_hetero_quant.py) 严格对拍）：
+单凭词错率（WER）或困惑度（PPL）验收音频量化会漏放声调发扁、高频齿擦音糊团、情感衰退与低 SNR 插入幻觉。凡经过量化、蒸馏或端侧导出的模型，上线前必须逐项通过下表 **4 项音频量化退化强制探针**（与 [第 22 章 `§22.4.2`](../../../../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-4-2) 及 [`codes/recipes/r08_codec_vocoder_hetero_quant.py`](../../../../codes/recipes/r08_codec_vocoder_hetero_quant.py) 严格对拍）：
 
 $$
 G_{\mathrm{quant}} = \mathbb{I}\!\left[\Delta \mathrm{RMSE}_{f_0} \le 5\ \mathrm{Hz}\right] \cdot
@@ -657,7 +657,7 @@ $$
 
 > **单一事实源直达**：九大端侧与移动端语音/全模态运行时（`whisper.cpp`、`llama.cpp`、`faster-whisper`、`mlx-audio`、`LiteRT-LM`、`sherpa-onnx`、`ExecuTorch`、`MNN`、`transformers.js`）的量化特性、硬件后端与四层许可边界已统一归口至交互式 **[全景生态看板（ecosystem.html）](../../../../site/ecosystem.html#tab-ops)**（由 [`SOURCES.lock.json`](../SOURCES.lock.json) Cat 5 与 [`reports/snapshots/2026-12.json`](../../../../reports/snapshots/2026-12.json) 自动渲染）及 **[HB-06](06_benchmarks_errata_and_licenses.md#sec-3-3)**（端侧 TTS 许可警示见 `L16` / `L22`）。
 
-面向从服务器单卡、笔记本到手机与浏览器的全场景离线落地，下表汇总 **6 条主流端侧导出链**的图优化关口、量化配比与第一避坑红线（理论对照见 [第 22 章 `§22.5`](../../../../chapters/22_streaming-serving-quant-rollback.md#sec-22-5)）：
+面向从服务器单卡、笔记本到手机与浏览器的全场景离线落地，下表汇总 **6 条主流端侧导出链**的图优化关口、量化配比与第一避坑红线（理论对照见 [第 22 章 `§22.5`](../../../../chapters/41_streaming-serving-epd-cache-specdecode.md#sec-41-5)）：
 
 | 端侧导出链 | 目标硬件与典型模型 | 核心导出命令 / 图优化关口 | 量化配比与必查避坑红线 |
 | :--- | :--- | :--- | :--- |
@@ -674,7 +674,7 @@ $$
 
 ## 7. Voice Agent 编排蓝图、MCP、语音 RAG 与自动化 QA（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS `VoiceProcessingIO`、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文 [第 21 章](../../../../chapters/21_voice-agents-frameworks-edge-cases.md) 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。
+端到端生产级 Voice Agent 的稳定性有一半取决于模型之外的传输、语义端点、MCP 工具协议、语音 RAG 与客户端声学链路。关于客户端五类声学陷阱（WebAudio、蓝牙 HFP、iOS `VoiceProcessingIO`、PSTN G.711）、四层 QA 理论金字塔与记忆延迟隐藏四模式，统一由正文 [第 21 章](../../../../chapters/43_voice-agents-pda-speechrag-tco.md) 托管；本节提供可直接运行的编排、MCP、客户端 AEC 与 QA 实战代码。
 
 <a name="sec-7-1"></a>
 
@@ -867,7 +867,7 @@ if __name__ == "__main__":
 
 ### 7.3 客户端 AEC 修复、Voice/Audio RAG 与自动化 QA 夹具（`[B-官方文档与论文]` / `[C-隔离环境复现配方]`）
 
-客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文 [第 21 章](../../../../chapters/21_voice-agents-frameworks-edge-cases.md)。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`（生成式降噪与急迫语音幻觉边界见 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)）：
+客户端五类音频失效机理——涵盖 `AudioWorklet` + `SharedArrayBuffer`、Chromium Bug 687574、蓝牙 HFP 8 kHz 断崖、iOS `VoiceProcessingIO` 与 PSTN G.711/RFC 4733 DTMF——详见正文 [第 21 章](../../../../chapters/43_voice-agents-pda-speechrag-tco.md)。下面保留浏览器端修复 Chromium Bug 687574 的可直接复用脚本，边缘 CPU 需叠加神经回声消除时可串联 `§4.3` 的 `DTLN-aec` 与 `DeepFilterNet 3`（生成式降噪与急迫语音幻觉边界见 [`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png)）：
 
 ```javascript
 // Chromium Bug 687574 生产修复：桥接 WebAudio 至 libwebrtc AEC3 参考链路
@@ -973,10 +973,10 @@ async def test_barge_in_backchannel_and_generation_fence():
 
 ## 延伸与关联导航
 
-- 可插拔流式发声接口与神经编解码器：详见正文第 17 章（[`17_pluggable-speech-output-codecs.md`](../../../../chapters/17_pluggable-speech-output-codecs.md)）。
-- 全双工 16 步链路、WebRTC/sVAD、并行/TDM/连续流与旁路 SSM 双工前沿：详见正文 [第 18 章](../../../../chapters/18_full-duplex-16step-webrtc-svad.md)、[第 19 章](../../../../chapters/19_full-duplex-parallel-tdm-continuous.md)、[第 20 章](../../../../chapters/20_full-duplex-bypass-ssm-frontiers.md) 与 VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)。
-- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 21 章（[`21_voice-agents-frameworks-edge-cases.md`](../../../../chapters/21_voice-agents-frameworks-edge-cases.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md#sec-3-3)。
-- `E→P→D` Serving Roofline、BLAKE3 Prefix Caching、5 步原子回滚、4 项量化探针与 6 条端侧导出链：详见正文第 22 章（[`22_streaming-serving-quant-rollback.md`](../../../../chapters/22_streaming-serving-quant-rollback.md)）。
-- 空间音频、麦克风阵列前端衔接、生成式增强幻觉边界与具身音视频交互：详见正文第 37 章（[`37_elective-spatial-arrays-avatars-embodied.md`](../../../../chapters/37_elective-spatial-arrays-avatars-embodied.md)）、[`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png) 与 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)。
+- 可插拔流式发声接口与神经编解码器：详见正文第 17 章（[`17_pluggable-speech-output-codecs.md`](../../../../chapters/06_discrete-quantization-neural-codecs-part1.md)）。
+- 全双工 16 步链路、WebRTC/sVAD、并行/TDM/连续流与旁路 SSM 双工前沿：详见正文 [第 18 章](../../../../chapters/35_full-duplex-16step-asrc-aec3.md)、[第 19 章](../../../../chapters/37_full-duplex-parallel-dualstream-moshi.md)、[第 20 章](../../../../chapters/39_full-duplex-bypass-dualres-ssm.md) 与 VAD 施密特滞回边界 [`fig159`](../../../../figures/fig159_ch11_vad_schmitt_empty_feasible.png)。
+- Voice Agent 延迟瀑布、客户端声学陷阱、成本经济学与四层 QA 规范：详见正文第 21 章（[`21_voice-agents-frameworks-edge-cases.md`](../../../../chapters/43_voice-agents-pda-speechrag-tco.md)）与 [手册 06 · 基准、勘误与许可审计](06_benchmarks_errata_and_licenses.md#sec-3-3)。
+- `E→P→D` Serving Roofline、BLAKE3 Prefix Caching、5 步原子回滚、4 项量化探针与 6 条端侧导出链：详见正文第 22 章（[`22_streaming-serving-quant-rollback.md`](../../../../chapters/41_streaming-serving-epd-cache-specdecode.md)）。
+- 空间音频、麦克风阵列前端衔接、生成式增强幻觉边界与具身音视频交互：详见正文第 37 章（[`37_elective-spatial-arrays-avatars-embodied.md`](../../../../chapters/61_elective-spatial-arrays-gense-hrtf-foa.md)）、[`fig162`](../../../../figures/fig162_ch15_gen_se_hallucination_urgent.png) 与 [`fig164`](../../../../figures/fig164_ch18_avatar_drift_and_paradigms.png)。
 - 从零搭建亚 400 ms WebRTC + MCP + 双声道取证生产智能体：详见 [手册 07 · 工作坊 1](07_capstone_voice_agent_and_omni_sft.md#ws-01)。
 - 零 GPU 交互体验打断与异构量化：详见 [手册 05 · 练习、音频与实验室指南](05_exercises_audio_and_labs.md#sec-5-1) 中的 Lab 4、Lab 6 与 Sim 19。

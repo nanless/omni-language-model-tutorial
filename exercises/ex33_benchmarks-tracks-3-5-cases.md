@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex33_benchmarks-tracks-3-5-cases.md)
 
-> 本册为 [第 33 章正文](../chapters/33_benchmarks-tracks-3-5-cases.md) 独立纯题解，收录全部 **10** 题（`E33-01`～`E33-10`），继承旧 `E15-11`～`E15-13` 并新增赛道 3–5 七项核验（含 `B44` τ-Voice / τ³-Voice 精确组合可靠性），同步覆盖章尾 `q-e33-01`～`q-e33-08` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
+> 本册为 [第 33 章正文](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md) 独立纯题解，收录全部 **10** 题（`E33-01`～`E33-10`），继承旧 `E15-11`～`E15-13` 并新增赛道 3–5 七项核验（含 `B44` τ-Voice / τ³-Voice 精确组合可靠性），同步覆盖章尾 `q-e33-01`～`q-e33-08` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
 
 | 题号 | 题型/难度 | CLI 复现 ID | 核心机制与核验对象 | 关联正文/溯源 |
 | :---: | :---: | :---: | :--- | :--- |
 | [`E33-01`](#e33-01) | `T4 系统` | `E15-11` | 许可策略边界扫参（端侧/营收/OSI） | 旧 `E15-11` |
 | [`E33-02`](#e33-02) | `T4 系统` | `E15-12` | 硬约束帕累托选型：客服 S1 与端侧 S2 | 旧 `E15-12` |
 | [`E33-03`](#e33-03) | `T4 系统` | `E15-13` | 硬约束帕累托选型：配音 S3 与会议 S4 | 旧 `E15-13` |
-| [`E33-04`](#e33-04) | `T2 推导` | `V3-E33-04` | `AR-06` `<think>` 剥离与长音频 KV 显存 | [`q-e33-03`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-03) / [`q-e33-04`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-04) |
-| [`E33-05`](#e33-05) | `T2 推导` | `V3-E33-05` | `SAKURA` 多跳条件保持率与猜对虚高 | [`q-e33-01`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-01) / [`q-e33-02`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-02) |
-| [`E33-06`](#e33-06) | `T2 推导` | `V3-E33-06` | 口语指令 `OSR` 严格与门 vs 均值错觉 | [`q-e33-06`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-06) |
-| [`E33-07`](#e33-07) | `T2 推导` | `V3-E33-07` | `Full-Duplex-Bench` 双轨四态止语核验 | [`q-e33-08`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-08) |
-| [`E33-08`](#e33-08) | `T2 推导` | `V3-E33-08` | `B44` τ-Voice / τ³-Voice 精确 `Pass^k` | [`q-e33-07`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-07) |
+| [`E33-04`](#e33-04) | `T2 推导` | `V3-E33-04` | `AR-06` `<think>` 剥离与长音频 KV 显存 | [`q-e33-03`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) / [`q-e33-04`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
+| [`E33-05`](#e33-05) | `T2 推导` | `V3-E33-05` | `SAKURA` 多跳条件保持率与猜对虚高 | [`q-e33-01`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) / [`q-e33-02`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
+| [`E33-06`](#e33-06) | `T2 推导` | `V3-E33-06` | 口语指令 `OSR` 严格与门 vs 均值错觉 | [`q-e33-06`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
+| [`E33-07`](#e33-07) | `T2 推导` | `V3-E33-07` | `Full-Duplex-Bench` 双轨四态止语核验 | [`q-e33-08`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
+| [`E33-08`](#e33-08) | `T2 推导` | `V3-E33-08` | `B44` τ-Voice / τ³-Voice 精确 `Pass^k` | [`q-e33-07`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
 | [`E33-09`](#e33-09) | `T2 推导` | `V3-E33-09` | `VoiceAgentBench` 四维与提交栅栏 | `SPEC-12` |
-| [`E33-10`](#e33-10) | `T2 推导` | `V3-E33-10` | 赛道 3–5 SSOT、Video-MME 与 `AR-04` | [`q-e33-05`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-05) |
+| [`E33-10`](#e33-10) | `T2 推导` | `V3-E33-10` | 赛道 3–5 SSOT、Video-MME 与 `AR-04` | [`q-e33-05`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) |
 
 ---
 
@@ -80,7 +80,7 @@
 
 ### E33-04 · `AR-06` 推理标签 `<think>` 剥离守卫与长音频 KV 显存
 
-`[T2 推导 · 标本 + 显存账]` ｜ 联动 [`q-e33-03`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-03) / [`q-e33-04`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-04 --trace`
+`[T2 推导 · 标本 + 显存账]` ｜ 联动 [`q-e33-03`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) / [`q-e33-04`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-04 --trace`
 
 **题干**：对比 `SPEC-11` 剥离 `<think>` 前后 WER；手算 $L=32, n_{\mathrm{kv}}=8, d_k=128$、`BF16` 下 `25 Hz` 与 `12.5 Hz` 处理 `2 h` `BLAB` 的 KV 显存，并说明 `MMAU` 版本隔离。
 
@@ -106,7 +106,7 @@ $$
 
 ### E33-05 · `SAKURA` 多跳条件保持率与猜对虚高拆解
 
-`[T2 推导 · 条件概率]` ｜ 联动 [`q-e33-01`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-01) / [`q-e33-02`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-02) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-05 --trace`
+`[T2 推导 · 条件概率]` ｜ 联动 [`q-e33-01`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) / [`q-e33-02`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-05 --trace`
 
 **题干**：100 题中单跳对 80、双对 44、单跳错而多跳猜对 12，求条件保持率与猜对虚高；并手算正文 `q-e33-01` 归一化增益与 `q-e33-02` 200 题算例。
 
@@ -132,7 +132,7 @@ $$
 
 ### E33-06 · 口语指令 `OSR` 严格与门与算术均值错觉
 
-`[T2 推导 · 指标解剖]` ｜ 联动 [`q-e33-06`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-06) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-06 --trace`
+`[T2 推导 · 指标解剖]` ｜ 联动 [`q-e33-06`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-06 --trace`
 
 **题干**：10 题中 `IFR` 对 8、`SCR` 对 8、双达标仅 6，对比算术均值错觉与严格与门 `OSR`，并核对正文 `q-e33-06` 同基座遗忘基线。
 
@@ -157,7 +157,7 @@ $$
 
 ### E33-07 · `Full-Duplex-Bench` 双轨停顿、附和、打断与回声校验
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e33-08`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-08) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-07 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e33-08`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-07 --trace`
 
 **题干**：解析 `SPEC-09` 提取停顿、附和、打断停嘴时延与残余回声 `ERLE`，并说明 `700 ms` 固定静默 VAD 的矛盾。
 
@@ -176,7 +176,7 @@ $$
 
 ### E33-08 · `B44` τ-Voice / τ³-Voice 精确组合可靠性 `Pass^k`
 
-`[T2 推导 · 组合概率]` ｜ 联动 [`q-e33-07`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-07) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-08 --trace`
+`[T2 推导 · 组合概率]` ｜ 联动 [`q-e33-07`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-08 --trace`
 
 **题干**：在 `B44` τ-Voice / τ³-Voice 协议下，取 $n=8, c=6$ 算无放回超几何精确值 $\mathrm{Pass}^k$（$k=1..4$）对比 $p^4$，并核算正文 `q-e33-07` 与 `B46` 墓碑隔离。
 
@@ -221,7 +221,7 @@ $$
 
 ### E33-10 · 赛道 3–5 SSOT 覆盖、Video-MME 消融与 `AR-04` 极性偏置
 
-`[T2 推导 · SSOT + 消融]` ｜ 联动 [`q-e33-05`](../chapters/33_benchmarks-tracks-3-5-cases.md#q-e33-05) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-10 --trace`
+`[T2 推导 · SSOT + 消融]` ｜ 联动 [`q-e33-05`](../chapters/53_benchmarks-tracks-5-6-reasoning-long-omni.md#sec-53-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E33-10 --trace`
 
 **题干**：核对赛道 3–5 SSOT 活跃基准数、CLI 配方数与 `AR-04` 红牌，并手算正文 `q-e33-05` `Video-MME` 听觉失明与裁判位置偏置。
 

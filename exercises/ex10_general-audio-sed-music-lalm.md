@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex10_general-audio-sed-music-lalm.md)
 
-> 本册为 [第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进](../chapters/10_general-audio-sed-music-lalm.md) 的独立纯题解（归属《卷七》），收录注册表全部 **11 道零 GPU 习题**（`E10-01`～`E10-11`，覆盖 CLAP 对比学习、SED 指标割裂、时序顺序盲、瞬态脉冲计数塌陷、SER 韵律物理量，以及 CQT、LALM 五大感知盲区、CLAP 倒序证明与弱监督 SED 四池化算子）。全部数值经纯 NumPy 离线实跑核验。
+> 本册为 [第 10 章 · 通用声景、声音事件检测、音乐理解与音频语言模型演进](../chapters/09_general-audio-sed-clap.md) 的独立纯题解（归属《卷七》），收录注册表全部 **11 道零 GPU 习题**（`E10-01`～`E10-11`，覆盖 CLAP 对比学习、SED 指标割裂、时序顺序盲、瞬态脉冲计数塌陷、SER 韵律物理量，以及 CQT、LALM 五大感知盲区、CLAP 倒序证明与弱监督 SED 四池化算子）。全部数值经纯 NumPy 离线实跑核验。
 
 ## 本章 11 题速查表
 
@@ -24,11 +24,11 @@
 
 | 正文思考题锚点 | 本册对应题解 | 对应关系与说明 |
 | :---: | :---: | :--- |
-| [`q-e10-01`](../chapters/10_general-audio-sed-music-lalm.md#q-e10-01) | 本册独立点拨 | 独立手算题（`AST` 分块与 `PaSST` Patchout 压缩比），详见文末点拨 |
-| [`q-e10-02`](../chapters/10_general-audio-sed-music-lalm.md#q-e10-02) | [`E10-04`](#e10-04) / [`E10-11`](#e10-11) | 同主题不同参数（4 帧梯度符号与 `PSDS1` 归零反例），详见文末点拨 |
-| [`q-e10-03`](../chapters/10_general-audio-sed-music-lalm.md#q-e10-03) | [`E10-01`](#e10-01) / [`E10-05`](#e10-05) / [`E10-10`](#e10-10) | 覆盖 CLAP 温度与倒序盲，$T = 1.0 / 0.1$ 数值见文末点拨 |
-| [`q-e10-04`](../chapters/10_general-audio-sed-music-lalm.md#q-e10-04) | [`E10-06`](#e10-06) / [`E10-08`](#e10-08) | 覆盖 CQT 与计数奈奎斯特下界，A2/A4 窗长与 160 BPM 见文末点拨 |
-| [`q-e10-05`](../chapters/10_general-audio-sed-music-lalm.md#q-e10-05) | [`E10-09`](#e10-09)（关联） | 独立工程诊断题（`Qwen2-Audio` 30 s 与无 3D 位置编码边界），见文末点拨 |
+| [`q-e10-01`](../chapters/09_general-audio-sed-clap.md#sec-9-1) | 本册独立点拨 | 独立手算题（`AST` 分块与 `PaSST` Patchout 压缩比），详见文末点拨 |
+| [`q-e10-02`](../chapters/09_general-audio-sed-clap.md#sec-9-1) | [`E10-04`](#e10-04) / [`E10-11`](#e10-11) | 同主题不同参数（4 帧梯度符号与 `PSDS1` 归零反例），详见文末点拨 |
+| [`q-e10-03`](../chapters/09_general-audio-sed-clap.md#sec-9-1) | [`E10-01`](#e10-01) / [`E10-05`](#e10-05) / [`E10-10`](#e10-10) | 覆盖 CLAP 温度与倒序盲，$T = 1.0 / 0.1$ 数值见文末点拨 |
+| [`q-e10-04`](../chapters/09_general-audio-sed-clap.md#sec-9-1) | [`E10-06`](#e10-06) / [`E10-08`](#e10-08) | 覆盖 CQT 与计数奈奎斯特下界，A2/A4 窗长与 160 BPM 见文末点拨 |
+| [`q-e10-05`](../chapters/09_general-audio-sed-clap.md#sec-9-1) | [`E10-09`](#e10-09)（关联） | 独立工程诊断题（`Qwen2-Audio` 30 s 与无 3D 位置编码边界），见文末点拨 |
 
 ---
 

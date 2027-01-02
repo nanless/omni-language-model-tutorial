@@ -574,6 +574,11 @@ _quickstart_kernel_matches_pinned_ast = _quickstart_module_matches_pinned_ast
 
 
 _PRE_PHASE2_BOOK_MANIFEST_SHA256 = "935ddf0be75cec661ca4dee67a632e3cfb137533fa92307b0f641580cbfc35c6"
+_V3_BOOK_MANIFEST_SHA256 = "17d4e4e999678bf4e6ad11eb24a7c0969b26b64e08baed906d296cf1ded6dadd"
+_PINNED_EMBEDDED_BOOK_MANIFEST_SHA256S = frozenset({
+    _PRE_PHASE2_BOOK_MANIFEST_SHA256,
+    _V3_BOOK_MANIFEST_SHA256,
+})
 _PINNED_BOOK_MANIFEST_ASR_SLICE_SHA256 = "799a56e1e5e80bb60ab3ed792a1787b4519e431592acf49165920b8f34a6ebe3"
 _VALID_MANIFEST_CODE_PKG_RE = re.compile(r"^(?:ch[0-9]{2}|appendix_[abc])$")
 
@@ -675,12 +680,35 @@ def _book_manifest_matches_pinned_asr_slice(path: Path) -> bool:
     figures = manifest.get("figures")
     if not isinstance(figures, list) or not figures:
         return False
+    v4_arch = manifest.get("v4_architecture")
+    v4_active = isinstance(v4_arch, dict) and v4_arch.get("active") is True
+    allowed_figure_chapters: set[str] = set(seen_files)
+    if v4_active:
+        for rpath in (
+            checked.parent / "legacy_redirects.json",
+            ROOT / "scripts" / "legacy_redirects.json",
+        ):
+            if rpath.is_file():
+                try:
+                    rdata = strict_json_loads(rpath.read_bytes())
+                except (OSError, UnicodeDecodeError, ValueError):
+                    rdata = None
+                if isinstance(rdata, dict) and isinstance(rdata.get("redirects"), dict):
+                    for old_html in rdata["redirects"]:
+                        if isinstance(old_html, str) and old_html.endswith(".html"):
+                            allowed_figure_chapters.add(old_html[:-5] + ".md")
+                break
     projected_figures: list[dict[str, object]] = []
     for fig in figures:
         if type(fig) is not dict:
             return False
         fchap = fig.get("chapter")
-        if type(fchap) is not str or fchap not in seen_files:
+        if (
+            type(fchap) is not str
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md", fchap)
+            or ".." in fchap
+            or fchap not in allowed_figure_chapters
+        ):
             return False
         projected_figures.append({k: v for k, v in fig.items() if k != "chapter"})
     slice_obj = {
@@ -710,7 +738,7 @@ def _generator_input_matches(
         return True, live_dep_sha
     if (
         rel_path == BOOK_MANIFEST_REL
-        and embedded_sha == _PRE_PHASE2_BOOK_MANIFEST_SHA256
+        and embedded_sha in _PINNED_EMBEDDED_BOOK_MANIFEST_SHA256S
         and _book_manifest_matches_pinned_asr_slice(full_path)
     ):
         return True, live_dep_sha

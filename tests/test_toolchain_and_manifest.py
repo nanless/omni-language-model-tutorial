@@ -18,6 +18,7 @@ from scripts.audit_fact_preservation import (
 )
 from scripts.manifest_utils import (
     active_architecture,
+    active_equation_prefix_regex,
     active_volume_keys,
     all_appendix_entries,
     authored_chapters,
@@ -27,6 +28,7 @@ from scripts.manifest_utils import (
     authored_research,
     edition_cutoff_date,
     is_v3_active,
+    is_v4_active,
     load_manifest,
     pdf_delivery_mode,
     pdf_manifest_digest_bytes,
@@ -36,6 +38,8 @@ from scripts.manifest_utils import (
     v2_architecture,
     v3_architecture,
     v3_equation_prefix_regex,
+    v4_architecture,
+    v4_equation_prefix_regex,
     valid_figure_host_dirs,
     validate_chapter_code_pkg,
     volume_pdf_gates,
@@ -82,9 +86,19 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertIn("placeholder_text", rules)
 
     def test_chapter_bloat_hard_cap(self):
-        oversized = "# Big\n\n" + ("a" * (255 * 1024))
-        rep = lint_text(oversized, "big.md")
+        m = load_manifest()
+        hard_kb = int(m.get("chapter_hard_kb", 250))
+        self.assertGreater(hard_kb, 0)
+        para = ("a" * 200) + "\n\n"
+        repeat_count = ((hard_kb + 5) * 1024) // len(para) + 1
+        oversized = "# Big\n\n" + (para * repeat_count)
+        self.assertGreater(len(oversized.encode("utf-8")), hard_kb * 1024)
+        rep = lint_text(oversized, "big.md", manifest=m)
         self.assertIn("chapter_bloat_cap", {f.rule for f in rep.hard_fails})
+
+        within_cap = "# Normal\n\n" + (para * 10)
+        rep_ok = lint_text(within_cap, "normal.md", manifest=m)
+        self.assertNotIn("chapter_bloat_cap", {f.rule for f in rep_ok.hard_fails})
 
     def test_tex_chinese_punctuation_blocked(self):
         sample = "# Math\n\n测试公式 $x + y，z = 1$。\n"
@@ -92,7 +106,7 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertIn("tex_cjk_punct", {f.rule for f in rep.hard_fails})
 
     def test_manifest_has_26_chapters_and_8_handbooks(self):
-        """Manifest & disk counts satisfy dynamic quality floors across v2.1 baseline and v3.0."""
+        """Manifest & disk counts satisfy dynamic quality floors across v2.1, v3.0, and v4.0."""
         repo_root = Path(__file__).resolve().parents[1]
         m = load_manifest()
         floors = quality_floors(m)
@@ -102,21 +116,28 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertGreaterEqual(len(chapters), 26)
         zh_files = list((repo_root / "chapters").glob("*.md"))
         en_files = list((repo_root / "chapters_en").glob("*.md"))
-        if workflow_stage(m) == "zh_rewrite" and not is_v3_active(m):
-            # Incremental v3 staging waves legitimately add new chapter files before v3 cutover
+        if workflow_stage(m) == "zh_rewrite":
+            # In zh_rewrite stage, ZH chapters lead (v4: 70 chapters) while EN stays at v3 44-chapter baseline until bilingual sync
             self.assertGreaterEqual(len(zh_files), len(chapters))
-            self.assertGreaterEqual(len(en_files), len(chapters))
             for ch in chapters:
-                self.assertTrue((repo_root / "chapters" / ch["file"]).is_file())
-                self.assertTrue((repo_root / "chapters_en" / ch["file"]).is_file())
+                self.assertTrue((repo_root / "chapters" / ch["file"]).is_file(), ch["file"])
+            if is_v4_active(m):
+                self.assertGreaterEqual(len(en_files), 44)
+            else:
+                self.assertGreaterEqual(len(en_files), len(chapters))
+                for ch in chapters:
+                    self.assertTrue((repo_root / "chapters_en" / ch["file"]).is_file(), ch["file"])
         else:
             self.assertEqual(len(zh_files), len(chapters))
             self.assertEqual(len(en_files), len(chapters))
+            for ch in chapters:
+                self.assertTrue((repo_root / "chapters" / ch["file"]).is_file(), ch["file"])
+                self.assertTrue((repo_root / "chapters_en" / ch["file"]).is_file(), ch["file"])
         for ch in chapters:
             pkg = validate_chapter_code_pkg(ch, root=repo_root)
             if ch["id"] == "overview":
                 self.assertIsNone(pkg)
-            elif not is_v3_active(m):
+            elif not is_v3_active(m) and not is_v4_active(m):
                 self.assertIsNotNone(pkg)
         handbooks = authored_research(m)
         self.assertEqual(len(handbooks), len(m["research_handbooks"]))
@@ -124,7 +145,25 @@ class TestPhase0Toolchain(unittest.TestCase):
         labs = authored_labs(m)
         sims = authored_micro_simulators(m)
         self.assertEqual(len(labs), len(m["browser_labs"]))
-        if is_v3_active(m):
+        if is_v4_active(m):
+            retired = retired_lab_redirects(m)
+            retired_sims = [
+                Path(s["file"]).name
+                for s in m.get("micro_simulators", [])
+                if not s.get("authored", True)
+            ]
+            self.assertEqual(len(chapters), 70)
+            self.assertEqual(len(handbooks), 8)
+            ex_docs = authored_exercise_docs(m)
+            self.assertGreaterEqual(len(ex_docs), 39)
+            self.assertIn("capstones.md", {e["file"] for e in ex_docs})
+            self.assertEqual(len(labs), 6)
+            self.assertEqual(len(sims), 8)
+            self.assertEqual(len(labs) + len(sims), 14)
+            self.assertEqual(len(retired), 4)
+            self.assertEqual(set(retired_sims), set(retired.keys()))
+            self.assertEqual(len(sims) + len(retired), len(m.get("micro_simulators", [])))
+        elif is_v3_active(m):
             retired = retired_lab_redirects(m)
             retired_sims = [
                 Path(s["file"]).name
@@ -153,7 +192,7 @@ class TestPhase0Toolchain(unittest.TestCase):
         )
         toys_on_disk = list((repo_root / "codes" / "toys").glob("toy*.py"))
         self.assertGreaterEqual(len(toys_on_disk), floors["min_micro_toys"])
-        self.assertGreaterEqual(len(toys_on_disk), 18 if is_v3_active(m) else 14)
+        self.assertGreaterEqual(len(toys_on_disk), 18 if (is_v3_active(m) or is_v4_active(m)) else 14)
 
         # Verify scripts/omni_lab.py exposes the 8 v3 top-level subcommands cleanly
         from scripts import omni_lab
@@ -264,10 +303,13 @@ class TestPhase0Toolchain(unittest.TestCase):
         self.assertEqual(set(all_vol_chapters), {ch["id"] for ch in authored_chapters(m)})
         self.assertIsInstance(authored_exercise_docs(m), list)
 
-        # Active pdf_volumes matches active_volume_keys (v3 9-vol or v2 3-vol), while legacy v2_architecture stays intact
+        # Active pdf_volumes matches active_volume_keys (v4 12-vol, v3 9-vol, or v2 3-vol), while legacy v2_architecture stays intact
         active_vols = pdf_volumes(m)
         self.assertEqual(list(active_vols.keys()), vol_keys)
-        if is_v3_active(m):
+        if is_v4_active(m):
+            self.assertEqual(len(vol_keys), 12)
+            self.assertEqual(pdf_delivery_mode(m), "release-manifest")
+        elif is_v3_active(m):
             self.assertEqual(len(vol_keys), 9)
             self.assertEqual(pdf_delivery_mode(m), "release-manifest")
 
@@ -284,7 +326,16 @@ class TestPhase0Toolchain(unittest.TestCase):
         raw_floors = m["quality_floors"]
         self.assertIn(
             raw_floors["enforcement_profile"],
-            {"v2-zh-dev", "zh-dev", "full-release", "v2-release", "v3-zh-dev", "v3-release"},
+            {
+                "v2-zh-dev",
+                "zh-dev",
+                "full-release",
+                "v2-release",
+                "v3-zh-dev",
+                "v3-release",
+                "v4-zh-rewrite",
+                "v4-release",
+            },
         )
         self.assertGreaterEqual(raw_floors["min_equations"], 100)
         self.assertLessEqual(raw_floors["min_equations"], 2000)
@@ -399,10 +450,13 @@ class TestPhase0Toolchain(unittest.TestCase):
         with self.assertRaises(KeyError):
             volume_pdf_gates(m, "")
 
-        # Dynamic active_architecture / active_volume_keys switching (synthetic v2 vs v3 toggle)
+        # Dynamic active_architecture / active_volume_keys switching (synthetic v2 vs v3 vs v4 toggle)
         m_v2 = copy.deepcopy(m)
         m_v2["v3_architecture"]["active"] = False
+        if isinstance(m_v2.get("v4_architecture"), dict):
+            m_v2["v4_architecture"]["active"] = False
         self.assertFalse(is_v3_active(m_v2))
+        self.assertFalse(is_v4_active(m_v2))
         self.assertEqual(active_architecture(m_v2), v2_architecture(m_v2))
         self.assertEqual(
             active_volume_keys(m_v2),
@@ -411,9 +465,70 @@ class TestPhase0Toolchain(unittest.TestCase):
 
         m_v3 = copy.deepcopy(m)
         m_v3["v3_architecture"]["active"] = True
+        if isinstance(m_v3.get("v4_architecture"), dict):
+            m_v3["v4_architecture"]["active"] = False
         self.assertTrue(is_v3_active(m_v3))
+        self.assertFalse(is_v4_active(m_v3))
         self.assertEqual(active_architecture(m_v3), v3_architecture(m_v3))
         self.assertEqual(active_volume_keys(m_v3), expected_v3_vol_keys)
+
+        # v4_architecture (12 volumes / 70 chapters / 143 equation namespaces) contract
+        v4 = v4_architecture(m)
+        self.assertIsInstance(v4, dict)
+        self.assertEqual(v4.get("edition"), "4.0")
+        self.assertEqual(v4.get("equation_namespace_count"), 143)
+        expected_v4_vol_keys = [
+            "vol00_beginner_ramp",
+            "vol01_acoustics_codec_ssl",
+            "vol02_perception_asr_speaker",
+            "vol03_thinker_pretrain_flagships",
+            "vol04_rl_interp_safety",
+            "vol05_talker_duplex_serving_agent",
+            "vol06_corpora_encyclopedia",
+            "vol07_benchmarks_eval_encyclopedia",
+            "vol08_electives_gen_spatial_science",
+            "vol09_workbook_solutions_part1",
+            "vol10_workbook_appendices",
+            "vol11_engineering_handbooks_workshops",
+        ]
+        m_v4 = copy.deepcopy(m)
+        m_v4["v3_architecture"]["active"] = False
+        m_v4["v4_architecture"]["active"] = True
+        self.assertTrue(is_v4_active(m_v4))
+        self.assertEqual(active_volume_keys(m_v4), expected_v4_vol_keys)
+        v4_vols = pdf_volumes(m_v4)
+        self.assertEqual(list(v4_vols.keys()), expected_v4_vol_keys)
+        all_v4_chapters: list[str] = []
+        all_v4_handbooks: list[str] = []
+        for idx, vol_key in enumerate(expected_v4_vol_keys):
+            spec = v4_vols[vol_key]
+            self.assertEqual(spec.get("volume_code"), f"Vol.{idx}")
+            self.assertEqual(spec.get("slug"), f"vol{idx}")
+            self.assertTrue(spec.get("title_zh"))
+            self.assertTrue(spec.get("title_en"))
+            all_v4_chapters.extend(spec.get("chapters", []))
+            all_v4_handbooks.extend(spec.get("research_handbooks", []))
+            gates = volume_pdf_gates(m_v4, vol_key)
+            for gate_key in (
+                "min_pages",
+                "max_pages",
+                "min_formulas",
+                "min_lbody",
+                "min_bookmarks",
+                "max_bytes",
+                "min_ctm",
+            ):
+                self.assertIn(gate_key, gates, f"{vol_key} missing pdf_gates.{gate_key}")
+            self.assertGreater(gates["min_pages"], 0)
+            self.assertLessEqual(gates["min_pages"], gates["max_pages"])
+            self.assertGreater(gates["max_bytes"], 0)
+            self.assertLessEqual(gates["max_bytes"], 52428800)
+            self.assertGreaterEqual(gates["min_ctm"], 0.70)
+            self.assertLessEqual(gates["min_ctm"], 1.0)
+        self.assertEqual(len(all_v4_chapters), 70)
+        self.assertEqual(len(all_v4_chapters), len(set(all_v4_chapters)))
+        self.assertEqual(len(all_v4_handbooks), 8)
+        self.assertEqual(len(all_v4_handbooks), len(set(all_v4_handbooks)))
 
         # pdf_delivery_mode validation & fallbacks
         self.assertIn(pdf_delivery_mode(m), {"local", "release-manifest"})
@@ -473,13 +588,31 @@ class TestPhase0Toolchain(unittest.TestCase):
         for bad_prefix in ("", "0d", "38", "D", "S0", "S39", "H8", "ch01"):
             self.assertIsNone(eq_re.fullmatch(bad_prefix), f"Expected invalid v3 prefix: {bad_prefix!r}")
 
-        # pdf_manifest_digest_bytes strips inactive v3_architecture for v2.1.0 digest parity
+        eq4_re = v4_equation_prefix_regex()
+        valid_v4_prefixes = (
+            ["0", "0a", "0b", "0c"]
+            + [str(i) for i in range(1, 64)]
+            + ["A", "B", "C", "CAP"]
+            + [f"S{i}" for i in range(0, 64)]
+            + [f"H{i}" for i in range(0, 8)]
+        )
+        self.assertEqual(len(valid_v4_prefixes), 143)
+        for prefix in valid_v4_prefixes:
+            self.assertIsNotNone(eq4_re.fullmatch(prefix), f"Expected valid v4 prefix: {prefix!r}")
+        for bad_prefix in ("", "0d", "64", "D", "S64", "H8", "ch01", "CAP1"):
+            self.assertIsNone(eq4_re.fullmatch(bad_prefix), f"Expected invalid v4 prefix: {bad_prefix!r}")
+        self.assertIs(active_equation_prefix_regex(m_v4), eq4_re)
+        self.assertIs(active_equation_prefix_regex(m_v3), eq_re)
+
+        # pdf_manifest_digest_bytes strips inactive v3_architecture/v4_architecture for v2.1.0 digest parity
         m_v2_stripped = copy.deepcopy(m_v2)
+        m_v2_stripped.pop("v4_architecture", None)
         m_v2_stripped.pop("v3_architecture", None)
         m_v2_stripped.pop("pdf_delivery_mode", None)
         m_v2["pdf_delivery_mode"] = "local"
         self.assertEqual(pdf_manifest_digest_bytes(m_v2), pdf_manifest_digest_bytes(m_v2_stripped))
         self.assertNotEqual(pdf_manifest_digest_bytes(m_v3), pdf_manifest_digest_bytes(m_v2_stripped))
+        self.assertNotEqual(pdf_manifest_digest_bytes(m_v4), pdf_manifest_digest_bytes(m_v2_stripped))
 
     def test_sync_glossary_and_fig67_oracle_read_manifest_cutoff_dynamically(self):
         en_sec = render_english_section("21_appendix-symbols-math.md", "21", 26, cutoff_date="2026-12-25")

@@ -16,6 +16,7 @@ if not __package__:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
+from scripts.manifest_utils import is_v3_or_v4_active
 
 CH00 = Path("codes/chapters/ch00")
 ARXIV = re.compile(r"(?<![\d.])(\d{2}(?:0[1-9]|1[0-2])\.\d{4,5})(v[1-9]\d*)?(?!\d|v\d)")
@@ -130,8 +131,7 @@ def upstream_rows(lock, ledger):
 def _is_v3_active(manifest: dict | None) -> bool:
     if not isinstance(manifest, dict):
         return False
-    v3 = manifest.get("v3_architecture")
-    return isinstance(v3, dict) and v3.get("active") is True
+    return is_v3_or_v4_active(manifest)
 
 
 def _retired_v2_claim_docs(manifest: dict | None) -> frozenset[str]:

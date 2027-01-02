@@ -17,7 +17,8 @@ from scripts.manifest_utils import (
     authored_chapters,
     authored_exercise_docs,
     exercise_doc_path,
-    is_v3_active,
+    is_v3_or_v4_active,
+    is_v4_active,
     load_manifest,
     workflow_stage,
 )
@@ -35,7 +36,7 @@ def suites(include_v3=None):
     root = ROOT / "codes/chapters"
     paths = sorted(root.glob("ch*/chapter*.py")) + sorted(root.glob("appendix_*/verify_*.py"))
     if include_v3 is None:
-        include_v3 = bool(load_manifest().get("v3_architecture", {}).get("active", False))
+        include_v3 = is_v3_or_v4_active(load_manifest())
     if include_v3:
         kernels_root = ROOT / "codes/kernels"
         if kernels_root.is_dir():
@@ -154,7 +155,7 @@ def _load_exercise_registry_v3(root: Path = ROOT) -> dict:
 def check(execute=False, *, strict_equations=False):
     manifest = load_manifest()
     stage = workflow_stage(manifest)
-    v3_active = is_v3_active(manifest)
+    v3_active = is_v3_or_v4_active(manifest)
     zh, tags = book_records(ROOT / "chapters", manifest=manifest, english=False)
     en, en_tags = book_records(ROOT / "chapters_en", manifest=manifest, english=True)
     if stage != "zh_rewrite":
@@ -258,8 +259,9 @@ def check(execute=False, *, strict_equations=False):
         if failures:
             raise ValueError("\n".join(failures))
         warn_suffix = f", {len(equation_warnings)} untagged/folded eq refs" if equation_warnings else ""
+        arch_tag = "v4 active" if is_v4_active(manifest) else "v3 active"
         print(
-            f"{len(zh)} textbook IDs (v3 active), {len(cli_keys)} CLI keys "
+            f"{len(zh)} textbook IDs ({arch_tag}), {len(cli_keys)} CLI keys "
             f"({len(active_entries)} active + {len(archived_entries)} archived), {len(tags)} equations"
             + (f", {len(cli_keys) * 2} trace callbacks" if execute else "")
             + warn_suffix

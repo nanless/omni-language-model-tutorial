@@ -41,11 +41,17 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 from scripts.manifest_utils import (
     authored_exercise_docs,
+    effective_quality_floors,
     is_v3_active,
-    quality_floors,
+    is_v3_or_v4_active,
+    is_v4_active,
     retired_lab_redirects,
-    v3_architecture,
 )
+
+
+def _uses_v3_registry(manifest: dict[str, Any] | None = None) -> bool:
+    """Return True when the v3+ dual-namespace exercise registry (v3 or v4) is active."""
+    return is_v3_or_v4_active(manifest)
 
 MANIFEST_PATH = REPO_ROOT / "scripts" / "book_manifest.json"
 EXERCISE_REGISTRY_V3_PATH = REPO_ROOT / "schema" / "exercise_registry_v3.json"
@@ -281,7 +287,7 @@ def build_labs_catalog(
 ) -> dict[str, Any]:
     """Build normalized catalog of active browser interactive tools plus retired_lab_redirects."""
     data = manifest if manifest is not None else _load_manifest()
-    v3_on = is_v3_active(data)
+    v3_on = _uses_v3_registry(data)
     fallback_lab_chapters = _BROWSER_LAB_CHAPTERS if v3_on else _BROWSER_LAB_CHAPTERS_V2
     base = f"http://{host}:{port}"
     tools: list[dict[str, Any]] = []
@@ -364,6 +370,7 @@ def build_labs_catalog(
         "retired_count": len(retired_rows),
         "retired_redirects": retired_rows,
         "v3_active": is_v3_active(data),
+        "v4_active": is_v4_active(data),
         "serve_base_url": base,
         "overview_url_zh": f"{base}/site/index.html#course-labs",
         "overview_url_en": f"{base}/site_en/index.html#course-labs",
@@ -505,7 +512,7 @@ def resolve_run_target(
     """Resolve a chapter ID, exercise ID (`E??-??`), or triage card (`C01..C08`) to `(entry, module, args)`."""
     rows = catalog if catalog is not None else build_chapter_catalog()
     registry = _load_exercise_registry()
-    v3_on = is_v3_active(_load_manifest())
+    v3_on = _uses_v3_registry(_load_manifest())
     token = target.strip()
     forwarded = list(extra_args)
 
@@ -1117,15 +1124,9 @@ def run_doctor(*, check_audio: bool = False) -> dict[str, Any]:
         manifest_data = _load_manifest()
         chapter_count = len(manifest_data.get("chapters", []))
         manifest_ok = chapter_count >= 26
-        floors = quality_floors(manifest_data)
-        if is_v3_active(manifest_data):
-            v3_floors = v3_architecture(manifest_data).get("quality_floors_v3")
-            if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_micro_toys"), int):
-                min_micro_toys = int(v3_floors["min_micro_toys"])
-            else:
-                min_micro_toys = int(floors.get("min_micro_toys", 14))
-        else:
-            min_micro_toys = int(floors.get("min_micro_toys", 14))
+        floors = effective_quality_floors(manifest_data)
+        default_min_toys = 18 if is_v3_or_v4_active(manifest_data) else 14
+        min_micro_toys = int(floors.get("min_micro_toys", default_min_toys))
     except Exception:
         manifest_ok = False
 
@@ -1455,7 +1456,7 @@ def _student_tasks_for_chapter(entry: dict[str, Any]) -> list[str]:
     cid = str(entry.get("id") or "")
     if cid in ("overview", "quickstart") or cid.startswith("appendix_"):
         return []
-    if is_v3_active(_load_manifest()):
+    if _uses_v3_registry(_load_manifest()):
         registry = _load_exercise_registry()
         if isinstance(registry, dict):
             tasks = [
@@ -1643,7 +1644,7 @@ def collect_student_progress(lang: str = "zh") -> dict[str, Any]:
     manifest = _load_manifest()
     registry = _load_exercise_registry()
     catalog = build_chapter_catalog(manifest, registry=registry)
-    v3_on = is_v3_active(manifest) and isinstance(registry, dict)
+    v3_on = _uses_v3_registry(manifest) and isinstance(registry, dict)
 
     def _run_pkg(item: tuple[str, str]) -> tuple[str, dict[str, Any]]:
         pkg, mod = item
@@ -1914,7 +1915,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     manifest = _load_manifest()
     registry = _load_exercise_registry()
     catalog = build_chapter_catalog(manifest, registry=registry)
-    v3_on = is_v3_active(manifest) and isinstance(registry, dict)
+    v3_on = _uses_v3_registry(manifest) and isinstance(registry, dict)
 
     ch_entry = _resolve_chapter_entry(target, catalog)
     if ch_entry is not None:

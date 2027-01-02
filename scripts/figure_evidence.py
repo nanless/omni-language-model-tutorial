@@ -17,7 +17,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.manifest_utils import (
-    is_v3_active,
+    is_v3_or_v4_active,
     load_manifest,
     valid_figure_host_dirs,
     workflow_stage,
@@ -40,7 +40,7 @@ def _is_v2_manifest() -> bool:
         return False
     try:
         data = load_manifest(ROOT)
-        return bool(data.get("v2_architecture") or data.get("v3_architecture"))
+        return bool(data.get("v2_architecture") or data.get("v3_architecture") or data.get("v4_architecture"))
     except Exception:
         return False
 
@@ -249,7 +249,7 @@ def _is_v3_manifest() -> bool:
     if not manifest_path.is_file():
         return False
     try:
-        return is_v3_active(load_manifest(ROOT))
+        return is_v3_or_v4_active(load_manifest(ROOT))
     except Exception:
         return False
 

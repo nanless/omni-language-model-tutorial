@@ -74,10 +74,12 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         self.assertGreaterEqual(gl["counts"]["symbols_ssot"], 113)
         self.assertGreaterEqual(gl["counts"]["collisions"], 16)
         self.assertEqual(gl["counts"]["rules"], 9)
-        if manifest_utils.is_v3_active(manifest):
+        if manifest_utils.is_v3_active(manifest) or manifest_utils.is_v4_active(manifest):
             self.assertEqual(gl["counts"]["symbols"], 137)
             self.assertGreaterEqual(gl["counts"]["collisions"], 30)
-            self.assertEqual(gl["collisions"][0]["url"], "38_appendix-symbols-math.html#sec-38-3")
+            app_a = manifest_utils.chapter_by_id("appendix_a", manifest)
+            app_a_sec = manifest_utils.chapter_section_prefix(app_a)
+            self.assertEqual(gl["collisions"][0]["url"], f"{app_a['html']}#sec-{app_a_sec}-3")
         self.assertGreaterEqual(len(gl["labs_lookup"]), expected_min_labs)
         self.assertEqual(gl["counts"]["labs"], len(gl["labs_lookup"]))
 
@@ -98,8 +100,10 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         self.assertEqual(gl_en["counts"]["rules"], gl["counts"]["rules"])
         self.assertEqual(gl_en["counts"]["symbols"], gl["counts"]["symbols"])
         self.assertEqual(gl_en["counts"]["collisions"], gl["counts"]["collisions"])
-        if manifest_utils.is_v3_active(manifest):
-            self.assertEqual(gl_en["collisions"][0]["url"], "38_appendix-symbols-math.html#sec-38-3")
+        if manifest_utils.is_v3_active(manifest) or manifest_utils.is_v4_active(manifest):
+            app_a = manifest_utils.chapter_by_id("appendix_a", manifest)
+            app_a_sec = manifest_utils.chapter_section_prefix(app_a)
+            self.assertEqual(gl_en["collisions"][0]["url"], f"{app_a['html']}#sec-{app_a_sec}-3")
         self.assertIsNone(
             CJK_RE.search(json.dumps(gl_en["labs_lookup"], ensure_ascii=False)),
             "EN OMNI_GLOSSARY_DATA.labs_lookup must contain zero CJK characters",
@@ -208,7 +212,11 @@ class TestV2DataBundleCompleteness(unittest.TestCase):
         for req_topic in ("evaluation", "duplex", "serving", "agent"):
             self.assertIn(req_topic, ch_links["by_topic"], f"chapter_links.by_topic missing {req_topic!r}")
             self.assertTrue(ch_links["by_topic"][req_topic].endswith(".html"))
-        if manifest_utils.is_v3_active(manifest):
+        if manifest_utils.is_v4_active(manifest):
+            self.assertEqual(ch_links["by_topic"]["evaluation"], "49_eval-first-principles-metrics-derivations.html")
+            self.assertEqual(ch_links["by_topic"]["asr"], "10_streaming-asr-core-algorithms.html")
+            self.assertEqual(ch_links["by_topic"]["safety"], "32_audio-llm-safety-attacks-guardrails.html")
+        elif manifest_utils.is_v3_active(manifest):
             self.assertEqual(ch_links["by_topic"]["evaluation"], "31_eval-principles-anti-shortcuts.html")
 
     def test_serialized_window_bundles_expose_ecosystem_and_glossary_fields(self) -> None:
@@ -345,7 +353,11 @@ class TestV2IntelligentSearchEngine(unittest.TestCase):
             }
             console.log(JSON.stringify(out));
             """
-            active_ex_id = "E01-01" if manifest_utils.is_v3_active(manifest) else "E00-07"
+            active_ex_id = (
+                "E01-01"
+                if (manifest_utils.is_v3_active(manifest) or manifest_utils.is_v4_active(manifest))
+                else "E00-07"
+            )
             mandatory_queries = [
                 "为什么语音模型听不出反讽",
                 "CTC 为什么要有 blank",

@@ -49,15 +49,21 @@ from scripts.build_site import (
     V2_SHELL_ENHANCER_JS,
     WEB_MATH_FIT_JS,
     WORKBENCH_CSS,
+    _active_edition_label,
+    _active_volumes_map,
     _chapter_vol_slug_map,
     _collect_v3_extra_pages,
+    _is_multi_volume_active,
     _render_html_open_tag,
     _render_legacy_redirect_html,
     _render_pdf_download_link,
     _render_retired_lab_redirects_section,
     _resolve_page_depth,
     _resolve_page_prefix,
+    _rewrite_js_chapter_links,
+    _safe_load_redirect_spec,
     _v3_chapter_track_tags_map,
+    _volume_range_label,
     anchor_numbered_equations,
     assign_heading_ids,
     chapter_site_html,
@@ -77,6 +83,8 @@ from scripts.build_site import (
     render_legacy_redirect_html,
     render_markdown,
     render_topbar,
+    resolve_chapter_html,
+    resolve_chapter_route,
     sync_audio_v2_assets,
     wrap_and_anchor_figures,
     write_site_runtime_data_js,
@@ -91,10 +99,12 @@ from scripts.manifest_utils import (
     edition_cutoff_date,
     exercise_doc_path,
     is_v3_active,
+    is_v4_active,
     load_manifest,
     pdf_delivery_mode,
     retired_lab_redirects,
     v3_architecture,
+    workflow_stage,
 )
 from scripts.publication_inputs import publication_assets
 from scripts.shared_content_render import enhance_callouts, expand_ecosystem_slices
@@ -233,7 +243,7 @@ def rewrite_links_for_site_en(
         if exercise_doc_path(ex, english=True, root=ROOT).is_file()
     }
     extra_pages_map: dict[str, str] = {}
-    v3 = v3_architecture(manifest)
+    v3 = active_architecture(manifest)
     for key in ("ecosystem_pages", "extension_pages"):
         for item in (v3.get(key) or []):
             if isinstance(item, str) and item.endswith(".md"):
@@ -316,7 +326,7 @@ def rewrite_links_for_site_en(
                 if fname in research_map:
                     return f'{attr}={quote_ch}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
             stripped_rel = norm_base[3:] if norm_base.startswith("../") else norm_base
-            if stripped_rel in extra_pages_map and is_v3_active(manifest):
+            if stripped_rel in extra_pages_map and (is_v3_active(manifest) or is_v4_active(manifest)):
                 return f'{attr}={quote_ch}{extra_pages_map[stripped_rel]}{query_part}{frag_part}{quote_ch}'
             if _LAB_HTML_REL_RE.search(norm_base) or "figures/" in norm_base or "figures_en/papers/" in norm_base:
                 final_target = _finalize_rel_target(base_with_q, frag_part)
@@ -443,7 +453,7 @@ def _count_interactive_tools(manifest: dict, *, root: Path = ROOT) -> int:
     seen_ids: set[str] = set()
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if (is_v3_active(manifest) or is_v4_active(manifest))
         else set()
     )
     for group_key in ("browser_labs", "micro_simulators"):
@@ -501,7 +511,8 @@ def render_sidebar_en(
         current_html=current_html,
     )
     cutoff = edition_cutoff_date(manifest)
-    v3_mode = is_v3_active(manifest)
+    v3_mode = _is_multi_volume_active(manifest)
+    edition_str = _active_edition_label(manifest)
     chapters_by_id = {ch["id"]: ch for ch in manifest.get("chapters", [])}
     handbooks_by_id = {hb["id"]: hb for hb in manifest.get("research_handbooks", []) if hb.get("authored")}
     ex_docs_all = authored_exercise_docs(manifest)
@@ -512,7 +523,7 @@ def render_sidebar_en(
     ch_to_vol = _chapter_vol_slug_map(manifest)
 
     brand_sub = (
-        f"3.0 Bilingual Edition · Cutoff {escape(cutoff)}"
+        f"{escape(edition_str)} Bilingual Edition · Cutoff {escape(cutoff)}"
         if v3_mode
         else f"2.0 Bilingual Edition · Cutoff {escape(cutoff)}"
     )
@@ -551,8 +562,8 @@ def render_sidebar_en(
 
     if v3_mode:
         v3_track_tags = _v3_chapter_track_tags_map(manifest)
-        vol_keys = active_volume_keys(manifest)
-        pdf_vols = active_architecture(manifest).get("pdf_volumes") or {}
+        pdf_vols = _active_volumes_map(manifest)
+        vol_keys = list(pdf_vols.keys())
         for vol_key in vol_keys:
             vol_spec = pdf_vols.get(vol_key)
             if not isinstance(vol_spec, dict):
@@ -1841,11 +1852,16 @@ def parse_ecosystem_bundle_en(
     for ruler in _METRIC_RULERS_EN:
         rc = dict(ruler)
         rid = str(rc.get("id") or "")
+        fallback_url = str(rc.get("chapter_url") or "00_overview.html")
         if rid in _ruler_topic_anchor_en:
             tkey, default_frag = _ruler_topic_anchor_en[rid]
             target_html = topic_html.get(tkey)
             if target_html:
-                rc["chapter_url"] = f"{target_html}{default_frag}"
+                rc["chapter_url"] = f"{resolve_chapter_html(manifest, target_html, fallback=target_html)}{default_frag}"
+            else:
+                rc["chapter_url"] = resolve_chapter_html(manifest, fallback_url, fallback=fallback_url)
+        else:
+            rc["chapter_url"] = resolve_chapter_html(manifest, fallback_url, fallback=fallback_url)
         metric_rulers_bound_en.append(rc)
 
     payload: dict[str, Any] = {
@@ -3283,9 +3299,16 @@ def copy_shared_assets_en(
 
     ext_ecosystem = root / "scripts" / "site_assets" / "ecosystem_app.js"
     if ext_ecosystem.is_file():
-        shutil.copy2(ext_ecosystem, assets_dir / "ecosystem_app.js")
+        eco_js_src = ext_ecosystem.read_text(encoding="utf-8")
+        (assets_dir / "ecosystem_app.js").write_text(
+            _rewrite_js_chapter_links(eco_js_src, manifest),
+            encoding="utf-8",
+        )
     else:
-        (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_EN_JS, encoding="utf-8")
+        (assets_dir / "ecosystem_app.js").write_text(
+            _rewrite_js_chapter_links(ECOSYSTEM_APP_EN_JS, manifest),
+            encoding="utf-8",
+        )
 
     ext_architectures = root / "scripts" / "site_assets" / "architectures_app.js"
     if ext_architectures.is_file():
@@ -3444,7 +3467,7 @@ def site_en_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
             paths.append(ex_p)
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research_en" / hb["file"])
-    if is_v3_active(manifest):
+    if is_v3_active(manifest) or is_v4_active(manifest):
         for ep in _collect_v3_extra_pages(manifest, english=True, root=base):
             paths.append(ep["src_path"])
     audio_v2_manifest = base / "assets" / "audio" / "v2" / "MANIFEST_V2.json"
@@ -3691,7 +3714,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
 
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if (is_v3_active(manifest) or is_v4_active(manifest))
         else set()
     )
     full_labs = [
@@ -3731,13 +3754,20 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
 
     lab_cards_html: list[str] = []
     for idx, lab in enumerate(full_labs, start=1):
-        meta = LAB_META_BY_ID.get(lab["id"], {})
+        meta = dict(LAB_META_BY_ID.get(lab["id"], {}))
         bundle_rec = labs_bundle_by_id.get(str(lab["id"]).lower(), {})
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_en", "Intermediate")
         tags = f"full {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
         title = _strip_cjk(lab.get("title_en") or LAB_TITLE_EN.get(lab["id"], f"Lab {idx}"))
         desc_en = _strip_cjk(meta.get("desc_en") or lab.get("description_en") or bundle_rec.get("summary_en") or "")
+        raw_ch_href = meta.get("ch_href", "00_overview.html")
+        resolved_ch_href, ch_obj = resolve_chapter_route(manifest, raw_ch_href, fallback="00_overview.html")
+        ch_lbl_en = meta.get("ch_en", "Text")
+        if resolved_ch_href != raw_ch_href and isinstance(ch_obj, dict):
+            m_n = re.match(r"^(\d+)_", resolved_ch_href)
+            if m_n:
+                ch_lbl_en = f"Ch {int(m_n.group(1)):02d}"
         lab_href = _append_lang_en(f"../{lab['file']}")
         lab_cards_html.append(
             f'<article class="lab-hub-card" data-lab-card data-lab-kind="full" data-lab-tags="{escape(tags)}">'
@@ -3746,13 +3776,13 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             f"<h3>{escape(title)}</h3>"
             f"<p>{escape(desc_en)}</p>"
             f'<div class="lab-hub-foot">'
-            f'<a href="{escape(meta.get("ch_href", "00_overview.html"))}">Chapter: {escape(meta.get("ch_en", "Text"))}</a>'
+            f'<a href="{escape(resolved_ch_href)}">Chapter: {escape(ch_lbl_en)}</a>'
             f'<a class="lab-open-btn" href="{escape(lab_href, quote=True)}">Launch Lab →</a>'
             f"</div></article>"
         )
     for sim in micro_sims:
         sim_id = str(sim.get("id") or "")
-        meta = LAB_META_BY_ID.get(sim_id, {})
+        meta = dict(LAB_META_BY_ID.get(sim_id, {}))
         bundle_rec = labs_bundle_by_id.get(sim_id.lower(), {})
         ch_label = _strip_cjk(meta.get("ch_en") or sim.get("chapters") or bundle_rec.get("chapters") or "Text")
         topic = meta.get("topic") or _infer_sim_topic(ch_label)
@@ -3766,9 +3796,14 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
             or bundle_rec.get("summary_en")
             or ""
         )
-        ch_href = meta.get("ch_href") or site_data_bundle._resolve_ref_url(ch_label, chapter_by_num).split("#", 1)[0]
-        if not ch_href or ch_href == "index.html":
-            ch_href = "00_overview.html"
+        raw_sim_href = meta.get("ch_href") or site_data_bundle._resolve_ref_url(ch_label, chapter_by_num).split("#", 1)[0]
+        if not raw_sim_href or raw_sim_href == "index.html":
+            raw_sim_href = "00_overview.html"
+        ch_href, sim_ch_obj = resolve_chapter_route(manifest, raw_sim_href, fallback="00_overview.html")
+        if ch_href != raw_sim_href and isinstance(sim_ch_obj, dict):
+            m_n = re.match(r"^(\d+)_", ch_href)
+            if m_n:
+                ch_label = f"Ch {int(m_n.group(1)):02d}"
         tags = f"sim {topic} {'beginner' if lvl == 'Beginner' else 'advanced'}"
         sim_href = _append_lang_en(f"../{sim['file']}")
         lab_cards_html.append(
@@ -3844,6 +3879,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
 
     total_tools = len(full_labs) + len(micro_sims)
     retired_redirects_html = _render_retired_lab_redirects_section(manifest, english=True)
+    _, vol_range_en = _volume_range_label(manifest)
     body_html = f"""<div id="labs-hub" data-lang="en">
   <section class="wb-hero" aria-labelledby="labs-page-title">
     <div class="wb-hero-top">
@@ -3866,7 +3902,7 @@ def render_labs_page_en(manifest: dict, digest: str, bundles: dict[str, dict[str
       <span class="gl-badge gl-badge--ok">12 Tracks · 5-Slot Side-by-Side Compare</span>
     </div>
     <h2 style="margin:.15rem 0 .25rem;font-size:1.08rem;">Explore the Interactive System Architecture Atlas ({arch_count} Exhibits)</h2>
-    <p>Inspect full-size architecture SVGs and concept maps across Vol.0–Vol.8, filter by track or model family, and compare any two systems across Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary.</p>
+    <p>Inspect full-size architecture SVGs and concept maps across {escape(vol_range_en)}, filter by track or model family, and compare any two systems across Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary.</p>
     <div class="lab-hub-foot">
       <span>Synced with chapters, {svg_pairs}+{svg_pairs} bilingual SVGs, and GPU handbooks</span>
       <a class="lab-open-btn" href="architectures.html">Open Architecture Atlas ({arch_count} Exhibits) →</a>
@@ -3944,6 +3980,7 @@ def render_architectures_page_en(manifest: dict, digest: str, bundles: dict[str,
         in_research=False,
         counterpart_rel="../site/architectures.html",
     )
+    _, vol_range_en = _volume_range_label(manifest)
     body_html = f"""<div id="architectures-page" data-lang="en">
   <section class="wb-hero" aria-labelledby="arch-page-title">
     <div class="wb-hero-top">
@@ -3951,12 +3988,12 @@ def render_architectures_page_en(manifest: dict, digest: str, bundles: dict[str,
       <span class="wb-cutoff-badge">Cutoff: {escape(cutoff)}</span>
     </div>
     <h1 id="arch-page-title">System Architecture Atlas &amp; Side-by-Side Comparator</h1>
-    <p>Browse all {exhibit_count} full-system architecture diagrams and concept maps spanning {category_count} technical tracks across Vol.0–Vol.8. Filter by volume, track, or model family, open full-size diagrams in the accessible zoom/pan lightbox, and pin any two exhibits to compare Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary side-by-side.</p>
+    <p>Browse all {exhibit_count} full-system architecture diagrams and concept maps spanning {category_count} technical tracks across {escape(vol_range_en)}. Filter by volume, track, or model family, open full-size diagrams in the accessible zoom/pan lightbox, and pin any two exhibits to compare Input Front-End, Frame Rate &amp; Bitrate, Backbone &amp; Control, Output &amp; Decoding, and Failure Boundary side-by-side.</p>
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{exhibit_count} Exhibits</strong><span>{svg_count} Arch SVGs + {png_count} Concept Maps</span></div>
       <div class="wb-kpi"><strong>{category_count} Tracks</strong><span>Front-Ends to Serving &amp; Frontiers</span></div>
       <div class="wb-kpi"><strong>5 Slots</strong><span>Dual-System Side-by-Side Diff</span></div>
-      <div class="wb-kpi"><strong>Vol.0–Vol.8</strong><span>Deep-Linked to Chapters &amp; Handbooks</span></div>
+      <div class="wb-kpi"><strong>{escape(vol_range_en)}</strong><span>Deep-Linked to Chapters &amp; Handbooks</span></div>
     </div>
   </section>
 
@@ -4304,7 +4341,7 @@ def render_ecosystem_page_en(manifest: dict, digest: str, bundles: dict[str, dic
 
 def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3_pages: bool = False) -> int:
     manifest = load_manifest()
-    redirect_spec = load_redirect_spec(manifest=manifest)
+    redirect_spec = _safe_load_redirect_spec(manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     exercise_docs = authored_exercise_docs(manifest)
@@ -4357,7 +4394,12 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
         (tmp_dir / "index.html").write_text(home_html, encoding="utf-8")
 
         # 2. All Authored English Chapters (including standalone 00_overview.html)
-        for idx, ch in enumerate(chapters):
+        stage = workflow_stage(manifest)
+        en_chapters = [
+            ch for ch in chapters
+            if (SRC_EN / ch["file"]).is_file() or stage != "zh_rewrite"
+        ]
+        for idx, ch in enumerate(en_chapters):
             ch_html_name = chapter_site_html(ch)
             md_path = SRC_EN / ch["file"]
             raw_md = expand_ecosystem_slices(md_path.read_text(encoding="utf-8"), english=True)
@@ -4368,13 +4410,13 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             sidebar = render_sidebar_en(manifest, ch_html_name, toc, in_research=False)
 
             prev_link = (
-                f'<a href="{chapter_site_html(chapters[idx - 1])}">← {escape(chapters[idx - 1]["title_en"])}</a>'
+                f'<a href="{chapter_site_html(en_chapters[idx - 1])}">← {escape(en_chapters[idx - 1]["title_en"])}</a>'
                 if idx > 0
                 else '<a href="index.html">← Back to Course Home</a>'
             )
             next_link = (
-                f'<a href="{chapter_site_html(chapters[idx + 1])}">{escape(chapters[idx + 1]["title_en"])} →</a>'
-                if idx + 1 < len(chapters)
+                f'<a href="{chapter_site_html(en_chapters[idx + 1])}">{escape(en_chapters[idx + 1]["title_en"])} →</a>'
+                if idx + 1 < len(en_chapters)
                 else "<span></span>"
             )
             pager = f'<nav class="pager" aria-label="Chapter Pagination">{prev_link}{next_link}</nav>'
@@ -4491,8 +4533,8 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
-        # 4b. Optional v3 ecosystem/*.md & docs/extensions/*.md English pages (depth=1 / depth=2)
-        if is_v3_active(manifest) or include_v3_pages:
+        # 4b. Optional v3/v4 ecosystem/*.md & docs/extensions/*.md English pages (depth=1 / depth=2)
+        if _is_multi_volume_active(manifest) or include_v3_pages:
             for ep in _collect_v3_extra_pages(manifest, english=True, root=ROOT):
                 out_rel_html = str(ep["out_rel_html"])
                 depth = int(ep["depth"])

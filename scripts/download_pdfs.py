@@ -272,38 +272,61 @@ def _load_book_manifest_volume_aliases(root: Path | None) -> dict[str, list[str]
     if not isinstance(bm, dict):
         return aliases
 
+    v4_arch = bm.get("v4_architecture")
     v3_arch = bm.get("v3_architecture")
     v2_arch = bm.get("v2_architecture")
-    arch_order = (
-        (v3_arch, v2_arch)
-        if isinstance(v3_arch, dict) and v3_arch.get("active") is True
-        else (v2_arch, v3_arch)
-    )
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        arch_order = (v4_arch, v3_arch, v2_arch)
+    elif isinstance(v3_arch, dict) and v3_arch.get("active") is True:
+        arch_order = (v3_arch, v4_arch, v2_arch)
+    else:
+        arch_order = (v2_arch, v4_arch, v3_arch)
 
     for arch in arch_order:
         if not isinstance(arch, dict):
             continue
+        vol_items: list[tuple[str, dict[str, Any]]] = []
         pdf_vols = arch.get("pdf_volumes")
-        if not isinstance(pdf_vols, dict):
-            continue
-        for vol_key, meta in pdf_vols.items():
+        if isinstance(pdf_vols, dict):
+            for k, v in pdf_vols.items():
+                if isinstance(v, dict):
+                    vol_items.append((str(k), v))
+        raw_vols = arch.get("volumes")
+        if isinstance(raw_vols, list):
+            for idx, item in enumerate(raw_vols):
+                if isinstance(item, dict):
+                    k = str(item.get("key") or f"vol{idx:02d}")
+                    vol_items.append((k, item))
+        elif isinstance(raw_vols, dict):
+            for k, v in raw_vols.items():
+                if isinstance(v, dict):
+                    vol_items.append((str(k), v))
+        for vol_key, meta in vol_items:
             vkey = str(vol_key).strip().lower()
             if not vkey:
                 continue
             cand_aliases: list[str] = []
-            if isinstance(meta, dict):
-                raw_slug = str(meta.get("slug") or "").strip().lower()
-                if raw_slug:
-                    cand_aliases.append(raw_slug)
-                raw_code = str(meta.get("volume_code") or "").strip().lower()
-                if raw_code:
-                    cand_aliases.append(raw_code)
-                    norm_code = _normalize_vol_shorthand(raw_code)
-                    if norm_code:
-                        cand_aliases.append(norm_code)
+            raw_slug = str(meta.get("slug") or "").strip().lower()
+            if raw_slug:
+                cand_aliases.append(raw_slug)
+            raw_code = str(meta.get("volume_code") or "").strip().lower()
+            if raw_code:
+                cand_aliases.append(raw_code)
+                norm_code = _normalize_vol_shorthand(raw_code)
+                if norm_code:
+                    cand_aliases.append(norm_code)
             pref_m = VOL_KEY_PREFIX_RE.match(vkey)
             if pref_m:
-                cand_aliases.append(pref_m.group(1).lower())
+                pref_tok = pref_m.group(1).lower()
+                cand_aliases.append(pref_tok)
+                norm_pref = _normalize_vol_shorthand(pref_tok)
+                if norm_pref:
+                    cand_aliases.append(norm_pref)
+                    num_part = norm_pref[3:]
+                    if num_part.isdigit():
+                        num_val = int(num_part)
+                        cand_aliases.append(f"vol{num_val}")
+                        cand_aliases.append(f"vol{num_val:02d}")
             for alias in cand_aliases:
                 bucket = aliases.setdefault(alias, [])
                 if vkey not in bucket:

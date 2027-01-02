@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex19_full-duplex-parallel-tdm-continuous.md)
 
-> 本册为 [第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流](../chapters/19_full-duplex-parallel-tdm-continuous.md) 独立纯题解，收录全部 **11** 道零 GPU 练习（`E19-01`～`E19-11`），与章尾 [`q-e19-01`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-01)～[`q-e19-04`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-04) 思考题无缝衔接。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`g28_moshi_dual_stream_step.py`](../codes/kernels/g28_moshi_dual_stream_step.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
+> 本册为 [第 19 章 · 全双工对话架构（上）：并行双流、时分复用与无编解码连续双流](../chapters/37_full-duplex-parallel-dualstream-moshi.md) 独立纯题解，收录全部 **11** 道零 GPU 练习（`E19-01`～`E19-11`），与章尾 [`q-e19-01`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)～[`q-e19-04`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) 思考题无缝衔接。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`g28_moshi_dual_stream_step.py`](../codes/kernels/g28_moshi_dual_stream_step.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
 
 | 题号 | 难度与题型 | CLI 复现 ID | 正文思考题 | 核心考点 |
 |---|---|---|---|---|
 | [`E19-01`](#e19-01) | T2 · 纸笔手算 | `E09-08` | — | 超实时合成幻影上下文与实播截断 |
 | [`E19-02`](#e19-02) | T1 · 纸笔手算 | `E09-09` | — | L0～L2 全双工延迟地板账本 |
-| [`E19-03`](#e19-03) | T3 · 手算+仿真 | `E09-10` | [`q-e19-01`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-01) | Moshi 12.5 Hz 延迟偏移与链式分解 |
+| [`E19-03`](#e19-03) | T3 · 手算+仿真 | `E09-10` | [`q-e19-01`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) | Moshi 12.5 Hz 延迟偏移与链式分解 |
 | [`E19-04`](#e19-04) | T4 · 仿真 | `E09-11` | — | PersonaPlex 永久 KV 钉住 vs FIFO |
-| [`E19-05`](#e19-05) | T4 · 仿真 | `E09-12` | [`q-e19-04`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-04) | PersonaPlex 440 Hz 哨兵频谱分离度 |
-| [`E19-06`](#e19-06) | T3 · 纸笔手算 | `E09-13` | [`q-e19-02`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-02) | MiniCPM-o 4.5 1 Hz TDM 与 KV 账本 |
-| [`E19-07`](#e19-07) | T3 · 纸笔手算 | `E09-14` | [`q-e19-03`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-03) | SyncLLM 同步前瞻与 WAN RTT 吸收界 |
+| [`E19-05`](#e19-05) | T4 · 仿真 | `E09-12` | [`q-e19-04`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) | PersonaPlex 440 Hz 哨兵频谱分离度 |
+| [`E19-06`](#e19-06) | T3 · 纸笔手算 | `E09-13` | [`q-e19-02`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) | MiniCPM-o 4.5 1 Hz TDM 与 KV 账本 |
+| [`E19-07`](#e19-07) | T3 · 纸笔手算 | `E09-14` | [`q-e19-03`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) | SyncLLM 同步前瞻与 WAN RTT 吸收界 |
 | [`E19-08`](#e19-08) | T3 · 实验 | `E09-15` | — | Freeze-Omni 零梯度头与 VoiceChat 减冷场 |
 | [`E19-09`](#e19-09) | T3 · 评测 | `E09-16` | — | Full-Duplex-Bench 指标与帕累托前沿 |
-| [`E19-10`](#e19-10) | T3 · v3 内核 | `V3-E19-10` | [`q-e19-01`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-01) | `G28` Moshi 17 路正交相加与 3 拍对齐 |
+| [`E19-10`](#e19-10) | T3 · v3 内核 | `V3-E19-10` | [`q-e19-01`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) | `G28` Moshi 17 路正交相加与 3 拍对齐 |
 | [`E19-11`](#e19-11) | T4 · v3 预算 | `V3-E19-11` | — | 1 Hz TDM vs 12.5 Hz 双流打断响应 |
 
 ---
@@ -56,7 +56,7 @@
 
 ### E19-03 · Moshi 12.5 Hz 双流 RQ-Transformer 偏移延迟与链式分解
 
-**题型与难度**：`[T3 实验 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-10 --trace`（对应 `§19.1.2`、[`q-e19-01`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-01)）。
+**题型与难度**：`[T3 实验 · 手算与仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-10 --trace`（对应 `§19.1.2`、[`q-e19-01`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)）。
 
 对 `Moshi`（$f_r = 12.5\ \mathrm{Hz}, Q = 8, V = 2{,}048$）核算 $\Delta_a \in \{1, 2\}$ 的理论延迟、单路码率与总流数，并核验单拍链式分解残差：
 
@@ -68,7 +68,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-$\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\ \mathrm{ms}$；单路码率 `1.1 kbps`（`1,100 bps`），总流数 $1 + 2Q = 17$ 路（如 [`q-e19-01`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-01) 扩至 $Q=12$ 则总流 `25` 路，注意力面积省 $625\times$ 而首帧地板不变）。实跑文本对数概率 `-5.86064941` 加 8 码本和 `-21.88616320` 等于联合 `-27.74681261`，残差 `0.0`。
+$\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\ \mathrm{ms}$；单路码率 `1.1 kbps`（`1,100 bps`），总流数 $1 + 2Q = 17$ 路（如 [`q-e19-01`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) 扩至 $Q=12$ 则总流 `25` 路，注意力面积省 $625\times$ 而首帧地板不变）。实跑文本对数概率 `-5.86064941` 加 8 码本和 `-21.88616320` 等于联合 `-27.74681261`，残差 `0.0`。
 
 **易错点**：忘记首拍攒帧本身占 `1` 拍，把 $\Delta_a = 1$ 误算为 `80 ms`。
 
@@ -94,7 +94,7 @@ $\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\
 
 ### E19-05 · PersonaPlex 440 Hz 纯正弦用户哨兵的频谱分离度
 
-**题型与难度**：`[T4 进阶 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-12 --trace`（对应 `§19.2.1`、[`q-e19-04`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-04)）。
+**题型与难度**：`[T4 进阶 · 零 GPU 仿真]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-12 --trace`（对应 `§19.2.1`、[`q-e19-04`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)）。
 
 在 `16 kHz`、`0.32 s` 音频上对比 `440 Hz` 纯正弦哨兵、高斯底噪（$\sigma = 0.003$）与 `130 Hz` 谐波人声的窄带集中度 $C_{440}$、谱平坦度 $\mathrm{SF}$ 与误抢话概率，说明装填人设期间不可往用户轨填静音。
 
@@ -110,13 +110,13 @@ $\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\
 
 ### E19-06 · MiniCPM-o 4.5 Omni-Flow 1 Hz 主动 TDM token 与 KV 账本
 
-**题型与难度**：`[T3 算账 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-13 --trace`（对应 `§19.3.2`、[`q-e19-02`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-02)）。
+**题型与难度**：`[T3 算账 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-13 --trace`（对应 `§19.3.2`、[`q-e19-02`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)）。
 
 每秒感知包 `64+10+2 = 76` token 加 `1` 门控 token；`SPEAK` 另加 `5` 文本 token 并异步产出 `25` FSQ token。核算 `[LISTEN, LISTEN, SPEAK, SPEAK, LISTEN, SPEAK]` 6 秒主干 KV、FSQ 及 `50%` 占空比每分钟增速。
 
 <details><summary>展开详解与实测数值验算</summary>
 
-`LISTEN` 占 `77`、`SPEAK` 占 `82` KV token，6 秒共 `477` KV token 与 `75` FSQ token；`50%` 占空比均值 `79.5 tok/s` = `4,770.0 token/min`。对照 [`q-e19-02`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-02)，原始静听 `0.75` 压至 `0.50` 需解 $0.75\gamma_{\mathrm{lst}}/(0.75\gamma_{\mathrm{lst}}+0.25)=0.50$，解得 $\gamma_{\mathrm{lst}} = 1/3$。
+`LISTEN` 占 `77`、`SPEAK` 占 `82` KV token，6 秒共 `477` KV token 与 `75` FSQ token；`50%` 占空比均值 `79.5 tok/s` = `4,770.0 token/min`。对照 [`q-e19-02`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)，原始静听 `0.75` 压至 `0.50` 需解 $0.75\gamma_{\mathrm{lst}}/(0.75\gamma_{\mathrm{lst}}+0.25)=0.50$，解得 $\gamma_{\mathrm{lst}} = 1/3$。
 
 **易错点**：把下游异步产出的 `25` 个 FSQ token 错算进主干 LLM 的 KV 增速。
 
@@ -126,7 +126,7 @@ $\Delta_a = 1 \Rightarrow 160.0\ \mathrm{ms}$，$\Delta_a = 2 \Rightarrow 240.0\
 
 ### E19-07 · SyncLLM 同步分块前瞻与广域网 RTT 无卡顿吸收界
 
-**题型与难度**：`[T3 算账 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-14 --trace`（对应 `§19.4.2`、[`q-e19-03`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-03)）。
+**题型与难度**：`[T3 算账 · 纸笔手算]` ｜ **CLI 复现**：`python3 scripts/omni_lab.py run E09-14 --trace`（对应 `§19.4.2`、[`q-e19-03`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1)）。
 
 取 $T_c = 200.0\ \mathrm{ms}, T_{\mathrm{infer}} = 45.0\ \mathrm{ms}$，按存粮方程核算 $L_a \in \{1, 2\}$ 的 $\mathrm{RTT}_{\max}$ 及 `420.0 ms` 跨洋 RTT 下的欠载时长：
 
@@ -138,7 +138,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-$L_a = 1$ 时 $\mathrm{RTT}_{\max} = 310.0\ \mathrm{ms}$，`420 ms` RTT 产生 `55.0 ms` 欠载；$L_a = 2$ 时 $\mathrm{RTT}_{\max} = 710.0\ \mathrm{ms}$，欠载归 `0.0 ms`。同理 [`q-e19-03`](../chapters/19_full-duplex-parallel-tdm-continuous.md#q-e19-03) 在 `540 ms` RTT、$T_c = 160\ \mathrm{ms}, T_{\mathrm{infer}} = 40\ \mathrm{ms}$ 下最小整数解为 $L_a = 2$，打断惯性 `320 ms`。
+$L_a = 1$ 时 $\mathrm{RTT}_{\max} = 310.0\ \mathrm{ms}$，`420 ms` RTT 产生 `55.0 ms` 欠载；$L_a = 2$ 时 $\mathrm{RTT}_{\max} = 710.0\ \mathrm{ms}$，欠载归 `0.0 ms`。同理 [`q-e19-03`](../chapters/37_full-duplex-parallel-dualstream-moshi.md#sec-37-1) 在 `540 ms` RTT、$T_c = 160\ \mathrm{ms}, T_{\mathrm{infer}} = 40\ \mathrm{ms}$ 下最小整数解为 $L_a = 2$，打断惯性 `320 ms`。
 
 **易错点**：公式里漏掉 RTT 除以 `2`，会把前瞻块数需求算偏一倍。
 

@@ -157,8 +157,8 @@
   function normalizeVolumeKey(rawVol) {
     var s = normalizeText(rawVol).replace(/\s+/g, "");
     if (!s || s === "all" || s === "全部") return "";
-    var m = s.match(/^(?:vol\.?|v|卷)?([0-8])(?:[_-].*)?$/);
-    return m ? ("vol" + m[1]) : "";
+    var m = s.match(/^(?:vol\.?|v|卷)?(1[01]|0?[0-9])(?:[_-].*)?$/);
+    return m ? ("vol" + parseInt(m[1], 10)) : "";
   }
 
   function formatVolumeBadge(volKey) {

@@ -17,8 +17,10 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
 import sys
 import tempfile
+from typing import Sequence
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,10 +47,12 @@ from scripts.manifest_utils import (
     authored_research,
     exercise_doc_path,
     is_v3_active,
+    is_v3_or_v4_active,
     load_manifest,
     pdf_delivery_mode,
     retired_lab_redirects,
     v3_architecture,
+    workflow_stage,
 )
 from scripts import site_data_bundle
 
@@ -221,7 +225,7 @@ def build_ssot_count_map(counts_ssot: dict | None, manifest: dict | None = None)
         "registered_exercises_total": ex_sec.get("registered_textbook_exercises"),
     }
     if manifest is not None:
-        vols = active_volume_keys(manifest)
+        vols = list(_active_volumes_map(manifest).keys()) or active_volume_keys(manifest)
         if vols:
             alias_candidates["pdf_volumes_count"] = len(vols)
             alias_candidates["pdf_books_bilingual_total"] = len(vols) * 2
@@ -277,26 +281,441 @@ def _strip_cjk_runtime(val: object) -> object:
     return val
 
 
-def build_site_tracks_payload(manifest: dict, *, english: bool = False) -> dict[str, dict]:
-    """Build dynamic `window.OMNI_SITE_TRACKS` compatible with site.js for Step A (v2) & v3."""
-    chapters = authored_chapters(manifest)
-    by_id = {str(ch["id"]): chapter_site_html(ch) for ch in chapters}
-    all_htmls = [chapter_site_html(ch) for ch in chapters]
+_JS_CHAPTER_HTML_LITERAL_RE = re.compile(r'"(\d{2}[a-z]?_[A-Za-z0-9][A-Za-z0-9_-]*\.html)"')
+_IMG_CLASS_ATTR_RE = re.compile(r'\bclass=(["\'])([^"\']*)\1', re.I)
+_IMG_WIDTH_ATTR_RE = re.compile(r'\bwidth=(["\']?)(\d+(?:\.\d+)?)\1', re.I)
+_IMG_HEIGHT_ATTR_RE = re.compile(r'\bheight=(["\']?)(\d+(?:\.\d+)?)\1', re.I)
+_PAPER_FIG_WIDE_AR = 2.6
+_PAPER_FIG_ULTRAWIDE_AR = 3.2
 
+
+def _active_volumes_map(manifest: dict | None) -> dict[str, dict]:
+    """Return ordered active volume definitions across v4_architecture / volumes / active_architecture."""
+    if not isinstance(manifest, dict):
+        return {}
+    v4_arch = manifest.get("v4_architecture")
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        v4_vols = v4_arch.get("pdf_volumes") or v4_arch.get("volumes")
+        if isinstance(v4_vols, dict) and v4_vols:
+            return {str(k): v for k, v in v4_vols.items() if isinstance(v, dict)}
+        if isinstance(v4_vols, list) and v4_vols:
+            out: dict[str, dict] = {}
+            for idx, item in enumerate(v4_vols):
+                if isinstance(item, dict):
+                    key = str(item.get("key") or item.get("id") or item.get("slug") or f"vol{idx}")
+                    out[key] = item
+            if out:
+                return out
+    arch = active_architecture(manifest)
+    vols = (arch.get("pdf_volumes") or arch.get("volumes")) if isinstance(arch, dict) else None
+    if isinstance(vols, dict) and vols:
+        return {str(k): v for k, v in vols.items() if isinstance(v, dict)}
+    top_vols = manifest.get("volumes")
+    if isinstance(top_vols, dict) and top_vols:
+        return {str(k): v for k, v in top_vols.items() if isinstance(v, dict)}
+    if isinstance(top_vols, list) and top_vols:
+        out = {}
+        for idx, item in enumerate(top_vols):
+            if isinstance(item, dict):
+                key = str(item.get("key") or item.get("id") or item.get("slug") or f"vol{idx}")
+                out[key] = item
+        if out:
+            return out
+    return {}
+
+
+def _is_multi_volume_active(manifest: dict | None) -> bool:
+    """True for v3 (9-volume) and v4 (12-volume) multi-volume layouts."""
+    if not isinstance(manifest, dict):
+        return False
+    v4_arch = manifest.get("v4_architecture")
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        return True
     if is_v3_active(manifest):
-        vol_map = (active_architecture(manifest).get("pdf_volumes") or {})
-        vol0_chs = [by_id[c] for c in (vol_map.get("vol0_beginner_ramp") or {}).get("chapters", []) if c in by_id]
-        vol3_chs = [by_id[c] for c in (vol_map.get("vol3_duplex_agent_serving") or {}).get("chapters", []) if c in by_id]
+        return True
+    return len(_active_volumes_map(manifest)) > 3
+
+
+def _active_edition_label(manifest: dict | None) -> str:
+    if not isinstance(manifest, dict):
+        return "3.0"
+    v4_arch = manifest.get("v4_architecture")
+    if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+        return str(v4_arch.get("edition") or "4.0")
+    arch = active_architecture(manifest)
+    ed = str(arch.get("edition") or "").strip() if isinstance(arch, dict) else ""
+    if ed:
+        return ed
+    vol_count = len(_active_volumes_map(manifest))
+    if vol_count >= 12:
+        return "4.0"
+    return "3.0" if is_v3_active(manifest) else "2.0"
+
+
+def _volume_range_label(manifest: dict | None) -> tuple[int, str]:
+    """Return `(volume_count, 'Vol.0–Vol.N')` derived dynamically from manifest."""
+    vol_map = _active_volumes_map(manifest)
+    if not vol_map:
+        return 9, "Vol.0–Vol.8"
+    codes: list[str] = []
+    for idx, (vkey, vspec) in enumerate(vol_map.items()):
+        code = str(vspec.get("volume_code") or "").strip()
+        if not code:
+            slug = str(vspec.get("slug") or "").strip().lower()
+            m_slug = re.match(r"^vol(\d+)$", slug)
+            if m_slug:
+                code = f"Vol.{m_slug.group(1)}"
+            else:
+                m_key = re.match(r"^vol(\d+)", str(vkey).lower())
+                code = f"Vol.{m_key.group(1)}" if m_key else f"Vol.{idx}"
+        codes.append(code)
+    return len(vol_map), f"{codes[0]}–{codes[-1]}"
+
+
+def _chapter_route_index(manifest: dict | None) -> tuple[dict[str, str], dict[str, dict]]:
+    """Build dynamic chapter lookup covering current id, html, file stem, and v3_legacy_ids."""
+    if not isinstance(manifest, dict):
+        return {}, {}
+    chapters = authored_chapters(manifest)
+    if not chapters:
+        chapters = [ch for ch in (manifest.get("chapters") or []) if isinstance(ch, dict)]
+    route_to_html: dict[str, str] = {}
+    html_to_ch: dict[str, dict] = {}
+
+    for ch in chapters:
+        ch_html = chapter_site_html(ch)
+        html_to_ch[ch_html] = ch
+        cid = str(ch.get("id") or "").strip()
+        if cid:
+            route_to_html[cid] = ch_html
+            route_to_html[cid.lower()] = ch_html
+        route_to_html[ch_html] = ch_html
+        ch_file = str(ch.get("file") or "").strip()
+        if ch_file:
+            route_to_html[ch_file] = ch_html
+            route_to_html[Path(ch_file).stem] = ch_html
+
+    for ch in chapters:
+        ch_html = chapter_site_html(ch)
+        topic_no = ch.get("topic_no")
+        if isinstance(topic_no, int) and not isinstance(topic_no, bool):
+            route_to_html.setdefault(f"ch{topic_no:02d}", ch_html)
+            route_to_html.setdefault(f"ch{topic_no}", ch_html)
+        for legacy_field in ("v3_legacy_ids", "legacy_ids", "v3_legacy_html", "v3_legacy_files", "v3_source_file"):
+            raw_vals = ch.get(legacy_field)
+            if isinstance(raw_vals, str):
+                vals = [raw_vals]
+            elif isinstance(raw_vals, (list, tuple)):
+                vals = [str(v) for v in raw_vals if v]
+            else:
+                vals = []
+            for raw_v in vals:
+                key = raw_v.strip()
+                if not key:
+                    continue
+                route_to_html.setdefault(key, ch_html)
+                route_to_html.setdefault(key.lower(), ch_html)
+                if key.endswith((".md", ".html")):
+                    route_to_html.setdefault(Path(key).stem, ch_html)
+                    route_to_html.setdefault(f"{Path(key).stem}.html", ch_html)
+
+    return route_to_html, html_to_ch
+
+
+def resolve_chapter_route(
+    manifest: dict | None,
+    ref: str,
+    *,
+    fallback: str = "00_overview.html",
+) -> tuple[str, dict | None]:
+    """Resolve a chapter id, v3 legacy id, or legacy `.html` filename to its live `.html` and chapter entry."""
+    raw = str(ref or "").strip()
+    if not raw:
+        return fallback, None
+    # Preserve non-chapter relative pages (research/, ecosystem/, docs/, external URLs)
+    if raw.startswith(("research/", "ecosystem/", "docs/", "../", "http://", "https://", "#")):
+        return raw, None
+    frag = ""
+    base = raw
+    if "#" in base:
+        base, frag = base.split("#", 1)
+        frag = f"#{frag}"
+    route_to_html, html_to_ch = _chapter_route_index(manifest)
+    if not route_to_html:
+        return f"{base}{frag}", None
+
+    def _hit(key: str) -> tuple[str, dict | None] | None:
+        resolved = route_to_html.get(key) or route_to_html.get(key.lower())
+        if resolved:
+            return f"{resolved}{frag}", html_to_ch.get(resolved)
+        return None
+
+    direct = _hit(base)
+    if direct:
+        return direct
+    if base.endswith((".html", ".md")):
+        stem = Path(base).stem
+        by_stem = _hit(stem)
+        if by_stem:
+            return by_stem
+        if stem == "00_overview":
+            h = _hit("overview")
+            if h:
+                return h
+        elif stem.startswith("00a_"):
+            h = _hit("quickstart")
+            if h:
+                return h
+        m_pref = re.match(r"^(\d{2}[a-z]?)_", stem, re.I)
+        if m_pref:
+            pref = m_pref.group(1).lower()
+            for cand in (f"ch{pref}", f"ch{pref.lstrip('0') or '0'}"):
+                h = _hit(cand)
+                if h:
+                    return h
+
+    if fallback in html_to_ch:
+        return f"{fallback}{frag}", html_to_ch[fallback]
+    if base in html_to_ch:
+        return f"{base}{frag}", html_to_ch[base]
+    first_html = next(iter(html_to_ch.keys()), fallback)
+    return f"{first_html}{frag}", html_to_ch.get(first_html)
+
+
+def resolve_chapter_html(
+    manifest: dict | None,
+    ref: str,
+    *,
+    fallback: str = "00_overview.html",
+) -> str:
+    """Resolve a chapter id / legacy id / `.html` filename to the live manifest `.html` route."""
+    return resolve_chapter_route(manifest, ref, fallback=fallback)[0]
+
+
+def _rewrite_js_chapter_links(js_text: str, manifest: dict | None) -> str:
+    """Dynamically remap quoted chapter `.html` routes in JS bundles via manifest (v3 & v4 safe)."""
+    if not isinstance(manifest, dict) or not js_text:
+        return js_text
+    _, html_to_ch = _chapter_route_index(manifest)
+    if not html_to_ch:
+        return js_text
+
+    def _repl(match: re.Match) -> str:
+        raw_html = match.group(1)
+        if raw_html in html_to_ch:
+            return match.group(0)
+        resolved = resolve_chapter_html(manifest, raw_html, fallback=raw_html)
+        return f'"{resolved}"'
+
+    return _JS_CHAPTER_HTML_LITERAL_RE.sub(_repl, js_text)
+
+
+def _probe_image_dimensions(
+    src_clean: str,
+    *,
+    root: Path = ROOT,
+    img_tag: str = "",
+) -> tuple[int, int] | None:
+    """Probe natural pixel dimensions `(width, height)` for local PNG/JPEG/WebP figures."""
+    rel = str(src_clean or "").strip().replace("\\", "/")
+    candidates: list[Path] = []
+    if rel:
+        stripped = rel.lstrip("/")
+        while stripped.startswith("../"):
+            stripped = stripped[3:]
+        while stripped.startswith("./"):
+            stripped = stripped[2:]
+        candidates.append((root / stripped).resolve())
+        candidates.append((root / "site" / rel).resolve())
+        m_paper = _PAPER_FIG_PATH_RE.search(rel)
+        if m_paper:
+            paper_tail = rel[m_paper.start() :].lstrip("/")
+            candidates.append((root / paper_tail).resolve())
+
+    img_path: Path | None = None
+    for cand in candidates:
+        if cand.is_file():
+            img_path = cand
+            break
+
+    if img_path is not None:
+        try:
+            with img_path.open("rb") as fh:
+                head = fh.read(64)
+                # PNG: 8-byte sig + IHDR chunk (width/height at bytes 16..24)
+                if len(head) >= 24 and head[:8] == b"\x89PNG\r\n\x1a\n" and head[12:16] == b"IHDR":
+                    w, h = struct.unpack(">II", head[16:24])
+                    if w > 0 and h > 0:
+                        return int(w), int(h)
+                # WebP: RIFF....WEBP
+                if len(head) >= 30 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+                    chunk = head[12:16]
+                    if chunk == b"VP8X" and len(head) >= 30:
+                        w = 1 + int.from_bytes(head[24:27], "little")
+                        h = 1 + int.from_bytes(head[27:30], "little")
+                        if w > 0 and h > 0:
+                            return w, h
+                    elif chunk == b"VP8 " and len(head) >= 30:
+                        w = struct.unpack("<H", head[26:28])[0] & 0x3FFF
+                        h = struct.unpack("<H", head[28:30])[0] & 0x3FFF
+                        if w > 0 and h > 0:
+                            return int(w), int(h)
+                    elif chunk == b"VP8L" and len(head) >= 25:
+                        bits = struct.unpack("<I", head[21:25])[0]
+                        w = (bits & 0x3FFF) + 1
+                        h = ((bits >> 14) & 0x3FFF) + 1
+                        if w > 0 and h > 0:
+                            return int(w), int(h)
+                # JPEG: scan SOF markers
+                if len(head) >= 2 and head[:2] == b"\xff\xd8":
+                    fh.seek(2)
+                    while True:
+                        byte = fh.read(1)
+                        if not byte:
+                            break
+                        if byte != b"\xff":
+                            continue
+                        marker = fh.read(1)
+                        while marker == b"\xff":
+                            marker = fh.read(1)
+                        if not marker:
+                            break
+                        mval = marker[0]
+                        if mval in (0xD8, 0xD9) or 0xD0 <= mval <= 0xD7:
+                            continue
+                        seg_len_b = fh.read(2)
+                        if len(seg_len_b) < 2:
+                            break
+                        seg_len = struct.unpack(">H", seg_len_b)[0]
+                        if seg_len < 2:
+                            break
+                        if mval in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                            sof = fh.read(5)
+                            if len(sof) == 5:
+                                h, w = struct.unpack(">HH", sof[1:5])
+                                if w > 0 and h > 0:
+                                    return int(w), int(h)
+                            break
+                        fh.seek(seg_len - 2, os.SEEK_CUR)
+        except OSError:
+            pass
+        try:
+            from PIL import Image
+
+            with Image.open(img_path) as im:
+                w, h = im.size
+                if w > 0 and h > 0:
+                    return int(w), int(h)
+        except Exception:
+            pass
+
+    if img_tag:
+        wm = _IMG_WIDTH_ATTR_RE.search(img_tag)
+        hm = _IMG_HEIGHT_ATTR_RE.search(img_tag)
+        if wm and hm:
+            try:
+                w = int(float(wm.group(2)))
+                h = int(float(hm.group(2)))
+                if w > 0 and h > 0:
+                    return w, h
+            except ValueError:
+                pass
+    return None
+
+
+def _resolve_en_counterpart_rel(
+    rel_html: str,
+    en_src_path: Path | None,
+    *,
+    depth: int = 0,
+) -> str:
+    """Return EN peer link when EN source exists, else degrade cleanly to site_en/index.html (zero 404)."""
+    en_root_prefix = f"{'../' * (depth + 1)}site_en/"
+    if en_src_path is not None and en_src_path.is_file():
+        return f"{en_root_prefix}{rel_html.lstrip('/')}"
+    return f"{en_root_prefix}index.html"
+
+
+def _append_img_classes(img_tag: str, extra_classes: Sequence[str]) -> str:
+    """Append CSS classes onto an `<img ...>` tag without duplicating attributes or class tokens."""
+    extras = [c.strip() for c in extra_classes if c and c.strip()]
+    if not extras:
+        return img_tag
+    m_cls = _IMG_CLASS_ATTR_RE.search(img_tag)
+    if m_cls:
+        existing = m_cls.group(2).split()
+        merged = list(existing)
+        for c in extras:
+            if c not in merged:
+                merged.append(c)
+        quote_ch = m_cls.group(1)
+        return (
+            img_tag[: m_cls.start()]
+            + f'class={quote_ch}{" ".join(merged)}{quote_ch}'
+            + img_tag[m_cls.end() :]
+        )
+    return re.sub(r"<img\b", f'<img class="{" ".join(extras)}"', img_tag, count=1, flags=re.I)
+
+
+def build_site_tracks_payload(manifest: dict, *, english: bool = False) -> dict[str, dict]:
+    """Build dynamic `window.OMNI_SITE_TRACKS` compatible with site.js for v2 (3-vol), v3 (9-vol) & v4 (12-vol)."""
+    chapters = authored_chapters(manifest)
+    all_htmls = [chapter_site_html(ch) for ch in chapters]
+    vol_map = _active_volumes_map(manifest)
+
+    if _is_multi_volume_active(manifest):
+        def _dedup(seq: Sequence[str]) -> list[str]:
+            seen: set[str] = set()
+            out: list[str] = []
+            for item in seq:
+                if item and item not in seen:
+                    seen.add(item)
+                    out.append(item)
+            return out
+
+        def _vol_chapters_matching(
+            preferred_keys: Sequence[str],
+            slug_tokens: Sequence[str],
+        ) -> list[str]:
+            matched_cids: list[str] = []
+            for pk in preferred_keys:
+                spec = vol_map.get(pk)
+                if isinstance(spec, dict):
+                    matched_cids.extend(str(c) for c in (spec.get("chapters") or []))
+            if not matched_cids:
+                for vkey, spec in vol_map.items():
+                    if not isinstance(spec, dict):
+                        continue
+                    hay = f"{vkey} {spec.get('slug', '')} {spec.get('title_en', '')} {spec.get('title_zh', '')}".lower()
+                    if any(tok in hay for tok in slug_tokens):
+                        matched_cids.extend(str(c) for c in (spec.get("chapters") or []))
+            return _dedup(
+                [resolve_chapter_html(manifest, cid, fallback="") for cid in matched_cids]
+            )
+
+        vol0_chs = _vol_chapters_matching(("vol0_beginner_ramp",), ("vol0", "beginner", "ramp", "入门"))
+        duplex_chs = _vol_chapters_matching(
+            ("vol3_duplex_agent_serving",),
+            ("duplex", "agent", "serving", "全双工", "智能体"),
+        )
         zero_chs = vol0_chs or all_htmls[:4]
-        llm_chs = []
-        for cid in ("ch00c", "ch06", "ch07"):
-            if cid in by_id:
-                llm_chs.append(by_id[cid])
-        llm_chs.extend(vol3_chs)
+        llm_seed = _dedup(
+            [
+                resolve_chapter_html(manifest, cid, fallback="")
+                for cid in ("ch00c", "ch06", "ch07")
+            ]
+        )
+        llm_chs = _dedup([*llm_seed, *duplex_chs])
         if not llm_chs:
             llm_chs = all_htmls[:8]
-        lead_chs = [by_id[cid] for cid in ("quickstart", "ch24", "ch27", "ch28", "ch31") if cid in by_id]
+        lead_chs = _dedup(
+            [
+                resolve_chapter_html(manifest, cid, fallback="")
+                for cid in ("quickstart", "ch24", "ch27", "ch28", "ch31")
+            ]
+        )
         lead_chs.append("ecosystem.html")
+        vol_count = len(vol_map) or 9
         raw_tracks = {
             "zero_ramp": {
                 "id": "zero_ramp",
@@ -327,9 +746,9 @@ def build_site_tracks_payload(manifest: dict, *, english: bool = False) -> dict[
             },
             "full_research": {
                 "id": "full_research",
-                "labelZh": "全量研究路线（全书 9 卷）",
+                "labelZh": f"全量研究路线（全书 {vol_count} 卷）",
                 "shortZh": "全量",
-                "labelEn": "Full Research Edition (All 9 Vols)",
+                "labelEn": f"Full Research Edition (All {vol_count} Vols)",
                 "shortEn": "Full",
                 "chapters": all_htmls,
                 "isFull": True,
@@ -434,7 +853,7 @@ def write_site_runtime_data_js(
         pdf_payload["mode"] = "release-manifest"
     else:
         pdf_payload.setdefault("mode", delivery_mode)
-    if is_v3_active(manifest) and delivery_mode == "release-manifest":
+    if is_v3_or_v4_active(manifest) and delivery_mode == "release-manifest":
         lang_code = "en" if english else "zh"
         existing_vols = [v for v in (pdf_payload.get("volumes") or []) if isinstance(v, dict)]
         covered = {
@@ -561,14 +980,14 @@ def _collect_v3_extra_pages(
     english: bool = False,
     root: Path = ROOT,
 ) -> list[dict]:
-    """Collect authored ecosystem/*.md and docs/extensions/*.md pages declared in v3_architecture."""
-    v3 = v3_architecture(manifest)
+    """Collect authored ecosystem/*.md and docs/extensions/*.md pages declared in active architecture."""
+    arch = active_architecture(manifest)
     pages: list[dict] = []
     seen_out: set[str] = set()
     eco_specs: list[str] = [
-        x for x in (v3.get("ecosystem_pages") or []) if isinstance(x, str) and x.strip()
+        x for x in (arch.get("ecosystem_pages") or []) if isinstance(x, str) and x.strip()
     ]
-    if is_v3_active(manifest):
+    if is_v3_or_v4_active(manifest):
         eco_dir = Path(root) / "ecosystem"
         if eco_dir.is_dir():
             for md_p in sorted(eco_dir.glob("*.md")):
@@ -578,7 +997,7 @@ def _collect_v3_extra_pages(
                 if rel_p not in eco_specs:
                     eco_specs.append(rel_p)
     ext_specs: list[str] = [
-        x for x in (v3.get("extension_pages") or []) if isinstance(x, str) and x.strip()
+        x for x in (arch.get("extension_pages") or []) if isinstance(x, str) and x.strip()
     ]
     for raw_list, section_kind in ((eco_specs, "ecosystem"), (ext_specs, "extensions")):
         for rel_spec in raw_list:
@@ -1847,9 +2266,62 @@ def wrap_and_anchor_figures(html_body: str, *, english: bool = False) -> tuple[s
                     fig_map[sub_m.group(1)] = fig_id
         safe_src = escape(src, quote=True)
         fmt_attr = ' data-figure-format="svg"' if is_svg else ""
-        fig_cls = "book-figure book-figure--paper" if is_paper_fig else "book-figure"
         if not is_svg and "loading=" not in img_tag.lower():
             img_tag = re.sub(r"<img\b", '<img loading="lazy"', img_tag, count=1, flags=re.I)
+        if is_paper_fig:
+            dims = _probe_image_dimensions(src_clean, root=ROOT, img_tag=img_tag)
+            ar = (dims[0] / dims[1]) if (dims and dims[1] > 0) else 0.0
+            fig_classes = ["book-figure", "book-figure--paper"]
+            if ar > _PAPER_FIG_WIDE_AR:
+                fig_classes.append("book-figure--wide")
+            if ar > _PAPER_FIG_ULTRAWIDE_AR:
+                fig_classes.append("book-figure--ultrawide")
+            ar_attr = f' data-aspect-ratio="{ar:.2f}"' if ar > 0 else ""
+            paper_zoom_title = (
+                "Click to zoom primary paper figure in fullscreen lightbox"
+                if english
+                else "点击在无障碍灯箱中放大查看原论文高清图"
+            )
+            scroll_aria = (
+                "Horizontally scrollable primary paper figure container"
+                if english
+                else "原论文宽图横向滚动容器"
+            )
+            orig_label = "Open original image ↗" if english else "新窗口查看原图 ↗"
+            zoom_img_tag = _append_img_classes(img_tag, ("omni-zoomable", "paper-figure-zoom"))
+            if "data-paper-figure=" not in zoom_img_tag.lower():
+                zoom_img_tag = re.sub(
+                    r"<img\b",
+                    '<img data-paper-figure="true"',
+                    zoom_img_tag,
+                    count=1,
+                    flags=re.I,
+                )
+            if "tabindex=" not in zoom_img_tag.lower():
+                zoom_img_tag = re.sub(r"<img\b", '<img tabindex="0"', zoom_img_tag, count=1, flags=re.I)
+            if "title=" not in zoom_img_tag.lower():
+                zoom_img_tag = re.sub(
+                    r"<img\b",
+                    f'<img title="{escape(paper_zoom_title, quote=True)}"',
+                    zoom_img_tag,
+                    count=1,
+                    flags=re.I,
+                )
+            orig_link_html = (
+                f' <a class="figure-original-link" href="{safe_src}" target="_blank" '
+                f'rel="noopener" title="{zoom_title}">{orig_label}</a>'
+            )
+            if alt_text:
+                caption_html = f"<figcaption>{escape(alt_text)}{orig_link_html}</figcaption>"
+            else:
+                caption_html = f"<figcaption>{orig_link_html.strip()}</figcaption>"
+            return (
+                f'<figure{id_attr} class="{" ".join(fig_classes)}"{fmt_attr}{ar_attr}>'
+                f'<div class="book-figure-scroll paper-figure-scroll" tabindex="0" role="region" '
+                f'aria-label="{escape(scroll_aria, quote=True)}">{zoom_img_tag}</div>'
+                f"{caption_html}</figure>"
+            )
+        fig_cls = "book-figure"
         caption_html = f"<figcaption>{escape(alt_text)}</figcaption>" if alt_text else ""
         return (
             f'<figure{id_attr} class="{fig_cls}"{fmt_attr}>'
@@ -2065,16 +2537,16 @@ def rewrite_links_for_site(
     chapter_map = {ch["file"]: chapter_site_html(ch) for ch in manifest["chapters"] if ch.get("authored")}
     research_map = {hb["file"]: hb["html"] for hb in manifest["research_handbooks"] if hb.get("authored")}
     exercise_map = {ex["file"]: ex["html"] for ex in authored_exercise_docs(manifest)}
-    if is_v3_active(manifest) and "capstones.md" not in exercise_map and (ROOT / "exercises" / "capstones.md").is_file():
+    if is_v3_or_v4_active(manifest) and "capstones.md" not in exercise_map and (ROOT / "exercises" / "capstones.md").is_file():
         exercise_map["capstones.md"] = "capstones.html"
     extra_pages_map: dict[str, str] = {}
-    v3 = v3_architecture(manifest)
+    arch = active_architecture(manifest)
     for key in ("ecosystem_pages", "extension_pages"):
-        for item in (v3.get(key) or []):
+        for item in (arch.get(key) or []):
             if isinstance(item, str) and item.endswith(".md"):
                 norm_item = item.replace("\\", "/").lstrip("/")
                 extra_pages_map[norm_item] = norm_item[:-3] + ".html"
-    if is_v3_active(manifest):
+    if is_v3_or_v4_active(manifest):
         eco_dir = ROOT / "ecosystem"
         if eco_dir.is_dir():
             for md_p in sorted(eco_dir.glob("*.md")):
@@ -2149,7 +2621,7 @@ def rewrite_links_for_site(
                 if fname in research_map:
                     return f'{attr}={quote_ch}research/{research_map[fname]}{query_part}{frag_part}{quote_ch}'
             stripped_rel = norm_base[3:] if norm_base.startswith("../") else norm_base
-            if stripped_rel in extra_pages_map and is_v3_active(manifest):
+            if stripped_rel in extra_pages_map and is_v3_or_v4_active(manifest):
                 return f'{attr}={quote_ch}{extra_pages_map[stripped_rel]}{query_part}{frag_part}{quote_ch}'
         elif in_research:
             if norm_base in research_map:
@@ -2200,9 +2672,8 @@ def rewrite_links_for_site(
 
 
 def _chapter_vol_slug_map(manifest: dict) -> dict[str, str]:
-    arch = active_architecture(manifest)
-    vols = arch.get("pdf_volumes") if isinstance(arch, dict) else None
-    if not isinstance(vols, dict):
+    vols = _active_volumes_map(manifest)
+    if not vols:
         return {}
     mapping: dict[str, str] = {}
     for vol_key, vol_spec in vols.items():
@@ -2226,7 +2697,7 @@ def render_sidebar(
     asset_prefix: str = "",
     page_depth: int | None = None,
 ) -> str:
-    """Render dynamic collapsible accordion sidebar (6-group v2 in Step A; 9-volume Vol.0-Vol.8 in v3)."""
+    """Render dynamic collapsible accordion sidebar (6-group v2; 9-vol v3; 12-vol v4)."""
     prefix = _resolve_page_prefix(
         in_research=in_research,
         asset_prefix=asset_prefix,
@@ -2234,7 +2705,8 @@ def render_sidebar(
         current_html=current_html,
     )
     cutoff = edition_cutoff_date(manifest)
-    v3_mode = is_v3_active(manifest)
+    v3_mode = _is_multi_volume_active(manifest)
+    edition_str = _active_edition_label(manifest)
     chapters_by_id = {ch["id"]: ch for ch in manifest.get("chapters", [])}
     handbooks_by_id = {hb["id"]: hb for hb in manifest.get("research_handbooks", []) if hb.get("authored")}
     ex_docs = authored_exercise_docs(manifest)
@@ -2244,7 +2716,7 @@ def render_sidebar(
     ch_to_vol = _chapter_vol_slug_map(manifest)
 
     brand_sub = (
-        f"3.0 双语全本 · 信息截止 {escape(cutoff)}"
+        f"{escape(edition_str)} 双语全本 · 信息截止 {escape(cutoff)}"
         if v3_mode
         else f"2.0 沉浸双语版 · 信息截止 {escape(cutoff)}"
     )
@@ -2283,8 +2755,8 @@ def render_sidebar(
 
     if v3_mode:
         v3_track_tags = _v3_chapter_track_tags_map(manifest)
-        vol_keys = active_volume_keys(manifest)
-        pdf_vols = active_architecture(manifest).get("pdf_volumes") or {}
+        pdf_vols = _active_volumes_map(manifest)
+        vol_keys = list(pdf_vols.keys())
         for vol_key in vol_keys:
             vol_spec = pdf_vols.get(vol_key)
             if not isinstance(vol_spec, dict):
@@ -2658,7 +3130,7 @@ def render_topbar(
     lab_items: list[str] = []
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if is_v3_or_v4_active(manifest)
         else set()
     )
     full_labs = [
@@ -2791,7 +3263,7 @@ def site_source_digest(manifest: dict, *, root: Path = ROOT) -> str:
             paths.append(ex_p)
     for hb in authored_research(manifest):
         paths.append(base / "codes" / "chapters" / "ch00" / "research" / hb["file"])
-    if is_v3_active(manifest):
+    if is_v3_or_v4_active(manifest):
         cap_p = base / "exercises" / "capstones.md"
         if cap_p.is_file() and cap_p not in paths:
             paths.append(cap_p)
@@ -4983,6 +5455,45 @@ body.course-page .footer-meta {
   border-color: #364456;
   color: #8FC0F9;
 }
+
+/* Primary-paper figures (figures/papers/): horizontal scroll wrapper & fullscreen zoomable hint */
+.book-figure-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.book-figure-scroll:focus-visible {
+  outline: 2.5px solid var(--accent-warm, #B45309);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.book-figure--paper img.paper-figure-zoom {
+  cursor: zoom-in;
+  max-width: 100%;
+  height: auto;
+}
+.book-figure--ultrawide .book-figure-scroll img.paper-figure-zoom {
+  max-width: none;
+  width: auto;
+  min-height: 220px;
+  height: clamp(220px, 34vh, 360px);
+}
+.book-figure .figure-original-link {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media print {
+  .book-figure-scroll { overflow: visible !important; }
+  .book-figure--ultrawide .book-figure-scroll img.paper-figure-zoom {
+    max-width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+}
 """
 
 V2_SHELL_ENHANCER_JS = r"""/* Sidebar Track Filter, Progress Tracking (omni_progress_v1) & Labs Hub Filter */
@@ -5365,9 +5876,16 @@ def copy_shared_assets(
 
     ext_ecosystem = root / "scripts" / "site_assets" / "ecosystem_app.js"
     if ext_ecosystem.is_file():
-        shutil.copy2(ext_ecosystem, assets_dir / "ecosystem_app.js")
+        eco_js_src = ext_ecosystem.read_text(encoding="utf-8")
+        (assets_dir / "ecosystem_app.js").write_text(
+            _rewrite_js_chapter_links(eco_js_src, manifest),
+            encoding="utf-8",
+        )
     else:
-        (assets_dir / "ecosystem_app.js").write_text(ECOSYSTEM_APP_JS, encoding="utf-8")
+        (assets_dir / "ecosystem_app.js").write_text(
+            _rewrite_js_chapter_links(ECOSYSTEM_APP_JS, manifest),
+            encoding="utf-8",
+        )
 
     ext_architectures = root / "scripts" / "site_assets" / "architectures_app.js"
     if ext_architectures.is_file():
@@ -5706,7 +6224,7 @@ def _collect_site_labs(
     seen_ids: set[str] = set()
     retired_names = (
         {Path(k).name for k in retired_lab_redirects(manifest).keys()}
-        if is_v3_active(manifest)
+        if is_v3_or_v4_active(manifest)
         else set()
     )
 
@@ -5783,17 +6301,35 @@ def _resolve_lab_card_meta(
     *,
     bundle_by_id: dict[str, dict],
     chapter_by_num: dict[int, str],
+    manifest: dict | None = None,
 ) -> dict[str, str]:
-    """Resolve card metadata for a browser lab or micro-simulator with dynamic fallback."""
+    """Resolve card metadata for a browser lab or micro-simulator with dynamic v3/v4 route lookup."""
     lid = str(item.get("id") or "").strip().lower()
     if lid in LAB_META_BY_ID:
-        return LAB_META_BY_ID[lid]
+        meta = dict(LAB_META_BY_ID[lid])
+        if manifest is not None:
+            raw_href = meta.get("ch_href", "00_overview.html")
+            resolved_href, ch_obj = resolve_chapter_route(manifest, raw_href, fallback=raw_href)
+            meta["ch_href"] = resolved_href
+            if resolved_href != raw_href and isinstance(ch_obj, dict):
+                m_num = re.match(r"^(\d+)_", resolved_href)
+                if m_num:
+                    n = int(m_num.group(1))
+                    meta["ch_zh"] = f"第 {n} 章"
+                    meta["ch_en"] = f"Ch {n:02d}"
+        return meta
 
     rec = bundle_by_id.get(lid) or {}
     chapters_str = str(item.get("chapters") or rec.get("chapters") or "").strip()
     ch_nums = [int(n) for n in re.findall(r"(?:Ch\s*|第\s*)(\d+)", chapters_str, re.I)]
     first_num = ch_nums[0] if ch_nums else None
     ch_href = chapter_by_num.get(first_num, "00_overview.html") if first_num is not None else "00_overview.html"
+    if manifest is not None:
+        ch_href = resolve_chapter_html(
+            manifest,
+            f"ch{first_num:02d}" if first_num is not None else ch_href,
+            fallback=ch_href,
+        )
     ch_zh = (
         f"第 {first_num} 章"
         if first_num is not None
@@ -6036,7 +6572,7 @@ def load_micro_toys_metadata(*, manifest: dict | None = None, root: Path = ROOT)
     out: list[dict[str, str]] = []
     toys_dir = root / "codes" / "toys"
     spec_by_file = {item["file"]: item for item in MICRO_TOYS_SPEC}
-    if manifest is not None and is_v3_active(manifest) and isinstance(manifest.get("micro_toys"), list):
+    if manifest is not None and _is_multi_volume_active(manifest) and isinstance(manifest.get("micro_toys"), list):
         ch_by_id = {str(ch["id"]): chapter_site_html(ch) for ch in authored_chapters(manifest)}
         for item in manifest["micro_toys"]:
             if not isinstance(item, dict) or not item.get("authored", True):
@@ -6047,16 +6583,23 @@ def load_micro_toys_metadata(*, manifest: dict | None = None, root: Path = ROOT)
             base_rec = dict(spec_by_file.get(fname, {}))
             m_num = re.search(r"(\d{2})", str(item.get("id") or fname))
             num = base_rec.get("num") or (m_num.group(1) if m_num else "00")
+            explicit_v4_ch = str(item.get("chapter_v4") or "").split("/")[0].strip()
             explicit_v3_ch = str(item.get("chapter_v3") or "").split("/")[0].strip()
             raw_ch = str(item.get("chapter") or "").split("/")[0].strip()
-            if explicit_v3_ch and explicit_v3_ch in ch_by_id:
+            if explicit_v4_ch:
+                ch_href = resolve_chapter_html(manifest, explicit_v4_ch, fallback="00_overview.html")
+                ch_lbl = explicit_v4_ch.replace("ch", "Ch ") if explicit_v4_ch.startswith("ch") else (base_rec.get("ch_lbl") or "正文")
+            elif explicit_v3_ch and explicit_v3_ch in ch_by_id:
                 ch_href = ch_by_id[explicit_v3_ch]
                 ch_lbl = explicit_v3_ch.replace("ch", "Ch ") if explicit_v3_ch.startswith("ch") else (base_rec.get("ch_lbl") or "正文")
+            elif explicit_v3_ch:
+                ch_href = resolve_chapter_html(manifest, explicit_v3_ch, fallback=base_rec.get("ch") or "00_overview.html")
+                ch_lbl = base_rec.get("ch_lbl") or (explicit_v3_ch.replace("ch", "Ch ") if explicit_v3_ch.startswith("ch") else "正文")
             elif base_rec.get("ch"):
-                ch_href = base_rec["ch"]
+                ch_href = resolve_chapter_html(manifest, base_rec["ch"], fallback=base_rec["ch"])
                 ch_lbl = base_rec.get("ch_lbl") or "正文"
             else:
-                ch_href = ch_by_id.get(raw_ch) or "00_overview.html"
+                ch_href = resolve_chapter_html(manifest, raw_ch, fallback="00_overview.html")
                 ch_lbl = raw_ch.replace("ch", "Ch ") if raw_ch.startswith("ch") else "正文"
             p = toys_dir / fname
             line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
@@ -6077,6 +6620,8 @@ def load_micro_toys_metadata(*, manifest: dict | None = None, root: Path = ROOT)
         p = toys_dir / item["file"]
         line_count = len(p.read_text(encoding="utf-8").splitlines()) if p.is_file() else 0
         rec = dict(item)
+        if manifest is not None:
+            rec["ch"] = resolve_chapter_html(manifest, rec["ch"], fallback=rec["ch"])
         rec["lines"] = str(line_count)
         out.append(rec)
     return out
@@ -6123,7 +6668,7 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
 
     lab_cards_html: list[str] = []
     for idx, lab in enumerate(full_labs, start=1):
-        meta = _resolve_lab_card_meta(lab, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num)
+        meta = _resolve_lab_card_meta(lab, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num, manifest=manifest)
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_zh", "进阶")
         tags = f"full {topic} {'beginner' if lvl == '入门' else 'advanced'}"
@@ -6139,7 +6684,7 @@ def render_labs_page(manifest: dict, digest: str, bundles: dict[str, dict]) -> s
             f"</div></article>"
         )
     for sim in micro_sims:
-        meta = _resolve_lab_card_meta(sim, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num)
+        meta = _resolve_lab_card_meta(sim, bundle_by_id=bundle_by_id, chapter_by_num=chapter_by_num, manifest=manifest)
         topic = meta.get("topic", "architecture")
         lvl = meta.get("level_zh", "进阶")
         badge = sim.get("badge") or sim["id"]
@@ -6321,6 +6866,8 @@ def render_architectures_page(manifest: dict, digest: str, bundles: dict[str, di
         counterpart_rel="../site_en/architectures.html",
         english=False,
     )
+    vol_count, vol_range = _volume_range_label(manifest)
+    vol_zh_words = {9: "九卷", 12: "十二卷"}.get(vol_count, f"{vol_count} 卷")
     body_html = f"""<div id="architectures-page" data-lang="zh">
   <section class="wb-hero" aria-labelledby="arch-page-title">
     <div class="wb-hero-top">
@@ -6332,7 +6879,7 @@ def render_architectures_page(manifest: dict, digest: str, bundles: dict[str, di
     <div class="wb-kpi-strip">
       <div class="wb-kpi"><strong>{total_exhibits} 件</strong><span>系统架构与全景图谱展品</span></div>
       <div class="wb-kpi"><strong>{svg_arch_count} 张</strong><span>原生可缩放系统架构 SVG</span></div>
-      <div class="wb-kpi"><strong>{total_cats} 大赛道</strong><span>覆盖全书 Vol.0–Vol.8 九卷主线</span></div>
+      <div class="wb-kpi"><strong>{total_cats} 大赛道</strong><span>覆盖全书 {escape(vol_range)} {vol_zh_words}主线</span></div>
       <div class="wb-kpi"><strong>5 槽位对比</strong><span>双系统并排拆解与章节直达</span></div>
     </div>
   </section>
@@ -6681,7 +7228,23 @@ from scripts.legacy_redirects import (
     render_legacy_redirect_html as _render_legacy_redirect_html,
 )
 
-LEGACY_HTML_REDIRECTS: dict[str, str] = active_legacy_html_redirects()
+def _safe_active_legacy_html_redirects() -> dict[str, str]:
+    try:
+        return active_legacy_html_redirects()
+    except ValueError:
+        return {}
+
+
+def _safe_load_redirect_spec(manifest: dict) -> dict[str, dict]:
+    try:
+        return load_redirect_spec(manifest=manifest)
+    except ValueError:
+        if workflow_stage(manifest) == "zh_rewrite":
+            return {"active_redirects": {}, "in_page_fragment_redirects": {}}
+        raise
+
+
+LEGACY_HTML_REDIRECTS: dict[str, str] = _safe_active_legacy_html_redirects()
 
 
 def legacy_fragments(old_or_target_html: str) -> dict[str, str]:
@@ -6694,7 +7257,7 @@ def render_legacy_redirect_html(old_or_target_html: str, *, english: bool = Fals
 
 def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3_pages: bool = False) -> int:
     manifest = load_manifest()
-    redirect_spec = load_redirect_spec(manifest=manifest)
+    redirect_spec = _safe_load_redirect_spec(manifest)
     chapters = authored_chapters(manifest)
     handbooks = authored_research(manifest)
     exercise_docs = authored_exercise_docs(manifest)
@@ -6770,13 +7333,15 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             )
             pager = f'<nav class="pager" aria-label="章节翻页">{prev_link}{next_link}</nav>'
 
+            en_ch_path = ROOT / "chapters_en" / ch["file"]
+            ch_en_rel = _resolve_en_counterpart_rel(ch_html_name, en_ch_path, depth=0)
             page_html = render_page(
                 title=ch["title_zh"],
                 body_html=html_body,
                 sidebar_html=sidebar,
                 breadcrumb_label=ch["title_zh"],
                 digest=digest,
-                en_counterpart_rel=f"../site_en/{ch_html_name}",
+                en_counterpart_rel=ch_en_rel,
                 pager_html=pager,
                 in_research=False,
                 course_home=None,
@@ -6785,7 +7350,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
                     manifest,
                     ch_html_name,
                     in_research=False,
-                    counterpart_rel=f"../site_en/{ch_html_name}",
+                    counterpart_rel=ch_en_rel,
                     english=False,
                 ),
                 cutoff_date=cutoff,
@@ -6830,11 +7395,12 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             pager = f'<nav class="pager" aria-label="习题册翻页">{prev_link}{next_link}</nav>'
 
             en_ex_path = exercise_doc_path(ex_doc, english=True, root=ROOT)
-            en_rel = (
-                f"../site_en/{ex_html_name}"
-                if en_ex_path.is_file()
-                else (f"../site_en/{chapter_site_html(parent_ch)}" if parent_ch else "../site_en/index.html")
-            )
+            if en_ex_path.is_file():
+                en_rel = f"../site_en/{ex_html_name}"
+            elif parent_ch and (ROOT / "chapters_en" / parent_ch["file"]).is_file():
+                en_rel = f"../site_en/{chapter_site_html(parent_ch)}"
+            else:
+                en_rel = "../site_en/index.html"
             page_html = render_page(
                 title=ex_doc["title_zh"],
                 body_html=html_body,
@@ -6861,7 +7427,7 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
 
         # 3b. Standalone Unified System-Design Capstones (exercises/capstones.md -> site/capstones.html)
         cap_md_path = ROOT / "exercises" / "capstones.md"
-        if (is_v3_active(manifest) or include_v3_pages) and cap_md_path.is_file() and not (tmp_dir / "capstones.html").is_file():
+        if (_is_multi_volume_active(manifest) or include_v3_pages) and cap_md_path.is_file() and not (tmp_dir / "capstones.html").is_file():
             cap_raw_md = cap_md_path.read_text(encoding="utf-8")
             cap_title = _extract_md_title(cap_raw_md, "Vol.7 统一系统设计大题全集（CAP-01 ～ CAP-16）")
             cap_body = render_markdown(cap_raw_md)
@@ -6903,20 +7469,22 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             html_body = rewrite_links_for_site(html_body, manifest, in_research=True)
             html_body, toc = enhance_body_html(html_body, english=False)
             sidebar = render_sidebar(manifest, hb["html"], toc, in_research=True)
+            en_hb_path = ROOT / "codes" / "chapters" / "ch00" / "research_en" / hb["file"]
+            hb_en_rel = _resolve_en_counterpart_rel(f'research/{hb["html"]}', en_hb_path, depth=1)
             page_html = render_page(
                 title=hb["title_zh"],
                 body_html=html_body,
                 sidebar_html=sidebar,
                 breadcrumb_label=f'源码手册 / {hb["title_zh"]}',
                 digest=digest,
-                en_counterpart_rel=f'../../site_en/research/{hb["html"]}',
+                en_counterpart_rel=hb_en_rel,
                 in_research=True,
                 site_title=manifest["short_title_zh"],
                 topbar_html=render_topbar(
                     manifest,
                     hb["html"],
                     in_research=True,
-                    counterpart_rel=f'../../site_en/research/{hb["html"]}',
+                    counterpart_rel=hb_en_rel,
                     english=False,
                 ),
                 cutoff_date=cutoff,
@@ -6925,14 +7493,22 @@ def build(*, out_dir: Path | None = None, copy_figures: bool = False, include_v3
             )
             (tmp_dir / "research" / hb["html"]).write_text(page_html, encoding="utf-8")
 
-        # 4b. Optional v3 ecosystem/*.md & docs/extensions/*.md pages (depth=1 / depth=2)
-        if is_v3_active(manifest) or include_v3_pages:
+        # 4b. Optional v3/v4 ecosystem/*.md & docs/extensions/*.md pages (depth=1 / depth=2)
+        if _is_multi_volume_active(manifest) or include_v3_pages:
+            en_extra_htmls = {
+                str(ep_en["out_rel_html"])
+                for ep_en in _collect_v3_extra_pages(manifest, english=True, root=ROOT)
+            }
             for ep in _collect_v3_extra_pages(manifest, english=False, root=ROOT):
                 out_rel_html = str(ep["out_rel_html"])
                 depth = int(ep["depth"])
                 rel_dir = str(ep["rel_dir"])
                 ep_prefix = "../" * depth
-                peer_href = f"{'../' * (depth + 1)}site_en/{out_rel_html}"
+                peer_href = (
+                    f"{'../' * (depth + 1)}site_en/{out_rel_html}"
+                    if out_rel_html in en_extra_htmls
+                    else f"{'../' * (depth + 1)}site_en/index.html"
+                )
                 raw_md = ep["src_path"].read_text(encoding="utf-8")
                 html_body = render_markdown(raw_md)
                 html_body = rewrite_links_for_site(

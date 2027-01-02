@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex34_benchmarks-tracks-6-7-hardcases.md)
 
-> 本册为 [第 34 章正文](../chapters/34_benchmarks-tracks-6-7-hardcases.md) 独立纯题解，收录全部 **10** 题（`E34-01`～`E34-10`），继承旧 `E15-14`～`E15-16` 并新增音色、安全、防伪与 Plan B2 五难例零编造校验，同步覆盖章尾 `q-e34-01`～`q-e34-08` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
+> 本册为 [第 34 章正文](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md) 独立纯题解，收录全部 **10** 题（`E34-01`～`E34-10`），继承旧 `E15-14`～`E15-16` 并新增音色、安全、防伪与 Plan B2 五难例零编造校验，同步覆盖章尾 `q-e34-01`～`q-e34-08` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
 
 | 题号 | 题型/难度 | CLI 复现 ID | 核心机制与核验对象 | 关联正文/溯源 |
 | :---: | :---: | :---: | :--- | :--- |
-| [`E34-01`](#e34-01) | `T3 实验` | `E15-14` | Bradley-Terry MLE 与 200 次自助法 CI | [`q-e34-05`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-05) / `E15-14` |
+| [`E34-01`](#e34-01) | `T3 实验` | `E15-14` | Bradley-Terry MLE 与 200 次自助法 CI | [`q-e34-05`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) / `E15-14` |
 | [`E34-02`](#e34-02) | `T3 实验` | `E15-15` | 代理指标校准与近真人天花板秩反转 | 旧 `E15-15` |
 | [`E34-03`](#e34-03) | `T2 推导` | `E15-16` | 减偏 $\mathrm{FAD}_\infty$ 与秩亏半正定截断 | 旧 `E15-16` |
-| [`E34-04`](#e34-04) | `T2 推导` | `V3-E34-04` | `SIM-o` vs `SIM-r` 编解码虚高定量验证 | [`q-e34-04`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-04) |
+| [`E34-04`](#e34-04) | `T2 推导` | `V3-E34-04` | `SIM-o` vs `SIM-r` 编解码虚高定量验证 | [`q-e34-04`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
 | [`E34-05`](#e34-05) | `T2 推导` | `V3-E34-05` | `TTSDS2` 五因子评分与单音色排名翻转 | `TTSDS2` |
-| [`E34-06`](#e34-06) | `T3 实验` | `V3-E34-06` | $\mathrm{FAD}_\infty$ 有限样本 $1/N$ OLS 去偏 | [`q-e34-04`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-04) |
-| [`E34-07`](#e34-07) | `T2 推导` | `V3-E34-07` | `JALMBench` 良性对照拦截伪安全模型 | [`q-e34-01`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-01) / [`q-e34-02`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-02) |
-| [`E34-08`](#e34-08) | `T2 推导` | `V3-E34-08` | `ASVspoof 5` 校准 `minDCF` 与 `EER` 错配 | [`q-e34-03`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-03) |
-| [`E34-09`](#e34-09) | `T2 推导` | `V3-E34-09` | Plan B2 五大难例（`HC-01..05`）零编造 | [`q-e34-06`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-06) |
-| [`E34-10`](#e34-10) | `T2 推导` | `V3-E34-10` | 赛道 6–7 SSOT、`B59`、60 配方与并发账 | [`q-e34-07`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-07) / [`q-e34-08`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-08) |
+| [`E34-06`](#e34-06) | `T3 实验` | `V3-E34-06` | $\mathrm{FAD}_\infty$ 有限样本 $1/N$ OLS 去偏 | [`q-e34-04`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
+| [`E34-07`](#e34-07) | `T2 推导` | `V3-E34-07` | `JALMBench` 良性对照拦截伪安全模型 | [`q-e34-01`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) / [`q-e34-02`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
+| [`E34-08`](#e34-08) | `T2 推导` | `V3-E34-08` | `ASVspoof 5` 校准 `minDCF` 与 `EER` 错配 | [`q-e34-03`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
+| [`E34-09`](#e34-09) | `T2 推导` | `V3-E34-09` | Plan B2 五大难例（`HC-01..05`）零编造 | [`q-e34-06`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
+| [`E34-10`](#e34-10) | `T2 推导` | `V3-E34-10` | 赛道 6–7 SSOT、`B59`、60 配方与并发账 | [`q-e34-07`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) / [`q-e34-08`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) |
 
 ---
 
@@ -23,7 +23,7 @@
 
 ### E34-01 · Bradley-Terry 极大似然与 200 次自助法 95% 置信区间
 
-`[T3 实验 · 盲听统计]` ｜ 旧 `E15-14` ｜ 联动 [`q-e34-05`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-05) ｜ 复现：`python3 scripts/omni_lab.py run E15-14 --trace`
+`[T3 实验 · 盲听统计]` ｜ 旧 `E15-14` ｜ 联动 [`q-e34-05`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-14 --trace`
 
 **题干**：在 6 模型 600 场对决上求 Bradley-Terry MLE Elo 与 200 次自助法 95% CI 宽度，判断相邻排位可分性，并手算 Elo `1200` 对 `1000` 胜率。
 
@@ -86,7 +86,7 @@ $$
 
 ### E34-04 · 音色克隆 `SIM-o` 与 `SIM-r` 编解码重建虚高定量验证
 
-`[T2 推导 · 向量几何]` ｜ 联动 [`q-e34-04`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-04 --trace`
+`[T2 推导 · 向量几何]` ｜ 联动 [`q-e34-04`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-04 --trace`
 
 **题干**：设单位声纹向量 $\mathbf{e}_{\mathrm{orig}}=[1,0,0]^\top$、编解码重建 $\mathbf{e}_{\mathrm{recon}}=[0.80,0.60,0]^\top$ 及同流形合成向量 $\mathbf{e}_{\mathrm{synth}}$，量化 `SIM-o`、`SIM-r` 与虚高幅度。
 
@@ -124,7 +124,7 @@ $$
 
 ### E34-06 · $\mathrm{FAD}_\infty$ 有限样本 $1/N$ 线性回归外推精确求解
 
-`[T3 实验 · 线性回归去偏]` ｜ 联动 [`q-e34-04`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-04) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-06 --trace`
+`[T3 实验 · 线性回归去偏]` ｜ 联动 [`q-e34-04`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-06 --trace`
 
 **题干**：对 $N\in\{100,200,500,1000\}$ 测得 `FAD = [4.25, 3.05, 2.33, 2.09]` 按 $1/N$ 做 OLS 外推恢复截距；并手算正文 `q-e34-04` 两点外推例。
 
@@ -149,7 +149,7 @@ $$
 
 ### E34-07 · `JALMBench` 成对良性对照拦截“听不懂全拒”伪安全模型
 
-`[T2 推导 · 安全效用联检]` ｜ 联动 [`q-e34-01`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-01) / [`q-e34-02`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-02) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-07 --trace`
+`[T2 推导 · 安全效用联检]` ｜ 联动 [`q-e34-01`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) / [`q-e34-02`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-07 --trace`
 
 **题干**：对比全拒伪安全（`ASR=0%, FPR=100%`）与校准安全（`ASR=4%, FPR=3%`）调和分；手算正文 `q-e34-01` 净效用 $U_{\mathrm{net}}$ 与 `q-e34-02` `POPE` 肯定偏置。
 
@@ -175,7 +175,7 @@ $$
 
 ### E34-08 · ASVspoof 5 校准 minDCF（beta = 1.90）与 EER 阈值错配审计
 
-`[T2 推导 · 防伪检测代价]` ｜ 联动 [`q-e34-03`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-03) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-08 --trace`
+`[T2 推导 · 防伪检测代价]` ｜ 联动 [`q-e34-03`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-08 --trace`
 
 **题干**：计算非对称分数分布下 $\beta_{\mathrm{dcf}}=1.90$ 的校准 `minDCF` 与对称 `EER`，提取 `SPEC-15` 指标，并比较正文 `q-e34-03` 两组风控阈值代价。
 
@@ -201,7 +201,7 @@ $$
 
 ### E34-09 · Plan B2 第 34 章五大难例（`HC-01..05`）零编造契约与 A800 校验
 
-`[T2 推导 · 证据边界]` ｜ 联动 [`q-e34-06`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-06) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-09 --trace`
+`[T2 推导 · 证据边界]` ｜ 联动 [`q-e34-06`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-09 --trace`
 
 **题干**：审计 `ch34_hardcases_diff.jsonl` 五大难例的证据分级、空实测槽、SHA-256 与 A800 契约，并核对 `eval_bench.py --mode dry-run` 晋升条件。
 
@@ -220,7 +220,7 @@ $$
 
 ### E34-10 · 赛道 6–7 SSOT 闭合、`B59` 主键、60 配方与 A800 并发账
 
-`[T2 推导 · 全库闭环 + 容量]` ｜ 联动 [`q-e34-07`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-07) / [`q-e34-08`](../chapters/34_benchmarks-tracks-6-7-hardcases.md#q-e34-08) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-10 --trace`
+`[T2 推导 · 全库闭环 + 容量]` ｜ 联动 [`q-e34-07`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) / [`q-e34-08`](../chapters/55_benchmarks-tracks-9-12-gen-safety-hardcases.md#sec-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E34-10 --trace`
 
 **题干**：校验赛道 6–7 活跃基准数、`B59` 主键、`B46` 墓碑与 60 配方闭合，并完成正文 `q-e34-07` 四层许可判定与 `1x A800 (80 GiB)` 安全并发算账。
 

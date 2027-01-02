@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex08_asr-engineering-alignment-and-st.md)
 
-> 本册为 [第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译](../chapters/08_asr-engineering-alignment-and-st.md) 的独立纯题解（归属《卷七》），收录注册表全部 **12 道零 GPU 习题**（`E08-01`～`E08-12`，覆盖热词、同传、CTC、WER 归一化、Mimi 感受野与 5 道 v3 核验题）。`E08-03` 另配学生填空校验 `python3 scripts/omni_lab.py check E04-13`，全部数值经纯 NumPy 与 `G14 / G15` 内核实跑验证。
+> 本册为 [第 8 章 · 语音识别工程实践、词级强制对齐、故障诊断与语音同声传译](../chapters/12_forced-alignment-hotwords-post-asr.md) 的独立纯题解（归属《卷七》），收录注册表全部 **12 道零 GPU 习题**（`E08-01`～`E08-12`，覆盖热词、同传、CTC、WER 归一化、Mimi 感受野与 5 道 v3 核验题）。`E08-03` 另配学生填空校验 `python3 scripts/omni_lab.py check E04-13`，全部数值经纯 NumPy 与 `G14 / G15` 内核实跑验证。
 
 ## 本章 12 题速查表
 
@@ -25,12 +25,12 @@
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e08-01`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-01) | `G15` 4 帧 `"ab"` 与 `"aa"` CTC Viterbi 手算 | [`E08-11`](#e08-11) | 文末按正文矩阵补全 `"ab"` 并列最优与 `"aa"` 得分 `-7.0` |
-| [`q-e08-02`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-02) | `G14` TCPGen `<OOB>` 回流（三词表基座） | [`E08-10`](#e08-10) | CLI 用二词表；文末按 $P_{\mathrm{base}}=[0.10, 0.20, 0.70]$ 验算 |
-| [`q-e08-03`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-03) | STM/CTM 字段排错与置信度重打分触发 | 见文末补充点拨 | 独立于 CLI 题，文末核算 `240 ms` 重叠与触发规则 |
-| [`q-e08-04`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-04) | 后 ASR 卫生层三重陷阱排查 | 见文末补充点拨 | 独立于 CLI 题（可参 `E06-08 / E07-02`），文末逐项手算 |
-| [`q-e08-05`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-05) | 14 类生产故障定向诊断（三现象归因） | [`E08-08`](#e08-08) | 文末对应 §8.3 案例 `1 / 4 / 12` 给出最小闭环修复 |
-| [`q-e08-06`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-06) | `8 s` 德译中 `LAAL` 计算与两套同传商用对比 | [`E08-03`](#e08-03)、[`E08-12`](#e08-12) | CLI 用 `10 s`；文末按 `8 s` 补算系统 A/B 指标与许可差异 |
+| [`q-e08-01`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | `G15` 4 帧 `"ab"` 与 `"aa"` CTC Viterbi 手算 | [`E08-11`](#e08-11) | 文末按正文矩阵补全 `"ab"` 并列最优与 `"aa"` 得分 `-7.0` |
+| [`q-e08-02`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | `G14` TCPGen `<OOB>` 回流（三词表基座） | [`E08-10`](#e08-10) | CLI 用二词表；文末按 $P_{\mathrm{base}}=[0.10, 0.20, 0.70]$ 验算 |
+| [`q-e08-03`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | STM/CTM 字段排错与置信度重打分触发 | 见文末补充点拨 | 独立于 CLI 题，文末核算 `240 ms` 重叠与触发规则 |
+| [`q-e08-04`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | 后 ASR 卫生层三重陷阱排查 | 见文末补充点拨 | 独立于 CLI 题（可参 `E06-08 / E07-02`），文末逐项手算 |
+| [`q-e08-05`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | 14 类生产故障定向诊断（三现象归因） | [`E08-08`](#e08-08) | 文末对应 §8.3 案例 `1 / 4 / 12` 给出最小闭环修复 |
+| [`q-e08-06`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1) | `8 s` 德译中 `LAAL` 计算与两套同传商用对比 | [`E08-03`](#e08-03)、[`E08-12`](#e08-12) | CLI 用 `10 s`；文末按 `8 s` 补算系统 A/B 指标与许可差异 |
 
 ---
 
@@ -294,9 +294,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 8 章 §8.5](../chapters/08_asr-engineering-alignment-and-st.md#sec-8-5) 中与 CLI 参数不同或独立设立的 6 道思考题，补齐逐项手算与工程排错要点。
+本节面向 [第 8 章 §8.5](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-5) 中与 CLI 参数不同或独立设立的 6 道思考题，补齐逐项手算与工程排错要点。
 
-- **[`q-e08-01`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-01)（`G15` 4 帧 `"ab"` 与 `"aa"` CTC Viterbi 手算）**：
+- **[`q-e08-01`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（`G15` 4 帧 `"ab"` 与 `"aa"` CTC Viterbi 手算）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **目标 `"ab"`**（扩展状态 `[0:<blank>, 1:a, 2:<blank>, 3:b, 4:<blank>]`）：异字允许由状态 `1` 直跳状态 `3`，路径 `[0, 1, 3, 3]`（区间 `a:[1,1], b:[2,3]`）与 `[0, 1, 1, 3]`（区间 `a:[1,2], b:[3,3]`）并列最优，总分均为 `-1 - 1 - 1 - 1 = -4.0`（`G15` 默认取 `[0, 1, 3, 3]`）。
@@ -304,7 +304,7 @@ $$
 
   </details>
 
-- **[`q-e08-02`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-02)（`G14` TCPGen 三词表 `<OOB>` 回流守恒验算）**：
+- **[`q-e08-02`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（`G14` TCPGen 三词表 `<OOB>` 回流守恒验算）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   给定 $P_{\mathrm{base}} = [0.10, 0.20, 0.70]$、$\mathcal{Y}_{\mathrm{valid}} = \{1\}$、$p_{\mathrm{ptr\_gate}} = 0.50$，两种逃生门工况验算如下：
@@ -315,7 +315,7 @@ $$
 
   </details>
 
-- **[`q-e08-03`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-03)（STM/CTM 字段排错与置信度重打分触发）**：
+- **[`q-e08-03`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（STM/CTM 字段排错与置信度重打分触发）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **真实结束时刻与重叠时长**：CTM 第 3、4 列为 `(Begin_Time, Duration)`。`thousand` 覆盖 `[356.810, 357.120]` s，`yeah` 覆盖 `[356.860, 357.100]` s；两者重叠区间为 `[356.860, 357.100]`，重叠时长精确为 **`240 ms`**（标本中两者置信度同步跌至 `0.38` 与 `0.41`）。
@@ -323,7 +323,7 @@ $$
 
   </details>
 
-- **[`q-e08-04`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-04)（后 ASR 卫生层三重陷阱排查）**：
+- **[`q-e08-04`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（后 ASR 卫生层三重陷阱排查）**：
   <details><summary>展开补充点拨</summary>
 
   1. **滑窗 $W = 2$ LCP 稳定器逐帧追踪**：第 1 帧窗口不足，已提交 `""` / 预览 `"预约明天"`；第 2 帧对 `"预约明天"` 与 `"预约明添下"` 求最长公共前缀得 `"预约明"`，已提交 **`"预约明"`** / 预览 `"添下"`；第 3 帧对 `"预约明添下"` 与 `"预约明天下午"` 求公共前缀仍为 `"预约明"`，已提交保持 **`"预约明"`** / 预览 `"天下午"`（终句收尾提交全文，零闪烁回退）。
@@ -332,14 +332,14 @@ $$
 
   </details>
 
-- **[`q-e08-05`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-05)（14 类生产故障定向诊断）**：
+- **[`q-e08-05`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（14 类生产故障定向诊断）**：
   <details><summary>展开补充点拨</summary>
 
   对照 §8.3 故障案例库：① 对应 **案例 1（采样率静默错配与窄带电话截频）**——`8 kHz` 电话流未重采样或 `3.4 kHz` 切光清擦音，最小闭环修复为入口统一多相抗混叠升采样至 `16 kHz` 并补电话窄带微调；② 对应 **案例 4（长静音自回归复读幻觉）**——未挂 VAD 导致 `15 s` 静音音频注意力失焦，最小修复为入口前置 `FireRedVAD / Silero-VAD` 跳过静音并开启压缩比门阀；③ 对应 **案例 12（热词过度加权引发近音普通词劫持）**——固定浅融合偏置盖过“保费”声学边距，最小修复为切换带 `<OOB>` 逃生门的 `G14` TCPGen 或动态 Top-$K$ 召回并加近音普通词误触发回归门禁。
 
   </details>
 
-- **[`q-e08-06`](../chapters/08_asr-engineering-alignment-and-st.md#q-e08-06)（`8 s` 德译中 `LAAL` 防作弊计算与商用对比）**：
+- **[`q-e08-06`](../chapters/12_forced-alignment-hotwords-post-asr.md#sec-12-1)（`8 s` 德译中 `LAAL` 防作弊计算与商用对比）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   源长 $|\mathbf{X}| = 8\ \mathrm{s}$、参考 $|\mathbf{y}^*| = 8$（参考斜率 $\gamma_{\mathrm{ref}} = 1.0$ 词/秒），两系统指标核算如下：

@@ -133,7 +133,12 @@ def _is_v2_manifest() -> bool:
     try:
         data = strict_json_loads(manifest_path.read_bytes())
         v3 = data.get("v3_architecture")
-        return bool(data.get("v2_architecture") or (isinstance(v3, dict) and v3.get("active") is True))
+        v4 = data.get("v4_architecture")
+        return bool(
+            data.get("v2_architecture")
+            or (isinstance(v3, dict) and v3.get("active") is True)
+            or (isinstance(v4, dict) and v4.get("active") is True)
+        )
     except Exception:
         return False
 

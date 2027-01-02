@@ -16,7 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.manifest_utils import active_volume_keys, pdf_delivery_mode
+from scripts.manifest_utils import (
+    active_volume_keys,
+    is_v4_active,
+    pdf_delivery_mode,
+    v3_architecture,
+)
 from scripts.site_shell import GITHUB_REPO_URL
 
 BUNDLE_WARN_BYTES = 512 * 1024 * 1024  # 512 MiB soft warning threshold
@@ -471,6 +476,19 @@ def _validate_staged_pdf_manifest(
 
     if book_manifest is not None:
         expected_vols = active_volume_keys(book_manifest)
+        # During v4 zh_rewrite, v4 12-volume PDFs are not yet built/published;
+        # dist/PDF_MANIFEST.json continues anchoring the published v3.0 9-volume
+        # GitHub Release assets until bilingual_release / v4 PDF publication.
+        pdf_schema = str(data.get("schema_version") or "").strip()
+        if (
+            book_manifest.get("workflow_stage") == "zh_rewrite"
+            and is_v4_active(book_manifest)
+            and delivery_mode == "release-manifest"
+            and pdf_schema.startswith("3.")
+        ):
+            v3_pdf_vols = (v3_architecture(book_manifest) or {}).get("pdf_volumes")
+            if isinstance(v3_pdf_vols, dict) and v3_pdf_vols:
+                expected_vols = list(v3_pdf_vols.keys())
         missing_pairs = [
             f"{lang}:{vkey}"
             for lang in ("zh", "en")
@@ -717,9 +735,13 @@ def render_guide_html(
         if manifest_path.is_file():
             try:
                 manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+                v4_arch = manifest_data.get("v4_architecture")
                 v3_arch = manifest_data.get("v3_architecture")
                 v2_arch = manifest_data.get("v2_architecture")
-                if isinstance(v3_arch, dict) and v3_arch.get("active", True):
+                if isinstance(v4_arch, dict) and v4_arch.get("active") is True:
+                    modern_arch_enabled = True
+                    active_edition = str(v4_arch.get("edition") or "4.0").strip() or "4.0"
+                elif isinstance(v3_arch, dict) and v3_arch.get("active", True):
                     modern_arch_enabled = True
                     active_edition = str(v3_arch.get("edition") or "3.0").strip() or "3.0"
                 elif isinstance(v2_arch, dict) and v2_arch:

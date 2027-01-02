@@ -2,20 +2,20 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex32_benchmarks-tracks-1-2-cases.md)
 
-> 本册为 [第 32 章正文](../chapters/32_benchmarks-tracks-1-2-cases.md) 独立纯题解，收录全部 **10** 题（`E32-01`～`E32-10`），继承旧 `E15-08`～`E15-10` 并新增赛道 1–2 七项核验（含热词 `B-WER` 与常规词 `U-WER` 联算），同步覆盖章尾 `q-e32-01`～`q-e32-10` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
+> 本册为 [第 32 章正文](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md) 独立纯题解，收录全部 **10** 题（`E32-01`～`E32-10`），继承旧 `E15-08`～`E15-10` 并新增赛道 1–2 七项核验（含热词 `B-WER` 与常规词 `U-WER` 联算），同步覆盖章尾 `q-e32-01`～`q-e32-10` 手算要点；系统设计大题归档于 [CAP-14](capstones.md#cap-14)。每题均可通过 `python3 scripts/omni_lab.py run <cli_spec_id> --trace` 独立复现。
 
 | 题号 | 题型/难度 | CLI 复现 ID | 核心基准与核验对象 | 关联正文/溯源 |
 | :---: | :---: | :---: | :--- | :--- |
 | [`E32-01`](#e32-01) | `T1 热身` | `E15-08` | 重复任务可靠性 $\mathrm{Pass}^k$ 与填参分母 | 旧 `E15-08` |
 | [`E32-02`](#e32-02) | `T1 热身` | `E15-09` | 红线三：流式前瞻与帧移 `RTF_hop` | 旧 `E15-09` |
-| [`E32-03`](#e32-03) | `T4 系统` | `E15-10` | 四层开源许可商用闸门（8 栈审计） | [`q-e32-03`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-03) / `E15-10` |
-| [`E32-04`](#e32-04) | `T2 推导` | `V3-E32-04` | Open ASR 归一化与标点反转假 `0%` WER | [`q-e32-01`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-01) |
-| [`E32-05`](#e32-05) | `T2 推导` | `V3-E32-05` | 中英语码切换 `MER` vs 空格分词 | [`q-e32-07`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-07) |
-| [`E32-06`](#e32-06) | `T2 推导` | `V3-E32-06` | 热词 `B-WER` vs 常规词 `U-WER` 误偏置 | [`q-e32-02`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-02) |
-| [`E32-07`](#e32-07) | `T3 实验` | `V3-E32-07` | 会议全排列 `cpWER`、`collar` 与 `DER` | [`q-e32-04`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-04) / [`q-e32-09`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-09) |
-| [`E32-08`](#e32-08) | `T2 推导` | `V3-E32-08` | 流式同传 `AL` 延迟与 SOV 倒装延迟 | [`q-e32-08`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-08) |
-| [`E32-09`](#e32-09) | `T2 推导` | `V3-E32-09` | 音乐 JAMS `C->D` 转调与 `3/4` 拍反先验 | [`q-e32-06`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-06) |
-| [`E32-10`](#e32-10) | `T2 推导` | `V3-E32-10` | 赛道 1–2 SSOT 闭合、$G_{\mathrm{av}}$ 与 `dWER` | [`q-e32-05`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-05) / [`q-e32-10`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-10) |
+| [`E32-03`](#e32-03) | `T4 系统` | `E15-10` | 四层开源许可商用闸门（8 栈审计） | [`q-e32-03`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) / `E15-10` |
+| [`E32-04`](#e32-04) | `T2 推导` | `V3-E32-04` | Open ASR 归一化与标点反转假 `0%` WER | [`q-e32-01`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-05`](#e32-05) | `T2 推导` | `V3-E32-05` | 中英语码切换 `MER` vs 空格分词 | [`q-e32-07`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-06`](#e32-06) | `T2 推导` | `V3-E32-06` | 热词 `B-WER` vs 常规词 `U-WER` 误偏置 | [`q-e32-02`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-07`](#e32-07) | `T3 实验` | `V3-E32-07` | 会议全排列 `cpWER`、`collar` 与 `DER` | [`q-e32-04`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) / [`q-e32-09`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-08`](#e32-08) | `T2 推导` | `V3-E32-08` | 流式同传 `AL` 延迟与 SOV 倒装延迟 | [`q-e32-08`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-09`](#e32-09) | `T2 推导` | `V3-E32-09` | 音乐 JAMS `C->D` 转调与 `3/4` 拍反先验 | [`q-e32-06`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
+| [`E32-10`](#e32-10) | `T2 推导` | `V3-E32-10` | 赛道 1–2 SSOT 闭合、$G_{\mathrm{av}}$ 与 `dWER` | [`q-e32-05`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) / [`q-e32-10`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) |
 
 ---
 
@@ -68,7 +68,7 @@ $$
 
 ### E32-03 · 四层开源许可商用闸门实测
 
-`[T4 系统 · 合规审计]` ｜ 旧 `E15-10` ｜ 联动 [`q-e32-03`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-03) ｜ 复现：`python3 scripts/omni_lab.py run E15-10 --trace`
+`[T4 系统 · 合规审计]` ｜ 旧 `E15-10` ｜ 联动 [`q-e32-03`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run E15-10 --trace`
 
 **题干**：在“商用 + 云端 Pipecat + 年营收 `2M USD`”策略下审计 8 组开源栈，并核查正文 `q-e32-03` 中 5 个中文基准的商用边界。
 
@@ -87,7 +87,7 @@ $$
 
 ### E32-04 · Open ASR 双边归一化与标点语义反转假 `0%` WER 核验
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-01`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-01) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-04 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-01`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-04 --trace`
 
 **题干**：在 `SPEC-17` 标点反转对上对比去标点归一化 CER 与原样标点正字法 CER，并拆解正文 `q-e32-01` Open ASR 跨版混排误区。
 
@@ -106,7 +106,7 @@ $$
 
 ### E32-05 · 中英语码切换 `MER` 精确计算与音译故障定位
 
-`[T2 推导 · 算法核验]` ｜ 联动 [`q-e32-07`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-07) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-05 --trace`
+`[T2 推导 · 算法核验]` ｜ 联动 [`q-e32-07`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-05 --trace`
 
 **题干**：对 `"我刚刚开始 record 这段 benchmark 测试"` 与 `"我刚刚开始 recorded 这段 benchmark 册试"` 对比标准 `MER` 与空格分词 WER，并总结正文 `q-e32-07` 修复动作。
 
@@ -125,7 +125,7 @@ $$
 
 ### E32-06 · 热词 `B-WER` 与常规词 `U-WER` 过触发误偏置审计
 
-`[T2 推导 · 标本 + 手算]` ｜ 联动 [`q-e32-02`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-02) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-06 --trace`
+`[T2 推导 · 标本 + 手算]` ｜ 联动 [`q-e32-02`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-06 --trace`
 
 **题干**：核验 `SPEC-17` 正向热词置信度增益与正常词被劫持跌幅；再手算正文 `q-e32-02`（100 词：热词 20 错 2、常规词 80 错 8 含 5 词误偏置）的 `B-WER`、`U-WER` 与 `FBR`。
 
@@ -152,7 +152,7 @@ $$
 
 ### E32-07 · 多说话人会议全排列 `cpWER`、`collar` 敏感性与 `DER`
 
-`[T3 实验 · 排列 + 容差]` ｜ 联动 [`q-e32-04`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-04) / [`q-e32-09`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-09) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-07 --trace`
+`[T3 实验 · 排列 + 容差]` ｜ 联动 [`q-e32-04`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) / [`q-e32-09`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-07 --trace`
 
 **题干**：对 2 人 4 词对比未配对 WER、全排列 `cpWER` 与 `0.35 s` 偏移在 `collar = 0 s / 5 s` 的通过态；手算正文 `q-e32-04` 会议 `DER` 下界，并完成正文 `q-e32-09`（`Q-13 / Q-14 / Q-15` 通道数、主指标、Collar 与 `meeteval` 命令核对清单）。
 
@@ -178,7 +178,7 @@ $$
 
 ### E32-08 · 流式同传 `AL` 延迟口径核验与 SOV 语序倒装延迟
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-08`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-08) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-08 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-08`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-08 --trace`
 
 **题干**：核对 `SPEC-08` WebVTT 每条 `lag_ms = emit_ms - start_ms`，对比平均流式延迟、离线字幕均长与 SOV 语序延迟，并说明 `RealSI` 与 `SAP` 边界。
 
@@ -197,7 +197,7 @@ $$
 
 ### E32-09 · 音乐 JAMS `C->D` 转调（`+2` 半音）与 `3/4` 拍反先验校验
 
-`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-06`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-06) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-09 --trace`
+`[T2 推导 · 标本解析]` ｜ 联动 [`q-e32-06`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-09 --trace`
 
 **题干**：验证 `SPEC-19` 调性转调、MIDI 半音移调与 `3/4` 拍号；并完成正文 `q-e32-06` 三组赛道二统计辨析与 $E_{\mathrm{ground}}$ 手算。
 
@@ -223,7 +223,7 @@ $$
 
 ### E32-10 · 赛道 1–2 SSOT 闭合、视听增益 $G_{\mathrm{av}}$ 与编解码 `dWER`
 
-`[T2 推导 · SSOT + 手算]` ｜ 联动 [`q-e32-05`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-05) / [`q-e32-10`](../chapters/32_benchmarks-tracks-1-2-cases.md#q-e32-10) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-10 --trace`
+`[T2 推导 · SSOT + 手算]` ｜ 联动 [`q-e32-05`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) / [`q-e32-10`](../chapters/51_benchmarks-tracks-1-2-asr-meeting-speaker.md#sec-51-1) ｜ 复现：`python3 scripts/omni_lab.py run V3-E32-10 --trace`
 
 **题干**：校验赛道 1–2 SSOT 活跃基准数与 CLI 配方数，解析正文 `q-e32-05` ① 中 `CN-Celeb.E` 跨体裁 EER 偏高与 `minDCF` 金融风控优势，并手算 `q-e32-05` ② 视听增益 $G_{\mathrm{av}}$ 与 `q-e32-10` 编解码退化 `dWER`。
 

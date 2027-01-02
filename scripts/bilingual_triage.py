@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from codes.chapters.ch00.io_contracts import strict_json_loads
-from scripts.manifest_utils import authored_chapters, authored_research, is_v3_active
+from scripts.manifest_utils import authored_chapters, authored_research, is_v3_or_v4_active
 from scripts.review_bilingual import compare, inventory, normalize, review_inventories, traits
 
 READINGS = ROOT / "reports/bilingual_readings.json"
@@ -228,7 +228,7 @@ def read_pair(paths, sources, readings, *, legacy_markers=False, v3_live_mode=Fa
 def audit(root, readings, *, legacy_markers=False):
     books = []
     manifest = strict_json_loads((root / "scripts/book_manifest.json").read_bytes())
-    v3_live_mode = is_v3_active(manifest)
+    v3_live_mode = is_v3_or_v4_active(manifest)
     for folder, items in (("chapters", authored_chapters(manifest)),
                           ("codes/chapters/ch00/research", authored_research(manifest))):
         for entry in items:

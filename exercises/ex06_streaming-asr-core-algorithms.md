@@ -2,9 +2,9 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex06_streaming-asr-core-algorithms.md)
 
-> 本分册为 [第 6 章 · 流式语音识别核心算法与解码引擎](../chapters/06_streaming-asr-core-algorithms.md) 的独立纯题解（卷七），收录本章 **12** 道零 GPU 练习（`E06-01`～`E06-12`），公式均使用独立题解式号前缀 `S6-k`。
+> 本分册为 [第 6 章 · 流式语音识别核心算法与解码引擎](../chapters/10_streaming-asr-core-algorithms.md) 的独立纯题解（卷七），收录本章 **12** 道零 GPU 练习（`E06-01`～`E06-12`），公式均使用独立题解式号前缀 `S6-k`。
 >
-> - **返回主干正文**：[第 6 章 · 流式语音识别核心算法与解码引擎](../chapters/06_streaming-asr-core-algorithms.md)
+> - **返回主干正文**：[第 6 章 · 流式语音识别核心算法与解码引擎](../chapters/10_streaming-asr-core-algorithms.md)
 > - **批量复现命令**：`python3 scripts/omni_lab.py run <cli_spec_id> --trace`（`E06-02` 另配填空校验 `omni_lab.py check E04-02`）
 
 ## 本章题解核心关系与速查表
@@ -38,12 +38,12 @@ $$
 
 | 正文章尾题号 | 正文核心题干 | 本册对应 CLI 题解 | 覆盖说明 |
 |---|---|---|---|
-| [`q-e06-01`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-01) | `"letter"` 最小帧数与 `[0.6, 0.4]` 3 帧 CTC 梯度 | [`E06-09`](#e06-09) | CLI 用 `[0.5, 0.5]`；文末按 `[0.6, 0.4]` 精确复算 |
-| [`q-e06-02`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-02) | `G10` 双轨前缀束追踪与错误叠加 LM 诊断 | [`E06-02`](#e06-02)、[`E06-09`](#e06-09) | 文末补充将 LM 混入声学递推态的畸变分析 |
-| [`q-e06-03`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-03) | `G11` ILME 临界过扣阈值解析求解 | [`E06-10`](#e06-10) | 文末按 §6.3.2 数值求解安全窗口 `(0, 0.50]` 与临界 `0.60` |
-| [`q-e06-04`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-04) | `G12` 4D Joiner 显存与 TDT `[5, 2, 2, 1]` 重归一 | [`E06-11`](#e06-11) | CLI 用 `[4, 3, 1]`；文末按正文参数核算显存与分布 |
-| [`q-e06-05`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-05) | `G13` Whisper `75 s` 滑窗三现场压测 | [`E06-12`](#e06-12) | CLI 用 `42 s`；文末给出 `75 s` 三窗状态转移日志 |
-| [`q-e06-06`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-06) | 实时字幕与离线高精双模 ASR 引擎选型 | 见文末补充点拨 | 独立于 CLI 题，文末给出双路架构与验收口径 |
+| [`q-e06-01`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | `"letter"` 最小帧数与 `[0.6, 0.4]` 3 帧 CTC 梯度 | [`E06-09`](#e06-09) | CLI 用 `[0.5, 0.5]`；文末按 `[0.6, 0.4]` 精确复算 |
+| [`q-e06-02`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | `G10` 双轨前缀束追踪与错误叠加 LM 诊断 | [`E06-02`](#e06-02)、[`E06-09`](#e06-09) | 文末补充将 LM 混入声学递推态的畸变分析 |
+| [`q-e06-03`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | `G11` ILME 临界过扣阈值解析求解 | [`E06-10`](#e06-10) | 文末按 §6.3.2 数值求解安全窗口 `(0, 0.50]` 与临界 `0.60` |
+| [`q-e06-04`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | `G12` 4D Joiner 显存与 TDT `[5, 2, 2, 1]` 重归一 | [`E06-11`](#e06-11) | CLI 用 `[4, 3, 1]`；文末按正文参数核算显存与分布 |
+| [`q-e06-05`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | `G13` Whisper `75 s` 滑窗三现场压测 | [`E06-12`](#e06-12) | CLI 用 `42 s`；文末给出 `75 s` 三窗状态转移日志 |
+| [`q-e06-06`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1) | 实时字幕与离线高精双模 ASR 引擎选型 | 见文末补充点拨 | 独立于 CLI 题，文末给出双路架构与验收口径 |
 
 ---
 
@@ -352,9 +352,9 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-本节面向 [第 6 章 §6.6.2](../chapters/06_streaming-asr-core-algorithms.md#sec-6-6-2) 中参数不同或独立设立的 6 道思考题，补齐精确数值验算与双模架构设计。
+本节面向 [第 6 章 §6.6.2](../chapters/10_streaming-asr-core-algorithms.md#sec-10-6-2) 中参数不同或独立设立的 6 道思考题，补齐精确数值验算与双模架构设计。
 
-- **[`q-e06-01`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-01)（`"letter"` 最小帧数与 `[0.6, 0.4]` 3 帧 CTC 梯度）**：
+- **[`q-e06-01`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（`"letter"` 最小帧数与 `[0.6, 0.4]` 3 帧 CTC 梯度）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **最小帧数**：`"letter"` 长 `6` 字符，含 `1` 处相邻同字 `"tt"`，必须插入至少 `1` 个 `<blank>` 隔开，故 $T_{\min} = 6 + 1 = \mathbf{7}$ 帧。
@@ -362,14 +362,14 @@ $$
 
   </details>
 
-- **[`q-e06-02`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-02)（双轨前缀束错误叠加 LM 诊断）**：
+- **[`q-e06-02`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（双轨前缀束错误叠加 LM 诊断）**：
   <details><summary>展开补充点拨</summary>
 
   双轨前缀束要求外部 LM 分数**仅在新字符真正延长前缀时计入一次**（或仅用于每步束剪枝排序）。若错误把 LM 对数概率直接乘进每帧的 `(p_blank, p_non_blank)` 声学递推态，那么同一前缀每停留一帧或走一次自环都会重复累乘负的 LM 对数概率，导致长前缀被按帧数二次惩罚，系统性偏向过短或空串输出。
 
   </details>
 
-- **[`q-e06-03`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-03)（ILME 临界过扣阈值解析求解）**：
+- **[`q-e06-03`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（ILME 临界过扣阈值解析求解）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   沿用 §6.3.2 表格并固定 $\lambda_{\mathrm{ext}} = 0.5$，三候选得分关于 $\lambda_{\mathrm{ilm}}$ 分别为：$S(y_1) = -4.0 + 1.0\,\lambda_{\mathrm{ilm}}$、$S(y_2) = -4.0 + 5.0\,\lambda_{\mathrm{ilm}}$、$S(y_3) = -7.0 + 10.0\,\lambda_{\mathrm{ilm}}$。
@@ -381,7 +381,7 @@ $$
 
   </details>
 
-- **[`q-e06-04`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-04)（4D Joiner 显存与 TDT `[5, 2, 2, 1]` 跳步重归一）**：
+- **[`q-e06-04`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（4D Joiner 显存与 TDT `[5, 2, 2, 1]` 跳步重归一）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   1. **BF16 显存与窄带压缩**：全量 4D Joiner 含 $64 \times 400 \times 80 \times 4{,}096 \times 2\ \mathrm{B} = 16{,}777{,}216{,}000\ \mathrm{B} = \mathbf{15.625\ \mathrm{GiB}}$。采用 Pruned RNN-T（窗口宽 $S = 5$）将标签轴由 `80` 压至 `5`，精确压缩 **`16.0×`**，前向显存降至 **`0.9766 GiB`**。
@@ -389,7 +389,7 @@ $$
 
   </details>
 
-- **[`q-e06-05`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-05)（Whisper `75 s` 三现场滑窗状态机）**：
+- **[`q-e06-05`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（Whisper `75 s` 三现场滑窗状态机）**：
   <details><summary>展开补充点拨与数值验算</summary>
 
   - **窗 1（`seek = 0`）**：末个闭合时间戳 `<|24.80|>`，状态机令 `seek_after = 2,480`（回退 `5.2 s` 避免半句截断），`selected_temperature = 0.0`，`condition_after = True`；
@@ -398,7 +398,7 @@ $$
 
   </details>
 
-- **[`q-e06-06`](../chapters/06_streaming-asr-core-algorithms.md#q-e06-06)（实时字幕与离线高精双模 ASR 引擎选型）**：
+- **[`q-e06-06`](../chapters/10_streaming-asr-core-algorithms.md#sec-10-1)（实时字幕与离线高精双模 ASR 引擎选型）**：
   <details><summary>展开补充点拨</summary>
 
   - **实时字幕路（`< 300 ms`、长静音零幻觉）**：采用严格因果 `Cache-Aware FastConformer` 或流式 `Zipformer` + **TDT / Pruned RNN-T**（$C_{\mathrm{right}} = 0$，块宽 `160～240 ms`），入口串接 `FireRedVAD` / `Silero-VAD` 四态滞回门控，出口配 LCP 部分假设稳定器消除闪回，验收锁定 `P95 首字延迟 < 300 ms` 与静音幻觉率 `< 1%`。

@@ -27,7 +27,9 @@ from scripts import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-IS_V3_ACTIVE = bool(mu.is_v3_active(mu.load_manifest(ROOT)))
+_MANIFEST_BOOT = mu.load_manifest(ROOT)
+IS_V3_ACTIVE = bool(mu.is_v3_active(_MANIFEST_BOOT))
+IS_V4_ACTIVE = bool(mu.is_v4_active(_MANIFEST_BOOT))
 
 
 def _sha256_text(text: str) -> str:
@@ -36,8 +38,8 @@ def _sha256_text(text: str) -> str:
 
 class TestLegacyRedirectsInfrastructure(unittest.TestCase):
     @unittest.skipIf(
-        IS_V3_ACTIVE,
-        "v2.x Option C 28-redirect blueprint superseded by v3.0 73-redirect flat 1-hop table",
+        IS_V3_ACTIVE or IS_V4_ACTIVE,
+        "v2.x Option C 28-redirect blueprint superseded by v3.0/v4.0 flat 1-hop table",
     )
     def test_active_and_staged_option_c_closure_match_blueprint(self) -> None:
         spec = lr.load_redirect_spec()
@@ -150,6 +152,54 @@ class TestLegacyRedirectsInfrastructure(unittest.TestCase):
         )
         ch04_entry = active["04_asr-translation-speaker.html"]
         self.assertEqual(ch04_entry["default"], "06_streaming-asr-core-algorithms.html")
+        self.assertEqual(ch04_entry["fragments"]["cap-04"], "capstones.html#cap-03")
+
+        # In-page fragment redirects cover overview legacy capstones and Ch01 exercises
+        in_page = spec["in_page_fragment_redirects"]
+        self.assertEqual(in_page["00_overview.html"]["legacy-cap-04"], ("capstones.html", "cap-03"))
+        self.assertEqual(
+            in_page["01_problem-definition.html"]["e01-01"],
+            ("ex01_problem-definition.html", "e01-01"),
+        )
+
+    @unittest.skipUnless(IS_V4_ACTIVE, "v4.0 114-redirect flat 1-hop closure check")
+    def test_v4_active_redirects_flat_1hop_and_in_page_closure(self) -> None:
+        spec = lr.load_redirect_spec()
+        manifest = mu.load_manifest(ROOT)
+        self.assertEqual(spec["raw"].get("active_epoch"), "v4_0_twelve_volumes")
+        active = spec["active_redirects"]
+        self.assertEqual(len(active), 114)
+
+        canonical_htmls = (
+            {ch["html"] for ch in mu.authored_chapters(manifest)}
+            | {ex["html"] for ex in mu.authored_exercise_docs(manifest)}
+            | set(mu.STANDALONE_SITE_PAGES)
+            | {"capstones.html"}
+        )
+
+        # Zero cycles, zero 2-hop chains, zero canonical collisions, and every target resolves to a canonical v4 page
+        for old_html, entry in active.items():
+            self.assertNotIn(old_html, canonical_htmls, f"Redirect collides with canonical {old_html}")
+            self.assertNotEqual(entry["default"], old_html, f"Self-loop on {old_html}")
+            self.assertNotIn(entry["default"], active, f"2-hop default redirect on {old_html}")
+            self.assertIn(entry["default"], canonical_htmls, f"Non-canonical default target for {old_html}")
+            for t_html, _anchor in entry["parsed_fragments"].values():
+                self.assertNotIn(t_html, active, f"2-hop fragment redirect on {old_html}")
+                self.assertIn(t_html, canonical_htmls, f"Non-canonical fragment target {t_html} on {old_html}")
+
+        # Representative v1/v2/v3 -> v4 chapter, exercise, and capstone fragment mappings
+        ch00_entry = active["00_math-foundations.html"]
+        self.assertEqual(ch00_entry["default"], "00a_acoustics-intuition.html")
+        self.assertEqual(
+            ch00_entry["fragments"]["e00-01"],
+            "ex02_audio-io-physics-classical-features.html#e02-01",
+        )
+        self.assertEqual(
+            active["00b_sound-io-and-spectrograms.html"]["default"],
+            "00a_acoustics-intuition.html",
+        )
+        ch04_entry = active["04_asr-translation-speaker.html"]
+        self.assertEqual(ch04_entry["default"], "10_streaming-asr-core-algorithms.html")
         self.assertEqual(ch04_entry["fragments"]["cap-04"], "capstones.html#cap-03")
 
         # In-page fragment redirects cover overview legacy capstones and Ch01 exercises
@@ -607,7 +657,12 @@ class TestCrossFileEvidenceRelocator(unittest.TestCase):
 class TestManifestCodePkgAndDigestDecoupling(unittest.TestCase):
     def test_manifest_code_pkg_validation_positive_and_negative(self) -> None:
         manifest = mu.load_manifest()
-        expected_none_ids = {"overview", "ch00c", "ch30"} if IS_V3_ACTIVE else {"overview"}
+        if IS_V4_ACTIVE:
+            expected_none_ids = {"overview", "ch00c", "ch47", "ch48"}
+        elif IS_V3_ACTIVE:
+            expected_none_ids = {"overview", "ch00c", "ch30"}
+        else:
+            expected_none_ids = {"overview"}
         actual_none_ids: set[str] = set()
         for ch in mu.authored_chapters(manifest):
             pkg = mu.validate_chapter_code_pkg(ch, root=ROOT)
@@ -641,6 +696,14 @@ class TestManifestCodePkgAndDigestDecoupling(unittest.TestCase):
         mutated_title = copy.deepcopy(manifest)
         mutated_title["chapters"][0]["title_zh"] += "（测试改动）"
         self.assertNotEqual(build_pdf.pdf_source_digest(mutated_title), zh_base)
+        self.assertNotEqual(build_pdf_en.pdf_en_source_digest(mutated_title), en_base)
+
+        if mu.workflow_stage(manifest) == "zh_rewrite" and IS_V4_ACTIVE:
+            # bilingual_release must still fail closed on missing v4 chapters_en files
+            release_manifest = copy.deepcopy(manifest)
+            release_manifest["workflow_stage"] = "bilingual_release"
+            with self.assertRaises(FileNotFoundError):
+                build_pdf_en.pdf_en_source_digest(release_manifest)
 
     def test_portable_figure_asr_manifest_slice_positive_and_negative_tamper(self) -> None:
         manifest_path = ROOT / "scripts/book_manifest.json"

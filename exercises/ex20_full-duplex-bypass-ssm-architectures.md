@@ -2,7 +2,7 @@
 
 🌐 **简体中文** ｜ [English](../exercises_en/ex20_full-duplex-bypass-ssm-architectures.md)
 
-> 本册为 [第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破](../chapters/20_full-duplex-bypass-ssm-frontiers.md) 独立纯题解，收录全部 **11** 道零 GPU 练习（`E20-01`～`E20-11`），与章尾 [`q-e20-01`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-01)～[`q-e20-04`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-04) 思考题相互呼应（其中配置双异常与视听选型详答见文末补充点拨）。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
+> 本册为 [第 20 章 · 全双工对话架构（下）：冻结旁路、状态空间与原生前沿突破](../chapters/39_full-duplex-bypass-dualres-ssm.md) 独立纯题解，收录全部 **11** 道零 GPU 练习（`E20-01`～`E20-11`），与章尾 [`q-e20-01`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)～[`q-e20-04`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1) 思考题相互呼应（其中配置双异常与视听选型详答见文末补充点拨）。配套核：[`chapter11_experiments.py`](../codes/chapters/ch11/chapter11_experiments.py)、[`chapter12_experiments.py`](../codes/chapters/ch12/chapter12_experiments.py)、[`vol3_v3_exercises.py`](../codes/kernels/exercises/vol3_v3_exercises.py)。
 
 | 题号 | 难度与题型 | CLI 复现 ID | 正文思考题 | 核心考点 |
 |---|---|---|---|---|
@@ -14,9 +14,9 @@
 | [`E20-06`](#e20-06) | T2 · 仿真 | `E10-05` | — | Opus 突发丢包零填充 vs 线性 PLC（含填空） |
 | [`E20-07`](#e20-07) | T1 · 仿真 | `E10-06` | — | HFP/PSTN 3.4 kHz 擦音毁灭审计 |
 | [`E20-08`](#e20-08) | T2 · 手算+仿真 | `E10-07` | — | G.711 $\mu$-law 压扩 vs 8-bit 线性 PCM |
-| [`E20-09`](#e20-09) | T3 · v3 预算 | `V3-E20-09` | [`q-e20-01`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-01)、[`q-e20-02`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-02) | `DuplexSLA` 160 ms 三通道延迟预算 |
-| [`E20-10`](#e20-10) | T3 · v3 核验 | `V3-E20-10` | [`q-e20-04`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-04) | `Self-Listening` 实播历史与 `AnchorSpeech` |
-| [`E20-11`](#e20-11) | T4 · v3 预算 | `V3-E20-11` | [`q-e20-03`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-03) | `Speculative Listening` 静音投机 TTFA |
+| [`E20-09`](#e20-09) | T3 · v3 预算 | `V3-E20-09` | [`q-e20-01`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)、[`q-e20-02`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1) | `DuplexSLA` 160 ms 三通道延迟预算 |
+| [`E20-10`](#e20-10) | T3 · v3 核验 | `V3-E20-10` | [`q-e20-04`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1) | `Self-Listening` 实播历史与 `AnchorSpeech` |
+| [`E20-11`](#e20-11) | T4 · v3 预算 | `V3-E20-11` | [`q-e20-03`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1) | `Speculative Listening` 静音投机 TTFA |
 
 ---
 
@@ -170,7 +170,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-三通道合计 `35.0 + 80.0 + 32.0 = 147.0 ms`，余量 `+13.0 ms` 达标（`meets_duplex_sla = True`）；若声码器前瞻增至 `60.0 ms`，总延迟 `175.0 ms` 违约（`overloaded_violates_sla = True`）。同步对照 [`q-e20-01`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-01)/[`q-e20-02`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-02)：标本 `#17` 须显式覆写 `use_cache = True` 防逐句降速，其 `group_size = 5` 的 DRSR `5 Hz` 降采样相对 `25 Hz` 令主干 KV 降至五分之一；24 层 DeltaNet 8 快照每路占 `48 MiB`（32 路 `1.50 GiB`）。
+三通道合计 `35.0 + 80.0 + 32.0 = 147.0 ms`，余量 `+13.0 ms` 达标（`meets_duplex_sla = True`）；若声码器前瞻增至 `60.0 ms`，总延迟 `175.0 ms` 违约（`overloaded_violates_sla = True`）。同步对照 [`q-e20-01`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)/[`q-e20-02`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)：标本 `#17` 须显式覆写 `use_cache = True` 防逐句降速，其 `group_size = 5` 的 DRSR `5 Hz` 降采样相对 `25 Hz` 令主干 KV 降至五分之一；24 层 DeltaNet 8 快照每路占 `48 MiB`（32 路 `1.50 GiB`）。
 
 **易错点**：各模块单独达标却无全局余量池，单环增加 `20 ms` 前瞻即击穿端到端 SLA。
 
@@ -214,7 +214,7 @@ $$
 
 <details><summary>展开详解与实测数值验算</summary>
 
-串行基线 `200.0 + 140.0 + 40.0 = 380.0 ms`；投机命中时 Prefill 重叠在确认窗内，耗时 $\max(200.0, 140.0) + 40.0 = 240.0\ \mathrm{ms}$（净省 `140.0 ms`，提速 `1.5833×`）；`80%` 命中率下期望 TTFA 为 `268.0 ms`。另可配合 [`q-e20-03`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-03) 的 `AdaptDuplex` 偏置 `-1.10` 将噪声误退让率由 `50%` 压至 `25%`。
+串行基线 `200.0 + 140.0 + 40.0 = 380.0 ms`；投机命中时 Prefill 重叠在确认窗内，耗时 $\max(200.0, 140.0) + 40.0 = 240.0\ \mathrm{ms}$（净省 `140.0 ms`，提速 `1.5833×`）；`80%` 命中率下期望 TTFA 为 `268.0 ms`。另可配合 [`q-e20-03`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1) 的 `AdaptDuplex` 偏置 `-1.10` 将噪声误退让率由 `50%` 压至 `25%`。
 
 **易错点**：漏写 $\max(T_{\mathrm{vad}}, T_{\mathrm{prefill}})$，长对话 Prefill 超过 `200 ms` 时会漏算溢出延迟。
 
@@ -224,5 +224,5 @@ $$
 
 ## 正文章尾思考题补充点拨
 
-- **[`q-e20-01`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-01)（`Fun-Audio-Chat` 标本 `#17` 双异常诊断）**：第一问，[`17_fun_audio_chat_8b_config.json`](../assets/configs/specimens/17_fun_audio_chat_8b_config.json) 顶层与 `text_config` 均残留训练期梯度检查点导出的 `"use_cache": false`，线上推理若不显式覆写为 `true`，主干每吐 1 步都要全量重算前文，导致每多说几句解码越慢；第二问，`audio_config` 中 `group_size = 5` 的 DRSR 双分辨率折叠将上游 `25 Hz` 语音表示按 `5:1` 压缩成 **`5 Hz`** 喂入主干，故相同一小时纯音频对话的主干 Token 数与 KV Cache 显存恰好降至按 `25 Hz` 估算值的**五分之一**（`20%`）。
-- **[`q-e20-04`](../chapters/20_full-duplex-bypass-ssm-frontiers.md#q-e20-04)（`MoshiVis` 零初始化门控交叉注意力 vs 序列拼接与改选判定）**：若将实时视频帧直接拼入 `Moshi` 的 `12.5 Hz` 一维序列，每帧数百视觉 Token 会迅速撑爆自注意力长度并拖垮 `80 ms` 锁步周期，且改动一维主干权重会冲毁原版 `Moshi` 的全双工语音动力学；因此 `MoshiVis` 坚持冻结语音主干并插入零初始化门控交叉注意力，实现初始零退化与低延迟视觉注入。当业务需要**高文本智商推理、复杂屏幕/文档细字阅读，或高帧率细粒度连续时空动作与手势追踪**时，应放弃 `MoshiVis`，改选 `MiniCPM-o 4.5` 或原生高帧率视听主干。
+- **[`q-e20-01`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)（`Fun-Audio-Chat` 标本 `#17` 双异常诊断）**：第一问，[`17_fun_audio_chat_8b_config.json`](../assets/configs/specimens/17_fun_audio_chat_8b_config.json) 顶层与 `text_config` 均残留训练期梯度检查点导出的 `"use_cache": false`，线上推理若不显式覆写为 `true`，主干每吐 1 步都要全量重算前文，导致每多说几句解码越慢；第二问，`audio_config` 中 `group_size = 5` 的 DRSR 双分辨率折叠将上游 `25 Hz` 语音表示按 `5:1` 压缩成 **`5 Hz`** 喂入主干，故相同一小时纯音频对话的主干 Token 数与 KV Cache 显存恰好降至按 `25 Hz` 估算值的**五分之一**（`20%`）。
+- **[`q-e20-04`](../chapters/39_full-duplex-bypass-dualres-ssm.md#sec-39-1)（`MoshiVis` 零初始化门控交叉注意力 vs 序列拼接与改选判定）**：若将实时视频帧直接拼入 `Moshi` 的 `12.5 Hz` 一维序列，每帧数百视觉 Token 会迅速撑爆自注意力长度并拖垮 `80 ms` 锁步周期，且改动一维主干权重会冲毁原版 `Moshi` 的全双工语音动力学；因此 `MoshiVis` 坚持冻结语音主干并插入零初始化门控交叉注意力，实现初始零退化与低延迟视觉注入。当业务需要**高文本智商推理、复杂屏幕/文档细字阅读，或高帧率细粒度连续时空动作与手势追踪**时，应放弃 `MoshiVis`，改选 `MiniCPM-o 4.5` 或原生高帧率视听主干。

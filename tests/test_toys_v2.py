@@ -27,13 +27,8 @@ OMNI_LAB = REPO_ROOT / "scripts" / "omni_lab.py"
 def _expected_toy_bounds() -> tuple[int, list[Path]]:
     """Return (min_micro_toys, disk_toy_files) dynamically from book_manifest.json and codes/toys/."""
     manifest = manifest_utils.load_manifest(REPO_ROOT)
-    floors = manifest_utils.quality_floors(manifest)
-    min_toys = int(floors.get("min_micro_toys", 14))
-    if manifest_utils.is_v3_active(manifest):
-        v3_floors = manifest_utils.v3_architecture(manifest).get("quality_floors_v3")
-        if isinstance(v3_floors, dict) and isinstance(v3_floors.get("min_micro_toys"), int):
-            min_toys = int(v3_floors["min_micro_toys"])
-    min_toys = max(14, min_toys)
+    floors = manifest_utils.effective_quality_floors(manifest)
+    min_toys = max(14, int(floors.get("min_micro_toys", 14)))
     disk_toys = sorted(TOYS_DIR.glob("toy*.py"))
     return min_toys, disk_toys
 
@@ -285,7 +280,8 @@ class TestPhase2PackagingAndToys(unittest.TestCase):
         prog = json.loads(p_prog.stdout)
         self.assertEqual(prog["passed"] + prog["incomplete"] + prog["failed"], prog["total"])
 
-        v3_active = manifest_utils.is_v3_active(manifest_utils.load_manifest(REPO_ROOT))
+        manifest = manifest_utils.load_manifest(REPO_ROOT)
+        v3_active = manifest_utils.is_v3_or_v4_active(manifest)
         if v3_active:
             reg_path = REPO_ROOT / "schema" / "exercise_registry_v3.json"
             reg = json.loads(reg_path.read_text(encoding="utf-8"))
