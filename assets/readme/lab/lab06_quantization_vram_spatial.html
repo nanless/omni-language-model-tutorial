@@ -149,7 +149,7 @@
 
   <!-- One-Click Key Counterexamples (AUTO-SWITCH to 6A / 6B!) -->
   <div class="ce-bar" role="group" aria-label="一键关键反例触发器" id="ceGroup">
-    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）</button>
+    <button type="button" id="ceABtn" class="ce-btn" aria-pressed="false" data-i18n="ceABtn">⚡ 反例 A · 全 INT4 声码器相位崩塌对比（6A）</button>
     <button type="button" id="ceBBtn" class="ce-btn" aria-pressed="false" data-i18n="ceBBtn">⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）</button>
     <button type="button" id="resetBtn" data-i18n="btnReset">↺ 恢复推荐异构配置</button>
   </div>
@@ -231,8 +231,8 @@
           <input type="range" id="targetRange" min="1" max="256" step="1" value="140">
           <output for="targetRange" id="outTarget"></output>
         </div>
-        <div class="vol-warn" data-i18n="volWarnA">🔊 请先调低音量。播放器使用 16 kHz 合成音，统一增益 0.24。INT4 示例人为加入高频蜂鸣，论文指标来自另一组音频。</div>
-        <audio id="vocPlayer" controls preload="metadata" aria-label="声码器量化试听播放器"></audio>
+        <div class="vol-warn" data-i18n="volWarnA">🔊 请先调低音量。播放器直接加载本地公开真声与真实声码器相位退化对比条（零浏览器合成假人声）；论文量化指标来自 T-Mimi 50k 步表 2 评测。</div>
+        <audio id="vocPlayer" controls preload="none" src="../../audio/real_bench/part2/rb_m1_01_ref_wideband_32k.ogg" aria-label="声码器量化试听播放器"></audio>
       </div>
 
       <div>
@@ -444,12 +444,12 @@
           <input id="elRange" type="range" min="-45" max="45" step="5" value="0">
         </div>
 
-        <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。</div>
+        <div class="vol-warn" data-i18n="volWarnB">🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，播放器直接加载本地真实双耳定位与单声道对照真声（零浏览器合成假人声）。试着切换 +90° L / -90° R 再点“反例 B”对比声像坍缩。</div>
         <div class="actions" style="margin:.42rem 0 .25rem;align-items:center">
           <button type="button" id="btnLiveSpatialAudio" class="btn-webaudio" aria-pressed="false" data-i18n="btnLiveSpatial">▶ 听声源方位移动（StereoPanner / ITD-ILD）</button>
           <span id="liveSpatialStatus" class="metric-gloss" style="margin:0" aria-live="polite" data-i18n="liveSpatialIdle">点击后拖动方位角滑块或罗盘，实时听声像左右移动与单声道坍缩（8 秒自动停止）。</span>
         </div>
-        <audio id="foaPlayer" controls preload="metadata" aria-label="双耳立体声 FOA 试听播放器"></audio>
+        <audio id="foaPlayer" controls preload="none" src="../../audio/real_bench/part2/rb_t5_01_binaural_left_zh.ogg" aria-label="双耳立体声 FOA 试听播放器"></audio>
       </div>
 
       <div>
@@ -904,161 +904,20 @@ const Lab6 = (function () {
     };
   }
 
-  // Synthesize Vocoder Audio (Panel 6A)
-  function synthesizeVocoderAudio(vocPrec) {
-    const dur = 1.9;
-    const nSamp = Math.round(FS * dur);
-    const pcm = new Float32Array(nSamp);
-    const vowels = [
-      { f1: 720, f2: 1120, f3: 2480 },
-      { f1: 310, f2: 2220, f3: 2980 },
-      { f1: 520, f2: 1840, f3: 2520 },
-      { f1: 360, f2: 920,  f3: 2300 }
-    ];
-    let phase = 0.0;
-    let lcg = 20260612;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
-    for (let i = 0; i < nSamp; i++) {
-      const u = i / nSamp;
-      const seg = Math.min(3, Math.floor(u * 4));
-      const p = u * 4 - seg;
-      const v = vowels[seg];
-      const f0 = 158 + 26 * Math.sin(2 * Math.PI * 0.9 * u) - 18 * u;
-      phase += (2 * Math.PI * f0) / FS;
-
-      let s = 0.0;
-      for (let h = 1; h <= 18; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - v.f1) / 88) ** 2);
-        const g2 = 0.72 / (1.0 + ((fh - v.f2) / 132) ** 2);
-        const g3 = 0.34 / (1.0 + ((fh - v.f3) / 185) ** 2);
-        s += ((g1 + g2 + g3) / Math.pow(h, 0.74)) * Math.sin(h * phase);
-      }
-      const env = p < 0.06 ? p / 0.06 : (p > 0.90 ? (1 - p) / 0.10 : 1.0);
-      let y = env * s;
-
-      if (vocPrec === "tmimi") {
-        y += 0.004 * rand();
-      } else if (vocPrec === "int8") {
-        const q = Math.round(y * 36) / 36;
-        y = 0.72 * q + 0.28 * y + 0.015 * env * Math.sin(2 * Math.PI * 4100 * (i / FS));
-      } else if (vocPrec === "int4") {
-        const q4 = Math.round(Math.max(-1.0, Math.min(1.0, y)) * 7.0) / 7.0;
-        const tSec = i / FS;
-        const snakeBuzz = 0.24 * Math.sin(2 * Math.PI * 3680 * tSec + 2.8 * q4)
-                        + 0.19 * Math.sin(2 * Math.PI * 5120 * tSec) * (i % 2 === 0 ? 1.0 : -0.65)
-                        + 0.14 * Math.sin(2 * Math.PI * 6400 * tSec);
-        y = q4 + env * (snakeBuzz + 0.065 * rand());
-      }
-      pcm[i] = EXPORT_GAIN * y;
-    }
-    return pcm;
+  // Real offline public audio resolvers (Zero JS synthesized speech)
+  function resolveVocoderAudioTrack(vocPrec) {
+    if (vocPrec === "fp16") return "../../audio/real_voice/downloaded/zh_female_clean.wav";
+    if (vocPrec === "int8") return "../../audio/real_bench/part2/rb_m1_06_vocoder_griffinlim_15iter.ogg";
+    if (vocPrec === "int4") return "../../audio/real_bench/part2/rb_m1_07_vocoder_random_phase_collapse.ogg";
+    return "../../audio/real_bench/part2/rb_m1_01_ref_wideband_32k.ogg";
   }
 
-  // Synthesize Stereo Binaural FOA Audio (Panel 6B)
-  function synthesizeBinauralFOA(foa) {
-    const dur = 2.0;
-    const nSamp = Math.round(FS * dur);
-    const monoSrc = new Float32Array(nSamp);
-
-    let phase = 0.0;
-    let lcg = 20260614;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-    const backFactor = foa.collapsed ? 0.0 : Math.max(0.0, -foa.X);
-
-    for (let i = 0; i < nSamp; i++) {
-      const u = i / nSamp;
-      const seg = Math.min(2, Math.floor(u * 3));
-      const p = u * 3 - seg;
-      const f0 = (seg === 1 ? 195 : 162) + 18 * Math.sin(2 * Math.PI * p);
-      phase += (2 * Math.PI * f0) / FS;
-
-      const clickEnv = p < 0.03 ? Math.exp(-p * 120) : 0.0;
-      const bodyEnv = p < 0.04 ? p / 0.04 : (p > 0.78 ? Math.max(0, (0.90 - p) / 0.12) : 1.0);
-
-      let s = 0.0;
-      for (let h = 1; h <= 22; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - 620) / 110) ** 2);
-        const g2 = 0.78 / (1.0 + ((fh - 1650) / 180) ** 2);
-        const g3 = 0.45 / (1.0 + ((fh - 3100) / 320) ** 2);
-        const rearAtten = fh > 2200 ? (1.0 - 0.55 * backFactor) : 1.0;
-        s += rearAtten * ((g1 + g2 + g3) / Math.pow(h, 0.70)) * Math.sin(h * phase);
-      }
-      const click = clickEnv * 0.65 * rand() * (1.0 - 0.45 * backFactor);
-      monoSrc[i] = bodyEnv * s + click;
-    }
-
-    const left = new Float32Array(nSamp);
-    const right = new Float32Array(nSamp);
-
-    if (foa.collapsed) {
-      for (let i = 0; i < nSamp; i++) {
-        const val = EXPORT_GAIN * monoSrc[i];
-        left[i] = val;
-        right[i] = val;
-      }
-    } else {
-      const itdSamp = (foa.itdMs / 1000.0) * FS;
-      const delayL = Math.max(0.0, -itdSamp);
-      const delayR = Math.max(0.0, itdSamp);
-
-      const ratio = Math.pow(10.0, foa.ildDb / 20.0);
-      const norm = Math.sqrt(0.5 * (ratio * ratio + 1.0));
-      const gainL = ratio / norm;
-      const gainR = 1.0 / norm;
-
-      const sampleAt = (buf, idx) => {
-        if (idx < 0 || idx >= nSamp - 1) return 0.0;
-        const i0 = Math.floor(idx);
-        const frac = idx - i0;
-        return buf[i0] * (1 - frac) + buf[i0 + 1] * frac;
-      };
-
-      const shadowL = Math.max(0.0, -foa.Y) * 0.42;
-      const shadowR = Math.max(0.0, foa.Y) * 0.42;
-      let lpL = 0.0, lpR = 0.0;
-
-      for (let i = 0; i < nSamp; i++) {
-        const rawL = sampleAt(monoSrc, i - delayL);
-        const rawR = sampleAt(monoSrc, i - delayR);
-        lpL = (1 - shadowL) * rawL + shadowL * lpL;
-        lpR = (1 - shadowR) * rawR + shadowR * lpR;
-        left[i] = EXPORT_GAIN * gainL * lpL;
-        right[i] = EXPORT_GAIN * gainR * lpR;
-      }
-    }
-
-    let sqL = 0, sqR = 0;
-    for (let i = 0; i < nSamp; i++) { sqL += left[i] * left[i]; sqR += right[i] * right[i]; }
-    const rmsLDbfs = 20 * Math.log10(Math.sqrt(sqL / nSamp) + 1e-12);
-    const rmsRDbfs = 20 * Math.log10(Math.sqrt(sqR / nSamp) + 1e-12);
-
-    return { left, right, rmsLDbfs, rmsRDbfs };
-  }
-
-  function encodeWav16Bytes(channels) {
-    const nCh = channels.length;
-    const nSamp = channels[0].length;
-    const dataBytes = nSamp * nCh * 2;
-    const bytes = new Uint8Array(44 + dataBytes);
-    const v = new DataView(bytes.buffer);
-    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
-    wStr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wStr(8, "WAVE");
-    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
-    v.setUint32(24, FS, true); v.setUint32(28, FS * nCh * 2, true);
-    v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true);
-    wStr(36, "data"); v.setUint32(40, dataBytes, true);
-    let ptr = 44;
-    for (let i = 0; i < nSamp; i++) {
-      for (let c = 0; c < nCh; c++) {
-        const s = Math.max(-0.98, Math.min(0.98, channels[c][i]));
-        v.setInt16(ptr, Math.round(s * 32767), true);
-        ptr += 2;
-      }
-    }
-    return bytes;
+  function resolveFoaAudioTrack(foa) {
+    if (foa && foa.collapsed) return "../../audio/real_voice/downloaded/zh_female_clean.wav";
+    const az = foa ? Number(foa.azDeg || 0) : 45;
+    if (az > 10) return "../../audio/real_bench/part2/rb_t5_01_binaural_left_zh.ogg";
+    if (az < -10) return "../../audio/real_bench/part2/rb_t5_02_binaural_right_zh.ogg";
+    return "../../audio/real_bench/part2/rb_t5_04_binaural_dual_talker_lr.ogg";
   }
 
   // Fast (<0.01 ms) analytical L/R binaural RMS preview for silky 60fps compass & slider dragging
@@ -1081,7 +940,7 @@ const Lab6 = (function () {
   return {
     FS, EXPORT_GAIN, GIB, H100_VRAM_GIB, TOY_ACCURACY, TMIMI_50K,
     computeQuantSystem, computeTernary16Stats, computeUniformQuantSqnr, computeHeavyTailSqnr, computeFOA,
-    estimateBinauralRms, synthesizeVocoderAudio, synthesizeBinauralFOA, encodeWav16Bytes
+    estimateBinauralRms, resolveVocoderAudioTrack, resolveFoaAudioTrack
   };
 })();
 </script>
@@ -1141,13 +1000,12 @@ const Lab6 = (function () {
     lang: Core.detectLang("zh")
   };
 
-  let vocBlobUrl = null;
   let lastVocKey = null;
+  let lastVocSrc = "";
   let lastHtKey = null;
   let lastHt = null;
-  let foaBlobUrl = null;
   let lastFoaAudioKey = null;
-  let lastFoaBin = null;
+  let lastFoaSrc = "";
   let draggingCompass = false;
   const SQ_CLEAN_REF = Lab6.computeUniformQuantSqnr(4, 1.0);
   const SQ_OUTLIER_REF = Lab6.computeUniformQuantSqnr(4, 12.0);
@@ -1209,7 +1067,7 @@ const Lab6 = (function () {
       g2Body: "拖动 6A 下方的“重尾离群峰度 κ”滑块看 4-bit SQNR 骤跌 >12 dB；再点“反例 B”（自动切 6B）戴耳机听 3D 声像瞬间塌陷正中！",
       g3Head: "推广到真实部署与空间音频大模型",
       g3Body: "换成目标设备后，实测并发、延迟和音质。做方位估计时，先确认通道顺序，再测试混缩的影响。",
-      ceABtn: "⚡ 反例 A · 全 INT4 声码器与合成蜂鸣（6A）",
+      ceABtn: "⚡ 反例 A · 全 INT4 声码器相位崩塌对比（6A）",
       ceBBtn: "⚡ 反例 B：单声道混缩（自动切 6B · 有功声强归零、3D 坍缩正中）",
       btnReset: "↺ 恢复推荐异构配置",
       tab6aK: "TAB 6A · 第 22 章 & 附录 C（默认）",
@@ -1223,7 +1081,7 @@ const Lab6 = (function () {
       encHead: "2. 连续音频编码器精度（Conformer / AuT）",
       vocHead: "3. 声码器精度与 T-Mimi 对照",
       btnTmimi: "T-Mimi Mixed (INT8+FP32尾)",
-      volWarnA: "🔊 请先调低音量。播放器使用 16 kHz 合成音，统一增益 0.24。INT4 示例人为加入高频蜂鸣，论文指标来自另一组音频。",
+      volWarnA: "🔊 请先调低音量。播放器直接加载本地公开真声与真实声码器相位退化对比条（零浏览器合成假人声）；论文量化指标来自 T-Mimi 50k 步表 2 评测。",
       mVram: "总运行显存 (1 路)",
       gVram: "权重、运行开销和单路 8192 个 token 的 KV 缓存之和。",
       mStreams: "H100 并发估算上限",
@@ -1259,7 +1117,7 @@ const Lab6 = (function () {
       lblAz: "水平方位角 φ（拖动实时转罗盘，松手刷新立体声）",
       hintAz: "试试交替点击 +45° FL 与 +135° BL：ITD 完全相等，但 X 通道从 +0.71 翻转为 -0.71！",
       lblEl: "仰角 θ（决定上下垂直通道 Z = sin θ）",
-      volWarnB: "🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，FOA 双耳渲染与单声道坍缩共用固定导出增益（0.24）。试着切换 +90° L / -90° R 再点“反例 B”听声像瞬间塌缩正中。",
+      volWarnB: "🎧 双耳立体声试听提示：请佩戴耳机并先调低音量再播放。禁止自动播放，播放器直接加载本地真实双耳定位与单声道对照真声（零浏览器合成假人声）。试着切换 +90° L / -90° R 再点“反例 B”对比声像坍缩。",
       btnLiveSpatial: "▶ 听声源方位移动（StereoPanner / ITD-ILD）",
       btnStopSpatial: "■ 停止实时空间声源",
       liveSpatialIdle: "点击后拖动方位角滑块或罗盘，实时听声像左右移动与单声道坍缩（8 秒自动停止）。",
@@ -1334,7 +1192,7 @@ const Lab6 = (function () {
       g2Body: "Drag the Kurtosis κ slider in 6A to watch 4-bit SQNR drop >12 dB; then click Counterexample B (auto-opens 6B) on headphones to hear 3D audio snap dead-center!",
       g3Head: "Generalize to Production Omni Systems",
       g3Body: "Measure concurrency, latency and audio quality on the target device. Check channel order before testing how downmixing affects localization.",
-      ceABtn: "⚡ Example A · INT4 vocoder and simulated buzz (6A)",
+      ceABtn: "⚡ Example A · INT4 vocoder phase-collapse clip (6A)",
       ceBBtn: "⚡ Counterexample B: Mono Downmix (Opens 6B · Intensity Vanishes & Center Collapse)",
       btnReset: "↺ Reset Recommended Hetero Mix",
       tab6aK: "TAB 6A · CH. 22 & APP. C (DEFAULT)",
@@ -1348,7 +1206,7 @@ const Lab6 = (function () {
       encHead: "2. Continuous Audio Encoder Precision (Conformer / AuT)",
       vocHead: "3. Vocoder precision and T-Mimi comparison",
       btnTmimi: "T-Mimi Mixed (INT8+FP32 Tail)",
-      volWarnA: "🔊 Lower the volume first. The player synthesizes 16 kHz audio at a fixed gain of 0.24 and adds buzz in INT4 mode. Paper scores come from separate recordings.",
+      volWarnA: "🔊 Lower the volume first. The player loads bundled real public speech and vocoder phase-degradation clips (zero browser-synthesized speech). Paper scores come from T-Mimi Table 2 at 50k steps.",
       mVram: "Total VRAM (1 Stream)",
       gVram: "Weights, runtime overhead and an 8,192-token KV cache for one stream.",
       mStreams: "H100 stream estimate",
@@ -1384,7 +1242,7 @@ const Lab6 = (function () {
       lblAz: "Horizontal Azimuth φ (live compass on drag, stereo WAV refreshes on release)",
       hintAz: "Toggle +45° FL vs +135° BL: identical ITD (+0.381 ms), yet X flips from +0.71 to -0.71!",
       lblEl: "Elevation θ (controls vertical channel Z = sin θ)",
-      volWarnB: "🎧 Binaural Headphone Notice: Use headphones and lower volume before playing. Autoplay is disabled with fixed export gain (0.24). Compare +90° L / -90° R, then click Counterexample B to hear total center collapse.",
+      volWarnB: "🎧 Binaural Headphone Notice: Use headphones and lower volume before playing. Autoplay is disabled and the player loads bundled real binaural localization and mono reference clips (zero browser-synthesized speech). Compare +90° L / -90° R, then click Counterexample B.",
       btnLiveSpatial: "▶ Listen: Live Spatial Panning (StereoPanner / ITD-ILD)",
       btnStopSpatial: "■ Stop Live Spatial Audio",
       liveSpatialIdle: "Click then drag the azimuth slider or compass to hear live L/R panning and mono collapse (auto-stops in 8 s).",
@@ -1600,10 +1458,6 @@ const Lab6 = (function () {
       });
       tbody.appendChild(tr);
     });
-  }
-
-  function encodeWav16(channels) {
-    return new Blob([Lab6.encodeWav16Bytes(channels)], { type: "audio/wav" });
   }
 
   function setActiveTab(tabId, focusTab) {
@@ -2226,15 +2080,18 @@ const Lab6 = (function () {
     document.getElementById("outRescue").textContent = `+${Math.max(0, ht.perChannelRescueDb).toFixed(1)} dB`;
     document.getElementById("subRescue").textContent = zh ? "E14-07 逐通道挽回" : "E14-07 per-channel";
 
-    // Rebuild Vocoder audio ONLY when vocPrec changed!
+    // Switch bundled real vocoder comparison audio ONLY when vocPrec changed!
     if (rebuildAudio && state.vocPrec !== lastVocKey) {
       lastVocKey = state.vocPrec;
-      const pcm = Lab6.synthesizeVocoderAudio(state.vocPrec);
-      if (vocBlobUrl) URL.revokeObjectURL(vocBlobUrl);
-      vocBlobUrl = URL.createObjectURL(encodeWav16([pcm]));
-      const vp = document.getElementById("vocPlayer");
-      vp.pause();
-      vp.src = vocBlobUrl;
+      const nextVocSrc = Lab6.resolveVocoderAudioTrack(state.vocPrec);
+      if (nextVocSrc !== lastVocSrc) {
+        lastVocSrc = nextVocSrc;
+        const vp = document.getElementById("vocPlayer");
+        vp.pause();
+        vp.setAttribute("preload", "none");
+        vp.setAttribute("src", nextVocSrc);
+        vp.src = nextVocSrc;
+      }
     }
 
     drawVramCanvas(sys);
@@ -2290,20 +2147,18 @@ const Lab6 = (function () {
     document.getElementById("cardFisher").className = foa.collapsed ? "kpi-card danger" : "kpi-card good";
 
     const foaKey = `${foa.azDeg}:${foa.elDeg}:${foa.monoDownmix}`;
-    let bin;
+    const bin = Lab6.estimateBinauralRms(foa);
     if (rebuildAudio && foaKey !== lastFoaAudioKey) {
-      lastFoaBin = Lab6.synthesizeBinauralFOA(foa);
       lastFoaAudioKey = foaKey;
-      if (foaBlobUrl) URL.revokeObjectURL(foaBlobUrl);
-      foaBlobUrl = URL.createObjectURL(encodeWav16([lastFoaBin.left, lastFoaBin.right]));
-      const fp = document.getElementById("foaPlayer");
-      fp.pause();
-      fp.src = foaBlobUrl;
-      bin = lastFoaBin;
-    } else if (foaKey === lastFoaAudioKey && lastFoaBin) {
-      bin = lastFoaBin;
-    } else {
-      bin = Lab6.estimateBinauralRms(foa);
+      const nextFoaSrc = Lab6.resolveFoaAudioTrack(foa);
+      if (nextFoaSrc !== lastFoaSrc) {
+        lastFoaSrc = nextFoaSrc;
+        const fp = document.getElementById("foaPlayer");
+        fp.pause();
+        fp.setAttribute("preload", "none");
+        fp.setAttribute("src", nextFoaSrc);
+        fp.src = nextFoaSrc;
+      }
     }
 
     const box = document.getElementById("pbExplain");

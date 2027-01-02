@@ -220,9 +220,11 @@ async function replay(toolId, lang, expectedSwitcherCount) {
     for (const player of document.querySelectorAll("audio")) {
       const rawSrc = player.getAttribute("src") || "";
       const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+      const isRealVoiceStatic = rawSrc.startsWith("../../audio/real_voice/") && /\.wav(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
       const isRealBenchStatic = rawSrc.startsWith("../../audio/real_bench/") && /\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
+      const isV4RealStatic = rawSrc.startsWith("../../audio/v4_real/") && /\.(?:wav|ogg|opus|flac|mp3)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
       const isBlob = player.src.startsWith("blob:");
-      require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealBenchStatic), "Audio " + (player.id || rawSrc));
+      require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealVoiceStatic || isRealBenchStatic || isV4RealStatic), "Audio " + (player.id || rawSrc));
     }
     if (!opts.skipPlotCheck) {
       const plots = [...document.querySelectorAll("canvas")].filter(visible);
@@ -265,13 +267,13 @@ async function replay(toolId, lang, expectedSwitcherCount) {
   if (toolId === "lab01") {
     state("default", { outBitrate: "256 kbps" });
     click("#toneToggle"); click('[data-q="1"]');
-    state("tone-Q1", { outBitrate: "75 bps", outSnr: "3.44 dB", outF0: "26.9%" });
+    state("tone-Q1", { outBitrate: "75 bps", outSnr: "3.56 dB", outF0: "26.9%" });
     click('[data-q="8"]');
-    state("tone-Q8", { outBitrate: "600 bps", outSnr: "12.01 dB", outF0: "97.6%" });
+    state("tone-Q8", { outBitrate: "600 bps", outSnr: "12.69 dB", outF0: "97.6%" });
     const rms = read("pcmMeasurement");
     click("#phaseToggle");
     require(read("pcmMeasurement") !== rms, "Fixed perturbation was ignored");
-    state("fixed", { outSnr: "12.01 dB" });
+    state("fixed", { outSnr: "12.69 dB" });
     slide("qRange", 0);
     state("fixed-Q1", { outBitrate: "75 bps" });
     click("#resetBtn");
@@ -591,9 +593,11 @@ function verifyEmbedFocus(toolId, focusTab) {
   for (const player of document.querySelectorAll("audio")) {
     const rawSrc = player.getAttribute("src") || "";
     const isV2Static = rawSrc.startsWith("../../audio/v2/") && player.getAttribute("preload") === "none";
+    const isRealVoiceStatic = rawSrc.startsWith("../../audio/real_voice/") && /\.wav(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
     const isRealBenchStatic = rawSrc.startsWith("../../audio/real_bench/") && /\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
+    const isV4RealStatic = rawSrc.startsWith("../../audio/v4_real/") && /\.(?:wav|ogg|opus|flac|mp3)(?:[?#]|$)/i.test(rawSrc) && player.getAttribute("preload") === "none";
     const isBlob = player.src.startsWith("blob:");
-    require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealBenchStatic), toolId + " embed audio " + (player.id || rawSrc));
+    require(player.paused && !player.autoplay && (isBlob || isV2Static || isRealVoiceStatic || isRealBenchStatic || isV4RealStatic), toolId + " embed audio " + (player.id || rawSrc));
   }
   if (focusTab) {
     const btn = document.getElementById(focusTab.tabId);

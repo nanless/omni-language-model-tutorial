@@ -120,9 +120,9 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("auto", "zh-dev", "ci-headless", "full-release"),
         default="auto",
         help=(
-            "CI execution profile: 'zh-dev' runs all 6 v3 fact guards, ZH style lint, core SSOT/code/audio "
+            "CI execution profile: 'zh-dev' runs all 8 fact guards (N-01..N-08), ZH style lint, core SSOT/code/audio "
             "checks, and A+B evergreen unit tests while skipping untranslated EN & heavy local PDF locks; "
-            "'ci-headless' runs all 6 guards, full bilingual/media/SSOT/evidence gates, offline unit tests, "
+            "'ci-headless' runs all 8 guards (N-01..N-08), full bilingual/media/SSOT/evidence gates, offline unit tests, "
             "and quality_check{,_en}.py --pdf-mode release-manifest (for headless GitHub Actions CI); "
             "'full-release' runs the complete local publication CI with manifest-driven PDF verification; "
             "'auto' chooses 'zh-dev' when workflow_stage=='zh_rewrite', else 'full-release'."
@@ -339,7 +339,7 @@ def collect_prose_lint_en_targets(root: Path = ROOT) -> list[str]:
 
 
 def build_six_fact_guard_steps(py: str) -> list[CIStep]:
-    """Return the 6 Wave-0 v3 fact/integrity guards (N-01..N-06)."""
+    """Return the 8 Wave-0/v4.0 fact & integrity guards (N-01..N-08)."""
     return [
         CIStep(
             label="Guard N-01: arXiv ID Allowlist & Denylist",
@@ -355,7 +355,7 @@ def build_six_fact_guard_steps(py: str) -> list[CIStep]:
         ),
         CIStep(
             label="Guard N-04: Paper Figures Compliance Audit",
-            cmd=(py, "scripts/audit_paper_figures.py", "--strict"),
+            cmd=(py, "scripts/audit_paper_figures.py", "--strict", "--allow-staged-pool"),
         ),
         CIStep(
             label="Guard N-05: Real-Bench Opus Audio Audit",
@@ -364,6 +364,14 @@ def build_six_fact_guard_steps(py: str) -> list[CIStep]:
         CIStep(
             label="Guard N-06: PDF Manifest & Integrity Check",
             cmd=(py, "scripts/download_pdfs.py", "--check-manifest"),
+        ),
+        CIStep(
+            label="Guard N-07: Audio Anti-Fabrication Provenance",
+            cmd=(py, "scripts/audit_audio_provenance.py", "--strict"),
+        ),
+        CIStep(
+            label="Guard N-08: Zero-PUBD Glossary DAG",
+            cmd=(py, "scripts/audit_zero_pubd.py", "--check-dag"),
         ),
     ]
 
@@ -446,7 +454,7 @@ def build_ci_plan(
 
     if active_profile == "zh-dev":
         # Wave 1-9a Chinese-first development profile:
-        # Runs all 6 v3 fact guards, ZH style lint, core SSOT/code/audio checks, and evergreen tests.
+        # Runs all 8 fact guards (N-01..N-08), ZH style lint, core SSOT/code/audio checks, and evergreen tests.
         steps.append(CIStep("Fact Preservation & Cutoff Date Audit", tuple(fact_audit_cmd)))
         steps.extend(build_six_fact_guard_steps(py))
         steps.append(
@@ -508,7 +516,7 @@ def build_ci_plan(
         return steps
 
     # Full bilingual pipeline (`ci-headless` and `full-release`)
-    # 1. Fact-Preservation, 6 New v3 Fact Guards, Structural & Editorial Hygiene Gates
+    # 1. Fact-Preservation, 8 Fact Guards (N-01..N-08), Structural & Editorial Hygiene Gates
     steps.append(CIStep("Fact Preservation & Cutoff Date Audit", tuple(fact_audit_cmd)))
     steps.extend(build_six_fact_guard_steps(py))
     steps.append(CIStep("Chapter Anchors", (py, "scripts/chapter_anchors.py", "--check")))

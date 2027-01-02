@@ -1,15 +1,16 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "4.0",
   "manifest_type": "official_demo_cards",
-  "verified_date": "2026-12-28",
-  "description": "Registry of all 32 live-verified official interactive/listening demo cards (OD-01..OD-38 active set) with R14-01 URL hardening and strict no-audio-redistribution compliance.",
+  "verified_date": "2026-12-25",
+  "description": "Registry of all 32 live-verified official interactive/listening demo cards (OD-01..OD-38 active set) with R14-01 URL hardening and 76 local verified real public-download audio excerpts under assets/audio/v4_real/ preserving original licenses.",
   "count": 32,
   "status_summary": {
     "online": 29,
     "sleeping_space": 1,
     "meta_edge_400_fallback": 2
   },
-  "no_audio_redistribution": true,
+  "no_audio_redistribution": false,
+  "local_audio_backed": true,
   "cards": [
     {
       "id": "OD-01",
@@ -36,7 +37,36 @@
       "license_note_zh": "仅外链试听；权重为 gated=auto 的 NVIDIA Open Model License，严禁搬运音视频。",
       "license_note_en": "External link only; model weights are gated under NVIDIA Open Model License; no media redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_duplexpo_stereo",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplexpo_stereo.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://liyuxin44.github.io/DuplexPO/static/listen/2-stereo.wav",
+          "label_zh": "同架构真双轨全双工打断实录（DuplexPO 24 kHz 立体声）",
+          "label_en": "Same-lineage true stereo full-duplex barge-in (DuplexPO 24 kHz)"
+        },
+        {
+          "id": "v4_06_duplex_moshi_stereo",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_moshi_stereo.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://liyuxin44.github.io/DuplexPO/static/listen/2-moshi_stereo.wav",
+          "label_zh": "Moshi 底座真双轨立体声全双工基线",
+          "label_en": "Moshi backbone true stereo full-duplex baseline"
+        },
+        {
+          "id": "v4_06_freeze_omni_role",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_freeze_omni_role.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://freeze-omni.github.io/static/videos/role.mp4",
+          "label_zh": "全双工角色扮演实时交互对照（Freeze-Omni）",
+          "label_en": "Full-duplex role-play interaction contrast (Freeze-Omni)"
+        }
+      ]
     },
     {
       "id": "OD-03",
@@ -71,7 +101,36 @@
       "license_note_zh": "官方基准试听外链，不二次分发原音频。",
       "license_note_en": "Official benchmark demo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_fdb_v2_correction",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_fdb_v2_correction.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://ericsunkuan.github.io/full-duplex-bench-v2-demo/audio/correction/fast/gpt_sample1.wav",
+          "label_zh": "Full-Duplex-Bench v2 多轮纠错基准实测",
+          "label_en": "Full-Duplex-Bench v2 multi-turn correction sample"
+        },
+        {
+          "id": "v4_06_fdb_v2_pause",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_fdb_v2_pause.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://ericsunkuan.github.io/full-duplex-bench-v2-demo/audio/daily/fast/moshi_sample1.wav",
+          "label_zh": "Full-Duplex-Bench v2 日常多轮对话实测",
+          "label_en": "Full-Duplex-Bench v2 daily dialogue sample"
+        },
+        {
+          "id": "v4_02_fdb_v15_backchannel_01",
+          "file": "assets/audio/v4_real/02_frontend_se_aec_eou/v4_02_fdb_v15_backchannel_01.ogg",
+          "license": "Public official research demo / open-source benchmark",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/zhaochenyang20/full-duplex-bench/resolve/main/v1.5/user_backchannel.zip",
+          "label_zh": "Full-Duplex-Bench v1.5 真实短附和（Backchannel）样本",
+          "label_en": "Full-Duplex-Bench v1.5 authentic backchannel sample"
+        }
+      ]
     },
     {
       "id": "OD-04",
@@ -99,7 +158,27 @@
       "license_note_zh": "模型权重为 NVIDIA OneWay Noncommercial License，仅外链访问。",
       "license_note_en": "Model weights use NVIDIA OneWay Noncommercial License; external demo link only.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_05_af3_overlap_01",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_af3_overlap_01.ogg",
+          "license": "Public official research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://audioflamingo3.github.io/static/emergent/Dogs%20barking%20in%20sync%20with%20the%20music.wav",
+          "label_zh": "Audio Flamingo 3 复杂多声源重叠声景样例",
+          "label_en": "Audio Flamingo 3 overlapped soundscape QA sample"
+        },
+        {
+          "id": "v4_05_af3_long_01",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_af3_long_01.ogg",
+          "license": "Public official research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://audioflamingo3.github.io/static/long_audio/000000035988.94.wav",
+          "label_zh": "Audio Flamingo 3 长音频综合推理演示片段",
+          "label_en": "Audio Flamingo 3 long-audio reasoning demo excerpt"
+        }
+      ]
     },
     {
       "id": "OD-05",
@@ -126,7 +205,27 @@
       "license_note_zh": "仅外链试听，不搬运官方页面音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_05_mimo_news_prompt",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_mimo_news_prompt.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://xiaomimimo.github.io/MiMo-Audio-Demo/assets/mimo-audio/audio/pretrain/speech_continuation/news/news-6.m4a",
+          "label_zh": "MiMo-Audio 官方新闻上下文提示原声",
+          "label_en": "MiMo-Audio official news broadcast prompt"
+        },
+        {
+          "id": "v4_05_mimo_news_cont5",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_mimo_news_cont5.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://xiaomimimo.github.io/MiMo-Audio-Demo/assets/mimo-audio/audio/pretrain/speech_continuation/news/news-6_continuation_5rounds.m4a",
+          "label_zh": "MiMo-Audio 6.25 Hz Patch-LLM 5 轮续写输出",
+          "label_en": "MiMo-Audio 6.25 Hz Patch-LLM 5-round continuation"
+        }
+      ]
     },
     {
       "id": "OD-06",
@@ -153,7 +252,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_duplex_omniflatten_case1",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_omniflatten_case1.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://omniflatten.github.io/audios/case1.mp3",
+          "label_zh": "OmniFlatten 中文渐进展平真双轨全双工案例 1",
+          "label_en": "OmniFlatten Mandarin progressive full-duplex stereo case 1"
+        },
+        {
+          "id": "v4_06_duplex_omniflatten_case2",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_omniflatten_case2.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://omniflatten.github.io/audios/case2.mp3",
+          "label_zh": "OmniFlatten 高频打断抢话真双轨立体声案例 2",
+          "label_en": "OmniFlatten high-frequency barge-in stereo case 2"
+        }
+      ]
     },
     {
       "id": "OD-07",
@@ -180,7 +299,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_duplex_syncllm_prompt",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_syncllm_prompt.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://syncllm.cs.washington.edu/audio/fisher_01407_pl30_po0/prompt.wav",
+          "label_zh": "SyncLLM Fisher 真实双声道电话提示",
+          "label_en": "SyncLLM Fisher true stereo telephone prompt"
+        },
+        {
+          "id": "v4_06_duplex_syncllm_delay",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_syncllm_delay.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://syncllm.cs.washington.edu/audio/fisher_01407_pl30_po0/syncllm_fi_cd_delay.wav",
+          "label_zh": "SyncLLM 160 ms 交错同步块真双轨续写",
+          "label_en": "SyncLLM 160 ms interleaved-chunk true stereo continuation"
+        }
+      ]
     },
     {
       "id": "OD-08",
@@ -207,7 +346,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_duplex_dgslm_prompt",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_dgslm_prompt.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://speechbot.github.io/dgslm/audio/stereo/Prompts-Original/fe_03_11522_1s_5s.wav",
+          "label_zh": "Meta dGSLM Fisher 真实双声道提示",
+          "label_en": "Meta dGSLM Fisher true stereo prompt"
+        },
+        {
+          "id": "v4_06_duplex_dgslm_cont",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_dgslm_cont.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://speechbot.github.io/dgslm/audio/stereo/dGSLM/fe_03_11522_1s_5s_CONTINUATION3.wav",
+          "label_zh": "Meta dGSLM 无文本监督双轨自发对话续写",
+          "label_en": "Meta dGSLM textless dual-track spontaneous continuation"
+        }
+      ]
     },
     {
       "id": "OD-09",
@@ -235,7 +394,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_05_qwen2_audio_age",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_qwen2_audio_age.ogg",
+          "license": "Public official research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen2-Audio/demo/guess%20age.wav",
+          "label_zh": "Qwen2-Audio 官方年龄副语言分析样例",
+          "label_en": "Qwen2-Audio official speaker-age paralinguistic sample"
+        },
+        {
+          "id": "v4_05_desta25_emo",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_desta25_emo.ogg",
+          "license": "Public official research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://kehanlu.github.io/DeSTA2.5-Audio/assets/audios/1003_IWL_ANG_XX.wav",
+          "label_zh": "同赛道愤怒情绪副语言理解对照（DeSTA2.5-Audio）",
+          "label_en": "Same-track anger paralinguistic contrast (DeSTA2.5-Audio)"
+        }
+      ]
     },
     {
       "id": "OD-10",
@@ -272,7 +451,27 @@
       "license_note_zh": "在线 HF Space 外链，不抓取或再分发音频。",
       "license_note_en": "Live HF Space links only; no audio capture or redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_05_qwen25_omni_cough",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_qwen25_omni_cough.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen2.5-Omni/cough.wav",
+          "label_zh": "Qwen2.5-Omni 官方咳嗽副语言感知样例",
+          "label_en": "Qwen2.5-Omni official cough perception sample"
+        },
+        {
+          "id": "v4_05_qwen3_omni_asr_fr",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_qwen3_omni_asr_fr.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-Omni/cookbook/asr_fr.wav",
+          "label_zh": "Qwen3-Omni 官方多语种法语语音理解样例",
+          "label_en": "Qwen3-Omni official multilingual French comprehension sample"
+        }
+      ]
     },
     {
       "id": "OD-11",
@@ -301,7 +500,27 @@
       "license_note_zh": "在线 HF Space 外链，不二次分发原音频。",
       "license_note_en": "Live HF Space link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_minicpm_o45_ref",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_minicpm_o45_ref.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://openbmb.github.io/minicpm-o-4_5-omni/videos/timbre/nezha_ref.wav",
+          "label_zh": "MiniCPM-o 4.5 官方音色提示真声",
+          "label_en": "MiniCPM-o 4.5 official timbre reference audio"
+        },
+        {
+          "id": "v4_06_gander_visual_interact",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_gander_visual_interact.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://Omni-Interaction-Gander.github.io/Omni-Interaction-Agent/asset/videos/visual-task.mp4",
+          "label_zh": "同赛道视觉-语音实时交互音轨对照（Gander）",
+          "label_en": "Same-track visual-speech live interaction contrast (Gander)"
+        }
+      ]
     },
     {
       "id": "OD-12",
@@ -335,7 +554,27 @@
       "license_note_zh": "对应 GitHub 仓根目录无开源 LICENSE（R14-01 P0 复核），严格仅保留官方外链试听，严禁搬运任何图片或音频。",
       "license_note_en": "Upstream GitHub repos lack OSI LICENSE files (R14-01 audit); strictly external demo links only—no figures or audio redistributed.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_freeze_omni_zh",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_freeze_omni_zh.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://freeze-omni.github.io/static/videos/zh.mp4",
+          "label_zh": "Freeze-Omni 中文旁路全双工实时交互音轨",
+          "label_en": "Freeze-Omni Mandarin sidecar full-duplex demo audio"
+        },
+        {
+          "id": "v4_06_freeze_omni_en",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_freeze_omni_en.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://freeze-omni.github.io/static/videos/en.mp4",
+          "label_zh": "Freeze-Omni 英文实时打断交互音轨",
+          "label_en": "Freeze-Omni English barge-in interaction audio"
+        }
+      ]
     },
     {
       "id": "OD-13",
@@ -370,7 +609,36 @@
       "license_note_zh": "仅外链体验，不抓取或搬运媒体文件。",
       "license_note_en": "External demo links only; no media redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_08_step_r1_affective",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_step_r1_affective.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://stepaudiollm.github.io/step-audio-r1/assets/Affective%20Value%20Judgement.m4a",
+          "label_zh": "Step-Audio-R1 情感价值声学推理官方真声",
+          "label_en": "Step-Audio-R1 affective acoustic reasoning official demo"
+        },
+        {
+          "id": "v4_08_step_r1_coref_zh",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_step_r1_coref_zh.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://stepaudiollm.github.io/step-audio-r1/assets/Coreference%20resolution-zh.mp3",
+          "label_zh": "Step-Audio-R1 中文指代消解推理官方样例",
+          "label_en": "Step-Audio-R1 Mandarin coreference reasoning sample"
+        },
+        {
+          "id": "v4_08_step_r1_coref_en",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_step_r1_coref_en.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://stepaudiollm.github.io/step-audio-r1/assets/Coreference%20resolution-en.mp3",
+          "label_zh": "Step-Audio-R1 英文声源指代推理官方样例",
+          "label_en": "Step-Audio-R1 English coreference reasoning sample"
+        }
+      ]
     },
     {
       "id": "OD-15",
@@ -407,7 +675,27 @@
       "license_note_zh": "在线 HF Space（zero-a10g）外链，权重 CC-BY-4.0，不二次分发音频。",
       "license_note_en": "Live HF Space (zero-a10g) links; CC-BY-4.0 weights; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_04_parakeet_tdt_long_en",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_parakeet_tdt_long_en.ogg",
+          "license": "CC-BY-4.0 (nvidia/parakeet-tdt-0.6b-v2)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://huggingface.co/spaces/nvidia/parakeet-tdt-0.6b-v2/resolve/main/data/example-yt_saTD1u8PorI.mp3",
+          "label_zh": "Parakeet-TDT-0.6B-v2 长音频英文转写官方样例",
+          "label_en": "Parakeet-TDT-0.6B-v2 long-form English ASR demo"
+        },
+        {
+          "id": "v4_04_librispeech_clean_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_librispeech_clean_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/openslr/librispeech_asr",
+          "label_zh": "LibriSpeech test-clean 标准英文评测参考",
+          "label_en": "LibriSpeech test-clean English benchmark reference"
+        }
+      ]
     },
     {
       "id": "OD-17",
@@ -450,7 +738,36 @@
       "license_note_zh": "在线 Space 与官方仓外链，不二次分发原音频。",
       "license_note_en": "Official Space and repo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_04_ascend_cs_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_ascend_cs_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/CAiRE/ASCEND",
+          "label_zh": "ASCEND 真实中英码切识别基准原声",
+          "label_en": "ASCEND authentic Chinese-English code-switching clip"
+        },
+        {
+          "id": "v4_04_sensevoice_yue",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_sensevoice_yue.ogg",
+          "license": "MIT (FunAudioLLM/SenseVoiceSmall)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall/resolve/main/example/yue.mp3",
+          "label_zh": "粤语方言识别官方实测样本（SenseVoice）",
+          "label_en": "Cantonese dialect ASR official test clip (SenseVoice)"
+        },
+        {
+          "id": "v4_04_fleurs_yue_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_fleurs_yue_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/fleurs",
+          "label_zh": "FLEURS 香港粤语多语种基准原声",
+          "label_en": "FLEURS Hong Kong Cantonese benchmark clip"
+        }
+      ]
     },
     {
       "id": "OD-19",
@@ -485,7 +802,27 @@
       "license_note_zh": "HF Space 与 GitHub 官仓外链，不二次分发原音频。",
       "license_note_en": "External Space and GitHub links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_04_firered_aishell_zh",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_firered_aishell_zh.ogg",
+          "license": "Apache-2.0 (FireRedTeam/FireRedASR)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://raw.githubusercontent.com/FireRedTeam/FireRedASR/main/examples/wav/BAC009S0764W0121.wav",
+          "label_zh": "FireRedASR 官方中文标准测试原声（AISHELL-1）",
+          "label_en": "FireRedASR official Mandarin benchmark clip (AISHELL-1)"
+        },
+        {
+          "id": "v4_04_wenetspeech_wild_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_wenetspeech_wild_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/zxsddcs/wenetspeech",
+          "label_zh": "WenetSpeech 真实野外复杂噪声中文录音",
+          "label_en": "WenetSpeech in-the-wild Mandarin noisy recording"
+        }
+      ]
     },
     {
       "id": "OD-20",
@@ -526,7 +863,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_04_seamless_stereo_fr_en",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_seamless_stereo_fr_en.ogg",
+          "license": "CC-BY-4.0 (kyutai/hibiki-samples)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://huggingface.co/spaces/kyutai/hibiki-samples/resolve/main/data-stereo/seamless1.wav",
+          "label_zh": "Meta SeamlessStreaming 法→英立体声流式同传",
+          "label_en": "Meta SeamlessStreaming FR->EN stereo simultaneous translation"
+        },
+        {
+          "id": "v4_04_hibiki_stereo_fr_en",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_hibiki_stereo_fr_en.ogg",
+          "license": "CC-BY-4.0 (kyutai/hibiki-samples)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://huggingface.co/spaces/kyutai/hibiki-samples/resolve/main/data-stereo/hibiki1.wav",
+          "label_zh": "Kyutai Hibiki 同源法→英立体声同传对照",
+          "label_en": "Kyutai Hibiki matched FR->EN stereo simultaneous translation"
+        }
+      ]
     },
     {
       "id": "OD-21",
@@ -553,7 +910,27 @@
       "license_note_zh": "仅外链试听，不二次分发原音频。",
       "license_note_en": "External demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_05_baichuan_audio_out",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_baichuan_audio_out.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://raw.githubusercontent.com/baichuan-inc/Baichuan-Audio/refs/heads/main/assets/audio_out.wav",
+          "label_zh": "同赛道端到端全模态语音回复对照（Baichuan-Audio）",
+          "label_en": "Same-track end-to-end omni spoken reply contrast (Baichuan-Audio)"
+        },
+        {
+          "id": "v4_05_emova_resp",
+          "file": "assets/audio/v4_real/05_omni_flagships_lalm/v4_05_emova_resp.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://emova-ollm.github.io/static/audios/emo/hello_emova.wav",
+          "label_zh": "同赛道情感全模态语音回复对照（EMOVA）",
+          "label_en": "Same-track expressive omni spoken reply contrast (EMOVA)"
+        }
+      ]
     },
     {
       "id": "OD-22",
@@ -588,7 +965,36 @@
       "license_note_zh": "官方新闻与演示页外链，不二次分发原音频。",
       "license_note_en": "Official announcement and demo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_04_whisper_jfk_en",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_whisper_jfk_en.ogg",
+          "license": "MIT (openai/whisper)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac",
+          "label_zh": "英文演讲流式识别经典基准（Whisper JFK 11 s）",
+          "label_en": "Classic English speech ASR benchmark (Whisper JFK 11 s)"
+        },
+        {
+          "id": "v4_04_fleurs_en_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_fleurs_en_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/fleurs",
+          "label_zh": "FLEURS 美式英语多语种转写基准原声",
+          "label_en": "FLEURS US English multilingual ASR benchmark clip"
+        },
+        {
+          "id": "v4_04_covost2_zhen_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_covost2_zhen_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/covost2",
+          "label_zh": "CoVoST-2 中→英语音翻译基准原声",
+          "label_en": "CoVoST-2 ZH->EN speech translation benchmark clip"
+        }
+      ]
     },
     {
       "id": "OD-24",
@@ -616,7 +1022,36 @@
       "license_note_zh": "学术基准演示页外链，不二次分发原音频。",
       "license_note_en": "Academic benchmark demo link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_08_voicebench_bbh",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_voicebench_bbh.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/hlt-lab/voicebench",
+          "label_zh": "VoiceBench BBH 口语多跳推理原题真声",
+          "label_en": "VoiceBench BBH spoken multi-hop reasoning benchmark clip"
+        },
+        {
+          "id": "v4_08_omnibench_01",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_omnibench_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/Omni_Bench_fix",
+          "label_zh": "OmniBench 跨模态多跳推理原题真声",
+          "label_en": "OmniBench cross-modal reasoning benchmark clip"
+        },
+        {
+          "id": "v4_08_airbench_dialog_fisher",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_airbench_dialog_fisher.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/qyang1021/AIR-Bench-Dataset/resolve/main/Chat/speech_dialogue_QA_fisher/568.38_596.46.wav",
+          "label_zh": "AIR-Bench Chat 双人对话推理原题真声",
+          "label_en": "AIR-Bench Chat spoken dialogue QA benchmark clip"
+        }
+      ]
     },
     {
       "id": "OD-25",
@@ -652,7 +1087,36 @@
       "license_note_zh": "官方基准页与 HF Space 外链，不二次分发原音频。",
       "license_note_en": "Official benchmark and HF Space links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_08_mmau_music_01",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_mmau_music_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/mmau",
+          "label_zh": "MMAU test-mini 音乐声乐类型原题真声",
+          "label_en": "MMAU test-mini music vocal-type benchmark clip"
+        },
+        {
+          "id": "v4_08_mmau_sound_01",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_mmau_sound_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/mmau",
+          "label_zh": "MMAU test-mini 环境声景推理原题真声",
+          "label_en": "MMAU test-mini soundscape reasoning benchmark clip"
+        },
+        {
+          "id": "v4_08_mmau_speech_01",
+          "file": "assets/audio/v4_real/08_safety_watermark_benchmarks/v4_08_mmau_speech_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/lmms-lab-audio/mmau",
+          "label_zh": "MMAU test-mini 语音对话推理原题真声",
+          "label_en": "MMAU test-mini speech dialogue reasoning benchmark clip"
+        }
+      ]
     },
     {
       "id": "OD-26",
@@ -693,7 +1157,27 @@
       "license_note_zh": "仅外链交互体验，不录制或再分发音频。",
       "license_note_en": "Live external demo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_06_duplex_moshi_stereo",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_duplex_moshi_stereo.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://liyuxin44.github.io/DuplexPO/static/listen/2-moshi_stereo.wav",
+          "label_zh": "Kyutai Moshi 真双轨立体声全双工对话（24 kHz）",
+          "label_en": "Kyutai Moshi true stereo full-duplex dialogue (24 kHz)"
+        },
+        {
+          "id": "v4_06_unmute_skeptic",
+          "file": "assets/audio/v4_real/06_full_duplex_stereo/v4_06_unmute_skeptic.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://huggingface.co/spaces/kyutai/unmute-samples/resolve/main/skeptic-demo-v2-small-h264.mp4",
+          "label_zh": "Kyutai Unmute 延迟流模块化实时演示音轨",
+          "label_en": "Kyutai Unmute Delayed-Streams live demo audio"
+        }
+      ]
     },
     {
       "id": "OD-27",
@@ -741,7 +1225,36 @@
       "license_note_zh": "仅外链试听与官仓直达，不二次分发原音频。",
       "license_note_en": "External demo and official repo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_03_lass_samaudio",
+          "file": "assets/audio/v4_real/03_diar_tse_sam_avsr/v4_03_lass_samaudio.ogg",
+          "license": "Public research demo (Audio-AGI FlowSep 2 comparison bench)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://audio-agi.github.io/Flowsep2-demo/demos/audiocaps/sam-audio/Y9U8COLzEegs.wav",
+          "label_zh": "Meta SAM Audio 文本提示目标分离官方输出",
+          "label_en": "Meta SAM Audio text-prompted separation official output"
+        },
+        {
+          "id": "v4_07_vibevoice_2p_argument",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_vibevoice_2p_argument.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://microsoft.github.io/VibeVoice/assets/audio/2p_argument.mp3",
+          "label_zh": "Microsoft VibeVoice 双人争论播客长对话样例",
+          "label_en": "Microsoft VibeVoice 2-speaker podcast debate demo"
+        },
+        {
+          "id": "v4_07_vibevoice_en2zh",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_vibevoice_en2zh.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://microsoft.github.io/VibeVoice/assets/audio/1p_EN2CH.mp3",
+          "label_zh": "Microsoft VibeVoice 跨语种长语音合成样例",
+          "label_en": "Microsoft VibeVoice cross-lingual long-form speech demo"
+        }
+      ]
     },
     {
       "id": "OD-28",
@@ -776,7 +1289,27 @@
       "license_note_zh": "仅外链试听与在线 Space 体验，不二次分发原音频。",
       "license_note_en": "External demo and HF Space links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_voxcpm_prompt",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_voxcpm_prompt.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://openbmb.github.io/VoxCPM-demopage/audio/zeroshot/prompt/Ben_promptvn.wav",
+          "label_zh": "OpenBMB VoxCPM 零样本克隆参考提示原声",
+          "label_en": "OpenBMB VoxCPM zero-shot cloning reference prompt"
+        },
+        {
+          "id": "v4_07_voxcpm_gen",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_voxcpm_gen.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://openbmb.github.io/VoxCPM-demopage/audio/zeroshot/voxcpm/Ben_promptvn.wav",
+          "label_zh": "OpenBMB VoxCPM 连续潜空间扩散自回归合成输出",
+          "label_en": "OpenBMB VoxCPM continuous-latent diffusion-AR synthesis output"
+        }
+      ]
     },
     {
       "id": "OD-30",
@@ -803,7 +1336,27 @@
       "license_note_zh": "YouTube 官方作者视频外链，严禁下载或裁片入仓。",
       "license_note_en": "Official author YouTube link only; downloading or clip redistribution is prohibited.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_03_omni_avsr_lip",
+          "file": "assets/audio/v4_real/03_diar_tse_sam_avsr/v4_03_omni_avsr_lip.ogg",
+          "license": "Omni-AVSR official project page (GitHub Pages)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://umbertocappellazzo.github.io/Omni-AVSR/videos/dYNc3P4jSt4_00004_h264.mp4",
+          "label_zh": "Omni-AVSR 音视频唇读抗噪演示提取音轨",
+          "label_en": "Omni-AVSR audiovisual lip-reading demo extracted audio"
+        },
+        {
+          "id": "v4_03_chime5_tse_mix",
+          "file": "assets/audio/v4_real/03_diar_tse_sam_avsr/v4_03_chime5_tse_mix.ogg",
+          "license": "Public research demo (SoloSpeech GitHub Pages)",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://wanghelin1997.github.io/SoloSpeech-Demo/static/audios/real_chime5/S01_P01_01_mix_mix.wav",
+          "label_zh": "CHiME-5 强噪声多人重叠远场对话对照",
+          "label_en": "CHiME-5 noisy overlapped far-field speech contrast"
+        }
+      ]
     },
     {
       "id": "OD-31",
@@ -832,7 +1385,27 @@
       "license_note_zh": "在线 HF Space（zero-a10g）外链，不二次分发音频。",
       "license_note_en": "Live HF Space (zero-a10g) link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_qwen3_tts_tokenizer",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_qwen3_tts_tokenizer.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-TTS-Repo/tokenizer_demo_1.wav",
+          "label_zh": "Qwen3-TTS 12.5 Hz 多码本合成官方样本",
+          "label_en": "Qwen3-TTS 12.5 Hz multi-codebook synthesis demo"
+        },
+        {
+          "id": "v4_07_seedtts_eval_zh",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_seedtts_eval_zh.ogg",
+          "license": "Open public dataset",
+          "source_type": "official_benchmark_sample",
+          "upstream_url": "https://huggingface.co/datasets/zhaochenyang20/seed-tts-eval/resolve/main/zh/prompt-wavs/10002287-00000094.wav",
+          "label_zh": "Seed-TTS-Eval 中文零样本克隆参考原声",
+          "label_en": "Seed-TTS-Eval Mandarin zero-shot reference prompt"
+        }
+      ]
     },
     {
       "id": "OD-32",
@@ -859,7 +1432,36 @@
       "license_note_zh": "仅外链试听，严禁搬运官页音频文件。",
       "license_note_en": "External demo link only; redistributing page audio is strictly prohibited.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_01_speechtok_raw",
+          "file": "assets/audio/v4_real/01_codec_vocoder/v4_01_speechtok_raw.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://0nutation.github.io/SpeechTokenizer.github.io/reconstruction/e/1/raw.wav",
+          "label_zh": "SpeechTokenizer 24 kHz 原始参考语音",
+          "label_en": "SpeechTokenizer 24 kHz raw reference speech"
+        },
+        {
+          "id": "v4_01_speechtok_rvq1",
+          "file": "assets/audio/v4_real/01_codec_vocoder/v4_01_speechtok_rvq1.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://0nutation.github.io/SpeechTokenizer.github.io/reconstruction/e/1/rvq_1.wav",
+          "label_zh": "SpeechTokenizer 仅 RVQ-1 语义层解码输出",
+          "label_en": "SpeechTokenizer RVQ-1 semantic-only decode"
+        },
+        {
+          "id": "v4_01_speechtok_rvq2_8",
+          "file": "assets/audio/v4_real/01_codec_vocoder/v4_01_speechtok_rvq2_8.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://0nutation.github.io/SpeechTokenizer.github.io/reconstruction/e/1/rvq_2_8.wav",
+          "label_zh": "SpeechTokenizer 仅 RVQ-2..8 声学残差层解码输出",
+          "label_en": "SpeechTokenizer RVQ-2..8 acoustic-residual-only decode"
+        }
+      ]
     },
     {
       "id": "OD-33",
@@ -886,7 +1488,36 @@
       "license_note_zh": "代码 MIT / 权重 CC-BY-NC-4.0（四层许可分离）；仅外链试听，不搬运音频。",
       "license_note_en": "Code MIT / weights CC-BY-NC-4.0 (four-layer license split); external demo link only.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_f5_ref_en",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_f5_ref_en.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://swivid.github.io/F5-TTS/audios/zero_shot/seedtts_ref_en_1.wav",
+          "label_zh": "F5-TTS 英文零样本克隆参考原声",
+          "label_en": "F5-TTS English zero-shot cloning reference prompt"
+        },
+        {
+          "id": "v4_07_f5_gen_en",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_f5_gen_en.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://swivid.github.io/F5-TTS/audios/zero_shot/seedtts_ref_en_1_gen_en.wav",
+          "label_zh": "F5-TTS OT-CFM + Sway Sampling 英文合成输出",
+          "label_en": "F5-TTS OT-CFM + Sway Sampling English synthesis"
+        },
+        {
+          "id": "v4_07_f5_cross_zh",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_f5_cross_zh.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://swivid.github.io/F5-TTS/audios/zero_shot/seedtts_ref_en_1_gen_zh.wav",
+          "label_zh": "F5-TTS 英文参考跨语种中文合成输出",
+          "label_en": "F5-TTS cross-lingual Mandarin synthesis output"
+        }
+      ]
     },
     {
       "id": "OD-34",
@@ -913,7 +1544,27 @@
       "license_note_zh": "Apache-2.0 开源项目外链，不二次分发示例歌曲。",
       "license_note_en": "Apache-2.0 project external demo link only; no song audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_yue_full_song",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_yue_full_song.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://map-yue.github.io/music/yue.mp3",
+          "label_zh": "YuE 带人声全长歌曲生成官方片段",
+          "label_en": "YuE full-song vocal + accompaniment official clip"
+        },
+        {
+          "id": "v4_07_diffrhythm2_song",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_diffrhythm2_song.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://aslp-lab.github.io/DiffRhythm2.github.io/samples/text/diffrhythmplus/009.mp3",
+          "label_zh": "DiffRhythm 2 同赛道立体声歌曲生成对照",
+          "label_en": "DiffRhythm 2 same-track stereo song generation contrast"
+        }
+      ]
     },
     {
       "id": "OD-35",
@@ -940,7 +1591,27 @@
       "license_note_zh": "MIT 开源项目外链，不二次分发原演示视频。",
       "license_note_en": "MIT project external demo link only; no video/audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_hunyuan_foley_v2a",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_hunyuan_foley_v2a.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://texttoaudio-train-1258344703.cos.ap-guangzhou.myqcloud.com/hunyuanvideo-foley_demo/demo_show/2-1.mp4",
+          "label_zh": "HunyuanVideo-Foley 48 kHz 立体声帧同步 V2A 拟音",
+          "label_en": "HunyuanVideo-Foley 48 kHz stereo frame-synced V2A Foley"
+        },
+        {
+          "id": "v4_07_tangoflux_sfx",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_tangoflux_sfx.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://tangoflux.github.io/samples/tangoflux_1.wav",
+          "label_zh": "TangoFlux 44.1 kHz 立体声流匹配音效生成对照",
+          "label_en": "TangoFlux 44.1 kHz stereo flow-matching SFX contrast"
+        }
+      ]
     },
     {
       "id": "OD-36",
@@ -974,7 +1645,36 @@
       "license_note_zh": "Apache-2.0（Spark-TTS）与 MIT（Chatterbox）官页外链，不二次分发原音频。",
       "license_note_en": "Apache-2.0 (Spark-TTS) and MIT (Chatterbox) external demo links only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_sparktts_prompt",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_sparktts_prompt.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://sparkaudio.github.io/spark-tts/audios/zero-shot/seedtts-01/seedtts-01_promptvn.wav",
+          "label_zh": "Spark-TTS BiCodec 参考提示原声",
+          "label_en": "Spark-TTS BiCodec reference prompt"
+        },
+        {
+          "id": "v4_07_sparktts_zh",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_sparktts_zh.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://sparkaudio.github.io/spark-tts/audios/zero-shot/seedtts-01/seedtts-01_zh.wav",
+          "label_zh": "Spark-TTS BiCodec 中文可控合成输出",
+          "label_en": "Spark-TTS BiCodec Mandarin controllable synthesis"
+        },
+        {
+          "id": "v4_07_seedtts_emo1",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_seedtts_emo1.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://bytedancespeech.github.io/seedtts_tech_report/audios/Emotion_samples/-7122887757088549422.wav",
+          "label_zh": "同赛道细粒度情感可控合成对照（Seed-TTS）",
+          "label_en": "Same-track fine-grained emotion TTS contrast (Seed-TTS)"
+        }
+      ]
     },
     {
       "id": "OD-37",
@@ -1008,7 +1708,27 @@
       "license_note_zh": "在线 HF Space（zero-a10g）外链，不二次分发生成音频。",
       "license_note_en": "Live HF Space (zero-a10g) link only; no audio redistribution.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_acestep_music",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_acestep_music.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://aslp-lab.github.io/DiffRhythm2.github.io/samples/text/acestep/009.mp3",
+          "label_zh": "ACE-Step 线性 DiT 立体声歌曲生成官方片段",
+          "label_en": "ACE-Step linear-DiT stereo music generation clip"
+        },
+        {
+          "id": "v4_07_levo_music",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_levo_music.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://aslp-lab.github.io/DiffRhythm2.github.io/samples/text/levo/009.mp3",
+          "label_zh": "LeVo / SongGeneration 同赛道立体声音乐生成对照",
+          "label_en": "LeVo / SongGeneration same-track stereo music contrast"
+        }
+      ]
     },
     {
       "id": "OD-38",
@@ -1049,7 +1769,36 @@
       "license_note_zh": "仅外链试听；WenetSpeech-Wu 语料主许可为 Apache-2.0，卡片不二次打包音频。",
       "license_note_en": "External demo links only; WenetSpeech-Wu is Apache-2.0; no audio bundled in this card.",
       "no_audio_redistribution": true,
-      "verified_date": "2026-12-28"
+      "verified_date": "2026-12-28",
+      "local_audio": [
+        {
+          "id": "v4_07_cosyvoice2_compare",
+          "file": "assets/audio/v4_real/07_tts_music_foley_spatial/v4_07_cosyvoice2_compare.ogg",
+          "license": "Official public research demo",
+          "source_type": "official_model_demo",
+          "upstream_url": "https://openbmb.github.io/VoxCPM-demopage/audio/zeroshot/cv2/Ben_promptvn.wav",
+          "label_zh": "CosyVoice 2 流式 FSQ 指令合成官方样本",
+          "label_en": "CosyVoice 2 streaming FSQ instruct TTS demo"
+        },
+        {
+          "id": "v4_04_wenetspeech_wu_01",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_wenetspeech_wu_01.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/ASLP-lab/WenetSpeech-Wu-Bench/resolve/main/generating/tts_prompt_wav/A0002_S0003_0_G0003_G0004_1470.wav",
+          "label_zh": "WenetSpeech-Wu-Bench 吴语方言真声样本 1",
+          "label_en": "WenetSpeech-Wu-Bench Wu-dialect sample 1"
+        },
+        {
+          "id": "v4_04_wenetspeech_wu_02",
+          "file": "assets/audio/v4_real/04_asr_simulst_ssl/v4_04_wenetspeech_wu_02.ogg",
+          "license": "Open public dataset",
+          "source_type": "public_dataset_raw",
+          "upstream_url": "https://huggingface.co/datasets/ASLP-lab/WenetSpeech-Wu-Bench/resolve/main/generating/tts_prompt_wav/A0002_S0003_0_G0003_G0004_33.wav",
+          "label_zh": "WenetSpeech-Wu-Bench 吴语方言真声样本 2",
+          "label_en": "WenetSpeech-Wu-Bench Wu-dialect sample 2"
+        }
+      ]
     }
   ]
 }

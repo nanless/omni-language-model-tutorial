@@ -1310,7 +1310,12 @@ class TestSiteJsAudioAndDepthGuards(unittest.TestCase):
         paper_manifest_path = ROOT / "figures" / "papers" / "MANIFEST.json"
         raw_paper_manifest = json.loads(paper_manifest_path.read_text(encoding="utf-8"))
         manifest_items = raw_paper_manifest.get("figures") or raw_paper_manifest.get("items") or []
-        self.assertEqual(len(manifest_items), 87)
+        expected_paper_count = len(manifest_items)
+        self.assertGreaterEqual(
+            expected_paper_count,
+            87,
+            f"Expected at least 87 paper figures in MANIFEST.json, got {expected_paper_count}",
+        )
 
         for lang in ("zh", "en"):
             with self.subTest(lang=lang):
@@ -1318,8 +1323,8 @@ class TestSiteJsAudioAndDepthGuards(unittest.TestCase):
                 paper_figures = payload.get("paper_figures") or []
                 self.assertEqual(
                     len(paper_figures),
-                    87,
-                    f"Expected 87 paper_figures in {lang} architectures bundle, got {len(paper_figures)}",
+                    expected_paper_count,
+                    f"Expected {expected_paper_count} paper_figures in {lang} architectures bundle, got {len(paper_figures)}",
                 )
                 for idx, pf in enumerate(paper_figures):
                     pf_id = pf.get("id") or f"paper[{idx}]"

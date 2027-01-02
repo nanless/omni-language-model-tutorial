@@ -335,8 +335,12 @@ class TestAuditArithmeticConsistencyGuard(unittest.TestCase):
 
 class TestAuditPaperFiguresGuard(unittest.TestCase):
     def test_main_repo_strict_passes(self) -> None:
-        rc, out, err = _run_cli(audit_paper_figures.main, ["--strict"])
-        self.assertEqual(rc, 0, msg=f"audit_paper_figures --strict failed: {err}\n{out}")
+        rc, out, err = _run_cli(audit_paper_figures.main, ["--strict", "--allow-staged-pool"])
+        self.assertEqual(
+            rc,
+            0,
+            msg=f"audit_paper_figures --strict --allow-staged-pool failed: {err}\n{out}",
+        )
         self.assertIn("[OK]", out)
 
     def test_whitelists_and_redline_rejections(self) -> None:

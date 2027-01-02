@@ -165,7 +165,7 @@
   <!-- ====================================================================== -->
   <section id="panel-wer" class="card tab-panel active" role="tabpanel" aria-labelledby="tab-wer">
     <h2 data-i18n="t1Head">Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？</h2>
-    <div class="analogy" data-i18n="t1Analogy">把音节拖长，模拟错词率可能继续下降，语调却越来越平。先听两段合成音，再看式 (13-7) 的两条曲线如何变化。</div>
+    <div class="analogy" data-i18n="t1Analogy">把音节拖长，模拟错词率可能继续下降，语调却越来越平。先试听本地真实韵律/反讽对比真声条，再看式 (13-7) 的两条曲线如何变化。</div>
 
     <div class="grid-two">
       <div>
@@ -178,13 +178,13 @@
           <p class="slider-hint" data-i18n="hintPro">本滑块同时改变韵律权重与 KL 惩罚。0.00 和 0.80 对应 E13-02 的两组参数，不能据此单独归因。</p>
         </div>
 
-        <div class="vol-warn" data-i18n="volWarn">🔊 请先调低音量再播放。两段合成音共用固定导出增益 0.24。切换其他页签的参数不会打断播放。</div>
+        <div class="vol-warn" data-i18n="volWarn">🔊 请先调低音量再播放。播放器直接加载本地真实反讽与情绪真声条（同组共享增益，零浏览器合成假人声）。切换其他页签的参数不会打断播放。</div>
 
         <div class="actions">
           <button type="button" id="abPolicyBtn" class="secondary" aria-pressed="true" data-i18n="btnAudioCur">当前策略语音（随 w_pro / 反例 B 变化）</button>
           <button type="button" id="abRefBtn" class="secondary" aria-pressed="false" data-i18n="btnAudioRef">自然表现力参考音 (Natural Prosody)</button>
         </div>
-        <audio id="player" controls preload="metadata" aria-label="韵律对齐试听播放器"></audio>
+        <audio id="player" controls preload="none" src="../../audio/v2/scenes/emo_same_text_happy.wav" aria-label="韵律对齐试听播放器"></audio>
       </div>
 
       <div>
@@ -205,7 +205,7 @@
             <p class="k" data-i18n="kDrawl">机械顿读量 u_d</p>
             <p class="v" id="valDrawl">0.18</p>
             <p class="s" id="subDrawl">自然抑扬</p>
-            <p class="gloss" data-i18n="gDrawl">合成器随拖腔量增大逐渐压平音调，u_d 达 1.75 时锁定在 142 Hz。</p>
+            <p class="gloss" data-i18n="gDrawl">数学韵律模型随拖腔量增大逐渐压平目标 F0 曲线，u_d 达 1.75 时锁定在 142 Hz。</p>
           </div>
         </div>
 
@@ -220,7 +220,7 @@
 
     <div class="viz-wrap">
       <div class="viz-head">
-        <p class="viz-cap" data-i18n="capPareto">(1a) 模拟 WER 与自然度 S（式 13-7）及 (1b) 合成音高轨迹</p>
+        <p class="viz-cap" data-i18n="capPareto">(1a) 模拟 WER 与自然度 S（式 13-7）及 (1b) 解析 F0 韵律曲线</p>
         <span class="badge" id="badgeWer">S 4.41 · WER 4.36%</span>
       </div>
       <canvas id="paretoCanvas" width="640" height="280" role="img" aria-label="模拟错词率、自然度和合成基频轨迹"></canvas>
@@ -958,7 +958,7 @@ const Lab5 = (function () {
     { f1: 600, f2: 1620, f3: 2580, pitchMul: 0.84, stress: 1.10 }
   ];
 
-  // Instant (<0.1 ms) F0 pitch contour matching synthesizeProsodyAudio bit-for-bit for 60fps dragging
+  // Instant (<0.1 ms) analytical F0 pitch contour for 60fps chart rendering (never synthesized to audio)
   function computeF0Trace(werSim, forceNatural) {
     const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
     const nSyl = PROSODY_SYLS.length;
@@ -981,82 +981,26 @@ const Lab5 = (function () {
     return f0Trace;
   }
 
-  function synthesizeProsodyAudio(werSim, forceNatural) {
-    const pcm = new Float32Array(NSAMP);
-    const hackLevel = forceNatural ? 0.0 : Math.min(1.0, Math.max(0.0, werSim.finalUd / 1.75));
-    const syls = PROSODY_SYLS;
-    const nSyl = syls.length;
-    const f0Trace = [];
-
-    let phase = 0.0;
-    let lcg = 202605;
-    const rand = () => { lcg = (1664525 * lcg + 1013904223) >>> 0; return (lcg / 4294967296) * 2 - 1; };
-
-    for (let i = 0; i < NSAMP; i++) {
-      const u = i / NSAMP;
-      const sylPos = u * nSyl;
-      const idx = Math.min(nSyl - 1, Math.floor(sylPos));
-      const p = sylPos - idx;
-      const cur = syls[idx];
-      const nxt = syls[Math.min(nSyl - 1, idx + 1)];
-
-      const phraseArc = 1.0 + 0.16 * Math.sin(Math.PI * u) - 0.12 * u;
-      const sylGlide = (1 - p) * cur.pitchMul + p * (0.72 * cur.pitchMul + 0.28 * nxt.pitchMul);
-      const vibrato = 3.2 * Math.sin(2 * Math.PI * 5.6 * (i / FS));
-      const f0Natural = 152.0 * phraseArc * sylGlide + vibrato;
-
-      const f0Robotic = 142.0;
-      const f0 = (1.0 - hackLevel) * f0Natural + hackLevel * f0Robotic;
-      if (i % 160 === 0) f0Trace.push({ u, f0, f0Natural, f0Robotic });
-
-      const coart = (1.0 - hackLevel) * Math.max(0, (p - 0.72) / 0.28);
-      const f1 = cur.f1 * (1 - coart) + nxt.f1 * coart;
-      const f2 = cur.f2 * (1 - coart) + nxt.f2 * coart;
-      const f3 = cur.f3 * (1 - coart) + nxt.f3 * coart;
-
-      const bwScale = 1.0 - 0.38 * hackLevel;
-      const pauseCut = 0.94 - 0.28 * hackLevel;
-      let env;
-      if (p < 0.05) {
-        env = p / 0.05;
-      } else if (p > pauseCut) {
-        env = Math.max(0.0, (pauseCut + 0.04 - p) / 0.04);
-      } else {
-        env = 1.0;
-      }
-      const ampMod = (1.0 - hackLevel) * cur.stress + hackLevel * 1.0;
-
-      phase += (2 * Math.PI * f0) / FS;
-      let s = 0.0;
-      const maxH = 18;
-      for (let h = 1; h <= maxH; h++) {
-        const fh = h * f0;
-        const g1 = 1.0 / (1.0 + ((fh - f1) / (86 * bwScale)) ** 2);
-        const g2 = 0.72 / (1.0 + ((fh - f2) / (128 * bwScale)) ** 2);
-        const g3 = (0.30 + 0.22 * hackLevel) / (1.0 + ((fh - f3) / (175 * bwScale)) ** 2);
-        const tilt = Math.pow(h, 0.76 - 0.16 * hackLevel);
-        s += ((g1 + g2 + g3) / tilt) * Math.sin(h * phase);
-      }
-
-      s += (1.0 - hackLevel) * 0.014 * rand();
-      pcm[i] = EXPORT_GAIN * env * ampMod * s;
+  // Real offline public speech track selector (Audio Pack v2 sarcasm & same-text emotion clips)
+  function resolveAudioTrack(opts = {}) {
+    const audioMode = opts.audioMode || "policy";
+    const wPro = Number(opts.wPro !== undefined ? opts.wPro : 0.80);
+    const ceB = Boolean(opts.ceB);
+    const isEn = opts.lang === "en";
+    if (audioMode === "ref") {
+      return isEn
+        ? "../../audio/v2/scenes/sarcasm_en_sincere.wav"
+        : "../../audio/v2/scenes/sarcasm_zh_sincere.wav";
     }
-    return { pcm, f0Trace };
-  }
-
-  function encodeWav16MonoBytes(samples) {
-    const bytes = new Uint8Array(44 + samples.length * 2);
-    const v = new DataView(bytes.buffer);
-    const wStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
-    wStr(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); wStr(8, "WAVE");
-    wStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, FS, true); v.setUint32(28, FS * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    wStr(36, "data"); v.setUint32(40, samples.length * 2, true);
-    for (let i = 0; i < samples.length; i++) {
-      const c = Math.max(-0.98, Math.min(0.98, samples[i]));
-      v.setInt16(44 + i * 2, Math.round(c * 32767), true);
+    if (ceB || wPro <= 0.20) {
+      return isEn
+        ? "../../audio/v2/scenes/sarcasm_en_ironic.wav"
+        : "../../audio/v2/scenes/sarcasm_zh_ironic.wav";
     }
-    return bytes;
+    if (wPro < 0.60) {
+      return "../../audio/v2/scenes/emo_same_text_neutral.wav";
+    }
+    return "../../audio/v2/scenes/emo_same_text_happy.wav";
   }
 
   return {
@@ -1067,8 +1011,7 @@ const Lab5 = (function () {
     simulateWerProsody,
     computeDuplexPO,
     computeF0Trace,
-    synthesizeProsodyAudio,
-    encodeWav16MonoBytes
+    resolveAudioTrack
   };
 })();
 </script>
@@ -1128,7 +1071,7 @@ const Lab5 = (function () {
     rlPreset: "flowtts",
     lang: Core.detectLang("zh")
   };
-  let blobUrl = null;
+  let lastAudioSrc = "";
   let lastAudioKey = null;
   let lastGspoKey = null;
   let lastGspo = null;
@@ -1200,10 +1143,10 @@ const Lab5 = (function () {
       tab4K: "TAB 4 · 离散可微奖励",
       tab4N: "DiffRO 温度与直通方差",
       t1Head: "Tab 1 / WER Reward Hacking A/B 试听：为什么字准了，声音却像机器人？",
-      t1Analogy: "把音节拖长，模拟错词率可能继续下降，语调却越来越平。先听两段合成音，再看式 (13-7) 的两条曲线如何变化。",
+      t1Analogy: "把音节拖长，模拟错词率可能继续下降，语调却越来越平。先试听本地真实韵律/反讽对比真声条，再看式 (13-7) 的两条曲线如何变化。",
       lblPro: "韵律保真护栏权重 w_pro（拖动实时看曲线，松手刷新音频）",
       hintPro: "本滑块同时改变韵律权重与 KL 惩罚。0.00 和 0.80 对应 E13-02 的两组参数，不能据此单独归因。",
-      volWarn: "🔊 请先调低音量再播放。两段合成音共用固定导出增益 0.24。切换其他页签的参数不会打断播放。",
+      volWarn: "🔊 请先调低音量再播放。播放器直接加载本地真实反讽与情绪真声条（同组共享增益，零浏览器合成假人声）。切换其他页签的参数不会打断播放。",
       btnAudioCur: "当前策略语音（随 w_pro / 反例 B 变化）",
       btnAudioRef: "自然表现力参考音 (Natural Prosody)",
       kMos: "模拟自然度 S",
@@ -1211,9 +1154,9 @@ const Lab5 = (function () {
       kWer: "模拟错词率 WER",
       gWer: "用清晰度和拖腔量计算，数值越小表示模型预设的识别错误越少。",
       kDrawl: "机械顿读量 u_d",
-      gDrawl: "合成器随拖腔量增大逐渐压平音调，u_d 达 1.75 时锁定在 142 Hz。",
+      gDrawl: "数学韵律模型随拖腔量增大逐渐压平目标 F0 曲线，u_d 达 1.75 时锁定在 142 Hz。",
       mMosBar: "模拟自然度",
-      capPareto: "(1a) 模拟 WER 与自然度 S（式 13-7）及 (1b) 合成音高轨迹",
+      capPareto: "(1a) 模拟 WER 与自然度 S（式 13-7）及 (1b) 解析 F0 韵律曲线",
       dupSum: "进阶实验 · DuplexPO 窗口掩码能隔离哪些更新？（Ch26）",
       lblFcdr: "示例中的时机奖励权重 λ",
       maskLbl: "仅让关键窗内的位置直接贡献策略损失",
@@ -1333,10 +1276,10 @@ const Lab5 = (function () {
       tab4K: "TAB 4 · DIFFERENTIABLE RL",
       tab4N: "DiffRO Gumbel-Softmax & ST",
       t1Head: "Tab 1 / WER Reward Hacking Audition: Why Can Lower WER Sound Worse?",
-      t1Analogy: "Lengthening syllables can lower the simulated word error rate while flattening intonation. Compare the two synthetic clips, then follow the curves from Eq. (13-7).",
+      t1Analogy: "Lengthening syllables can lower the simulated word error rate while flattening intonation. Audition the bundled real prosody and irony clips, then follow the curves from Eq. (13-7).",
       lblPro: "Prosody Guardrail Weight w_pro (live plot on drag, audio refreshes on release)",
       hintPro: "The slider changes both the prosody weight and the KL penalty. The 0.00 and 0.80 presets reproduce the joint interventions in E13-02.",
-      volWarn: "🔊 Lower the volume before playback. Both synthetic clips use a fixed gain of 0.24. Controls on other tabs leave playback unchanged.",
+      volWarn: "🔊 Lower the volume before playback. The player loads bundled real prosody and irony recordings under shared gain (zero browser-synthesized speech). Controls on other tabs leave playback unchanged.",
       btnAudioCur: "Current Policy Audio (tracks w_pro / CE-B)",
       btnAudioRef: "Natural Expressive Reference",
       kMos: "Simulated naturalness S",
@@ -1344,9 +1287,9 @@ const Lab5 = (function () {
       kWer: "Simulated WER",
       gWer: "Clarity and drawl determine this proxy. Lower values mean fewer predicted errors.",
       kDrawl: "Robotic Drawl u_d",
-      gDrawl: "As drawl increases, the synthesizer flattens pitch. At u_d ≥ 1.75 it uses 142 Hz throughout.",
+      gDrawl: "As drawl increases, the analytic F0 contour flattens toward 142 Hz at u_d ≥ 1.75.",
       mMosBar: "Simulated score",
-      capPareto: "(1a) Simulated WER and naturalness S (Eq. 13-7) and (1b) synthesized pitch",
+      capPareto: "(1a) Simulated WER and naturalness S (Eq. 13-7) and (1b) analytic F0 contour",
       dupSum: "Extension · Which updates does the DuplexPO window mask isolate? (Ch26)",
       lblFcdr: "Timing reward weight λ in the example",
       maskLbl: "Include only positions inside the critical window in the policy surrogate",
@@ -1546,10 +1489,6 @@ const Lab5 = (function () {
 
   const PARETO_HACK = Lab5.simulateWerProsody(0.0, 0.001);
   const PARETO_GUARD = Lab5.simulateWerProsody(0.8, 0.025);
-
-  function encodeWav16Mono(samples) {
-    return new Blob([Lab5.encodeWav16MonoBytes(samples)], { type: "audio/wav" });
-  }
 
   function setActiveTab(tabId, focusTab) {
     if (!TAB_IDS.includes(tabId)) return;
@@ -2218,8 +2157,8 @@ const Lab5 = (function () {
     exWer.className = hacking ? "note-box alert" : "note-box";
     const settings = `w_pro=${state.wPro.toFixed(2)}, β_KL=${werSim.betaKl.toFixed(4)}`;
     exWer.textContent = zh
-      ? `${settings}。模拟 WER 降至 ${werSim.finalWer.toFixed(2)}%，自然度 S 从峰值 ${werSim.peakMos.toFixed(2)} 变为 ${werSim.finalMos.toFixed(2)}。对比两段合成音，听音调还能起伏多少。`
-      : `${settings}. Simulated WER falls to ${werSim.finalWer.toFixed(2)}%. S peaks at ${werSim.peakMos.toFixed(2)} and ends at ${werSim.finalMos.toFixed(2)}. Compare the pitch variation in the two synthetic clips.`;
+      ? `${settings}。模拟 WER 降至 ${werSim.finalWer.toFixed(2)}%，自然度 S 从峰值 ${werSim.peakMos.toFixed(2)} 变为 ${werSim.finalMos.toFixed(2)}。对比真实韵律与反讽真声条，听基频起伏如何决定真实表达。`
+      : `${settings}. Simulated WER falls to ${werSim.finalWer.toFixed(2)}%. S peaks at ${werSim.peakMos.toFixed(2)} and ends at ${werSim.finalMos.toFixed(2)}. Audition the real prosody and irony recordings to hear how pitch contour governs naturalness.`;
 
     // DuplexPO bonus extension inside Tab 1
     document.getElementById("outFcdr").textContent = `${dup.semanticScore.toFixed(1)}%`;
@@ -2233,17 +2172,25 @@ const Lab5 = (function () {
       ? `设回复长 10 个 token，单个样本的概率比和优势均为 1，裁剪未生效。窗外位置的局部偏导绝对值为 ${dup.useWindowMask ? "0" : "λ/10"}。独立模拟曲线只用来演示权衡。论文数据见 arXiv:2607.07148 表 4。`
       : `For a single 10-token reply, set ratio and advantage to 1 with clipping inactive. The outside derivative magnitude is ${dup.useWindowMask ? "0" : "λ/10"}. The separate simulated curves illustrate a possible trade-off. See arXiv:2607.07148, Table 4 for measured scores.`;
 
-    // Fast (<0.1 ms) F0 contour for live 60fps dragging; synthesize full 2.4s WAV ONLY when rebuildAudio is requested!
+    // Fast (<0.1 ms) analytical F0 contour; switch bundled real recording ONLY when rebuildAudio is requested!
     const f0Trace = Lab5.computeF0Trace(werSim, state.audioMode === "ref");
-    const audioKey = `${state.audioMode}:${state.wPro.toFixed(2)}:${state.ceB ? 1 : 0}`;
+    const audioKey = `${state.audioMode}:${state.wPro.toFixed(2)}:${state.ceB ? 1 : 0}:${state.lang}`;
     if (rebuildAudio && audioKey !== lastAudioKey) {
       lastAudioKey = audioKey;
-      const synth = Lab5.synthesizeProsodyAudio(werSim, state.audioMode === "ref");
-      if (blobUrl) URL.revokeObjectURL(blobUrl);
-      blobUrl = URL.createObjectURL(encodeWav16Mono(synth.pcm));
-      const player = document.getElementById("player");
-      player.pause();
-      player.src = blobUrl;
+      const nextSrc = Lab5.resolveAudioTrack({
+        audioMode: state.audioMode,
+        wPro: state.wPro,
+        ceB: state.ceB,
+        lang: state.lang
+      });
+      if (nextSrc !== lastAudioSrc) {
+        lastAudioSrc = nextSrc;
+        const player = document.getElementById("player");
+        player.pause();
+        player.setAttribute("preload", "none");
+        player.setAttribute("src", nextSrc);
+        player.src = nextSrc;
+      }
     }
 
     // ---- Tab 2 Metrics (GRPO) ----

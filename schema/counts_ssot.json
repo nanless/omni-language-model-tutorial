@@ -15,9 +15,9 @@
   "figures": {
     "self_drawn_png_zh": 169,
     "self_drawn_png_en": 169,
-    "paper_figures_tier1": 54,
+    "paper_figures_tier1": 367,
     "paper_figures_tier2": 33,
-    "paper_figures_total": 87,
+    "paper_figures_total": 400,
     "svg_zh": 145,
     "svg_en": 145,
     "bilingual_svg_pairs": 145,
@@ -31,7 +31,7 @@
     "librivox_real_voice_wavs": 9,
     "downloaded_master_wavs": 18,
     "audio_pack_v2_wavs": 23,
-    "bundled_opus_total": 120
+    "bundled_opus_total": 372
   },
   "interactive_tools": {
     "active_browser_tools": 14,
@@ -92,5 +92,5 @@
       "reports/upstream_readings.json"
     ]
   },
-  "counts_sha256": "d3d2ceeaf429f93767eb0231a50ac9095609f5da991bb054cafac526fce136c4"
+  "counts_sha256": "e50c784392045abd45075220e6a589372fc6f4939bbf9d034736c04e2e586a04"
 }

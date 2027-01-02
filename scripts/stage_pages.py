@@ -847,6 +847,7 @@ def stage(directory: Path) -> None:
     dynamic_asset_specs = (
         ("figures/papers/**/*", True),
         ("assets/audio/real_bench/**/*.ogg", False),
+        ("assets/audio/v4_real/**/*", False),
         ("assets/annotations/specimens/**/*", False),
         ("assets/configs/specimens/**/*", False),
         ("assets/eval_recipes/**/*", False),

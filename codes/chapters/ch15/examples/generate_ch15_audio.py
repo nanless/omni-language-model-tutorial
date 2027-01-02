@@ -91,53 +91,6 @@ def _load_real_wav(
     return seg
 
 
-def _synth_formant_phrase(
-    n_samples: int,
-    sample_rate: int,
-    *,
-    f0_base: float,
-    syllables: list[tuple[float, float, list[tuple[float, float]], float]],
-    seed_offset: int,
-) -> np.ndarray:
-    """Deterministic multi-formant speech-like synthesizer (zero external dependencies)."""
-    t = np.arange(n_samples, dtype=np.float64) / sample_rate
-    rng = np.random.default_rng(SEED + seed_offset)
-
-    f0 = f0_base * (1.0 + 0.08 * np.sin(2.0 * np.pi * 0.9 * t) - 0.06 * (t / max(t[-1], 1e-6)))
-    phase = 2.0 * np.pi * np.cumsum(f0) / sample_rate
-    sig = np.zeros(n_samples, dtype=np.float64)
-    max_harm = min(24, int((sample_rate * 0.44) / max(f0_base, 80.0)))
-
-    for start_s, end_s, formants, amp in syllables:
-        s0 = max(0, int(round(start_s * sample_rate)))
-        s1 = min(n_samples, int(round(end_s * sample_rate)))
-        if s1 <= s0:
-            continue
-        seg_len = s1 - s0
-        u = np.linspace(0.0, 1.0, seg_len, dtype=np.float64)
-        env = np.sin(np.pi * u) ** 0.70
-        f0_seg = f0[s0:s1]
-        ph_seg = phase[s0:s1]
-        seg = np.zeros(seg_len, dtype=np.float64)
-        for h in range(1, max_harm + 1):
-            fh = h * f0_seg
-            spec_env = np.zeros(seg_len, dtype=np.float64)
-            for fc, bw in formants:
-                spec_env += 1.0 / (1.0 + ((fh - fc) / bw) ** 2)
-            seg += (spec_env / (h ** 0.75)) * np.sin(h * ph_seg)
-
-        # Crisp consonant burst at syllable onset
-        burst_n = min(int(0.020 * sample_rate), seg_len)
-        white = rng.standard_normal(burst_n)
-        hp = np.diff(white, prepend=white[0])
-        seg[:burst_n] += 0.14 * hp * np.hanning(burst_n)
-
-        seg_peak = float(np.max(np.abs(seg))) + 1e-12
-        sig[s0:s1] += amp * (seg / seg_peak) * env
-
-    return sig
-
-
 def _apply_simple_room_reverb(sig: np.ndarray, sample_rate: int, rng: np.random.Generator) -> np.ndarray:
     """Lightweight deterministic synthetic RIR (direct path + early reflections + RT60 ~0.35 s tail)."""
     ir_len = int(0.32 * sample_rate)
@@ -203,6 +156,83 @@ def _aggressive_spectral_subtraction(
     return out[hop : hop + n]
 
 
+def _decision_directed_wiener_se(
+    noisy: np.ndarray,
+    n_fft: int = 512,
+    hop: int = 256,
+    alpha_dd: float = 0.98,
+    xi_min: float = 1e-3,
+    gain_floor: float = 0.12,
+    noise_alpha: float = 0.95,
+    spp_prior_q: float = 0.5,
+    xi_h1_db: float = 12.0,
+) -> np.ndarray:
+    """Deterministic pure-NumPy Decision-Directed (Ephraim-Malah 1984) STFT Wiener denoiser.
+
+    Blindly estimates the noise PSD from the noisy observation alone (using neither clean
+    speech nor an external noise track), recursively estimates the a priori SNR via the
+    decision-directed rule, applies a Wiener spectral gain with a gentle floor to suppress
+    musical noise, and reconstructs the waveform with exact-COLA sqrt-Hann overlap-add ISTFT.
+    """
+    n = noisy.size
+    win = np.sqrt(0.5 * (1.0 - np.cos(2.0 * np.pi * np.arange(n_fft, dtype=np.float64) / n_fft)))
+    # Symmetric hop padding guarantees exact COLA (norm == 1.0) across [hop : hop + n]
+    x_pad = np.pad(noisy, (hop, n_fft))
+    n_frames = 1 + (x_pad.size - n_fft) // hop
+    n_bins = n_fft // 2 + 1
+
+    spec = np.empty((n_frames, n_bins), dtype=np.complex128)
+    for l_idx in range(n_frames):
+        s0 = l_idx * hop
+        spec[l_idx] = np.fft.rfft(x_pad[s0 : s0 + n_fft] * win, n=n_fft)
+    mag2 = np.abs(spec) ** 2
+
+    # Blind initial noise PSD from lowest-energy frames (lowest 15% frames median per bin)
+    frame_energy = np.mean(mag2, axis=1)
+    n_low = max(4, int(round(0.15 * n_frames)))
+    low_idx = np.argsort(frame_energy)[:n_low]
+    noise_psd = np.maximum(np.median(mag2[low_idx], axis=0), 1e-12)
+
+    xi_h1 = 10.0 ** (xi_h1_db / 10.0)
+    prior_ratio = spp_prior_q / max(1.0 - spp_prior_q, 1e-6)
+    prev_clean_mag2 = np.zeros(n_bins, dtype=np.float64)
+
+    out = np.zeros_like(x_pad)
+    norm = np.zeros_like(x_pad)
+    for l_idx in range(n_frames):
+        y2 = mag2[l_idx]
+        gamma = y2 / np.maximum(noise_psd, 1e-12)
+
+        # Ephraim-Malah (1984) decision-directed a priori SNR estimate
+        xi_ml = np.maximum(gamma - 1.0, 0.0)
+        if l_idx == 0:
+            xi = np.maximum(xi_ml, xi_min)
+        else:
+            xi = np.maximum(
+                alpha_dd * (prev_clean_mag2 / np.maximum(noise_psd, 1e-12))
+                + (1.0 - alpha_dd) * xi_ml,
+                xi_min,
+            )
+
+        # Classical Wiener spectral amplitude gain with gentle floor
+        gain = np.clip(xi / (1.0 + xi), gain_floor, 1.0)
+        yf = gain * spec[l_idx]
+        prev_clean_mag2 = np.abs(yf) ** 2
+
+        # Soft speech-presence probability (SPP) for slow blind noise PSD tracking
+        log_lr = np.clip(-math.log(1.0 + xi_h1) + gamma * (xi_h1 / (1.0 + xi_h1)), -30.0, 30.0)
+        spp = 1.0 / (1.0 + prior_ratio * np.exp(-log_lr))
+        eff_alpha = noise_alpha + (1.0 - noise_alpha) * spp
+        noise_psd = np.maximum(eff_alpha * noise_psd + (1.0 - eff_alpha) * y2, 1e-12)
+
+        s0 = l_idx * hop
+        out[s0 : s0 + n_fft] += np.fft.irfft(yf, n=n_fft) * win
+        norm[s0 : s0 + n_fft] += win ** 2
+
+    out = out / np.maximum(norm, 1e-12)
+    return out[hop : hop + n]
+
+
 def _encode_stereo_pcm16_wav_bytes(
     ch0_left: np.ndarray,
     ch1_right: np.ndarray,
@@ -239,7 +269,7 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     """Synthesize all 8 deterministic stereo/binaural Chapter 15 WAVs + MANIFEST from real recordings."""
     rng = np.random.default_rng(SEED)
 
-    # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference (4 files) ---
+    # --- Group A: SE-ASR OPD Mismatch, Observation Adding & Classical DD-Wiener Baseline (4 files) ---
     # Real Mandarin speech + real café babble ambient noise + synthetic stereo room reverb
     clean_speech = fade_edges(
         _load_real_wav("zh_female_clean.wav", N_SAMPLES, start_s=0.10, peak_target=0.82),
@@ -261,21 +291,24 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
     # Aggressive nonlinear spectral subtraction -> strong musical-noise artifact
     y02_l = _aggressive_spectral_subtraction(y01_l, n_l)
     y02_r = _aggressive_spectral_subtraction(y01_r, n_r)
+    # Deterministic pure-NumPy STFT Decision-Directed Wiener baseline reconstructed from noisy input
+    y04_l = _decision_directed_wiener_se(y01_l)
+    y04_r = _decision_directed_wiener_se(y01_r)
     # Apply identical tapers before mixing and measuring both channels.
     y01_l, y01_r = fade_edges(y01_l, SAMPLE_RATE), fade_edges(y01_r, SAMPLE_RATE)
     y02_l, y02_r = fade_edges(y02_l, SAMPLE_RATE), fade_edges(y02_r, SAMPLE_RATE)
+    y04_l, y04_r = fade_edges(y04_l, SAMPLE_RATE), fade_edges(y04_r, SAMPLE_RATE)
     # Observation Adding balanced mix (alpha = 0.60 enhanced + 0.40 noisy observation)
     oa_alpha = 0.60
     y03_l = observation_adding_mix(y02_l, y01_l, alpha=oa_alpha)
     y03_r = observation_adding_mix(y02_r, y01_r, alpha=oa_alpha)
-    # Ideal dry reference copied before reverb and noise. No enhancement model was run.
-    y04_l = clean_speech.copy()
-    y04_r = clean_speech.copy()
 
     # Compute exact Iwamoto OPD diagnostics on Left channel relative to dry clean speech & total degradation
     total_deg_l = y01_l - clean_speech
     opd_02 = iwamoto_opd_decompose(y02_l, clean_speech, total_deg_l)
     opd_03 = iwamoto_opd_decompose(y03_l, clean_speech, total_deg_l)
+    opd_04 = iwamoto_opd_decompose(y04_l, clean_speech, total_deg_l)
+    dd_ab_sdr = ab_sdr_db(opd_04, lambda_art=8.0)
     se_diag = {
         "oa_alpha": oa_alpha,
         "aggressive_se_sar_target_db": opd_02["sar_target_db"],
@@ -283,6 +316,8 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         "oa_balanced_sar_target_db": opd_03["sar_target_db"],
         "oa_balanced_ab_sdr_db": ab_sdr_db(opd_03, lambda_art=8.0),
         "oa_sar_gain_db": round(opd_03["sar_target_db"] - opd_02["sar_target_db"], 3),
+        "dd_wiener_sar_target_db": opd_04["sar_target_db"],
+        "dd_wiener_ab_sdr_db": dd_ab_sdr,
     }
 
     group_a_raw = {
@@ -387,7 +422,7 @@ def synthesize_all_ch15_assets() -> tuple[dict[str, bytes], dict]:
         "ch15_04_generative_clean_recon.wav": (
             "se_opd_oa_gen",
             gain_a,
-            "Ideal dry real-speech reference (zh_female_clean.wav) copied before adding reverb and cafe noise",
+            f"Classical pure-NumPy STFT Decision-Directed Wiener baseline reconstructed from noisy input (SAR={opd_04['sar_target_db']} dB, AB-SDR={dd_ab_sdr} dB; for real diffusion/flow-matching SE models see assets/audio/v4_real/02_frontend_se_aec_eou/)",
         ),
         "ch15_05_binaural_left_45deg_foa.wav": (
             "foa_binaural_spatial",
@@ -959,11 +994,11 @@ def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> st
             [
                 "=== 第 18 章盲听指南（组内共享增益，16 kHz 立体声/双耳，真实普通话女声 + 咖啡馆噪母源）===",
                 "",
-                f"[组 A：SE-ASR OPD 失配、观测回混（OA）与干声参考（共享增益 = {gains['se_opd_oa_gen']:.4f}）]",
+                f"[组 A：SE-ASR OPD 失配、观测回混（OA）与决策引导 Wiener 统计去噪基线（共享增益 = {gains['se_opd_oa_gen']:.4f}）]",
                 f"  文件：{clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]}（母源：zh_female_clean.wav + env_cafe_babble_real.wav）",
                 f"  1. 佩戴耳机并保持音量不变，按顺序播放 {clips[0]} 至 {clips[3]}（3.20 s），同时比较真实咖啡馆人群底噪（+2 dB SNR，RT60 ~ 0.35 s）与真实普通话女声（zh_female_clean.wav）的语音清晰度。",
                 f"  2. 注意 {clips[1]} 虽压制了稳态咖啡馆噪，却引入颤动“音乐噪声”与被挖空的频谱孔洞（实测 SAR = {se_d['aggressive_se_sar_target_db']:.2f} dB，AB-SDR = {se_d['aggressive_se_ab_sdr_db']:.2f} dB）；切至 {clips[2]}（Observation Adding，alpha = {se_d['oa_alpha']:.2f}）后伪影明显缓和，实测 SAR 提升 +{se_d['oa_sar_gain_db']:.2f} dB 至 {se_d['oa_balanced_sar_target_db']:.2f} dB（AB-SDR = {se_d['oa_balanced_ab_sdr_db']:.2f} dB）。",
-                f"  3. 将 {clips[2]} 与未加混响和咖啡馆噪的原始干声参考 {clips[3]} 对比；后者仅展示理想干声上界，并非生成式增强模型的输出。",
+                f"  3. 将 {clips[2]} 与 {clips[3]} 对比：{clips[3]} 为纯 NumPy 确定性经典 STFT 决策引导（Decision-Directed）Wiener 统计去噪从带噪输入真实重建的对照基线（实测 SAR = {se_d['dd_wiener_sar_target_db']:.2f} dB，AB-SDR = {se_d['dd_wiener_ab_sdr_db']:.2f} dB），并非神经网络生成模型输出；现代生成式扩散/流匹配增强的真实模型对比音频请听 assets/audio/v4_real/02_frontend_se_aec_eou/。",
                 "",
                 f"[组 B：双耳 AmbiX FOA 空间定位 vs. 单声道混缩坍缩（共享增益 = {gains['foa_binaural_spatial']:.4f}，必须佩戴耳机）]",
                 f"  文件：{clips[4]} -> {clips[5]} -> {clips[6]}（母源：zh_female_clean.wav）",
@@ -982,11 +1017,11 @@ def format_listening_guide(lang: str = "zh", output_dir: Path = AUDIO_DIR) -> st
         [
             "=== Chapter 18 Blind-Listening Guide (Shared Per-Group Gain, 16 kHz Stereo/Binaural, Real Mandarin Speech + Cafe Babble) ===",
             "",
-            f"[Group A: SE-ASR OPD Mismatch, Observation Adding & Dry Reference (shared gain = {gains['se_opd_oa_gen']:.4f})]",
+            f"[Group A: SE-ASR OPD Mismatch, Observation Adding & Decision-Directed Wiener Baseline (shared gain = {gains['se_opd_oa_gen']:.4f})]",
             f"  Files: {clips[0]} -> {clips[1]} -> {clips[2]} -> {clips[3]} (sources: zh_female_clean.wav + env_cafe_babble_real.wav)",
             f"  1. Play {clips[0]} through {clips[3]} in order on headphones without changing volume (3.20 s), comparing real cafe babble ambience (+2 dB SNR, RT60 ~ 0.35 s) against the clarity of real Mandarin female speech (zh_female_clean.wav).",
             f"  2. Notice how {clips[1]} suppresses steady babble yet injects warbling 'musical-noise' artifacts and spectral holes (measured SAR = {se_d['aggressive_se_sar_target_db']:.2f} dB, AB-SDR = {se_d['aggressive_se_ab_sdr_db']:.2f} dB), whereas {clips[2]} (Observation Adding, alpha = {se_d['oa_alpha']:.2f}) smoothly masks those artifacts and lifts SAR by +{se_d['oa_sar_gain_db']:.2f} dB to {se_d['oa_balanced_sar_target_db']:.2f} dB (AB-SDR = {se_d['oa_balanced_ab_sdr_db']:.2f} dB).",
-            f"  3. Compare {clips[2]} with {clips[3]}, the original dry real-speech reference before reverb and cafe noise; it illustrates an ideal upper bound rather than a generative enhancer output.",
+            f"  3. Compare {clips[2]} with {clips[3]}, a deterministic pure-NumPy classical STFT Decision-Directed Wiener statistical denoiser reconstructed directly from the noisy input (measured SAR = {se_d['dd_wiener_sar_target_db']:.2f} dB, AB-SDR = {se_d['dd_wiener_ab_sdr_db']:.2f} dB); it serves purely as a classical statistical baseline rather than a neural generative model, while real diffusion/flow-matching SE model comparisons are provided in assets/audio/v4_real/02_frontend_se_aec_eou/.",
             "",
             f"[Group B: Binaural AmbiX FOA Spatial Localization vs. Mono-Downmix Collapse (shared gain = {gains['foa_binaural_spatial']:.4f}, HEADPHONES REQUIRED)]",
             f"  Files: {clips[4]} -> {clips[5]} -> {clips[6]} (source: zh_female_clean.wav)",

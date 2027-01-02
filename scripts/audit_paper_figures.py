@@ -1438,12 +1438,15 @@ def main(argv: list[str] | None = None) -> int:
                 if summary.get("staged_for_v4_chapter")
                 else ""
             )
+            cov_dirs = summary.get("coverage_dirs_checked", 0)
             print(
                 f"[OK] audit_paper_figures passed: {summary['registered']} figure(s) "
-                f"(policy={summary['policy']}, tier1={summary['tier1']}, tier2={summary['tier2']}, "
+                f"(policy={summary['policy']}, active={summary.get('active', summary['registered'])}, "
+                f"tier1={summary['tier1']}, tier2={summary['tier2']}, "
                 f"svgs={summary['svgs']}{staged_note}, "
                 f"layout=L0:{lv['L0']}/L1:{lv['L1']}/L2:{lv['L2']}/L3:{lv['L3']}, "
-                f"chapters_checked={summary['chapters_scanned_for_tier2']})."
+                f"tier2_guard_chapters={summary['chapters_scanned_for_tier2']}, "
+                f"coverage_dirs_checked={cov_dirs})."
             )
     return 1 if errors else 0
 

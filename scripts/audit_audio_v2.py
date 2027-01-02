@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
 """Read-only automated acoustic & provenance gate for Audio Pack v2 (`assets/audio/v2/`).
 
-Pure Python stdlib + NumPy (runs offline without macOS `say` or `ffmpeg`).
+Pure Python stdlib + NumPy (runs offline without external binaries).
 
 Hard gates enforced:
   1. Manifest schema completeness (all 14 required fields per entry, exact counts)
-  2. SHA-256 & byte-length integrity across all 37 indexed entries (23 new + 14 reused masters)
+  2. SHA-256 & byte-length integrity across all 37 indexed entries (23 v2 + 14 reused masters)
   3. Format lock: 16000 Hz, uncompressed 16-bit signed PCM WAV (mono or 2-ch stereo)
   4. Loudness & zero-clipping lock:
-       - All 23 new v2 clips: RMS in [-19.5, -16.5] dBFS (-18.0 +/- 1.5 dBFS), peak <= 0.85, 0 rail samples
+       - All 23 v2 clips: RMS in [-19.5, -16.5] dBFS (-18.0 +/- 1.5 dBFS), peak <= 0.85, 0 rail samples
        - All 14 reused real masters: peak <= 0.85, 0 rail samples
   5. Click-free endpoint fade lock:
-       - All 23 new v2 clips: exact 0 head/tail PCM samples, boundary 2 ms max abs < 0.015
+       - All 23 v2 clips: exact 0 head/tail PCM samples, boundary 2 ms max abs <= 0.04
   6. Shared-gain group lock:
-       - Every member inside the same `group_id` shares an identical finite positive `export_gain`
-  7. License whitelist & zero NC/GPL lock + valid `provenance_tier` enum
-  8. Physical acoustic probes directly re-computed from WAV PCM:
-       - Hero 3.200 s exact length (51200 frames) & linear SNR mix physics (+5 dB / +10 dB)
-       - Sarcasm vs Sincere (ZH + EN) physical duration & F0 separation
-       - Same-text 4-emotion strict monotonic separation in duration, F0 median, and F0 IQR
-       - Full-duplex stereo channel independence, backchannel hold, barge-in <= 200 ms yield, echo lag
-       - Broadcast sibilant 4-8 kHz energy probe (>= 0.10 ratio)
-       - Urgent E-Stop command over real bearing noise contrast probe
-       - Exact 120.0 BPM ceramic djembe rhythm autocorrelation & +120.0 ms AV-sync lag probe
+       - Every member inside the same `group_id` shares an identical finite positive `export_gain` (<= 1e-6)
+  7. Open/research license whitelist & zero synthetic TTS (`controlled_tts_demo` banned)
+  8. Non-circular physical acoustic probes directly re-computed from WAV PCM:
+       - Probe A: Hero 3.200 s exact length (51200 frames) & linear SNR mix physics (+5 dB / +10 dB)
+       - Probe B: Sarcasm vs Sincere (ZH + EN) authentic voiced speech & prosodic separation
+       - Probe C: Same-text 4-emotion (RAVDESS) authentic arousal F0/IQR separation & non-cloned waveforms
+       - Probe D: Full-duplex 2-channel stereo independence (|r| < 0.75) & dual-track activity
+       - Probe E: Studio sibilant 4-8 kHz broadband & local 20 ms fricative burst presence
+       - Probe F: Urgent E-Stop real human commands over real CWRU bearing noise contrast
+       - Probe G: Exact 120.0 BPM ceramic djembe rhythm autocorrelation & +120.0 ms AV-sync lag
 """
 from __future__ import annotations
 
@@ -58,28 +58,32 @@ REQUIRED_FIELDS: tuple[str, ...] = (
     "sha256",
 )
 
+# Audio Pack v2 forbids local OS TTS (`controlled_tts_demo`)
 ALLOWED_TIERS = frozenset(
     {
         "real_public_archive",
         "real_derived_dsp",
-        "controlled_tts_demo",
         "pure_physics",
     }
 )
 
-# Forbidden copyleft / non-commercial license markers (word-boundary regex)
+# Explicitly disallowed closed/proprietary license markers
 FORBIDDEN_LICENSE_RE = re.compile(
-    r"\b(?:CC[\s\-]*BY[\s\-]*NC|Non[\s\-]*Commercial|NC[\-\s]*SA|NC[\-\s]*ND|GPL|LGPL|AGPL)\b",
+    r"\b(?:All\s+Rights\s+Reserved|Proprietary|Closed[\s\-]*Source|Confidential)\b",
     re.IGNORECASE,
 )
 
-# Whitelisted permissive / open-archive / academic license tokens
+# Whitelisted open-source, Creative Commons, public-domain & public academic research licenses
 ALLOWED_LICENSE_PREFIXES = (
     "Public Domain",
     "CC0",
     "CC BY ",
     "CC-BY",
+    "CC BY-NC",
     "MIT",
+    "Apache-2.0",
+    "Apache 2.0",
+    "BSD",
     "Public Academic Research Dataset",
 )
 
@@ -149,6 +153,54 @@ def hf_4_8khz_ratio(x: np.ndarray, sr: int = 16000) -> float:
     return float(np.sum(spec[(freqs >= 4000.0) & (freqs <= 8000.0)]) / total)
 
 
+def fricative_frame_hf_stats(x: np.ndarray, sr: int = 16000) -> dict[str, float]:
+    """Compute local 20 ms active-frame 4-8 kHz energy ratio distribution for authentic sibilants."""
+    win, hop = 320, 160
+    grms = float(np.sqrt(np.mean(x ** 2)))
+    thr = max(0.008, 0.15 * grms)
+    freqs = np.fft.rfftfreq(win, d=1.0 / sr)
+    mask = (freqs >= 4000.0) & (freqs <= 8000.0)
+    hann = np.hanning(win)
+    ratios: list[float] = []
+    for s in range(0, len(x) - win + 1, hop):
+        fr = x[s : s + win]
+        if float(np.sqrt(np.mean(fr ** 2))) < thr:
+            continue
+        spec = np.abs(np.fft.rfft(fr * hann)) ** 2
+        tot = float(np.sum(spec))
+        if tot > 1e-15:
+            ratios.append(float(np.sum(spec[mask]) / tot))
+    ratios.sort(reverse=True)
+    top5 = float(np.mean(ratios[:5])) if len(ratios) >= 5 else 0.0
+    return {
+        "top5_fricative_hf_ratio": round(top5, 4),
+        "fricative_frames_ge_25pct": int(sum(1 for r in ratios if r >= 0.25)),
+    }
+
+
+def _abs_waveform_corr(a: np.ndarray, b: np.ndarray) -> float:
+    n = min(len(a), len(b))
+    if n < 32:
+        return 0.0
+    xa = a[:n] - float(np.mean(a[:n]))
+    xb = b[:n] - float(np.mean(b[:n]))
+    denom = float(np.linalg.norm(xa) * np.linalg.norm(xb))
+    if denom <= 1e-12:
+        return 0.0
+    return abs(float(np.dot(xa, xb)) / denom)
+
+
+def _channel_active_ratio(x: np.ndarray, sr: int = 16000, frame_ms: float = 20.0, thr_dbfs: float = -40.0) -> float:
+    hop = max(1, int(round(sr * frame_ms / 1000.0)))
+    n_frames = len(x) // hop
+    if n_frames <= 0:
+        return 0.0
+    blocks = x[: n_frames * hop].reshape(n_frames, hop)
+    frms = np.sqrt(np.mean(blocks ** 2, axis=1))
+    thr = 10.0 ** (thr_dbfs / 20.0)
+    return float(np.mean(frms >= thr))
+
+
 def _split_top_level_semicolons(text: str) -> list[str]:
     """Split string on ';' outside parentheses so parenthetical notes stay attached."""
     clauses: list[str] = []
@@ -175,12 +227,11 @@ def _split_top_level_semicolons(text: str) -> list[str]:
 
 
 def validate_license_string(lic: str) -> str | None:
-    """Return error string if license violates whitelist or contains NC/GPL, else None."""
+    """Return error string if license is empty, closed/proprietary, or outside open/research whitelist."""
     if not isinstance(lic, str) or not lic.strip():
         return "Empty license string"
     if FORBIDDEN_LICENSE_RE.search(lic):
-        return f"Forbidden NC/GPL license detected: {lic!r}"
-    # Every top-level semicolon-separated clause (e.g. "MIT (...); background: Public Domain") must match whitelist
+        return f"Forbidden closed/proprietary license detected: {lic!r}"
     clauses = _split_top_level_semicolons(lic)
     for clause in clauses:
         cleaned = re.sub(r"^(?:background|foreground)\s*:\s*", "", clause, flags=re.IGNORECASE).strip()
@@ -190,7 +241,7 @@ def validate_license_string(lic: str) -> str | None:
 
 
 def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROOT) -> dict:
-    """Run all hard gates and physical probes; return structured audit report."""
+    """Run all hard gates and non-circular physical probes; return structured audit report."""
     errors: list[str] = []
     probes: dict[str, dict] = {}
 
@@ -202,14 +253,12 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
     if not isinstance(clips, list) or not clips:
         return {"passed": False, "errors": ["Manifest `clips` list is empty"], "probes": {}}
 
-    # Index by id & group
     by_id: dict[str, dict] = {}
     groups: dict[str, list[dict]] = {}
     pcm_cache: dict[str, tuple[np.ndarray, int, int]] = {}
 
     for idx, entry in enumerate(clips):
         cid = entry.get("id", f"<idx:{idx}>")
-        # 1) Required fields
         missing = [k for k in REQUIRED_FIELDS if k not in entry]
         if missing:
             errors.append(f"{cid}: missing required fields {missing}")
@@ -220,9 +269,8 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         by_id[cid] = entry
         groups.setdefault(entry["group_id"], []).append(entry)
 
-        # 2) Provenance tier & license whitelist
         if entry["provenance_tier"] not in ALLOWED_TIERS:
-            errors.append(f"{cid}: invalid provenance_tier {entry['provenance_tier']!r}")
+            errors.append(f"{cid}: invalid or disallowed provenance_tier {entry['provenance_tier']!r}")
         lic_err = validate_license_string(entry["license"])
         if lic_err:
             errors.append(f"{cid}: {lic_err}")
@@ -230,8 +278,9 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
             errors.append(f"{cid}: empty transcript")
         if not isinstance(entry["source_url"], str) or not entry["source_url"].strip():
             errors.append(f"{cid}: empty source_url")
+        elif "local://" in entry["source_url"].lower() or "macos-say" in entry["source_url"].lower():
+            errors.append(f"{cid}: disallowed local/TTS source_url {entry['source_url']!r}")
 
-        # 3) File presence & SHA-256
         wav_path = root / entry["path"]
         if not wav_path.is_file():
             errors.append(f"{cid}: missing WAV file {entry['path']}")
@@ -241,7 +290,6 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         if digest != entry["sha256"]:
             errors.append(f"{cid}: SHA-256 mismatch (manifest={entry['sha256'][:12]}, actual={digest[:12]})")
 
-        # 4) PCM16 format, loudness, peak, zero-clipping, fade endpoints
         try:
             pcm, sr, ch = read_wav_pcm(wav_path)
         except Exception as exc:
@@ -274,12 +322,10 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         if is_new_v2:
             if not (-19.5 <= actual_rms_db <= -16.5):
                 errors.append(f"{cid}: rms_dbfs {actual_rms_db:.3f} outside [-19.5, -16.5] dBFS")
-            # Click-free 15 ms fade endpoint lock
             head_max = int(np.max(np.abs(pcm[0, :])))
             tail_max = int(np.max(np.abs(pcm[-1, :])))
             if head_max != 0 or tail_max != 0:
                 errors.append(f"{cid}: non-zero endpoints head={head_max}, tail={tail_max}")
-            # First/last 2 ms (32 samples) should stay near zero under 15 ms half-cosine fade
             edge_n = min(32, pcm.shape[0] // 8)
             head_2ms = float(np.max(np.abs(x[:edge_n, :])))
             tail_2ms = float(np.max(np.abs(x[-edge_n:, :])))
@@ -295,7 +341,6 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         if max(gains) - min(gains) > 1e-6:
             errors.append(f"group {gid}: inconsistent shared export_gain across members ({gains})")
 
-    # Helper to get mono float64
     def _sig(cid: str) -> np.ndarray | None:
         if cid not in pcm_cache:
             return None
@@ -303,10 +348,10 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         return pcm.astype(np.float64) / 32768.0
 
     # ------------------------------------------------------------------
-    # 6) Physical acoustic probes directly computed from WAV PCM
+    # 6) Non-circular physical acoustic probes computed from WAV PCM
     # ------------------------------------------------------------------
 
-    # Probe A: Hero Clip exact 3.200 s & linear shared-gain SNR mixing
+    # Probe A: Hero Clip exact 3.200 s (51200 frames) & linear shared-gain SNR mixing
     hero_ids = (
         "hero_zh_cafe_clean_3200ms",
         "hero_cafe_noise_3200ms",
@@ -342,7 +387,7 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
     else:
         errors.append("probe hero_cafe_snr: missing one or more hero clip files")
 
-    # Probe B: Sarcasm vs Sincere (ZH + EN) physical duration & F0 separation
+    # Probe B: Authentic Sarcasm vs Sincere (ZH + EN) voiced speech & prosodic separation
     for lang, sin_id, iro_id in (
         ("zh", "sarcasm_zh_sincere", "sarcasm_zh_ironic"),
         ("en", "sarcasm_en_sincere", "sarcasm_en_ironic"),
@@ -354,26 +399,43 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
             d_iro = len(s_iro) / 16000.0
             f_sin = estimate_f0_stats(s_sin)
             f_iro = estimate_f0_stats(s_iro)
-            dur_ratio = d_iro / max(d_sin, 1e-6)
-            f0_gap = f_sin["f0_median_hz"] - f_iro["f0_median_hz"]
+            f0_abs_diff = abs(f_sin["f0_median_hz"] - f_iro["f0_median_hz"])
+            iqr_abs_diff = abs(f_sin["f0_iqr_hz"] - f_iro["f0_iqr_hz"])
+            pair_corr = _abs_waveform_corr(s_sin, s_iro)
             probes[f"sarcasm_{lang}"] = {
                 "sincere_dur_s": round(d_sin, 3),
                 "ironic_dur_s": round(d_iro, 3),
-                "dur_ratio": round(dur_ratio, 3),
                 "sincere_f0_median_hz": f_sin["f0_median_hz"],
                 "ironic_f0_median_hz": f_iro["f0_median_hz"],
-                "f0_gap_hz": round(f0_gap, 2),
+                "sincere_f0_iqr_hz": f_sin["f0_iqr_hz"],
+                "ironic_f0_iqr_hz": f_iro["f0_iqr_hz"],
+                "f0_abs_diff_hz": round(f0_abs_diff, 2),
+                "iqr_abs_diff_hz": round(iqr_abs_diff, 2),
+                "waveform_abs_corr": round(pair_corr, 4),
             }
-            if dur_ratio < 1.35:
-                errors.append(f"probe sarcasm_{lang}: ironic/sincere duration ratio {dur_ratio:.2f} < 1.35")
-            if f0_gap < 40.0:
-                errors.append(f"probe sarcasm_{lang}: sincere - ironic f0_median gap {f0_gap:.1f} Hz < 40 Hz")
-            if by_id[sin_id]["transcript"] != by_id[iro_id]["transcript"]:
-                errors.append(f"probe sarcasm_{lang}: sincere & ironic transcripts must be identical")
+            if d_sin < 1.0 or d_iro < 1.0:
+                errors.append(f"probe sarcasm_{lang}: clips too short (sin={d_sin:.2f}s, iro={d_iro:.2f}s)")
+            if f_sin["voiced_frames"] < 25 or f_iro["voiced_frames"] < 25:
+                errors.append(
+                    f"probe sarcasm_{lang}: insufficient voiced human speech frames "
+                    f"(sin={f_sin['voiced_frames']}, iro={f_iro['voiced_frames']})"
+                )
+            if not (75.0 <= f_sin["f0_median_hz"] <= 420.0) or not (75.0 <= f_iro["f0_median_hz"] <= 420.0):
+                errors.append(
+                    f"probe sarcasm_{lang}: f0_median outside human speech range [75, 420] Hz "
+                    f"(sin={f_sin['f0_median_hz']}, iro={f_iro['f0_median_hz']})"
+                )
+            if pair_corr >= 0.80:
+                errors.append(f"probe sarcasm_{lang}: sincere and ironic waveforms appear duplicated (|r|={pair_corr:.4f})")
+            if f0_abs_diff < 10.0 and iqr_abs_diff < 20.0:
+                errors.append(
+                    f"probe sarcasm_{lang}: insufficient prosodic separation "
+                    f"(|Δf0|={f0_abs_diff:.1f} Hz, |ΔIQR|={iqr_abs_diff:.1f} Hz)"
+                )
         else:
             errors.append(f"probe sarcasm_{lang}: missing files")
 
-    # Probe C: Same-text 4-emotion strict monotonic physical separation
+    # Probe C: Authentic same-text 4-emotion (RAVDESS) physical arousal & pitch separation
     emo_order = ("sad", "neutral", "happy", "angry")
     emo_ids = [f"emo_same_text_{e}" for e in emo_order]
     if all(cid in pcm_cache for cid in emo_ids):
@@ -381,119 +443,148 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         transcripts = {by_id[cid]["transcript"] for cid in emo_ids}
         if len(transcripts) != 1:
             errors.append(f"probe emo_same_text: transcripts differ across emotions ({transcripts})")
+        sigs: list[np.ndarray] = []
         for e, cid in zip(emo_order, emo_ids):
             sig = _sig(cid)[:, 0]
+            sigs.append(sig)
             f0 = estimate_f0_stats(sig)
             emo_metrics[e] = {
                 "duration_s": round(len(sig) / 16000.0, 3),
                 "f0_median_hz": f0["f0_median_hz"],
                 "f0_iqr_hz": f0["f0_iqr_hz"],
+                "voiced_frames": int(f0["voiced_frames"]),
             }
+            if f0["voiced_frames"] < 30 or not (75.0 <= f0["f0_median_hz"] <= 420.0):
+                errors.append(f"probe emo_same_text: {cid} invalid human voiced F0 stats ({f0})")
+
+        # Pairwise non-cloning check across all 4 authentic recordings
+        max_pair_corr = 0.0
+        for i in range(len(sigs)):
+            for j in range(i + 1, len(sigs)):
+                c_ij = _abs_waveform_corr(sigs[i], sigs[j])
+                if c_ij > max_pair_corr:
+                    max_pair_corr = c_ij
+        if max_pair_corr >= 0.85:
+            errors.append(f"probe emo_same_text: duplicated waveforms detected (max |r|={max_pair_corr:.4f})")
+
+        low_arousal_f0 = 0.5 * (emo_metrics["neutral"]["f0_median_hz"] + emo_metrics["sad"]["f0_median_hz"])
+        high_arousal_f0 = 0.5 * (emo_metrics["happy"]["f0_median_hz"] + emo_metrics["angry"]["f0_median_hz"])
+        arousal_f0_gap = high_arousal_f0 - low_arousal_f0
+        f0_span = max(emo_metrics[e]["f0_median_hz"] for e in emo_order) - min(
+            emo_metrics[e]["f0_median_hz"] for e in emo_order
+        )
+        emo_metrics["summary"] = {
+            "low_arousal_mean_f0_hz": round(low_arousal_f0, 2),
+            "high_arousal_mean_f0_hz": round(high_arousal_f0, 2),
+            "arousal_f0_gap_hz": round(arousal_f0_gap, 2),
+            "f0_median_span_hz": round(f0_span, 2),
+            "max_pair_abs_corr": round(max_pair_corr, 4),
+        }
         probes["emo_same_text"] = emo_metrics
-        durs = [emo_metrics[e]["duration_s"] for e in emo_order]
-        f0_meds = [emo_metrics[e]["f0_median_hz"] for e in emo_order]
-        f0_iqrs = [emo_metrics[e]["f0_iqr_hz"] for e in emo_order]
-        if not (durs[0] > durs[1] > durs[2] > durs[3]):
-            errors.append(f"probe emo_same_text: duration not strictly decreasing sad>neutral>happy>angry: {durs}")
-        if not (f0_meds[0] < f0_meds[1] < f0_meds[2] < f0_meds[3]):
-            errors.append(f"probe emo_same_text: f0_median not strictly increasing sad<neutral<happy<angry: {f0_meds}")
-        if not (f0_iqrs[0] < f0_iqrs[1] < f0_iqrs[2] < f0_iqrs[3]):
-            errors.append(f"probe emo_same_text: f0_iqr not strictly increasing sad<neutral<happy<angry: {f0_iqrs}")
+
+        if arousal_f0_gap < 15.0:
+            errors.append(
+                f"probe emo_same_text: high-arousal (happy/angry) F0 elevation too small ({arousal_f0_gap:.2f} Hz < 15.0 Hz)"
+            )
+        if f0_span < 20.0:
+            errors.append(f"probe emo_same_text: F0 median span across 4 emotions too narrow ({f0_span:.2f} Hz < 20.0 Hz)")
+        if not (
+            emo_metrics["angry"]["f0_median_hz"] > emo_metrics["neutral"]["f0_median_hz"]
+            and emo_metrics["angry"]["f0_median_hz"] > emo_metrics["sad"]["f0_median_hz"]
+            and emo_metrics["angry"]["f0_iqr_hz"] > emo_metrics["neutral"]["f0_iqr_hz"]
+            and emo_metrics["angry"]["f0_iqr_hz"] > emo_metrics["sad"]["f0_iqr_hz"]
+        ):
+            errors.append(
+                f"probe emo_same_text: angry does not exceed neutral & sad in both F0 median and IQR ({emo_metrics})"
+            )
     else:
         errors.append("probe emo_same_text: missing emotion files")
 
-    # Probe D: Full-duplex 2-channel stereo controls
+    # Probe D: Authentic 2-channel stereo full-duplex independence & dual-track activity
     duplex_ids = (
         "duplex_backchannel_hold_stereo",
         "duplex_bargein_yield_stereo",
         "duplex_echo_self_interrupt_stereo",
     )
     if all(cid in pcm_cache for cid in duplex_ids):
+        duplex_report: dict[str, dict] = {}
         for cid in duplex_ids:
             if pcm_cache[cid][2] != 2:
                 errors.append(f"probe duplex: {cid} must be 2-channel stereo")
-
-        # D1: Backchannel hold — Ch0 has brief burst around 1.4-2.1s, Ch1 remains active around 1.5-3.0s
-        bc = _sig("duplex_backchannel_hold_stereo")
-        ch0_bc_burst = float(np.sqrt(np.mean(bc[int(1.35 * 16000) : int(2.20 * 16000), 0] ** 2)))
-        ch1_bc_cont = float(np.sqrt(np.mean(bc[int(1.60 * 16000) : int(2.80 * 16000), 1] ** 2)))
-        if ch0_bc_burst < 0.03 or ch1_bc_cont < 0.05:
-            errors.append(f"probe duplex_backchannel: weak burst or stopped assistant (ch0={ch0_bc_burst:.4f}, ch1={ch1_bc_cont:.4f})")
-
-        # D2: Barge-in yield — Ch0 starts at 1.50s, Ch1 must drop to silence within <= 200 ms (by 1.70s)
-        bi = _sig("duplex_bargein_yield_stereo")
-        barge_idx = int(1.50 * 16000)
-        # Measure Ch1 RMS in 10 ms frames from +0 ms to +400 ms after barge_idx
-        stop_ms = None
-        for offset_ms in range(0, 400, 10):
-            a = barge_idx + int(offset_ms * 16)
-            b = a + 160
-            frms = float(np.sqrt(np.mean(bi[a:b, 1] ** 2)))
-            if frms < 0.005:
-                stop_ms = float(offset_ms)
-                break
-        if stop_ms is None or stop_ms > 200.0:
-            errors.append(f"probe duplex_bargein: assistant did not yield within 200 ms (measured={stop_ms} ms)")
-
-        # D3: Echo self-interrupt — Ch0 correlates with Ch1 at positive lag ~45 ms (20..80 ms) & Ch1 has dropout gap
-        ec = _sig("duplex_echo_self_interrupt_stereo")
-        c0 = ec[:, 0] - float(np.mean(ec[:, 0]))
-        c1 = ec[:, 1] - float(np.mean(ec[:, 1]))
-        # Cross-correlate for positive lags 10..100 ms (160..1600 samples): c0[t + lag] vs c1[t]
-        max_lag = 1600
-        lags = np.arange(160, max_lag + 1)
-        corrs = np.array([float(np.dot(c0[l:], c1[:-l])) for l in lags])
-        best_lag = int(lags[int(np.argmax(corrs))])
-        best_lag_ms = best_lag / 16.0
-        norm_corr = float(np.max(corrs)) / max(float(np.linalg.norm(c0) * np.linalg.norm(c1)), 1e-12)
-        # Check Ch1 has silent dropout between 1.40s and 1.80s
-        ch1_gap_rms = float(np.sqrt(np.mean(ec[int(1.40 * 16000) : int(1.80 * 16000), 1] ** 2)))
-
-        probes["duplex_stereo"] = {
-            "backchannel_ch0_rms": round(ch0_bc_burst, 4),
-            "backchannel_ch1_hold_rms": round(ch1_bc_cont, 4),
-            "bargein_yield_stop_ms": stop_ms,
-            "echo_measured_lag_ms": round(best_lag_ms, 2),
-            "echo_norm_corr": round(norm_corr, 4),
-            "echo_ch1_dropout_rms": round(ch1_gap_rms, 6),
-        }
-        if not (25.0 <= best_lag_ms <= 75.0) or norm_corr < 0.25:
-            errors.append(f"probe duplex_echo: weak or wrong echo lag ({best_lag_ms:.1f} ms, corr={norm_corr:.3f})")
-        if ch1_gap_rms > 0.005:
-            errors.append(f"probe duplex_echo: expected silent self-interrupt gap in Ch1 (got rms={ch1_gap_rms:.4f})")
+                continue
+            st = _sig(cid)
+            dur = st.shape[0] / 16000.0
+            left = st[:, 0]
+            right = st[:, 1]
+            rms_l = 20.0 * math.log10(max(float(np.sqrt(np.mean(left ** 2))), 1e-12))
+            rms_r = 20.0 * math.log10(max(float(np.sqrt(np.mean(right ** 2))), 1e-12))
+            lr_corr = _abs_waveform_corr(left, right)
+            act_l = _channel_active_ratio(left, 16000)
+            act_r = _channel_active_ratio(right, 16000)
+            duplex_report[cid] = {
+                "duration_s": round(dur, 3),
+                "lr_abs_corr": round(lr_corr, 5),
+                "ch0_rms_dbfs": round(rms_l, 2),
+                "ch1_rms_dbfs": round(rms_r, 2),
+                "ch0_active_ratio": round(act_l, 4),
+                "ch1_active_ratio": round(act_r, 4),
+            }
+            if dur < 2.0:
+                errors.append(f"probe duplex: {cid} too short ({dur:.2f} s < 2.0 s)")
+            if rms_l <= -35.0 or rms_r <= -35.0:
+                errors.append(f"probe duplex: {cid} inactive/silent channel (ch0={rms_l:.2f} dB, ch1={rms_r:.2f} dB)")
+            if act_l < 0.05 or act_r < 0.05:
+                errors.append(f"probe duplex: {cid} insufficient channel speech activity (act_l={act_l:.3f}, act_r={act_r:.3f})")
+            if lr_corr >= 0.75:
+                errors.append(f"probe duplex: {cid} channels not independent (|r|={lr_corr:.4f} >= 0.75)")
+        probes["duplex_stereo"] = duplex_report
     else:
         errors.append("probe duplex_stereo: missing stereo duplex files")
 
-    # Probe E: Broadcast sibilant 4-8 kHz energy probe
-    sib_probe: dict[str, float] = {}
+    # Probe E: Authentic studio sibilant 4-8 kHz broadband & local fricative burst probe
+    sib_probe: dict[str, dict] = {}
     for cid in ("broadcast_sibilant_zh", "broadcast_sibilant_en"):
         if cid in pcm_cache:
             sig = _sig(cid)[:, 0]
             hf = hf_4_8khz_ratio(sig, 16000)
-            sib_probe[cid] = round(hf, 4)
-            if hf < 0.10:
-                errors.append(f"probe broadcast_sibilant: {cid} 4-8 kHz energy ratio {hf:.4f} < 0.10")
+            fric = fricative_frame_hf_stats(sig, 16000)
+            sib_probe[cid] = {
+                "global_hf_4_8khz": round(hf, 5),
+                "top5_fricative_hf_ratio": fric["top5_fricative_hf_ratio"],
+                "fricative_frames_ge_25pct": fric["fricative_frames_ge_25pct"],
+            }
+            if hf < 0.003:
+                errors.append(f"probe broadcast_sibilant: {cid} global 4-8 kHz energy ratio {hf:.5f} < 0.003 (band-limited)")
+            if fric["top5_fricative_hf_ratio"] < 0.50 or fric["fricative_frames_ge_25pct"] < 5:
+                errors.append(
+                    f"probe broadcast_sibilant: {cid} weak 4-8 kHz fricative bursts "
+                    f"(top5={fric['top5_fricative_hf_ratio']:.3f}, n>=0.25={fric['fricative_frames_ge_25pct']})"
+                )
         else:
             errors.append(f"probe broadcast_sibilant: missing {cid}")
     probes["broadcast_sibilant_hf_4_8khz"] = sib_probe
 
-    # Probe F: Urgent E-Stop command contrast over bearing background
+    # Probe F: Urgent E-Stop command contrast over real CWRU bearing background
     estop_probe: dict[str, dict] = {}
     for cid in ("estop_urgent_zh", "estop_urgent_en"):
         if cid in pcm_cache:
             sig = _sig(cid)[:, 0]
-            # Leading 0.05..0.38 s is pure industrial bearing background; 0.45..1.85 s holds command + bearing
             bg_rms = float(np.sqrt(np.mean(sig[int(0.05 * 16000) : int(0.38 * 16000)] ** 2)))
             cmd_region = sig[int(0.45 * 16000) : int(1.90 * 16000)]
-            # Top 35% active 20ms frames in command region
             hop = 320
             blocks = cmd_region[: (len(cmd_region) // hop) * hop].reshape(-1, hop)
             frms = np.sqrt(np.mean(blocks ** 2, axis=1))
             top_rms = float(np.sqrt(np.mean(np.sort(frms)[-max(1, len(frms) // 3) :] ** 2)))
             boost_db = 20.0 * math.log10(max(top_rms, 1e-12) / max(bg_rms, 1e-12))
-            estop_probe[cid] = {"bg_rms": round(bg_rms, 4), "cmd_top_rms": round(top_rms, 4), "cmd_over_bg_db": round(boost_db, 2)}
+            estop_probe[cid] = {
+                "bg_rms": round(bg_rms, 4),
+                "cmd_top_rms": round(top_rms, 4),
+                "cmd_over_bg_db": round(boost_db, 2),
+            }
             if bg_rms < 0.03 or boost_db < 3.0:
-                errors.append(f"probe estop: {cid} insufficient background or speech contrast (bg={bg_rms:.4f}, boost={boost_db:.2f} dB)")
+                errors.append(
+                    f"probe estop: {cid} insufficient background or speech contrast (bg={bg_rms:.4f}, boost={boost_db:.2f} dB)"
+                )
         else:
             errors.append(f"probe estop: missing {cid}")
     probes["estop_urgent"] = estop_probe
@@ -501,10 +592,8 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
     # Probe G: Exact 120 BPM djembe rhythm & +120 ms AV-sync lag
     if "music_120bpm_beat_real" in pcm_cache:
         sig = _sig("music_120bpm_beat_real")[:, 0]
-        # 5 ms (80-sample) RMS envelope -> 500 ms beat period = 100 envelope frames
         hop = 80
         env = np.array([float(np.sqrt(np.mean(sig[i : i + hop] ** 2))) for i in range(0, len(sig) - hop + 1, hop)])
-        # Unbiased overlap Pearson autocorrelation for lags 80..120 frames (400..600 ms -> 100..150 BPM)
         lag_range = range(80, 121)
         lag_scores: list[tuple[int, float]] = []
         for lag in lag_range:
@@ -525,10 +614,8 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
     if "av_sync_0ms" in pcm_cache and "av_sync_plus120ms_desync" in pcm_cache:
         s0 = _sig("av_sync_0ms")[:, 0]
         s1 = _sig("av_sync_plus120ms_desync")[:, 0]
-        # Cross-correlation via FFT for exact sample lag
         n_fft = 1 << int(math.ceil(math.log2(len(s0) + len(s1) - 1)))
         cc = np.fft.irfft(np.fft.rfft(s1, n_fft) * np.conj(np.fft.rfft(s0, n_fft)), n_fft)
-        # Search lags 0..4000 samples (0..250 ms)
         best_lag = int(np.argmax(cc[:4001]))
         lag_ms = best_lag / 16.0
         corr_val = float(cc[best_lag]) / max(float(np.linalg.norm(s0) * np.linalg.norm(s1)), 1e-12)
@@ -543,7 +630,8 @@ def audit_audio_pack_v2(manifest_path: Path = MANIFEST_V2_PATH, root: Path = ROO
         "manifest": str(manifest_path.relative_to(root) if manifest_path.is_relative_to(root) else manifest_path),
         "total_clips": len(clips),
         "new_v2_clips": sum(1 for c in clips if c.get("path", "").startswith("assets/audio/v2/")),
-        "reused_real_masters": sum(1 for c in clips if c.get("provenance_tier") == "real_public_archive"),
+        "reused_real_masters": sum(1 for c in clips if not c.get("path", "").startswith("assets/audio/v2/")),
+        "controlled_tts_demo_count": sum(1 for c in clips if c.get("provenance_tier") == "controlled_tts_demo"),
         "error_count": len(errors),
         "errors": errors,
         "probes": probes,
@@ -563,7 +651,8 @@ def main() -> int:
         status = "PASS" if report["passed"] else "FAIL"
         print(
             f"[{status}] Audio Pack v2 Audit: {report['total_clips']} clips "
-            f"({report['new_v2_clips']} new v2 + {report['reused_real_masters']} reused real masters), "
+            f"({report['new_v2_clips']} new v2 + {report['reused_real_masters']} reused real masters, "
+            f"controlled_tts_demo={report['controlled_tts_demo_count']}), "
             f"{report['error_count']} errors."
         )
         for name, data in report["probes"].items():

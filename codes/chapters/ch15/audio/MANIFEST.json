@@ -8,7 +8,7 @@
     "codes/chapters/ch15/core/foa_ambix_so3.py": "91b49f2d99282876d186f9738e9e5468b359eecef1e1c957ceab21d98e7b29d0",
     "codes/chapters/ch15/core/hearing_aid_comb.py": "ddb2c8ef1acae4fcfb2ef3186feb56e9a353dcccb690fd7a72afdc77836f1f98",
     "codes/chapters/ch15/core/spatial_foa_bridge.py": "819948f39addb2de40f74433defa427db26a8fd7a0988c3bfaad93d6886bb797",
-    "codes/chapters/ch15/examples/generate_ch15_audio.py": "1451fecd12ceb292e78031c42ed53c7be56e6940a74219a44528cc5d49fae37e"
+    "codes/chapters/ch15/examples/generate_ch15_audio.py": "681b22e4f3dbe6af8bf7e745a19b4c99d2b2d32bb5171066aa77dcb616f8f6d6"
   },
   "schema_version": "1.0",
   "chapter": "ch15",
@@ -29,7 +29,9 @@
       "aggressive_se_ab_sdr_db": -5.4623,
       "oa_balanced_sar_target_db": 9.5373,
       "oa_balanced_ab_sdr_db": -2.6828,
-      "oa_sar_gain_db": 5.116
+      "oa_sar_gain_db": 5.116,
+      "dd_wiener_sar_target_db": 4.6303,
+      "dd_wiener_ab_sdr_db": -5.5661
     },
     "comb_12ms_speech_notches": 44,
     "comb_2ms_speech_notches": 7
@@ -102,14 +104,14 @@
       "n_frames": 51200,
       "duration_s": 3.2,
       "export_gain": 0.759363,
-      "ch0_left_rms_dbfs": -20.353,
-      "ch0_left_peak_dbfs": -4.115,
-      "ch1_right_rms_dbfs": -20.353,
-      "ch1_right_peak_dbfs": -4.115,
-      "ild_left_minus_right_db": 0.0,
+      "ch0_left_rms_dbfs": -20.805,
+      "ch0_left_peak_dbfs": -1.86,
+      "ch1_right_rms_dbfs": -20.659,
+      "ch1_right_peak_dbfs": -2.632,
+      "ild_left_minus_right_db": -0.145,
       "bytes": 204844,
-      "sha256": "807aeb338447f270c2de70bfd54309964263bad315bf30362dcc63fce43fc3c7",
-      "description": "Ideal dry real-speech reference (zh_female_clean.wav) copied before adding reverb and cafe noise"
+      "sha256": "6337cf540b1ab41dd34e17e13efa4679b24d2d6e8032b47f332c1b96ca10bcac",
+      "description": "Classical pure-NumPy STFT Decision-Directed Wiener baseline reconstructed from noisy input (SAR=4.6303 dB, AB-SDR=-5.5661 dB; for real diffusion/flow-matching SE models see assets/audio/v4_real/02_frontend_se_aec_eou/)"
     },
     {
       "filename": "ch15_05_binaural_left_45deg_foa.wav",

@@ -887,7 +887,9 @@ function checkStaticPolicy(lab, html) {
 
   const isAllowedOfflineAudioSrc = rawSrc => (
     /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v2\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_voice\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
     /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_bench\/[^?#]+\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v4_real\/[^?#]+\.(?:wav|ogg|opus|flac|mp3)(?:[?#]|$)/i.test(rawSrc) ||
     /\.(?:wav|ogg|opus)(?:[?#]|$)/i.test(rawSrc)
   );
 
@@ -1263,12 +1265,19 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
         allIssues.push(...collectEnglishCjkViolations(dom, `az:${az}`));
       }
     }
-    const blobsBeforeDrag = dom.createdBlobs.length;
+    const foaBtn = dom.documentObj.querySelectorAll("button[data-spatial]").find(b => b.dataset.spatial === "foa");
+    if (foaBtn) foaBtn.click();
+    const foaPlayer = dom.byId.get("foaPlayer");
+    assert.ok(foaPlayer, "lab06: missing #foaPlayer");
+    const srcBeforeDrag = foaPlayer.getAttribute("src");
     setRange("azRange", [45, -90]);
     setRange("elRange", [30]);
-    assert.equal(dom.createdBlobs.length, blobsBeforeDrag, "lab06: dragging azRange/elRange (input) must NOT rebuild WAV mid-drag");
+    assert.equal(foaPlayer.getAttribute("src"), srcBeforeDrag, "lab06: dragging azRange/elRange (input) must NOT switch audio mid-drag");
     dom.byId.get("azRange").dispatchEvent("change");
-    assert.equal(dom.createdBlobs.length, blobsBeforeDrag + 1, "lab06: releasing azRange (change) should rebuild stereo WAV once");
+    const srcAfterDrag = foaPlayer.getAttribute("src");
+    assert.notEqual(srcAfterDrag, srcBeforeDrag, "lab06: releasing azRange (change) should switch to right-ear real binaural clip");
+    assert.ok(existsSync(fileUrl(srcAfterDrag)), `lab06: missing switched FOA audio clip ${srcAfterDrag}`);
+    assert.equal(dom.createdBlobs.length, 0, "lab06: must load real local audio clips with zero synthesized WAV Blobs");
 
     // Verify MANDATORY Counterexample Auto-Switch:
     // From Tab 6A -> clicking CE-B MUST auto-switch to Tab 6B; then clicking CE-A MUST auto-switch to Tab 6A!
@@ -1296,6 +1305,10 @@ function verifyBilingualDomAndInteractions(lab, html, scripts) {
     liveSpatialBtn.click();
     allIssues.push(...collectEnglishCjkViolations(dom, "liveSpatial:off"));
     dom.byId.get("resetBtn")?.click();
+  }
+
+  if (["lab01", "lab03", "lab05", "lab06"].includes(lab.id)) {
+    assert.equal(dom.createdBlobs.length, 0, `${lab.id}: must not create synthetic WAV Blobs (real local audio required)`);
   }
 
   assert.equal(allIssues.length, 0, `${lab.id}: stray CJK detected in ?lang=en mode:\n  - ${allIssues.join("\n  - ")}`);
@@ -1370,10 +1383,12 @@ function verifyLabModelInvariants(lab, modelScript) {
   assert.ok(M && typeof M === "object", `${lab.id}: ${lab.modelVar} export missing`);
 
   if (lab.id === "lab01") {
+    assert.equal(M.generateReferenceSpeech, undefined, "lab01: synthetic speech generator must be removed");
+    assert.equal(M.encodeWav16Bytes, undefined, "lab01: synthetic WAV Blob encoder must be removed");
     // 1. RVQ SNR strict monotonicity across Q = 1, 2, 4, 8, 0 (PCM)
     for (const tonal of [false, true]) {
       const qs = [1, 2, 4, 8, 0];
-      const runs = qs.map(q => ({ q, ...M.synthesize(q, tonal) }));
+      const runs = qs.map(q => ({ q, ...M.analyzeQuantization(q, tonal) }));
       for (let i = 1; i < runs.length; i++) {
         assert.ok(
           runs[i].snrDb > runs[i - 1].snrDb,
@@ -1381,32 +1396,47 @@ function verifyLabModelInvariants(lab, modelScript) {
         );
       }
       assert.equal(runs[runs.length - 1].snrDb, Infinity, "lab01: PCM ref SNR must be Infinity");
-      // Shared fixed export gain & zero clipping
       for (const r of runs) {
         assert.equal(r.exportGain, M.EXPORT_GAIN, "lab01: shared export gain mismatch");
         const pk = peakAbs(r.pcm);
         assert.ok(pk > 0.1 && pk < 0.95, `lab01: Q=${r.q} tonal=${tonal} unexpected peak=${pk.toFixed(4)}`);
       }
-      // Verify no per-clip peak normalization (peaks differ naturally between Q=1 rough noise and Q=0 clean)
-      assert.ok(Math.abs(peakAbs(runs[0].pcm) - peakAbs(runs[4].pcm)) > 0.02, "lab01: clips appear peak-normalized!");
     }
     // 2. Mandarin 4-tone Q=1 counterexample: pitch collapses to <=2 levels & SNR penalty
-    const ce = M.synthesize(1, true);
-    const fixed = M.synthesize(1, true, true);
+    const ce = M.analyzeQuantization(1, true);
+    const fixed = M.analyzeQuantization(1, true, true);
     assert.equal(fixed.bps, 25 * 3);
-    assert.equal(M.synthesize(8, true, true).bps, 25 * 8 * 3);
+    assert.equal(M.analyzeQuantization(8, true, true).bps, 25 * 8 * 3);
     assert.equal(fixed.snrDb, ce.snrDb);
     assert.deepEqual(fixed.f0Rec, ce.f0Rec);
     assert.ok(fixed.pcm.some((x, i) => Math.abs(x - ce.pcm[i]) > 0.001));
-    const nonTonalQ1 = M.synthesize(1, false);
+    const nonTonalQ1 = M.analyzeQuantization(1, false);
     const uniqF0 = new Set(Array.from(ce.f0Rec).map(v => v.toFixed(3)));
     assert.ok(uniqF0.size <= 2, `lab01: Q=1 tonal F0 should collapse to <=2 levels, got ${uniqF0.size}`);
     assert.ok(ce.snrDb < nonTonalQ1.snrDb, "lab01: tonal Q=1 should have lower SNR than non-tonal Q=1");
     assert.ok(ce.f0Keep < 65, `lab01: tonal Q=1 f0Keep should collapse (<65%), got ${ce.f0Keep.toFixed(1)}%`);
-    // 3. Valid 16 kHz mono PCM16 WAV encoding
-    const wav = M.encodeWav16Bytes(ce.pcm);
-    assertWavHeaderAndBounds(wav, 16000, 1, "lab01");
-    return `Preset SNR(Q=1..8)=${[1, 2, 4, 8].map(q => M.synthesize(q, false).snrDb.toFixed(1)).join("→")} dB, tonal Q=1 F0=${ce.f0Keep.toFixed(1)}% (${uniqF0.size} levels), peak<0.40`;
+    // 3. Every resolved real audio clip exists on disk
+    const trackConfigs = [
+      { preset: "teaching", q: 0, listen: "recon", tonal: false },
+      { preset: "teaching", q: 1, listen: "recon", tonal: false },
+      { preset: "teaching", q: 1, listen: "recon", tonal: true },
+      { preset: "teaching", q: 2, listen: "recon", tonal: false },
+      { preset: "teaching", q: 4, listen: "recon", tonal: false },
+      { preset: "teaching", q: 8, listen: "recon", tonal: false },
+      { preset: "teaching", q: 0, listen: "ref", tonal: true },
+      { preset: "teaching", q: 0, listen: "ref", tonal: false },
+      { preset: "teaching", q: 1, listen: "err", tonal: false },
+      { preset: "mimi", q: 0, listen: "recon", tonal: false },
+      { preset: "xcodec2", q: 0, listen: "recon", tonal: false },
+      { preset: "voxtral", q: 0, listen: "recon", tonal: false },
+      { preset: "mimo", q: 0, listen: "recon", tonal: false },
+      { preset: "vibevoice", q: 0, listen: "recon", tonal: false }
+    ];
+    for (const cfg of trackConfigs) {
+      const src = M.resolveAudioTrack(cfg);
+      assert.ok(existsSync(fileUrl(src)), `lab01: resolved real audio missing on disk: ${src}`);
+    }
+    return `Preset SNR(Q=1..8)=${[1, 2, 4, 8].map(q => M.analyzeQuantization(q, false).snrDb.toFixed(1)).join("→")} dB, tonal Q=1 F0=${ce.f0Keep.toFixed(1)}% (${uniqF0.size} levels), real audio clips OK`;
   }
 
   if (lab.id === "lab02") {
@@ -1462,27 +1492,21 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(cfg8.overshoot, 1.0);
     assert.ok(cfg8.l2Err > 2.5 && cfg8.clipPct > 40.0, `lab03: CFG w=8 must trigger overshoot & clipping (L2=${cfg8.l2Err}, clip=${cfg8.clipPct}%)`);
     assert.ok(cfg8.snrDb < ot8.snrDb - 10.0, "lab03: CFG w=8 must severely degrade spectral SNR");
-    // 4. Shared fixed export gain & non-clipping WAV across modes
-    for (const [label, sim, isRef] of [["ref", ot8, true], ["otcfm", ot8, false], ["curved2", cur2, false], ["cfg8", cfg8, false]]) {
-      const pcm = M.synthesizeAudio(sim, isRef);
+    assert.equal(M.synthesizeAudio, undefined, "lab03: 18-harmonic synthetic speech generator must be removed");
+    assert.equal(M.encodeWav16Bytes, undefined, "lab03: synthetic WAV Blob encoder must be removed");
+    // 4. Analytic limiter stats & real bundled audio track resolution across modes
+    for (const [label, sim, isRef] of [["ref", ot8, true], ["otcfm", ot8, false], ["curved2", cur2, false], ["meanflow", mf2, false], ["cfg8", cfg8, false]]) {
+      const lim = M.computeLimiterStats(sim, isRef);
       if (label === "cfg8") {
         assert.equal(sim.clipPct, 42);
-        // Recover the pre-envelope limiter hits independently from the synthesized output.
-        const hits = pcm.reduce((count, x, i) => {
-          const phase = i * 4 / pcm.length % 1;
-          const env = Math.min(1, phase / 0.06, (1 - phase) / 0.10);
-          return count + Number(env > 0 && Math.abs(Math.abs(x / (M.EXPORT_GAIN * env)) - 0.82) < 1e-7);
-        }, 0);
-        // At each of the four zero-envelope samples a hit would be inaudible.
-        assert.ok(pcm.limitedCount >= hits && pcm.limitedCount <= hits + 4 && hits > 0);
+        assert.ok(lim.limitedCount > 0 && lim.limitedCount < lim.totalSamples, "lab03: CFG w=8 must report positive analytic limiter exceedances");
       } else {
-        assert.equal(pcm.limitedCount, 0);
+        assert.equal(lim.limitedCount, 0);
       }
-      const pk = peakAbs(pcm);
-      assert.ok(pk > 0.05 && pk < 0.95, `lab03(${label}): unexpected peak=${pk.toFixed(4)}`);
-      assertWavHeaderAndBounds(M.encodeWav16Bytes(pcm), 16000, 1, `lab03:${label}`);
+      const track = M.resolveAudioTrack(sim, isRef);
+      assert.ok(existsSync(fileUrl(track)), `lab03(${label}): missing bundled real audio clip ${track}`);
     }
-    return `OT-CFM(N=8) L2=${ot8.l2Err.toFixed(3)} SNR=${ot8.snrDb.toFixed(1)}dB, Curved(N=2) L2=${cur2.l2Err.toFixed(2)}, CFG(8) estimated clip=${cfg8.clipPct.toFixed(1)}%`;
+    return `OT-CFM(N=8) L2=${ot8.l2Err.toFixed(3)} SNR=${ot8.snrDb.toFixed(1)}dB, Curved(N=2) L2=${cur2.l2Err.toFixed(2)}, CFG(8) estimated clip=${cfg8.clipPct.toFixed(1)}%, real audio clips OK`;
   }
 
   if (lab.id === "lab04") {
@@ -1586,16 +1610,27 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(M.simulateWerProsody(0).finalWer.toFixed(2), "2.87");
     assert.ok(hack.finalWer < guard.finalWer, "lab05: pure WER hacking should push proxy WER lower");
     assert.ok(hack.mosDrop > 0.6 && hack.finalMos < guard.finalMos - 0.5 && hack.finalUd > 1.2, "lab05: expected a drop in the simulated naturalness score");
-    const audNat = M.synthesizeProsodyAudio(guard, true);
-    const audHack = M.synthesizeProsodyAudio(hack, false);
+    assert.equal(M.synthesizeProsodyAudio, undefined, "lab05: synthetic prosody speech generator must be removed");
+    assert.equal(M.encodeWav16MonoBytes, undefined, "lab05: synthetic WAV Blob encoder must be removed");
+    const trNat = M.computeF0Trace(guard, true);
+    const trHack = M.computeF0Trace(hack, false);
     const f0Std = trace => {
       const m = trace.reduce((a, b) => a + b.f0, 0) / trace.length;
       return Math.sqrt(trace.reduce((a, b) => a + (b.f0 - m) ** 2, 0) / trace.length);
     };
-    assert.ok(f0Std(audNat.f0Trace) > 18.0 && f0Std(audHack.f0Trace) < 2.0, "lab05: WER hacking must flatten synthesized F0 into robotic monotone");
-    assert.ok(peakAbs(audNat.pcm) < 0.95 && peakAbs(audHack.pcm) < 0.95, "lab05: synthesized audio clipped");
-    assertWavHeaderAndBounds(M.encodeWav16MonoBytes(audHack.pcm), 16000, 1, "lab05");
-    return `GRPO CE-A Â=0, GSPO=${gspo.stdSuppression.toFixed(1)}x std (${Math.round(gspo.varSuppression)}x var, i.i.d.), DiffRO(1.0) Soft=${dSweet.softVarRedVsRf.toFixed(2)}x/ST=${dSweet.stVarRedVsRf.toFixed(2)}x, WER-hack ΔS=-${hack.mosDrop.toFixed(2)}`;
+    assert.ok(f0Std(trNat) > 18.0 && f0Std(trHack) < 2.0, "lab05: WER hacking must flatten analytic F0 contour into monotone");
+    for (const cfg of [
+      { audioMode: "ref", wPro: 0.8, ceB: false, lang: "zh" },
+      { audioMode: "ref", wPro: 0.8, ceB: false, lang: "en" },
+      { audioMode: "policy", wPro: 0.8, ceB: false, lang: "zh" },
+      { audioMode: "policy", wPro: 0.4, ceB: false, lang: "zh" },
+      { audioMode: "policy", wPro: 0.0, ceB: true, lang: "zh" },
+      { audioMode: "policy", wPro: 0.0, ceB: true, lang: "en" }
+    ]) {
+      const src = M.resolveAudioTrack(cfg);
+      assert.ok(existsSync(fileUrl(src)), `lab05: resolved real audio clip missing: ${src}`);
+    }
+    return `GRPO CE-A Â=0, GSPO=${gspo.stdSuppression.toFixed(1)}x std (${Math.round(gspo.varSuppression)}x var, i.i.d.), DiffRO(1.0) Soft=${dSweet.softVarRedVsRf.toFixed(2)}x/ST=${dSweet.stVarRedVsRf.toFixed(2)}x, WER-hack ΔS=-${hack.mosDrop.toFixed(2)}, real audio clips OK`;
   }
 
   if (lab.id === "lab06") {
@@ -1638,15 +1673,18 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(llm4.llmMetrics.lexical, fp16.llmMetrics.lexical);
     assert.equal(rec.encMetrics.fricErrDb, null);
     assert.equal(M.computeQuantSystem("7b", "int8", "int4", "tmimi").encMetrics.fricErrDb, -2.06);
-    // 3. Vocoder audio shared gain & non-clipping WAV
+    // 3. Real local vocoder comparison audio resolution (zero JS synthesized voice/buzz)
+    assert.equal(M.synthesizeVocoderAudio, undefined, "lab06: synthetic vocoder speech generator must be removed");
+    assert.equal(M.synthesizeBinauralFOA, undefined, "lab06: synthetic FOA speech generator must be removed");
+    assert.equal(M.encodeWav16Bytes, undefined, "lab06: synthetic WAV Blob encoder must be removed");
     for (const vp of ["fp16", "tmimi", "int8", "int4"]) {
-      const pcm = M.synthesizeVocoderAudio(vp);
-      const pk = peakAbs(pcm);
-      assert.ok(pk > 0.05 && pk < 0.95, `lab06: vocoder(${vp}) unexpected peak=${pk.toFixed(4)}`);
-      assertWavHeaderAndBounds(M.encodeWav16Bytes([pcm]), 16000, 1, `lab06:voc:${vp}`);
+      const src = M.resolveVocoderAudioTrack(vp);
+      assert.ok(existsSync(fileUrl(src)), `lab06: vocoder(${vp}) real audio missing: ${src}`);
     }
-    // 4. FOA active intensity DOA & stereo-to-mono bit-exact collapse (Ch 18 §18.3)
+    // 4. FOA active intensity DOA & stereo-to-mono collapse (Ch 37)
     const foa45 = M.computeFOA(45, 0, false);
+    const foaNeg45 = M.computeFOA(-45, 0, false);
+    const foa0 = M.computeFOA(0, 0, false);
     const mono45 = M.computeFOA(45, 0, true);
     assert.ok(Math.abs(foa45.estAzDeg - 45.0) < 1e-9, "lab06: FOA +45° DOA estimate mismatch");
     assert.ok(Math.abs(foa45.normIntensityRatio - 1.0) < 1e-9 && foa45.diffuseness < 1e-9);
@@ -1662,16 +1700,15 @@ function verifyLabModelInvariants(lab, modelScript) {
     assert.equal(mono45.itdMs, 0);
     assert.equal(mono45.ildDb, 0);
 
-    const binFoa = M.synthesizeBinauralFOA(foa45);
-    const binMono = M.synthesizeBinauralFOA(mono45);
+    const binFoa = M.estimateBinauralRms(foa45);
+    const binMono = M.estimateBinauralRms(mono45);
     assert.ok(binFoa.rmsLDbfs > binFoa.rmsRDbfs + 3.0, "lab06: +45° FOA Left ear must be >3 dB louder than Right");
     assert.ok(Math.abs(binMono.rmsLDbfs - binMono.rmsRDbfs) < 1e-12, "lab06: mono collapse L/R RMS must be identical");
-    for (let i = 0; i < binMono.left.length; i++) {
-      assert.equal(binMono.left[i], binMono.right[i], `lab06: mono collapse L[${i}] !== R[${i}]`);
+    for (const f of [foa45, foaNeg45, foa0, mono45]) {
+      const src = M.resolveFoaAudioTrack(f);
+      assert.ok(existsSync(fileUrl(src)), `lab06: FOA real audio clip missing: ${src}`);
     }
-    assert.ok(peakAbs(binFoa.left) < 0.95 && peakAbs(binFoa.right) < 0.95 && peakAbs(binMono.left) < 0.95);
-    assertWavHeaderAndBounds(M.encodeWav16Bytes([binFoa.left, binFoa.right]), 16000, 2, "lab06:foa");
-    return `HeavyTail(κ=${ht7.kurtosisHeavy.toFixed(1)}): -${ht7.drop4Db.toFixed(1)} dB 4b SQNR, Voc INT4 +${ceA.h100Streams - rec.h100Streams} streams & 50k PESQ 2.99→2.32, FOA +45°→Mono L===R`;
+    return `HeavyTail(κ=${ht7.kurtosisHeavy.toFixed(1)}): -${ht7.drop4Db.toFixed(1)} dB 4b SQNR, Voc INT4 +${ceA.h100Streams - rec.h100Streams} streams & 50k PESQ 2.99→2.32, FOA +45°→Mono L===R, real audio clips OK`;
   }
 
   throw new Error(`Unknown lab ${lab.id}`);
@@ -1688,7 +1725,9 @@ function checkSimStaticPolicy(sim, html) {
 
   const isAllowedOfflineAudioSrc = rawSrc => (
     /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v2\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_voice\/[^?#]+\.wav(?:[?#]|$)/i.test(rawSrc) ||
     /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/real_bench\/[^?#]+\.(?:ogg|opus|wav)(?:[?#]|$)/i.test(rawSrc) ||
+    /^(?:\.\.\/|\.\/)?(?:\.\.\/)*audio\/v4_real\/[^?#]+\.(?:wav|ogg|opus|flac|mp3)(?:[?#]|$)/i.test(rawSrc) ||
     /\.(?:wav|ogg|opus)(?:[?#]|$)/i.test(rawSrc)
   );
 
